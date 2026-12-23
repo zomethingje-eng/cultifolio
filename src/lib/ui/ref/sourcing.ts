@@ -16,7 +16,7 @@ import type { Chosen } from '$climate/kept-spot';
 export type Funnel = { read: number; living: number; introduced: number; notes?: number; gardens: number; defaults: number; outside: number; inRange: number };
 export interface SourceIn {
   occurrences: Pick<Dossier['occurrences'], 'nOpenInRange' | 'nRestrictedInRange' | 'nVague' | 'funnel' | 'sample' | 'rangeTested' | 'keys'>;
-  climate: { records: number; cells: number; coarse?: { km: number } | null; /** The cells the map of heights reads on land. */ elevationRange?: { cells: number } | null; hemispheres?: unknown; place?: string | null; /** When the typical spot was chosen (round 372, `chosenOf`). */ chosen?: Chosen | null; /** The other places as close to the middle (round 373, `alikeOf`). */ alike?: number };
+  climate: { records: number; cells: number; coarse?: { km: number } | null; /** The cells the map of heights reads on land. */ elevationRange?: { cells: number } | null; hemispheres?: unknown; place?: string | null; /** When the typical spot was chosen (round 372, `chosenOf`). */ chosen?: Chosen | null; /** The other places as close to the middle (round 373, `alikeOf`). */ alike?: number; /** The page holds what they read, said on the sheet in its place (round 374). */ spanned?: boolean };
   /** Kew gives a native range the records were tested by, and the plant is no cultigen. */
   wild: boolean;
 }
@@ -86,7 +86,7 @@ export type Figure = 'cold' | 'heat' | 'rain' | 'light' | 'air' | 'ground';
 export function placeSteps(k: Figure, s: SourceIn, o: { spot: { from: number; to: number; corrected: boolean } | null; cellGround?: boolean }): Step[] {
   const c = s.climate;
   if (k === 'cold' && o.spot) return [
-    { t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: noStop([spotWhy(s.wild), alikeWords(c.alike ?? 0), c.chosen ? chosenWords(c.chosen) : ''].filter(Boolean).join(' ')) },
+    { t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: noStop([spotWhy(s.wild), c.spanned ? '' : alikeWords(c.alike ?? 0), c.chosen ? chosenWords(c.chosen) : ''].filter(Boolean).join(' ')) },
     { t: `Every night there, ${o.spot.from} to ${o.spot.to}`, s: `NASA POWER, a weather model, not a station${o.spot.corrected ? ", corrected for the spot's height" : ''}` }
   ];
   if (k === 'ground' && o.cellGround) return [{ t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: noStop(spotWhy(s.wild)) }, { t: 'Its height above sea level', s: 'ETOPO 2022, a map of heights' }];

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { cardLine, sheetLines } from '$core/alike-words';
+  import type { Alike } from '$climate/alike';
   import { srcWords } from './src-words';
   /**
    * The six answers on a species page's first screen (round 114, SPECIES 18 c; as cards since round 156, the look hand-off's
@@ -55,6 +57,7 @@
     genus = null,
     landFraction = null,
     spotPlace = null,
+    alike = null,
     page = null,
     trust = null,
     source = null,
@@ -82,6 +85,8 @@
     /** Round 178 (findings 69.3, 69.11): the weather cell's land share (said under 80%) and the typical spot's place. */
     landFraction?: number | null;
     spotPlace?: string | null;
+    /** Round 374 (`$core/alike-words`): what the other places as typical read, one line on the cold card and in full on its sheet. */
+    alike?: Alike | null;
     annualRain?: { p10?: number; p90?: number; p50?: number | null } | null;
     year?: Year | null;
     readerLat?: number | null;
@@ -124,6 +129,7 @@
   const spot = $derived(` · 1 typical spot${spotPlace ? ` (${spotPlace})` : ''}${extremes?.years ? `, ${extremes.years} years` : ''}`);
   /** Round 178 (finding 69.8): the card leads with the mean of the yearly lowest nights, the figure a USDA zone is built on. */
   const yl = $derived(yearLowsOf(extremes?.lows));
+  const alikeLine = $derived(yl ? cardLine(alike, units, yl.mean) : null);
   const lowY = $derived(extremes?.minAbs != null ? lowYear(extremes.minAbs, extremes.lows) : null);
   /** Round 178 (finding 69.11): where the coldest month's nights span widely across the range, one spot cannot stand for it. */
   const WIDE_SPAN_C = 15;
@@ -237,6 +243,7 @@
         <div class="pbody">
           <div class="plines">
             {#if six.cold.floor != null && yl}<p><b>{t1(yl.mean)}</b>: the mean of the lowest night of each of {yl.n} years at a typical spot{spotPlace ? ` (${spotPlace}${six.ground.m != null ? `, ${elev(six.ground.m)}` : ''})` : six.ground.m != null ? ` (${elev(six.ground.m)})` : ''}, the figure a hardiness zone is built on.</p>{/if}
+            {#if yl}<p id="cold-span">{sheetLines(alike, yl.mean, units).join(' ')}</p>{/if}
             {#if yl}<p id="cold-record">Of the {yl.n} yearly lows: the coldest was {t1(yl.low.c)} in {yl.low.year}{yl.next ? `, the next ${t1(yl.next.c)} in ${yl.next.year}` : ''}{mildest != null ? `, the mildest ${t1(mildest)}` : ''}.</p>{:else if six.cold.floor != null && extremes?.minAbs != null}<p id="cold-record">The record low, {t1(extremes.minAbs)}{lowY != null ? `, in ${lowY}` : ''}.</p>{/if}
             {#if six.cold.floor != null}<p><b>{t1(six.cold.floor)}</b>: the <Term k="coldFloor" />, 1 night in 100 is colder at a typical spot.</p>{/if}
             {#if six.cold.floor != null && six.cold.coolest.p10 != null && six.cold.coolest.p90 != null && six.cold.coolest.p90 - six.cold.coolest.p10 > WIDE_SPAN_C}<p id="cold-wide">Across the range the coldest month's nights span {tRange(six.cold.coolest.p10, six.cold.coolest.p90)}: one spot cannot stand for it.</p>{/if}
@@ -357,7 +364,7 @@
       {:else}{#each KEYS as k (k)}
         <div class="card m-{k}">
           <dt>{#if live}<button type="button" class="open" id="six-btn-{k}" aria-haspopup="dialog" onclick={() => toggle(k)}>{LABEL[k]}<span class="vh">: where this figure comes from</span></button>{:else}<a class="open" id="six-btn-{k}" href="#six-{k}">{LABEL[k]}</a>{/if}</dt>
-          <dd>{@render body(k)}<span class="what">{WHAT[k]}</span>{@render bar(k)}{#if nm[k]}<span class="nm">{nm[k]}</span>{/if}<i class="src">{FROM[k]}</i></dd>
+          <dd>{@render body(k)}<span class="what">{WHAT[k]}</span>{#if k === 'cold' && alikeLine}<span class="alk" id="cold-alike">{alikeLine}</span>{/if}{@render bar(k)}{#if nm[k]}<span class="nm">{nm[k]}</span>{/if}<i class="src">{FROM[k]}</i></dd>
         </div>
       {/each}{/if}
     </dl>
@@ -432,6 +439,7 @@
   .fig { display: block; margin: 6px 0 4px; font-family: var(--ui); font-variant-numeric: var(--figs); font-size: var(--fs-figure); line-height: 1.1; font-weight: 600; color: var(--ink); }
   .fig small { font-size: var(--fs-md); font-weight: 600; color: var(--ink2); }
   .what { font-size: var(--fs-sm); color: var(--ink2); }
+  .alk { margin-top: 4px; font-size: var(--fs-xs); color: var(--ink3); }
   .nm { margin-top: 4px; font-size: var(--fs-xs); color: var(--ink3); }
   .src { margin-top: auto; padding-top: 10px; font-style: normal; font-size: var(--fs-xs); color: var(--ink3); }
   .short { display: none; }

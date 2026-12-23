@@ -18,6 +18,8 @@
  */
 import { tempN, tempUnit, UNIT_SPACE, MINUS, type Units } from './units';
 import { meanOfLows } from '../dossier/hardiness';
+import { besideLine, rangeText, spanOf, within } from './alike-words';
+import type { Alike } from '../climate/alike';
 
 /** Under every comparison, always. */
 export const BESIDE_CLOSING = 'A comparison of two climates, not a prediction for your plant.';
@@ -31,8 +33,10 @@ export interface BesideHabitat {
   coldMonthC: number | null;
   /** The open sky's light in the darkest month, mol/m²/day. */
   darkest: number | null;
+  /** What the other places as typical read (round 374); absent where the page does not hold it. */
+  alike?: Alike | null;
 }
-type Climate = { months: ReadonlyArray<{ tmin: number; dli?: number }>; extremes?: { lows?: { t: ReadonlyArray<number | null> } | null } | null };
+type Climate = { alike?: Alike | null; months: ReadonlyArray<{ tmin: number; dli?: number }>; extremes?: { lows?: { t: ReadonlyArray<number | null> } | null } | null };
 export function besideHabitat(c: Climate): BesideHabitat {
   const lows = c.extremes?.lows;
   const dli = c.months.map((m) => m.dli).filter((v): v is number => v != null);
@@ -40,7 +44,8 @@ export function besideHabitat(c: Climate): BesideHabitat {
     yearLowC: meanOfLows(lows),
     years: (lows?.t ?? []).filter((x) => typeof x === 'number' && Number.isFinite(x)).length,
     coldMonthC: c.months.length ? Math.min(...c.months.map((m) => m.tmin)) : null,
-    darkest: dli.length === 12 ? Math.min(...dli) : null
+    darkest: dli.length === 12 ? Math.min(...dli) : null,
+    ...(c.alike ? { alike: c.alike } : {})
   };
 }
 
@@ -90,7 +95,12 @@ export function coldBeside(o: { name: string; yours: BesideYours; habitat: Besid
   const name = said(o.name);
   if (h.yearLowC != null) {
     const who = y.floorHeld ? `Your ${name}, held at ${t},` : `Your ${possessive(name)} coldest night, ${t},`;
-    return { k: 'year', text: `${who} is ${against(y.floorC, h.yearLowC, YEAR_LOW, u)}.`, src: 'NASA POWER' };
+    // Round 374 (the reviewer's replies 85 and 86): inside what the typical places read, neither warmer nor cooler is said;
+    // outside it, or on a page with no span, the difference, and then the span or why there is none.
+    const s = spanOf(h.alike);
+    if (s && within(h.alike, y.floorC, u)) return { k: 'year', text: `${who} is within what ${s.most ? 'most of ' : ''}this plant's typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${theirs(h.yearLowC, u)}.`, src: 'NASA POWER' };
+    const line = besideLine(h.alike, u);
+    return { k: 'year', text: `${who} is ${against(y.floorC, h.yearLowC, YEAR_LOW, u)}.${line ? ` ${line}` : ''}`, src: 'NASA POWER' };
   }
   if (h.coldMonthC == null) return null;
   const who = y.floorHeld ? `Your ${name} is held at ${t}.` : `Your ${possessive(name)} coldest night is ${t}.`;

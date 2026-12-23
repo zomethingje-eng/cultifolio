@@ -113,6 +113,7 @@
   const room = $derived([
     INTRO, UNREACHED + ' Try again',
     coldBeside({ name: LONG_NAME, yours: LONG, habitat, units })?.text,
+    coldBeside({ name: LONG_NAME, yours: { ...LONG, floorC: habitat.yearLowC }, habitat, units })?.text,
     coldBeside({ name: LONG_NAME, yours: { ...LONG, floorRoom: true }, habitat, units })?.text,
     lightBeside({ name: LONG_NAME, yours: LONG, habitat })?.text,
     lightBeside({ name: LONG_NAME, yours: { ...LONG, lightHours: null }, habitat })?.text,

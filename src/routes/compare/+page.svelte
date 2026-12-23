@@ -33,6 +33,7 @@
   import { yearRain } from '$climate/year-rain';
   import { yearLowsOf } from '$lib/ui/ref/cold-words';
   import { PAIR_ROWS, pairSide } from '$lib/ui/front-pair';
+  import { cardLine, spanOf, spansApart, spanText } from '$core/alike-words';
   import { sixPropsOf } from '$lib/ui/ref/six-props';
   import { sourceLinesOf } from '$lib/ui/ref/source-line';
   import { recordsUnchecked, uncheckedSentence } from '$core/no-gbif';
@@ -97,7 +98,8 @@
   const spread = (xs: Array<number | null>) => { const v = xs.filter((x): x is number => x != null); return v.length > 1 ? Math.max(...v) - Math.min(...v) : 0; };
   const differs = $derived({
     cold: coldKinds.size === 1 && spread(cols.map(coldOf)) > 2,
-    'cold-typical': spread(pairCols.map((p) => (p?.coldIsMean ? p.coldTypical : null))) > 2,
+    // Round 374 (the reviewer's reply 85): only where the typical places' spans do not meet and the figures are over 2 °C apart.
+    'cold-typical': spansApart(pairCols.flatMap((p) => (p?.coldIsMean && p.coldTypical != null ? [{ meanC: p.coldTypical, a: p.alike }] : []))),
     'cold-record': spread(pairCols.map((p) => p?.coldRecord ?? null)) > 2,
     'warm-high': spread(cols.map((c) => c.hot?.v ?? null)) > 2,
     rain: (() => { const v = cols.map((c) => c.rainYr?.mm ?? null).filter((x): x is number => x != null); return v.length > 1 && rainKinds.size === 1 && Math.max(...v) > 1.25 * Math.min(...v) + 10; })(),
@@ -267,8 +269,8 @@
     {#each PAIR_ROWS as r (r.key)}
       {@const works = cols.map((c) => ({ c, t: working(r.key, c) })).filter((x) => x.t)}
       <div class="row pairrow {r.cls}" class:differs={differs[r.key]} role="row">
-        <div class="rowlab" role="rowheader"><span class="rl">{r.label}</span> <span class="tail"><span class="src">· {r.src}</span>{#if differs[r.key]}<span class="dif">differs</span>{:else if r.key === 'rain' && rainKinds.size > 1}<span class="kinds">figures of different kinds, not compared</span>{/if}{#if works.length}{' '}<details class="work"><summary class="hit">Working<span class="visually-hidden">: {r.label}</span></summary>{#each works as x (x.c.d.key)}<p><i>{x.c.d.name.scientific}</i>: {x.t}.</p>{/each}</details>{/if}</span></div>
-        {#each pairCols as p, i (cols[i].d.key)}{@const v = p ? r.cell(p, u) : null}<div class="cell fig" role="cell">{#if v}<b>{v}</b>{:else}<span class="muted small">{p ? r.none : climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
+        <div class="rowlab" role="rowheader"><span class="rl">{r.label}</span> <span class="tail"><span class="src">· {r.src}</span>{#if r.key === 'cold-typical' && pairCols.some((p) => spanOf(p?.alike))}<span class="kinds">under each figure, what its typical places read</span>{/if}{#if differs[r.key]}<span class="dif">differs</span>{:else if r.key === 'rain' && rainKinds.size > 1}<span class="kinds">figures of different kinds, not compared</span>{/if}{#if works.length}{' '}<details class="work"><summary class="hit">Working<span class="visually-hidden">: {r.label}</span></summary>{#each works as x (x.c.d.key)}<p><i>{x.c.d.name.scientific}</i>: {x.t}.</p>{/each}</details>{/if}</span></div>
+        {#each pairCols as p, i (cols[i].d.key)}{@const v = p ? r.cell(p, u) : null}<div class="cell fig" role="cell">{#if v}<b>{v}</b>{#if r.key === 'cold-typical' && p?.coldIsMean}{@const s = spanOf(p.alike)}<span class="alk">{s ? spanText(s, p.coldTypical, u) : cardLine(p.alike, u)}</span>{/if}{:else}<span class="muted small">{p ? r.none : climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
       </div>
     {/each}
     <!-- "not used", not "set aside": what it means (round fifty-eight; the accessibility review). -->
@@ -342,7 +344,7 @@
       </table>
     </div>
   {/if}
-  <p class="small muted" style="margin-top: 14px">Each figure is the species page's own, with the same source. The sheet lines are the cards' one-line forms. A row marked "differs" is shaded by a fixed rule, not a verdict. Cold: the average coldest nights, the lowest nights on record, or the cold floors where they are figures of one kind, are more than {ruleDeltaT(2, u)} apart. Heat: the warmest months' typical daily highs are more than {ruleDeltaT(2, u)} apart. Rain: the larger year is more than a quarter above the smaller, and by more than {ruleRain(10, u)}, where both are read the same way. Light: the brightest months are more than 5 DLI apart. Open a column's page for the spans, the cells and the evidence.</p>
+  <p class="small muted" style="margin-top: 14px">Each figure is the species page's own, with the same source. The sheet lines are the cards' one-line forms. A row marked "differs" is shaded by a fixed rule, not a verdict. Cold: the average coldest nights are more than {ruleDeltaT(2, u)} apart, and the ranges their typical places read do not overlap; the lowest nights on record, or the cold floors where they are figures of one kind, are more than {ruleDeltaT(2, u)} apart. The lowest night on record and the cold floor are read at the place shown alone, and are marked by their figures alone. Heat: the warmest months' typical daily highs are more than {ruleDeltaT(2, u)} apart. Rain: the larger year is more than a quarter above the smaller, and by more than {ruleRain(10, u)}, where both are read the same way. Light: the brightest months are more than 5 DLI apart. Open a column's page for the spans, the cells and the evidence.</p>
 {/if}
 </div>
 
@@ -389,6 +391,7 @@
   .head .hnote { padding: 6px 14px 0; }
   .fig b { display: block; font-family: var(--ui); font-variant-numeric: var(--figs); font-size: var(--fs-2xl); font-weight: 400; letter-spacing: 0; }
   .fig span { display: block; font-size: var(--fs-sm); color: var(--ink2); line-height: 1.45; margin-top: 3px; }
+  .fig .alk { font-size: var(--fs-xs); color: var(--ink3); }
   .sheet p { margin: 0 0 6px; font-size: var(--fs-md); line-height: 1.5; }
   .sheet p:last-child { margin: 0; }
   .muted { color: var(--ink3); }

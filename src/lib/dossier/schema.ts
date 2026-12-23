@@ -301,6 +301,8 @@ export const Climate = v.variant('status', [
     cell: v.string(),
     /** Round 372: the day the typical cell was chosen (`first`: the first build known to have read it), the records read then, and whether a later build kept it. */
     chosen: v.optional(v.object({ on: v.string(), records: v.number(), first: v.optional(v.literal(true)), kept: v.optional(v.literal(true)), alike: v.optional(v.number()) })),
+    /** Round 374 (`$climate/alike`): what the other places as typical read, by NASA POWER cell, °C: the average coldest night of the year. Absent: not worked out, never none. */
+    alike: v.optional(v.object({ squares: v.number(), read: v.number(), same: v.optional(v.number()), unread: v.optional(v.number()), lo: v.optional(v.number()), hi: v.optional(v.number()), mid: v.optional(v.number()), min: v.optional(v.number()), max: v.optional(v.number()) })),
     at: v.object({ lat: Lat, lon: Lon }),
     months: Year,
     p10: Year,

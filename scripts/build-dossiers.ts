@@ -510,6 +510,9 @@ const rederive = args.includes('--rederive') || offline;
  * sixty-seven; triage-66 N4: the 164 species an offline re-derivation left without photographs or with a refusal).
  */
 const keysFile = (() => { const i = args.indexOf('--keys'); return i >= 0 ? args[i + 1] : args.includes('--walk') ? WALK_LIST : dryRun ? `static/s/v${DOSSIER_V}/index.json` : undefined; })();
+/** Round 374: the pages built choose their typical spot afresh, by the rule a new page's is chosen by, where a rebuild keeps it (`$climate/kept-spot`). Only with `--keys`, so a whole walk never moves every page. */
+const spotAfresh = args.includes('--spot-afresh');
+if (spotAfresh && !args.includes('--keys')) { console.error('--spot-afresh goes with --keys <file>: the pages that choose again are named'); process.exit(64); }
 const force = args.includes('--force') || rederive || !!keysFile;
 const skip: SkippableSource[] = rederive ? [...NETWORK_EXTRAS] : (() => { const i = args.indexOf('--skip'); return i >= 0 ? (args[i + 1] ?? '').split(',').filter((x): x is SkippableSource => (NETWORK_EXTRAS as string[]).includes(x)) : []; })();
 const gridDir = (() => { const i = args.indexOf('--grid'); return i >= 0 ? args[i + 1] : undefined; })();
@@ -3966,7 +3969,7 @@ async function main() {
           // Round seventy-nine: from Kew's file, by its plant_name_id (`build-kew.ts`); GBIF's records are not asked.
           // Round seventy-nine (the owner's decision on K's offer): the records under the keys Kew's synonymy gives it.
           const kew = j.kew;
-          const viaKew = (notes?: NotesFile) => buildKewDossier(kewSpecies.get(kew)!, { ...(notes ? { notes } : {}), ...(ground ? { ground: ground.sink } : {}), keepSpot: keptSpotOf(readKewPrev(`k${j.kew}` as PageId)), fetcher: j.fetcher, builtBy: 'node', quick, skip, held, sharedBefore: sharedOf(readKewPrev(`k${j.kew}` as PageId)), heldElsewhere: heldFor(j), kewInfra, extraKeys: kewExtra.get(`k${j.kew}`), noKey: kewNoKey.has(`k${j.kew}`) ? { line: kewNoKey.get(`k${j.kew}`)!, pageOf: idOfGbif } : undefined, climate, places, regions, defaults, genera: kewGenera, kewSameType: kewSameTypeOf?.(kew), ...listedInat(`k${kew}`), ...(rangeAudit ? { rangeAudit } : {}) });
+          const viaKew = (notes?: NotesFile) => buildKewDossier(kewSpecies.get(kew)!, { ...(notes ? { notes } : {}), ...(ground ? { ground: ground.sink } : {}), keepSpot: spotAfresh ? undefined : keptSpotOf(readKewPrev(`k${j.kew}` as PageId)), fetcher: j.fetcher, builtBy: 'node', quick, skip, held, sharedBefore: sharedOf(readKewPrev(`k${j.kew}` as PageId)), heldElsewhere: heldFor(j), kewInfra, extraKeys: kewExtra.get(`k${j.kew}`), noKey: kewNoKey.has(`k${j.kew}`) ? { line: kewNoKey.get(`k${j.kew}`)!, pageOf: idOfGbif } : undefined, climate, places, regions, defaults, genera: kewGenera, kewSameType: kewSameTypeOf?.(kew), ...listedInat(`k${kew}`), ...(rangeAudit ? { rangeAudit } : {}) });
           r = await viaKew(notesFile);
           // Round 349's fill: a page the rule takes a record from is derived again without it, to be checked against the page on disk.
           if (notesFill && r.ok && notesLeftOut(r.dossier.upstream['gbif.occurrences']?.detail)) without = await viaKew();
@@ -3976,7 +3979,7 @@ async function main() {
           const viaGbif = (notes?: NotesFile) => buildDossier(j.key ?? j.name, {
           ...(notes ? { notes } : {}),
           ...(ground ? { ground: ground.sink } : {}),
-          keepSpot: keptSpotOf(prevOf(j.key)),
+          keepSpot: spotAfresh ? undefined : keptSpotOf(prevOf(j.key)),
           fetcher: j.fetcher,
           builtBy: 'node',
           quick,

@@ -12,6 +12,9 @@
  * - a lamp's µmol/m²/s at the plant for a share of a day's light = mol/m²/day × share × 1,000,000 ÷ (hours × 3,600).
  */
 import type { LocationKind } from '$lib/db/types';
+import type { Alike } from './alike';
+import { besideLine, rangeText, spanOf, within } from '$core/alike-words';
+import type { Units } from '$core/units';
 
 export type LensView = 'none' | 'outdoors' | 'greenhouse' | 'windowsill' | 'lights' | 'species';
 export const LENS_VIEWS: Array<{ k: LensView; label: string }> = [
@@ -71,6 +74,14 @@ function against(yours: number, its: number, what: string, f: Fmt): string {
   return shownZero(shown) ? `at ${what} (${f.temp(its)})` : `${shown} ${d < 0 ? 'under' : 'over'} ${what} (${f.temp(its)})`;
 }
 
+/** Its coldest night against the year's: inside what the typical places read no difference is said; outside, the span after it (round 374; `$core/beside`'s rule). */
+function againstYear(yours: number, its: number, a: { alike?: Alike | null; units?: Units }, f: Fmt): string {
+  const s = spanOf(a.alike), u = a.units ?? 'metric';
+  if (s && within(a.alike, yours, u)) return `within what ${s.most ? 'most of ' : ''}its typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${f.temp(its)}.`;
+  const line = besideLine(a.alike, u);
+  return `${against(yours, its, YEAR_LOW, f)}.${line ? ` ${line}` : ''}`;
+}
+
 export const GLASS = 'Light under glass is not estimated.';
 
 /** The habitat's cold figure everywhere a space's coldest is set beside it (D197; the reviewer's reply 76, A5). */
@@ -84,24 +95,24 @@ const YEAR_LOW = 'the average coldest night of the year where it grows wild';
 const noYearLows = (said: string, its: number, f: Fmt): SpaceLine => ({ k: 'nights', text: `${said}. This page has no yearly lows. The average nightly low in its habitat's coldest month is ${f.temp(its)}, an average, not a coldest night.` });
 
 /** Greenhouse or cold frame: the temperature the space is held at (or bottoms out at) against the average coldest night of the year alone (round 364: the month's average beside it was a figure of another kind). A room at night is no coldest night: the coolest month's nights alone. */
-export function greenhouseLines(o: { heldC: number; held: boolean; room?: boolean; yearLowC: number | null; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
+export function greenhouseLines(o: { heldC: number; held: boolean; room?: boolean; yearLowC: number | null; alike?: Alike | null; units?: Units; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
   const out: SpaceLine[] = [];
   const said = `${o.held ? 'Held at' : o.room ? 'Your room at night,' : 'Its coldest'} ${o.temp(o.heldC)}`; // the room's figure said as the room's (round 359)
   if (o.room && !o.held) out.push({ k: 'nights', text: `${said}: ${against(o.heldC, coolestNight(o.habitat), "its coolest month's average night", o)}.` });
-  else if (o.yearLowC != null) out.push({ k: 'year', text: `${said}: ${against(o.heldC, o.yearLowC, YEAR_LOW, o)}.` });
+  else if (o.yearLowC != null) out.push({ k: 'year', text: `${said}: ${againstYear(o.heldC, o.yearLowC, o, o)}` });
   else out.push(noYearLows(said, coolestNight(o.habitat), o));
   return out;
 }
 
 /** Windowsill: the space's light and hours as mol/m²/day against the habitat's darkest and brightest months; its coldest night against the average coldest night of the year, and the coolest month's average for a room at night. */
-export function windowsillLines(o: { ppfd: number | null; hours: number | null; nightC: number | null; room?: boolean; yearLowC: number | null; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
+export function windowsillLines(o: { ppfd: number | null; hours: number | null; nightC: number | null; room?: boolean; yearLowC: number | null; alike?: Alike | null; units?: Units; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
   const out: SpaceLine[] = [];
   const dli = o.habitat.map((m) => m.dli).filter((v): v is number => v != null);
   if (o.ppfd != null && o.hours != null && dli.length === 12) {
     const mol = molADay(o.ppfd, o.hours), dark = Math.min(...dli), bright = Math.max(...dli);
     out.push({ k: 'light', text: `${o.ppfd}\u00a0µmol/m²/s for ${o.hours}\u00a0h is ${mol.toFixed(1)}\u00a0mol/m²/day: ${Math.round((mol / dark) * 100)}% of its darkest month (${dark.toFixed(1)}) and ${Math.round((mol / bright) * 100)}% of its brightest (${bright.toFixed(1)}).` });
   }
-  if (o.nightC != null && o.yearLowC != null && !o.room) out.push({ k: 'year', text: `Its coldest night, ${o.temp(o.nightC)}: ${against(o.nightC, o.yearLowC, YEAR_LOW, o)}.` });
+  if (o.nightC != null && o.yearLowC != null && !o.room) out.push({ k: 'year', text: `Its coldest night, ${o.temp(o.nightC)}: ${againstYear(o.nightC, o.yearLowC, o, o)}` });
   else if (o.nightC != null && !o.room) out.push(noYearLows(`Its coldest night, ${o.temp(o.nightC)}`, coolestNight(o.habitat), o));
   else if (o.nightC != null) {
     const its = coolestNight(o.habitat), d = o.nightC - its, shown = o.dtemp(Math.abs(d));

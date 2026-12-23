@@ -102,6 +102,8 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['vault', /vault('s)? place|its place (was|is) (given back|kept)|takes? (a|its) place|day's (new-vault )?places|places in all|gives (its )?places? back|gives the place back|the place is given back|for the places new vaults|new-vault places|keeps no place|no place recorded|no place is free|keeps its place|that place is checked|count of places|loses no place|a place given back|a place left unused|whose place was given back|its place was not|after its place was|its place could not|a reclaimed vault's place|does not reclaim places/],
   // Rounds 372 and 373: the one place of the habitat a page reads its cold figures at, and keeps while it fits; and the others as typical.
   ['geographic', /keeps the place its cold figures are read at, while that place still fits|says why that place, since when|the middle of all the places|The page keeps this place while it still fits|how many other places are as typical|Those places can have coldest nights|whose place was chosen before the rule|^other place is$|^other places are$/],
+  // Round 374: the other places as typical, and what they read.
+  ['geographic', /[Tt]ypical places?\b|places? as typical|place is as typical|[Tt]he place shown|run of hardiness zones across those places|stays the shown place|now use the place nearest the middle|at the places' own height/],
   // an order: a change's place in the arrival order, a name's place among names
   ['order', /ha(s|ve) no place in it|has a place, which came first|the plant's place among the plants|the matching name's place among|a marked stamp's place|places its own repair/],
   // a stored field's name, Kew's place_of_publication as the dossier keeps it (round eighty-seven, stage 2: elsewhere.published)

@@ -7,6 +7,8 @@
    * page shows the daily extremes it was worked out from; a page whose record has no `hardiness` yet says so.
    */
   import Term from './Term.svelte';
+  import { zoneWords } from '$core/alike-words';
+  import type { Alike } from '$climate/alike';
   import YearLows from './YearLows.svelte';
   import { frostWording } from '$core/extremes';
   import { rhsOf, usdaRange, usdaRead, USDA_YEARS_MIN, type HardinessFigures } from '$dossier/hardiness';
@@ -22,7 +24,7 @@
   type Spread = { p10: number; p50: number; p90: number; cells: number };
   /** Round 137 (SPECIES 24): CHELSA's snow cover days and frost change frequency a year across the cells read, shown only where not zero. */
   // `zoneWhy` (round 178; finding 69.13): why a page with a habitat climate has no zone, said here so "How cold" is never absent without a trace.
-  let { heading = true, hardiness, extremesShown, cellElevation = null, zoneWhy = null, units, extremes = null, snowDays = null, freezeThaw = null }: { /** Round 265: none where the species page's fold holds the heading. */ heading?: boolean; cellElevation?: string | null;  hardiness: HardinessFigures | null | undefined; extremesShown: boolean; zoneWhy?: { text: string; href: string } | null; units: Units; extremes?: (Shown & { minAbs?: number }) | null; snowDays?: Spread | null; freezeThaw?: Spread | null } = $props();
+  let { heading = true, hardiness, extremesShown, cellElevation = null, zoneWhy = null, units, extremes = null, snowDays = null, freezeThaw = null, alike = null }: { /** Round 374: the typical places' span, for the run of zones. */ alike?: Alike | null } & { /** Round 265: none where the species page's fold holds the heading. */ heading?: boolean; cellElevation?: string | null;  hardiness: HardinessFigures | null | undefined; extremesShown: boolean; zoneWhy?: { text: string; href: string } | null; units: Units; extremes?: (Shown & { minAbs?: number }) | null; snowDays?: Spread | null; freezeThaw?: Spread | null } = $props();
   const range = (s: Spread, d = 0) => (s.p10 === s.p90 ? '' : ` (10th to 90th percentile ${s.p10.toFixed(d)} to ${s.p90.toFixed(d)})`);
   const h = $derived(extremesShown ? (hardiness ?? null) : null);
   const t = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
@@ -59,6 +61,7 @@
           </div>
         {/if}
         {#if h}<p class="lead" id="hard-habitat">These describe the place, not a tested limit for the plant. The zone and the band are the habitat&rsquo;s too, worked out from where it grows wild.</p>
+          {#if h.usda && u}<p class="lead" id="zone-run">{zoneWords(alike, u.zone, units)}</p>{/if}
           <p class="lead" id="record-low">The lowest night was {minus(t(h.rhs.lowC))}{lowY != null ? `, in ${lowY}` : ''}{nextLow ? `; the next lowest ${minus(t(nextLow.c))}, in ${nextLow.year}` : ''}. The RHS band rests on that one night of a coarse weather model. The USDA zone rests on the mean of every year&rsquo;s lowest.{#if extremes}{' '}The cold floor, 1 night in 100 colder, is {minus(t(extremes.minP01))}.{/if}</p>{:else}<p class="note">Not worked out for this page yet: its record was written before the hardiness figures were.</p>{/if}
         {#if extremes && extremes.lapseAppliedM != null && Math.abs(extremes.lapseAppliedM) > BIG_LAPSE_M}<p class="note" id="lapse-big">The typical cell lies {heightWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'above' : 'below'} NASA POWER's cell, so these figures are corrected {degWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'colder' : 'warmer'}. At mountain stations, corrections this large missed by several degrees, most often too cold on summits. <a href="/about/how#stations">The stations</a></p>{/if}
         {#if extremes && ((snowDays && snowDays.p50 > 0) || (freezeThaw && freezeThaw.p50 > 0))}

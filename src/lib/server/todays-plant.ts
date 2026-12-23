@@ -3,6 +3,7 @@
  * every figure read from its record as its own page reads it, so the two cannot disagree. A record that lacks any part
  * (yearly lows, a quotation, a photograph whose credit is dated) is passed over for the next in the list.
  */
+import type { Alike } from '../climate/alike';
 import type { Dossier } from '$dossier/schema';
 import { TODAY_FILE, todayPool, type TodayPick } from '$dossier/todays-plant';
 import { product, fromFiles, type Loaded, type Platform, type Fetch } from '$lib/server/dossiers';
@@ -43,6 +44,8 @@ export interface Today {
   /** The coldest night on record, its year, and the mean of the yearly lows, over `years` years from `from` to `to`. */
   low: { c: number; year: number };
   meanLowC: number;
+  /** Round 374: what its other typical places read. */
+  alike: Alike | null;
   years: number;
   from: number;
   to: number;
@@ -94,6 +97,7 @@ export function todayOf(d: Dossier, date: string, common: string | null = null):
     places: c.cells,
     low: { c: c.extremes.minAbs, year: yl.low.year },
     meanLowC: yl.mean,
+    alike: c.alike ?? null,
     years: yl.n,
     from,
     to: from + c.extremes.lows.t.length - 1,

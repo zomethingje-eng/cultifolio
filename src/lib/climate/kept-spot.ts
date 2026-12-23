@@ -4,13 +4,19 @@
  * a continent away: with one record in twenty left out at random, the average coldest night of 4.6% of pages moved by more
  * than 2 °C; with the spot kept as below, of 0.5% (`scripts/dev/r372-typical-proof.ts`; docs/REVIEW-ROUND-372.md).
  *
- * Kept while all four hold, chosen afresh otherwise by the rule a new page's is (`typicalOf`, provider.ts):
+ * Kept while all five hold, chosen afresh otherwise by the rule a new page's is (`typicalOf`, provider.ts):
  * (a) a record the page keeps still stands in its cell;
  * (b) its coldest month's mean nightly low is no more than `KEEP_WITHIN_C` further from the median than the nearest cell's;
  * (c) the records read are not up or down by half or more since the spot was chosen, counted from that day;
- * (d) its weather cell is mostly land, and no more than `MAX_LAPSE_M` above or below it.
+ * (d) its weather cell is mostly land, and no more than `MAX_LAPSE_M` above or below it;
+ * (e) round 374 (the reviewer's reply 90): its average coldest night is no more than `KEEP_NIGHTS_C` from the middle of the
+ *     equally typical places' (`$climate/alike`), or none of them is nearer it by `NEARER_BY_C`.
  */
 export const KEEP_WITHIN_C = 1;
+/** (e): 3 and not the 2 a built page was moved at, so that a page is not moved back and forth across one line. */
+export const KEEP_NIGHTS_C = 3;
+/** (e): of two places as typical, each is as far from their middle as the other, and a page would go from one to the other for a rounding. */
+export const NEARER_BY_C = 0.5;
 
 /** The day a page's spot was chosen and the records its climate read then. */
 export interface Chosen {

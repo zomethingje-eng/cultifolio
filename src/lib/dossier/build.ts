@@ -64,6 +64,8 @@ export interface EnvelopeOptions {
   onUsed?: (cells: string[], cellOf: (lat: number, lon: number) => string) => void;
   /** Round 372 (`$climate/kept-spot`): the spot the page has, kept while it still fits. */
   keep?: KeptSpot;
+  /** Round 374: read the page at `keep` even where its nights are far from the middle, as the count of the built pages must; no build sets it. */
+  asRead?: true;
   /** The day a spot chosen now is said to be chosen (YYYY-MM-DD); without it no day is written. */
   today?: string;
 }

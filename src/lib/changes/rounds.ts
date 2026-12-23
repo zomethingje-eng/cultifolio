@@ -111,11 +111,24 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 374,
+    date: '2026-12-23',
+    reader: 'Beside a plant\'s average coldest night, its page now shows what the other equally typical places read.',
+    lines: [
+      'The coldest-night figure is read at one typical place, and others are as typical. The card gives the range they read, or says why there is none.',
+      'How cold it gets gives the run of hardiness zones across those places. The zone under the name stays the shown place\'s.',
+      'Set it beside where you grow says neither warmer nor cooler where your figure is within that range.',
+      'Compare marks the coldest nights as different only where the two plants\' ranges do not meet.',
+      'More than 7,000 pages whose coldest night was far from what their typical places read now use the place nearest the middle. Their coldest night has moved, once, and often their zone.',
+      'A figure\'s sheet no longer shows its text over its title as it is scrolled.'
+    ]
+  },
+  {
     n: 373,
     date: '2026-12-23',
     reader: 'Under the coldest night, a species page now says how many other places are as typical as the one it reads.',
     lines: [
-      'Those places can have coldest nights several degrees apart: on 59% of 1,923 pages drawn at random, by more than 3 °C. "How we know" now says how many there are.',
+      'Those places can have coldest nights several degrees apart: on at least 59% of 1,923 pages drawn at random, by more than 3 °C. "How we know" now says how many there are.',
       'A page whose place was chosen before the rule of round 372 says since when it has read it "or earlier", as the day itself is not known.',
       'How it is made names the rows of photographs as the pages do.'
     ]

@@ -27,6 +27,8 @@ if (existsSync(dir)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, 
 const FIX = 'fixtures/dossiers';
 const indexText = readFileSync(join(FIX, 'index.json'), 'utf8');
 const index = JSON.parse(indexText) as IndexEntry[];
+// Round 374: here, and not in the fixtures the first server reads, Copiapoa cinerea holds what its other typical places read.
+const read = (f: string) => { const d = JSON.parse(readFileSync(f, 'utf8')); if (d.slug === 'copiapoa-cinerea') d.climate.alike = { squares: 12, read: 12, lo: 4.4, hi: 8.6, min: 3.1, max: 10.2 }; return JSON.stringify(d); };
 // Each species' sheet in its bucket, as the build files them (scripts/build-dossiers.ts, sheetBuckets): a plant's page
 // reads its species through these, so a corpus without them answers that the reference holds no page for it.
 // The six figures' places (round 361), tallied as the build tallies them; the fixture index read whole has no table.
@@ -37,7 +39,7 @@ const sheetsOf = (count: number) => {
   for (const e of index) {
     const f = join(FIX, 's/v3', `${e.key}.json`);
     if (!existsSync(f)) continue;
-    const d = parseDossier(JSON.parse(readFileSync(f, 'utf8')));
+    const d = parseDossier(JSON.parse(read(f)));
     tally.add(d);
     const b = bucketOf(e.slug, count);
     (buckets.get(b) ?? buckets.set(b, []).get(b)!).push({ ...sheetOf(d, e.thumb, e.credit), slug: e.slug });
@@ -53,7 +55,7 @@ for (const [name, body] of p.files) await put(productPath(p.manifest.files[name]
 for (const [hash, body] of p.stored) await put(productPath(hash), body);
 for (const e of index) {
   const f = join(FIX, 's/v3', `${e.key}.json`);
-  if (existsSync(f)) await put(dossierPath(e.key as PageId), readFileSync(f, 'utf8'));
+  if (existsSync(f)) await put(dossierPath(e.key as PageId), read(f));
 }
 const gdir = join(FIX, 's/v3/g');
 if (existsSync(gdir)) for (const f of readdirSync(gdir).filter((x) => x.endsWith('.json'))) await put(genusPath(f.slice(0, -5)), readFileSync(join(gdir, f), 'utf8'));

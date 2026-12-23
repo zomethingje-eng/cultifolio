@@ -5,7 +5,7 @@
  * envelope; extremes from a cached NASA POWER series at the typical cell,
  * lapse-corrected to that cell's elevation. Every number says where it came from.
  */
-import { changedALot, KEEP_WITHIN_C, type Chosen, type KeptSpot } from './kept-spot';
+import { changedALot, KEEP_NIGHTS_C, KEEP_WITHIN_C, NEARER_BY_C, type Chosen, type KeptSpot } from './kept-spot';
 import { MAX_LAPSE_M } from '../core/lapse';
 import type { JsonFetcher } from '$dossier/fetch';
 import { tallyEcoregions, type EcoregionSource } from './ecoregion-source';
@@ -20,6 +20,8 @@ import type { GridSource } from './source';
 import { decodeCell, cellOf, cellCentre, type ClimateVar } from './grid';
 import { fetchPowerSeries, extremesFor, powerCell, type PowerSeries } from './power';
 import { yearLows } from './year-lows';
+import { alikeSpan, atHeight, mostTypical, type Alike, type SquareLow, type TypicalPlace } from './alike';
+import { meanOfLows } from '$dossier/hardiness';
 import { quantile } from '$core/extremes';
 import { r1 } from '$core/num';
 import { areaRadiusM, coarseRegionOf, COARSE_KM, COARSE_NO_FLOOR } from '$core/coarse';
@@ -43,6 +45,8 @@ export interface ProviderOptions {
   powerCache?: PowerCache;
   /** Skip POWER (offline or quick builds). Extremes are then absent, and say so. */
   noExtremes?: boolean;
+  /** The least land a weather cell may hold and still be read as land (`LAND_MIN`); set by a count that tries another line, by no build. */
+  landMin?: number;
   /** Round 277: the ecoregion of each grid cell (RESOLVE Ecoregions 2017), to tally the cells an envelope rests on. Absent: no tally. */
   ecoregions?: EcoregionSource;
 }
@@ -195,14 +199,70 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
     return n ? land / n : 0;
   }
 
-  /** Round 372 (`kept-spot.ts`, a to d): the page's own cell, where it still fits the cells read now; else null. */
+  const landMin = o.landMin ?? LAND_MIN;
+  const lowOf = new Map<string, Promise<SquareLow | null | undefined>>(), landOf = new Map<string, Promise<number>>();
+  /** Round 374: a weather cell's mean yearly lowest night at its own height, read once a run; null: no usable series; undefined: not read. */
+  function squareLow(lat: number, lon: number): Promise<SquareLow | null | undefined> {
+    const pc = powerCell(lat, lon);
+    if (!lowOf.has(pc.id)) lowOf.set(pc.id, (async () => {
+      let ps = await cache.get(pc.id);
+      if (!ps) {
+        const r = await fetchPowerSeries(o.fetcher, lat, lon);
+        if (r.status !== 'ok') return r.status === 'none' ? null : undefined;
+        await cache.set(pc.id, (ps = r.data));
+      }
+      if (!extremesFor(ps).usable) return null;
+      const meanC = meanOfLows(yearLows(ps.series));
+      return meanC == null ? null : { meanC, ...(ps.elevationM != null ? { elevationM: ps.elevationM } : {}) };
+    })());
+    return lowOf.get(pc.id)!;
+  }
+  /** What the other places as typical as the shown one read (`alike.ts`). */
+  async function alikeAt<C extends { id: string; lat: number; lon: number; elevationM?: number }>(shown: C, others: C[], extremes: ClimateOk['extremes']): Promise<Alike | undefined> {
+    const meanC = meanOfLows(extremes?.lows);
+    if (o.noExtremes || meanC == null) return undefined;
+    const here = powerCell(shown.lat, shown.lon).id, lows = new Map<string, SquareLow | null | undefined>(), places: TypicalPlace[] = [];
+    for (const c of others) {
+      const square = powerCell(c.lat, c.lon).id;
+      if (!landOf.has(square)) landOf.set(square, landFractionAround(c.lat, c.lon));
+      const land = square === here || (await landOf.get(square)!) >= landMin;
+      if (land && square !== here && !lows.has(square)) lows.set(square, await squareLow(c.lat, c.lon));
+      places.push({ square, elevationM: c.elevationM, land });
+    }
+    return alikeSpan({ shown: { square: here, meanC }, others: places, low: (id) => lows.get(id), maxM: MAX_LAPSE_M });
+  }
+
+  /**
+   * Round 374 (the reviewer's reply 89): of the equally typical places, the one whose average coldest night is nearest the
+   * middle of them all, and that middle (`mostTypical`). Null: fewer than two of their weather cells could be read.
+   */
+  async function middleOf<C extends { id: string; lat: number; lon: number; n: number; elevationM?: number }>(near: C[]): Promise<{ typical: C; meanC: number; landFraction: number; middle: number } | null> {
+    if (o.noExtremes) return null;
+    const places: Array<{ square: string; meanC: number; n: number; id: string; c: C }> = [];
+    for (const c of near) {
+      const square = powerCell(c.lat, c.lon).id;
+      if (!landOf.has(square)) landOf.set(square, landFractionAround(c.lat, c.lon));
+      if ((await landOf.get(square)!) < landMin) continue;
+      const q = await squareLow(c.lat, c.lon), meanC = q ? atHeight(q, c.elevationM, MAX_LAPSE_M) : null;
+      if (meanC != null) places.push({ square, meanC, n: c.n, id: c.id, c });
+    }
+    const best = mostTypical(places);
+    return best && { typical: best.place.c, meanC: best.place.meanC, landFraction: await landOf.get(best.place.square)!, middle: best.middle };
+  }
+  /** Round 374 (`kept-spot.ts`, e): whether a place's nights are near enough the middle to keep it, or no typical place is nearer by `NEARER_BY_C`. */
+  async function nearMiddle(c: { lat: number; lon: number; elevationM?: number }, m: { meanC: number; middle: number } | null): Promise<boolean> {
+    const q = m && (await squareLow(c.lat, c.lon)), own = q ? atHeight(q, c.elevationM, MAX_LAPSE_M) : null;
+    return !m || own == null || Math.abs(own - m.middle) <= KEEP_NIGHTS_C || Math.abs(own - m.middle) < Math.abs(m.meanC - m.middle) + NEARER_BY_C;
+  }
+
+  /** Round 372 (`kept-spot.ts`, a to d; e is `nearMiddle`): the page's own cell, where it still fits the cells read now; else null. */
   async function stillFits<C extends { id: string; lat: number; lon: number; elevationM?: number; months: Month[] }>(keep: KeptSpot, cells: C[], records: number, coldest: (y: Month[]) => number): Promise<{ typical: C; landFraction: number } | null> {
     const c = cells.find((x) => x.id === keep.cell);
     if (!c || changedALot(keep.records, records)) return null;
     const med = quantile(cells.map((x) => coldest(x.months)).sort((a, b) => a - b), 0.5), off = (x: C) => Math.abs(coldest(x.months) - med);
     if (off(c) > Math.min(...cells.map(off)) + KEEP_WITHIN_C + 1e-9) return null;
     const landFraction = await landFractionAround(c.lat, c.lon);
-    if (landFraction < 0.5) return null;
+    if (landFraction < landMin) return null;
     const { extremes } = await extremesAt(c.lat, c.lon, c.elevationM, {});
     return extremes?.lapseAppliedM != null && Math.abs(extremes.lapseAppliedM) > MAX_LAPSE_M ? null : { typical: c, landFraction };
   }
@@ -277,22 +337,26 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
       // marked captive", not "marked wild", so it chose by what no source states; the typical cell is every cell's again,
       // and D2 (Xeronema callistemon) stays held open in the record.
       // Round 372: the page's own spot while it still fits; else the rule's choice.
-      const kept = opts?.keep ? await stillFits(opts.keep, used, records, coldest) : null;
-      const fresh = kept ? null : await typicalOf(used, coldest, landFractionAround);
-      const { typical, landFraction } = kept ?? fresh!;
+      // Round 373: the others as near the median as the nearest is, whether this one was kept or chosen.
+      const med = quantile(used.map((x) => coldest(x.months)).sort((a, b) => a - b), 0.5), off = used.map((x) => Math.abs(coldest(x.months) - med)), least = Math.min(...off);
+      const near = used.filter((_x, i) => off[i] <= least + TYPICAL_TIE_C + 1e-9);
+      const middle = await middleOf(near), fits = opts?.keep ? await stillFits(opts.keep, used, records, coldest) : null;
+      const kept = fits && (opts?.asRead || (await nearMiddle(fits.typical, middle))) ? fits : null;
+      const fresh = kept ? null : await typicalOf(used, coldest, landFractionAround, landMin);
+      // Where no typical place stands in a weather cell that is mostly land, `typicalOf` looks past them; the middle is then of none.
+      const { typical, landFraction } = kept ?? middle ?? fresh!;
       const tried = fresh?.tried ?? 0, tied = fresh?.tied ?? 0;
       // The same cell chosen again keeps its day, unless the records had changed a lot (then it was judged anew on these).
       const same = opts?.keep && typical.id === opts.keep.cell && !changedALot(opts.keep.records, records) ? opts.keep : null;
-      // Round 373: the others as near the median as the nearest is, whether this one was kept or chosen.
-      const med = quantile(used.map((x) => coldest(x.months)).sort((a, b) => a - b), 0.5), off = used.map((x) => Math.abs(coldest(x.months) - med)), least = Math.min(...off);
-      const alike = used.filter((x, i) => x.id !== typical.id && off[i] <= least + TYPICAL_TIE_C + 1e-9).length;
+      const others = near.filter((x) => x.id !== typical.id), alike = others.length;
       const chosen: Chosen | undefined = same ? { on: same.on, records: same.records, ...(same.first ? { first: true as const } : {}), kept: true as const, alike } : opts?.today ? { on: opts.today, records, alike } : undefined;
       const src: ClimateOk['src'] = {
         normals: `CHELSA V2.1 1981–2010 climatology, ${h.cell}° cells (each the mean of ~${Math.round((h.cell / 0.008333) ** 2)} 1 km pixels)`,
-        envelope: `median and 10th–90th percentile of each month across the ${used.length} distinct grid cells holding ${records} of the ${points.length} in-range records${drawnN ? ` (${drawnN} of them ${drawnN === 1 ? 'a cell' : 'cells'} the elevation layer reads as sea, read for the native region's land the regions' shapes draw in ${drawnN === 1 ? 'it' : 'them'}: an island narrower than the layer's 60″ pixels; no elevation there)` : ''}${sea ? ` (${sea} further cell${sea === 1 ? '' : 's'} with records at sea, by the elevation layer, left out)` : ''}${hemispheres ? ` on the ${hemispheres.used}ern side of the equator (${hemispheres.north} cells poleward of 10° north, ${hemispheres.south} poleward of 10° south: the two sides' seasons are not combined, and cells within 10° of the equator stay in)` : ''}; extremes and elevation at the typical cell ${typical.id} (its coldest month's mean nightly low close to the median across cells${kept ? `; kept, as it still fits` : ''}${tied > 1 ? `; the ${tied} cells within ${TYPICAL_TIE_C} °C of the nearest count as equally near, and of those the one holding the most records is taken` : ''}${landFraction < 0.5 ? `, though its NASA POWER cell is only ${Math.round(landFraction * 100)}% land and none of the ${tried} next candidates within 2 °C of the median was mostly land` : ''}); its position is the cell centre`,
+        envelope: `median and 10th–90th percentile of each month across the ${used.length} distinct grid cells holding ${records} of the ${points.length} in-range records${drawnN ? ` (${drawnN} of them ${drawnN === 1 ? 'a cell' : 'cells'} the elevation layer reads as sea, read for the native region's land the regions' shapes draw in ${drawnN === 1 ? 'it' : 'them'}: an island narrower than the layer's 60″ pixels; no elevation there)` : ''}${sea ? ` (${sea} further cell${sea === 1 ? '' : 's'} with records at sea, by the elevation layer, left out)` : ''}${hemispheres ? ` on the ${hemispheres.used}ern side of the equator (${hemispheres.north} cells poleward of 10° north, ${hemispheres.south} poleward of 10° south: the two sides' seasons are not combined, and cells within 10° of the equator stay in)` : ''}; extremes and elevation at the typical cell ${typical.id} (its coldest month's mean nightly low close to the median across cells${kept ? `; kept, as it still fits` : ''}${tied > 1 ? `; the ${tied} cells within ${TYPICAL_TIE_C} °C of the nearest count as equally near, and of those the one ${middle ? 'whose average coldest night is nearest the middle of theirs' : 'holding the most records'} is taken` : ''}${landFraction < 0.5 ? `, though its NASA POWER cell is only ${Math.round(landFraction * 100)}% land and none of the ${tried} next candidates within 2 °C of the median was mostly land` : ''}); its position is the cell centre`,
         elevation: typical.elevationM != null ? `ETOPO 2022, ${Math.round(typical.elevationM)} m (cell mean)` : undefined
       };
       const { extremes, status: extremesStatus } = await extremesAt(typical.lat, typical.lon, typical.elevationM, src);
+      const said = await alikeAt(typical, others, extremes), span = said && middle ? { ...said, mid: r1(middle.middle) } : said;
       const admitted = { strict: 0, buffer: 0, coast: 0, island: 0 };
       for (const c of used) admitted[c.how]++;
       const edge = used.filter((c) => c.how !== 'strict').map((c) => [+c.lat.toFixed(3), +c.lon.toFixed(3), c.how] as [number, number, Exclude<Admission, 'strict'>]);
@@ -301,7 +365,7 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
       const ecoregions = o.ecoregions ? { ...tallyEcoregions(used.map((c) => c.id), o.ecoregions), map: o.ecoregions.label } : undefined;
       // Round 301: the same cells to the maps' fill (`ground.ts`), with the rule that places a point on them.
       opts?.onUsed?.(used.map((c) => c.id), (lat, lon) => cellOf(h, lat, lon).id);
-      return { status: 'ok', cells: used.length, records, cell: typical.id, ...(chosen ? { chosen } : {}), ...(points.some((p) => p[2]) ? { admitted, ...(edge.length ? { edge } : {}) } : {}), at: { lat: +typical.lat.toFixed(3), lon: +typical.lon.toFixed(3) }, months, p10, p90, annualRain, extremes, extremesStatus, ...(hemispheres ? { hemispheres } : {}), ...(sea ? { seaCells: sea } : {}), landFraction: r2(landFraction), ...spreadOf(used), ...(ecoregions ? { ecoregions } : {}), src };
+      return { status: 'ok', cells: used.length, records, cell: typical.id, ...(chosen ? { chosen } : {}), ...(span ? { alike: span } : {}), ...(points.some((p) => p[2]) ? { admitted, ...(edge.length ? { edge } : {}) } : {}), at: { lat: +typical.lat.toFixed(3), lon: +typical.lon.toFixed(3) }, months, p10, p90, annualRain, extremes, extremesStatus, ...(hemispheres ? { hemispheres } : {}), ...(sea ? { seaCells: sea } : {}), landFraction: r2(landFraction), ...spreadOf(used), ...(ecoregions ? { ecoregions } : {}), src };
     },
     async coarse(points): Promise<Climate> {
       // Round 108 (`$core/coarse`; docs/PLAN-108.md): each record placed only to within 30 km is read as an area, the mean
@@ -404,6 +468,8 @@ const r2 = (x: number) => Math.round(x * 100) / 100;
  * were decided by the order the records came in.
  */
 export const TYPICAL_TIE_C = 0.5;
+/** How much of a weather cell must be land for its figures to be read as the plant's (rounds thirty-one and thirty-five). */
+export const LAND_MIN = 0.5;
 
 /**
  * The typical cell of a set of cells (round thirty-one, thirty-three): the one nearest the median coldest-month night whose
@@ -412,7 +478,7 @@ export const TYPICAL_TIE_C = 0.5;
  * eighty-seven. Round ninety: "nearest" first takes every cell within `TYPICAL_TIE_C` of the nearest, the most recorded of
  * them first (then the nearer, then the cell's id), and the rest after by nearness.
  */
-async function typicalOf<C extends { id: string; lat: number; lon: number; n: number; months: Array<{ tmin: number }> }>(cells: C[], coldest: (y: C['months']) => number, landFractionAround: (lat: number, lon: number) => Promise<number>): Promise<{ typical: C; landFraction: number; tried: number; tied: number }> {
+async function typicalOf<C extends { id: string; lat: number; lon: number; n: number; months: Array<{ tmin: number }> }>(cells: C[], coldest: (y: C['months']) => number, landFractionAround: (lat: number, lon: number) => Promise<number>, landMin: number): Promise<{ typical: C; landFraction: number; tried: number; tied: number }> {
   const medCold = quantile(cells.map((c) => coldest(c.months)).sort((a, b) => a - b), 0.5);
   const dist = (c: C) => Math.abs(coldest(c.months) - medCold);
   const d0 = Math.min(...cells.map(dist));
@@ -431,11 +497,11 @@ async function typicalOf<C extends { id: string; lat: number; lon: number; n: nu
   let landFraction = nearestLand;
   let tried = 0;
   for (const c of byNearness.slice(1, 12)) {
-    if (landFraction >= 0.5 || Math.abs(coldest(c.months) - medCold) > 2) break;
+    if (landFraction >= landMin || Math.abs(coldest(c.months) - medCold) > 2) break;
     tried++;
     const f = await landFractionAround(c.lat, c.lon);
-    if (f >= 0.5) { typical = c; landFraction = f; }
+    if (f >= landMin) { typical = c; landFraction = f; }
   }
-  if (landFraction < 0.5) { typical = nearest; landFraction = nearestLand; }
+  if (landFraction < landMin) { typical = nearest; landFraction = nearestLand; }
   return { typical, landFraction, tried, tied: near.length };
 }

@@ -44,12 +44,14 @@
   .sheet::backdrop { background: rgb(0 0 0 / 0.45); }
   .panel { background: var(--card); border-radius: 18px 18px 0 0; box-shadow: 0 -6px 28px rgb(0 0 0 / 0.18); max-height: 88dvh; overflow: auto; padding: 6px 18px calc(18px + env(safe-area-inset-bottom)); }
   .top .panel { border-radius: 0 0 18px 18px; padding-top: calc(6px + env(safe-area-inset-top)); }
-  header { display: flex; align-items: center; gap: 8px; position: sticky; top: 0; background: var(--card); padding: 8px 0; }
+  /* Round 374: over what scrolls under it (a positioned line in the sheet was drawn over the title), and up to the panel's edge. */
+  header { display: flex; align-items: center; gap: 8px; position: sticky; top: -6px; z-index: 3; background: var(--card); margin-top: -6px; padding: 14px 0 8px; }
+  .top header { --in: calc(6px + env(safe-area-inset-top)); top: calc(-1 * var(--in)); margin-top: calc(-1 * var(--in)); padding-top: calc(8px + var(--in)); }
   h2 { font-family: var(--serif); font-weight: 400; font-size: 1.25rem; margin: 0; flex: 1; }
   .x { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--ink2); font-size: 1.6rem; line-height: 1; border-radius: 10px; cursor: pointer; }
   .x:hover { color: var(--ink); background: var(--sunk); }
   footer { border-top: 1px solid var(--rule); margin-top: 14px; padding-top: 12px; font-size: 0.875rem; color: var(--ink2); }
-  footer.sticky { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); background: var(--card); margin-top: 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  footer.sticky { position: sticky; z-index: 3; bottom: calc(-18px - env(safe-area-inset-bottom)); background: var(--card); margin-top: 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
   @media (prefers-reduced-motion: no-preference) {
     .sheet[open] .panel { animation: up 0.22s ease-out; }
     .sheet.top[open] .panel { animation-name: down; }

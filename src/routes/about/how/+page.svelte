@@ -877,16 +877,18 @@
   <details class="full in-full"><summary>The rules in full<span class="sr">: the extremes at a typical spot</span></summary>
   <ul class="rules">
     <li>The typical spot is the grid cell whose coldest month's mean nightly low is close to the median of that figure across the range. A new page takes the cell nearest it.</li>
-    <li>Cells within 0.5&nbsp;°C of that nearest one count as equally near, and of those the cell holding the most records is taken.</li>
-    <li id="spot-kept">A page keeps its spot at each rebuild while four things hold, and chooses again when one does not:
+    <li>Cells within 0.5&nbsp;°C of that nearest one count as equally near, and of those the cell is taken whose average coldest night is <a href="#spot-inside">nearest the middle of theirs</a>; where fewer than two weather cells can be read, the one holding the most records.</li>
+    <li id="spot-kept">A page keeps its spot at each rebuild while five things hold, and chooses again when one does not:
       <ul>
         <li>a record the page keeps still stands in that cell;</li>
         <li>its coldest month's mean nightly low is no more than 1&nbsp;°C further from the median than the nearest cell's;</li>
         <li>the number of records read has not gone up or down by half or more since the day the spot was chosen;</li>
-        <li>its NASA POWER cell is mostly land, and no more than 1,000&nbsp;m above or below it.</li>
+        <li>its NASA POWER cell is mostly land, and no more than 1,000&nbsp;m above or below it;</li>
+        <li>its average coldest night is no more than 3&nbsp;°C from the <a href="#spot-inside">middle of the typical ones</a>, or none of them is nearer it by half a degree.</li>
       </ul></li>
-    <li>Many cells are nearly as typical as the nearest, and some are a continent away, so a few records used to move the spot. Measured on 1,923 pages drawn at random, with one record in twenty left out: the average coldest night moved by more than 2&nbsp;°C in 4.6% of trials before, and in 0.5% with the spot kept. It makes the figure steadier, not truer.</li>
-    <li id="spot-alike">Another cell as typical can read several degrees apart. On 59% of those 1,923 pages, at least, the cells within 0.5&nbsp;°C of the nearest differ by more than 3&nbsp;°C in their average coldest night, and on 38% by more than 5&nbsp;°C. A page says how many such cells it has; it does not say yet what each reads.</li>
+    <li>Many cells are nearly as typical as the nearest, and some are a continent away, so a few records used to move the spot. Measured on 1,923 pages drawn at random, with one record in twenty left out: the average coldest night moved by more than 2&nbsp;°C in 4.6% of trials before, and in 0.5% with the spot kept by the first four. With the fifth, on 1,768 pages, it is 0.6%. It makes the figure steadier, not truer.</li>
+    <li id="spot-alike">Another cell as typical can read several degrees apart. On 59% of those 1,923 pages, at least, the cells within 0.5&nbsp;°C of the nearest differ by more than 3&nbsp;°C in their average coldest night, and on 38% by more than 5&nbsp;°C. Each page says what they read: a reading for each weather cell they stand in, at the places' own height, the lowest to the highest. From ten other weather cells up it is the range eight in ten fall in, with the two ends beside it.</li>
+    <li id="spot-inside">A page that chooses its spot takes, of the equally typical places, the one whose average coldest night is nearest the middle of them all; the most records break a tie. A spot kept from before can stand outside the range, and the page says so. Pages older than this rule chose again once, in December 2026, where all their weather cells were read their figure was outside the range or more than 2&nbsp;°C from the middle, and another typical place was nearer it.</li>
     <li>So a spot can depend on a page's past, and two plants with the same records can have different ones. Each page says the day its spot was chosen and the records it had then. A page older than this rule says since when it is known to have read it.</li>
     <li>Its NASA POWER cell (0.5° by 0.625°) must be mostly land, by the same elevation layer. A cell on a coast or an island is averaged with the sea, so up to eleven more candidates within 2&nbsp;°C of the median are tried.</li>
     <li>When none is mostly land, the nearest stands, and the page says what fraction of its POWER cell is land.</li>

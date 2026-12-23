@@ -4,6 +4,7 @@
    * carries a small picture made of the site's own figures and its whole line; on a phone each is a row with a shorter
    * line, which drops detail and never a word that keeps it true (the reviewer's reply 75). Every count is the index's.
    */
+  import { rangeText, spanOf, within } from '$core/alike-words';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
   import YearChart from './YearChart.svelte';
   import { temp, rain, deltaT } from '$core/units';
@@ -25,6 +26,8 @@
   const SILL = 13;
   const gap = $derived(today ? SILL - today.meanLowC : 0);
   const sill = $derived(Math.abs(gap) < 0.05 ? 'the same as' : `${deltaT(Math.abs(gap), u, 1)} ${gap > 0 ? 'warmer' : 'cooler'} than`);
+  /** Round 374: the sentence's own rule (`$core/beside`): within what its typical places read, neither warmer nor cooler is said. */
+  const inside = $derived.by(() => { const s = today && within(today.alike, SILL, u) ? spanOf(today.alike) : null; return s ? `is within what ${s.most ? 'most of ' : ''}its typical places read, ${rangeText(s.lo, s.hi, u, 1)}` : null; });
   const batch = $derived(example?.rows.find((r) => / sown, /.test(r.what)) ?? null);
   const plant = $derived(example?.rows.find((r) => r !== batch) ?? null);
 </script>
@@ -48,7 +51,7 @@
         {@render door('See its year', `Twelve months of days, nights, rain, light, humidity and wind. ${years} years of coldest nights, for most.`, `Twelve months of climate and, for most, ${nights} years of coldest nights.`)}
       </a>
       <a class="d hot" href="{at}{today ? '#s-cultivation' : ''}">
-        <span class="pic" aria-hidden="true">{#if today}<span class="m">Example</span><span>A windowsill whose coldest night is {t(SILL)}: {sill} the average coldest night of the year where it grows wild ({t(today.meanLowC)}).</span>{/if}</span>
+        <span class="pic" aria-hidden="true">{#if today}<span class="m">Example</span><span>A windowsill whose coldest night is {t(SILL)}{#if inside}{' '}{inside}.{:else}: {sill} the average coldest night of the year where it grows wild ({t(today.meanLowC)}).{/if}</span>{/if}</span>
         {@render door('Set it beside where you grow', "Your town's own climate, month by month, or a figure from your greenhouse, windowsill or lamp, beside the plant's habitat.", "Your town's climate, or a figure from your greenhouse, windowsill or lamp.")}
       </a>
     </div>

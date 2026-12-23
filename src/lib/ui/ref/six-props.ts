@@ -16,6 +16,8 @@ export function sixPropsOf(d: Pick<Dossier, 'climate' | 'upstream'>) {
     elevation: c.src.elevation ?? null,
     elevationRange: c.elevationRange ?? null,
     extremes: c.extremes ?? null,
+    /** Round 374: what the other places as typical read. */
+    alike: c.extremes?.lows ? (c.alike ?? null) : null,
     landFraction: c.landFraction ?? null,
     spotPlace: c.place ?? null,
     annualRain: c.annualRain ?? null,

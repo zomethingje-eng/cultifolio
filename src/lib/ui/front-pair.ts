@@ -7,6 +7,7 @@ import { sixAnswers } from './ref/six-answers';
 import { yearLowsOf } from './ref/cold-words';
 import { yearRain } from '$lib/climate/year-rain';
 import type { SixProps } from './ref/six-props';
+import type { Alike } from '../climate/alike';
 import type { SourceSrc } from './ref/source-line';
 import { temp, rain, type Units } from '$core/units';
 
@@ -21,6 +22,8 @@ export type PairSide = {
   coldTypical: number | null;
   /** Whether `coldTypical` is the yearly lows' mean (true) or the cold floor (false). */
   coldIsMean: boolean;
+  /** Round 374: what the plant's other typical places read. */
+  alike?: Alike | null;
   coldRecord: number | null;
   warmHigh: number;
   rainMm: number;
@@ -55,6 +58,7 @@ export function pairSide(slug: string, name: string, six: SixProps | null): Pair
     name,
     coldTypical: floor != null ? (yl ? yl.mean : floor) : null,
     coldIsMean: floor != null && !!yl,
+    alike: six.alike,
     coldRecord: six.extremes?.minAbs ?? null,
     warmHigh: s.heat.warmest.mid,
     rainMm: yearRain(six.months, six.annualRain).mm,
