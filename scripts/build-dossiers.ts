@@ -261,7 +261,7 @@ import { checkSummaryTitles, summaryCheckWords, faultLines, FAULTS_FILE as SUMMA
 import { derivedTally, derivedCsv, derivedWords } from '../src/lib/dossier/derived-dataset';
 import { LEAD_TITLES } from '../src/lib/dossier/sources/wikipedia';
 import type { GrownRule } from '../src/lib/dossier/catalogue';
-import { makeFetcher, fixtureFetcher, isThrottle, gbifTaxonomyAsked, type JsonFetcher } from '../src/lib/dossier/fetch';
+import { makeFetcher, restingFetcher, fixtureFetcher, isThrottle, gbifTaxonomyAsked, type JsonFetcher } from '../src/lib/dossier/fetch';
 import { dayCached, type DayStore } from '../src/lib/dossier/day-cache';
 import { dayBudget, INAT_DAY_BUDGET } from '../src/lib/dossier/day-budget';
 import { writeAtomic, setWriteLedger, ledgerHeld } from './write-atomic';
@@ -3727,7 +3727,8 @@ async function main() {
       const ask = parseOfflineAsk(args.find((a) => a.startsWith('--offline-ask='))?.slice('--offline-ask='.length));
       if ('error' in ask) { console.error(ask.error); process.exit(2); }
       if (dryRun && (ask.power || ask.gbif)) { console.error('--dry-run sends nothing: --offline-ask is for an offline build that writes'); process.exit(2); }
-      const net = ask.power || ask.gbif ? upstream() : closedFetcher;
+      // Round 372: GBIF's rest is sat out, not written on every page of it as a refusal.
+      const net = ask.power || ask.gbif ? restingFetcher(upstream(), ['api.gbif.org'], (l) => console.log(`\n  ${l}`)) : closedFetcher;
       let kept: JsonFetcher | undefined;
       if (bulkDir && !args.includes('--no-api-answers')) {
         // The kept answers are written only by a pass that asks GBIF for them (--offline-ask gbif); any other offline pass reads them.

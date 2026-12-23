@@ -321,6 +321,33 @@ export function makeFetcher(fetchImpl: typeof fetch = fetch): JsonFetcher {
   };
 }
 
+/** At most this many rests in a row for one request: an hour of a host refusing is a refusal. */
+export const RESTS = 6;
+/**
+ * Round 372: a fetcher that sits out a host's rest and asks again, for a pass that writes every page once. A host rested
+ * after a run of 429s was refused at once for every request of the ten minutes, so the pass went on and wrote each page of
+ * them "refused": 2,763 of the pass of 22 December 2026, and 1,938 of those again that night. The rest is kept whole, and
+ * nothing is sent in it; then the host is asked as at the start, its own Retry-After waited each time.
+ */
+export function restingFetcher(f: JsonFetcher, hosts: readonly string[], say: (line: string) => void = () => {}): JsonFetcher {
+  return async <T>(url: string, opts?: FetchOptions): Promise<FetchResult<T>> => {
+    const host = new URL(url).host;
+    let r = await f<T>(url, opts);
+    for (let n = 0; n < RESTS && hosts.includes(host) && r.status === 'refused' && (coolUntil.get(host) ?? 0) > 0; n++) {
+      const until = coolUntil.get(host)!, ms = until - Date.now();
+      if (ms > 0) {
+        if (!restSaid.has(until)) { restSaid.add(until); say(`${host} is rested ${Math.ceil(ms / 60_000)} minutes; the pages wait for it`); }
+        await new Promise((ok) => setTimeout(ok, ms));
+      }
+      // Served by the first to wake; a rest begun since by another request is sat out in its turn.
+      if (coolUntil.get(host) === until) coolUntil.delete(host);
+      r = await f<T>(url, opts);
+    }
+    return r;
+  };
+}
+const restSaid = new Set<number>();
+
 /**
  * A fixture recorded for Wikipedia's REST summary (`rest_v1/page/summary/<title>`: `{ type, title, extract, revision }`),
  * as every test and fixture before round eighty-six recorded it, answers the action API's one-title lead request
