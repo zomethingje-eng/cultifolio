@@ -30,6 +30,8 @@ test('r369b 1: the filters are a sheet on a phone and leave the list where it wa
   await page.keyboard.press('Escape');
   await expect(sheet).toHaveCount(0);
   expect(await y()).toBe(before);
+  // The dialog is shut at once and its close event comes a moment after; a press between the two would only shut it again.
+  await expect(page.locator('.phonebar .filters')).toHaveAttribute('aria-expanded', 'false');
   await press();
   const label = sheet.locator('#bv-rail .choices label').filter({ has: page.locator('input[name=f], input[name=g]') }).first();
   const n = (await label.locator('.n').innerText()).trim();
