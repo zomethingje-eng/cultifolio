@@ -570,6 +570,19 @@
   /** Your own photographs of this species, across every plant of it you own. */
   const myPhotos = $derived(mine.flatMap((a) => collection.photos(a.id).map((p) => ({ ...p, plant: a }))).sort((x, y) => y.d.localeCompare(x.d)));
   let lightbox = $state<number | null>(null);
+  /** Round 381 (Design's reply 14, 4): a reference photograph opened in place. A plain press opens the sheet, whose code is
+   *  asked for then; a middle or modified press, or a page with no script, follows the link to its source, as does a press
+   *  whose code did not come. */
+  let shot = $state.raw<{ Sheet: typeof import('$lib/ui/ref/PhotoSheet.svelte').default; photos: typeof photos; at: (typeof photos)[number]; back: HTMLElement } | null>(null);
+  async function openPhoto(e: MouseEvent, at: (typeof photos)[number], among: typeof photos) {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const back = e.currentTarget as HTMLAnchorElement;
+    try {
+      const { default: Sheet } = await import('$lib/ui/ref/PhotoSheet.svelte');
+      if (back.isConnected) shot = { Sheet, photos: among, at, back };
+    } catch { location.assign(back.href); }
+  }
   let heroFailed = $state(false);
   // Round 156: the strip of small photographs under the name left the page (the pill on the lead and the Photographs section
   // hold them), and with it its wait for the lead (round eighty-six; `afterLead`).
@@ -996,7 +1009,7 @@
          cold pass of round 318 listed it as an image with no size declared). -->
     <div class="hero photo" class:only={photos.length < 2}>
       <!-- One size by surface, not by pixel density (round thirty-five, R2-7; round forty-two, 1). -->
-      <div class="phbox"><a class="phlink" href={hero.page ?? hero.url} rel="noopener"><picture><source media="(max-width: 640px)" srcset={phoneImgUrl(photoOf(hero, 'medium'))} /><img src={leadImgUrl(photoOf(hero, 'large'))} srcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']), heroBig)} sizes={HERO_SIZES} width={hero.width || undefined} height={hero.height || undefined} alt={heroAlt} loading="eager" fetchpriority="high" bind:this={leadImg} use:failedBeforeHydration={() => (heroFailed = true)} use:leadShape /></picture></a>{#if photos.length > 1}<a class="phpill" href="#{myPhotos.length ? 's-photos-open' : 's-photos'}">{photos.length} photographs ›</a>{/if}</div>
+      <div class="phbox"><a class="phlink" href={hero.page ?? hero.url} rel="noopener" onclick={(e) => openPhoto(e, hero, [hero, ...photos.filter((p) => p !== hero)])}><picture><source media="(max-width: 640px)" srcset={phoneImgUrl(photoOf(hero, 'medium'))} /><img src={leadImgUrl(photoOf(hero, 'large'))} srcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']), heroBig)} sizes={HERO_SIZES} width={hero.width || undefined} height={hero.height || undefined} alt={heroAlt} loading="eager" fetchpriority="high" bind:this={leadImg} use:failedBeforeHydration={() => (heroFailed = true)} use:leadShape /></picture></a>{#if photos.length > 1}<a class="phpill" href="#{myPhotos.length ? 's-photos-open' : 's-photos'}">{photos.length} photographs ›</a>{/if}</div>
       <!-- Licence first, then the author's line, whether it was in cultivation, and the day observed, on one line (round
            sixty-two; outside review A12; round eighty-six, review W's W11); a licence the author's line contradicts is said. -->
       <a class="cred" href={hero.page ?? hero.url} rel="noopener">{#if heroCredit.lic}<span class="lic">{heroCredit.lic}{heroCredit.disagree ? '; the author\'s line names another licence' : ''}</span>{/if}<span class="by">{heroCredit.whoAlone}<span class="xtra">{markWords(hero) ? ` · ${markWords(hero)}` : ''}{#if hero.observedOn}{' · '}<span class="nobr">observed {hero.observedOn}</span>{/if}</span></span></a>
@@ -1542,7 +1555,7 @@
         {#if noneN}<button type="button" aria-pressed={photoKind === 'none'} onclick={() => (photoKind = 'none')}>{NONE_WORDS.row} · {noneN}</button>{/if}
       </div>
     {/if}
-    <Photos {photos} name={d.name.scientific} strip lead upstream={d.upstream} kind={photoKind} />
+    <Photos {photos} name={d.name.scientific} strip lead upstream={d.upstream} kind={photoKind} onphoto={openPhoto} />
     </Fold>
   {:else}
     <!-- Why there is no photograph, here and not as the page's hero (round sixty; visitor 12). -->
@@ -1558,6 +1571,7 @@
   {#if photoGaps && photos.length}
     <p class="small muted">Photographs: {photoGaps.clause} when this page was built. What is shown came from the sources that answered.</p>
   {/if}
+  {#if shot}<shot.Sheet photos={shot.photos} at={shot.at} name={d.name.scientific} back={shot.back} onclose={() => (shot = null)} />{/if}
   {#if lightbox != null && myPhotos.length}
     <!-- Round 208: asked when a photograph of your own is opened, not in the page's first download. -->
     {#await import('$lib/ui/Lightbox.svelte') then { default: Lightbox }}

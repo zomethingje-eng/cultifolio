@@ -7,6 +7,8 @@
  *   (`showable`) at its kept thumbnail (the gallery) and `photoAt(thumb, 'small')` (the strip); the lead (`heroOf`) at
  *   `photoOf(lead, 'medium' | 'large')` and each address of `srcsetOf(shownAt(lead), ['medium', 'large'])`; compare's
  *   lead at its thumbnail;
+ *   Round 381: a photograph opened in place (src/lib/ui/ref/PhotoSheet.svelte) asks the lead's same srcset, and any other at
+ *   its kept thumbnail;
  * - an index row (the front page, browse, genus, family and region pages, the plant pages, the lead figure): its thumb as
  *   kept, and `photoAt(thumb, 'square' | 'small' | 'medium')`.
  *

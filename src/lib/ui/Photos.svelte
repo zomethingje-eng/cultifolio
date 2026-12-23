@@ -7,7 +7,7 @@
   import { markWords, UNMARKED_WORDS, CULTIVATED_WORDS, NONE_WORDS } from '$lib/ui/ref/photos';
   // `upstream`: the page's record of sources, for the day each source's credits were read (round eighty-five, the owner's
   // decision 7); `lead`: the lead photograph's credit is said first, as it is shown above the gallery, not in it.
-  let { photos, name, strip = false, upstream = {}, lead = false, kind = 'all' }: { photos: Photo[]; name: string; strip?: boolean; upstream?: CreditUp; lead?: boolean; kind?: 'all' | 'wild' | 'cult' | 'none' } = $props();
+  let { photos, name, strip = false, upstream = {}, lead = false, kind = 'all', onphoto }: { photos: Photo[]; name: string; strip?: boolean; upstream?: CreditUp; lead?: boolean; kind?: 'all' | 'wild' | 'cult' | 'none'; /** Round 381: a plain press opens the photograph in place, among those shown and then the rest; without it, or with a modifier key, the link goes to its source. */ onphoto?: (e: MouseEvent, p: Photo, among: Photo[]) => void } = $props();
   // "Wild" is what a source says, not what it leaves unsaid: iNaturalist marks each photograph; Commons and GBIF media
   // carry no flag, so those go unsaid rather than captioned as wild (round thirty, R2-12).
   const wild = $derived(photos.filter((p) => !p.captive));
@@ -37,6 +37,7 @@
     return KINDS.filter((x) => kind === 'all' || x.k === kind).map((x) => { const n = Math.min(kind === 'all' ? LIMIT : TOTAL, left); const shown = spreadByObserver(rest.filter(x.is), n).slice(0, n); left -= shown.length; return { ...x, n: photos.filter(x.is).length, shown }; }).filter((r) => r.shown.length);
   });
   const shown = $derived(showAll ? rest.filter((p) => kind === 'all' || (KINDS.find((x) => x.k === kind)?.is(p) ?? false)) : rows.flatMap((r) => r.shown));
+  const order = $derived([...(hero ? [hero] : []), ...shown, ...rest.filter((p) => !shown.includes(p))]);
   // A credit names its licence only when the attribution does not already, and says so when the two disagree: one helper
   // for the gallery, compare and the tests (round sixty-two; outside review A35).
   const credit = (p: Photo) => photoCredit(p);
@@ -65,7 +66,7 @@
     {#if showAll}
     <div class="grid">
       {#each shown as p, i (p.src + p.id)}
-        <a class="ph" href={p.page ?? p.url} rel="noopener" title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{p.captive === true ? 'cultivated, ' : ''}{credit(p)}: {name}{p.captive ? ', in cultivation' : ''}, photograph {i + 1} of {shown.length}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} /><span class="pcap">{#if p.captive === true}<span class="tag">cultivated</span>{/if}<!-- round 176: no "wild" tag; the mark is only "not captive" (finding 67.4) --><span class="pcr">{credit(p)}</span></span><span class="nope">did not load</span></a>
+        <a class="ph" href={p.page ?? p.url} rel="noopener" onclick={(e) => onphoto?.(e, p, order)} title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{p.captive === true ? 'cultivated, ' : ''}{credit(p)}: {name}{p.captive ? ', in cultivation' : ''}, photograph {i + 1} of {shown.length}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} /><span class="pcap">{#if p.captive === true}<span class="tag">cultivated</span>{/if}<!-- round 176: no "wild" tag; the mark is only "not captive" (finding 67.4) --><span class="pcr">{credit(p)}</span></span><span class="nope">did not load</span></a>
       {/each}
     </div>
     {:else}
@@ -73,7 +74,7 @@
     <p class="rowhead" id="photos-{r.k}">{r.label} · {r.n}</p>
     <div class="grid">
       {#each r.shown as p, i (p.src + p.id)}
-        <a class="ph" href={p.page ?? p.url} rel="noopener" title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{p.captive === true ? 'cultivated, ' : ''}{credit(p)}: {name}{p.captive ? ', in cultivation' : ''}, photograph {i + 1} of {r.shown.length}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} /><span class="pcap">{#if p.captive === true}<span class="tag">cultivated</span>{/if}<!-- round 176: no "wild" tag; the mark is only "not captive" (finding 67.4) --><span class="pcr">{credit(p)}</span></span><span class="nope">did not load</span></a>
+        <a class="ph" href={p.page ?? p.url} rel="noopener" onclick={(e) => onphoto?.(e, p, order)} title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{p.captive === true ? 'cultivated, ' : ''}{credit(p)}: {name}{p.captive ? ', in cultivation' : ''}, photograph {i + 1} of {r.shown.length}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} /><span class="pcap">{#if p.captive === true}<span class="tag">cultivated</span>{/if}<!-- round 176: no "wild" tag; the mark is only "not captive" (finding 67.4) --><span class="pcr">{credit(p)}</span></span><span class="nope">did not load</span></a>
       {/each}
     </div>
     {/each}
