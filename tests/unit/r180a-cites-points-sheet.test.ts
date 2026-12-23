@@ -1,8 +1,9 @@
 /**
  * Round 180 (docs/REVIEW-ROUND-180.md; the review hand-off's round 82): something a society can use.
  *
- * - A species whose CITES line says Appendix I or II has its record points shown and published rounded to 0.1 degree:
- *   the served copy and the export, never the stored dossier, and no figure moves (82.1). "Not decided" rounds nothing.
+ * - A species whose CITES line says Appendix I, II or III, or that its listing is not decided (both since round 377; on 51e2f36e
+ *   those two rounded nothing), has its record points shown and published rounded to 0.1 degree: the served copy and the
+ *   export, never the stored dossier, and no figure moves (82.1).
  * - The genus sheet's and the CSV's three columns: the records the climate rests on, the rain a year and the season, kept
  *   small in the browse table and empty, never 0, where the index holds none (82.2).
  * - /about/how and /about/formats say both.
@@ -12,7 +13,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { asServed, roundedFor, roundDeg, withRoundedPoints, CITES_ROUND_DEG } from '$core/cites-points';
+import { asServed, roundedFor, roundDeg, roundedWords, withRoundedPoints, CITES_ROUND_DEG } from '$core/cites-points';
 import { buildBundle } from '../../scripts/export-corpus-lib';
 import { browseTableOf, habitatAt, SEASON_LETTER } from '$lib/browse/table';
 import { columns } from '$lib/browse/csv';
@@ -29,13 +30,14 @@ for (const q of [COPIAPOA.centroid, COPIAPOA.climate.at]) { q.lat = finer(q.lat)
 const onTenth = (x: number) => Math.abs(x * 10 - Math.round(x * 10)) < 1e-9;
 
 describe('82.1: the points of a CITES Appendix I or II species, rounded where shown', () => {
-  it('which pages: the page\'s own Appendix I or II, or a subspecies listed apart; never not decided or not asked', () => {
+  it('which pages: the page\'s own Appendix, a subspecies listed apart, or not decided; never not asked', () => {
     expect(roundedFor({ status: 'ok', appendix: 'II' })).toBe('II');
     expect(roundedFor({ status: 'ok', appendix: 'I' })).toBe('I');
-    expect(roundedFor({ status: 'ok', appendix: 'III' })).toBeNull();
-    expect(roundedFor({ status: 'none', infra: [{ appendix: 'I' }] })).toBeNull();
+    expect(roundedFor({ status: 'ok', appendix: 'III' })).toBe('III');
+    expect(roundedFor({ status: 'none' })).toBeNull();
+    expect(roundedFor({ status: 'none', infra: [{ appendix: 'III' }] })).toBe('III');
     expect(roundedFor({ status: 'ok', appendix: 'II', infra: [{ appendix: 'I' }] })).toBe('I');
-    expect(roundedFor({ status: 'undecided' })).toBeNull();
+    expect(roundedFor({ status: 'undecided' })).toBe('undecided');
     expect(roundedFor({ status: 'skipped' })).toBeNull();
     expect(roundedFor(null)).toBeNull();
     expect(CITES_ROUND_DEG).toBe(0.1);
@@ -55,6 +57,20 @@ describe('82.1: the points of a CITES Appendix I or II species, rounded where sh
     const figures = ({ at: _a, cell: _c, edge: _e, ...rest }: Record<string, unknown>) => rest;
     expect(figures(r.climate)).toEqual(figures(COPIAPOA.climate));
     expect(r.occurrences.nOpenInRange).toBe(COPIAPOA.occurrences.nOpenInRange);
+  });
+  it('round 377: Appendix III and not decided are rounded whole, and the page says which', () => {
+    const read = (cites: object) => asServed({ ...COPIAPOA, cites });
+    const euphorbia = { status: 'undecided', detail: 'CITES lists the succulent species of Euphorbia (Euphorbia spp., Appendix II); Kew gives this one no life form' };
+    for (const c of [{ status: 'ok', appendix: 'III' }, euphorbia, { status: 'undecided', detail: 'x' }]) {
+      const r = read(c);
+      for (const p of r.occurrences.open) { expect(onTenth(p[0])).toBe(true); expect(onTenth(p[1])).toBe(true); }
+      for (const p of [r.centroid, r.climate.at]) { expect(onTenth(p.lat)).toBe(true); expect(onTenth(p.lon)).toBe(true); }
+    }
+    expect(read(euphorbia).occurrences.pointsRounded).toEqual({ deg: 0.1, undecided: true });
+    expect(roundedWords({ deg: 0.1 }, euphorbia)).toBe('CITES lists the succulent species of Euphorbia. Whether this is one is not decided here, so its points are rounded to 0.1°.');
+    expect(roundedWords({ deg: 0.1 }, { status: 'undecided', detail: 'x' })).toBe('Whether CITES lists this plant is not decided here, so its points are rounded to 0.1°.');
+    expect(roundedWords({ deg: 0.1, appendix: 'III' }, { status: 'ok', appendix: 'III' })).toContain('because CITES lists this plant in Appendix III.');
+    expect(roundedWords({ deg: 0.1, appendix: 'III' }, { status: 'none' })).toContain('a subspecies or variety of this plant');
   });
   it('a page not listed is the same object', () => {
     const d = { ...COPIAPOA, cites: { status: 'none', read: 'x' } };

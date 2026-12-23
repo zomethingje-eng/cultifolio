@@ -1,26 +1,35 @@
 /**
- * Record points rounded for species CITES lists in Appendix I or II (round 180; the review hand-off's round 82, finding
+ * Record points rounded for species CITES lists, or may list (round 180; the review hand-off's round 82, finding
  * 82.1). The points are public at GBIF already, but some of the growers' societies object to any republication of exact
- * localities of collected plants. So where a page's CITES line says Appendix I or II (the page's own listing, or one of
- * its subspecies or varieties listed apart), each record point is shown and published rounded to a tenth of a degree
+ * localities of collected plants. So where a page's CITES line says Appendix I, II or III (the page's own listing, or one of
+ * its subspecies or varieties listed apart), or says the listing is not decided, each record point is shown and published rounded to a tenth of a degree
  * (about 10 km): on the map, in /api/dossier and in the export bundle. So is every other place a page gives (round 375).
  *
  * Only what is shown changes. The dossier stored in the corpus keeps the exact points, which the offline checks read
  * (the range test, the default-coordinate check), and every figure was worked out from the exact records, so no figure
- * changes. "Not decided" and "not asked" round nothing: the page does not say the species is listed (rule 3), and the
- * page says beside the map which rule applied.
+ * changes. The page says beside the map which rule applied. Appendix III and "not decided" since round 377 (the reviewer's
+ * reply 94): South Africa listed the whole genus Conophytum in Appendix III for the trade in it, and CITES lists the succulent
+ * species of Euphorbia, which no source read here tells apart. "Not asked" rounds nothing.
  */
 
 /** The step the points are rounded to, in degrees. */
 export const CITES_ROUND_DEG = 0.1;
 
-type CitesLike = { status?: string; appendix?: string; infra?: ReadonlyArray<{ appendix?: string }> } | null | undefined;
+type CitesLike = { status?: string; appendix?: string; detail?: string; infra?: ReadonlyArray<{ appendix?: string }> } | null | undefined;
 
-/** The Appendix the rounding is for ('I' before 'II'), or null where the page's CITES line says neither. */
-export function roundedFor(c: CitesLike): 'I' | 'II' | null {
-  if (!c || c.status !== 'ok') return null;
-  const apps = [c.appendix, ...(c.infra ?? []).map((i) => i.appendix)];
-  return apps.includes('I') ? 'I' : apps.includes('II') ? 'II' : null;
+export type RoundedFor = 'I' | 'II' | 'III' | 'undecided';
+/** What the rounding is for: the strictest Appendix of the page's line, else that its listing is not decided; null where the line says neither. */
+export function roundedFor(c: CitesLike): RoundedFor | null {
+  if (!c) return null;
+  const apps = [c.status === 'ok' ? c.appendix : undefined, ...(c.infra ?? []).map((i) => i.appendix)];
+  return (['I', 'II', 'III'] as const).find((a) => apps.includes(a)) ?? (c.status === 'undecided' ? 'undecided' : null);
+}
+
+/** Why a page's points are rounded, as it says beside its map (the reviewer's reply 94, 2). */
+export function roundedWords(r: { deg: number; appendix?: string }, c: CitesLike): string {
+  if (r.appendix) return `The points and the marker are shown rounded to ${r.deg}° (about 10\u00a0km), here and in the published file, because CITES lists ${c?.status === 'ok' ? 'this plant' : 'a subspecies or variety of this plant'} in Appendix ${r.appendix}.`;
+  const genus = /^CITES lists the succulent species of (\S+) \(/.exec(c?.detail ?? '')?.[1], so = `is not decided here, so its points are rounded to ${r.deg}°.`;
+  return genus ? `CITES lists the succulent species of ${genus}. Whether this is one ${so}` : `Whether CITES lists this plant ${so}`;
 }
 
 /** One coordinate to the tenth, never "-0". */
@@ -40,7 +49,7 @@ type Placed = {
   climate?: { cell?: string; at?: { lat: number; lon: number }; edge?: ReadonlyArray<readonly [number, number, unknown]> };
 };
 /**
- * The dossier with every place in it rounded where its CITES line says Appendix I or II, else the same object. A copy: the
+ * The dossier with every place in it rounded where `roundedFor` says so, else the same object. A copy: the
  * stored dossier is not changed. `pointsRounded` says on the copy that it was done, for the map's line, and that it need
  * not be done again.
  */
@@ -51,7 +60,7 @@ export function withRoundedPoints<D>(d: D): D {
   const { occurrences: o, centroid: m, climate: c } = x, at = c?.at && place(c.at);
   return {
     ...(d as object),
-    ...(o ? { occurrences: { ...o, ...(o.open ? { open: o.open.map((p) => (typeof p[0] === 'number' && typeof p[1] === 'number' ? [roundDeg(p[0]), roundDeg(p[1]), ...p.slice(2)] : [...p])) } : {}), pointsRounded: { deg: CITES_ROUND_DEG, appendix: app } } } : {}),
+    ...(o ? { occurrences: { ...o, ...(o.open ? { open: o.open.map((p) => (typeof p[0] === 'number' && typeof p[1] === 'number' ? [roundDeg(p[0]), roundDeg(p[1]), ...p.slice(2)] : [...p])) } : {}), pointsRounded: { deg: CITES_ROUND_DEG, ...(app === 'undecided' ? { undecided: true } : { appendix: app }) } } } : {}),
     ...(m ? { centroid: { ...place(m), ...(m.how ? { how: `${m.how}; shown rounded to ${CITES_ROUND_DEG}°, as its points are` } : {}) } } : {}),
     ...(at ? { climate: { ...c, at, ...(c.cell ? { cell: `${at.lat},${at.lon}` } : {}), ...(c.edge ? { edge: c.edge.map(([a, b, how]) => [roundPlace(a), roundPlace(b), how]) } : {}) } } : {})
   } as D;

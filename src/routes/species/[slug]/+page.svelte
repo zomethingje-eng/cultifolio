@@ -18,6 +18,7 @@
   import UnitSwitch from '$lib/ui/ref/UnitSwitch.svelte';
   import HabitatLine from '$lib/ui/ref/HabitatLine.svelte';
   import { besideHabitat, coldBeside } from '$core/beside';
+  import { roundedWords } from '$core/cites-points';
   import { zoneWords } from '$core/alike-words';
   import SetBeside from '$lib/ui/ref/SetBeside.svelte';
   import { sixPropsOf } from '$lib/ui/ref/six-props';
@@ -1320,7 +1321,7 @@
        flowering ran on under the small map and left a screen of empty space under the large one. -->
   {#if handKeys.length}<p class="wgline" id="hand-key-line">{#each handKeys as k, i (k.key)}{i ? ' ' : ''}The records and photographs are read under GBIF's key <a href="https://www.gbif.org/species/{k.key}" rel="noopener">{k.key}</a> ({k.name}), matched to this page by hand, not by the rule, on <a href="/about/corrections#hand-keys">the hand list</a>.{/each}</p>{/if}
   {#if d.occurrences.nOpenInRange && d.climate.status === 'ok'}<p class="wgline" id="records-line">{d.occurrences.nOpenInRange.toLocaleString('en-GB')} open record{d.occurrences.nOpenInRange === 1 ? '' : 's'} shown of {(d.occurrences.nOpenInRange + (d.occurrences.nRestrictedInRange ?? 0)).toLocaleString('en-GB')} in range · the climate rests on the {d.climate.records.toLocaleString('en-GB')} placed {coarse ? `only to within ${coarse.km}\u00a0km` : 'to within 10\u00a0km'}</p>{/if}
-  {#if d.occurrences.pointsRounded}<p class="wgline" id="points-rounded">The points and the marker are shown rounded to {d.occurrences.pointsRounded.deg}° (about 10&nbsp;km), here and in the published file, because CITES lists this plant in Appendix {d.occurrences.pointsRounded.appendix}. Its figures are worked out from the exact records, as GBIF publishes them. <a href="/about/how#cites-points">Why</a></p>{/if}
+  {#if d.occurrences.pointsRounded}<p class="wgline" id="points-rounded">{roundedWords(d.occurrences.pointsRounded, d.cites)} Its figures are worked out from the exact records, as GBIF publishes them. <a href="/about/how#cites-points">Why</a></p>{/if}
       <div class="wglist">
     {#if kewArea}<div class="wide" id="kew-area"><b>Range in Kew's words</b>“{kewArea}”<span class="small muted">{' · '}quoted from WCVP, RBG Kew (CC BY 3.0); not derived here</span></div>{/if}
     {#if kewSpot}<div class="wide" id="kew-spot"><b>Where the climate is read</b>Kew names {kewSpot.named}. The typical spot for the habitat's figures is in {kewSpot.place}.<span class="small muted">{' · '}Both are as their sources give them. Neither is moved.</span></div>{/if}

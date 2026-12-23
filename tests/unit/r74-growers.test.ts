@@ -25,6 +25,7 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['src/lib/core/arch.ts', /Cactus or succulent|cacti and succulents|Bulb, tuber or caudex|bulbs, tubers and caudiciforms/],
   // the groups' agreement with Kew's lifeform, and Kew's own words quoted (round eighty-one, the owner's decision on D2)
   // the search's generic nouns, listed
+  ['src/lib/core/cites-points.ts', /CITES lists the succulent species of/], // round 377: CITES's own listing, "Euphorbia spp. (succulent species only)"
   ['src/lib/core/search.ts', /^(bulb|cactus|succulent)$/],
   // Round eighty-four: /about/how rewritten as lists; the same facts, each pattern its own.
   ['src/routes/about/how/+page.svelte', /care groups, such as "cactus or succulent"|The groups: cactus or succulent; bulb, tuber or caudex;/],

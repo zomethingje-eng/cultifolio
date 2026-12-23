@@ -1,5 +1,5 @@
 /**
- * Round 377: no file in the repository gives a plant in CITES Appendix I or II a position finer than a tenth of a degree.
+ * Round 377: no file in the repository gives a plant CITES lists, or may list, a position finer than a tenth of a degree.
  * The repository is public, and the site rounds those plants' positions wherever it serves them (r180a). Reads every file git
  * holds or is about to:
  * 1. a species file, or a line of species files: its record points, its marker, its climate's spot and the edge records, and
@@ -7,8 +7,7 @@
  * 2. any other text: no line that names a listed plant holds a latitude and a longitude of two decimals or more;
  * 3. no archive, which this test could not read.
  * A failure names the file and the line and never the position. The listed plants are fixtures/listed-names.json: every
- * genus whose species in the reference are all listed, and the listed species of the others. A plant whose listing the site
- * does not decide is not among them.
+ * genus whose species in the reference are all listed or not decided, and those of the others (scripts/dev/r377-listed-names.py).
  */
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';

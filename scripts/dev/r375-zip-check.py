@@ -1,4 +1,4 @@
-"""The finished export, read back: no species CITES lists in Appendix I or II is placed more finely than a tenth of a degree
+"""The finished export, read back: no species CITES lists, or whose listing is not decided, is placed more finely than a tenth of a degree
 in any file of it (round 375). The listing and the fine positions are read from the stored pages, not from the zip, and by
 this file's own reading, not the site's. Counts only: no position is printed.
 
@@ -15,7 +15,7 @@ PAIR = re.compile(r'(-?\d{1,2}\.\d{2,})\s*[°NS]*\s*,\s*(-?\d{1,3}\.\d{2,})')
 
 def listed(d):
     c = d.get('cites') or {}
-    return c.get('status') == 'ok' and bool({'I', 'II'} & {c.get('appendix'), *[i.get('appendix') for i in c.get('infra') or []]})
+    return c.get('status') == 'undecided' or bool(c.get('infra')) or (c.get('status') == 'ok' and c.get('appendix') in ('I', 'II', 'III'))
 
 def fine(o, path=''):
     """Every fine position in a value: a lat with a lon, an array that opens with two such numbers, or a pair in words."""
