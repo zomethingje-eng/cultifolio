@@ -468,7 +468,7 @@
       {#if collection.grower?.key}<a class="btn" href="/growers/mine" id="settings-my-reports">My reports</a>{/if}
       <InstallButton cls="btn" />
     </div>
-    <!-- Round 177 (70.11): what the site uses of the browser's allowance, and whether the browser has promised to keep it. -->
+    <!-- Round 177 (70.11): where the collection is saved, what the site uses of the browser's allowance, and what the browser says of keeping it. -->
     <StorageFacts />
   </div>
 </div>

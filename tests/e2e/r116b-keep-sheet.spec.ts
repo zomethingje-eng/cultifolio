@@ -44,7 +44,7 @@ test.describe('in Safari on an iPhone', () => {
     await expect(page.locator('dialog.keep')).toBeHidden(); // not again before the week is out
     // The list's line, true of an iPhone, opens it.
     const line = page.locator('#storage-notice');
-    await expect(line).toContainText('Kept in Safari on this device only, which may delete it after seven days unused');
+    await expect(line).toContainText('Saved in Safari on this device only, which may delete it after seven days unused');
     await line.getByRole('button', { name: 'keep your plants' }).click();
     await expect(page.locator('dialog.keep')).toBeVisible();
   });

@@ -32,6 +32,6 @@ export function markShown(now = Date.now()): void {
 /** The list's storage line, true of the device it is read on. */
 export function storageWords(iosSafari: boolean): { lead: string; act: string } {
   return iosSafari
-    ? { lead: 'Kept in Safari on this device only, which may delete it after seven days unused:', act: 'keep your plants' }
-    : { lead: 'Kept in this browser only:', act: 'back up or install the app' };
+    ? { lead: 'Saved in Safari on this device only, which may delete it after seven days unused:', act: 'keep your plants' }
+    : { lead: 'Saved in this browser only:', act: 'back up or install the app' };
 }

@@ -34,7 +34,7 @@ describe('r116a sheetDue', () => {
 
 describe('r116a the list\'s line', () => {
   it('true of the device it is read on', () => {
-    expect(storageWords(true)).toEqual({ lead: 'Kept in Safari on this device only, which may delete it after seven days unused:', act: 'keep your plants' });
+    expect(storageWords(true)).toEqual({ lead: 'Saved in Safari on this device only, which may delete it after seven days unused:', act: 'keep your plants' });
     expect(storageWords(false).act).toBe('back up or install the app');
   });
 });

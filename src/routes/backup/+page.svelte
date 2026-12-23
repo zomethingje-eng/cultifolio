@@ -11,7 +11,8 @@
   import { sync } from '$lib/db/open';
   import { heldWords } from '$lib/ui/held-words';
   import { listWords, plural, some } from '$lib/ui/words';
-  import { keepWorking } from '$lib/ui/grow/example.svelte';
+  import { example, keepWorking } from '$lib/ui/grow/example.svelte';
+  import { KEEP_LOCAL, KEEP_SYNC } from '$lib/ui/keep-words';
   import { daysSince, localDateOf } from '$core/dates';
   import { today as day } from '$lib/ui/day.svelte';
   import { iosInBrowser } from '$lib/ui/grow/ios';
@@ -251,11 +252,14 @@
   <!-- Skipped and counted (round sixty-seven; triage-66 R10): the change stays in the log and in a backup, and is not folded. -->
   <p class="notice" id="bk-malformed">{collection.malformed === 1 ? 'One change' : `${collection.malformed} changes`} in this device's log could not be read and {collection.malformed === 1 ? 'is' : 'are'} not shown. {collection.malformed === 1 ? 'It stays' : 'They stay'} in the log, and in a backup.</p>
 {/if}
-{#if collection.persisted !== true && collection.ready && collection.accessions.length}<!-- nothing to keep, nothing to ask (round eighty-two; the independent review's 15) -->
-  <!-- Its room held, unseen, while the browser's answer is awaited (round eighty-seven, the owner's third predeploy): the
-       collection opened first and the answer came after, and the notice arriving moved the whole page down under a press
-       on "Merge into this device" in Safari's engine, which lost the press (smoke-1's backup). -->
-  <div class="cult warn" class:hold={collection.persisted === null} aria-hidden={collection.persisted === null ? 'true' : undefined}><div class="body"><!-- The outcome first, warmly; the browser's rule kept (round sixty; the grower review, §3). -->{#if ios}<b>Your plants are kept in Safari on this device only.</b> Safari may delete a site's storage after seven days unused, and the Home Screen app keeps a collection of its own, apart from Safari's. Take a backup and keep it off this device, or turn on sync. <button class="linkish" type="button" onclick={() => (keepSheet.open = true)}>Keep your plants</button>{:else if inApp}<b>Your plants live only on this device.</b> The browser has not promised to keep this app's storage. Take a backup now and then and keep it somewhere else, or turn on sync.{:else}<b>Your plants live only in this browser.</b> Take a backup now and then: a browser can clear storage for sites you rarely open, and has not promised to keep this one's. Installing the app is one of the things a browser weighs before it promises. <InstallButton how />{/if}</div></div>
+{#if collection.ready && collection.accessions.length}<!-- nothing to keep, nothing to ask (round eighty-two; the independent review's 15) -->
+  <!-- Its room held, unseen, until it is known whether sync is on (round eighty-seven, the owner's third predeploy, for the
+       browser's answer it read until round 380): the collection opened first and the answer came after, and the notice
+       arriving moved the whole page down under a press on "Merge into this device" in Safari's engine, which lost the
+       press (smoke-1's backup). Both sentences share one cell, so sync's shorter one moves nothing either. The browser's
+       own answer is under "What this browser says" below: it is no reason to leave this out. -->
+  {#snippet extra()}{#if ios}{' '}In Safari that is after seven days of use without opening the site; the Home Screen app is not cleared that way, and keeps a collection of its own, apart from Safari's. <button class="linkish" type="button" onclick={() => (keepSheet.open = true)}>Keep your plants</button>{:else if !inApp}{' '}Installing the app is one of the things a browser weighs in what it clears. <InstallButton how />{/if}{/snippet}
+  <div class="cult warn" id="bk-where" class:hold={!example.settled} aria-hidden={!example.settled ? 'true' : undefined}><div class="body whereslot">{#if sync.configured}<span class="unseen" aria-hidden="true" inert>{KEEP_LOCAL}{@render extra()}</span><span>{KEEP_SYNC}</span>{:else}<span>{KEEP_LOCAL}{@render extra()}</span>{/if}</div></div>
 {/if}
 
 <div class="secrule"><h2>Take a backup</h2><div class="line"></div><span class="n">{lastBackup ? `last ${ago(lastBackup)}${lastFrom === 'restore' ? ', restored from a file' : ''}` : 'never'}</span></div>
@@ -286,7 +290,7 @@
   </div>
 </div>
 
-<StorageFacts />
+<StorageFacts where={!collection.accessions.length} />
 
 <div class="secrule"><h2>Restore</h2><div class="line"></div></div>
 <div class="cult">
@@ -366,8 +370,11 @@
   .faint { color: var(--ink3); }
   .warn { margin-top: 14px; border-bottom: 1px solid var(--rule); }
   .warn.hold { visibility: hidden; }
+  /* Both answers in one cell: sync's shorter sentence keeps the room of the other (round 380). */
+  .whereslot { display: grid; }
+  .whereslot > span { grid-area: 1 / 1; }
+  .whereslot > .unseen { visibility: hidden; }
   .warn .body { padding: 10px 0; font-size: var(--fs-md); color: var(--ink2); font-family: var(--ui); }
-  .warn .body b { color: var(--ink); }
   .preview { border-top: 1px solid var(--rule); padding: 0 0 14px; }
   .preview .factgrid { margin: 14px 0 12px; box-shadow: none; grid-template-columns: 1fr 1fr; }
   .preview .factgrid > div { font-size: var(--fs-md); font-family: var(--ui); }

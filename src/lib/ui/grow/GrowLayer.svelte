@@ -20,6 +20,8 @@
   import { backupReminder, pageSaysKeeping, nudgeHidden, nudgeDue, nudgePutAwayAt } from '$lib/ui/backup-reminder.svelte';
   import { readSince } from '$lib/ui/backup-since';
   import { frost } from '$lib/ui/frost.svelte';
+  import { example } from './example.svelte';
+  import { KEEP_SHORT, KEEP_SYNC } from '$lib/ui/keep-words';
 
   const PERSIST = 'cultifolio.persistAfterFirst';
   const n = $derived(collection.ready ? collection.accessions.length : 0);
@@ -58,15 +60,15 @@
   $effect(() => {
     // Round 119 (MYPLANTS 27 b): not over a toast that offers something, such as the first plant's "Added as · Undo",
     // which it replaced at once on a new device; said when that one has gone.
-    if (answer === null || navigating.to || toast.action) return;
-    const ok = answer;
+    if (answer === null || navigating.to || toast.action || !example.settled) return; // sync's key read first: the words turn on it (round 380)
     answer = null;
     // A refusal asks for a backup only where no line on the page does, and only while there is neither a backup nor sync
     // (round eighty-two; the independent review's 15: said on My plants straight after a restore, beside two more).
-    // A grower's words (round eighty-four, the merge; outside review A13: "has not promised to keep your data" meant
-    // nothing to a grower): what the refusal means for them.
-    const ask = !ok && lastBackup === null && !sync.configured && !pageSaysKeeping(page.url.pathname);
-    toast.show(ok ? 'This browser has promised to keep your plants.' : ask ? 'This browser may clear your plants to free space: take a backup now and then.' : 'This browser may clear your plants to free space.', 10000, ask ? { label: 'Back up', run: () => { location.href = '/backup'; } } : null);
+    // Where the plants are, whatever the browser answered (round 380; the reviewer's reply 91): "This browser has promised
+    // to keep your plants" read as a guarantee, and a cleared site or a private window erases them all the same. The
+    // answer itself is on Backup and Settings, under what the browser says.
+    const ask = lastBackup === null && !sync.configured && !pageSaysKeeping(page.url.pathname);
+    toast.show(sync.configured ? KEEP_SYNC : ask ? `${KEEP_SHORT} Keep a backup.` : 'Saved in this browser only, unless you turn on sync.', 10000, ask ? { label: 'Back up', run: () => { location.href = '/backup'; } } : null);
     writeSetting(PERSIST, 'device', '1'); // asked again next time if the browser refuses the write: harmless
   });
   /**

@@ -201,7 +201,7 @@ test('r62ba grower: in forced colours the front page\'s catalogue rows and strip
 
 /* ---- /plants: the keep line and the list arrive together (triage-self N10) ---- */
 
-test('r62ba N10: on /plants the "Kept in this browser only" line is drawn with the list, not a moment after it', async ({ page }) => {
+test('r62ba N10: on /plants the "Saved in this browser only" line is drawn with the list, not a moment after it', async ({ page }) => {
   // The order each first appears in, from before the page's own scripts run: the first pass drew the rows, then the line
   // above them once the browser answered `persist()`, and the rows moved 26 px down (CLS 0.011 to 0.020).
   await page.addInitScript(() => {

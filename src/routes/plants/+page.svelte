@@ -39,6 +39,7 @@
   import TrySample from '$lib/ui/grow/TrySample.svelte'; // round sixty-three, V2: the example at the head of the empty page
   import { addLeavesExample, example, enterExample, notEnteredWords } from '$lib/ui/grow/example.svelte';
   import { CLOSED_WORDS, PAGE_IN_DEMO } from '$lib/db/demo';
+  import { KEEP_SHORT } from '$lib/ui/keep-words';
   import SelectMode from '$lib/ui/grow/SelectMode.svelte';
   import PlantsFoot from '$lib/ui/grow/PlantsFoot.svelte';
   import { backupReminder, hideNudge } from '$lib/ui/backup-reminder.svelte';
@@ -85,10 +86,10 @@
     await collection.follow(slug, e.name, e.gbif ?? null, true);
     wantMsg = { text: `Added ${e.name} to your wanted list.`, undo: async () => { await collection.follow(slug, e.name, e.gbif ?? null, false); wantMsg = { text: `Took ${e.name} off your wanted list.` }; } };
   }
-  /** The storage warning can be put away for this tab's life only; the browser's promise has not changed, so it comes back on the next visit. */
+  /** The storage warning can be put away for this tab's life only: the space is still short, so it comes back on the next visit. */
   let storageNoticeHidden = $state(false);
-  // The amber notice is for storage that is actually running out: under 50 MB left, or nine tenths used. A browser that
-  // merely has not promised to keep the data gets one quiet line under the count instead.
+  // The amber notice is for storage that is actually running out: under 50 MB left, or nine tenths used. A
+  // collection that is merely in this browser alone gets one quiet line under the count instead.
   let storageLow = $state(false);
   /** The browser's storage estimate has answered, or cannot (round 280: the storage notice is one of the keeping lines). */
   let estimateRead = $state(false);
@@ -207,17 +208,15 @@
   const photoDays = $derived(photoDueDays(day.current));
   const noPhoto = (a: Accession) => photoDue(a, collection, photoDays);
   const noPhotoN = $derived(collection.accessions.filter(noPhoto).length);
-  // The keep line below reads `persisted`, which the collection asks the browser for once it is open: drawn a moment after the
-  // list, it moved the list 26 px down (CLS 0.011 to 0.020). The list waits for that answer, a few milliseconds in Chromium,
-  // and at most a quarter of a second where the browser asks the grower first (round sixty-two; the self-review's N10, the
-  // accessibility review of round sixty-one, 9).
-  // And for the other answers its notices read (round eighty-four; P2, A12, B4): whether the backup line is due (the last
-  // backup read) and whether sync is set up (sync's key read, `example.settled`). Drawn with the list, not after it, so
+  // The keep line below, drawn a moment after the list, moved it 26 px down (CLS 0.011 to 0.020; round sixty-two, the
+  // self-review's N10). It read the browser's answer to being asked to keep the site's data until round 380, and is said
+  // whatever that answer is since. The list waits for what its notices read (round eighty-four; P2, A12, B4): whether the
+  // backup line is due (the last backup read) and whether sync is set up (sync's key read, `example.settled`). Drawn with the list, not after it, so
   // nothing arrives over a list already on screen; at most 400 ms, then the list is drawn whatever is still unread.
   let persistWaited = $state(false);
   /** What the backup line says is on this device (round 365). */
   const holds = $derived({ plants: collection.accessions.length, batches: collection.sowings.length });
-  const settled = $derived(collection.persisted !== null && backupReminder.known && example.settled && estimateRead);
+  const settled = $derived(backupReminder.known && example.settled && estimateRead);
   $effect(() => {
     if (!collection.ready || settled) return;
     const t = setTimeout(() => (persistWaited = true), 400);
@@ -577,7 +576,7 @@
      drawn; when the list came first (the 400 ms ceiling under load), they come under it, where they move no row. -->
 {#snippet keepLines()}
 {#if opened && storageLow && !storageNoticeHidden && !PAGE_IN_DEMO}<!-- not in the example, where Backup is shut and nothing is kept (round sixty-nine; triage-68 X9; S-C5) -->
-  <div class="notice" id="storage-notice">This browser's storage is nearly full{collection.persisted === false ? ', and it has not promised to keep this site\'s data' : ''}: it may clear photographs to make room. <a href="/backup">Back up now</a>. <button class="linkish" type="button" onclick={hideStorageNotice}>Hide for now</button></div>
+  <div class="notice" id="storage-notice">This browser's storage is nearly full: it may clear photographs to make room. <a href="/backup">Back up now</a>. <button class="linkish" type="button" onclick={hideStorageNotice}>Hide for now</button></div>
 {:else if opened && PAGE_IN_DEMO}
   <!-- The example is backed up nowhere and has no backup to offer: it is deleted on Leave (round sixty-seven; triage-66 V7; R45-3).
        Round 183 (the review hand-off's 76.6): the bar above says so on every page; a third line here said it again. -->
@@ -585,12 +584,10 @@
   <!-- The layer's line, drawn here with the list, under the search, never above the title (round eighty-four; P2, A12). -->
   <!-- With a backup behind it, what changed since (round 177; 70.1): it comes back after 30 days with changes. -->
   <p class="backupnudge" id="backup-nudge">{#if backupReminder.since?.last}{backupLine(backupReminder.since, day.current, holds)}{:else}{collection.accessions.length} plants and no backup yet: a backup is one file you keep somewhere else.{/if} <a href="/backup">Back up now</a> <button class="linkish nudgehide" type="button" onclick={hideNudge}>Not now</button></p>
-{:else if opened && collection.persisted === false && !sync.configured && collection.accessions.length}<!-- one backup reminder at a time, and none over an empty list (round eighty-two; the independent review's 15) -->
+{:else if opened && !sync.configured && collection.accessions.length}<!-- whatever the browser answered: it is no backup (round 380) --><!-- one backup reminder at a time, and none over an empty list (round eighty-two; the independent review's 15) -->
   <!-- Round 116 (MYPLANTS 26): true of the device it is read on; on an iPhone or iPad in Safari it opens the sheet. -->
   <!-- Round 177 (70.1, 70.7): the backup's age and what changed since, and Install as a button where the browser offers one. -->
-  {#if iosInBrowser()}<p class="small muted keepline" id="storage-notice">{storageWords(true).lead} <button type="button" class="linkish" onclick={() => (keepSheet.open = true)}>{storageWords(true).act}</button>.{#if backupReminder.since && firstLineDue(backupReminder.since, holds)}{' '}<span id="backup-age">{backupLine(backupReminder.since, day.current, holds)}</span>{/if}</p>{:else}<p class="small muted keepline" id="storage-notice">Kept in this browser only.{#if backupReminder.since && firstLineDue(backupReminder.since, holds)}{' '}<span id="backup-age">{backupLine(backupReminder.since, day.current, holds)}</span>{/if} <a href="/backup">Back up</a> <InstallButton /></p>{/if}
-{:else if opened && !sync.configured && collection.accessions.length && backupReminder.since && firstLineDue(backupReminder.since, holds)}
-  <p class="small muted keepline" id="backup-age">{backupLine(backupReminder.since, day.current, holds)} <a href="/backup">Back up</a></p>
+  {#if iosInBrowser()}<p class="small muted keepline" id="storage-notice">{storageWords(true).lead} <button type="button" class="linkish" onclick={() => (keepSheet.open = true)}>{storageWords(true).act}</button>.{#if backupReminder.since && firstLineDue(backupReminder.since, holds)}{' '}<span id="backup-age">{backupLine(backupReminder.since, day.current, holds)}</span>{/if}</p>{:else}<p class="small muted keepline" id="storage-notice">{KEEP_SHORT}{#if backupReminder.since && firstLineDue(backupReminder.since, holds)}{' '}<span id="backup-age">{backupLine(backupReminder.since, day.current, holds)}</span>{/if} <a href="/backup">Back up</a> <InstallButton /></p>{/if}
 {/if}
 {/snippet}
 {#if drawnWith === true}{@render keepLines()}{/if}
