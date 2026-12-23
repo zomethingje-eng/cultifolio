@@ -24,7 +24,7 @@ export const TERMS: Record<TermKey, Term> = {
   dli: { label: 'DLI', tip: 'Daily light integral: the light a day delivers, in moles of photosynthetically active photons per square metre. The habitat\'s is the open sky\'s, converted at 2.07\u00a0mol of PAR per MJ, and says nothing of the shade a plant grows in.' },
   cell: { label: 'Cell', tip: 'One square of the climate grid, 0.05° on a side: about 5.6\u00a0km north to south, and less east to west away from the equator.' },
   range: { label: 'Across the range', tip: 'Across every cell of the climate grid that holds the species\' wild records inside its range. A figure across the range is the median of those cells, with the 10th to 90th percentile span.' },
-  typicalSpot: { label: 'A typical spot in the range', tip: 'The one cell whose coldest month\'s mean nightly low is nearest the median across the range. The daily extremes, which need one weather series, are read there.' },
+  typicalSpot: { label: 'A typical spot in the range', tip: 'One cell whose coldest month\'s mean nightly low is close to the median across the range. The daily extremes, which need one weather series, are read there, and the page keeps it while it still fits.' },
   usda: {
     label: 'USDA zone',
     tip: 'In USDA\'s words: "The map is based on the average annual extreme minimum winter temperature, displayed as 10-degree F zones and 5-degree F half zones." The habitat\'s zone is worked out the same way from the yearly lowest nights at a typical spot.',

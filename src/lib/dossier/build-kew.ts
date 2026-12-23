@@ -87,6 +87,8 @@ export interface KewSpecies {
 export interface KewBuildOptions {
   /** Round 301: the maps' fill, told the cells and the records in them (`BuildOptions.ground`). */
   ground?: BuildOptions['ground'];
+  /** Round 372: as `BuildOptions.keepSpot`. */
+  keepSpot?: BuildOptions['keepSpot'];
   fetcher: JsonFetcher;
   builtBy: 'node' | 'worker';
   now?: () => Date;
@@ -374,7 +376,7 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
     else if (!verified || !boxes.length) climate = { status: 'none', detail: !verified ? 'native range not verified: no WCVP distribution with native status for this name, so records cannot be told from cultivation and no habitat climate is derived' : wideRangeWords(native) };
     else if (r.forClimate.length) {
       // Round 301: the maps' fill is told the cells the climate rests on and the records in them (`o.ground`).
-      const land = drawnLandOf(native, o.regions);
+      const land: EnvelopeOptions = { ...drawnLandOf(native, o.regions), ...(o.keepSpot ? { keep: o.keepSpot } : {}), today: now().slice(0, 10) };
       const sink = o.ground;
       const eo: EnvelopeOptions | undefined = sink ? { ...land, onUsed: (cells, cellOf) => sink({ page: pageId, cells, points: r.forClimate.map(([lat, lon], i) => ({ lat, lon, key: r.forClimateRec[i].key, rounded: r.forClimateRec[i].rounded, withheld: r.forClimateRec[i].withheld, values: r.forClimateRec[i].values, search: r.forClimateRec[i].search, cell: cellOf(lat, lon) })) }) } : land;
       climate = await withCoarse(withPlace(await (o.climate ?? noClimate).envelope(r.forClimate, eo), o.regions), r.forCoarse, o);

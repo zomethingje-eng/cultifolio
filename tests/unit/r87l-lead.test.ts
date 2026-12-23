@@ -24,7 +24,7 @@ describe('the lead figure (round eighty-seven, plan D1)', () => {
     expect(l.regions).toEqual(['Chile North']);
     // The fixture's records came by the search API: said as that, with the day it was asked, never as a download.
     expect(l.from).toEqual({ download: false, href: null, day: '2026-09-20' });
-    expect(l.photo?.lic).toBe('CC BY');
+    expect(l.photo?.lic).toBe('CC BY 4.0');
     expect(l.photo?.via).toBe('iNaturalist');
     expect(l.photo?.read).toBe('2026-09-20');
   });

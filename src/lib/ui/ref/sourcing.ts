@@ -11,11 +11,12 @@
  * plant needs or stands.
  */
 import type { Dossier } from '$dossier/schema';
+import type { Chosen } from '$climate/kept-spot';
 
 export type Funnel = { read: number; living: number; introduced: number; notes?: number; gardens: number; defaults: number; outside: number; inRange: number };
 export interface SourceIn {
   occurrences: Pick<Dossier['occurrences'], 'nOpenInRange' | 'nRestrictedInRange' | 'nVague' | 'funnel' | 'sample' | 'rangeTested' | 'keys'>;
-  climate: { records: number; cells: number; coarse?: { km: number } | null; /** The cells the map of heights reads on land. */ elevationRange?: { cells: number } | null; hemispheres?: unknown; place?: string | null };
+  climate: { records: number; cells: number; coarse?: { km: number } | null; /** The cells the map of heights reads on land. */ elevationRange?: { cells: number } | null; hemispheres?: unknown; place?: string | null; /** When the typical spot was chosen (round 372, `chosenOf`). */ chosen?: Chosen | null };
   /** Kew gives a native range the records were tested by, and the plant is no cultigen. */
   wild: boolean;
 }
@@ -69,15 +70,24 @@ export function recordSteps(s: SourceIn): { steps: Step[]; left: string } {
   return { steps, left: left ? (left.length ? `Left out: ${left.map((x) => `${n(x.n)} ${x.words}`).join('; ')}.` : 'None was left out.') : 'The full count of what was left out, and why, was not kept when this page was built. The record has the counts that were.' };
 }
 
+/** Round 372, the reviewer's words (reply 83): why this place, and that the page keeps it. */
+export const spotWhy = (wild: boolean) => `Its coldest month is close to the middle of all the places ${wild ? 'where the plant grows wild' : 'its records come from'}. The page keeps this place while it still fits, so the figures do not jump when a few records are added.`;
+const dayWords = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+/** The day it was chosen and the records then, or the first build known to have read it. */
+export const chosenWords = (c: Chosen) => c.first ? `The page of ${dayWords(c.on)} is the first known to read it, on ${plural(c.records, 'record')}${c.kept ? ', and it has been kept since' : ''}.` : `Chosen on ${dayWords(c.on)}, on ${plural(c.records, 'record')}${c.kept ? ', and kept since' : ''}.`;
+
+/** A step's own line ends without its full stop: the sheet puts one after each (`HabitatLine`). */
+const noStop = (x: string) => x.replace(/\.$/, '');
+
 export type Figure = 'cold' | 'heat' | 'rain' | 'light' | 'air' | 'ground';
 /** Steps 3 and 4: the places, and the source. `spot`: the cold figure is NASA POWER's, at the typical spot. */
 export function placeSteps(k: Figure, s: SourceIn, o: { spot: { from: number; to: number; corrected: boolean } | null; cellGround?: boolean }): Step[] {
   const c = s.climate;
   if (k === 'cold' && o.spot) return [
-    { t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: `The place whose coldest month's nights are nearest the middle of its range, of the places the weather model can be read at` },
+    { t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: noStop(`${spotWhy(s.wild)}${c.chosen ? ` ${chosenWords(c.chosen)}` : ''}`) },
     { t: `Every night there, ${o.spot.from} to ${o.spot.to}`, s: `NASA POWER, a weather model, not a station${o.spot.corrected ? ", corrected for the spot's height" : ''}` }
   ];
-  if (k === 'ground' && o.cellGround) return [{ t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: "The place whose coldest month's nights are nearest the middle of its range" }, { t: 'Its height above sea level', s: 'ETOPO 2022, a map of heights' }];
+  if (k === 'ground' && o.cellGround) return [{ t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: noStop(spotWhy(s.wild)) }, { t: 'Its height above sea level', s: 'ETOPO 2022, a map of heights' }];
   const at: Step = { t: c.coarse ? plural(c.cells, 'area') : `${plural(c.cells, 'grid cell')} of about 5\u00a0km`, s: c.coarse ? 'Each kept record read as an area, since it is placed only roughly' : 'Each cell holding a kept record is read once' };
   if (k === 'ground') {
     // Round 364 (the reviewer's reply 77, 3): a cell the map of heights reads as sea, kept because a native region's own

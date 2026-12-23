@@ -5,6 +5,8 @@
  * envelope; extremes from a cached NASA POWER series at the typical cell,
  * lapse-corrected to that cell's elevation. Every number says where it came from.
  */
+import { changedALot, KEEP_WITHIN_C, type Chosen, type KeptSpot } from './kept-spot';
+import { MAX_LAPSE_M } from '../core/lapse';
 import type { JsonFetcher } from '$dossier/fetch';
 import { tallyEcoregions, type EcoregionSource } from './ecoregion-source';
 import type { Climate } from '$dossier/schema';
@@ -193,6 +195,18 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
     return n ? land / n : 0;
   }
 
+  /** Round 372 (`kept-spot.ts`, a to d): the page's own cell, where it still fits the cells read now; else null. */
+  async function stillFits<C extends { id: string; lat: number; lon: number; elevationM?: number; months: Month[] }>(keep: KeptSpot, cells: C[], records: number, coldest: (y: Month[]) => number): Promise<{ typical: C; landFraction: number } | null> {
+    const c = cells.find((x) => x.id === keep.cell);
+    if (!c || changedALot(keep.records, records)) return null;
+    const med = quantile(cells.map((x) => coldest(x.months)).sort((a, b) => a - b), 0.5), off = (x: C) => Math.abs(coldest(x.months) - med);
+    if (off(c) > Math.min(...cells.map(off)) + KEEP_WITHIN_C + 1e-9) return null;
+    const landFraction = await landFractionAround(c.lat, c.lon);
+    if (landFraction < 0.5) return null;
+    const { extremes } = await extremesAt(c.lat, c.lon, c.elevationM, {});
+    return extremes?.lapseAppliedM != null && Math.abs(extremes.lapseAppliedM) > MAX_LAPSE_M ? null : { typical: c, landFraction };
+  }
+
   return {
     async envelope(points, opts?: EnvelopeOptions): Promise<Climate> {
       const h = await o.grid.header().catch((e) => ({ error: e instanceof Error ? e.message : String(e) }));
@@ -262,10 +276,17 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
       // iNaturalist research-grade record (review D's D2, the Poor Knights lily) is taken out. Research grade is "not
       // marked captive", not "marked wild", so it chose by what no source states; the typical cell is every cell's again,
       // and D2 (Xeronema callistemon) stays held open in the record.
-      const { typical, landFraction, tried, tied } = await typicalOf(used, coldest, landFractionAround);
+      // Round 372: the page's own spot while it still fits; else the rule's choice.
+      const kept = opts?.keep ? await stillFits(opts.keep, used, records, coldest) : null;
+      const fresh = kept ? null : await typicalOf(used, coldest, landFractionAround);
+      const { typical, landFraction } = kept ?? fresh!;
+      const tried = fresh?.tried ?? 0, tied = fresh?.tied ?? 0;
+      // The same cell chosen again keeps its day, unless the records had changed a lot (then it was judged anew on these).
+      const same = opts?.keep && typical.id === opts.keep.cell && !changedALot(opts.keep.records, records) ? opts.keep : null;
+      const chosen: Chosen | undefined = same ? { on: same.on, records: same.records, ...(same.first ? { first: true as const } : {}), kept: true as const } : opts?.today ? { on: opts.today, records } : undefined;
       const src: ClimateOk['src'] = {
         normals: `CHELSA V2.1 1981–2010 climatology, ${h.cell}° cells (each the mean of ~${Math.round((h.cell / 0.008333) ** 2)} 1 km pixels)`,
-        envelope: `median and 10th–90th percentile of each month across the ${used.length} distinct grid cells holding ${records} of the ${points.length} in-range records${drawnN ? ` (${drawnN} of them ${drawnN === 1 ? 'a cell' : 'cells'} the elevation layer reads as sea, read for the native region's land the regions' shapes draw in ${drawnN === 1 ? 'it' : 'them'}: an island narrower than the layer's 60″ pixels; no elevation there)` : ''}${sea ? ` (${sea} further cell${sea === 1 ? '' : 's'} with records at sea, by the elevation layer, left out)` : ''}${hemispheres ? ` on the ${hemispheres.used}ern side of the equator (${hemispheres.north} cells poleward of 10° north, ${hemispheres.south} poleward of 10° south: the two sides' seasons are not combined, and cells within 10° of the equator stay in)` : ''}; extremes and elevation at the typical cell ${typical.id} (its coldest month's mean nightly low nearest the median across cells${tied > 1 ? `; the ${tied} cells within ${TYPICAL_TIE_C} °C of the nearest count as equally near, and of those the one holding the most records is taken` : ''}${landFraction < 0.5 ? `, though its NASA POWER cell is only ${Math.round(landFraction * 100)}% land and none of the ${tried} next candidates within 2 °C of the median was mostly land` : ''}); its position is the cell centre`,
+        envelope: `median and 10th–90th percentile of each month across the ${used.length} distinct grid cells holding ${records} of the ${points.length} in-range records${drawnN ? ` (${drawnN} of them ${drawnN === 1 ? 'a cell' : 'cells'} the elevation layer reads as sea, read for the native region's land the regions' shapes draw in ${drawnN === 1 ? 'it' : 'them'}: an island narrower than the layer's 60″ pixels; no elevation there)` : ''}${sea ? ` (${sea} further cell${sea === 1 ? '' : 's'} with records at sea, by the elevation layer, left out)` : ''}${hemispheres ? ` on the ${hemispheres.used}ern side of the equator (${hemispheres.north} cells poleward of 10° north, ${hemispheres.south} poleward of 10° south: the two sides' seasons are not combined, and cells within 10° of the equator stay in)` : ''}; extremes and elevation at the typical cell ${typical.id} (its coldest month's mean nightly low close to the median across cells${kept ? `; kept, as it still fits` : ''}${tied > 1 ? `; the ${tied} cells within ${TYPICAL_TIE_C} °C of the nearest count as equally near, and of those the one holding the most records is taken` : ''}${landFraction < 0.5 ? `, though its NASA POWER cell is only ${Math.round(landFraction * 100)}% land and none of the ${tried} next candidates within 2 °C of the median was mostly land` : ''}); its position is the cell centre`,
         elevation: typical.elevationM != null ? `ETOPO 2022, ${Math.round(typical.elevationM)} m (cell mean)` : undefined
       };
       const { extremes, status: extremesStatus } = await extremesAt(typical.lat, typical.lon, typical.elevationM, src);
@@ -277,7 +298,7 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
       const ecoregions = o.ecoregions ? { ...tallyEcoregions(used.map((c) => c.id), o.ecoregions), map: o.ecoregions.label } : undefined;
       // Round 301: the same cells to the maps' fill (`ground.ts`), with the rule that places a point on them.
       opts?.onUsed?.(used.map((c) => c.id), (lat, lon) => cellOf(h, lat, lon).id);
-      return { status: 'ok', cells: used.length, records, cell: typical.id, ...(points.some((p) => p[2]) ? { admitted, ...(edge.length ? { edge } : {}) } : {}), at: { lat: +typical.lat.toFixed(3), lon: +typical.lon.toFixed(3) }, months, p10, p90, annualRain, extremes, extremesStatus, ...(hemispheres ? { hemispheres } : {}), ...(sea ? { seaCells: sea } : {}), landFraction: r2(landFraction), ...spreadOf(used), ...(ecoregions ? { ecoregions } : {}), src };
+      return { status: 'ok', cells: used.length, records, cell: typical.id, ...(chosen ? { chosen } : {}), ...(points.some((p) => p[2]) ? { admitted, ...(edge.length ? { edge } : {}) } : {}), at: { lat: +typical.lat.toFixed(3), lon: +typical.lon.toFixed(3) }, months, p10, p90, annualRain, extremes, extremesStatus, ...(hemispheres ? { hemispheres } : {}), ...(sea ? { seaCells: sea } : {}), landFraction: r2(landFraction), ...spreadOf(used), ...(ecoregions ? { ecoregions } : {}), src };
     },
     async coarse(points): Promise<Climate> {
       // Round 108 (`$core/coarse`; docs/PLAN-108.md): each record placed only to within 30 km is read as an area, the mean

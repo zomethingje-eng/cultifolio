@@ -440,6 +440,10 @@
        five are on one screen. */
     .head .cell { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 8px; align-items: center; padding: 8px; }
     .head .hero { width: 52px; height: 52px; aspect-ratio: 1; border-radius: var(--r-card); overflow: hidden; grid-column: 1; grid-row: 1; }
+    /* Round 372: a plant with no photograph shows its letter whole: the theme's box for one is 200 px tall. Its words are read out. */
+    .head .hero { min-height: 0; }
+    .head .hero :global(.ph) { height: 100%; padding: 0; }
+    .head .hero :global(.ph .cap) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .head .nm { grid-column: 2; grid-row: 1; padding: 0; display: flex; align-items: center; }
     /* Round 371: three plants' columns are 148 px, where "Astrophytum" lost its last letter: a smaller head there, and a longer word breaks. */
     .cmp.three .head .cell { grid-template-columns: 36px minmax(0, 1fr); column-gap: 6px; }

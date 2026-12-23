@@ -23,7 +23,7 @@ import { imgUrl, phoneImgUrl } from '$core/img';
 import { heroOf } from '$dossier/dedupe';
 import { showable } from '$lib/ui/ref/photos';
 import { photoAt, type PhotoSize } from '$dossier/photo-size';
-import { creditParts } from '$lib/ui/ref/head';
+import { creditParts, licenceLink } from '$lib/ui/ref/head';
 import { rowOf } from '$lib/ui/ref/credit-days';
 import { unitName } from '$core/regions';
 
@@ -51,7 +51,7 @@ export interface Lead {
   powerDay?: string | null;
   /** Always with the day its credit was read (M2); null is kept in the type for a lead of an older shape. */
   /** Round 194 (72.19): `captive`, iNaturalist's mark on the photograph where its source marks it (said in the species page's words). */
-  photo: { src: string; alt: string; lic: string; who: string; via: string; read: string; href: string; captive?: boolean | null } | null;
+  photo: { src: string; alt: string; lic: string; licHref?: string | null; who: string; via: string; read: string; href: string; captive?: boolean | null } | null;
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}/;
@@ -109,8 +109,9 @@ function photoLine(d: Pick<Dossier, 'name' | 'upstream'>, hero: Photo, src: stri
   const rowUp = row ? d.upstream[row] : undefined;
   const read = DAY.exec(hero.read ?? '')?.[0] ?? (rowUp && rowUp.status === 'ok' ? DAY.exec(rowUp.asOf ?? rowUp.at ?? '')?.[0] ?? null : null);
   if (!read) return null;
+  const link = licenceLink(hero);
   return { src,
-    alt: `${d.name.scientific}${hero.place ? `, ${hero.place}` : ''}`, lic: cp.lic, who: cp.whoAlone, via: VIA[hero.src] ?? hero.src, read, href: hero.page ?? hero.url, captive: hero.captive ?? null };
+    alt: `${d.name.scientific}${hero.place ? `, ${hero.place}` : ''}`, lic: link?.label ?? cp.lic, licHref: link?.href ?? null, who: cp.whoAlone, via: VIA[hero.src] ?? hero.src, read, href: hero.page ?? hero.url, captive: hero.captive ?? null };
 }
 
 /** The lead from the day's strip: the first of its first three species whose record holds the figure; null otherwise. */

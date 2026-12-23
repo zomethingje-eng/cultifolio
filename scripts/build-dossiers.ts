@@ -261,6 +261,7 @@ import { checkSummaryTitles, summaryCheckWords, faultLines, FAULTS_FILE as SUMMA
 import { derivedTally, derivedCsv, derivedWords } from '../src/lib/dossier/derived-dataset';
 import { LEAD_TITLES } from '../src/lib/dossier/sources/wikipedia';
 import type { GrownRule } from '../src/lib/dossier/catalogue';
+import { keptSpotOf } from '../src/lib/climate/kept-spot';
 import { makeFetcher, restingFetcher, fixtureFetcher, isThrottle, gbifTaxonomyAsked, type JsonFetcher } from '../src/lib/dossier/fetch';
 import { dayCached, type DayStore } from '../src/lib/dossier/day-cache';
 import { dayBudget, INAT_DAY_BUDGET } from '../src/lib/dossier/day-budget';
@@ -3836,9 +3837,10 @@ async function main() {
   // Pages counted, not lines: a dry run's second, indented line of a page (its figures before and after) is not a page,
   // and counted as one the owner's first dry run read "[49223/48375]" at the letter S (round eighty-six).
   let pagesSaid = 0;
-  const say = (line: string) => {
+  // Round 372: nor is a walk's "Δ" line, said before the page's own ("[1917/1938]" with 1,500 pages written).
+  const say = (line: string, page = !line.startsWith('    ')) => {
     report.push(line);
-    if (!line.startsWith('    ')) pagesSaid++;
+    if (page) pagesSaid++;
     console.log(`[${pagesSaid}/${jobs.length}] ${line}`);
   };
   // The log is the record (round eighty-six, final review S1): with the download's photographs (`mediaFromFiles`), a
@@ -3964,7 +3966,7 @@ async function main() {
           // Round seventy-nine: from Kew's file, by its plant_name_id (`build-kew.ts`); GBIF's records are not asked.
           // Round seventy-nine (the owner's decision on K's offer): the records under the keys Kew's synonymy gives it.
           const kew = j.kew;
-          const viaKew = (notes?: NotesFile) => buildKewDossier(kewSpecies.get(kew)!, { ...(notes ? { notes } : {}), ...(ground ? { ground: ground.sink } : {}), fetcher: j.fetcher, builtBy: 'node', quick, skip, held, sharedBefore: sharedOf(readKewPrev(`k${j.kew}` as PageId)), heldElsewhere: heldFor(j), kewInfra, extraKeys: kewExtra.get(`k${j.kew}`), noKey: kewNoKey.has(`k${j.kew}`) ? { line: kewNoKey.get(`k${j.kew}`)!, pageOf: idOfGbif } : undefined, climate, places, regions, defaults, genera: kewGenera, kewSameType: kewSameTypeOf?.(kew), ...listedInat(`k${kew}`), ...(rangeAudit ? { rangeAudit } : {}) });
+          const viaKew = (notes?: NotesFile) => buildKewDossier(kewSpecies.get(kew)!, { ...(notes ? { notes } : {}), ...(ground ? { ground: ground.sink } : {}), keepSpot: keptSpotOf(readKewPrev(`k${j.kew}` as PageId)), fetcher: j.fetcher, builtBy: 'node', quick, skip, held, sharedBefore: sharedOf(readKewPrev(`k${j.kew}` as PageId)), heldElsewhere: heldFor(j), kewInfra, extraKeys: kewExtra.get(`k${j.kew}`), noKey: kewNoKey.has(`k${j.kew}`) ? { line: kewNoKey.get(`k${j.kew}`)!, pageOf: idOfGbif } : undefined, climate, places, regions, defaults, genera: kewGenera, kewSameType: kewSameTypeOf?.(kew), ...listedInat(`k${kew}`), ...(rangeAudit ? { rangeAudit } : {}) });
           r = await viaKew(notesFile);
           // Round 349's fill: a page the rule takes a record from is derived again without it, to be checked against the page on disk.
           if (notesFill && r.ok && notesLeftOut(r.dossier.upstream['gbif.occurrences']?.detail)) without = await viaKew();
@@ -3974,6 +3976,7 @@ async function main() {
           const viaGbif = (notes?: NotesFile) => buildDossier(j.key ?? j.name, {
           ...(notes ? { notes } : {}),
           ...(ground ? { ground: ground.sink } : {}),
+          keepSpot: keptSpotOf(prevOf(j.key)),
           fetcher: j.fetcher,
           builtBy: 'node',
           quick,
@@ -4240,7 +4243,7 @@ async function main() {
       const f = { ...(d.koppen ? { koppen: { cls: d.koppen.cls } } : {}), ...(d.hardiness ? { hardiness: { usda: d.hardiness.usda, usdaWhy: d.hardiness.usdaWhy } } : {}) };
       appendFileSync(WALK_CHANGES, JSON.stringify({ since: walkSince, key: d.key, c, f }) + '\n');
       const line = changeLine(c);
-      if (line) { say(`Δ ${line.replace('\t', ': ')}`); if (gridDir) say(`    ${dryLine(prevFile as never, d as never)}`); }
+      if (line) { say(`Δ ${line.replace('\t', ': ')}`, false); if (gridDir) say(`    ${dryLine(prevFile as never, d as never)}`); }
     }
     // The day the page last changed in substance: the previous file's when this build changed nothing it shows, else this
     // build's (round sixty-three; src/lib/dossier/changed.ts), so a refresh that changes nothing does not move the sitemap.

@@ -48,7 +48,7 @@ describe('r358a: where a figure comes from', () => {
   });
   it('4. the cold figure is one spot, corrected for height; the others are read across the cells', () => {
     const spot = { from: 1981, to: 2024, corrected: true };
-    expect(flat(placeSteps('cold', snake(), { spot }))).toMatch(/One typical spot: Nord-Kivu.*nearest the middle of its range, of the places the weather model can be read at \/ Every night there, 1981 to 2024 \| NASA POWER, a weather model, not a station, corrected for the spot's height/);
+    expect(flat(placeSteps('cold', snake(), { spot }))).toMatch(/One typical spot: Nord-Kivu.*close to the middle of all the places where the plant grows wild\. The page keeps this place while it still fits.*added \/ Every night there, 1981 to 2024 \| NASA POWER, a weather model, not a station, corrected for the spot's height/);
     expect(flat(placeSteps('rain', snake(), { spot }))).toMatch(/17 grid cells.*rain in an average year.*median.*CHELSA/);
     expect(flat(placeSteps('cold', snake(), { spot: null }))).toMatch(/average nightly low/);
   });

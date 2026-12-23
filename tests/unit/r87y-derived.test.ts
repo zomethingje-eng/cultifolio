@@ -106,7 +106,7 @@ describe('S4: the stated-wild typical cell is out', () => {
   });
   it('/about/how says the typical spot is every cell\'s, and nothing of research grade being "marked wild"', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
-    expect(how).toContain("<li>The typical spot is the grid cell whose coldest month's mean nightly low is nearest the median of that figure across the range.</li>");
+    expect(how).toContain("<li>The typical spot is the grid cell whose coldest month's mean nightly low is close to the median of that figure across the range. A new page takes the cell nearest it.</li>");
     expect(how).not.toMatch(/which iNaturalist gives only to a plant marked wild/);
   });
   it('/about/how says how CITES is matched, not "by IPNI identifier" for all three', () => {

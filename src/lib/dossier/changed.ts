@@ -86,7 +86,8 @@ export function substanceOf(d: object): string {
     if (LEFT_OUT.has(k)) continue;
     // The records' count by dataset through GBIF's API (round eighty-seven, `occurrences.api`) is for the derived dataset,
     // not shown on the page: left out, so writing it moves no page's day.
-    o[k] = k === 'name' ? nameSubstance(v) : k === 'occurrences' && v && typeof v === 'object' && 'api' in (v as Obj) ? (({ api: _, ...rest }) => rest)(v as Obj) : k === 'upstream' && v && typeof v === 'object' ? Object.fromEntries(Object.entries(v as Obj).map(([s, u]) => [s, (u as { status?: unknown } | null)?.status ?? null])) : k === 'photos' && Array.isArray(v) ? v.map(photoSubstance) : v;
+    // Nor the day the typical spot was chosen (round 372, `climate.chosen`): a note on how the figures were read, as a source row's `detail` is.
+    o[k] = k === 'climate' && v && typeof v === 'object' && 'chosen' in (v as Obj) ? (({ chosen: _, ...rest }) => rest)(v as Obj) : k === 'name' ? nameSubstance(v) : k === 'occurrences' && v && typeof v === 'object' && 'api' in (v as Obj) ? (({ api: _, ...rest }) => rest)(v as Obj) : k === 'upstream' && v && typeof v === 'object' ? Object.fromEntries(Object.entries(v as Obj).map(([s, u]) => [s, (u as { status?: unknown } | null)?.status ?? null])) : k === 'photos' && Array.isArray(v) ? v.map(photoSubstance) : v;
   }
   return JSON.stringify(canon(o));
 }

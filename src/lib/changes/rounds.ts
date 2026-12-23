@@ -111,12 +111,25 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 372,
+    date: '2026-12-23',
+    reader: 'A species page now keeps the place its cold figures are read at, while that place still fits.',
+    lines: [
+      'On about 1,300 pages the coldest night moved on 22 December though the records had hardly changed. A page now keeps its place while it still fits.',
+      'Under the coldest night, "How we know" says why that place, the day it was chosen and how many records there were then.',
+      'How it is made gives the rule in full, and what it was measured to do. It makes the figure steadier, not truer.',
+      'The 2,764 pages that GBIF had not answered for now read its records of 22 December too, all but one.',
+      'A photograph\'s licence on the front page is a link to the licence.',
+      'On a wide screen the front page\'s line on the season stands beside the photograph.'
+    ]
+  },
+  {
     n: 371,
     date: '2026-12-22',
     reader: 'The front page opens with Welwitschia, a desert plant of Angola and Namibia.',
     lines: [
       'It stands under the search every day, where a different plant stood each day. Its figures are its own page\'s.',
-      'Its photograph is of a plant in the wild, in Namibia, and is larger than the plant\'s picture was.',
+      'Its photograph was taken in Namibia, where the plant is native, and iNaturalist does not mark the plant cultivated. It is larger than the plant\'s picture was.',
       'How it is made says that this is a choice and not a rule, and which plant stands in if its page cannot be read.',
       'On a phone, Compare with three plants no longer cuts off a long name.',
       'Compare gives a year\'s rain once, and says how the average coldest night was worked out.',

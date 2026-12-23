@@ -46,7 +46,7 @@ describe('the typical cell among every cell (the stated-wild rule taken out, S4)
     if (c.status !== 'ok') throw new Error(c.status);
     expect(c.cell).toBe(cellOf(h, lat, lon0 + 2 * h.cell).id);
     expect((c as { wild?: unknown }).wild).toBeUndefined();
-    expect(c.src.envelope).toMatch(/nearest the median across cells(, though|\))/);
+    expect(c.src.envelope).toMatch(/close to the median across cells(, though|\))/);
     expect(c.src.envelope).not.toMatch(/states wild|research grade/);
   });
 });

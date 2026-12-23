@@ -38,6 +38,7 @@ import type { GroundPoint } from './ground';
 import { DOSSIER_V, parseDossier, setAsideExtremes, lapseSetAside, askedDetail, carriedParts, type Dossier, type OccPoint, type Photo, type Climate, type Upstream } from './schema';
 import { shownPhotos, kindNamesOf, photoIdentity, type HeldNames } from './photo-kind';
 import { gbifPage, type PageId } from '../core/page-id';
+import type { KeptSpot } from '../climate/kept-spot';
 import { leftWords } from '../core/no-gbif';
 import { countryOf, placeWords } from '../core/place-words';
 import { extraWhy, type ExtraKey } from './extra-keys';
@@ -61,6 +62,10 @@ export interface EnvelopeOptions {
    * on them, so the maps under a page's places (`ground.ts`) read the same cells. Not called for a coarse climate.
    */
   onUsed?: (cells: string[], cellOf: (lat: number, lon: number) => string) => void;
+  /** Round 372 (`$climate/kept-spot`): the spot the page has, kept while it still fits. */
+  keep?: KeptSpot;
+  /** The day a spot chosen now is said to be chosen (YYYY-MM-DD); without it no day is written. */
+  today?: string;
 }
 export interface ClimateProvider {
   /** The envelope across every in-range record's grid cell: what a species page carries. */
@@ -87,6 +92,8 @@ export interface BuildOptions {
    * by the fill). The build itself writes nothing of it.
    */
   ground?: (g: { page: string; cells: string[]; points: GroundPoint[] }) => void;
+  /** Round 372: the typical spot of the page on disk (`keptSpotOf`), kept while it still fits. */
+  keepSpot?: KeptSpot;
   /**
    * Kew's accepted name, where it heads the page and GBIF names the key otherwise (round eighty-five, the owner's decision
    * 6; review-d D3: 75% of the renamed stapeliads had no photograph, since iNaturalist, Wikipedia and Commons were asked
@@ -659,7 +666,7 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   else if (!verified || !boxes.length) climate = { status: 'none', detail: !verified ? 'native range not verified: no WCVP distribution with native status for this name, so records cannot be told from cultivation and no habitat climate is derived' : wideRangeWords(native) };
   else if (forClimate.length) {
     // Round 301: the maps' fill is told the cells the climate rests on and the records in them (`o.ground`).
-    const land = drawnLandOf(native, o.regions);
+    const land: EnvelopeOptions = { ...drawnLandOf(native, o.regions), ...(o.keepSpot ? { keep: o.keepSpot } : {}), today: now().slice(0, 10) };
     const sink = o.ground;
     const eo: EnvelopeOptions | undefined = sink ? { ...land, onUsed: (cells, cellOf) => sink({ page: pageId, cells, points: forClimate.map(([lat, lon], i) => ({ lat, lon, key: recs.forClimateRec[i].key, rounded: recs.forClimateRec[i].rounded, withheld: recs.forClimateRec[i].withheld, values: recs.forClimateRec[i].values, search: recs.forClimateRec[i].search, cell: cellOf(lat, lon) })) }) } : land;
     climate = await withCoarse(withPlace(await (o.climate ?? noClimate).envelope(forClimate, eo), o.regions), recs.forCoarse, o);

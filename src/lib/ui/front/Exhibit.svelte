@@ -35,22 +35,22 @@
   <div class="top">
     <div class="shot">
       <a class="ph" href={at} tabindex="-1" aria-hidden="true">{#if failed}<Placeholder name={today.name} caption="photograph did not load" />{:else}<img src={today.photo.src} alt="" width="500" height="333" use:failedBeforeHydration={() => (failed = true)} />{/if}</a>
-      <p class="cred" class:gone={failed}>Photograph: {#if mark}<span id="today-photo-mark">{mark.charAt(0).toUpperCase()}{mark.slice(1)}.</span>{' '}{/if}{today.photo.who}{today.photo.lic ? `, ${today.photo.lic}` : ''}, via {#if today.photo.href}<a class="hit" href={today.photo.href} rel="noopener" id="today-photo-source">{today.photo.via}</a>{:else}{today.photo.via}{/if}.</p>
+      <p class="cred" class:gone={failed}>Photograph: {#if mark}<span id="today-photo-mark">{mark.charAt(0).toUpperCase()}{mark.slice(1)}.</span>{' '}{/if}{today.photo.who}{#if today.photo.lic}, {#if today.photo.licHref}<a class="hit" href={today.photo.licHref} rel="license noopener" id="today-photo-licence">{today.photo.lic}</a>{:else}{today.photo.lic}{/if}{/if}, via {#if today.photo.href}<a class="hit" href={today.photo.href} rel="noopener" id="today-photo-source">{today.photo.via}</a>{:else}{today.photo.via}{/if}.</p>
     </div>
     <div class="who">
       <p class="sechead kick">{chosen ? 'From the reference' : "Today's plant"}<span class="dot">{' · '}</span><span class="day">{day}</span></p>
       <h2 id="front-today-h"><a href={at}><SpeciesName name={today.name} /></a></h2>
       {#if today.common}<p class="cn">{today.common}</p>{/if}
+      {#if today.turn}<p class="now">This month where it grows wild: {today.turn}.</p>{:else if year}<p class="now">{year}.</p>{/if}
     </div>
   </div>
-  {#if today.turn}<p class="now">This month where it grows wild: {today.turn}.</p>{:else if year}<p class="now">{year}.</p>{/if}
   <YearChart months={today.months} />
   <ul class="figs" id="front-figs">
     <li class="heat"><b>{t(today.highC)}, a typical {today.month} day's high</b><span>median across the {n(today.places)} place{today.places === 1 ? '' : 's'} it grows wild · CHELSA, 1981 to 2010</span></li>
     <li class="cold"><b>{t(today.low.c)}, its coldest night on record</b><span>in {today.low.year}, the lowest of {today.years} years of nights · NASA POWER</span></li>
     <li class="rain"><b>{rain(today.rainMm, units.current)} of rain in an average year</b><span>{today.turn && year ? `${year} · ` : ''}{today.rainAcross ? 'median across its range' : "the months' medians added"} · CHELSA 1981–2010</span></li>
   </ul>
-  <p class="know"><b>How we know:</b> {today.read != null ? `${n(today.read)} published record${today.read === 1 ? '' : 's'}` : 'Published records'} → {n(today.kept)} records kept{today.wild ? " inside Kew's native range" : ''}, in {n(today.places)} place{today.places === 1 ? '' : 's'} → the climate at those places → this chart</p>
+  <p class="know"><b>How we know:</b> {today.read != null ? `${n(today.read)} published record${today.read === 1 ? '' : 's'} read` : 'Published records'} → {n(today.kept)} records kept{today.wild ? " inside Kew's native range" : ''}, in {n(today.places)} place{today.places === 1 ? '' : 's'} → the climate at those places → this chart</p>
   <p class="all">Every plant with a habitat climate has a page like this: {n(withClimate)} so far.</p>
   <p class="open"><a class="hit" href={at}>Open this one →</a></p>
 </section>
@@ -89,5 +89,10 @@
     .shot { margin: 0; }
     .ph { border-radius: var(--r-ctl); }
     .cred { margin: 4px 0 0; }
+    /* Round 372 (Design's reply 9): the year's sentence beside the photograph, under the name; the day on its own line, which broke inside itself. */
+    .kick .dot { display: none; }
+    .kick .day { display: block; }
+    .now { margin: 6px 0 0; font-size: var(--fs-sm); }
+    .top { margin-bottom: 12px; }
   }
 </style>

@@ -247,6 +247,24 @@ export function creditParts(p: { attribution: string; licence?: LicenceTag | nul
 }
 
 /**
+ * A photograph's licence with its version and address, where its source states them (round 372; the reviewer's reply 82: the
+ * licence asks for a link). Commons' line names the version ("CC BY-SA 3.0 de"). iNaturalist's line does not; its photograph's
+ * page links the licence, read at 4.0 for CC BY-SA on 22 December 2026 (photograph 145086665, by the owner), and the records it
+ * sends GBIF carry CC BY 4.0 and CC0 1.0. Null where no version is stated (GBIF's own photographs, a list of versions), never guessed.
+ */
+export function licenceLink(p: { src: string; attribution: string; licence?: LicenceTag | null }): { label: string; href: string } | null {
+  if (creditParts(p).disagree) return null;
+  if (p.src === 'inat') {
+    if (p.licence === 'cc0') return { label: 'CC0', href: 'https://creativecommons.org/publicdomain/zero/1.0/' };
+    return p.licence === 'by' || p.licence === 'by-sa' ? { label: `${licenceLabel(p.licence)} 4.0`, href: `https://creativecommons.org/licenses/${p.licence}/4.0/` } : null;
+  }
+  if (p.src !== 'commons' || (p.licence !== 'by' && p.licence !== 'by-sa')) return null;
+  const m = /\bCC BY(-SA)? (\d\.\d)(?: ([a-z]{2}))?(?=,? via |$)/.exec(p.attribution.trim());
+  if (!m || (p.licence === 'by-sa') !== !!m[1]) return null;
+  return { label: `${licenceLabel(p.licence)} ${m[2]}${m[3] ? ` ${m[3]}` : ''}`, href: `https://creativecommons.org/licenses/${p.licence}/${m[2]}/${m[3] ? `${m[3]}/` : ''}` };
+}
+
+/**
  * A credit's words for a photograph whose source names no author (round eighty-two; the independent reviews' 26 and 1):
  * "author not stated", never the licence alone. iNaturalist's CC0 line is "no rights reserved", with no name; a line
  * that is only a licence, or starts with its comma, names no one either. The fill gives iNaturalist's CC0 photographs

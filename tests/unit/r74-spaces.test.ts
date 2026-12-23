@@ -100,6 +100,8 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['Kew', /Kew's file places under|where neither places it|Kew's checklist does not place|Kew's file places only in|Kew places in another plant/], // round eighty-six (S4): the Kew rule's words
   // the sync ceilings: a vault's place among the day's new vaults and among the vaults in all
   ['vault', /vault('s)? place|its place (was|is) (given back|kept)|takes? (a|its) place|day's (new-vault )?places|places in all|gives (its )?places? back|gives the place back|the place is given back|for the places new vaults|new-vault places|keeps no place|no place recorded|no place is free|keeps its place|that place is checked|count of places|loses no place|a place given back|a place left unused|whose place was given back|its place was not|after its place was|its place could not|a reclaimed vault's place|does not reclaim places/],
+  // Round 372: the one place of the habitat a page reads its cold figures at, and keeps while it fits.
+  ['geographic', /keeps the place its cold figures are read at, while that place still fits|says why that place, the day it was chosen|the middle of all the places|The page keeps this place while it still fits/],
   // an order: a change's place in the arrival order, a name's place among names
   ['order', /ha(s|ve) no place in it|has a place, which came first|the plant's place among the plants|the matching name's place among|a marked stamp's place|places its own repair/],
   // a stored field's name, Kew's place_of_publication as the dossier keeps it (round eighty-seven, stage 2: elsewhere.published)
