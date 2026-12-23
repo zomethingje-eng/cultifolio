@@ -141,7 +141,7 @@ test('r60 1: a pasted list is checked name by name, a number in use is renumbere
   await expect(page.locator('#imp-done')).toContainText(`4 plants added, numbered ${y}-0001 to ${y}-0004`);
   await page.goto('/plants');
   await expect(page.locator('.rows > *')).toHaveCount(4);
-  await expect(page.locator('.seccount', { hasText: 'shown' })).toHaveText(/^4 of 4 shown( · Select several)?$/); // round 274: Select at the list's foot
+  await expect(page.locator('.seccount', { hasText: 'shown' })).toHaveText(/^4 of 4 shown( · Select several)?( · Lead with the number)?$/); // round 274: Select at the list's foot; round 378: the number's place beside it
 });
 
 test('r60 2: an ambiguous name offers the reference\'s spelling, and "Use it" renames the line and matches it', async ({ page }) => {

@@ -4,6 +4,7 @@
  * Ariocarpus crosses, which read as identical rows (round sixty; the grower review, 7).
  */
 import { kindOf } from '$lib/db/types';
+import { isNamedHybrid, parseName } from '$core/names';
 
 type Named = { taxonName: string; cultivar?: string | null; nameKind?: string | null; parentage?: string | null };
 
@@ -35,12 +36,24 @@ export const KNOWN_MAX = 80;
 /** The name the grower uses for a plant, trimmed, or null where none is set (round 368). */
 export const knownName = (a: { knownAs?: string | null }): string | null => (typeof a.knownAs === 'string' && a.knownAs.trim()) || null;
 /** Whether the botanical name says anything the grower's own does not: not under "Just call it", which files the words typed as both. */
-export const botanicalUnder = (a: Named & { knownAs?: string | null }): boolean => {
-  const k = knownName(a);
+export const botanicalUnder = (a: Named & { knownAs?: string | null }, common: string | null = null): boolean => {
+  const k = knownName(a) ?? common;
   return !!k && plantLabel(a).trim().toLowerCase() !== k.toLowerCase();
 };
-/** The name a plant leads with on the grower's own screens: theirs, else the botanical name. */
-export const leadName = (a: Named & { knownAs?: string | null }): string => knownName(a) ?? plantLabel(a);
+/** The name a plant leads with on the grower's own screens: theirs, else the everyday name given (`commonName`), else the botanical name. */
+export const leadName = (a: Named & { knownAs?: string | null }, common: string | null = null): string => knownName(a) ?? common ?? plantLabel(a);
+/**
+ * The everyday name the site's index gives a plant's species, for a plant with none of its grower's own (round 378), or
+ * null. Only where the name is the species' own: not for a cross, a genus alone, a name in doubt ("cf."), a variety (the
+ * index's name is the species', not its), nor where the plant's GBIF key is another plant's of the same name.
+ */
+export function commonName(a: Named & { taxonKey?: number | null }, e: { common?: string; gbif?: number } | null | undefined): string | null {
+  const common = e?.common?.trim();
+  if (!common || (kindOf(a) === 'hybrid' && !isNamedHybrid(a.taxonName))) return null;
+  const p = parseName(a.taxonName);
+  if (!p.epithet || p.qualifier || p.scientific.replace(/×\s*/g, '').trim().split(/\s+/).length > 2) return null;
+  return a.taxonKey && e?.gbif && a.taxonKey !== e.gbif ? null : common;
+}
 
 /**
  * The part of a place path that tells two rows apart: its last segment. The list cut "Greenhouse › Bench 1 › Tray A"

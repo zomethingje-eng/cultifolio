@@ -82,11 +82,28 @@ const print = (c: number, u: Units) => { const s = tempN(c, u, 1); return { s, n
 /** The grower's own figure as they would write it: "55 °F", not "55.0 °F". */
 const own = (c: number, u: Units) => `${tempN(c, u, 1).replace(/\.0$/, '')}${UNIT_SPACE}${tempUnit(u)}`;
 export const ownTemp = own;
-const theirs = (c: number, u: Units) => `${tempN(c, u, 1)}${UNIT_SPACE}${tempUnit(u)}`;
+/** The habitat's figure, to a tenth always. */
+export const theirs = (c: number, u: Units) => `${tempN(c, u, 1)}${UNIT_SPACE}${tempUnit(u)}`;
+
+/** Yours less its, in the reader's unit: the difference of the two figures as printed (round 378: the space's table reads it too). */
+export const apart = (yoursC: number, itsC: number, u: Units): number => Math.round((print(yoursC, u).n - print(itsC, u).n) * 10) / 10;
+
+/**
+ * Which of the habitat's cold figures a space's temperature is like, the one decision behind the sentence below and the
+ * space page's table (round 378): 'night', a room's night beside the coldest month's average nightly low; 'year', a held or
+ * lowest temperature beside the average coldest night of the year; 'nearest', a page with no yearly lows, whose monthly
+ * figure is no coldest night, so no difference is given. Null where the space or the habitat holds none.
+ */
+export function coldPair(y: Pick<BesideYours, 'floorC' | 'floorHeld' | 'floorRoom'>, h: BesideHabitat): { k: 'night' | 'year' | 'nearest'; itsC: number } | null {
+  if (y.floorC == null) return null;
+  if (y.floorRoom && !y.floorHeld) return h.coldMonthC == null ? null : { k: 'night', itsC: h.coldMonthC };
+  if (h.yearLowC != null) return { k: 'year', itsC: h.yearLowC };
+  return h.coldMonthC == null ? null : { k: 'nearest', itsC: h.coldMonthC };
+}
 
 /** "0.4 °F warmer than X (54.6 °F)", or "the same as X (54.6 °F)": the difference of the two figures as printed. */
 function against(yoursC: number, itsC: number, what: string, u: Units): string {
-  const d = Math.round((print(yoursC, u).n - print(itsC, u).n) * 10) / 10;
+  const d = apart(yoursC, itsC, u);
   const its = `${what} (${theirs(itsC, u)})`;
   return d === 0 ? `the same as ${its}` : `${Math.abs(d).toFixed(1)}${UNIT_SPACE}${tempUnit(u)} ${d > 0 ? 'warmer' : 'cooler'} than ${its}`;
 }
@@ -94,29 +111,27 @@ function against(yoursC: number, itsC: number, what: string, u: Units): string {
 /** The space's temperature beside its like; null where the space or the habitat holds none. `on`: whose page says it. */
 export function coldBeside(o: { name: string; yours: BesideYours; habitat: BesideHabitat; units: Units; on?: 'species' | 'plant' }): Beside | null {
   const { yours: y, habitat: h, units: u } = o;
-  if (y.floorC == null) return null;
+  const pair = coldPair(y, h);
+  if (y.floorC == null || !pair) return null;
   const t = own(y.floorC, u);
-  if (y.floorRoom && !y.floorHeld) {
-    return h.coldMonthC == null ? null : { k: 'night', text: `Your room at night, ${t}, is ${against(y.floorC, h.coldMonthC, COLD_MONTH, u)}.`, src: 'CHELSA', at: { yours: y.floorC, its: h.coldMonthC, yoursS: t, itsS: theirs(h.coldMonthC, u) } };
-  }
+  if (pair.k === 'night') return { k: 'night', text: `Your room at night, ${t}, is ${against(y.floorC, pair.itsC, COLD_MONTH, u)}.`, src: 'CHELSA', at: { yours: y.floorC, its: pair.itsC, yoursS: t, itsS: theirs(pair.itsC, u) } };
   const name = said(o.name);
-  if (h.yearLowC != null) {
+  if (pair.k === 'year') {
     const who = y.floorHeld ? `Your ${name}, held at ${t},` : `Your ${possessive(name)} coldest night, ${t},`;
     // Round 374 (the reviewer's replies 85 and 86): inside what the typical places read, neither warmer nor cooler is said;
     // outside it, or on a page with no span, the difference, and then the span or why there is none.
     const s = spanOf(h.alike), sea = h.seaLand != null ? ` ${seaWarning(h.seaLand)}` : '';
-    const at = { yours: y.floorC, its: h.yearLowC, yoursS: t, itsS: theirs(h.yearLowC, u), ...(s ? { lo: s.lo, hi: s.hi } : {}) };
-    if (s && within(h.alike, y.floorC, u)) return { k: 'year', text: `${who} is within what ${s.most ? 'most of ' : ''}this plant's typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${theirs(h.yearLowC, u)}.${sea}`, src: 'NASA POWER', at: { ...at, within: true } };
+    const at = { yours: y.floorC, its: pair.itsC, yoursS: t, itsS: theirs(pair.itsC, u), ...(s ? { lo: s.lo, hi: s.hi } : {}) };
+    if (s && within(h.alike, y.floorC, u)) return { k: 'year', text: `${who} is within what ${s.most ? 'most of ' : ''}this plant's typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${theirs(pair.itsC, u)}.${sea}`, src: 'NASA POWER', at: { ...at, within: true } };
     const line = besideLine(h.alike, u);
-    return { k: 'year', text: `${who} is ${against(y.floorC, h.yearLowC, YEAR_LOW, u)}.${line ? ` ${line}` : ''}${sea}`, src: 'NASA POWER', at };
+    return { k: 'year', text: `${who} is ${against(y.floorC, pair.itsC, YEAR_LOW, u)}.${line ? ` ${line}` : ''}${sea}`, src: 'NASA POWER', at };
   }
-  if (h.coldMonthC == null) return null;
   const who = y.floorHeld ? `Your ${name} is held at ${t}.` : `Your ${possessive(name)} coldest night is ${t}.`;
-  return { k: 'nearest', text: `${who} ${COLD_MONTH[0].toUpperCase()}${COLD_MONTH.slice(1)} is ${theirs(h.coldMonthC, u)}. ${o.on === 'plant' ? 'Its species page' : 'This page'} has no yearly lows, so the nearest figure is an average, not a coldest night.`, src: 'CHELSA' };
+  return { k: 'nearest', text: `${who} ${COLD_MONTH[0].toUpperCase()}${COLD_MONTH.slice(1)} is ${theirs(pair.itsC, u)}. ${o.on === 'plant' ? 'Its species page' : 'This page'} has no yearly lows, so the nearest figure is an average, not a coldest night.`, src: 'CHELSA' };
 }
 
 /** µmol/m²/s held for some hours, as mol/m²/day (/about/how's sum). */
-const molADay = (ppfd: number, hours: number) => (ppfd * hours * 3600) / 1e6;
+export const molADay = (ppfd: number, hours: number) => (ppfd * hours * 3600) / 1e6;
 const DAY = `mol/m²/day`;
 
 /** The space's light: a day's figure beside a day's figure, or the reading alone and what it lacks; null with no reading. */

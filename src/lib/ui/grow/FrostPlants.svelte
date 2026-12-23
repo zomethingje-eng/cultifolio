@@ -6,7 +6,7 @@
    * brought back. Read from the sheets the device reads by hash bucket; no plant's name is sent.
    */
   import { collection } from '$lib/db/open';
-  import { accNo, kindOf, type Accession } from '$lib/db/types';
+  import { kindOf, type Accession } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';
   import { speciesSlug } from '$core/names';
   import { sheetsOr, isUnreached, type Sheet } from '$lib/ui/index.svelte';
@@ -15,7 +15,7 @@
   import { units } from '$lib/ui/units.svelte';
   import { temp } from '$core/units';
   import { frost } from '$lib/ui/frost.svelte';
-  import PlantName from '$lib/ui/PlantName.svelte';
+  import PlantWho from './PlantWho.svelte';
 
   let { low, date }: { low: number; date: string } = $props();
 
@@ -53,7 +53,7 @@
       <p class="small"><b>Forecast low {temp(low, u, 1)}</b> ({date}, MET Norway). Plants in a space not marked indoors whose habitat's coldest night on record is above it:</p>
       <ul>
         {#each rows as r (r.a.id)}
-          <li><a href={plantHref(r.a)}><b>{accNo(r.a)}</b> <i><PlantName plant={r.a} /></i></a> <span class="muted">{where(r.a)}</span>: coldest night on record at its habitat {temp(r.rec, u, 1)} (NASA POWER, {r.years} years at a typical spot in its range)</li>
+          <li><a href={plantHref(r.a)}><PlantWho plant={r.a} /></a> <span class="muted">{where(r.a)}</span>: coldest night on record at its habitat {temp(r.rec, u, 1)} (NASA POWER, {r.years} years at a typical spot in its range)</li>
         {/each}
       </ul>
       <p class="small muted">Two figures side by side: the forecast at your location, and the lowest night the habitat's record holds. Neither says what a plant in a pot survives.</p>

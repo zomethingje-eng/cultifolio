@@ -23,9 +23,9 @@ import { positionsFromStart, positionMoves } from './helpers/positions';
 test.use({ serviceWorkers: 'block', locale: 'en-GB' });
 const PAGE = '/species/copiapoa-cinerea', OTHER = '/species/copiapoa-humilis';
 const DAY = 86_400_000;
-const opened = async (page: Page) => { await ready(page); await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 }); await page.waitForFunction(() => document.fonts.status === 'loaded'); };
+const opened = async (page: Page) => { await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 }); await page.waitForFunction(() => document.fonts.status === 'loaded'); };
 async function space(page: Page, f: Record<string, unknown>) {
-  await page.goto('/plants'); await opened(page);
+  await page.goto('/plants'); await ready(page); await opened(page);
   await inject(page, Object.entries(f).map(([k, v]) => ['location', 'ws', k, v] as Row), Date.now() - 5 * DAY, 'r379cccccccc0001');
 }
 const answer = (page: Page) => page.locator('#set-beside-answer');
@@ -51,7 +51,7 @@ for (const scheme of ['light', 'dark'] as const)
   test(`r379c 1: two inks, no red and no green (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
     await space(page, KINDS[0][1]);
-    await page.goto(PAGE); await opened(page);
+    await page.goto(PAGE); await ready(page); await opened(page);
     await expect(answer(page)).toHaveText(KINDS[0][2]);
     const c = await page.locator('#set-beside').evaluate((box) => {
       const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d', { willReadFrequently: true })!;
@@ -78,7 +78,7 @@ for (const [w, h] of [[390, 2600], [1280, 1400]] as const)
     for (const [what, f, says, hint] of KINDS) {
       // Every field written, so the space holds what this case says and nothing of the last one's.
       await space(page, { floorC: null, floorRoom: null, ppfd: null, lightHours: null, ...f });
-      await page.goto(PAGE); await opened(page);
+      await page.goto(PAGE); await ready(page); await opened(page);
       await expect(answer(page), what).toHaveText(says);
       const a = await shape(page);
       expect(a.blank, `${what}: no blank under the note`).toBeLessThanOrEqual(20);
@@ -102,7 +102,7 @@ for (const [w, h] of [[390, 2600], [1280, 1400]] as const)
     for (const i of [0, 1, 3]) {
       await space(page, { floorC: null, floorRoom: null, ppfd: null, lightHours: null, ...KINDS[i][1] });
       for (const [from, to] of [[PAGE, OTHER], [OTHER, PAGE]]) {
-        await page.goto(from); await opened(page);
+        await page.goto(from); await ready(page); await opened(page);
         await expect(answer(page)).toContainText(/[Yy]our/);
         await expect.poll(() => kept(page)).not.toBeNull();
         const next = await context.newPage();
@@ -122,7 +122,7 @@ for (const [w, h] of [[390, 2600], [1280, 1400]] as const)
 
 test('r379c 5: with nothing kept, the box says what it asks and nothing moves @phone', async ({ page, browserName }) => {
   await positionsFromStart(page, ['#growers-card', '#set-beside']);
-  await page.goto(PAGE); await opened(page);
+  await page.goto(PAGE); await ready(page); await opened(page);
   await expect(answer(page)).toHaveText('Each asks one or two figures. The answer appears here, and stays on this device unless you turn on sync.');
   expect(await kept(page)).toBeNull();
   await expect(page.locator('#set-beside-marks')).toHaveCount(0);
@@ -132,10 +132,10 @@ test('r379c 5: with nothing kept, the box says what it asks and nothing moves @p
 
 test('r379c 6: what was kept goes with the last figure', async ({ page }) => {
   await space(page, KINDS[0][1]);
-  await page.goto(PAGE); await opened(page);
+  await page.goto(PAGE); await ready(page); await opened(page);
   await expect.poll(() => kept(page)).toBe('year');
   await space(page, { floorC: null });
-  await page.goto('/plants'); await opened(page);
+  await page.goto('/plants'); await ready(page); await opened(page);
   await expect.poll(() => kept(page)).toBeNull();
 });
 
@@ -143,7 +143,7 @@ test('r379c 7: "How cold it gets" says the same comparison with no red or green 
   const bars: string[] = [];
   for (const floorC of [-10.5, 18]) {
     await space(page, { name: 'Greenhouse', type: 'greenhouse', floorC });
-    await page.goto(PAGE); await opened(page);
+    await page.goto(PAGE); await ready(page); await opened(page);
     const line = page.locator('.placeline');
     await expect(line).toContainText(floorC < 0 ? 'cooler than' : 'warmer than');
     bars.push(await line.evaluate((e) => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(e).borderLeftColor; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].join(','); }));

@@ -24,6 +24,8 @@ interface Prefs {
   noSlash?: boolean;
   /** "Keep a log without reminders" on Today, where no watering rhythm is set (round 365): the question put away. */
   logOnly?: boolean;
+  /** My plants' rows and Today lead with the plant's number, for a grower who reads by it (round 378); off, the name leads and the number stands at the row's end. */
+  numberFirst?: boolean;
 }
 export type LengthUnits = 'mm' | 'in';
 const DEFAULTS: Prefs = { referencePhotos: false };
@@ -39,7 +41,7 @@ class PrefStore {
       const s = readSetting(KEY, 'device');
       const v = s ? (JSON.parse(s) as Partial<Prefs>) : null;
       const lu = v?.lengthUnits;
-      this.current = { ...DEFAULTS, referencePhotos: v?.referencePhotos === true, hideKeeping: v?.hideKeeping === true, noSlash: v?.noSlash === true, logOnly: v?.logOnly === true, lengthUnits: lu === 'mm' || lu === 'in' ? lu : null };
+      this.current = { ...DEFAULTS, referencePhotos: v?.referencePhotos === true, hideKeeping: v?.hideKeeping === true, noSlash: v?.noSlash === true, logOnly: v?.logOnly === true, numberFirst: v?.numberFirst === true, lengthUnits: lu === 'mm' || lu === 'in' ? lu : null };
       this.stored = !!s;
     } catch {
       this.current = { ...DEFAULTS };
@@ -62,6 +64,12 @@ class PrefStore {
   }
   set logOnly(v: boolean) {
     this.set({ logOnly: v });
+  }
+  get numberFirst(): boolean {
+    return this.loaded && !!this.current.numberFirst;
+  }
+  set numberFirst(v: boolean) {
+    this.set({ numberFirst: v });
   }
   get hideKeeping(): boolean {
     return this.loaded && !!this.current.hideKeeping;

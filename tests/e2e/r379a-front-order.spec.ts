@@ -9,6 +9,7 @@
  *
  * On f5dfdb10: 1 FAILED (the photograph ran from 695 px under the tab bar at 787). 2 and 3 passed, and hold.
  */
+import { chromiumOnly } from './helpers/engines';
 import { test, expect, type Page } from '@playwright/test';
 import { servePhotos } from './r62w-shapes';
 
@@ -45,7 +46,7 @@ test('r379a 2: a desktop keeps the plant beside the search, the figures under bo
 });
 
 for (const [w, h] of [[390, 844], [1280, 900]] as const)
-  test(`r379a 3: nothing moves after the first paint (${w} px)`, async ({ page }) => {
+  test(`r379a 3: nothing moves after the first paint (${w} px)`, chromiumOnly('only Chromium reports layout shifts'), async ({ page }) => {
     await page.addInitScript(() => {
       (window as unknown as { moved: number }).moved = 0;
       if (PerformanceObserver.supportedEntryTypes.includes('layout-shift')) new PerformanceObserver((l) => { for (const e of l.getEntries() as unknown as Array<{ value: number }>) (window as unknown as { moved: number }).moved += e.value; }).observe({ type: 'layout-shift', buffered: true });

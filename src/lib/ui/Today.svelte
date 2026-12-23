@@ -1,7 +1,8 @@
 <script lang="ts">
   import { daysSince } from '$core/dates';
   import { readerLat } from '$lib/ui/site.svelte';
-  import { plantLabel } from '$lib/ui/plant-label';
+  import { plantLabel, leadName } from '$lib/ui/plant-label';
+  import { everyday } from '$lib/ui/grow/everyday.svelte';
   import { ruleRain } from '$core/units';
   import { units } from '$lib/ui/units.svelte';
 
@@ -11,7 +12,7 @@
    * that has nothing to say is not shown; a forecast that did not answer says so rather than nothing.
    */
   import { collection } from '$lib/db/open';
-  import { accNo, sowNo, PROP_METHODS, kindOf } from '$lib/db/types';
+  import { accNo, sowNo, PROP_METHODS, kindOf, type Accession } from '$lib/db/types';
   import { onMount, tick } from 'svelte';
   import { frost } from '$lib/ui/frost.svelte';
   import { sheetsOr, isUnreached, type Sheet, type Unreached } from '$lib/ui/index.svelte';
@@ -189,14 +190,17 @@
     const asks = restRead.asks.size && dry.some((a) => restRead.asks.has(a.id)) ? '; resting months not read: which hemisphere you grow in is not said' : '';
     return parts.join(', and ') + (resting.length ? `; ${resting.length === dry.length ? (dry.length === 1 ? 'it is' : 'all of them are') : `${resting.length} of them ${resting.length === 1 ? 'is' : 'are'}`} ${where}` : '') + unread + asks + '.';
   });
+  // Round 378 (Design's reply 14, 8): a plant is named by the name it leads with, its number after it; by its number where the list leads with that.
+  const lead = (a: Accession) => leadName(a, everyday.of(a));
+  const who = (a: Accession) => (prefs.numberFirst ? accNo(a) : `${lead(a)} (${accNo(a)})`);
   type Line = { href: string; tone: string; text: string; water?: boolean; keeping?: boolean };
   const lines = $derived(
     ([
       frostLine && where === 'home' ? { href: '/today#frost', tone: frostLine.tone, text: frostLine.text } : null,
       (dry.length || done) && where === 'home' ? { href: '/today#water', tone: 'warn', text: dry.length ? dryText : '', water: true } : null,
-      unseen.length ? { href: '/places', tone: 'warn', text: `${unseen.length} plant${unseen.length === 1 ? '' : 's'} missed at the last stock check or not seen for ninety days${unseen.length <= 3 ? ': ' + unseen.map(accNo).join(', ') : ''}.` } : null,
+      unseen.length ? { href: '/places', tone: 'warn', text: `${unseen.length} plant${unseen.length === 1 ? '' : 's'} missed at the last stock check or not seen for ninety days${unseen.length <= 3 ? ': ' + unseen.map(who).join(', ') : ''}.` } : null,
       sowings.length ? { href: '/propagation', tone: 'ok', text: `${sowings.length} batch${sowings.length === 1 ? '' : 'es'} in progress, the oldest ${sowNo(sowings[0])} (${plantLabel(sowings[0])}) ${PROP_METHODS.find((x) => x.k === sowings[0].method)?.veg ? 'started' : 'sown'} ${sowings[0].sown}.` } : null,
-      unphotographed.length && growing.length ? { href: '/plants?show=nophoto', tone: 'muted', text: `${unphotographed.length} plant${unphotographed.length === 1 ? '' : 's'} held six months or more without a photograph in the last twelve months${unphotographed.length <= 3 ? ': ' + unphotographed.map(accNo).join(', ') : ''}.` } : null,
+      unphotographed.length && growing.length ? { href: '/plants?show=nophoto', tone: 'muted', text: `${unphotographed.length} plant${unphotographed.length === 1 ? '' : 's'} held six months or more without a photograph in the last twelve months${unphotographed.length <= 3 ? ': ' + unphotographed.map(who).join(', ') : ''}.` } : null,
       keeping && (!prefs.hideKeeping || keeping.again) ? { href: PAGE_IN_DEMO ? '' : sync.configured ? '/sync' : '/backup', tone: keeping.tone, text: keeping.text, keeping: true } : null
     ] as Array<Line | null>).filter((x): x is Line => !!x)
   );
@@ -212,8 +216,8 @@
           {#if done}
             <span class="donetext">Watered {done.ids.length} just now{#if l.text}; still: <a href={l.href}>{l.text}</a>{/if}</span><button class="btn small" type="button" onclick={undoDry} aria-disabled={undoing}>Undo</button>
           {:else}
-            <!-- One plant to water is named by its number, and to a screen reader by its name too: "Water this one" after "3 of 3 plants past their rhythm; 2 of them resting" did not say which (round sixty-two; the verification review's grower, smaller). -->
-            <a href={l.href}>{l.text}</a>{#if toWater.length}<!-- While it waits, the reason is said beside it, not only on hover (round sixty-one; the accessibility review, 13). --><button class="btn small waterbtn" type="button" onclick={waterDry} aria-disabled={watering || !sheetsSettled} aria-describedby={!sheetsSettled ? 'today-water-why' : undefined} title="One watering line on each, dated today, leaving out the plants listed as resting by their habitat's seasons; Undo takes them back" aria-label={toWater.length === 1 ? `Water ${accNo(toWater[0])} ${plantLabel(toWater[0])}` : undefined}>{toWater.length === 1 ? `Water ${accNo(toWater[0])}` : `Water these ${toWater.length}`}</button><!-- Round 280: the reason after the button, so its going moves nothing. -->{#if !sheetsSettled}<span class="small muted waitwhy" id="today-water-why">Reading the species sheets first…</span>{/if}{/if}
+            <!-- One plant to water is named, by the name it leads with (its number where the list leads with that; round 378), and to a screen reader by both: "Water this one" after "3 of 3 plants past their rhythm; 2 of them resting" did not say which (round sixty-two; the verification review's grower, smaller). -->
+            <a href={l.href}>{l.text}</a>{#if toWater.length}<!-- While it waits, the reason is said beside it, not only on hover (round sixty-one; the accessibility review, 13). --><button class="btn small waterbtn" type="button" onclick={waterDry} aria-disabled={watering || !sheetsSettled} aria-describedby={!sheetsSettled ? 'today-water-why' : undefined} title="One watering line on each, dated today, leaving out the plants listed as resting by their habitat's seasons; Undo takes them back" aria-label={toWater.length === 1 ? (prefs.numberFirst ? `Water ${accNo(toWater[0])} ${plantLabel(toWater[0])}` : `Water ${lead(toWater[0])}, ${accNo(toWater[0])}`) : undefined}>{toWater.length === 1 ? `Water ${prefs.numberFirst ? accNo(toWater[0]) : lead(toWater[0])}` : `Water these ${toWater.length}`}</button><!-- Round 280: the reason after the button, so its going moves nothing. -->{#if !sheetsSettled}<span class="small muted waitwhy" id="today-water-why">Reading the species sheets first…</span>{/if}{/if}
           {/if}
         </div>
       {:else if l.keeping}
@@ -239,7 +243,7 @@
   .withact { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .withact a { color: inherit; flex: 1; min-width: 0; min-height: var(--tap); display: flex; align-items: center; }
   .withact a:hover { text-decoration: underline; }
-  .withact .btn { flex: none; min-height: var(--tap); }
+  .withact .btn { flex: none; max-width: 55%; min-height: var(--tap); white-space: normal; overflow-wrap: anywhere; } /* a plant's name on it wraps (round 378) */
   .line:hover { text-decoration: none; background: var(--sunk); }
   .today > .small { padding: 8px 14px; border-top: 1px solid var(--rule); }
   .line.bad { border-left-color: var(--bad); }
