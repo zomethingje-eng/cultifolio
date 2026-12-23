@@ -9,7 +9,7 @@
  * on the fly from the climate months and is worth having in the CSV.
  */
 import { growingYear, span } from '../src/lib/core/sheet';
-import { withRoundedPoints } from '../src/lib/core/cites-points';
+import { asServed } from '../src/lib/core/cites-points';
 import { habitatLatOf } from '../src/lib/core/hemisphere';
 
 interface IndexRow {
@@ -86,10 +86,12 @@ export function buildBundle(c: Corpus, opts: { version: string; homepage: string
   const builds: string[] = [];
 
   for (const r of rows) {
-    const d = c.dossiers.get(r.key);
-    if (!d) continue;
+    const stored = c.dossiers.get(r.key);
+    if (!stored) continue;
     // Round 180 (the review hand-off's 82.1): a CITES Appendix I or II species' points rounded to 0.1 degree, as served.
-    files[`species/${r.slug}.json`] = JSON.stringify(withRoundedPoints(d));
+    // Round 375: every file and column below is of the copy served.
+    const d = asServed(stored);
+    files[`species/${r.slug}.json`] = JSON.stringify(d);
     const built = get<string>(d, 'built');
     if (built) builds.push(built);
     type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number };

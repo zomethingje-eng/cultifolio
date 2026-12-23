@@ -24,7 +24,7 @@ describe('dataset bundle', () => {
     expect(lines).toHaveLength(6);
     const head = lines[0].split(',');
     const cop = Object.fromEntries(lines.find((l) => l.includes('Copiapoa cinerea'))!.split(',').map((v, i) => [head[i], v]));
-    expect(cop.marker_lat).toBe('-28.55'); // a grid point: the fixture's densest cluster holds no openly licensed record
+    expect(cop.marker_lat).toBe('-28.5'); // a grid point: the fixture's densest cluster holds no openly licensed record
     expect(cop.growing_season).toBe('cool'); // under 120 mm: the temperature rule's cooler half, not a rain season
     expect(cop.climate_status).toBe('ok');
     const ref = Object.fromEntries(lines.find((l) => l.includes('Refusia testii'))!.split(',').map((v, i) => [head[i], v]));

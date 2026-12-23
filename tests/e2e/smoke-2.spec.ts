@@ -100,7 +100,7 @@ test('the species page carries the envelope: median with its span, the cells it 
   await expect(jan.nth(4)).toHaveText('4'); // rain: no spread in the fixture, so the median alone (months as rows since round eighty-five, W5)
   await page.locator('[data-fold="s-climate"] details.why').first().locator('summary').click(); // the provenance is one tap from the chart
   await expect(page.getByText('Each figure is the median across the 40 grid cells holding the 352 in-range records, with the 10th–90th percentile span')).toBeVisible();
-  await expect(page.getByText(/Extremes and elevation were read at a typical spot in the range, cell fixture \(-25\.261, -70\.589\)/)).toBeVisible();
+  await expect(page.getByText(/Extremes and elevation were read at a typical spot in the range, rounded to 0\.1° \(-25\.3, -70\.6\)/)).toBeVisible();
   await expect(page.locator('#range-caption')).toContainText('The marker is where the records are densest. The climate comes from all the well-placed records, not from this spot'); // round eighty-four: in a grower's words (A7)
   const marker = page.locator('[data-fold="s-habitat"] details.why', { hasText: 'How this section is made' }).first();
   await expect(marker).toBeVisible();

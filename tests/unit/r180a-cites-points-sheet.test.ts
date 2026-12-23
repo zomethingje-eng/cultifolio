@@ -12,11 +12,12 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { roundedFor, roundDeg, withRoundedPoints, CITES_ROUND_DEG } from '$core/cites-points';
+import { asServed, roundedFor, roundDeg, withRoundedPoints, CITES_ROUND_DEG } from '$core/cites-points';
 import { buildBundle } from '../../scripts/export-corpus-lib';
 import { browseTableOf, habitatAt, SEASON_LETTER } from '$lib/browse/table';
 import { columns } from '$lib/browse/csv';
 import { recordsOf } from '$dossier/index-entry';
+import { sheetOf } from '$dossier/sheet';
 import { habitatLatOf, hemispheresDisagree } from '$core/hemisphere';
 
 const COPIAPOA = JSON.parse(readFileSync('fixtures/dossiers/s/v3/k2735933.json', 'utf8'));
@@ -45,7 +46,9 @@ describe('82.1: the points of a CITES Appendix I or II species, rounded where sh
     for (const p of r.occurrences.open) { expect(onTenth(p[0])).toBe(true); expect(onTenth(p[1])).toBe(true); }
     expect(r.occurrences.open[0]).toEqual([-25.3, -70.6, 1990, 'CL', 'PRESERVED_SPECIMEN', 'by']);
     expect(r.occurrences.pointsRounded).toEqual({ deg: 0.1, appendix: 'II' });
-    expect(r.climate).toEqual(COPIAPOA.climate);
+    // Round 375: the climate's place is rounded too, so all but where it was read is the stored one's.
+    const figures = ({ at: _a, cell: _c, edge: _e, ...rest }: Record<string, unknown>) => rest;
+    expect(figures(r.climate)).toEqual(figures(COPIAPOA.climate));
     expect(r.occurrences.nOpenInRange).toBe(COPIAPOA.occurrences.nOpenInRange);
   });
   it('a page not listed is the same object', () => {
@@ -57,6 +60,62 @@ describe('82.1: the points of a CITES Appendix I or II species, rounded where sh
     const out = JSON.parse(b.files['species/copiapoa-cinerea.json']);
     expect(out.occurrences.open.every((p: number[]) => onTenth(p[0]) && onTenth(p[1]))).toBe(true);
     expect(out.occurrences.pointsRounded.appendix).toBe('II');
+  });
+});
+
+/** Round 375: the whole of the copy served and exported. A test counts decimals: no coordinate is written here or printed by a failure. */
+describe('round 375: every place of a CITES Appendix I or II species, rounded where shown', () => {
+  const decimals = (x: unknown) => (typeof x === 'number' ? (String(x).split('.')[1] ?? '').length : -1);
+  /** The page with all it can hold: two contributing cells off the shapes. */
+  const FULL = { ...COPIAPOA, climate: { ...COPIAPOA.climate, edge: [[-25.125, -70.375, 'coast'], [-0.025, 10.025, 'buffer']] } };
+  const places = (d: any) => ({
+    marker: [d.centroid.lat, d.centroid.lon].map(decimals), climate: [d.climate.at.lat, d.climate.at.lon].map(decimals),
+    edge: d.climate.edge.flatMap((e: unknown[]) => e.slice(0, 2)).map(decimals), points: d.occurrences.open.flatMap((p: unknown[]) => p.slice(0, 2)).map(decimals)
+  });
+  const finest = (d: any) => Object.fromEntries(Object.entries(places(d)).map(([k, v]) => [k, Math.max(...v) <= 1]));
+  const ALL = { marker: true, climate: true, edge: true, points: true };
+  const bundle = (d: unknown) => buildBundle({ index: [{ key: 'k2735933', slug: 'copiapoa-cinerea', name: 'Copiapoa cinerea' }] as never, dossiers: new Map([['k2735933', d]]) as never }, { version: 't', homepage: 'h', repo: 'r', today: '2026-12-23' });
+
+  it('the served dossier: no place finer than a tenth, and the climate cell not named', () => {
+    const r = withRoundedPoints(FULL);
+    expect(finest(r)).toEqual(ALL);
+    expect(r.climate.cell === FULL.climate.cell).toBe(false);
+    expect(r.centroid.how.endsWith('; shown rounded to 0.1°, as its points are')).toBe(true);
+    expect([r.centroid.n, r.centroid.share]).toEqual([FULL.centroid.n, FULL.centroid.share]);
+  });
+  it('the export: its JSON and its species.csv', () => {
+    const b = bundle(FULL);
+    expect(finest(JSON.parse(b.files['species/copiapoa-cinerea.json']))).toEqual(ALL);
+    const [head, line] = b.files['species.csv'].replace('\ufeff', '').split(/\r?\n/).map((l) => l.match(/("([^"]|"")*"|[^,]*)(,|$)/g)!.map((x) => x.replace(/,$/, '')));
+    const at = (h: string) => Number(line[head.indexOf(h)]);
+    expect([decimals(at('marker_lat')), decimals(at('marker_lon'))].every((n) => n >= 0 && n <= 1)).toBe(true);
+  });
+  it('the sheet a plant page and Compare read holds its latitudes to a tenth', () => {
+    const s = sheetOf(FULL as never) as any;
+    expect([s.centroid.lat, s.habitatLat, s.climate.at.lat].map(decimals).every((n) => n <= 1)).toBe(true);
+  });
+  it('a marker is rounded where a page has no open points, and a place by the equator keeps its hemisphere', () => {
+    const { open: _o, ...none } = COPIAPOA.occurrences;
+    expect(decimals((withRoundedPoints({ ...FULL, occurrences: none }) as any).centroid.lat)).toBeLessThanOrEqual(1);
+    const near = (lat: number) => (withRoundedPoints({ ...FULL, centroid: { ...FULL.centroid, lat }, climate: { ...FULL.climate, at: { lat, lon: 0 } } }) as any);
+    expect([near(-0.025).climate.at.lat, near(0.025).climate.at.lat, near(-0.025).centroid.lat]).toEqual([-0.1, 0.1, -0.1]);
+  });
+  it('no page, listed or not, gives the words of where a photograph was taken, in the page or the export', () => {
+    const photo = { ...COPIAPOA.photos[0], place: 'a street, a town, a country' }, d: any = { ...COPIAPOA, photos: [photo], cites: { status: 'none', read: 'x' } };
+    const s: any = asServed(d), { place: _p, ...rest } = photo;
+    expect(s.photos).toEqual([rest]);
+    expect(d.photos[0].place).toBe(photo.place);
+    expect(asServed({ ...d, photos: [rest] }).photos[0]).toBe(rest);
+    expect(bundle(d).files['species/copiapoa-cinerea.json']).not.toContain('a street');
+    expect(readFileSync('src/lib/server/dossiers.ts', 'utf8').match(/asServed\(/g)).toHaveLength(3);
+    expect(readFileSync('src/lib/server/dossiers.ts', 'utf8')).not.toContain('withRoundedPoints');
+  });
+  it('no figure moves, and a page not listed keeps its places', () => {
+    const r: any = withRoundedPoints(FULL);
+    for (const k of ['months', 'p10', 'p90', 'extremes', 'records', 'cells'] as const) expect(r.climate[k]).toEqual(FULL.climate[k]);
+    const free = { ...FULL, cites: { status: 'none', read: 'x' } };
+    expect(withRoundedPoints(free)).toBe(free);
+    expect(bundle(FULL).files['climate.csv']).toBe(bundle(free).files['climate.csv']);
   });
 });
 

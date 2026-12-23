@@ -1,3 +1,4 @@
+import { withRoundedPoints } from '$core/cites-points';
 import type { Dossier } from '$dossier/schema';
 import { habitatLatOf } from '../core/hemisphere';
 import type { PageId } from '$core/page-id';
@@ -76,7 +77,8 @@ const r1 = (x: number) => Math.round(x * 10) / 10;
 const slimYear = (y: Ok['months']): SheetMonth[] => y.map((m) => ({ tmax: r1(m.tmax), tmin: r1(m.tmin), tmean: r1(m.tmean), precipMm: r1(m.precipMm), ...(m.dli != null ? { dli: r1(m.dli) } : {}), ...(m.rh != null ? { rh: r1(m.rh) } : {}) }));
 const slimSpan = (y: Ok['months']) => y.map((m) => ({ tmin: r1(m.tmin), ...(m.dli != null ? { dli: r1(m.dli) } : {}) }));
 
-export function sheetOf(d: Dossier, thumb?: string, credit?: string): Sheet {
+export function sheetOf(stored: Dossier, thumb?: string, credit?: string): Sheet {
+  const d = withRoundedPoints(stored); // round 375: the build writes the sheets from the stored dossiers
   const c = d.climate;
   return {
     key: d.key,

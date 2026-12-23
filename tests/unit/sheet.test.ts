@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { growingYear, cultivationSheet, span, runs, coldFloor, forReader } from '$core/sheet';
 import { listedFor } from '$core/arch';
 import { careLine } from '$core/note';
+import { roundDeg } from '$core/cites-points';
 
 const mk = (tmax: number[], tmin: number[], pr: number[], dli?: number[]) => tmax.map((t, i) => ({ tmax: t, tmin: tmin[i], tmean: (t + tmin[i]) / 2, precipMm: pr[i], dli: dli?.[i], rh: 55 }));
 
@@ -211,7 +212,7 @@ describe('the sheet carries the habitat latitude (round twelve, 1)', () => {
     d.centroid = null; // a species with too few in-range records for a marker
     const s = sheetOf(d);
     expect(s.centroid).toBeNull();
-    expect(s.habitatLat).toBe(d.climate.at.lat); // the typical cell, as the species page falls back to
+    expect(s.habitatLat).toBe(roundDeg(d.climate.at.lat)); // the typical cell, as the species page falls back to; to the tenth (round 375): CITES lists it
     expect(s.habitatLat).toBeLessThan(0);
     // and the label's season line, read from the sheet the way the labels page reads it, is the southern one
     const line = careLine({ scientific: s.name.scientific, family: s.name.family, months: s.climate.status === 'ok' ? s.climate.months : null, extremes: null, lat: s.habitatLat, units: 'metric' }, { readerLat: 40.4 });
