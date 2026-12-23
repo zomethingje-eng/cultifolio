@@ -114,7 +114,8 @@ test('r87t1 3: an offset split off is item A of its accession, with its provenan
 
 test('r87t1 4: a field number read as code and number, with a lookup the grower presses and the page never asks', async ({ page }) => {
   const asked: string[] = [];
-  page.on('request', (r) => { if (/bcss/i.test(r.url())) asked.push(r.url()); });
+  // By the host: on 23 December 2026 a build named one of the site's own scripts "BCSsjiHQ.js", and the whole address was read.
+  page.on('request', (r) => { if (/bcss/i.test(new URL(r.url()).hostname)) asked.push(r.url()); });
   await seed(page, [['r-fn', { acc: '2026-0033', taxonName: 'Lithops karasmontana', fieldNumber: 'KK1398' }]], '/plants/2026-0033');
   await expect(page.locator('#field-number')).toContainText("KK1398 · collector's code KK, number 1398");
   const link = page.locator('#bcss-lookup');
