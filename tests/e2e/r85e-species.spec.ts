@@ -34,14 +34,16 @@ for (const [width, height] of [[320, 568], [320, 700], [375, 667], [390, 664]]) 
     // Round 156 (the look hand-off's 50): on a phone the photograph, the name and the chips, then the six as tiles, their
     // first row on the first screen; "Habitat in brief" and the actions follow them.
     const first = (await page.locator('dl.six > .card').first().boundingBox())!;
-    // On the shortest (320 by 568) the photograph keeps its 200 px least height, and the tiles begin above the tab bar.
-    expect(first.y, JSON.stringify({ first, bar })).toBeLessThan(height > 600 ? bar.y : bar.y + 100); // round 358: at 320 by 568, how the page knows stands there instead
+    // Round 379 (Design's reply 14): the quoted sentence stands over them, about 60 px. On these short phones how the page knows
+    // begins above the bar and the tiles just under it (rounds 156 to 378: the tiles above it, or within 100 px at 320 by 568).
+    if (height > 600) expect((await page.locator('#how-we-know').boundingBox())!.y).toBeLessThan(bar.y);
+    expect(first.y, JSON.stringify({ first, bar })).toBeLessThan(bar.y + (height > 600 ? 20 : 145));
     const l = (await page.locator('dl.six').boundingBox())!;
     const br = (await page.locator('section.brief').boundingBox())!;
     expect(br.y).toBeGreaterThanOrEqual(l.y + l.height - 1);
-    const add = (await page.locator('.lead .acts .btn.pri').boundingBox())!;
+    const add = (await page.locator('#top-add .btn.pri').boundingBox())!;
     expect(add.y).toBeGreaterThan(l.y + l.height);
-    expect(add.y).toBeLessThan(br.y); // round 358 (Design's screen 04): the actions, then the brief
+    expect(add.y).toBeLessThan(br.y); // round 358 (Design's screen 04): the actions, then the brief; round 379: Add straight after the six
     // The family is in the trail over the name; the rest of the names and the facts are in "What it is".
     await expect(page.locator('.spcrumb')).toContainText('Cactaceae');
   });

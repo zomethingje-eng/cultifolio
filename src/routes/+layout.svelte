@@ -36,7 +36,7 @@
   import { METRIC } from '$core/units';
   import { keepFocusClear } from '$lib/ui/focus';
   import { keepOnFirstPlant } from '$lib/ui/keep-ask';
-  import { readSetting } from '$lib/ui/stored';
+  import { readSetting, writeSetting } from '$lib/ui/stored';
   import { syncWords } from '$lib/ui/sync-words';
   import { countView, registerNow } from '$lib/ui/worker-gate';
   import { frame } from '$lib/ui/frame.svelte';
@@ -654,6 +654,12 @@
       // Round 280: whether the header draws Sync, for app.html to hold its room before the first paint (html[data-sync-link]).
       if (sync.configured || collection.recordCount > 0) localStorage.setItem('cultifolio.syncLink', '1');
       else localStorage.removeItem('cultifolio.syncLink');
+      // Round 379: the species page's comparison box keeps the kind of sentence it last showed (SetBeside.svelte), for its
+      // room before the first paint. Gone here once there is no figure and no location to compare; a floor set or synced
+      // before the box has ever answered is its usual kind.
+      const c = collection.locations.map((l) => collection.conditions(l.id));
+      if (!c.some((x) => x.floorC != null || x.ppfd != null || x.lightHours != null) && !readSetting('cultifolio.frost.site', 'collection')) writeSetting('cultifolio.beside', 'device', null);
+      else if (!readSetting('cultifolio.beside', 'device') && c.some((x) => x.floorC != null)) writeSetting('cultifolio.beside', 'device', 'year');
       if (growing) document.documentElement.dataset.growing = '1';
       else delete document.documentElement.dataset.growing;
     } catch {

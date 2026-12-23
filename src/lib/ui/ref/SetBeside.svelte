@@ -5,16 +5,23 @@
    * "Where you grow" sheet at its kind, and what is saved is answered here, in the same box. The words are `$core/beside`'s,
    * which a plant's own page reads too.
    *
-   * Nothing below it moves (r359 e2e 1 and 2) but at the reader's own first answer: on a device that has one, the answer's
-   * room is kept from the first paint, whatever is read from the device or saved after. Every sentence the box can hold is laid, unseen, in the answer's own cell (`.gh`, drawn by CSS
-   * from an attribute, so it is not in the page's words), at this page's figures and the longest name the box prints
-   * (NAME_MAX); a longer name is said as its kind. The links' cell is held the same way.
+   * Nothing below it moves but at the reader's own press. Round 379 (Design's reply 14, 5): the box is as tall as its
+   * answer, where every sentence it could hold kept the room of the longest (150 px of blank on a phone). The device keeps
+   * which kind of sentence it last showed, with whether it held two figures and a long name (`cultifolio.beside`), and
+   * app.html marks it before the first paint (html[data-beside]). That kind's sentence is laid here unseen at this page's own
+   * figures and this width (`.gh`, drawn by CSS from an attribute, so it is not in the page's words) until the answer
+   * stands, and then goes. A count of lines was the other way, and one page's count is another's by up to three lines out,
+   * since each page's sentence holds more or less. Where the kind is another on this page the box corrects once.
+   *
+   * The two figures are in the page's two inks, the chart's line's and the text's, and stand as two marks on a line
+   * (`beside-marks.ts`): no red or green here, since a hue reads as a verdict and the site gives none.
    *
    * With no script each choice is a link to Cultivation, where the comparisons are listed.
    */
   import { onMount } from 'svelte';
   import type { Units } from '$core/units';
-  import { besideHabitat, coldBeside, lightBeside, lampBeside, outdoorsBeside, BESIDE_CLOSING, type BesideYours } from '$core/beside';
+  import { besideHabitat, coldBeside, lightBeside, lampBeside, outdoorsBeside, BESIDE_CLOSING, type Beside, type BesideYours } from '$core/beside';
+  import { besideParts, besidePlaces } from './beside-marks';
   import { dayLengths } from '$climate/day-length';
   import type { SiteMonth } from '$climate/site-climate';
   import { site as siteStore } from '$lib/ui/site.svelte';
@@ -70,14 +77,13 @@
   /** Shown: what the reader chose here; else the space their plant of this species is in; else the view used last; else the first held. */
   const view = $derived.by<WhereView | null>(() => {
     if (picked && has(picked)) return picked;
+    if (!collection?.ready) return null; // round 379: one answer unasked, not the location's and then a space's
     const kept = usable.find((x) => holding.has(x.l.id));
     if (kept) return kept.v;
     const l = KINDS.find((k) => k.k === last)?.k;
     if (l && has(l)) return l;
     return (['windowsill', 'greenhouse', 'lights', 'outdoors'] as const).find(has) ?? null;
   });
-  // The box has had an answer to show on this device: its room is kept from the first paint on the pages after this one.
-  $effect(() => { if (view) { writeSetting('cultifolio.beside', 'device', '1'); document.documentElement.dataset.beside = '1'; } });
   const fits = $derived(usable.filter((x) => x.v === view));
   const here = $derived(fits.find((x) => x.l.id === pickedSpace) ?? spaceFor(fits, holding));
 
@@ -95,31 +101,50 @@
   });
 
   const nameOf = (x: SpaceIn & { v: WhereView }) => (x.l.name.trim().length <= NAME_MAX ? x.l.name : x.l.type === 'windowsill' || x.l.type === 'greenhouse' ? x.l.type : x.l.type === 'coldframe' ? 'cold frame' : 'space');
-  const answer = $derived.by<{ cold: string | null; light: string | null } | null>(() => {
-    if (view === 'outdoors') return { cold: site == null ? READING : site === 'sea' ? SEA : site === 'unreached' ? UNREACHED : (outdoorsBeside({ coldMonthC: Math.min(...site.map((m) => m.tmin)), habitat, units })?.text ?? null), light: null };
+  const answer = $derived.by<{ cold: Beside | null; light: Beside | null; say?: string } | null>(() => {
+    if (view === 'outdoors') return { cold: site == null || typeof site === 'string' ? null : outdoorsBeside({ coldMonthC: Math.min(...site.map((m) => m.tmin)), habitat, units }), light: null, say: site == null ? READING : site === 'sea' ? SEA : site === 'unreached' ? UNREACHED : undefined };
     if (!here) return null;
     const name = nameOf(here), yours = here.c, lamp = here.v === 'lights';
-    return { cold: coldBeside({ name, yours, habitat, units })?.text ?? null, light: (lamp && yours.ppfd == null && yours.lightHours != null ? lampBeside(yours.lightHours, days) : lightBeside({ name, yours, habitat, lamp }))?.text ?? null };
+    return { cold: coldBeside({ name, yours, habitat, units }), light: lamp && yours.ppfd == null && yours.lightHours != null ? lampBeside(yours.lightHours, days) : lightBeside({ name, yours, habitat, lamp }) };
   });
   const both = $derived(!!answer?.cold && !!answer?.light);
   /** One sentence at a time: the temperature first (a lamp's light first), the other a press away. */
   const lightFirst = $derived(here?.v === 'lights');
   const onLight = $derived(both ? light !== lightFirst : !!answer?.light);
-  const text = $derived(onLight ? answer?.light : answer?.cold);
+  const said = $derived(onLight ? answer?.light : answer?.cold);
+  const text = $derived(said?.text ?? answer?.say);
+  const marks = $derived(said?.at ? besidePlaces(said.at) : null);
 
-  // The room kept: every sentence at its longest, with this page's own figures.
-  const LONG: BesideYours = { floorC: -28.8, ppfd: 1288, lightHours: 12.5 };
-  const LONG_NAME = 'Upstairs bathroom window';
-  const room = $derived([
-    INTRO, UNREACHED + ' Try again',
-    coldBeside({ name: LONG_NAME, yours: LONG, habitat, units })?.text,
-    coldBeside({ name: LONG_NAME, yours: { ...LONG, floorC: habitat.yearLowC }, habitat, units })?.text,
-    coldBeside({ name: LONG_NAME, yours: { ...LONG, floorRoom: true }, habitat, units })?.text,
-    lightBeside({ name: LONG_NAME, yours: LONG, habitat })?.text,
-    lightBeside({ name: LONG_NAME, yours: { ...LONG, lightHours: null }, habitat })?.text,
-    lampBeside(12.5, days)?.text,
-    outdoorsBeside({ coldMonthC: -28.8, habitat, units })?.text
-  ].filter((t): t is string => !!t));
+  /** The answer stands (or there is none to come): the unseen sentence goes. */
+  const settled = $derived(mounted && !!collection?.ready && text !== READING);
+  // What the next page's first paint keeps room for; while the location's climate is read, this page's.
+  $effect(() => {
+    if (!mounted) return;
+    const root = document.documentElement.dataset;
+    if (text === READING) { root.beside = 'outdoors'; return; }
+    const long = said && here && text?.includes(here.l.name.trim()) && here.l.name.trim().length > 14;
+    const hint = said ? `${said.at?.within ? 'within' : said.k}${both ? ' both' : ''}${long ? ' long' : ''}` : null;
+    if (hint) { root.beside = hint; if (readSetting('cultifolio.beside', 'device') !== hint) writeSetting('cultifolio.beside', 'device', hint); }
+    else if (collection?.ready && !view) { delete root.beside; writeSetting('cultifolio.beside', 'device', null); }
+  });
+
+  // The unseen sentences, one a kind, at this page's figures. A name is a gap CSS fills, short or long as the hint says.
+  const NAME = 'windowsill';
+  const room = $derived.by(() => {
+    const H = { habitat, units }, off: BesideYours = { floorC: null, ppfd: null, lightHours: null };
+    const cold = (floorC: number, floorRoom = false) => coldBeside({ name: NAME, yours: { ...off, floorC, floorRoom }, ...H });
+    const far = cold((habitat.yearLowC ?? 10) + 30), near = habitat.yearLowC == null ? null : cold(habitat.yearLowC), inside = !!near?.at?.within;
+    const out: Array<[string, Beside | null]> = [
+      [habitat.yearLowC == null ? 'year within nearest' : inside ? 'year nearest' : 'year nearest within', far],
+      ['within', inside ? near : null],
+      ['night', cold(12.5, true)],
+      ['light', lightBeside({ name: NAME, yours: { ...off, ppfd: 296, lightHours: 8 }, habitat })],
+      ['reading', lightBeside({ name: NAME, yours: { ...off, ppfd: 296 }, habitat })],
+      ['lamp', lampBeside(14, days)],
+      ['outdoors', outdoorsBeside({ coldMonthC: 12.5, ...H })]
+    ];
+    return out.flatMap(([k, b]) => (b ? [{ k, line: !!b.at, t: b.text.split(NAME) }] : []));
+  });
 
   const coldLink = $derived(habitat.yearLowC != null ? 'All three cold figures' : 'How cold it gets');
   const mine = $derived(growing ? `You grow ${growing === 1 ? 'one' : growing} of these ›` : '');
@@ -154,12 +179,12 @@
         onclick={(e) => { e.preventDefault(); void press(c.k); }} onkeydown={(e) => { if (e.key === ' ') { e.preventDefault(); void press(c.k); } }}>{c.label}</a>
     {/each}
   </div>
-  <!-- One cell: what is shown, at its top, and unseen under it the longest sentence, the links and the note, so the room is
-       one band at the foot (Design's reply 2). -->
+  <!-- One cell: what is shown, and until it stands, unseen under it, a sentence of its kind with its links and the note. -->
   <div class="cell">
-    <div class="gh" aria-hidden="true"><div class="cell">{#each room as t (t)}<span data-t={t}></span>{/each}</div><span class="gl links">{#each [coldLink, 'See it month by month', 'Change', 'Show its temperature', 'You grow 10 of these ›'] as t (t)}<span data-t={t}></span>{/each}</span><span class="close0" data-t={BESIDE_CLOSING}></span></div>
-    <div>
-    <p class="ans" id="set-beside-answer" role="status">{#if text}{text}{#if text === UNREACHED}{' '}<button type="button" class="linkish" onclick={() => tries++}>Try again</button>{/if}{:else}{INTRO}{/if}</p>
+    {#if !settled}<div class="gh" aria-hidden="true">{#each room as g (g.k)}<div data-k={g.k}><p class="ans">{#each g.t as t, i (i)}{#if i}<span class="nm"></span>{/if}<span data-t={t}></span>{/each}</p>{#if g.line}<span class="pl"></span>{/if}</div>{/each}<span class="gl links">{#each [coldLink, 'See it month by month', 'Change'] as t (t)}<span data-t={t}></span>{/each}<span class="two" data-t="Show its light"></span><span class="own" data-t="You grow one of these ›"></span></span><p class="close0" data-t={BESIDE_CLOSING}></p></div>{/if}
+    <div class="said" class:wait={!settled}>
+    <p class="ans" id="set-beside-answer" role="status">{#if text}{#each besideParts(text, said?.at) as s, i (i)}{#if s.k}<b class={s.k}>{s.t}</b>{:else}{s.t}{/if}{/each}{#if text === UNREACHED}{' '}<button type="button" class="linkish" onclick={() => tries++}>Try again</button>{/if}{:else}{INTRO}{/if}</p>
+    {#if marks}<span class="pl" id="set-beside-marks" aria-hidden="true">{#if marks.lo != null}<i class="span" style:left="{marks.lo}%" style:width="{marks.hi! - marks.lo}%"></i>{/if}<i class="its" style:left="{marks.its}%"></i><i class="yo" style:left="{marks.yours}%"></i></span>{/if}
     <span class="gl links shown">
       <a href="#hardiness">{coldLink}</a>
       {#if text}
@@ -175,25 +200,46 @@
 </section>
 
 <style>
-  .beside { margin: 12px 0 0; padding: 14px 16px; border: 1px solid var(--accent); border-radius: var(--r-card); background: var(--accent-soft); }
+  .beside { margin: 12px 0 0; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--card-bg); }
   .beside h2 { margin: 0 0 10px; font-family: var(--ui); font-size: var(--fs-lg); font-weight: 600; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--ink); }
   .kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 8px; }
   .kind { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 10px; border: 1px solid var(--field-edge); border-radius: 10px; background: var(--card-bg); color: var(--ink); text-decoration: none; text-align: center; cursor: pointer; }
   .kind:hover { border-color: var(--ink2); }
-  .kind.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  /* Round 358: the room is kept on a device that has used the box (app.html marks it before the first paint, from
-     the mark kept). On one that has not, the box is as tall as its two lines: the unseen sentences left a phone 150 px of blank. */
-  :global(html:not([data-beside])) .gh { display: none; }
-  /* One cell: what is shown, and unseen under it every sentence it could hold, so its height is the longest one's. */
-  .cell { display: grid; align-items: start; margin: 10px 0 0; } .gh .cell { margin: 0; }
+  .kind.on { background: var(--ink); border-color: var(--ink); color: var(--bg); } /* as the page's Brief and Full switch */
+  .cell { display: grid; margin: 10px 0 0; }
   .cell > * { grid-area: 1 / 1; min-width: 0; }
+  .ans { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink); }
+  .ans b { font-weight: 600; }
+  .ans .its { color: var(--m-cold); }
+  /* The two figures on one line: the habitat's a round mark in the chart's ink over its typical places' span, the reader's an upright one in the text's. */
+  .pl { position: relative; display: block; height: 18px; margin: 8px 6px 2px; }
+  .pl::before { content: ''; position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: var(--edge); }
+  .pl i { position: absolute; box-sizing: border-box; }
+  .pl .span { top: 4px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--m-cold) 30%, var(--card-bg)); }
+  .pl .its { top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--m-cold); }
+  .pl .yo { top: 0; width: 4px; height: 18px; margin-left: -2px; border-radius: 1px; background: var(--ink); box-shadow: 0 0 0 1px var(--card-bg); }
+  /* The unseen sentence: drawn only where the device says which kind it last showed, and only that kind's. */
   .gh { visibility: hidden; pointer-events: none; }
+  :global(html:not([data-beside])) .gh, .gh [data-k], .gh .two, .gh .own { display: none; }
+  :global(html[data-beside~='year']) .gh [data-k~='year'],
+  :global(html[data-beside~='within']) .gh [data-k~='within'],
+  :global(html[data-beside~='nearest']) .gh [data-k~='nearest'],
+  :global(html[data-beside~='night']) .gh [data-k~='night'],
+  :global(html[data-beside~='light']) .gh [data-k~='light'],
+  :global(html[data-beside~='reading']) .gh [data-k~='reading'],
+  :global(html[data-beside~='lamp']) .gh [data-k~='lamp'],
+  :global(html[data-beside~='outdoors']) .gh [data-k~='outdoors'] { display: contents; }
   .gh [data-t]::before { content: attr(data-t); }
-  .gh .cell, .ans { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink); }
+  .gh .nm::before { content: 'windowsill'; }
+  :global(html[data-beside~='long']) .gh .nm::before { content: 'Upstairs bathroom window'; }
+  :global(html[data-beside~='both']) .gh .two, :global(html[data-grows-this]) .gh .own { display: inline-flex; }
+  /* The note stands at the room's foot from the first paint, where it will be under the answer; the links, which differ with the answer, come with it. */
+  .said, .gh { display: flex; flex-direction: column; }
+  :global(html[data-beside]) .wait .shown { visibility: hidden; }
   .links { margin-top: 4px; font-size: var(--fs-sm); }
   .gl { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 18px; }
   .gl > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font: inherit; line-height: 1.4; white-space: nowrap; }
   .shown a { text-decoration: underline; text-underline-offset: 2px; }
-  .close, .close0 { display: block; margin: 2px 0 0; font-size: var(--fs-sm); color: var(--ink2); }
+  .close, .close0 { display: block; margin: auto 0 0; padding-top: 2px; font-size: var(--fs-sm); color: var(--ink2); }
   @media print { .beside { display: none; } }
 </style>

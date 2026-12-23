@@ -753,12 +753,12 @@
       const p = (grown && places.find((l) => l.id === grown.locationId)) ?? null;
       // Said only to a grower who grows this species in a space: "None of your spaces has a floor set" stood on every page
       // with a climate, for a reader of the reference who may have no space at all (round eighty-four; A13).
-      return p ? { text: `Your ${p.name}, where you grow it, has no "coldest it gets" set. Set it to see it beside this habitat's.`, href: `/places/${p.id}`, under: false } : null;
+      return p ? { text: `Your ${p.name}, where you grow it, has no "coldest it gets" set. Set it to see it beside this habitat's.`, href: `/places/${p.id}` } : null;
     }
     // Round 359: the same sentence as the box at the top of the page and a plant's own page give, with the same figure of the
     // habitat's (`$core/beside`); until then this line set the space beside the cold floor, and the two said two differences.
     const said = coldBeside({ name: withFloor.l.name, yours: withFloor.c, habitat: besideHabitat(okClimate()), units: u });
-    return said ? { text: said.text, href: `/places/${withFloor.l.id}`, under: / cooler than /.test(said.text) } : null;
+    return said ? { text: said.text, href: `/places/${withFloor.l.id}` } : null;
   });
   // What the distribution source said when no native region is listed: its own answer, never "did not answer" for an
   // answer (round fifty-nine; the round forty-one review, 2: an answer listing only introduced or extinct regions, or a
@@ -995,6 +995,7 @@
        the photographs behind the pill on the lead, the relatives in Related. -->
   <!-- Round 270 (UX-5 4.3): from 900 px two columns: at the left the photograph, the name card, the six, the compare row
        and an index of the sections; at the right the brief and the sections. Under 900 px one column, as before. -->
+  {#snippet addOne()}<a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}><span class="addw"><span>{collection.ready && mine.length ? 'Add another' : 'Add one to my plants'}</span></span></a>{/snippet}
   <div class="spgrid">
   <div class="top" class:withhero={!!hero || !!leadMap}>
   {#if hero && heroFailed}
@@ -1052,6 +1053,12 @@
       {/if}
     </div>
   </div>
+  <!-- Round 379 (Design's reply 14, 3): on a phone the first quoted sentence stands under the names, held to three lines and
+       cut, if at all, at the third line's end with an ellipsis, its source named there; "more" opens "What it is", where the
+       whole quotation, its credit and its licence are. No quotation: nothing, and no room kept. -->
+  {#if lineIn.quote}
+    <div class="pquote" id="first-quote"><div class="pqbox"><p class="pqin">“{lineIn.quote}” <span class="pqroom" data-t="Wikipedia · more" aria-hidden="true"></span><span class="pqdots" data-t="…”" aria-hidden="true"><span class="pqroom" data-t="Wikipedia · more"></span></span></p></div><p class="pqsrc">Wikipedia · <a class="hit" href="#s-summary" onclick={(e) => goTab(e, 's-summary')}>more<span class="vh"> of the quotation, in What it is</span></a></p></div>
+  {/if}
   {#if glance || (!unchecked && d.climate.status !== 'refused')}
     <div class="sixw">
       {#if glance}
@@ -1063,6 +1070,8 @@
       {/if}
     </div>
   {/if}
+  <!-- Round 379 (Design's reply 14, 3): on a phone Add follows the six; wider, it stays with the other verbs. One of the two is drawn. -->
+  <div class="topadd" id="top-add">{@render addOne()}</div>
   <!-- Round 358 (stage 1 of the first-visit rework, 4.3): what the site is, on a first visit, until "Got it". Under the
        six on a phone (Design's reply 2: the figures are what a first visit came for), under the name on a desktop. -->
   {#if stance}
@@ -1095,11 +1104,12 @@
   <div class="lead">
     {#if d.key && data.growers}{@const gn = data.growers.cards?.length ?? 0}
       <!-- Round 358 (4.7): what growers have written of this plant, in one card before the verbs; the section is below. -->
-      <div class="gcard" id="growers-card"><div><h2 class="gch">From growers</h2><p>{#if data.growers.cards === null}The reports could not be loaded.{:else if gn}{gn} {gn === 1 ? 'report' : 'reports'} on this plant, signed and dated.{:else if data.growers.guide}A grower's guide, and no report yet.{:else}Reports are just opening. None for this plant yet.{/if}</p></div>{#if gn || data.growers.guide}<a class="btn" href="#s-growers">Read {gn === 1 && !data.growers.guide ? 'it' : 'them'}</a>{:else if data.growers.cards !== null}<a class="btn" href="/growers/write?species={d.slug}">Write the first</a>{/if}</div>
+      <!-- Round 379 (Design's reply 14, 3): with nothing written yet, one line on a phone. What is written comes with the page, so neither turns into the other as it opens. -->
+      <div class="gcard" class:none={data.growers.cards !== null && !gn && !data.growers.guide} id="growers-card"><div><h2 class="gch">From growers</h2><p>{#if data.growers.cards === null}The reports could not be loaded.{:else if gn}{gn} {gn === 1 ? 'report' : 'reports'} on this plant, signed and dated.{:else if data.growers.guide}A grower's guide, and no report yet.{:else}<span class="gwide">Reports are just opening. None for this plant yet.</span><span class="gslim">: none for this plant yet.{' '}</span>{/if}</p></div>{#if gn || data.growers.guide}<a class="btn" href="#s-growers">Read {gn === 1 && !data.growers.guide ? 'it' : 'them'}</a>{:else if data.growers.cards !== null}<a class="btn" href="/growers/write?species={d.slug}">Write the first</a>{/if}</div>
     {/if}
     <!-- The one filled button, the reader's own plants beside it, and the other verbs as quiet links (round fifty, 3; round 156). -->
     <div class="acts">
-      <a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}><span class="addw"><span>{collection.ready && mine.length ? 'Add another' : 'Add one to my plants'}</span></span></a>
+      {@render addOne()}
       <span class="acts2">
         <a class="btn" href="/propagation/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/propagation/new?${addQuery}`)}>Sow seed</a><!-- leads out of the example first (round sixty-nine; triage-68 X7; S-C4) -->
         <FollowButton slug={d.slug} name={d.name.scientific} gbifKey={d.ids.gbif} />
@@ -1216,7 +1226,7 @@
         <Hardiness heading={false} alike={d.climate.alike ?? null} land={d.climate.landFraction ?? null} hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />{#if data.coldLine}<div class="spotcold" data-units={u}>{@html data.coldLine}</div>{/if}
     </Fold>{/if}
     {#if placeLine}
-      <a class="placeline" class:warn={placeLine.under} href={placeLine.href}>{placeLine.text}<span class="chev">›</span></a>
+      <a class="placeline" href={placeLine.href}>{placeLine.text}<span class="chev">›</span></a>
     {/if}
   {:else}
   <!-- Round 256 (the UX hand-off's 93.3): with no habitat climate the band holds why, under its label (it held the label and nothing, and the fold followed in a white block, like a section that failed to load). -->
@@ -1848,7 +1858,7 @@
   .brieftext { max-width: 66ch; font-size: var(--fs-base); line-height: 1.6; }
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 18px 0 0; min-width: 0; }
   .acts :global(.btn) { white-space: normal; max-width: 100%; }
-  .acts .btn.pri { min-height: 46px; padding: 0 22px; border-radius: var(--r-ctl); font-size: var(--fs-md); }
+  .acts .btn.pri, .topadd .btn.pri { min-height: 46px; padding: 0 22px; border-radius: var(--r-ctl); font-size: var(--fs-md); }
   .acts .mine { margin: 0; display: inline-flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: var(--fs-md); }
   .acts2 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 22px; }
   /* Round 270: the brief and the verbs follow the compare row under 900 px (they stood beside the photograph from 701 px). */
@@ -1941,7 +1951,7 @@
   /* A phone: the photograph edge to edge, a third of the window's height (never under 200 px or over 300), the credit
      under it; Köppen leaves the first screen. */
   @media (max-width: 700px) {
-    .top { margin-top: 0; }
+    .top { margin-top: 0; grid-template-areas: 'hero' 'card' 'quote' 'six' 'add' 'stance' 'cmp'; }
     .hero.photo:not(.failed), .hero.failed { margin: 0 calc(50% - 50vw); }
     /* Round 358 (Design's screen 04): 200 px, so the first figures come sooner; 30.8% of the screen's height until then. */
     .phbox { aspect-ratio: auto; height: 200px; border-radius: 0; }
@@ -2074,9 +2084,9 @@
   .rlbrief { margin: 8px 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--ink2); font-variant-numeric: var(--figs); }
   .acts2 :global(.btn) { background: none; border: 0; box-shadow: none; padding: 6px 0; min-height: var(--tap); min-width: max(40px, var(--tap)); justify-content: center; color: var(--accent); font-weight: 600; font-size: var(--fs-md); }
   .acts2 :global(.btn:hover) { text-decoration: underline; }
-  .placeline { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0 0; padding: 9px 0 9px 12px; background: none; border-left: 2px solid var(--accent); border-radius: 0; color: var(--ink); font-size: var(--fs-md); text-decoration: none; }
-  .placeline.warn { border-left-color: var(--bad); background: none; }
-  .placeline .chev { color: var(--accent); font-weight: 700; }
+  /* Round 379 (Design's reply 14, 5): one bar, in a grey, whichever is the colder; it was red where yours was. */
+  .placeline { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0 0; padding: 9px 0 9px 12px; background: none; border-left: 2px solid var(--ink3); border-radius: 0; color: var(--ink); font-size: var(--fs-md); text-decoration: none; }
+  .placeline .chev { color: var(--ink3); font-weight: 700; }
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; margin: 12px 0 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); overflow: hidden; }
   .fact { padding: 8px 16px 8px 0; min-width: 0; }
   .fact:last-child { border-right: 0; }
@@ -2303,5 +2313,29 @@
   .gcard > div { flex: 1 1 14rem; min-width: 0; }
   .gch { margin: 0 0 2px; font-size: var(--fs-lg); font-weight: 600; }
   .gcard p { margin: 0; font-size: var(--fs-md); color: var(--ink2); }
-  @media print { .viewsw, .stance { display: none !important; } }
+  /* Round 379 (Design's reply 14, 3): the phone's own order. The quoted sentence is three lines at most: the cut's ellipsis
+     (`.pqdots`) is laid over the third line's end only where the sentence is taller than three, by its own height, so no
+     script measures it; `.pqroom` keeps the source's room at the sentence's end. */
+  .pquote, .topadd, .gslim { display: none; }
+  @media (max-width: 700px) {
+    .pquote { --l: 1.4em; display: block; grid-area: quote; position: relative; min-width: 0; margin-top: 6px; font-size: var(--fs-md); line-height: var(--l); }
+    .pqbox { max-height: calc(3 * var(--l)); overflow: hidden; }
+    .pqin { position: relative; margin: 0; overflow-wrap: anywhere; }
+    .pqin [data-t]::before { content: attr(data-t); }
+    .pqroom { visibility: hidden; font-size: var(--fs-sm); line-height: 1; white-space: nowrap; }
+    .pqdots { position: absolute; right: 0; top: max(calc(2 * var(--l)), calc(2 * var(--l) + (3.5 * var(--l) - 100%) * 1000)); height: var(--l); padding-left: 1em; background: linear-gradient(to right, transparent, var(--bg) 0.9em); white-space: nowrap; }
+    .pqdots .pqroom { margin-left: 0.4em; }
+    .pqsrc { position: absolute; right: 0; bottom: 0; margin: 0; font-size: var(--fs-sm); line-height: calc(var(--fs-md) * 1.4); color: var(--ink3); white-space: nowrap; }
+    .pquote + .sixw { margin-top: 2px; }
+    .topadd { display: block; grid-area: add; margin-top: 14px; }
+    .lead .acts > :global(.btn.pri) { display: none; }
+    .gcard.none { display: block; margin: 16px 0 6px; padding: 0; border: 0; background: none; font-size: var(--fs-sm); line-height: 1.45; }
+    .gcard.none > div, .gcard.none .gch, .gcard.none p { display: inline; margin: 0; font-family: var(--ui); font-size: inherit; }
+    .gcard.none .gwide { display: none; }
+    .gcard.none .gslim { display: inline; }
+    .gcard.none .btn { all: unset; position: relative; cursor: pointer; color: var(--link, var(--accent)); text-decoration: underline; text-underline-offset: 2px; }
+    .gcard.none .btn::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--tap); transform: translateY(-50%); }
+    .gcard.none .btn:focus-visible { outline: 2px solid var(--focus, currentColor); outline-offset: 2px; }
+  }
+  @media print { .viewsw, .stance, .pquote, .topadd { display: none !important; } }
 </style>

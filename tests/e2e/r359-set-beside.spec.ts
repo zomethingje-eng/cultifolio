@@ -9,7 +9,8 @@
  * 2. "Use the room at night instead": the answer, the year, the panel, the space's page and a backup's record all say the
  *    room's, never the windowsill's.
  * 3. A light reading in lux with no hours is shown as the reading, with what the day's figure needs; with both figures one
- *    sentence shows and the other is a press away; the box is one height through all of it, with a long name too.
+ *    sentence shows and the other is a press away, with a long name too. (One height through all of it until round 379, which
+ *    makes the box as tall as its answer: r379c holds that and the room kept.)
  * 4. A page with no yearly lows gives both figures and no difference, and says why.
  * 5. A lamp's hours alone; the reader's own plants of the species are linked; Undo takes the answer back.
  * 6. With scripts off the box is on the page, its choices links to Cultivation.
@@ -33,7 +34,6 @@ const space = (id: string, f: Record<string, unknown>): Row[] => Object.entries(
 const answer = (page: Page) => page.locator('#set-beside-answer');
 const choice = (page: Page, k: string) => page.locator(`#set-beside [data-kind=${k}]`);
 const sheet = (page: Page) => page.locator('dialog.sheet[aria-labelledby="where-h"]');
-const height = (page: Page) => page.locator('#set-beside').evaluate((e) => Math.round(e.getBoundingClientRect().height * 10) / 10);
 const collectionOpen = (page: Page) => page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
 async function open(page: Page, slug = SLUG) {
   await page.goto(slug); await ready(page); await collectionOpen(page);
@@ -111,17 +111,14 @@ test('r359 2: the room at night is said as the room\'s wherever its figure stand
   await expect(answer(page)).toContainText('Your room at night, 13 °C,');
 });
 
-test('r359 3: light alone, then both, in one height @phone', async ({ page }) => {
+test('r359 3: light alone, then both @phone', async ({ page }) => {
   await open(page);
-  const first = await height(page);
   await choice(page, 'windowsill').click();
   await expect(page.locator('#where-unit')).toHaveValue('lux');
   await page.locator('#where-ppfd').fill('16000');
   await expect(page.locator('#where-lux')).toContainText('lux × 0.0185, Apogee Instruments’ factor for sunlight');
   await page.locator('#where-save').click();
   await expect(answer(page)).toHaveText("Light at your windowsill: 296 µmol/m²/s when it was read. The habitat's figure is for a whole day, so setting the two side by side needs the hours of light a day.");
-  const h = await height(page); // the room from the first answer on
-  expect(first, 'before one, no blank room').toBeLessThan(h);
   // Two spaces with both figures, one of a long name (24 characters, the longest the box prints) and one longer.
   await seed(page, [
     ...space('a1', { name: 'Upstairs bathroom window', type: 'windowsill', floorC: -12.4, ppfd: 296, lightHours: 8 }),
@@ -130,14 +127,11 @@ test('r359 3: light alone, then both, in one height @phone', async ({ page }) =>
   await open(page);
   await choice(page, 'greenhouse').click();
   await expect(answer(page)).toHaveText(/^Your greenhouse's coldest night, −10\.5\s°C, is 16\.7\s°C cooler than/);
-  expect(await height(page)).toBe(h);
   await choice(page, 'greenhouse').click(); // shown already: the sheet's list, to pick another
   await sheet(page).locator('#where-yours .row', { hasText: 'Upstairs bathroom window' }).click();
   await expect(answer(page)).toHaveText(/^Your Upstairs bathroom window's coldest night, −12\.4\s°C, is 18\.6\s°C cooler than/);
-  expect(await height(page)).toBe(h);
   await page.locator('#set-beside').getByRole('button', { name: 'Show its light' }).click();
   await expect(answer(page)).toHaveText(/^Light at your Upstairs bathroom window, 8\.5\smol\/m²\/day \(296\sµmol\/m²\/s held for 8\sh\), is [\d.]+\smol\/m²\/day less than the open sky gives in its habitat's darkest month \([\d.]+\smol\/m²\/day\)\.$/);
-  expect(await height(page)).toBe(h);
 });
 
 test('r359 4: with no yearly lows, both figures and why there is no difference', async ({ page }) => {

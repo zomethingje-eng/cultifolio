@@ -7,7 +7,7 @@
  * 2. The card's sheet gives the eight in ten and the two ends, and no longer the count alone (round 373).
  * 3. The zone under the name is one zone; its words for a screen reader, and "How cold it gets", give the run.
  * 4. "Set it beside where you grow": inside the span neither warmer nor cooler is said; outside, the span follows; the box
- *    keeps its height through both.
+ *    keeps within a line of its height through both (round 379).
  * 5. Compare gives the span under the figure, and the row says once what it is.
  *    A page with yearly lows and no span worked out says so (Copiapoa cinerea on the first server).
  * 6. A sheet scrolled keeps its title clear: nothing in it is drawn over the title (it was, on the live site to round 373).
@@ -47,7 +47,7 @@ test('r374b 2, 3: the sheet, the zone and How cold it gets @files', async ({ pag
   await expect(page.locator('#zone-run')).toHaveText(RUN);
 });
 
-test('r374b 4: the comparison inside the span and outside it, the box one height through both @files', async ({ page }) => {
+test('r374b 4: the comparison inside the span and outside it, the box within a line through both @files', async ({ page }) => {
   await page.goto(SLUG); await ready(page);
   const heights: number[] = [];
   for (const [kind, t, says, not] of [
@@ -61,8 +61,8 @@ test('r374b 4: the comparison inside the span and outside it, the box one height
     await expect(page.locator('#set-beside-answer')).not.toContainText(not);
     heights.push(await page.locator('#set-beside').evaluate((e) => Math.round(e.getBoundingClientRect().height)));
   }
-  // The first answer makes the box's room (round 358); from then on it keeps it.
-  expect(Math.abs(heights[1] - heights[0])).toBeLessThanOrEqual(1);
+  // Round 379: each answer takes its own height, and the two kinds are a line apart at most (one height for both until then).
+  expect(Math.abs(heights[1] - heights[0])).toBeLessThanOrEqual(25);
 });
 
 test('r374b 5: Compare gives the span under the figure @files', async ({ page }) => {
