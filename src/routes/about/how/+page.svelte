@@ -953,7 +953,7 @@
   </ul>
   </details>
   <h3 id="shift">Your months</h3>
-  <p class="sum">Habitat months are named with their hemisphere. The year panel's "My months" shifts them by six months for a reader in the other hemisphere.</p>
+  <p class="sum">Habitat months are named with their hemisphere. Once you have said where you grow, the year panel's "My months" shifts them by six months for a reader in the other hemisphere.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: your months</span></summary>
   <ul class="rules">
     <li>Wherever habitat months are printed, the page names the hemisphere they belong to.</li>
@@ -961,9 +961,11 @@
     <li>Where the shift rule applies, it gives them shifted six months for a collection in the other hemisphere. The rule applies where the temperature curve moves 4&nbsp;°C or more and the habitat lies 10° or more from the equator.</li>
     <li>So a Namaqualand plant whose rain falls in May to August has that season in a northern greenhouse from November to February.</li>
     <li>The label line and the sheet format a season through one function, so they cannot disagree.</li>
-    <li>A species page's year panel (<a href="#year-panel">below</a>) opens in your months where the shift rule applies and your hemisphere is not the habitat's, the habitat's month under each of yours; "Its months" draws it in the habitat's. Where the rule does not apply, or your hemisphere is the habitat's, it has no switch.</li>
-    <li>The one chart under it, folded, is drawn in the habitat's months. Where the shift rule applies and your hemisphere is not the habitat's, "Show in my months" redraws it in yours, every figure moved by six months and named so; pressed again, it is the habitat's once more. Where the rule does not apply, or your hemisphere is the habitat's, there is no switch and the page says why.</li>
-    <li>Your hemisphere is your location's, else the hemisphere you chose (north or south, under the year chart or in Settings), else that of your first space with coordinates, else the northern, and the page says which under the chart.</li>
+    <li>A species page's year panel (<a href="#year-panel">below</a>) opens in your months where the shift rule applies and your hemisphere is not the habitat's, the habitat's month under each of yours; "Its months" draws it in the habitat's. Where the rule does not apply, or your hemisphere is the habitat's, it has no switch. While your hemisphere is not known, it opens in the habitat's months, and "My months" asks whether you grow in the north or the south, keeps the answer on this device as Settings does, and then draws yours.</li>
+    <li>The one chart under it, folded, is drawn in the habitat's months. Where the shift rule applies and your hemisphere is not the habitat's, "Show in my months" redraws it in yours, every figure moved by six months and named so; pressed again, it is the habitat's once more. Where the rule does not apply, or your hemisphere is the habitat's, there is no switch and the page says why. While your hemisphere is not known, the switch asks for it first.</li>
+    <li>Your hemisphere is your location's, else the hemisphere you chose (north or south, under the year chart or in Settings), else that of your first space with coordinates, and the page says which under the chart.</li>
+    <li id="months-not-said">With none of these your hemisphere is not known, and no page guesses it. Months are the habitat's own, with its hemisphere named: "June to November at the habitat (southern hemisphere)", on a label "(hab., S)". Today sets no plant apart by its habitat's season, no rest months are offered, and the page asks which hemisphere you grow in. Until 23 December 2026 the northern was assumed.</li>
+    <li id="compare-months">Compare prints every row in each habitat's own months and says so once, above the table. Its Seasons row was in the reader's months until 23 December 2026.</li>
   </ul>
   </details>
   <h3 id="year-panel">The year panel</h3>
@@ -1063,7 +1065,7 @@
     <li>The chart draws each month's median, and its description gives their total as that. The season rules read the same median year, since "70% of the median year's rain" must be a share of the months it adds up. So the rain rule's total can differ from the figure at the top.</li>
     <li>The sheet's Rain line and the season reading give the median year's total, named "in the median year". Where the page has the cells' median too, the Rain line gives both and says which is which.</li>
     <li>Where two or more months tie for a figure as printed, every one of them is named.</li>
-    <li>Under the chart, the season's reading in words and which hemisphere's months are yours. The cultivation cards hold the full sentences and rules, each closed until opened but the first; printing the page opens them all.</li>
+    <li>Under the chart, the season's reading in words and whose months are drawn. The cultivation cards hold the full sentences and rules, each closed until opened but the first; printing the page opens them all.</li>
     <li>A plant's printed label carries three of these in one line: the season, the cold floor ("floor 6.5&nbsp;°C (1 in 100, NASA POWER)", only when the extremes are on file) and the open-sky light ("open sky 30–65 DLI (CHELSA)").</li>
     <li>Each is printed whole or not at all. On a label too small for all three, the last are left off, never cut mid-figure.</li>
     <li>A plant's own page shows, for each compared figure, the habitat median with its 10th–90th span beside the space's setting. It says where your figure sits in the recorded range, and gives no verdict on the plant: the sky over a habitat and a climate percentile are facts about places, not tolerances of a plant in a pot.</li>
@@ -1194,7 +1196,7 @@
   <p class="sum">You set a plant's season; its page offers rest months from the habitat's rain and names none. Today does not count it as due in its rest months.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: a plant's growing season</span></summary>
   <ul class="rules">
-    <li>Where the rain rule reads wet winters or summers (<a href="#year">what the rules read</a>), the page offers the months outside the rain, in your hemisphere: "Rest it October to April". Nothing is written until you take it or set your own.</li>
+    <li>Where the rain rule reads wet winters or summers (<a href="#year">what the rules read</a>), the page offers the months outside the rain, in your hemisphere: "Rest it October to April". While your hemisphere is not known it says the habitat's months and asks. Nothing is written until you take it or set your own.</li>
     <li>Nothing is offered under 120&nbsp;mm a year, for spread rain, a rainy season at the year's mean, a flat curve, frozen wet months, or a hybrid. The page says why.</li>
     <li>A season from the offer reads "Resting October to April, as you set it from its habitat's rain"; a winter-grower, a summer-grower or no rest is one you chose.</li>
     <li>In them Today lists it as resting, with no Water button, and says why.</li>

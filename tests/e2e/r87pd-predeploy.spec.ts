@@ -152,7 +152,9 @@ test('r87pd 6: Back to the catalogue holds the tile when the page above it chang
 test('r87pd 7: the backup page does not move when the browser says it has not promised to keep the collection', async ({ page }) => {
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   await addPlant(page);
-  // The browser's answer 2 s late, after the collection has opened, as Safari's engine gave it on the owner's PC.
+  // The browser's answer 2 s late, after the collection has opened, as Safari's engine gave it on the owner's PC. The notice
+  // read that answer until round 380 (the reviewer's reply 91); it now waits only on whether sync is on, and the answer is
+  // the storage line's alone. Still true: nothing on the page moves, whichever comes when.
   await page.addInitScript(() => {
     const was = StorageManager.prototype.persisted;
     StorageManager.prototype.persisted = function (this: StorageManager) { return new Promise((r) => setTimeout(() => r(was.call(this)), 2000)); };
@@ -164,10 +166,9 @@ test('r87pd 7: the backup page does not move when the browser says it has not pr
   await page.goto('/backup'); await ready(page);
   await page.locator('html[data-collection="open"]').waitFor({ state: 'attached' });
   await framesSettled(page);
-  await expect(page.locator('.cult.warn')).toBeHidden(); // the collection open, the answer not in yet: its room held unseen, or (before) nothing
   await startPositions(page, ['#bk-export', '#bk-file']);
   await expect(page.locator('.cult.warn:not(.hold)')).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator('.cult.warn')).toContainText('Your plants live only in this browser.');
+  await expect(page.locator('.cult.warn')).toContainText('Saved in this browser only, unless you turn on sync.');
   await expect(page.locator('#bk-since')).toBeVisible(); // round 280: the since line read, in its held room
   await expect(page.locator('#storage-facts')).not.toContainText("Reading this browser's storage figures");
   await framesSettled(page);

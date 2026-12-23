@@ -14,7 +14,7 @@
    * size, so what you see is what the printer gets. A QR code on each label
    * opens the plant's page on this site, by the number printed beside it (round eighty-seven, t3).
    */
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount, onDestroy, tick } from 'svelte';
   import { frame } from '$lib/ui/frame.svelte';
   import { accNo, PROP_METHODS } from '$lib/db/types';
   import { page } from '$app/state';
@@ -38,6 +38,7 @@
   import { spanOf, sheetReadRow } from '$dossier/read-day';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
   import PlantName from '$lib/ui/PlantName.svelte';
+  import HemiChoice from '$lib/ui/HemiChoice.svelte';
   import { addLeavesExample } from '$lib/ui/grow/example.svelte'; // the add below leads out of the example first (round sixty-nine; triage-68 X7; S-C4)
   import { plantQrUrl } from '$lib/ui/grow/qr'; // round sixty, agent F: the species in the code's fragment; by its own path, not the grow barrel (round sixty-one; the accessibility review, 3)
 
@@ -247,6 +248,10 @@
   /** Plants whose sheet has been asked for and not yet answered: its own set, since an answer can be an empty line (a species with no climate) and must count as answered (round fourteen, 3). */
   const asking = new SvelteSet<string>();
   const pending = $derived(withCare && picked.some((a) => asking.has(a.id)));
+  /** Round 380: care lines whose months are the habitat's because no hemisphere is said ("(hab., S)", `careParts`): the page says so and asks. */
+  const habMonths = $derived(withCare ? picked.filter((a) => /\(hab\., [NS]\)/.test(care[a.id] ?? '')).length : 0);
+  /** Asked and answered: the care lines are made again in the reader's months, and the question goes, so focus goes to the preview's heading. */
+  function hemiSaid() { care = {}; void tick().then(() => document.getElementById('preview-h')?.focus()); }
   function retryCare() {
     if (waitLeft(careWhy)) return; // asked sooner, it was refused again at once (R45-11)
     careWhy = null;
@@ -400,7 +405,7 @@
        collection…", it was pushed down by the list's arrival on every load (the merge, round eighty-five; review-w W12:
        a shift of 0.081 with 30 or 374 plants). Before the collection opens there is nothing to preview. -->
   {#if collection.ready}
-  <div class="secrule"><h2>Preview</h2><div class="line"></div><span class="n">{pages.length} {pages.length === 1 ? 'page' : 'pages'}</span></div>
+  <div class="secrule"><h2 id="preview-h" tabindex="-1">Preview</h2><div class="line"></div><span class="n">{pages.length} {pages.length === 1 ? 'page' : 'pages'}</span></div>
   {#if isTape(sheet)}
     <!-- Tape is one label a page (round eighty-seven, t3): the printer's dialog takes the tape's width. -->
     <p class="small muted previewnote" id="lb-tape-note">Each label is a page {sheet.page[0]}&nbsp;mm long and {sheet.h}&nbsp;mm high, shown at its true size{backupLabel ? `, each backup label ${sheet.bw}\u00a0mm long` : ''}. In the print dialog choose the tape printer, set the tape to {sheet.h}&nbsp;mm, and print at 100%; the code and the text keep {sheet.pad}&nbsp;mm clear of each edge of the tape.</p>
@@ -412,6 +417,9 @@
   <div class="noprint carenotes">
         <!-- Round 311 (the owner's D52): the care lines' habitat figures, their sources and the span of days read. -->
         {#if withCare && careReadLine}<p class="small muted" id="read-line">{careReadLine}</p>{:else if careReadHeld}<p class="small muted heldline" aria-hidden="true">{heldReadLine}</p>{/if}
+        {#if habMonths}
+          <p class="small" id="lb-months">{habMonths === 1 ? 'One care line gives' : `${habMonths} care lines give`} the habitat's own months, marked (hab., S) or (hab., N) for its hemisphere. <HemiChoice id="lb-hemi" onpick={hemiSaid} /></p>
+        {/if}
         {#if withCare && stillPending.length}
           <p class="small muted" role="status">{stillPending.length === 1 ? 'One care line' : `${stillPending.length} care lines`} {stillPending.length === 1 ? 'says' : 'say'} "climate pending": the reference has not built that species' climate yet.</p>
         {/if}

@@ -51,14 +51,16 @@ class SiteStore {
     const h = readSetting(HEMI_KEY, 'collection');
     this.hemi = h === 'n' || h === 's' ? h : null;
     this.loaded = true;
-    // The path-scoped hemisphere cookies, written here if the site is set (round seventeen, 8).
+    // The path-scoped hemisphere cookie, written here if the site is set (round seventeen, 8).
     this.writeCookie(this.current);
   }
   private writeCookie(s: Site | null) {
     if (sampleTab()) return; // the hemisphere cookie is the device's: never written from the sample (round sixty-one; the records review, 17)
     try {
       const v = s ? s.lat < 0 ? 's' : 'n' : this.hemi;
-      for (const path of ['/species', '/compare']) document.cookie = v ? `cultifolio.hemi=${v}; path=${path}; max-age=31536000; samesite=lax${secureAttr()}` : `cultifolio.hemi=; path=${path}; max-age=0; samesite=lax${secureAttr()}`;
+      document.cookie = v ? `cultifolio.hemi=${v}; path=/species; max-age=31536000; samesite=lax${secureAttr()}` : `cultifolio.hemi=; path=/species; max-age=0; samesite=lax${secureAttr()}`;
+      // Compare prints every habitat's own months and reads no hemisphere since round 380: its copy, kept until then, goes.
+      document.cookie = `cultifolio.hemi=; path=/compare; max-age=0; samesite=lax${secureAttr()}`;
     } catch {
       /* no document: nothing to seed */
     }
@@ -72,8 +74,8 @@ class SiteStore {
     writeSetting(KEY, 'collection', s ? JSON.stringify(s) : null); // a private window keeps it for the page
     // The hemisphere alone goes in a cookie, so the server renders a southern grower's months southern from the first
     // paint (and for a reader without JavaScript), the way the units cookie seeds the units. The site itself stays here.
-    // The cookie is scoped to the two paths that read it, so it rides on no other request, sync and the API included
-    // (round sixteen, 11); an older path=/ copy is expired.
+    // The cookie is scoped to the one path that reads it, so it rides on no other request, sync and the API included
+    // (round sixteen, 11).
     this.writeCookie(s);
   }
   /** The hemisphere chosen with no location, or null to take it back. Kept on this device, and in the same cookie as a

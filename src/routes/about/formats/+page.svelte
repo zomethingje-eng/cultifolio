@@ -116,7 +116,7 @@
     <li><code>cultivar</code>, <code>nameKind</code> (species, cultivar or hybrid), and <code>parentage</code>: a cross's parents.</li>
     <li>A cultivar named under a genus alone ("Echeveria 'Lola'") is filed as a cultivar, its genus as the name and no reference key, and shown as "a cultivar, species not stated". A plant an older version filed that way, as a hybrid with no parentage, is read as written; its page offers to file it as a cultivar, species not stated, which writes the change and a note to the log.</li>
     <li><code>fieldNumber</code>, <code>provenance</code> (wild, f1, fn, veg, unknown), <code>status</code> (growing, archived, dead), and <code>locationId</code>, the space.</li>
-    <li><code>acquired</code>: YYYY-MM-DD, or YYYY-MM or YYYY when an import read only a month or a year.</li>
+    <li><code>acquired</code>: YYYY-MM-DD, or YYYY-MM or YYYY when an import read only a month or a year. Null or absent where the day is not recorded: it is never filled with the day the plant was added.</li>
     <li><code>sourceFrom</code>, <code>sourceRef</code>, <code>sourceForm</code>, <code>price</code> and <code>notes</code>.</li>
     <li><code>notesBase</code>: the stamp of the notes change the latest notes edit was made from. So an edit made in sight of a text is told from one made blind to it.</li>
     <li>A text an edit replaced blind stays in the log. The record's page reads it from there and shows it under the notes, on every device, writing nothing.</li>
@@ -765,7 +765,7 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
   </ul>
   <h3 id="spent">Spent this year, and "No photo in 12 months"</h3>
   <ul class="rules">
-    <li><b>Spent this year</b> is read from each plant's price, by the year the plant was acquired, where the price is a plain number with at most one currency mark (<code>12</code>, <code>£6</code>, <code>6 EUR</code>, <code>US$12</code>, <code>R$ 30</code>, <code>12 usd</code>).</li>
+    <li><b>Spent this year</b> is read from each plant's price, by the year the plant was acquired (a plant whose day is not recorded is in no year), where the price is a plain number with at most one currency mark (<code>12</code>, <code>£6</code>, <code>6 EUR</code>, <code>US$12</code>, <code>R$ 30</code>, <code>12 usd</code>).</li>
     <li>A thousands separator is read only where exactly three digits follow it (<code>£1,250</code>, <code>1.234,56 €</code>), and a space too (<code>1 200 €</code>, a no-break or thin space as well).</li>
     <li>"free" and "gift" count as nothing spent, and are said apart. Any other price is counted as not read, and the page says how many.</li>
     <li>The names of one currency are one total: $, US$ and USD; £ and GBP; € and EUR; ¥ and JPY; a code in lower case as in capitals.</li>

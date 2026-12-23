@@ -41,9 +41,9 @@ describe('r179a the habitat month', () => {
     expect(n.atName).toBe('December');
     expect(n.moved).toBe(false);
   });
-  it('a southern reader reads a northern habitat six months on; a reader with no place reads as northern', () => {
+  it('a southern reader reads a northern habitat six months on; a reader who has not said where they grow reads the calendar\'s own month there', () => {
     expect(habitatMonth(sheet(north, 30), 12, -33.9)!.atName).toBe('June');
-    expect(habitatMonth(sheet(south, -28), 12, null)!.atName).toBe('June');
+    expect(habitatMonth(sheet(south, -28), 12, null)!.atName).toBe('December'); // 'June', as the north's, until round 380 (the reviewer's reply 91)
   });
   it('a habitat near the equator keeps its own months', () => {
     expect(habitatMonth(sheet(north, 5), 12, -33.9)!.atName).toBe('December');

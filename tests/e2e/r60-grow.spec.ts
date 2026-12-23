@@ -89,6 +89,7 @@ async function plant(p: Page, name: string, opts: { place?: string | null; price
   if (opts.price != null) {
     if (!(await p.locator('#f-price').isVisible())) await p.locator('details.moredetails > summary').click();
     await p.fill('#f-price', opts.price);
+    await p.click('#f-today'); // bought today, said since round 380: a plant whose day is not recorded is in no year's spending
   }
   await addPlant(p);
   return p.url().split('/').pop()!;
@@ -468,7 +469,9 @@ test('r60 14: after the first plant the browser is asked once to keep the data, 
     };
   }, personAllows);
   const toasts = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('__toasts') ?? '[]') as Array<{ t: string; path: string }>);
-  const promised = (all: Array<{ t: string; path: string }>) => all.filter((x) => /^This browser (has promised to keep your plants|may clear your plants to free space)/.test(x.t));
+  // Whatever the browser answered, the line says where the plants are (round 380, the reviewer's reply 91): it said
+  // "This browser has promised to keep your plants" or "may clear your plants to free space" until then.
+  const promised = (all: Array<{ t: string; path: string }>) => all.filter((x) => /^Saved in this browser only/.test(x.t));
   /** Every persist() asked so far has been answered, and whatever its answer drew is on screen. */
   const answered = () => expect.poll(() => page.evaluate(() => (window as unknown as { __persisting: number }).__persisting), { timeout: 20_000 }).toBe(0);
   const no = await plant(page, 'Copiapoa cinerea');
@@ -481,8 +484,7 @@ test('r60 14: after the first plant the browser is asked once to keep the data, 
   await expect(page).toHaveURL(new RegExp(`/plants/${no}$`));
   const toast = page.locator('.toast');
   await expect(toast).toContainText(said.t);
-  if (said.t.includes('may clear')) // the refusal, in a grower's words since round eighty-four (the merge; A13)
-     await expect(toast.locator('.undo')).toHaveText('Back up');
+  await expect(toast.locator('.undo')).toHaveText('Back up');
   expect(await page.evaluate(() => localStorage.getItem('cultifolio.persistAfterFirst'))).toBe('1');
   await page.reload();
   await ready(page);

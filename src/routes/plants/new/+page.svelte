@@ -170,9 +170,8 @@
   let collAltT = $state('');
   let collMsg = $state('');
   let provenance = $state<Provenance>('unknown');
-  let acquired = $state(day.current); // follows the calendar while the form is open (round twenty-five, 4)
-  let acquiredDefault = day.current;
-  $effect(() => { const t = day.current; if (t !== acquiredDefault) { if (acquired === acquiredDefault) acquired = t; acquiredDefault = t; } });
+  /** Empty until the grower gives it (round 380; the reviewer's reply 91): it held today's date, so a plant held for years was filed as acquired the day it was entered. "Today" beside it writes the day in one tap. */
+  let acquired = $state('');
   let sourceFrom = $state('');
   let price = $state('');
   let sourceForm = $state('plant');
@@ -193,7 +192,7 @@
   const ownBad = $derived(useOwnNumber && !!ownNumber.trim() ? plantNumberProblem(ownNumber) : null);
   let busy = $state(false);
   let checking = $state(false); // the name (or the link's key) is being checked against the reference: the button says so rather than sitting there (round twenty-four, 15)
-  const nextNo = $derived(collection.ready ? collection.nextAccessionNumber(undefined, acquired) : '…'); // the year the number will carry is the acquired date's, so the preview and the number agree across New Year (round twenty-five, 4)
+  const nextNo = $derived.by(() => { void day.current; return collection.ready ? collection.nextAccessionNumber(undefined, acquired || null) : '…'; }); // read again when the day turns, since with no date the year is the day's; the year the number will carry is the acquired date's, so the preview and the number agree across New Year (round twenty-five, 4)
 
   let nameUnresolved = $state(false);
   let nameArmed = $state(false);
@@ -207,7 +206,7 @@
   /** "Save and add another" keeps the form open with the place, the date, the source and the provenance; the name and what belongs to the one plant are cleared (round forty-nine, 3). */
   let addAnother = $state(false);
   /** Whether the form has anything typed that leaving would lose; a save clears it before the page moves on. */
-  const dirty = $derived(!!(name.trim() || nameAsReceived.trim() || fieldNumber.trim() || collector.trim() || collected.trim() || locality.trim() || collLatT.trim() || collLonT.trim() || collAltT.trim() || exChain.trim() || clone.trim() || notes.trim() || sourceFrom.trim() || price.trim() || (count ?? 1) !== 1 || provenance !== 'unknown' || acquired !== acquiredDefault || !!lastWatered || placeTyped || mediumSet(medium)));
+  const dirty = $derived(!!(name.trim() || nameAsReceived.trim() || fieldNumber.trim() || collector.trim() || collected.trim() || locality.trim() || collLatT.trim() || collLonT.trim() || collAltT.trim() || exChain.trim() || clone.trim() || notes.trim() || sourceFrom.trim() || price.trim() || (count ?? 1) !== 1 || provenance !== 'unknown' || !!acquired || !!lastWatered || placeTyped || mediumSet(medium)));
   let saved = $state(false);
   beforeNavigate((nav) => {
     // An in-app move away from a half-filled form asks first (a tab-bar tap, the back button); a full unload is asked about below (round forty-nine, 3; round fifty-one, 4).
@@ -273,9 +272,9 @@
     // And a year before any living collection (1026 for 2026) would mint 1026-0001 for good, the same way (round fifty-two, 4).
     dateMsg = acquired && acquired > localDate() ? `${acquired} is in the future.` : acquired && acquired < '1900-01-01' ? `${acquired} is before 1900; the number would be minted for that year, for good.` : '';
     if (dateMsg) { moreOpen = true; setTimeout(() => document.getElementById('f-date')?.focus(), 0); return; } // under More since round 368
-    // Before the acquisition date only when that date was given: the form's default is today, and a grower entering
-    // plants they have had for years knows when they last watered them better than when they bought them.
-    waterMsg = lastWatered && lastWatered > localDate() ? `${lastWatered} is in the future.` : lastWatered && acquired && acquired !== acquiredDefault && lastWatered < acquired ? `${lastWatered} is before the plant was acquired (${acquired}).` : '';
+    // Before the acquisition date only when that date was given: a grower entering plants they have had for years knows when
+    // they last watered them better than when they bought them.
+    waterMsg = lastWatered && lastWatered > localDate() ? `${lastWatered} is in the future.` : lastWatered && acquired && lastWatered < acquired ? `${lastWatered} is before the plant was acquired (${acquired}).` : '';
     if (waterMsg) { moreOpen = true; setTimeout(() => document.getElementById('f-watered')?.focus(), 0); return; }
     // A collection date is a day, a month or a year, not after today (round eighty-seven, t1).
     const collectedOut = collected.trim() ? readPartialDate(collected) : null;
@@ -404,7 +403,7 @@
 {#snippet no(n: string)}{#if collection.ready}<span class="accno">{n}</span>{:else}<span class="accno pending"><span class="dots">…</span><span class="room" aria-hidden="true">0000-0000</span></span>{/if}{/snippet}
 <form class="form" onsubmit={save}>
   <PageHead title="Add a plant" kick="My plants" places={false}>
-    {#snippet subline()}{#if countN > 1}{#if useOwnNumber && ownNumber.trim()}The first will be numbered <span class="accno">{ownNumber.trim()}</span>, the rest from {@render no(nextNo)}.{:else}They will be numbered from {@render no(nextNo)}, one each.{/if}{:else}It will be numbered {#if useOwnNumber && ownNumber}<span class="accno">{ownNumber}</span>{:else}{@render no(nextNo)}{/if}.{/if} A number is never reused. Its year is the year acquired.{/snippet}
+    {#snippet subline()}{#if countN > 1}{#if useOwnNumber && ownNumber.trim()}The first will be numbered <span class="accno">{ownNumber.trim()}</span>, the rest from {@render no(nextNo)}.{:else}They will be numbered from {@render no(nextNo)}, one each.{/if}{:else}It will be numbered {#if useOwnNumber && ownNumber}<span class="accno">{ownNumber}</span>{:else}{@render no(nextNo)}{/if}.{/if} A number is never reused. Its year is the year acquired, or the year added where that is not known.{/snippet}
   </PageHead>
   <!-- In the example: the plant joins it and goes with it; "Keep it as my own" leaves with everything typed, the place included, and no "Leave site?" (round sixty-seven; triage-66 V1; round sixty-nine, triage-68 X3). -->
   <ExampleAddLine what="plant" draft={draftOf} hold={(on) => (saved = on)} />
@@ -422,10 +421,10 @@
   <!-- Round 368 (Design's stage 5): the first screen is the name, where it lives and Add; the day it came is under More. -->
     <div class="field"><span>Where it lives</span><LocationPicker bind:value={locationId} id="f-loc" label="Where it lives" lastUsed={lastUsedLoc} bind:typed={placeTyped} start={startPlace} /></div>
 
-  <!-- The short form is the name and the place (the day it came is today's until said; round 368). The rest is one tap away, and stays open once opened (round forty-nine, 3; U3). -->
+  <!-- The short form is the name and the place (the day it came is not recorded until said; round 380). The rest is one tap away, and stays open once opened (round forty-nine, 3; U3). -->
   <details class="moredetails" bind:open={moreOpen}>
   <summary class="faint">More: day acquired, name as received, field number, collector, provenance, source, price, last watered, how many, notes</summary>
-  <label class="field"><span>Acquired</span><input id="f-date" type="date" bind:value={acquired} oninput={() => (dateMsg = '')} aria-invalid={!!dateMsg} aria-describedby={dateMsg ? 'f-date-bad' : undefined} />{#if dateMsg}<span class="bad small" id="f-date-bad">{dateMsg}</span>{/if}</label>
+  <div class="field"><label class="flab" for="f-date">Acquired</label><span class="acqrow"><input id="f-date" type="date" bind:value={acquired} oninput={() => (dateMsg = '')} aria-invalid={!!dateMsg} aria-describedby={dateMsg ? 'f-date-bad' : 'f-date-hint'} /><button class="btn" type="button" id="f-today" onclick={() => { acquired = day.current; dateMsg = ''; }} aria-label="Acquired today">Today</button></span><span class="faint small" id="f-date-hint">Left empty, it is kept as not recorded.</span>{#if dateMsg}<span class="bad small" id="f-date-bad">{dateMsg}</span>{/if}</div>
   <div class="two">
     <label class="field"><span>Name as received <span class="faint">(if different)</span></span><input id="f-received" type="text" bind:value={nameAsReceived} placeholder="e.g. Copiapoa cinerea v. albispina" /></label>
     <label class="field"><span>Field number</span><input id="f-field" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" bind:value={fieldNumber} placeholder="e.g. KK 1462" /></label>
@@ -528,6 +527,11 @@
   .field > span:first-child { display: block; font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; margin-bottom: 5px; }
   .field > span:first-child .faint { text-transform: none; letter-spacing: 0; font-weight: 400; }
   .field input[type='text'], .field input[type='date'], .field input[type='number'], .field select, .field textarea { width: 100%; font: inherit; font-size: 0.875rem; padding: 9px 12px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink); }
+  /* The day and "Today" beside it on one line (round 380). */
+  .flab { display: block; font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; margin-bottom: 5px; }
+  .acqrow { display: flex; gap: 8px; align-items: stretch; }
+  .acqrow input { flex: 1; min-width: 0; }
+  .acqrow .btn { flex: none; min-height: var(--tap); }
   .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); } /* the theme's outline stays: "outline: 0" left only the caret in forced colours (round sixty; the accessibility review, 4) */
   .field .small { display: block; margin-top: 4px; font-size: var(--fs-sm); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }

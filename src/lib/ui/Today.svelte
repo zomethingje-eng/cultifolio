@@ -16,7 +16,8 @@
   import { frost } from '$lib/ui/frost.svelte';
   import { sheetsOr, isUnreached, type Sheet, type Unreached } from '$lib/ui/index.svelte';
   import { unreachedClause } from '$lib/ui/reach-words';
-  import { growingYear, forReader } from '$core/sheet';
+  import { growingYear } from '$core/sheet';
+  import { outsideGrow } from '$core/runs';
   import { speciesSlug } from '$core/names';
   import { localDate } from '$core/dates';
   import { toast } from '$lib/ui/toast.svelte';
@@ -72,8 +73,9 @@
     void sheetsOr(slugs).then((m) => { if (isUnreached(m)) sheetsWhy = m; else { sheets = m; sheetsWhy = null; } }, () => { sheetsWhy = { failed: true, kind: 'unreachable', status: null, reason: null, retryAfter: null, at: Date.now() }; }).finally(() => { sheetsSettled = true; });
   });
   /** Each resting plant with the rule that rests it: the rain rule's season, or under 120 mm a year the temperature rule's cooler six months, worded apart as the Today tab words them (round fifty-nine). */
-  const restingBy = $derived.by(() => {
-    const out = new Map<string, 'rain' | 'cool'>();
+  /** `asks`: the plants whose answer turns on a hemisphere nobody has said (round 380): not set apart, and the line says so. */
+  const restRead = $derived.by(() => {
+    const out = { by: new Map<string, 'rain' | 'cool'>(), asks: new Set<string>() };
     if (!sheets) return out;
     const month = Number(day.current.slice(5, 7)); // the corrected day's month (round sixty-two; outside review B4)
     const lat = readerLat(collection.locations); // the site, else the first place with coordinates, as the species page reads it (round sixty; the self-review's 10)
@@ -82,10 +84,13 @@
       if (!sh || sh.climate.status !== 'ok') continue;
       const year = growingYear(sh.climate.months, sh.habitatLat);
       if (!year || year.none || year.grow === 'even' || year.frozen) continue;
-      if (!forReader(year, lat).includes(month)) out.set(a.id, year.fog ? 'cool' : 'rain');
+      const outside = outsideGrow(year, lat, month);
+      if (outside == null) out.asks.add(a.id);
+      else if (outside) out.by.set(a.id, year.fog ? 'cool' : 'rain');
     }
     return out;
   });
+  const restingBy = $derived(restRead.by);
   const resting = $derived(dry.filter((a) => restingBy.has(a.id)));
   /**
    * One tap waters every plant on the dry line, dated today, as a place's "Water all" does. The line stays where it was,
@@ -181,7 +186,8 @@
     // The sheets gave no answer: said, so no line reads as "none of them resting" (round sixty-two; rule 2), and a refusal
     // as a refusal (round sixty-seven; triage-66 S8).
     const unread = sheetsWhy && !resting.length && dry.some((a) => kindOf(a) === 'species') ? `; resting months not checked: ${unreachedClause(sheetsWhy, 'the species pages')}` : '';
-    return parts.join(', and ') + (resting.length ? `; ${resting.length === dry.length ? (dry.length === 1 ? 'it is' : 'all of them are') : `${resting.length} of them ${resting.length === 1 ? 'is' : 'are'}`} ${where}` : '') + unread + '.';
+    const asks = restRead.asks.size && dry.some((a) => restRead.asks.has(a.id)) ? '; resting months not read: which hemisphere you grow in is not said' : '';
+    return parts.join(', and ') + (resting.length ? `; ${resting.length === dry.length ? (dry.length === 1 ? 'it is' : 'all of them are') : `${resting.length} of them ${resting.length === 1 ? 'is' : 'are'}`} ${where}` : '') + unread + asks + '.';
   });
   type Line = { href: string; tone: string; text: string; water?: boolean; keeping?: boolean };
   const lines = $derived(

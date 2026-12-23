@@ -7,6 +7,7 @@
  * The rows: the newest batch still going and the two plants acquired last, one row a species; three plants where there
  * is no batch.
  */
+/** `acquired`: what the rows are ordered by, never printed: the day acquired, or the day added where that is not known (round 380). */
 export type PreviewPlant = { no: string; name: string; space: string | null; acquired: string | null };
 export type PreviewBatch = { no: string; name: string; sown: number; up: number };
 export type Preview = {

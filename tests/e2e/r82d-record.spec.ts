@@ -64,12 +64,12 @@ test('one backup reminder at a time, none over an empty collection, and a restor
   await expect(page.locator('#backup-nudge')).toContainText('10 plants and no backup yet', { timeout: writeWait(10_000, 50) });
   // The gate of rounds 141 to 146: once in WebKit under the full run's load no toast was recorded in the wait (it passed on
   // its retry). The toast is shown for a while from a page's load, so a load that missed it is loaded again, once.
-  await expect.poll(toasts, { timeout: writeWait(15_000, 50) }).toContain('This browser may clear your plants to free space').catch(async () => {
+  await expect.poll(toasts, { timeout: writeWait(15_000, 50) }).toContain('Saved in this browser only').catch(async () => {
     await page.reload(); await ready(page);
-    await expect.poll(toasts, { timeout: writeWait(15_000, 50) }).toContain('This browser may clear your plants to free space');
+    await expect.poll(toasts, { timeout: writeWait(15_000, 50) }).toContain('Saved in this browser only'); // round 380's words, for "This browser may clear your plants to free space"
   });
   expect(await reminders(page)).toEqual(['nudge']);
-  expect(await toasts()).not.toContain('take a backup'); // the nudge asks; the toast does not ask again
+  expect(await toasts()).not.toMatch(/take a backup|Keep a backup/); // the nudge asks; the toast does not ask again
   // Today says it in its own line, once: the layer's line is not added to it (r82base: both).
   await page.goto('/today'); await ready(page);
   await goneQuiet(page); // a negative, read once the page has gone quiet (helpers/settled.ts): the layer's line would be drawn with the page

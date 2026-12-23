@@ -17,7 +17,7 @@ import { COARSE_KM } from './coarse';
 import { NO_GBIF_CLIMATE } from './no-gbif';
 import { frostWording } from './extremes';
 import { MON3 } from './months';
-import { MON, runs, forReader } from './runs';
+import { MON, runs, forReader, sideUnknown, atHabitat } from './runs';
 export { runs, forReader };
 import { lapseCause, causeSentence, causeTag, causeShort, type LapseCause } from './lapse';
 import { archFor, type ArchGuess, type KewWords } from './arch';
@@ -78,6 +78,8 @@ export interface SheetInput {
   lat?: number | null;
   /** The grower's latitude, if known: the one-sentence shorts print months for that hemisphere. */
   readerLat?: number | null;
+  /** The months printed as the habitat's own and bare, where the page has said once that every month on it is (round 380: Compare). */
+  habitatCalendar?: boolean;
   /** The reader's units; every figure in every sentence follows it. Metric when unset. */
   units?: Units;
 }
@@ -326,7 +328,12 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
     const at = runs(year.growMonths);
     const shifted = runs(year.shifted);
     const reader = runs(forReader(year, input.readerLat));
-    const readerSide = (input.readerLat ?? 40) < 0 ? 'southern' : 'northern';
+    const readerSide = input.readerLat != null && input.readerLat < 0 ? 'southern' : 'northern';
+    // Round 380 (the reviewer's reply 91): a reader who has not said where they grow reads the habitat's own months, with its
+    // hemisphere named; until then they were read as northern. `habitatCalendar` prints them bare, where the page has said once
+    // whose months every row holds.
+    const bare = !!input.habitatCalendar;
+    const unsaid = sideUnknown(year, input.readerLat);
     const nearEq = Math.abs(input.lat ?? 40) < 10;
     // The rule the code applies, said as that rule: under 4 °C of range, or within 10° of the equator, the shift does not
     // apply. "No thermal season there there" asserted a fact of an 8 °C curve that only its latitude was tested for
@@ -337,7 +344,7 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
         ? `Months are the habitat's, ${home} hemisphere. The habitat lies within 10° of the equator, where the shift rule does not apply, so they are not shifted for a collection elsewhere.`
         : `Months are the habitat's, ${home} hemisphere. The temperature curve moves under ${ruleDeltaT(4, U)} between the warmest and coldest month, where the shift rule does not apply, so they are not shifted for a collection elsewhere.`;
     // What the reader-side clause says: the shifted months in their hemisphere, or the habitat's own when no shift applies.
-    const forYou = year.shiftable ? `${reader} in the ${readerSide} hemisphere` : `${at} at the habitat (not shifted)`;
+    const forYou = bare ? at : unsaid ? `${at} ${atHabitat(year)}` : year.shiftable ? `${reader} in the ${readerSide} hemisphere` : `${at} at the habitat (not shifted)`;
     let s: string;
     let short: string;
     let lead: string;
@@ -346,9 +353,9 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
     let closed: string;
     // The closed row names one set of months: the reader's where the shift applies, else the habitat's, which are the
     // same (the open section says which, and why). Two rainy spells with the bracket ran to three lines at 390 px.
-    const once = year.shiftable ? reader : at;
+    const once = bare || !year.shiftable ? at : unsaid ? `${at} ${atHabitat(year)}` : reader;
     // The reader's months first, the habitat's once in brackets: one hemisphere per sentence (round fifty-eight).
-    const yours = year.shiftable ? `${reader}${reader !== at ? ` (${at} at the habitat)` : ''}` : `${at} (the habitat's months, not shifted)`;
+    const yours = bare ? at : unsaid ? `${at} ${atHabitat(year)}` : year.shiftable ? `${reader}${reader !== at ? ` (${at} at the habitat)` : ''}` : `${at} (the habitat's months, not shifted)`;
     if (year.none) {
       s = `Rain at the habitat is ${RAIN(year.annualMm)} in the median year (${ENV_YEAR}). Under ${ruleRain(120, U)} the rain rule reads no rainy season. The temperature curve moves ${DT(year.rangeT)} between the warmest and coldest month and the coolest six months are within a degree of the warmest six, so the temperature rule names no cooler half either.`;
       short = `Rain rule: no rainy season to read (${RAIN(year.annualMm)} in the median year); the temperature curve is flat (${DT(year.rangeT)} of range), so no cooler half is named.`;
@@ -362,7 +369,7 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
     } else if (year.spread) {
       // What the rule reads: the rain is spread, so no short rainy season; eight wet months can still be a long one (round sixty; the round forty-two review).
       s = `The rain rule reads no short rainy season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) takes ${year.growMonths.length} months, ${at}. Mean temperature moves ${DT(year.rangeT)} between the warmest and coldest month. ${hemi}`;
-      short = `Rain rule: rain spread over ${year.growMonths.length} months, so no short rainy season (${forYou}).`;
+      short = `Rain rule: rain spread over ${year.growMonths.length} months, ${unsaid && !bare ? `${forYou}, so no short rainy season` : `so no short rainy season (${forYou})`}.`;
       // Not a second year's total beside the glance card's (round eighty; the desktop review's 12: "51.6 in" on the card and
       // "51.9 in in the median year" here, and "12 months of 25 mm" against "spread over 8 months"): the months the rule counts, said as what they are.
       lead = `Rain spread: at least 70% of the median year's rain takes ${year.growMonths.length} months, so no short rainy season.`;
@@ -388,7 +395,7 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
     } else {
       s = `The rain rule reads wet ${year.grow === 'winter' ? 'winters' : 'summers'}: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, ${year.grow === 'winter' ? 'cooler' : 'warmer'} than the year (wet-season mean ${T1(year.wetT)} against a yearly mean of ${T1(year.meanT)}). ${hemi}`;
       // The habitat's months once, and only when they differ from the reader's (round sixty; words 7).
-      short = `Rain rule: wet ${year.grow === 'winter' ? 'winters' : 'summers'}, ${forYou}${year.shiftable && reader !== at ? ` (${at} at the habitat, ${home})` : ''}.`;
+      short = `Rain rule: wet ${year.grow === 'winter' ? 'winters' : 'summers'}, ${forYou}${!bare && year.shiftable && reader !== at ? ` (${at} at the habitat, ${home})` : ''}.`;
       lead = `Wet ${year.grow === 'winter' ? 'winters' : 'summers'}: the rain comes ${yours}, ${year.grow === 'winter' ? 'cooler' : 'warmer'} than the year.`;
       closed = `Wet ${year.grow === 'winter' ? 'winters' : 'summers'}, ${once}`;
     }
@@ -405,7 +412,7 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
     // and this row's figure are two different numbers (round sixty-three; the fix pass, R2 1).
     const cellSpread = input.annualP10 != null && input.annualP90 != null && Math.round(input.annualP10) !== Math.round(input.annualP90) ? ` Across the grid cells of the range the year's total runs ${RAIN(input.annualP10)} to ${RAIN(input.annualP90)}, the 10th to 90th percentile of each cell's own year.` : '';
     const cellMedian = input.annualP50 != null ? ` The median of the cells' own yearly totals, ${RAIN(input.annualP50)}, is the year's rain at the top of the page; the ${RAIN(year.annualMm)} here is the median year's, the twelve monthly medians added, which the rain rule reads.` : '';
-    add('Rain', 'Rain', `${RAIN(year.annualMm)} in the median year at the habitat${wetSpanText}. ${wd}${dry ? `; ${dry} month${dry === 1 ? '' : 's'} under ${ruleRain(5, U)}` : ''}.${cellSpread}${cellMedian} Habitat calendar, ${home} hemisphere; ${ENV}.`, `CHELSA monthly precipitation, ${ENV.replace(', CHELSA', '')}. The rain that falls where the species is recorded; nothing about how the plant takes water.`, true, `Habitat rain ${RAIN(year.annualMm)} in the median year, ${even ? `the same in every month` : `${extremeMonths(m, year.wettest - 1, RAIN, 'wettest')}, ${extremeMonths(m, year.driest - 1, RAIN, 'driest')}`} (CHELSA; habitat calendar, ${home} hemisphere).`, { lead: `${RAIN(year.annualMm)} of rain in the median year${dry ? `, ${dry === 12 ? 'every month' : `${dry} month${dry === 1 ? '' : 's'}`} under ${ruleRain(5, U)}` : ''}.`, rule: 'CHELSA' });
+    add('Rain', 'Rain', `${RAIN(year.annualMm)} in the median year at the habitat${wetSpanText}. ${wd}${dry ? `; ${dry} month${dry === 1 ? '' : 's'} under ${ruleRain(5, U)}` : ''}.${cellSpread}${cellMedian} Habitat calendar, ${home} hemisphere; ${ENV}.`, `CHELSA monthly precipitation, ${ENV.replace(', CHELSA', '')}. The rain that falls where the species is recorded; nothing about how the plant takes water.`, true, `Habitat rain ${RAIN(year.annualMm)} in the median year, ${even ? `the same in every month` : `${extremeMonths(m, year.wettest - 1, RAIN, 'wettest')}, ${extremeMonths(m, year.driest - 1, RAIN, 'driest')}`} (CHELSA${input.habitatCalendar ? '' : `; habitat calendar, ${home} hemisphere`}).`, { lead: `${RAIN(year.annualMm)} of rain in the median year${dry ? `, ${dry === 12 ? 'every month' : `${dry} month${dry === 1 ? '' : 's'}`} under ${ruleRain(5, U)}` : ''}.`, rule: 'CHELSA' });
   }
 
   /* ---- light ---- */

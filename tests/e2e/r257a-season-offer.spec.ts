@@ -15,6 +15,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready, openFold } from './helpers/smoke';
+import { growsIn } from './helpers/hemisphere';
 
 test.use({ serviceWorkers: 'block' });
 const DAY = 86_400_000;
@@ -42,7 +43,8 @@ function summer(x: unknown): void {
   for (const v of Object.values(x)) summer(v);
 }
 
-test('r257a 1: wet summers are offered as rest months, said as the habitat\'s rain, and set as the grower\'s @phone', async ({ page }) => {
+test('r257a 1: wet summers are offered as rest months, said as the habitat\'s rain, and set as the grower\'s @phone', async ({ page, context }) => {
+  await growsIn(context, 'n'); // said since round 380 (the reviewer's reply 91): with nothing said the row asks first (r380b 7)
   await page.route('**/api/sheets**', async (route) => {
     const r = await route.fetch();
     const j = await r.json();

@@ -6,8 +6,8 @@
  *   (with flowering), photographs, related, names and registers, the record. The section row says so in those words.
  * - The glance cards and the year strip are gone; "Habitat in short" holds the four figures, and its "Figures" link goes to
  *   the Climate section.
- * - "Show in my months" in both hemispheres: Copiapoa cinerea's habitat is southern, so a northern reader (or one whose
- *   hemisphere is not known) has the switch, which redraws the chart six months on and back; a southern reader has none,
+ * - "Show in my months" in both hemispheres: Copiapoa cinerea's habitat is southern, so a northern reader (said to be
+ *   one since round 380, the reviewer's reply 91; with nothing said the switch asks, r380b) has the switch, which redraws the chart six months on and back; a southern reader has none,
  *   and the page says the habitat's months are theirs.
  * - Related: in each strip the tiles with a photograph come first.
  * - The hand-off asks that axe find no violations. axe is not among the project's packages (package.json is the owner's to
@@ -20,6 +20,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { allOpen } from './helpers/folds';
 import { openSix, closeSix } from './helpers/six';
+import { growsIn } from './helpers/hemisphere';
 
 // Round 265: this test reads the long page; every section starts open (helpers/folds.ts).
 test.beforeEach(async ({ context }) => allOpen(context));
@@ -54,7 +55,8 @@ test('r106b 1: the sections in the grower\'s order, and the section row in their
   await expect(page.locator('section#climate-class')).toBeVisible();
 });
 
-test('r106b 2: "Show in my months" for a northern reader moves the chart six months, and back', async ({ page }) => {
+test('r106b 2: "Show in my months" for a northern reader moves the chart six months, and back', async ({ page, context }) => {
+  await growsIn(context, 'n');
   await noThirdParty(page);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await page.locator('#one-chart-fold > summary').click(); // round 118: the one chart is folded under the year panel

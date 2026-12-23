@@ -4,7 +4,8 @@
  * device from the species sheets the device already reads by hash bucket; nothing names a species to the server.
  *
  * The month: the reader's calendar month, moved six months where the species page moves it ("Show in my months",
- * `myMonthsShift`: the year can be moved and the reader's hemisphere is not the habitat's), else the same month.
+ * `myMonthsShift`: the year can be moved and the reader's hemisphere is not the habitat's), else the same month. With no
+ * hemisphere said it is the calendar's own month at the habitat (round 380): nothing is moved, and Today says so and asks.
  * The figures: CHELSA's median month across the habitat's grid cells, as the species page's year panel gives them (days the
  * mean daily high, nights the mean nightly low, rain the month's total).
  * The turns, by rules the species page already publishes (/about/how#season):

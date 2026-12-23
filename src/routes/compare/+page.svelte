@@ -12,9 +12,6 @@
    */
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
   import Placeholder from '$lib/ui/Placeholder.svelte';
-  import { site } from '$lib/ui/site.svelte';
-  import { readerLat as readerLatOf } from '$lib/ui/ref/reader-lat.svelte';
-  import { collection } from '$lib/db/open';
   import PageHead from '$lib/ui/PageHead.svelte';
   import { cultivationSheet, CARD_ORDER, tiedMonths, monthNames, extremesWhyTag } from '$core/sheet';
   import { lapseCause } from '$core/lapse';
@@ -40,8 +37,8 @@
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
   let { data } = $props();
   const u = $derived(units.current);
-  // The grower's hemisphere, from the site or the first place with coordinates: the months follow it, as on the species page.
-  const readerLat = $derived(readerLatOf(data.hemiLat));
+  // Round 380 (the reviewer's reply 91): one calendar for every row, each habitat's own months, and named once over the table
+  // (`monthsOf`). The Seasons row was in the reader's months, or the north's, beside rows in the habitat's.
   type D = (typeof data.items)[number];
   type Month = { tmax: number; tmin: number; precipMm: number; dli?: number };
   const col = (d: D) => {
@@ -53,7 +50,7 @@
     // Every month that ties as printed, named (round sixty-one; visitor 5: Copiapoa humilis, 23 °C in January and February, read "Jan").
     const at = (f: (x: Month) => number, hi: boolean, fmt: (v: number) => string) => (m ? monthNames(tiedMonths(m.map(f), hi, fmt), 'short') : '');
     const dlis = m ? m.map((x) => x.dli).filter((x): x is number => x != null) : [];
-    const sheet = cultivationSheet({ scientific: d.name.scientific, climateStatus: recordsUnchecked(d) ? 'unchecked' : cl.status, family: d.name.family, months: cl.status === 'ok' ? cl.months : null, p10: cl.status === 'ok' ? cl.p10 : null, p90: cl.status === 'ok' ? cl.p90 : null, annualP10: cl.status === 'ok' ? (cl.annualRain?.p10 ?? null) : null, annualP90: cl.status === 'ok' ? (cl.annualRain?.p90 ?? null) : null, annualP50: cl.status === 'ok' ? (cl.annualRain?.p50 ?? null) : null, extremes: cl.status === 'ok' ? (cl.extremes ?? null) : null, extremesStatus: cl.status === 'ok' ? cl.extremesStatus : null, extremesLapse: cl.status === 'ok' ? (cl.extremesLapse ?? null) : null, landFraction: cl.status === 'ok' ? (cl.landFraction ?? null) : null, lat: habitatLatOf(d), units: u, readerLat });
+    const sheet = cultivationSheet({ scientific: d.name.scientific, climateStatus: recordsUnchecked(d) ? 'unchecked' : cl.status, family: d.name.family, months: cl.status === 'ok' ? cl.months : null, p10: cl.status === 'ok' ? cl.p10 : null, p90: cl.status === 'ok' ? cl.p90 : null, annualP10: cl.status === 'ok' ? (cl.annualRain?.p10 ?? null) : null, annualP90: cl.status === 'ok' ? (cl.annualRain?.p90 ?? null) : null, annualP50: cl.status === 'ok' ? (cl.annualRain?.p50 ?? null) : null, extremes: cl.status === 'ok' ? (cl.extremes ?? null) : null, extremesStatus: cl.status === 'ok' ? cl.extremesStatus : null, extremesLapse: cl.status === 'ok' ? (cl.extremesLapse ?? null) : null, landFraction: cl.status === 'ok' ? (cl.landFraction ?? null) : null, lat: habitatLatOf(d), units: u, habitatCalendar: true });
     const shown = d.photos.filter(showable); // a Commons photograph with no thumbnail is not shown (round sixty-two; outside review A35)
     const hero = heroOf(shown); // the species page's lead, by its one rule (round eighty-two; the independent review's 13)
     return {
@@ -74,6 +71,12 @@
     };
   };
   const cols = $derived(data.items.map(col));
+  /** Whose months the page prints, said once: the hemisphere every habitat shares, or each by name. */
+  const monthsOf = $derived.by(() => {
+    const has = cols.filter((c) => c.sheet.year);
+    const s = has.filter((c) => c.sheet.year!.south), n = has.filter((c) => !c.sheet.year!.south);
+    return !has.length ? null : { south: s.map((c) => c.d.name.scientific), north: n.map((c) => c.d.name.scientific), mixed: s.length > 0 && n.length > 0, one: has.length === 1 };
+  });
   /** Round 309: each column's five figures as the front page's pair reads them (`pairSide`), and the sources' line. */
   const pairCols = $derived(data.items.map((d) => pairSide(d.slug, d.name.scientific, sixPropsOf(d))));
   const srcLines = $derived(sourceLinesOf(data.items.map((d) => ({ name: d.name.scientific, src: sixPropsOf(d)?.src }))));
@@ -84,7 +87,7 @@
   const ended = (t: string) => (/[.!?]$/.test(t) ? t : `${t}.`);
   // A page without a GBIF key (round seventy-nine): not checked, and why, before "pending".
   const climateWord = (d: D) => (d.climate.status === 'ok' ? '' : recordsUnchecked(d) ? `Climate not asked. ${uncheckedSentence(d)}` : d.climate.status === 'pending' ? 'Climate pending' : d.climate.status === 'refused' ? `Climate not checked. ${climateWhy(d)}` : 'No habitat climate derived');
-  onMount(() => { compare.load(); site.load(); collection.load(); });
+  onMount(() => { compare.load(); });
 
   /* ---- what differs, by a fixed rule, said on the page (round fifty-eight; the first-impression review) ---- */
   // The habitat's own figures only: the archetype table's convention is never a floor here either (round sixty; self-review 3).
@@ -120,9 +123,9 @@
   const working = (key: (typeof PAIR_ROWS)[number]['key'], c: C): string => {
     if (key === 'cold-typical') { const l = c.ex?.lows, yl = l ? yearLowsOf(l) : null; return l && yl ? `the lowest night of each year, averaged over ${yl.n} years, ${l.from} to ${l.from + l.t.length - 1}, at a typical spot in the range${isPartSea(c.land) ? `. ${seaWarning(c.land!).replace(/\.$/, '')}` : ''}` : ''; }
     if (key === 'cold-record') return c.ex ? `the lowest in ${c.ex.years} years, ${frostWording(c.ex, c.land)}` : '';
-    if (key === 'warm-high') return c.hot ? `${c.hot.mo} at the habitat, the month's mean daily high` : '';
+    if (key === 'warm-high') return c.hot ? `${c.hot.mo}, the month's mean daily high` : '';
     if (key === 'light') return c.dli ? 'mol/m²/day, lowest to highest month, under the open sky (CHELSA shortwave)' : '';
-    if (key === 'rain' && c.rainYr && c.wet) return `${c.rainYr.cells ? "the median of the range's cells' own yearly totals" : 'the twelve monthly medians added up'}; ${c.wet.n === 0 ? `no month of ${ruleRain(25, u)} or more` : `${c.wet.n} month${c.wet.n === 1 ? '' : 's'} of ${ruleRain(25, u)} or more`} · ${c.wet.mo === 'every month' ? 'the same in every month' : `wettest ${c.wet.mo}`} at the habitat${ruleYear(c)}`;
+    if (key === 'rain' && c.rainYr && c.wet) return `${c.rainYr.cells ? "the median of the range's cells' own yearly totals" : 'the twelve monthly medians added up'}; ${c.wet.n === 0 ? `no month of ${ruleRain(25, u)} or more` : `${c.wet.n} month${c.wet.n === 1 ? '' : 's'} of ${ruleRain(25, u)} or more`} · ${c.wet.mo === 'every month' ? 'the same in every month' : `wettest ${c.wet.mo}`}${ruleYear(c)}`;
     return '';
   };
 
@@ -240,6 +243,7 @@
 
 {#if cols.length}
   {#if cols.length > 2}<p class="small muted swipehint">{cols.length} species side by side. On a narrow screen the table swipes sideways, and the third column shows at the edge.</p>{/if}
+  {#if monthsOf}<p class="small muted" id="cmp-months">{#if monthsOf.mixed}Months are each habitat's own: southern hemisphere for {#each monthsOf.south as x, i (x)}{i ? ' and ' : ''}<i>{x}</i>{/each}, northern for {#each monthsOf.north as x, i (x)}{i ? ' and ' : ''}<i>{x}</i>{/each}.{:else}Months are {monthsOf.one ? "the habitat's" : "each habitat's"} own, {monthsOf.south.length ? 'southern' : 'northern'} hemisphere.{/if}</p>{/if}
   <!-- The species' names, pinned under the top bar once the photographs have scrolled away, and moved sideways with the
        table, so every row below says whose figure is whose (round sixty; visitor 10). For the eye only: the table's own
        column headers name each value for a screen reader. -->
@@ -280,7 +284,7 @@
     <div class="row" class:differs={differs.cold} role="row">
       <!-- The figure's own name, as on the species page's glance row (round sixty-one; visitor 1). -->
       <div class="rowlab" role="rowheader">{coldKinds.has('mean') ? (coldKinds.has('night') ? 'Cold floor (1 night in 100), or coldest month, mean nightly low' : 'Coldest month, mean nightly low') : 'Cold floor (1 night in 100)'}{#if differs.cold}<span class="dif">differs</span>{:else if coldKinds.size > 1}<span class="kinds">figures of different kinds, not compared</span>{/if}</div>
-      {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if c.ex}<b>{temp(c.ex.minP01, u, 1)}</b><span>cold floor, 1 night in 100 colder at a typical spot in the range (NASA POWER)</span>{:else if c.cold}<b>{temp(c.cold.v, u, 1)}</b><span>coldest month's mean nightly low, {c.cold.mo}, at the habitat (CHELSA), not a floor; {extremesWhyTag(c.d.climate.status === 'ok' ? c.d.climate.extremesStatus : null, c.d.climate.status === 'ok' && c.d.climate.extremesLapse ? lapseCause({ months: c.d.climate.months, extremes: c.d.climate.extremesLapse }) : null, u)}</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
+      {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if c.ex}<b>{temp(c.ex.minP01, u, 1)}</b><span>cold floor, 1 night in 100 colder at a typical spot in the range (NASA POWER)</span>{:else if c.cold}<b>{temp(c.cold.v, u, 1)}</b><span>coldest month's mean nightly low, {c.cold.mo} (CHELSA), not a floor; {extremesWhyTag(c.d.climate.status === 'ok' ? c.d.climate.extremesStatus : null, c.d.climate.status === 'ok' && c.d.climate.extremesLapse ? lapseCause({ months: c.d.climate.months, extremes: c.d.climate.extremesLapse }) : null, u)}</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
     </div>
     <!-- Each species' own chart is on its page: in a column of this table it was too small to read at any width, labels of
          four pixels at 1280 (round fifty-nine; the interface review). One small link per column (round sixty; visitor 10). -->
@@ -321,7 +325,7 @@
   {#if overlay}
     <div class="rowlab">The year, overlaid</div>
     <figure class="overlay">
-      <svg viewBox="0 0 {W + LABW} {H}" role="img" aria-labelledby="ov-t"><title id="ov-t">Mean daily high and mean nightly low by month, each species' lines named at their end, habitat months; the figures are in the table below</title>
+      <svg viewBox="0 0 {W + LABW} {H}" role="img" aria-labelledby="ov-t"><title id="ov-t">Mean daily high and mean nightly low by month, each species' lines named at their end; the figures are in the table below</title>
         {#each overlay.ticks as t (t)}<line x1={PADL} x2={W - 4} y1={overlay.y(t)} y2={overlay.y(t)} class="grid" /><text x={PADL - 4} y={overlay.y(t) + 3} class="tick" text-anchor="end">{temp(t, u, 0).replace(/ ?°[CF]$/, '°')}</text>{/each}
         {#each ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'] as m, i (i)}<text x={overlay.x(i)} y={H - 4} class="tick" text-anchor="middle">{m}</text>{/each}
         {#each overlay.lines as l (l.c.d.key)}<path d={l.day} fill="none" stroke={l.colour} stroke-width="2" /><path d={l.night} fill="none" stroke={l.colour} stroke-width="2" stroke-dasharray="4 3" />{/each}
@@ -332,12 +336,12 @@
           <text x={mx + 7} y={my + 4} class="endlab" fill={l.colour}>{shortName(l.c.d.name.scientific)}</text>
         {/each}
       </svg>
-      <figcaption class="small muted">{#each overlay.lines as l, i (l.c.d.key)}{i ? ' · ' : ''}<span class="sw" class:sq={l.shape === 1} class:tri={l.shape === 2} style:background={l.colour}></span><i>{l.c.d.name.scientific}</i>{/each}. Solid: mean daily high; dashed: mean nightly low (CHELSA, the habitat's own months).</figcaption>
+      <figcaption class="small muted">{#each overlay.lines as l, i (l.c.d.key)}{i ? ' · ' : ''}<span class="sw" class:sq={l.shape === 1} class:tri={l.shape === 2} style:background={l.colour}></span><i>{l.c.d.name.scientific}</i>{/each}. Solid: mean daily high; dashed: mean nightly low (CHELSA).</figcaption>
     </figure>
     <!-- The figures drawn, as the year panel gives its chart's (round 219; 84.11). -->
     <div class="scroll-x overtable" role="region" aria-label="The year, overlaid: the figures" tabindex="-1">
       <table class="wx">
-        <caption class="small muted">The figures drawn: each month's median across the habitat's grid cells (CHELSA V2.1, 1981–2010), in each species' own months, as on its page.</caption>
+        <caption class="small muted">The figures drawn: each month's median across the habitat's grid cells (CHELSA V2.1, 1981–2010), as on its page.</caption>
         <thead><tr><th scope="col">Month</th>{#each overlay.lines as l (l.c.d.key)}<th scope="col"><i>{shortName(l.c.d.name.scientific)}</i> high</th><th scope="col"><i>{shortName(l.c.d.name.scientific)}</i> low</th>{/each}</tr></thead>
         <tbody>
           {#each ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as m, k (k)}
@@ -353,6 +357,7 @@
 
 <style>
   .cmp { display: grid; gap: 0; margin-top: 14px; }
+  #cmp-months { margin: 14px 0 0; }
   /* Round 309: the sources and days under the table, as the front page names them. */
   .cmpsrc { margin: 8px 0 0; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -463,6 +468,7 @@
     .cmpwrap.under { display: flex; flex-direction: column; align-items: stretch; }
     .cmpwrap.under > :global(*) { min-width: 0; }
     .cmpwrap.under > .picker { order: 1; max-width: none; margin-top: 18px; }
+    #cmp-months { margin: -8px 0 0; } /* closer under the heading's line: the five figures still end above the tab bar (r369b 2) */
     .pairrow .rowlab { margin: 8px 0 3px; }
     /* The finger's 44 px stays; its room is the row's own, so five rows are on one screen (Design's reply 6). */
     .row.pairrow { row-gap: 4px; }

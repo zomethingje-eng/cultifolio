@@ -17,6 +17,8 @@
   import { MON } from '$core/runs';
   import { habitatMonth, rowOrder, HABITAT_ROWS, type HabitatMonth } from '$climate/habitat-month';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
+  import HemiChoice from '$lib/ui/HemiChoice.svelte';
+  import { tick } from 'svelte';
 
   let { month }: { month: number } = $props();
 
@@ -72,6 +74,8 @@
 
   type Row = Group & { hm: HabitatMonth | null; shows: boolean; turn: boolean; where: string };
   const lat = $derived(readerLat(collection.locations));
+  /** The question goes with its answer (round 380): focus goes to the section's heading. */
+  const answered = () => void tick().then(() => document.getElementById('habitat-months-h')?.focus());
   const rows = $derived.by<Row[]>(() => rowOrder(groups.map((g) => {
     const s = sheets?.get(g.slug);
     const hm = s && g.species ? habitatMonth(s, month, lat) : null;
@@ -89,8 +93,10 @@
 
 {#if rows.length}
   <section class="hm" id="habitat-months" aria-labelledby="habitat-months-h">
-    <h2 id="habitat-months-h">This month where they grow wild</h2>
-    <p class="small muted lead">{MON[month - 1]} for you. Each habitat's figures are for the same point in its own year.</p>
+    <h2 id="habitat-months-h" tabindex="-1">This month where they grow wild</h2>
+    <!-- With no hemisphere said, the calendar's own month at each habitat, and the question (round 380): it was "for you", as the north. -->
+    {#if lat == null}<p class="small muted lead" id="habitat-months-ask">{MON[month - 1]} at each habitat, by its own calendar. <HemiChoice id="habitat-months-hemi" onpick={answered} /></p>
+    {:else}<p class="small muted lead">{MON[month - 1]} for you. Each habitat's figures are for the same point in its own year.</p>{/if}
     <ul>
       {#if !settled}{#each shown as r (r.slug)}<li class="ph" aria-hidden="true"></li>{/each}{:else}
       {#each shown as r (r.slug)}
@@ -110,7 +116,7 @@
     {:else if all && noneAll && rest.length}
       <p class="more muted">{noneAll === 1 ? 'One has' : `${noneAll} have`} no habitat month to show.</p>
     {/if}
-    <p class="small muted src" id="habitat-months-src">The median month across each habitat's grid cells, CHELSA V2.1, 1981–2010, as each species page gives it; each species page says the day its figures were read. Months are moved six for your hemisphere where the species page moves them. It says what the habitat is doing, not what to do.</p>
+    <p class="small muted src" id="habitat-months-src">The median month across each habitat's grid cells, CHELSA V2.1, 1981–2010, as each species page gives it; each species page says the day its figures were read. {lat == null ? 'No month is moved until you say which hemisphere you grow in.' : 'Months are moved six for your hemisphere where the species page moves them.'} It says what the habitat is doing, not what to do.</p>
   </section>
 {/if}
 

@@ -74,9 +74,10 @@ export function todayOf(d: Dossier, date: string, common: string | null = null):
   if (!yl || !c.extremes.lows || !photo || !d.summary || !text) return null;
   const lat = habitatLatOf(d);
   const at = Number(date.slice(5, 7));
-  // The reader's latitude given as the habitat's own, so no month is moved: "this month where it grows wild".
+  // The reader's latitude given as the habitat's own, so no month is moved: "this month where it grows wild". The season's
+  // sentence is written for no reader (round 380): the habitat's own months, its hemisphere named.
   const h = habitatMonth({ climate: c as never, habitatLat: lat }, at, lat);
-  const rows = cultivationSheet({ scientific: d.name.scientific, family: d.name.family, months: c.months as never, lat, readerLat: lat }).rows;
+  const rows = cultivationSheet({ scientific: d.name.scientific, family: d.name.family, months: c.months as never, lat, readerLat: null }).rows;
   const rain = yearRain(c.months, c.annualRain);
   const rev = summaryRevision(d.summary, d.upstream['wikipedia']);
   const cultigen = cultigenOf((d.distribution as { kew?: { area?: string } }).kew?.area);

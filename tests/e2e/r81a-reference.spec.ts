@@ -11,6 +11,7 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import { smokeSetup, ready } from './helpers/smoke';
 import { addAndWait } from './helpers/added';
+import { growsIn } from './helpers/hemisphere';
 
 test.use({ serviceWorkers: 'block' });
 smokeSetup();
@@ -30,7 +31,8 @@ test('r81a D2: the group is said with Kew\'s words that agree, and no group give
   expect(how).not.toMatch(/12\s°C|13\s°C|10\s°C|5\s°C/);
 });
 
-test('r81a W6: a label\'s care line is whole clauses, the last ones left off, never one cut short', async ({ page }) => {
+test('r81a W6: a label\'s care line is whole clauses, the last ones left off, never one cut short', async ({ page, context }) => {
+  await growsIn(context, 'n'); // a northern reader said to be one since round 380 (the reviewer's reply 91): the line's months are theirs
   await page.goto('/plants/new'); await ready(page);
   await page.fill('#species-name', 'Copiapoa cinerea');
   await page.locator('#species-name').blur();

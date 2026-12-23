@@ -307,10 +307,10 @@
     <!-- Round 225 (the review hand-off's 84.13): the hemisphere alone, for a grower who gives no location. Kept on this device. -->
     <fieldset class="opt hemi" id="pref-hemi">
       <legend class="small">Your hemisphere, with no location</legend>
-      <label class="check"><input type="radio" name="hemi" checked={site.hemi === null} onchange={() => site.setHemi(null)} /><span>Not said (north is assumed)</span></label>
+      <label class="check"><input type="radio" name="hemi" checked={site.hemi === null} onchange={() => site.setHemi(null)} /><span>Not said</span></label>
       <label class="check"><input type="radio" name="hemi" checked={site.hemi === 'n'} onchange={() => site.setHemi('n')} /><span>I grow in the north</span></label>
       <label class="check"><input type="radio" name="hemi" checked={site.hemi === 's'} onchange={() => site.setHemi('s')} /><span>I grow in the south</span></label>
-      <p class="hint">The months on species pages and your plants' pages follow it. {site.current ? 'Your location is set, so its hemisphere is read instead.' : 'A location, once set, is read instead.'} Kept on this device.</p>
+      <p class="hint">The months on species pages and your plants' pages follow it. While it is not said, the hemisphere of your first space with coordinates is read; with no such space, months stay the habitat's own and the page names its hemisphere. {site.current ? 'Your location is set, so its hemisphere is read instead.' : 'A location, once set, is read instead.'} Kept on this device.</p>
     </fieldset>
   </div>
 </div>
@@ -357,7 +357,7 @@
 <h2 class="sec" id="numbering">Numbering</h2>
 <div class="cult">
   <div class="body">
-    <p class="small" style="margin: 0 0 10px">How new plants are numbered; a number is never reused, and numbers already given are kept. With the year scheme the year is the plant's acquisition year (a plant acquired on 31 December and filed on 2 January is a 2026 plant), and a batch's is the year it was started.</p>
+    <p class="small" style="margin: 0 0 10px">How new plants are numbered; a number is never reused, and numbers already given are kept. With the year scheme a plant's year is the year acquired, or the year added where that is not known (a plant acquired on 31 December 2026 and filed on 2 January is a 2026 plant), and a batch's is the year it was started.</p>
     <!-- Year needs nothing typed, so the tap is the save; Prefix waits for its letters and Save (round forty-nine, 3). The one toggle group (round fifty-eight; the accessibility review). -->
     <!-- Waits for the collection, whose scheme it shows: a choice made before it opened was overwritten by it (round sixty; the harness review, 12). -->
     <ToggleGroup label="Numbering scheme" disabled={!collection.ready} options={[{ value: 'year', label: 'Year: 2026-0001' }, { value: 'prefix', label: 'Prefix: ABC-0001' }]} bind:value={mode} onchange={(v) => { touched.mode = true; if (v === 'year' && collection.ready) void saveScheme(); }} />
@@ -468,7 +468,7 @@
       {#if collection.grower?.key}<a class="btn" href="/growers/mine" id="settings-my-reports">My reports</a>{/if}
       <InstallButton cls="btn" />
     </div>
-    <!-- Round 177 (70.11): what the site uses of the browser's allowance, and whether the browser has promised to keep it. -->
+    <!-- Round 177 (70.11): where the collection is saved, what the site uses of the browser's allowance, and what the browser says of keeping it. -->
     <StorageFacts />
   </div>
 </div>

@@ -6,13 +6,14 @@
  * - Chart | Table: the table is the charts' text, twelve rows, each figure with its 10th to 90th span where the span
  *   differs; a CSV of it made in the browser, and the page's JSON.
  * - My months | Its months for a reader in the other hemisphere: Copiapoa cinerea's habitat is southern, so a northern
- *   reader (or one whose hemisphere is not known) reads the year in their own months, the habitat's under each.
+ *   reader (said to be one since round 380; with nothing said the switch asks, r380b) reads the year in their own months, the habitat's under each.
  * - The halves: the year said in two halves, in sentences filled by code.
  * - The one chart of rounds 61 to 117 is kept, folded under the panel.
  *
  * On 19ec7a8: FAILED, every test (there is no #year-panel).
  */
 import { test, expect, type Page } from '@playwright/test';
+import { growsIn } from './helpers/hemisphere';
 
 test.use({ serviceWorkers: 'block' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
@@ -34,7 +35,8 @@ test('r118b 1: three charts and four thin rows, each named with its unit and thi
   await expect(page.locator('#one-chart-fold figure.climo')).toBeHidden();
 });
 
-test('r118b 2: the table is twelve months, in the reader\'s months or the habitat\'s, with day length', async ({ page }) => {
+test('r118b 2: the table is twelve months, in the reader\'s months or the habitat\'s, with day length', async ({ page, context }) => {
+  await growsIn(context, 'n'); // a northern reader said to be one since round 380 (the reviewer's reply 91); with nothing said the habitat's months stand (r380b)
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const yp = page.locator('#year-panel');
   await yp.getByRole('button', { name: 'Table', exact: true }).click();
