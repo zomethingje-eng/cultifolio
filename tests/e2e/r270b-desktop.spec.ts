@@ -78,7 +78,7 @@ test('r270b 1: two columns at 1,280 px, the index at the left', async ({ page })
   // the photograph 260 px, and all six on the first screen at 1,280 x 900.
   await expect(page.locator('.spgrid > .top dl.six .what').first()).toHaveText('Average coldest night of the year');
   expect(Math.round((await box(page, '.spgrid > .top .phbox')).height)).toBe(260);
-  for (const c of await page.locator('.spgrid > .top dl.six > .card').all()) { const b = (await c.boundingBox())!; expect(b.y + b.height).toBeLessThanOrEqual(900); expect(b.height).toBeLessThan(180); }
+  for (const c of await page.locator('.spgrid > .top dl.six > .card').all()) { const b = (await c.boundingBox())!; expect(b.y + b.height).toBeLessThanOrEqual(900); expect(b.height).toBeLessThan(200); } // round 374: 193 with the cold card's line of the other typical places (180 until then), which Design gave its room on every page
   const ix = page.locator('.sindex a');
   expect(await ix.count()).toBeGreaterThanOrEqual(8);
   await expect(page.locator('.sindex a[href="#hardiness"] .ixf')).toHaveText(/^record /);

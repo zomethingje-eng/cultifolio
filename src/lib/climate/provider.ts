@@ -47,8 +47,8 @@ export interface ProviderOptions {
   noExtremes?: boolean;
   /** The least land a weather cell may hold and still be read as land (`LAND_MIN`); set by a count that tries another line, by no build. */
   landMin?: number;
-  /** Where a page has a typical place in a weather cell of this much land, only such cells are read for it (the reviewer's reply 91, item 4). Not set by a build until ruled on. */
-  landBest?: number;
+  /** Where a page has a typical place in a weather cell of this much land, only such cells are read for it (`LAND_BEST`); null: `landMin` alone, for a count of the line before. */
+  landBest?: number | null;
   /** Weather cells' mean yearly lowest nights worked out before (`squareLowOf`), so a count over the corpus reads each cell's 44 years once. */
   squareLows?: ReadonlyMap<string, SquareLow | null>;
   /** Round 277: the ecoregion of each grid cell (RESOLVE Ecoregions 2017), to tally the cells an envelope rests on. Absent: no tally. */
@@ -203,7 +203,7 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
     return n ? land / n : 0;
   }
 
-  const landMin = o.landMin ?? LAND_MIN;
+  const landMin = o.landMin ?? LAND_MIN, landBest = o.landBest === undefined ? LAND_BEST : o.landBest;
   const lowOf = new Map<string, Promise<SquareLow | null | undefined>>(), landOf = new Map<string, Promise<number>>();
   /** Round 374: a weather cell's mean yearly lowest night at its own height, read once a run; null: no usable series; undefined: not read. */
   function squareLow(lat: number, lon: number): Promise<SquareLow | null | undefined> {
@@ -343,8 +343,8 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
       // Round 373: the others as near the median as the nearest is, whether this one was kept or chosen.
       const med = quantile(used.map((x) => coldest(x.months)).sort((a, b) => a - b), 0.5), off = used.map((x) => Math.abs(coldest(x.months) - med)), least = Math.min(...off);
       const near = used.filter((_x, i) => off[i] <= least + TYPICAL_TIE_C + 1e-9);
-      const best = o.landBest != null ? await typicalOf(used, coldest, landFractionAround, o.landBest) : null;
-      const line = best && best.landFraction >= o.landBest! ? o.landBest! : landMin;
+      const best = landBest != null ? await typicalOf(used, coldest, landFractionAround, landBest) : null;
+      const line = best && best.landFraction >= landBest! ? landBest! : landMin;
       const middle = await middleOf(near, line), fits = opts?.keep ? await stillFits(opts.keep, used, records, coldest, line) : null;
       const kept = fits && (opts?.asRead || (await nearMiddle(fits.typical, middle))) ? fits : null;
       const fresh = kept ? null : await typicalOf(used, coldest, landFractionAround, line);
@@ -482,6 +482,12 @@ export function squareLowOf(ps: PowerSeries): SquareLow | null {
 export const TYPICAL_TIE_C = 0.5;
 /** How much of a weather cell must be land for its figures to be read as the plant's (rounds thirty-one and thirty-five). */
 export const LAND_MIN = 0.5;
+/**
+ * The share of land a page's weather cells hold wherever it has a typical place in such a one (round 376, the reviewer's reply 92, 1). At 23 coastal
+ * stations of GHCN-daily the nearest cell of 80% land read the average coldest night nearer the station's own than its part-sea cell at 20
+ * (`scripts/dev/r376-stations.ts`).
+ */
+export const LAND_BEST = 0.8;
 
 /**
  * The typical cell of a set of cells (round thirty-one, thirty-three): the one nearest the median coldest-month night whose

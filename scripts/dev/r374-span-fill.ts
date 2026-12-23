@@ -31,7 +31,7 @@ const power = {
   },
   set: async () => {}
 };
-const provider = makeClimateProvider({ grid: fileGridSource(`${clim}/climate.grid`, `${clim}/climate.json`), fetcher: (async () => ({ status: 'skipped', detail: 'nothing is asked' })) as never, powerCache: power as never, ...(best ? { landBest: best } : {}), squareLows: lows });
+const provider = makeClimateProvider({ grid: fileGridSource(`${clim}/climate.grid`, `${clim}/climate.json`), fetcher: (async () => ({ status: 'skipped', detail: 'nothing is asked' })) as never, powerCache: power as never, landBest: best || null, squareLows: lows });
 const distanceKm = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => { const r = Math.PI / 180, q = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lon - a.lon) * r) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(q)); };
 const regions = regionTester(JSON.parse(readFileSync(SHAPES_FILE, 'utf8')) as ShapesFile);
 const was = new Map<string, { alike?: { squares: number; read: number } }>(process.argv.includes('--again') || process.argv.includes('--spot') || process.argv.includes('--moves') ? (JSON.parse(readFileSync(out, 'utf8')) as Array<{ key: string }>).map((r) => [r.key, r] as const) : []);
