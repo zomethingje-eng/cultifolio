@@ -4,8 +4,8 @@
  * close-up wrote "Cape Provinces" across southern Namibia. Now a name is written only at a point inside its region's
  * drawn shape (`region-labels.ts`, from the close-up's own outlines, scripts/dev/r86m-label-rects.py), or not at all.
  *
- * On r86base (1b663ea): FAILED. Hoodia alstonii's "Cape Provinces" written at 18.63° E, 27.72° S and "Namibia" at
- * 17.17° E, 27.13° S, both inside Namibia's shape; the random frames wrote 810 of 1,810 names off their own region's land
+ * On r86base (1b663ea): FAILED. Hoodia alstonii's "Cape Provinces" written at 18.6° E, 27.7° S and "Namibia" at
+ * 17.2° E, 27.1° S, both inside Namibia's shape; the random frames wrote 810 of 1,810 names off their own region's land
  * (at sea, or on another region); `region-labels.ts` did not exist.
  */
 import { describe, it, expect } from 'vitest';
@@ -57,11 +57,11 @@ function named(svg: string): Array<{ name: string; lon: number; lat: number; dx:
 const onLand = (code: string, g: { lon: number; lat: number; dx: number; dy: number }) => inShape(code, g.lon, g.lat) || [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => inShape(code, g.lon + i * g.dx, g.lat + j * g.dy)));
 
 // Hoodia alstonii's ten open records and its marker, as the live dossier (k506502, read 5 November) holds them.
-const HOODIA: Array<[number, number]> = [[-26.317, 15.467], [-27.09, 16.407], [-28.875, 17.375], [-28.125, 16.875], [-28.375, 17.375], [-28.375, 17.125], [-27.875, 16.875], [-29.125, 18.875], [-28.131, 16.998], [-28.276, 17.218]];
+const HOODIA: Array<[number, number]> = [[-26.3, 15.5], [-27.1, 16.4], [-28.9, 17.4], [-28.1, 16.9], [-28.4, 17.4], [-28.4, 17.1], [-27.9, 16.9], [-29.1, 18.9], [-28.1, 17.0], [-28.3, 17.2]];
 
 describe("review P's P1: a region's name is written on its own land", () => {
   it("Hoodia alstonii: the Cape Provinces' name inside the Cape Provinces, Namibia's inside Namibia", () => {
-    const svg = regionSvg([TDWG3.CPP, TDWG3.NAM], HOODIA, { lat: -28.276, lon: 17.218 }, 'Records', [{ name: 'Cape Provinces', box: TDWG3.CPP }, { name: 'Namibia', box: TDWG3.NAM }], false, LABEL_AT);
+    const svg = regionSvg([TDWG3.CPP, TDWG3.NAM], HOODIA, { lat: -28.3, lon: 17.2 }, 'Records', [{ name: 'Cape Provinces', box: TDWG3.CPP }, { name: 'Namibia', box: TDWG3.NAM }], false, LABEL_AT);
     const got = named(svg);
     const code: Record<string, string> = { 'Cape Provinces': 'CPP', Namibia: 'NAM' };
     expect(got.map((g) => g.name).sort()).toEqual(['Cape Provinces', 'Namibia']); // both written: the fix does not just drop them

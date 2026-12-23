@@ -55,7 +55,7 @@ const page = (key: string, name: string, codes: string[], at: [number, number] |
 const fixed = {
   'k298116.json': page('k298116', 'Aloe vera', ['OMA'], [23.075, 57.625], RANGE_RULE),
   'k2810307.json': page('k2810307', 'Ficus elastica', ['ASS', 'BAN', 'EHM', 'MYA'], [24.875, 91.875], RANGE_RULE),
-  'k307568.json': page('k307568', 'Galanthus nivalis', ['AUT', 'FRA', 'GER', 'SWI'], [48.125, 7.325], RANGE_RULE),
+  'k307568.json': page('k307568', 'Galanthus nivalis', ['AUT', 'FRA', 'GER', 'SWI'], [48.1, 7.3], RANGE_RULE),
   'k124103.json': page('k124103', 'Melissa officinalis', ['COR', 'FRA', 'SPA'], [42.175, 9.125], RANGE_RULE),
   'k2864797.json': page('k2864797', 'Indigofera taiwaniana', ['TAI'], [21.925, 120.725], RANGE_RULE, undefined, 'buffer', 'TW'),
   // Round eighty-five's four (decisions 1 and 2).

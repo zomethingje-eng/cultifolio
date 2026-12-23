@@ -20,7 +20,12 @@ import { recordsOf } from '$dossier/index-entry';
 import { sheetOf } from '$dossier/sheet';
 import { habitatLatOf, hemispheresDisagree } from '$core/hemisphere';
 
+// The fixture holds its positions to a tenth and the corpus stores finer ones, so the stored page here is the fixture with
+// every position moved by an invented hundredth.
 const COPIAPOA = JSON.parse(readFileSync('fixtures/dossiers/s/v3/k2735933.json', 'utf8'));
+const OFF = 0.0123, finer = (x: number) => Number((x + OFF).toFixed(4));
+for (const q of COPIAPOA.occurrences.open) { q[0] = finer(q[0]); q[1] = finer(q[1]); }
+for (const q of [COPIAPOA.centroid, COPIAPOA.climate.at]) { q.lat = finer(q.lat); q.lon = finer(q.lon); }
 const onTenth = (x: number) => Math.abs(x * 10 - Math.round(x * 10)) < 1e-9;
 
 describe('82.1: the points of a CITES Appendix I or II species, rounded where shown', () => {
@@ -67,7 +72,7 @@ describe('82.1: the points of a CITES Appendix I or II species, rounded where sh
 describe('round 375: every place of a CITES Appendix I or II species, rounded where shown', () => {
   const decimals = (x: unknown) => (typeof x === 'number' ? (String(x).split('.')[1] ?? '').length : -1);
   /** The page with all it can hold: two contributing cells off the shapes. */
-  const FULL = { ...COPIAPOA, climate: { ...COPIAPOA.climate, edge: [[-25.125, -70.375, 'coast'], [-0.025, 10.025, 'buffer']] } };
+  const FULL = { ...COPIAPOA, climate: { ...COPIAPOA.climate, edge: [[finer(-25.2), finer(-70.4), 'coast'], [finer(-0.1), finer(10), 'buffer']] } };
   const places = (d: any) => ({
     marker: [d.centroid.lat, d.centroid.lon].map(decimals), climate: [d.climate.at.lat, d.climate.at.lon].map(decimals),
     edge: d.climate.edge.flatMap((e: unknown[]) => e.slice(0, 2)).map(decimals), points: d.occurrences.open.flatMap((p: unknown[]) => p.slice(0, 2)).map(decimals)

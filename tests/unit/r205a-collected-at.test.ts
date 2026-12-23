@@ -66,7 +66,7 @@ describe('2. what the record holds', () => {
 
 describe('3. a sheet\'s columns', () => {
   it('read into their fields', () => {
-    const sheet = [['species', 'Locality', 'Latitude', 'Longitude', 'Altitude'], ['Copiapoa cinerea', 'N of Taltal', '25.41 S', '70.48 W', '300 m']];
+    const sheet = [['species', 'Locality', 'Latitude', 'Longitude', 'Altitude'], ['Nolana paradoxa', 'N of Taltal', '25.41 S', '70.48 W', '300 m']];
     const m = guessMapping(sheet, true);
     const { rows } = rowsFromSheet(sheet, m, true, '2026-12-04');
     expect(rows[0].ident).toEqual({ locality: 'N of Taltal', collLat: -25.41, collLon: -70.48, collAltM: 300 });
@@ -74,7 +74,7 @@ describe('3. a sheet\'s columns', () => {
     expect(rows[0].notes ?? null).toBeNull();
   });
   it('what cannot be read is said and kept in the notes; half a point is no point', () => {
-    const sheet = [['species', 'Locality', 'Latitude', 'Longitude', 'Altitude'], ['Copiapoa cinerea', 'Paposo', '25.41 E', '70.48 W', 'high']];
+    const sheet = [['species', 'Locality', 'Latitude', 'Longitude', 'Altitude'], ['Nolana paradoxa', 'Paposo', '25.41 E', '70.48 W', 'high']];
     const { rows } = rowsFromSheet(sheet, guessMapping(sheet, true), true, '2026-12-04');
     expect(rows[0].ident).toEqual({ locality: 'Paposo' });
     expect(rows[0].problems).toHaveLength(3);
@@ -87,7 +87,7 @@ describe('3. a sheet\'s columns', () => {
 
 describe('4. plants.csv and the change log', () => {
   it('written before the id and read back to the same record', () => {
-    const p = { kind: 'accession', id: 'r1', acc: '2026-0001', taxonName: 'Copiapoa cinerea', status: 'growing', provenance: 'unknown', locality: 'N of Taltal, Chile', collLat: -25.41, collLon: -70.48, collAltM: 300 } as unknown as Accession & Record_;
+    const p = { kind: 'accession', id: 'r1', acc: '2026-0001', taxonName: 'Nolana paradoxa', status: 'growing', provenance: 'unknown', locality: 'N of Taltal, Chile', collLat: -25.41, collLon: -70.48, collAltM: 300 } as unknown as Accession & Record_;
     const sheet = parseCsv(plantsCsv([p], new Map([['accession:r1', p]])));
     const head = sheet[0];
     expect(head.slice(-5)).toEqual(['locality', 'latitude', 'longitude', 'altitude m', 'id']);
@@ -97,7 +97,7 @@ describe('4. plants.csv and the change log', () => {
   it('typed in the change log, so a backup carries them', () => {
     expect(FIELD_TYPES.accession).toMatchObject({ locality: 'string', collLat: 'number', collLon: 'number', collAltM: 'number' });
     const ch = (n: number, field: string, value: unknown) => ({ t: `${1700000000000 + n}-0000-dev1`, kind: 'accession', id: 'r1', field, value }) as never;
-    const { state } = materialise([ch(1, 'taxonName', 'Copiapoa cinerea'), ch(2, 'locality', 'Paposo'), ch(3, 'collLat', -25.0), ch(4, 'collLon', -70.45), ch(5, 'collAltM', 150)]);
+    const { state } = materialise([ch(1, 'taxonName', 'Nolana paradoxa'), ch(2, 'locality', 'Paposo'), ch(3, 'collLat', -25.0), ch(4, 'collLon', -70.45), ch(5, 'collAltM', 150)]);
     expect(state.get('accession:r1')).toMatchObject({ locality: 'Paposo', collLat: -25, collLon: -70.45, collAltM: 150 });
   });
 });

@@ -111,12 +111,12 @@ There are three faults to fix before the public sees the site:
     - 431 of 101,130 tested open records (0.43%) lie in a country that holds none of the species' native regions. 366 of them came in through a box-only region and 65 through a shape's 5 km margin.
     - On 7 of 550 range-tested pages, such records are 10% or more of the page's open records.
     - On 5 of 518 pages, the map marker (the densest population) lies in such a country.
-  - **Galanthus nivalis.** The typical spot is cell 50.875 N, 5.475 E, at 56 m: Belgian Limburg. Kew's file holds the species as **introduced** in Belgium (BGM), the Netherlands and Great Britain. The cold floor (−8.7 °C) and extremes are read there. The map marker is also in Belgium (50.586, 4.53; 39% of in-range records). France is native and box-only, and its box (41–51.1 N) takes in Belgium and southern England.
+  - **Galanthus nivalis.** The typical spot is cell 50.9 N, 5.5 E, at 56 m: Belgian Limburg. Kew's file holds the species as **introduced** in Belgium (BGM), the Netherlands and Great Britain. The cold floor (−8.7 °C) and extremes are read there. The map marker is also in Belgium (50.6, 4.5; 39% of in-range records). France is native and box-only, and its box (41–51.1 N) takes in Belgium and southern England.
   - **Melissa officinalis (lemon balm).**
     - 32 of its 38 open in-range records are from Switzerland, Britain, Belgium, Luxembourg and Germany (16, 10, 2, 2 and 2). Kew holds it as introduced in all five.
-    - The marker is in Belgium (50.809, 3.695), where 64% of its 369 in-range records cluster.
+    - The marker is in Belgium (50.8, 3.7), where 64% of its 369 in-range records cluster.
     - Its 233-cell climate therefore leans on garden escapes.
-  - **Punica granatum.** The marker is on Samos (37.689, 26.94). Kew records the East Aegean Islands as introduced; they enter through Turkey's box.
+  - **Punica granatum.** The marker is on Samos (37.7, 26.9). Kew records the East Aegean Islands as introduced; they enter through Turkey's box.
   - **Other cases:**
     - Conophytum bilobum and Roepera foetida take Namibian records through the Cape Provinces' box.
     - Rhododendron indicum takes Korean records through Japan's box.
@@ -213,7 +213,7 @@ There are three faults to fix before the public sees the site:
   - I looked up 47 points on GBIF: the records at each, and how many plant species sit at the point.
 - **What I saw.**
   - **What the dropped points are:**
-    - 25 country or territory middles, all rightly dropped: Mexico 23.874,−101.554; Madagascar; South Africa; India; Thailand; and Kunming's checklist at nine national centroids.
+    - 25 country or territory middles, all rightly dropped: Mexico 23.9,−101.6; Madagascar; South Africa; India; Thailand; and Kunming's checklist at nine national centroids.
     - 11 coarse or unnamed placements: 21–56 km stated, local floras and unnamed material samples.
     - **11 named localities whose datasets state no accuracy:**
       - La Coca, Alfiletero and Nepomuceno in Havana: 5 of Melocactus matanzanus's 9 in-range records;
@@ -271,7 +271,7 @@ The lead rule ("the cultivated set's first") takes these as they come.
   - 0 of 101,130 open records lie outside every native region (round 81 D1 is fixed).
   - None at 0,0, no living specimens, all under an open licence.
 - **The rebuilt shapes let in what they should.** 155 points on 41 pages are new since the morning's pre-repair copies: Slovenia 65, Somaliland 49, Bosnia 21, Montenegro 11, Serbia 1, South Sudan 1, and 7 islets (Vanuatu, the Northern Territory, Isla Mujeres, North Carolina, the Florida Keys, Wangerooge). All lie in Kew's native regions.
-- **The 34 pages that regained a climate** are plausible. Their typical cells lie in the new shapes, and 28 of them are marked "from few records". Picea omorika's cell (43.925 N, 19.375 E, 984 m) is inside Wikipedia's quoted 800–1,600 m on its own page.
+- **The 34 pages that regained a climate** are plausible. Their typical cells lie in the new shapes, and 28 of them are marked "from few records". Picea omorika's cell (43.9 N, 19.4 E, 984 m) is inside Wikipedia's quoted 800–1,600 m on its own page.
 - **Climate at full size (sheets census):**
   - Of the 35,023 pages that show extremes, 0 show a record low or 1-in-100 night above the coldest month's mean low, and 0 show a correction beyond 1,000 m.
   - The few-records mark agrees with the counts on 186 of 186 HTML pages.

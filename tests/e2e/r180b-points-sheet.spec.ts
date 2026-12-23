@@ -8,7 +8,6 @@
  * On ac7a199: 1 FAILED (no line; /api/dossier/k2735933 served points to three decimals, -25.261); 2 FAILED (/genus/copiapoa/sheet
  * was a 404).
  */
-import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
@@ -25,12 +24,12 @@ test('r180b 1: a CITES Appendix II page says its points are rounded, and serves 
   expect(d.occurrences.open.length).toBeGreaterThan(0);
   for (const p of d.occurrences.open) expect(onTenth(p[0]) && onTenth(p[1]), JSON.stringify(p)).toBe(true);
   expect(d.climate.records).toBe(352);
-  // Round 375: the JSON and the page as sent. Counted, never printed.
-  const s = JSON.parse(readFileSync('fixtures/dossiers/s/v3/k2735933.json', 'utf8')), exact = [s.centroid.lat, s.centroid.lon, s.climate.at.lat, s.climate.at.lon].filter((x: number) => !onTenth(x));
-  expect(exact.length).toBeGreaterThan(0);
+  // Round 375: the marker and the climate's place, in the JSON and in the page as sent. The fixture is itself to a tenth, so
+  // that the copy served is the rounded one is read from its mark; a stored page of finer positions is r180a's (round 375).
   for (const x of [d.centroid.lat, d.centroid.lon, d.climate.at.lat, d.climate.at.lon]) expect(onTenth(x)).toBe(true);
-  const html = await (await request.get('/species/copiapoa-cinerea')).text(), data = await (await request.get('/species/copiapoa-cinerea/__data.json')).text();
-  expect(exact.filter((x: number) => html.includes(String(Math.abs(x))) || data.includes(String(Math.abs(x)))).length).toBe(0);
+  expect(d.occurrences.pointsRounded).toEqual({ deg: 0.1, appendix: 'II' });
+  expect(d.climate.cell).toBe(`${d.climate.at.lat},${d.climate.at.lon}`);
+  expect(await (await request.get('/species/copiapoa-cinerea/__data.json')).text()).toContain('pointsRounded');
 });
 
 test('r180b 2: the genus sheet, in habitat, every species named, its sources', async ({ page }) => {

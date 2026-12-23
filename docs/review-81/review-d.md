@@ -53,11 +53,11 @@ I found three major faults and three minor ones:
 - **What I saw:**
   - **Default points.** The records paragraph (`src/routes/about/how/+page.svelte:51`) says: "A record at a dataset's default point is left out too, and counted … such as one in the middle of Mexico, on the maps of 180 species".
     - 58 of 640 pages (9%) still draw a record at a listed default point.
-    - Among them are Mammillaria plumosa, Astrophytum asterias, Ariocarpus fissuratus, Lophophora williamsii and Opuntia lasiacantha, all at 23.874,−101.554. Pachypodium lamerei has one at −19.042,46.685, and Boophone disticha and Lachenalia aloides at −28.554,24.753 (`faults.json`, "map point at a listed default point", 60 lines).
+    - Among them are Mammillaria plumosa, Astrophytum asterias, Ariocarpus fissuratus, Lophophora williamsii and Opuntia lasiacantha, all at 23.9,−101.6. Pachypodium lamerei has one at −19.0,46.7, and Boophone disticha and Lachenalia aloides at −28.6,24.8 (`faults.json`, "map point at a listed default point", 60 lines).
   - **Shapes.** The same paragraph says a record "is inside a native region when it lies in the region's shape … for 243 of the 369 regions … and each page's record of its sources says which".
     - 153 of 640 pages (24%) show 1,072 records that the code's own shapes put outside every native region. Examples: Copiapoa cinerea 12 of 50, Cyclamen hederifolium 53 of 833, Dionaea muscipula 6 of 267.
     - No live page's sources say which test was used.
-    - `/api/dossier/k525228` (Dracaena trifasciata) still has its marker at −1.253,36.81, which is Nairobi (`"the map marker … of the 44 in-range records"`). Its native range is Tanzania and West and Central Africa.
+    - `/api/dossier/k525228` (Dracaena trifasciata) still has its marker at −1.3,36.8, which is Nairobi (`"the map marker … of the 44 in-range records"`). Its native range is Tanzania and West and Central Africa.
     - In all, 187 of 640 tested pages (29%) are not what this paragraph describes.
   - **Kew's older names.** The search paragraph (`:42`) says: "So are Kew's older names for the plant, once Kew's file has been read for the page … ("Echinocactus chrysacanthus" … is Ferocactus chrysacanthus …)". Every live page has had Kew's file read (`name.kew.file` 2026-06-04). Yet these searches answer nothing:
     - "Echinocactus chrysacanthus", "Aloe amoena", "Copiapoa columna-alba", "Haworthia arabesqua" and "Acrostichum bifurcatum" answer `{"hits":[]}`;

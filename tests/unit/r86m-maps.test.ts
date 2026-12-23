@@ -18,7 +18,7 @@ import { TDWG3 } from '../../src/lib/dossier/tdwg';
 import { carryOver, saveCarry, keepFiles, mapFilesOfData, isMapFile, type CacheLike, type CacheStorageLike } from '../../src/lib/core/sw-keep';
 
 // Hoodia alstonii's ten open records, as the live dossier (k506502, read 5 November) holds them.
-const HOODIA: Array<[number, number]> = [[-26.317, 15.467], [-27.09, 16.407], [-28.875, 17.375], [-28.125, 16.875], [-28.375, 17.375], [-28.375, 17.125], [-27.875, 16.875], [-29.125, 18.875], [-28.131, 16.998], [-28.276, 17.218]];
+const HOODIA: Array<[number, number]> = [[-26.3, 15.5], [-27.1, 16.4], [-28.9, 17.4], [-28.1, 16.9], [-28.4, 17.4], [-28.4, 17.1], [-27.9, 16.9], [-29.1, 18.9], [-28.1, 17.0], [-28.3, 17.2]];
 
 const hrefs = (svg: string) => [...svg.matchAll(/ href="([^"]+)"/g)].map((m) => m[1]);
 const deferred = (svg: string) => [...svg.matchAll(/ data-href="([^"]+)"/g)].map((m) => m[1]);
@@ -38,7 +38,7 @@ describe("outside review B's 4: the species page's maps name their files to be f
   it('mapFiles lists exactly the files the two maps draw from: a few regions, more than WORLD_FILE_AT, and no records', () => {
     const many = Object.values(REGION_AT).slice(0, WORLD_FILE_AT + 5).map((c) => TDWG3[c]).filter((b) => b.w <= b.e);
     const cases: Array<[typeof many, Array<[number, number]>, { lat: number; lon: number } | undefined]> = [
-      [[TDWG3.CPP, TDWG3.NAM], HOODIA, { lat: -28.276, lon: 17.218 }],
+      [[TDWG3.CPP, TDWG3.NAM], HOODIA, { lat: -28.3, lon: 17.2 }],
       [many, [[10, 10], [11, 11], [12, 12]], undefined],
       [[TDWG3.GAL], [], undefined],
       [[], [], undefined]

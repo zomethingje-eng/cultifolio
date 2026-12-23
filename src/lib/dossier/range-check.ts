@@ -173,7 +173,7 @@ export const NAMED_CASES: ReadonlyArray<{ key: string; name: string; was: string
   { key: 'k291500', name: 'Xeronema callistemon', was: 'no climate: its records on the Poor Knights, 21 km off the drawn coast, outside the range', open: "review D2: the typical spot is read from all its in-range records, Auckland's and Wellington's garden plants among them; Kew gives its area as \"New Zealand (Poor Knights Is., Hen I.)\", which the page shows beside the spot" },
   { key: 'k2453705', name: 'Veronica bollonsii', was: 'no climate: 24 of its records on islands off Northland outside the range', needs: 'climate' },
   { key: 'k2810307', name: 'Ficus elastica', was: 'typical cell 22.125 N, 88.575 E, in the Sundarbans of West Bengal, in none of its native regions' },
-  { key: 'k307568', name: 'Galanthus nivalis', was: "typical cell 50.875 N, 5.475 E, in Belgian Limburg (introduced), let in by France's box" },
+  { key: 'k307568', name: 'Galanthus nivalis', was: "typical cell 50.9 N, 5.5 E, in Belgian Limburg (introduced), let in by France's box" },
   { key: 'k124103', name: 'Melissa officinalis', was: 'typical cell 41.825 N, 2.525 E; 32 of its 38 open in-range records in Switzerland, Britain, Belgium, Luxembourg and Germany, where Kew holds it introduced' },
   { key: 'k2864797', name: 'Indigofera taiwaniana', was: "no climate: 14 of its Taiwanese records (Kenting, 21.927 N) outside Taiwan's box, whose south edge is 21.928 N" }
 ];

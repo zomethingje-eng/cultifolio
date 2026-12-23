@@ -30,8 +30,8 @@ describe("round eighty-four's shapes", () => {
 
   const cases: Array<[string, number, number, string, boolean]> = [
     // D2: the snowdrop's typical spot, Belgian Limburg, was inside France's box.
-    ['Belgian Limburg (Galanthus nivalis)', 50.875, 5.475, 'FRA', false],
-    ['Belgium, the snowdrop marker', 50.586, 4.53, 'FRA', false],
+    ['Belgian Limburg (Galanthus nivalis)', 50.9, 5.5, 'FRA', false],
+    ['Belgium, the snowdrop marker', 50.6, 4.5, 'FRA', false],
     ['Melissa officinalis in Belgium', 50.809, 3.695, 'FRA', false],
     ['Luxembourg', 49.61, 6.13, 'FRA', false],
     ['Paris', 48.85, 2.35, 'FRA', true],

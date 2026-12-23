@@ -61,7 +61,7 @@ The two outside reviews of `8f2b495` scored data at 7 and 5, and honesty at 7 an
    - **Why.** `still.ts` `boxRects` draws boxes, though the region shapes exist (round 83).
    - **Fix.** Draw the shapes, simplified, from one cached static file as the coastline is.
    - **Linked: 125 regions are still tested by box in the climate (D2).** Those regions are 125 of 369, including France, Britain, Japan, Turkey, Greece, both Mexican Northwest and Southwest, and the Cape Provinces. 67% of pages have at least one.
-     - **The effect.** These boxes let in records where Kew says the plant is introduced. The snowdrop's typical spot is in Belgian Limburg (50.875 N, 5.475 E), where Kew holds Galanthus nivalis as introduced; I confirmed it on the live dossier. Lemon balm's map marker is in Belgium too.
+     - **The effect.** These boxes let in records where Kew says the plant is introduced. The snowdrop's typical spot is in Belgian Limburg (50.9 N, 5.5 E), where Kew holds Galanthus nivalis as introduced; I confirmed it on the live dossier. Lemon balm's map marker is in Belgium too.
      - **The cause.** The shapes script rejects a whole region for one remote ring (Marion Island in the Western Cape, the Bonin Islands in Japan) or one unplaced province (Great Britain).
      - **The fix.** A shapes-script fix, then a re-derivation on your PC like round 83's.
 

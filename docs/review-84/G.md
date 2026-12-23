@@ -39,7 +39,7 @@ Copy `/tmp/claude-0/rev84/G/`, branch `r84`, 10 commits on `r84base` (last `0859
 - **The record of sources.** Its words read "records tested against the native regions' shapes, openly licensed and restricted alike (…; shapes rule r84)".
 - **A new field.** The dossier carries `occurrences.rangeRule: "r84"`. This is an optional field in `schema.ts`.
 - **Tests:** `r84g-records.test.ts` (8) uses the real coordinates:
-  - Aloe vera: the three restricted Fujairah records at 25.437721, 56.168707 are out, the Oman records are in;
+  - Aloe vera: the three restricted Fujairah records at 25.4, 56.2 are out, the Oman records are in;
   - Ficus elastica: the Sundarbans record is out;
   - Galanthus nivalis and Melissa officinalis: the Belgian and Luxembourg records are out;
   - Indigofera taiwaniana: the Kenting records are in.

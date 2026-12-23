@@ -96,11 +96,12 @@ describe('the order of a `shared` list is no change of the page', () => {
     expect(restamp({ ...d(['k1', 'k73814', 'k9']), changed: { on: '2026-10-16', h: substanceHash(a) } }, '2026-10-20')).toMatchObject({ on: '2026-10-20' });
   });
   it('guard: a list in the index\'s order hashes as it always did, so no stored fingerprint moves', () => {
+    // Round 377: the values are the same code's, on the fixture as round 377 has it.
     // The fingerprints r79base gives a list sorted by id, version 2's list sorted by GBIF key, and the fixture's page.
-    expect(substanceHash(d(['k1', 'k73814']))).toBe('5e3c871f38b42818');
-    expect(substanceHash({ ...d([]), photos: [photo(77, [3176743, 7426033])] })).toBe('de0ec6ff06cc1a1c');
-    expect(substanceHash({ ...d([]), photos: [photo(77, [7426033, 3176743])] })).toBe('de0ec6ff06cc1a1c');
-    expect(substanceHash(r79Page)).toBe('a798b53af78786e8');
+    expect(substanceHash(d(['k1', 'k73814']))).toBe('287ac63520e3e1a8');
+    expect(substanceHash({ ...d([]), photos: [photo(77, [3176743, 7426033])] })).toBe('82700cb98ef68296');
+    expect(substanceHash({ ...d([]), photos: [photo(77, [7426033, 3176743])] })).toBe('82700cb98ef68296');
+    expect(substanceHash(r79Page)).toBe('d0d2113ddf13010d');
   });
   it('the index\'s mark of the same pages in another order is no rewrite; a page more or fewer is', () => {
     const ph = [photo(77, ['k73814', 'k1'] as unknown as number[])] as unknown as Parameters<typeof markShared>[0];

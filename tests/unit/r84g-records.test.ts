@@ -53,7 +53,7 @@ describe('A1, B1: restricted records are tested by the shapes, and the record sa
 
 describe('D2 and A2: the regions once tested by their boxes', () => {
   it("Galanthus nivalis: Belgian records are outside France's shape; a French one is in", () => {
-    const { out } = read(['AUT', 'CZE', 'GER', 'HUN', 'POL', 'SWI', 'FRA', 'SPA'], [rec(50.875, 5.475, 'CC_BY_NC_4_0'), rec(50.586, 4.53), rec(48.6, 7.75)]);
+    const { out } = read(['AUT', 'CZE', 'GER', 'HUN', 'POL', 'SWI', 'FRA', 'SPA'], [rec(50.9, 5.5, 'CC_BY_NC_4_0'), rec(50.6, 4.5), rec(48.6, 7.8)]);
     expect(out.nOutside).toBe(2);
     expect(out.open.map((p) => p[0])).toEqual([48.6]);
   });
