@@ -15,7 +15,7 @@
 /** The step the points are rounded to, in degrees. */
 export const CITES_ROUND_DEG = 0.1;
 
-type CitesLike = { status?: string; appendix?: string; detail?: string; infra?: ReadonlyArray<{ appendix?: string }> } | null | undefined;
+type CitesLike = { status?: string; appendix?: string; detail?: string; atLeast?: boolean; infra?: ReadonlyArray<{ appendix?: string }> } | null | undefined;
 
 export type RoundedFor = 'I' | 'II' | 'III' | 'undecided';
 /** What the rounding is for: the strictest Appendix of the page's line, else that its listing is not decided; null where the line says neither. */
@@ -27,8 +27,10 @@ export function roundedFor(c: CitesLike): RoundedFor | null {
 
 /** Why a page's points are rounded, as it says beside its map (the reviewer's reply 94, 2). */
 export function roundedWords(r: { deg: number; appendix?: string }, c: CitesLike): string {
-  if (r.appendix) return `The points and the marker are shown rounded to ${r.deg}° (about 10\u00a0km), here and in the published file, because CITES lists ${c?.status === 'ok' ? 'this plant' : 'a subspecies or variety of this plant'} in Appendix ${r.appendix}.`;
+  if (r.appendix) return `The points and the marker are shown rounded to ${r.deg}° (about 10\u00a0km), here and in the published file, because CITES lists ${c?.status === 'ok' ? 'this plant' : 'a subspecies or variety of this plant'} in Appendix ${r.appendix}${c?.status === 'ok' && c.atLeast && c.appendix === r.appendix ? ' at least' : ''}.`;
   const genus = /^CITES lists the succulent species of (\S+) \(/.exec(c?.detail ?? '')?.[1], so = `is not decided here, so its points are rounded to ${r.deg}°.`;
+  // A page stored before the family's listing was read for it (Pelecyphora, `cites.ts` 4) is listed, by an Appendix it does not say.
+  if (/ by its own reference's genus; /.test(c?.detail ?? '')) return `How CITES lists this plant ${so}`;
   return genus ? `CITES lists the succulent species of ${genus}. Whether this is one ${so}` : `Whether CITES lists this plant ${so}`;
 }
 

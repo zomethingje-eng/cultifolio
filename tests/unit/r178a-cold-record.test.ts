@@ -82,6 +82,15 @@ describe('CITES: the family before a synonym\'s genus, and the words', () => {
     expect(w).toContain('Listed in Appendix II at least of CITES');
     expect(w).toContain('Whether Ariocarpus spp. (Appendix I) applies is not decided');
   });
+  it('round 377 (the reviewer\'s reply 95): Pelecyphora vivipara, whose own genus the Appendices draw narrower, is Appendix II at least by the family; on 51e2f36e it was "Not decided" and no listing', () => {
+    const c = citesOf(idx, { name: 'Pelecyphora vivipara', family: 'Cactaceae', synonyms: ['Escobaria vivipara', 'Mammillaria vivipara'] }, TODAY);
+    expect(c).toMatchObject({ status: 'ok', appendix: 'II', listed: 'CACTACEAE spp.', level: 'family', atLeast: true });
+    expect(citesWords(c).body).toContain('Listed in Appendix II at least of CITES');
+    expect(citesWords(c).body).toContain('Whether Pelecyphora spp. (Appendix I) applies is not decided: Kew has joined Escobaria to Pelecyphora');
+    // A synonym in a genus the family's listing excepts leaves it open. One with no name in a genus Kew joined to it is Pelecyphora in both.
+    expect(citesOf(idx, { name: 'Pelecyphora x', family: 'Cactaceae', synonyms: ['Escobaria x', 'Pereskia x'] }, TODAY).status).toBe('undecided');
+    expect(citesOf(idx, { name: 'Pelecyphora aselliformis', family: 'Cactaceae' }, TODAY)).toMatchObject({ status: 'ok', appendix: 'I', listed: 'Pelecyphora spp.' });
+  });
   it('a sister with no listed synonym reads the family plainly', () => {
     expect(citesOf(idx, { name: 'Lophophora diffusa', family: 'Cactaceae' }, TODAY)).toMatchObject({ status: 'ok', listed: 'CACTACEAE spp.' });
     expect(citesOf(idx, { name: 'Lophophora diffusa', family: 'Cactaceae' }, TODAY).atLeast).toBeUndefined();

@@ -156,6 +156,7 @@ export function citesOf(idx: CitesIndex, page: CitesPage, today: string): Cites 
   const parts = name.split(' ');
   const species = parts.length > 2 ? parts.slice(0, 2).join(' ') : null;
   if (species) { const sp = idx.byName.get(species); if (sp?.length) return noted(listing(sp[0], { detail: `the species ${species} is listed` })); }
+  const rank = (a: string | undefined) => (a === 'I' ? 3 : a === 'II' ? 2 : a === 'III' ? 1 : 0);
   // 4. The page's genus.
   const genus = genusOf(page.name);
   const g = idx.byGenus.get(genus);
@@ -163,6 +164,11 @@ export function citesOf(idx: CitesIndex, page: CitesPage, today: string): Cites 
   if (g) {
     const narrow = ruleList(g, 'narrow');
     const moved = narrow ? synGenera.filter((x) => narrow.includes(x)) : [];
+    // The family's listing holds the plant whichever way the genus is read, and only the Appendix is open: Pelecyphora vivipara, "Appendix II at
+    // least" by CACTACEAE spp. (round 377, the reviewer's reply 95). Not where the family's listing excepts one of its genera, or names its own.
+    const wide = page.family ? idx.byFamily.get(page.family.toUpperCase()) : undefined;
+    const held = wide && !ruleList(wide, 'genera') && ![genus, ...synGenera].some((x) => wide.except.includes(`${x} spp.`)) && !idx.excepted.has(name);
+    if (moved.length && held) return withInfra(listing(wide, { ...(rank(g.appendix) > rank(wide.appendix) ? { atLeast: true } : {}), detail: `whether ${g.taxon} (Appendix ${g.appendix}) applies is not decided: Kew has joined ${moved.join(', ')} to ${genus}, and the Appendices read a genus by their own reference, which is not read here` }));
     if (moved.length) return undecided(`CITES lists ${g.taxon} in Appendix ${g.appendix} by its own reference's genus; Kew holds this species' name in ${moved.join(', ')} as a synonym, a genus Kew has joined to ${genus}`);
     if (g.rule === 'succulent') return withInfra(undecided(`CITES lists the succulent species of ${genus} (${g.taxon}, Appendix ${g.appendix}); ${page.lifeform ? `Kew describes this one as "${page.lifeform}"` : 'Kew gives this one no life form'}; which species CITES counts as succulent is in its own checklist, which is not read here`));
     return withInfra(listing(g));
@@ -170,7 +176,6 @@ export function citesOf(idx: CitesIndex, page: CitesPage, today: string): Cites 
   // 5. Kew's family, before a synonym's genus (round 178).
   const gs = synGenera.map((x) => idx.byGenus.get(x)).filter((x): x is CitesRow => !!x);
   const gsWords = [...new Set(gs.map((x) => `${x.taxon} (Appendix ${x.appendix})`))].join(' and ');
-  const rank = (a: string | undefined) => (a === 'I' ? 3 : a === 'II' ? 2 : a === 'III' ? 1 : 0);
   const f = page.family ? idx.byFamily.get(page.family.toUpperCase()) : undefined;
   if (f) {
     const exG = f.except.filter((x) => / spp\.$/.test(x)).map((x) => x.split(' ')[0]);

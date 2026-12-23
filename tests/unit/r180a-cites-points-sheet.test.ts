@@ -69,6 +69,9 @@ describe('82.1: the points of a CITES Appendix I or II species, rounded where sh
     expect(read(euphorbia).occurrences.pointsRounded).toEqual({ deg: 0.1, undecided: true });
     expect(roundedWords({ deg: 0.1 }, euphorbia)).toBe('CITES lists the succulent species of Euphorbia. Whether this is one is not decided here, so its points are rounded to 0.1°.');
     expect(roundedWords({ deg: 0.1 }, { status: 'undecided', detail: 'x' })).toBe('Whether CITES lists this plant is not decided here, so its points are rounded to 0.1°.');
+    // A cactus is listed by its family: a page stored before that was read says how it is listed is open, never whether (the reviewer's reply 95).
+    expect(roundedWords({ deg: 0.1 }, { status: 'undecided', detail: "CITES lists Pelecyphora spp. in Appendix I by its own reference's genus; Kew holds x" })).toBe('How CITES lists this plant is not decided here, so its points are rounded to 0.1°.');
+    expect(roundedWords({ deg: 0.1, appendix: 'II' }, { status: 'ok', appendix: 'II', atLeast: true })).toContain('in Appendix II at least.');
     expect(roundedWords({ deg: 0.1, appendix: 'III' }, { status: 'ok', appendix: 'III' })).toContain('because CITES lists this plant in Appendix III.');
     expect(roundedWords({ deg: 0.1, appendix: 'III' }, { status: 'none' })).toContain('a subspecies or variety of this plant');
   });

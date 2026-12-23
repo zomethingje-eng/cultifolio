@@ -215,7 +215,8 @@ describe('cites: the plant listings of the Appendices, by the page\'s names', ()
     ['a genus CoP20 lists by its own name (the edition of 5 March 2026)', cp('Aloidendron dichotomum', 'Asphodelaceae', ['Aloe dichotoma']), { status: 'ok', appendix: 'II', listed: 'Aloidendron spp.' }],
     ['an Avonia, which the Anacampseros listing includes', cp('Avonia albissima', 'Anacampserotaceae', ['Anacampseros albissima']), { status: 'ok', appendix: 'II', listed: 'Anacampseros spp.' }],
     ['Nardostachys by the name of the edition of 5 March 2026', cp('Nardostachys jatamansi', 'Caprifoliaceae'), { status: 'ok', appendix: 'II', listed: 'Nardostachys jatamansi' }],
-    ['a genus Kew draws wider than the listing', cp('Pelecyphora vivipara', 'Cactaceae', ['Escobaria vivipara', 'Coryphantha vivipara']), { status: 'undecided' }],
+    // Round 377: listed on either reading of the genus, by its family; only the Appendix is open ("undecided" until then).
+    ['a genus Kew draws wider than the listing', cp('Pelecyphora vivipara', 'Cactaceae', ['Escobaria vivipara', 'Coryphantha vivipara']), { status: 'ok', appendix: 'II', atLeast: true, listed: 'CACTACEAE spp.' }],
     ['the listed genus\'s own species', cp('Pelecyphora aselliformis', 'Cactaceae', ['Anhalonium aselliforme']), { status: 'ok', appendix: 'I', listed: 'Pelecyphora spp.' }],
     ['a family Kew draws wider than the listing', cp('Portulacaria afra', 'Didiereaceae'), { status: 'undecided' }],
     ['the family listing\'s own genus', cp('Alluaudia procera', 'Didiereaceae'), { status: 'ok', appendix: 'II', listed: 'DIDIEREACEAE spp.' }],

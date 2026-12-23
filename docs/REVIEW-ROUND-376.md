@@ -45,6 +45,7 @@ longest record in each cell, at most eight a coast. The cell set beside it is th
 
 - The rule set was 14 of 20 over at least five coasts. The stations of 20 full years stand on four. The second table was added after the first was read, to reach
   Chile (2 of 2), South Africa (1 of 2) and Madagascar (2 of 2), and is given apart. The Canaries have no station whose weather cell has a cell of 80% land in reach.
+- A page takes another of its typical places in such a cell, and not the nearest cell; the check is of the cells.
 - The part-sea cell read too warm at 22 of the 23. The 80% cell still reads 1.2 °C too warm at the median.
 - The three where it was further off: Troughton Island and Warruwi, two small islands, and Fort Myers, where the inland cell reads too cold.
 
