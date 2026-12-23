@@ -193,7 +193,7 @@
     <li><code>cultifolio.keepSheetShownAt</code>: when the "keep your plants" sheet last showed on an iPhone or iPad, so it shows again only a week later; once there is a backup, only when it is more than seven days old with changes since.</li>
     <li><code>cultifolio.frost.site</code>: your location's coordinates and name, as you set them. "Use my location" keeps three decimals; they are rounded further only when a forecast is asked for.</li>
     <li><code>cultifolio.hemisphere</code>: the hemisphere you chose with no location, "n" or "s"; the hemisphere cookie above carries its letter while no location is set.</li>
-    <li><code>cultifolio.prefs</code>: your settings, and whether you chose "Keep a log without reminders" on Today. <code>cultifolio.theme</code>: light or dark.</li>
+    <li><code>cultifolio.prefs</code>: your settings, and whether you chose "Keep a log without reminders" on Today and "Lead with the number" in My plants. <code>cultifolio.theme</code>: light or dark.</li>
     <li><code>cultifolio.compare</code>: the species in your comparison; in the example collection, that tab's own copy.</li>
     <li><code>cultifolio.corpus</code>: the reference's version last seen. <code>cultifolio.labels</code>: the label sheet's choices. <code>cultifolio.report</code>: the collection report's choices.</li>
     <li><code>cultifolio.lock</code>: the app lock's passcode, as a salted hash, and how long the app may be out of sight before it asks again; and, once this device stopped syncing while locked, a SHA-256 hash of the sync key it synced with, made with the prefix <code>cultifolio-lock-key:</code>, so that key still opens the lock.</li>

@@ -14,9 +14,12 @@
   import { site, readerLat } from '$lib/ui/site.svelte';
   import { plantHref } from '$lib/db/links';
   import PlantName from '$lib/ui/PlantName.svelte';
+  import PlantWho from '$lib/ui/grow/PlantWho.svelte'; // round 378: the name first, the number after it
+  import { everyday } from '$lib/ui/grow/everyday.svelte';
+  import { prefs } from '$lib/ui/prefs.svelte';
   import PhotoImg from '$lib/ui/PhotoImg.svelte';
   import HeldNote from '$lib/ui/HeldNote.svelte';
-  import { plantLabel } from '$lib/ui/plant-label';
+  import { knownName, plantLabel } from '$lib/ui/plant-label';
   import { rhythmWords, restWords, dayWords, addedWords, type Rhythm } from '$lib/ui/today-words';
   import { seasonOf, restReason } from '$core/season';
   import { frost } from '$lib/ui/frost.svelte';
@@ -39,7 +42,7 @@
   import { wateredHere, type Watered } from '$lib/ui/watered.svelte';
   import { toast } from '$lib/ui/toast.svelte';
   import { today as day } from '$lib/ui/day.svelte';
-  import { sheetsOr, isUnreached, waitLeft, type Sheet, type Unreached } from '$lib/ui/index.svelte';
+  import { entriesFor, sheetsOr, isUnreached, waitLeft, type Sheet, type Unreached } from '$lib/ui/index.svelte';
   import { unreachedClause, againWords } from '$lib/ui/reach-words';
   import { alertsUnchecked, alertsWhy } from '$lib/ui/alert-words';
   import { growingYear, forReader } from '$core/sheet';
@@ -142,7 +145,27 @@
   // species sheets…" it stood in view, and the stops pushed it off.
   const releaseFooter = frame.hold();
   onDestroy(releaseFooter);
-  $effect(() => { if (collection.ready && (!growing.length || sheetsOnce) && dayOnePlaced && !example.entering && !(example.seeding && !growing.length)) releaseFooter(); });
+  $effect(() => { if (collection.ready && (!growing.length || stopsReady) && dayOnePlaced && !example.entering && !(example.seeding && !growing.length)) releaseFooter(); });
+  /**
+   * Round 378 (Design's reply 14, 8): the everyday names the index gives the plants with none of their grower's own, asked
+   * beside the sheets and by hash group too. The stops wait for them 0.4 s past the sheets, never longer: a name that came
+   * after would add a line to a row in view, so it is left for the next visit.
+   */
+  let namesIn = $state(false);
+  const stopsReady = $derived(sheetsOnce && namesIn);
+  let namesAsked = false;
+  $effect(() => {
+    if (namesAsked || !collection.ready || !growing.length || !prefs.loaded) return;
+    namesAsked = true;
+    const slugs = PAGE_IN_DEMO || prefs.numberFirst ? [] : [...new Set(growing.filter((a) => !knownName(a)).map((a) => speciesSlug(a.taxonName)))];
+    if (!slugs.length) { namesIn = true; return; }
+    void entriesFor(slugs).then((m) => { if (m && !namesIn) everyday.keep(m); }, () => undefined).finally(() => { namesIn = true; });
+  });
+  $effect(() => {
+    if (!sheetsOnce || namesIn) return;
+    const t = setTimeout(() => (namesIn = true), 400);
+    return () => clearTimeout(t);
+  });
   /** The species whose sheets were asked for and answered: a watering that only shrinks what is due asks again for nothing, so the stops' buttons do not wait on every tap (round sixty-one). A request that failed leaves its species unasked, so the next look, or "Check again", asks again (round sixty-two; the outside review's A6). */
   let sheetsAsked = new Set<string>();
   /**
@@ -423,7 +446,7 @@
     return best;
   });
   /** The first weeks: no watering recorded on any plant yet, so every plant is counted from the day it was added (round sixty; the grower review, 6). */
-  const waterWaiting = $derived(!collection.ready || (growing.length > 0 && !sheetsOnce) || example.entering || (example.seeding && !growing.length));
+  const waterWaiting = $derived(!collection.ready || (growing.length > 0 && !stopsReady) || example.entering || (example.seeding && !growing.length));
   /** Whether a watering rhythm is set for any growing plant, on it or on its space: "All caught up" is said only then (round 365). */
   const anyRhythm = $derived(growing.some((a) => collection.rhythm(a) != null));
   const firstWeeks = $derived(growing.length > 0 && growing.every((a) => !collection.lastWatered(a.id)));
@@ -524,13 +547,13 @@
   <p class="row resting"><span class="lab">Kept dry this month by {s.place ? `${collection.conditions(s.place.id).from.dryMonths ?? s.place.name}'s` : 'its space\'s'} rule: {s.keptDry} plant{s.keptDry === 1 ? '' : 's'}, not counted as due</span></p>
 {/if}
 {#each s.ownRest as r, ri (r.why)}
-  <p class="row resting ownrest" data-row="{s.key}-r{ri}"><span class="lab">Resting, not counted as due: {r.why}.</span> {#each firstOf(r.plants, `${s.key}-r${ri}`) as a (a.id)}<a class="chip" href={plantHref(a)}><b>{accNo(a)}</b> <i><PlantName plant={a} /></i> <span class="muted">{collection.wateringWords(a)}</span></a>{/each}{@render more(r.plants, `${s.key}-r${ri}`, false)}</p>
+  <p class="row resting ownrest" data-row="{s.key}-r{ri}"><span class="lab">Resting, not counted as due: {r.why}.</span> {#each firstOf(r.plants, `${s.key}-r${ri}`) as a (a.id)}<a class="chip" href={plantHref(a)}><PlantWho plant={a} /> <span class="muted">{collection.wateringWords(a)}</span></a>{/each}{@render more(r.plants, `${s.key}-r${ri}`, false)}</p>
 {/each}
 {#if s.noRhythm.length}
-  <p class="row norhythm" data-row="{s.key}-n"><span class="lab">No watering rhythm set: longest since watering first, never counted as due</span> {#each firstOf(s.noRhythm, `${s.key}-n`) as a (a.id)}<a class="chip" href={plantHref(a)}><b>{accNo(a)}</b> <i><PlantName plant={a} /></i> <span class="muted">{sinceWords(a)}</span></a>{/each}{@render more(s.noRhythm, `${s.key}-n`, false)}</p>
+  <p class="row norhythm" data-row="{s.key}-n"><span class="lab">No watering rhythm set: longest since watering first, never counted as due</span> {#each firstOf(s.noRhythm, `${s.key}-n`) as a (a.id)}<a class="chip" href={plantHref(a)}><PlantWho plant={a} /> <span class="muted">{sinceWords(a)}</span></a>{/each}{@render more(s.noRhythm, `${s.key}-n`, false)}</p>
 {/if}
 {#if s.ahead.length}
-  <p class="row ahead" data-row="{s.key}-a"><span class="lab">Watering dated ahead of today, so not counted as due</span> {#each firstOf(s.ahead, `${s.key}-a`) as a (a.id)}<a class="chip" href={plantHref(a)}><b>{accNo(a)}</b> <i><PlantName plant={a} /></i> <span class="muted">dated {collection.wateringAhead(a.id)}</span></a>{/each}{@render more(s.ahead, `${s.key}-a`, false)}</p>
+  <p class="row ahead" data-row="{s.key}-a"><span class="lab">Watering dated ahead of today, so not counted as due</span> {#each firstOf(s.ahead, `${s.key}-a`) as a (a.id)}<a class="chip" href={plantHref(a)}><PlantWho plant={a} /> <span class="muted">dated {collection.wateringAhead(a.id)}</span></a>{/each}{@render more(s.ahead, `${s.key}-a`, false)}</p>
 {/if}
 {/snippet}
 
@@ -555,7 +578,7 @@
     {#if collection.failed}
       <!-- A browser that refuses the collection's storage is said, not left opening (round sixty-seven; triage-66 R10, R45-23). -->
       <div class="notice err" role="alert" id="today-failed">{collection.failed}</div>
-    {:else if !collection.ready || (growing.length && !sheetsOnce)}
+    {:else if !collection.ready || (growing.length && !stopsReady)}
       <p class="small muted">{collection.ready ? (sheetsSlow ? 'Still reading the species pages…' : 'Reading the species pages…') : 'Opening the collection…'}</p>
     {:else if !growing.length}
       <!-- Today with no plants is one step to adding one (round 107; the first hand-off's round 7): the button, not a line of
@@ -563,7 +586,7 @@
       <ExampleOffer><div class="emptybox" id="today-empty"><p class="muted" style="margin: 0 0 10px">No growing plants yet.</p><a class="btn pri" id="today-add" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>{collection.accessions.length ? 'Add a plant' : 'Add your first plant'}</a></div></ExampleOffer>
     {:else if !stops.length}<!-- every growing plant is under a stop since round 120, so this is not reached with a plant -->
       <!-- What is true: no record meets the checks; not that every plant was watered. The outcome first, the rule one tap away (round sixty; the grower review, §3). -->
-      {#if anyRhythm}<p class="small" id="nothing"><b>All caught up.</b> Nothing is past a watering rhythm you set.{#if nextDue}{' '}The next to come due is <a href={plantHref(nextDue.a)}>{accNo(nextDue.a)} {plantLabel(nextDue.a)}</a>, in {nextDue.days === 1 ? '1 day' : `${nextDue.days} days`}.{/if}</p>{:else}<!-- the head above says it -->{/if}
+      {#if anyRhythm}<p class="small" id="nothing"><b>All caught up.</b> Nothing is past a watering rhythm you set.{#if nextDue}{' '}The next to come due is <a href={plantHref(nextDue.a)}><PlantWho plant={nextDue.a} /></a>, in {nextDue.days === 1 ? '1 day' : `${nextDue.days} days`}.{/if}</p>{:else}<!-- the head above says it -->{/if}
       {#if firstWeeks}
         <!-- A new collection is quiet for its first weeks: say what will appear here and when, and how to start the count sooner (round sixty; the grower review, 6). -->
         <p class="small muted" id="first-weeks">No watering is recorded yet, so each plant is counted from the day it was added.{#if anyRhythm}{' '}Cultifolio sets no watering rhythm.{/if} Once a rhythm you set on a space or a plant has passed, the plant shows here to look at, with a tick and Done. So does a plant missed at a stock check. To start the count, press Water on a plant's page, or give "Last watered" when you add plants.</p>{#if !PAGE_IN_DEMO}{#if dayOneAt === 'inline'}<DayOne />{/if}{/if}
@@ -607,8 +630,9 @@
                       <label class="tickbox" for="w-{l.a.id}"><input type="checkbox" id="w-{l.a.id}" checked={isTicked(l)} onchange={(e) => setTick(l.a.id, (e.currentTarget as HTMLInputElement).checked)} aria-label="Water {accNo(l.a)} {plantLabel(l.a)}" /></label>
                       <button type="button" class="lookrow" aria-expanded={whyOpen.has(l.a.id)} aria-controls="why-{l.a.id}" onclick={() => toggleWhy(l.a.id)}>
                         {#if cover}<span class="th"><PhotoImg id={cover.id} alt="" loading="lazy" /></span>{/if}
-                        <span class="lname"><b>{accNo(l.a)}</b> <i><PlantName plant={l.a} /></i><span class="lwhy small muted">{shortWhy(l, s)}</span></span>
+                        <span class="lname">{#if prefs.numberFirst}<b>{accNo(l.a)}</b> <i><PlantName plant={l.a} /></i>{:else}<i><PlantName plant={l.a} common={everyday.of(l.a)} /></i>{/if}<span class="lwhy small muted">{shortWhy(l, s)}</span></span>
                         <span class="ldays" class:due={l.why === 'past'}>{collection.lastWatered(l.a.id) ? dayWords(days(l.a)) : '–'}</span>
+                        {#if !prefs.numberFirst}<span class="lno"><span class="sr">{', '}</span>{accNo(l.a)}</span>{/if}
                       </button>
                       {#if whyOpen.has(l.a.id)}<p class="why small" id="why-{l.a.id}">{reasonOf(l)} <a href={plantHref(l.a)}>Its page</a></p>{/if}
                       <!-- Round 261 (102): what Done will write for an unticked plant, and Skip for one not got to. -->
@@ -632,13 +656,13 @@
         {/each}
       </ol>
       {#if !todo}
-        {#if anyRhythm}<p class="small" id="nothing"><b>All caught up.</b> Nothing is past a watering rhythm you set.{#if nextDue}{' '}The next to come due is <a href={plantHref(nextDue.a)}>{accNo(nextDue.a)} {plantLabel(nextDue.a)}</a>, in {nextDue.days === 1 ? '1 day' : `${nextDue.days} days`}.{/if}</p>{:else}<!-- the head above says it -->{/if}
+        {#if anyRhythm}<p class="small" id="nothing"><b>All caught up.</b> Nothing is past a watering rhythm you set.{#if nextDue}{' '}The next to come due is <a href={plantHref(nextDue.a)}><PlantWho plant={nextDue.a} /></a>, in {nextDue.days === 1 ? '1 day' : `${nextDue.days} days`}.{/if}</p>{:else}<!-- the head above says it -->{/if}
         {#if firstWeeks}
           <p class="small muted" id="first-weeks">No watering is recorded yet, so each plant is counted from the day it was added.{#if anyRhythm}{' '}Cultifolio sets no watering rhythm.{/if} Once a rhythm you set on a space or a plant has passed, the plant shows here to look at, with a tick and Done. So does a plant missed at a stock check. To start the count, press Water on a plant's page, or give "Last watered" when you add plants.</p>{#if !PAGE_IN_DEMO}{#if dayOneAt === 'inline'}<DayOne />{/if}{/if}
         {/if}
       {/if}
     {/if}
-    {#if collection.ready && growing.length && sheetsOnce && dayOnePlaced}
+    {#if collection.ready && growing.length && stopsReady && dayOnePlaced}
       <!-- The method, one tap away rather than before the first plant (round sixty; the grower review, §3). -->
       <details class="why howdecides" id="how-today">
         <summary>How Today decides</summary>
@@ -661,7 +685,7 @@
   <!-- The frost watch and "Also today" wait for the collection, as the footer does: drawn under "Opening the collection…",
        they were pushed off the screen by the stops, a shift of 0.15 on a phone (round sixty-one; the accessibility review, 5). -->
   <!-- Nor while the page is on its way into the example, or the example is being set out: the empty page's sections would be drawn and gone (round sixty-three, V2). -->
-  {#if collection.ready && (!growing.length || sheetsOnce) && dayOnePlaced && !example.entering && !(example.seeding && !growing.length)}
+  {#if collection.ready && (!growing.length || stopsReady) && dayOnePlaced && !example.entering && !(example.seeding && !growing.length)}
   <!-- Round 120 (MYPLANTS 28): frost first when the watch has something to say (the grid's order). -->
   <section id="frost" aria-labelledby="frost-h" class:first={!!data && data.risk.level !== 'none'}>
     <div class="secrule"><h2 id="frost-h">Frost watch</h2><div class="line"></div></div>
@@ -796,10 +820,10 @@
      pushed a page 2 px sideways at 320 px with 200% text (r61a a11y-perf 7). */
   .chip { display: inline-flex; align-items: center; gap: 6px; margin: 4px 18px 0 0; padding: 4px 0; min-height: var(--tap); max-width: calc(100% - 18px); border: 0; border-radius: 0; background: none; color: var(--ink); text-decoration: none; vertical-align: middle; font-variant-numeric: tabular-nums lining-nums; }
   a.chip:hover { text-decoration: underline; }
-  .chip i { color: var(--ink2); }
-  .chip b, .chip .muted { white-space: nowrap; }
+  .chip :global(i) { color: var(--ink2); }
+  .chip :global(b), .chip .muted { white-space: nowrap; }
   /* Room for the italic's overhang inside the clipped box: "Lithops lesliei" drew as "Lithops leslie" with its last letter cut (round sixty-seven; triage-66 P6, S-F13). */
-  .chip i { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; min-width: 0; padding-inline-end: 0.15em; }
+  .chip :global(i) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; min-width: 0; padding-inline-end: 0.15em; }
   /* A done chip's parts wrap inside it, as a ticked chip's do: at 320 px with 200% text "Conophytum minimum ✓" pushed the page 4 px sideways (round sixty-two; the accessibility review, 9). */
   /* The no-rhythm row's days since ("watered 12 days ago") are longer than a rhythm row's figure: its chips wrap their
      parts and the words, which pushed /today 87 px sideways at 320 px with 200% text (round 175; smoke-4's accessibility test). */
@@ -863,6 +887,13 @@
   .frostnone .fnuse { display: flex; width: 100%; justify-content: center; min-height: 48px; }
   .frostnone .fntown { margin: 8px 0 0; text-align: center; }
   .frostnone .whyline { margin-top: 10px; }
+  /* Round 378 (Design's reply 14, 8): the name leads, and the number has its own place at the row's end, under the days. */
+  .lookrow:has(.lno) { grid-template-rows: auto auto; row-gap: 0; }
+  .lookrow:has(.lno) > .th, .lookrow:has(.lno) > .lname { grid-row: 1 / span 2; }
+  .lookrow:has(.lno) > .ldays { align-self: end; text-align: end; }
+  .lno { align-self: start; text-align: end; font-family: var(--mono); font-size: var(--fs-xs); color: var(--ink3); max-width: 9rem; overflow-wrap: anywhere; }
+  .lname :global(.known) { font-weight: 600; }
+  .lname :global(.under) { display: block; }
   .ldays.due { color: var(--m-heat); font-weight: 600; } /* round 274b (UX-5 6.3): a due plant's days in the heat colour */
   .look .lookrec { grid-column: 2; margin: -6px 0 6px; display: flex; flex-wrap: wrap; align-items: center; }
   .look .skipbtn { min-height: 44px; /* the outside hand-off's 102.6 */ padding: 0 10px; margin-left: -10px; color: var(--accent); font-weight: 600; }

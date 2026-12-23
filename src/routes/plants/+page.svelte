@@ -31,6 +31,7 @@
   import PlantName from '$lib/ui/PlantName.svelte';
   import HeldNote from '$lib/ui/HeldNote.svelte';
   import { placeTail, plantName, leadName } from '$lib/ui/plant-label';
+  import { everyday } from '$lib/ui/grow/everyday.svelte'; // round 378: the index's everyday names
   // Each by its own path, not the barrel: a barrel import carries every grower component into this page's chunk (round sixty-one; the accessibility review, 3).
   import PlantsMenu from '$lib/ui/grow/PlantsMenu.svelte'; // round sixty, agent F: import, the sample, selection, Wanted and spending
   import WayRows from '$lib/ui/grow/WayRows.svelte';
@@ -181,7 +182,16 @@
   const hayOf = (a: (typeof collection.accessions)[number]) => {
     return fold(`${a.knownAs ?? ''} ${a.taxonName} ${a.cultivar ?? ''} ${a.parentage ?? ''} ${a.nameAsReceived ?? ''} ${accNo(a)} ${a.fieldNumber ?? ''} ${a.locality ?? ''} ${a.locationId ? collection.locationName(a.locationId) : ''} ${a.notes ?? ''} ${a.sourceFrom ?? ''} ${a.collector ?? ''} ${a.clone ?? ''} ${Array.isArray(a.exChain) ? a.exChain.join(' ') : ''} ${OWN_KEYS.map((k) => ownValue(a as unknown as Record<string, unknown>, k) ?? '').join(' ')} ${refWords(a)}`); // and the reference entry's family and common names (round 209) // and the grower's own fields (round 207) // the collector, a clone and earlier holders too (round eighty-seven, t1)
   };
-  const byName = (a: (typeof collection.accessions)[number], b: (typeof collection.accessions)[number]) => leadName(a).localeCompare(leadName(b)) || a.taxonName.localeCompare(b.taxonName) || (a.cultivar ?? '').localeCompare(b.cultivar ?? '') || accNo(a).localeCompare(accNo(b));
+  /**
+   * Round 378: the everyday name a plant shows for want of its grower's own, and the names the list is put in order by. The
+   * second is read as the list is drawn and again when the grower sorts, searches or changes the view, so names that
+   * arrive late fill their rows and no row changes place under a finger. A list led by the number keeps the record's name.
+   */
+  let orderNames = $state.raw(new Map<string, string | null>());
+  const everydayOf = (a: Accession) => (prefs.numberFirst ? null : everyday.of(a));
+  const whoIn = (a: Accession) => (prefs.numberFirst ? accNo(a) : leadName(a, everydayOf(a)));
+  const orderName = (a: Accession) => leadName(a, orderNames.get(a.id) ?? null);
+  const byName = (a: (typeof collection.accessions)[number], b: (typeof collection.accessions)[number]) => orderName(a).localeCompare(orderName(b)) || a.taxonName.localeCompare(b.taxonName) || (a.cultivar ?? '').localeCompare(b.cultivar ?? '') || accNo(a).localeCompare(accNo(b));
   /** Round 207 (85.2): by a field of the grower's own, as text with its numbers read as numbers; a plant with none stated last. */
   const byOwn = (k: OwnKey) => (a: (typeof collection.accessions)[number], b: (typeof collection.accessions)[number]) => { const va = ownValue(a as unknown as Record<string, unknown>, k), vb = ownValue(b as unknown as Record<string, unknown>, k); return (va == null ? 1 : 0) - (vb == null ? 1 : 0) || (va ?? '').localeCompare(vb ?? '', undefined, { numeric: true, sensitivity: 'base' }) || byName(a, b); };
   const sorterOf = (s: Sort) => (s in sorters ? sorters[s as keyof typeof sorters] : (OWN_KEYS as readonly string[]).includes(s) ? byOwn(s as OwnKey) : colSorter(s as ColId, tableCtx, byName));
@@ -219,11 +229,13 @@
   const holds = $derived({ plants: collection.accessions.length, batches: collection.sowings.length });
   const settled = $derived(collection.persisted !== null && backupReminder.known && example.settled && estimateRead);
   $effect(() => {
-    if (!collection.ready || settled) return;
+    if (!collection.ready || (settled && namesIn)) return;
     const t = setTimeout(() => (persistWaited = true), 400);
     return () => clearTimeout(t);
   });
-  const opened = $derived(collection.ready && (settled || persistWaited));
+  /** The index's entries for the species here have answered, or are not asked (round 378): the names are waited for as the notices are, 400 ms at most. */
+  let namesIn = $state(PAGE_IN_DEMO);
+  const opened = $derived(collection.ready && ((settled && namesIn) || persistWaited));
   /** Whether the keeping lines were known when the list was drawn (round 280): true above it, false under it. */
   let drawnWith = $state<boolean | null>(null);
   $effect(() => { if (opened && drawnWith === null) drawnWith = settled; });
@@ -244,8 +256,12 @@
   $effect(() => {
     if (!collection.ready || PAGE_IN_DEMO) return;
     const slugs = [...new Set(collection.accessions.map((a) => speciesSlug(a.taxonName)))];
-    if (!slugs.length) return;
-    entriesFor(slugs).then((m) => { if (m) refs = m; });
+    if (!slugs.length) { namesIn = true; return; }
+    entriesFor(slugs).then((m) => { if (m) { refs = m; everyday.keep(m); } }).finally(() => { namesIn = true; });
+  });
+  $effect(() => {
+    void sort; void q; void place; void view; void prefs.numberFirst; void opened;
+    untrack(() => { orderNames = new Map(collection.accessions.map((a) => [a.id, everydayOf(a)])); });
   });
   // Thumbnails for the species grown here, from the same entries (round eight, 9): only when the grower has switched the
   // reference's photographs on for their own pages, since they come from iNaturalist, Commons or GBIF, which then see
@@ -418,11 +434,11 @@
   let watering = $state('');
   async function water(a: Accession) {
     if (watering) return; // a second tap while the first saves does nothing; the button stays focused (aria-disabled, round sixty)
-    if (collection.lastWatered(a.id) === localDate()) { toast.show(`${accNo(a)} is already recorded as watered today.`); return; } // one watering a day: two taps are one (round fifty-two, 3)
+    if (collection.lastWatered(a.id) === localDate()) { toast.show(`${whoIn(a)} is already recorded as watered today.`); return; } // one watering a day: two taps are one (round fifty-two, 3)
     watering = a.id;
     try {
       const ev = await collection.addEvent({ acc: a.id, d: localDate(), t: 'water' });
-      toast.show(`${accNo(a)} watered.`, 8000, { label: 'Undo', run: () => { void collection.removeEvents([ev.id]).then(() => toast.show(`Undone: the watering line removed.`)); } });
+      toast.show(`${whoIn(a)} watered.`, 8000, { label: 'Undo', run: () => { void collection.removeEvents([ev.id]).then(() => toast.show(`Undone: the watering line removed.`)); } });
     } finally {
       watering = '';
     }
@@ -447,6 +463,8 @@
   const PAGE = 200;
   let limit = $state(PAGE);
   const shown = $derived(list.slice(0, limit));
+  /** Room for the longest number shown, in rem: a mono figure at --fs-xs is under half a rem wide (round 378). */
+  const longestNo = $derived(shown.reduce((n, a) => Math.max(n, accNo(a).length), 4) * 0.48);
   /** The plants listed with no repotting in the grower's log, for the line over the list (round 203). */
   const noRepotN = $derived(sort === 'repotted' ? list.filter((a) => collection.lastLine(a.id, 'repot') == null).length : 0);
   let moreEl = $state<HTMLElement | null>(null);
@@ -643,7 +661,7 @@
       {@const w = sinceWater(a.id)}
       <li><a class="ptile" href={plantHref(a)}>
         <span class="pim">{#if own}<PhotoImg id={own.id} alt="" loading="lazy" />{:else if th}<img src={imgUrl(photoAt(th, 'small'))} alt="" loading="lazy" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} /><span class="refmark" title="The reference's photograph of the species, not of this plant">ref<span class="sr"> photo</span></span>{:else}<span class="ini" aria-hidden="true">{initials(a)}</span>{/if}</span>
-        <span class="pnm"><PlantName plant={a} /></span>
+        <span class="pnm"><PlantName plant={a} common={orderNames.get(a.id)} /></span>
         <span class="pwh small muted">{a.locationId && collection.location(a.locationId) ? collection.location(a.locationId)?.name : 'No space'}{a.status === 'growing' ? ` · ${w == null ? 'no watering yet' : `${w} d`}` : ''}</span>
         {#if a.status === 'growing' && collection.isDue(a)}<span class="pst">look</span>{:else if a.status === 'growing' && collection.resting(a)}<span class="pst">resting</span>{/if}
       </a></li>
@@ -671,7 +689,7 @@
         {#if !place}<tr class="grp"><th scope="rowgroup" colspan={4 + shownCols.length}><span>{g.name}</span> <span class="muted small">{(g.all ?? g.plants).length}</span> <button class="linkish small" type="button" onclick={() => waterGroup(g)} aria-disabled={!!wateringGroup}>Watered</button></th></tr>{/if}
         {#each g.plants as a (a.id)}
           {@const w = sinceWater(a.id)}
-          <tr><td class="mono"><a href={plantHref(a)}>{accNo(a)}</a></td><td><PlantName plant={a} /></td><td class="small">{a.acquired ?? ''}{a.sourceFrom ? ` · ${a.sourceFrom}` : ''}</td><td class="num" class:due={collection.isDue(a)}>{a.status !== 'growing' ? '' : w == null ? '–' : `${w} d`}</td>{#each shownCols as c (c)}{@const v = colValue(c, a, tableCtx)}<td class="small" class:num={typeof v === 'number'} data-col={c}>{v ?? ''}</td>{/each}</tr>
+          <tr><td class="mono"><a href={plantHref(a)}>{accNo(a)}</a></td><td><PlantName plant={a} common={orderNames.get(a.id)} /></td><td class="small">{a.acquired ?? ''}{a.sourceFrom ? ` · ${a.sourceFrom}` : ''}</td><td class="num" class:due={collection.isDue(a)}>{a.status !== 'growing' ? '' : w == null ? '–' : `${w} d`}</td>{#each shownCols as c (c)}{@const v = colValue(c, a, tableCtx)}<td class="small" class:num={typeof v === 'number'} data-col={c}>{v ?? ''}</td>{/each}</tr>
         {/each}
       </tbody>
     {/each}
@@ -682,8 +700,10 @@
        (never the species photograph: a list of third-party thumbnails would need a credit on each); the number, the name,
        and one line "{space} · {watered}", the watered words first, in the warm ink, for a plant past its rhythm. On a
        desktop the space (with its parent) and the watered words are columns of their own. -->
-  <div class="rowhead" aria-hidden="true"><span></span><span>Plant</span><span>Space</span><span>Watered</span></div>
-  <ul class="rows">
+  <!-- Round 378 (Design's reply 14, 8): the name leads and the number has its own place at the row's end; or the number
+       leads, as it did, for a grower who reads by it (the foot's "Lead with the number"). -->
+  <div class="rowhead" class:byno={prefs.numberFirst} aria-hidden="true"><span></span><span>Plant</span><span>Space</span><span>Watered</span>{#if !prefs.numberFirst}<span class="hno">Number</span>{/if}</div>
+  <ul class="rows" class:byno={prefs.numberFirst} style:--no="{longestNo}rem">
     {#each shown as a (a.id)}
       {@const w = sinceWater(a.id)}
       {@const own = collection.cover(a.id)}
@@ -696,12 +716,13 @@
         <a class="azrow accrow" href={plantHref(a)}>
           <span class="im" class:own={!!own}>{#if own}<PhotoImg id={own.id} alt="" loading="lazy" />{:else}<svg class="cam" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.4" /></svg>{/if}</span>
           <span class="txt">
-            <span class="accno">{accNo(a)}</span>
-            <span class="nm"><PlantName plant={a} /></span>
+            {#if prefs.numberFirst}<span class="accno">{accNo(a)}</span>{/if}
+            <span class="nm"><span><PlantName plant={a} common={everydayOf(a)} /></span></span>
             <span class="me"><span class="sr">{', '}</span>{#if due && said}<b class="wdue">{wtext}</b>{#if sp}<span class="mesp" title={sp}>{' · '}{placeTail(sp)}</span>{/if}{:else}<span class="mesp" title={sp}>{sp ? placeTail(sp) : 'No space'}</span>{#if said}<span class="mew">{' · '}{wtext}</span>{/if}{/if}{#if kindOf(a) !== 'species'}<span class="pill c">{kindOf(a)}</span>{/if}{#if a.fieldNumber}<span class="fnchip">{a.fieldNumber}</span>{/if}{#if a.status !== 'growing'}<span class="pill">{a.status}</span>{/if}</span>
           </span>
           <span class="col csp"><span class="sr">{', '}</span>{sp ?? 'No space'}</span>
           <span class="col cw fig" class:due>{#if said}<span class="sr">{', '}</span>{wtext}{/if}</span>
+          {#if !prefs.numberFirst}<span class="sr">{', '}</span><span class="accno end">{accNo(a)}</span>{/if}
         </a>
         <!-- The one thing done to a plant without opening its page: a watering today, with an Undo (round forty-nine, 3). -->
         <!-- aria-disabled while it saves: a disabled button drops keyboard focus to the page, and the toast's Undo is then 23 Tabs away (round sixty; the accessibility review, 1). -->
@@ -713,7 +734,7 @@
   {#if shown.length < list.length}<div class="more" bind:this={moreEl}><button class="btn small" type="button" onclick={() => (limit += PAGE)}>More ({list.length - shown.length} further down)</button></div>{/if}
   <!-- Round 274 (UX-5 6.1): "Select several" at the list's foot, where the head's row held "Select"; the selection's own
        head takes over above the list while it is on, with its "Done selecting" focused. -->
-  <p class="seccount listfoot">{list.length} of {collection.accessions.length} shown{#if !selecting}{' · '}<button class="linkish" type="button" id="select-toggle" onclick={selectSeveral}>Select several</button>{/if}</p>
+  <p class="seccount listfoot">{list.length} of {collection.accessions.length} shown{#if !selecting}{' · '}<button class="linkish" type="button" id="select-toggle" onclick={selectSeveral}>Select several</button>{#if view === 'rows'}{' · '}<button class="linkish" type="button" id="number-first" aria-pressed={prefs.numberFirst} onclick={() => (prefs.numberFirst = !prefs.numberFirst)}>Lead with the number</button>{/if}{/if}</p>
   {/if}
 {/if}
 {#if drawnWith === false}<div class="keepbelow">{@render keepLines()}</div>{/if}
@@ -815,6 +836,14 @@
   .rows .me .mesp { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .rows .wdue { color: var(--warm-ink); font-weight: 600; }
   .rows .col, .rowhead { display: none; }
+  /* Round 378: the name first, in a room of two lines so an everyday name that comes late moves nothing; the number in a
+     place of its own at the row's end, over Water on a phone, as wide as the list's longest, wrapping past a third. */
+  .rows:not(.byno) .accline { position: relative; grid-template-columns: minmax(0, 1fr) minmax(min(var(--no), 34%), auto); }
+  .rows:not(.byno) .nm { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 2.6em; }
+  .rows:not(.byno) .nm :global(.known) { font-weight: 600; }
+  .rows:not(.byno) .nm :global(.under) { display: block; }
+  .rows:not(.byno) .accno.end { position: absolute; top: 9px; right: 0; max-width: max(34%, var(--tap)); text-align: right; white-space: normal; overflow-wrap: anywhere; }
+  .rows:not(.byno) .wbtn { justify-self: end; margin-top: 22px; }
   /* The line to Today (round 274): on the warning ground, the count first. */
   .tline { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 10px 14px; min-height: var(--tap); border: 1px solid var(--warnline); border-radius: var(--r); background: var(--warm-soft); color: var(--warm-ink); text-decoration: none; font-size: var(--fs-md); }
   .tline:hover b { text-decoration: underline; }
@@ -822,7 +851,7 @@
      font's stand-in it was another height once the font arrived, and moved the whole list (r85u, 0.025). One line. */
   .tline { font-family: var(--ui-local); }
   .tline > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .listfoot .linkish { font-weight: 600; }
+  .listfoot .linkish { font-weight: 600; white-space: normal; text-align: start; } /* at 200% text on a 320 px phone the longer one wraps (r61a 7) */
   /* The first visit (round 274): the main action across the column, its time under it; the example in its own card. */
   .firstadd { display: grid; gap: 6px; justify-items: center; margin: 4px 0 0; }
   .firstadd .btn { width: 100%; min-height: 48px; justify-content: center; } /* a way row's height (r119b 1) */
@@ -854,9 +883,16 @@
     /* A desktop's rows in columns: thumbnail, plant, space (with its parent), watered, Water. */
     .rows .accrow, .rowhead { grid-template-columns: 52px minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.8fr); }
     .rows .col { display: block; min-width: 0; text-align: left; font-family: var(--ui); font-size: var(--fs-sm); color: var(--ink2); overflow-wrap: anywhere; }
+    .rows:not(.byno) .accrow, .rowhead:not(.byno) { grid-template-columns: 52px minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 7rem); }
+    .rows:not(.byno) .accline { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+    .rows:not(.byno) .wbtn { min-width: 3.75rem; }
+    .rows:not(.byno) .accno.end { position: static; max-width: none; }
+    .rows:not(.byno) .wbtn { margin-top: 0; }
+    .hno { text-align: right; }
     .rows .cw.due { color: var(--warm-ink); font-weight: 600; }
     .rows .me .mesp, .rows .me .mew, .rows .me .wdue { display: none; }
     .rowhead { display: grid; gap: 12px; margin-right: calc(var(--tap) + 4px); padding: 0 0 6px; font-size: var(--fs-xs); /* the first row's rule under it */ letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
+    .rowhead:not(.byno) { margin-right: calc(3.75rem + 12px); } /* Water's own width, so Number stands over the numbers */
   }
   .sidenav { display: none; }
   /* Below the left column's width the two columns are no boxes at all, so the page lays out as before them: as a box the
