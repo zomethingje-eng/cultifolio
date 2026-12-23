@@ -16,7 +16,7 @@ import type { Chosen } from '$climate/kept-spot';
 export type Funnel = { read: number; living: number; introduced: number; notes?: number; gardens: number; defaults: number; outside: number; inRange: number };
 export interface SourceIn {
   occurrences: Pick<Dossier['occurrences'], 'nOpenInRange' | 'nRestrictedInRange' | 'nVague' | 'funnel' | 'sample' | 'rangeTested' | 'keys'>;
-  climate: { records: number; cells: number; coarse?: { km: number } | null; /** The cells the map of heights reads on land. */ elevationRange?: { cells: number } | null; hemispheres?: unknown; place?: string | null; /** When the typical spot was chosen (round 372, `chosenOf`). */ chosen?: Chosen | null };
+  climate: { records: number; cells: number; coarse?: { km: number } | null; /** The cells the map of heights reads on land. */ elevationRange?: { cells: number } | null; hemispheres?: unknown; place?: string | null; /** When the typical spot was chosen (round 372, `chosenOf`). */ chosen?: Chosen | null; /** The other places as close to the middle (round 373, `alikeOf`). */ alike?: number };
   /** Kew gives a native range the records were tested by, and the plant is no cultigen. */
   wild: boolean;
 }
@@ -73,8 +73,10 @@ export function recordSteps(s: SourceIn): { steps: Step[]; left: string } {
 /** Round 372, the reviewer's words (reply 83): why this place, and that the page keeps it. */
 export const spotWhy = (wild: boolean) => `Its coldest month is close to the middle of all the places ${wild ? 'where the plant grows wild' : 'its records come from'}. The page keeps this place while it still fits, so the figures do not jump when a few records are added.`;
 const dayWords = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-/** The day it was chosen and the records then, or the first build known to have read it. */
-export const chosenWords = (c: Chosen) => c.first ? `The page of ${dayWords(c.on)} is the first known to read it, on ${plural(c.records, 'record')}${c.kept ? ', and it has been kept since' : ''}.` : `Chosen on ${dayWords(c.on)}, on ${plural(c.records, 'record')}${c.kept ? ', and kept since' : ''}.`;
+/** The day it was chosen and the records then, or how far back it is known to have been read. */
+export const chosenWords = (c: Chosen) => c.first ? `This page has read it since ${dayWords(c.on)} or earlier; it then rested on ${plural(c.records, 'record')}.` : `Chosen on ${dayWords(c.on)}, on ${plural(c.records, 'record')}${c.kept ? ', and kept since' : ''}.`;
+/** Round 373 (the reviewer's reply 84): the places as close to the middle as the one shown, and that they can read otherwise. */
+export const alikeWords = (k: number) => k < 1 ? '' : `${plural(k, 'other place is', 'other places are')} as close to the middle. Unless ${k === 1 ? 'it shares' : 'they share'} its weather cell, ${k === 1 ? 'its' : 'their'} coldest nights can differ from this one by several degrees.`;
 
 /** A step's own line ends without its full stop: the sheet puts one after each (`HabitatLine`). */
 const noStop = (x: string) => x.replace(/\.$/, '');
@@ -84,7 +86,7 @@ export type Figure = 'cold' | 'heat' | 'rain' | 'light' | 'air' | 'ground';
 export function placeSteps(k: Figure, s: SourceIn, o: { spot: { from: number; to: number; corrected: boolean } | null; cellGround?: boolean }): Step[] {
   const c = s.climate;
   if (k === 'cold' && o.spot) return [
-    { t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: noStop(`${spotWhy(s.wild)}${c.chosen ? ` ${chosenWords(c.chosen)}` : ''}`) },
+    { t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: noStop([spotWhy(s.wild), alikeWords(c.alike ?? 0), c.chosen ? chosenWords(c.chosen) : ''].filter(Boolean).join(' ')) },
     { t: `Every night there, ${o.spot.from} to ${o.spot.to}`, s: `NASA POWER, a weather model, not a station${o.spot.corrected ? ", corrected for the spot's height" : ''}` }
   ];
   if (k === 'ground' && o.cellGround) return [{ t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: noStop(spotWhy(s.wild)) }, { t: 'Its height above sea level', s: 'ETOPO 2022, a map of heights' }];

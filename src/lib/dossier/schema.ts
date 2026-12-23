@@ -300,7 +300,7 @@ export const Climate = v.variant('status', [
     /** The typical cell: one whose coldest-month night is close to the median, kept while it still fits (`$climate/kept-spot`). Extremes and elevation are read here. */
     cell: v.string(),
     /** Round 372: the day the typical cell was chosen (`first`: the first build known to have read it), the records read then, and whether a later build kept it. */
-    chosen: v.optional(v.object({ on: v.string(), records: v.number(), first: v.optional(v.literal(true)), kept: v.optional(v.literal(true)) })),
+    chosen: v.optional(v.object({ on: v.string(), records: v.number(), first: v.optional(v.literal(true)), kept: v.optional(v.literal(true)), alike: v.optional(v.number()) })),
     at: v.object({ lat: Lat, lon: Lon }),
     months: Year,
     p10: Year,

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { chosenOf } from '$climate/kept-spot';
+  import { alikeOf, chosenOf } from '$climate/kept-spot';
   import { chosenWords } from '$lib/ui/ref/sourcing';
   import { imgUrl, imgSrcset, imgHosts, leadImgUrl, phoneImgUrl, LEAD_PHONE_Q80 } from '$core/img';
   import '$lib/ui/lists.css'; // round 305: the list sources' rows' styles (ls-*), filled by round 297
@@ -852,7 +852,7 @@
     try { localStorage.setItem('cultifolio.stanceSeen', '1'); } catch { /* it comes back on the next page */ }
     document.querySelector<HTMLElement>('#how-we-know .knowb, .hline .open')?.focus({ preventScroll: true });
   }
-  const source = $derived(d.climate.status === 'ok' ? { occurrences: d.occurrences, climate: { records: d.climate.records, cells: d.climate.cells, coarse, elevationRange: d.climate.elevationRange, hemispheres: d.climate.hemispheres, place: d.climate.place, chosen: chosenOf(d) }, wild: !!d.distribution.native.length && d.occurrences.rangeTested !== false && !cultigen } : null);
+  const source = $derived(d.climate.status === 'ok' ? { occurrences: d.occurrences, climate: { records: d.climate.records, cells: d.climate.cells, coarse, elevationRange: d.climate.elevationRange, hemispheres: d.climate.hemispheres, place: d.climate.place, chosen: chosenOf(d), alike: alikeOf(d) }, wild: !!d.distribution.native.length && d.occurrences.rangeTested !== false && !cultigen } : null);
   /** Round 265 (item 8): Cultivation with no habitat climate and nothing else in it. */
   const cultQuiet = $derived(d.climate.status !== 'ok' && !sheet.arch && !gReports && !writeSites.length);
   /** FromGrowers' word on what it holds for this reader alone (round 270): their waiting report, or a plant of it. */

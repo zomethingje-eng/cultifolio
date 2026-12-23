@@ -111,12 +111,22 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 373,
+    date: '2026-12-23',
+    reader: 'Under the coldest night, a species page now says how many other places are as typical as the one it reads.',
+    lines: [
+      'Those places can have coldest nights several degrees apart: on 59% of 1,923 pages drawn at random, by more than 3 °C. "How we know" now says how many there are.',
+      'A page whose place was chosen before the rule of round 372 says since when it has read it "or earlier", as the day itself is not known.',
+      'How it is made names the rows of photographs as the pages do.'
+    ]
+  },
+  {
     n: 372,
     date: '2026-12-23',
     reader: 'A species page now keeps the place its cold figures are read at, while that place still fits.',
     lines: [
       'On about 1,300 pages the coldest night moved on 22 December though the records had hardly changed. A page now keeps its place while it still fits.',
-      'Under the coldest night, "How we know" says why that place, the day it was chosen and how many records there were then.',
+      'Under the coldest night, "How we know" says why that place, since when, and how many records there were then.',
       'How it is made gives the rule in full, and what it was measured to do. It makes the figure steadier, not truer.',
       'The 2,764 pages that GBIF had not answered for now read its records of 22 December too, all but one.',
       'A photograph\'s licence on the front page is a link to the licence.',

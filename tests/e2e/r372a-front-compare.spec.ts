@@ -49,6 +49,6 @@ test('r372a 5: the cold sheet says why that place, that it is kept, and since wh
   const step = (await openSix(page, 'cold')).locator('ol.steps li', { hasText: 'One typical spot' }).first();
   await expect(step).toHaveCount(1);
   const text = (await step.textContent())!;
-  expect(text).toMatch(/close to the middle of all the places where the plant grows wild\. The page keeps this place while it still fits, so the figures do not jump when a few records are added\. (?:The page of \d+ \w+ \d{4} is the first known to read it|Chosen on \d+ \w+ \d{4}), on [\d,]+ records?(?:, and (?:it has been )?kept since)?\.$/);
+  expect(text).toMatch(/close to the middle of all the places where the plant grows wild\. The page keeps this place while it still fits, so the figures do not jump when a few records are added\. (?:[\d,]+ other places? (?:is|are) as close to the middle\. .*by several degrees\. )?(?:This page has read it since \d+ \w+ \d{4} or earlier; it then rested on [\d,]+ records?|Chosen on \d+ \w+ \d{4}, on [\d,]+ records?(?:, and kept since)?)\.$/);
   expect(text).not.toContain('..');
 });

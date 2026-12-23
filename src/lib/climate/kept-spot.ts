@@ -21,11 +21,13 @@ export interface Chosen {
   first?: true;
   /** A later build found it still fits. */
   kept?: true;
+  /** Round 373: how many other cells are as near the median as the nearest is, within `TYPICAL_TIE_C` (`alikeOf` for an older page). */
+  alike?: number;
 }
 /** The spot a page has, for its next build. */
-export interface KeptSpot extends Omit<Chosen, 'kept'> { cell: string }
+export interface KeptSpot extends Omit<Chosen, 'kept' | 'alike'> { cell: string }
 
-type Page = { climate: { status: string; cell?: string; records?: number; coarse?: unknown; chosen?: Chosen }; upstream?: Record<string, { at?: string } | undefined>; built?: string };
+type Page = { climate: { status: string; cell?: string; records?: number; coarse?: unknown; chosen?: Chosen; src?: { envelope?: string } }; upstream?: Record<string, { at?: string } | undefined>; built?: string };
 
 /** When a page's spot was chosen, as its record gives it, or as far back as it is known; null where it has none. */
 export function chosenOf(d: Page | null | undefined): Chosen | null {
@@ -34,6 +36,17 @@ export function chosenOf(d: Page | null | undefined): Chosen | null {
   if (c.chosen) return c.chosen;
   const day = (d!.upstream?.climate?.at ?? d!.built ?? '').slice(0, 10);
   return /^\d{4}-\d{2}-\d{2}$/.test(day) ? { on: day, records: c.records, first: true } : null;
+}
+/**
+ * How many other places are as close to the middle as the one shown (round 373; the reviewer's reply 84): cells of the climate
+ * grid, not weather cells, so some can share one. An older page's own sentence counts them with the one shown among them.
+ */
+export function alikeOf(d: Page | null | undefined): number {
+  const c = d?.climate;
+  if (!c || c.status !== 'ok' || c.coarse) return 0;
+  if (c.chosen?.alike != null) return c.chosen.alike;
+  const m = /the (\d+) cells within [\d.]+ °C of the nearest count as equally near/.exec(c.src?.envelope ?? '');
+  return m ? Number(m[1]) - 1 : 0;
 }
 export function keptSpotOf(d: Page | null | undefined): KeptSpot | undefined {
   const c = chosenOf(d);

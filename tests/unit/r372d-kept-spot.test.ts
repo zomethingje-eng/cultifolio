@@ -3,7 +3,7 @@
  * 1. A few records more hand the title to another cell: chosen afresh the spot moves, kept it stays, with its day and count.
  * 2. Each of the four conditions, failing alone, has it chosen afresh: no record there; more than 1 °C further off; half as
  *    many records again or half as many, counted from the day it was chosen; a weather cell mostly sea, or its ground over 1,000 m off.
- * 3. An older page's day is its build's, said as the first known, never as the day it was chosen.
+ * 3. An older page's day is its build's, said as that day "or earlier", never as the day it was chosen.
  * 4. The day moves no page's `changed`. 5. The sheet's words.
  * On baabca86: FAILED (no `$climate/kept-spot`; `envelope` took no spot to keep).
  */
@@ -49,8 +49,8 @@ const bern = (records = 60): KeptSpot => ({ cell: id(BERN), on: '2026-12-22', re
 describe('r372d the typical spot kept while it fits', () => {
   it('1: chosen afresh it is Shandong; a page that has Bern keeps Bern, its day and its count', async () => {
     const fresh = await build(SITES), kept = await build(SITES, bern());
-    expect([fresh.cell, fresh.chosen]).toEqual([id(SHANDONG), { on: '2027-01-02', records: 60 }]);
-    expect([kept.cell, kept.chosen]).toEqual([id(BERN), { on: '2026-12-22', records: 60, kept: true }]);
+    expect([fresh.cell, fresh.chosen]).toEqual([id(SHANDONG), { on: '2027-01-02', records: 60, alike: 0 }]);
+    expect([kept.cell, kept.chosen]).toEqual([id(BERN), { on: '2026-12-22', records: 60, kept: true, alike: 1 }]);
     expect(kept.src.envelope).toMatch(/close to the median across cells; kept, as it still fits/);
     expect(kept.months).toEqual(fresh.months);
   });
@@ -60,7 +60,7 @@ describe('r372d the typical spot kept while it fits', () => {
   });
   it('2c: the records up or down by half, from the day it was chosen', async () => {
     expect([[60, 89], [60, 90], [60, 31], [60, 30]].map(([a, b]) => changedALot(a, b))).toEqual([false, true, false, true]);
-    expect((await build(SITES, bern(40))).chosen).toEqual({ on: '2027-01-02', records: 60 });
+    expect((await build(SITES, bern(40))).chosen).toEqual({ on: '2027-01-02', records: 60, alike: 0 });
     // Small steps add up: the count carried is the first day's, not the last build's.
     const one = await build(SITES, bern(45));
     expect(keptSpotOf({ climate: one })?.records).toBe(45);
@@ -75,7 +75,7 @@ describe('r372d the typical spot kept while it fits', () => {
     expect(chosenOf(old)).toEqual({ on: '2026-12-22', records: 9, first: true });
     expect(chosenOf({ climate: { status: 'none' } })).toBeNull();
     expect(chosenOf({ ...old, climate: { ...old.climate, coarse: { km: 30 } } })).toBeNull();
-    expect(chosenWords(chosenOf(old)!)).toBe('The page of 22 December 2026 is the first known to read it, on 9 records.');
+    expect(chosenWords(chosenOf(old)!)).toBe('This page has read it since 22 December 2026 or earlier; it then rested on 9 records.');
   });
   it('4: the day a spot was chosen moves no page\'s day', () => {
     const d = { climate: { status: 'ok', cell: '1:2' } };
