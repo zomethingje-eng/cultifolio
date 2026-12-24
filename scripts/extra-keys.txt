@@ -1,5 +1,6 @@
 # The other GBIF keys each page reads records and photographs from (round seventy-three; src/lib/dossier/extra-keys.ts says the rule).
 # Made 2026-12-24 by --list-extra-keys from Kew's file of 2026-06-04 and GBIF's backbone export (simple.txt.gz): 1948 keys on 1779 of 69725 pages.
+# Round 391 (2026-12-24): 36 lines of the list before it put back at the end. GBIF files these names under a species that has had a page of its own since the reference grew, and the rule refuses such a name; Kew's file holds each as this page's plant, and the page read it already.
 # page key, key, GBIF's name, GBIF's status, Kew's row (plant_name_id), Kew's reading, how, the old address of a page merged here (or -), the keys under it not read (or -)
 8793122	2905493	Ixora coccinea L.	DOUBTFUL	103356	Ixora coccinea L. (accepted)	entry	-	2905349,2905601,2905604,2905605,2905606,2905607,2905608,2905610,2905611,2905612,2905613,2905614,2905615,2905617,2905618,2905619,2905620,2905621,2905622,2905623,2905624,2905625,2905626,2924708,3846033,6288722,7429843,7463698,8078300,8165259,8535940,9281276,11059692,11235118,11276741,11346026
 8140555	2905335	Ixora macrothyrsa (Teijsm. & Binn.) T.Moore	DOUBTFUL	103707	Ixora macrothyrsa (Teijsm. & Binn.) N.E.Br. (accepted)	entry	-	-
@@ -1949,3 +1950,39 @@
 2926729	7942137	Hedeoma costata A.Gray	DOUBTFUL	96454	Hedeoma costata A.Gray (accepted)	entry	-	-
 3036075	12273822	Hedera algeriensis Rantonnet ex C.Morren	DOUBTFUL	96567	Hedera algeriensis Rantonnet ex C.Morren (accepted)	entry	-	-
 4014368	10867360	Pouteria adolfi-friederici (Engl.) Baehni	ACCEPTED	163891	Pouteria adolfi-friederici (Engl.) A.Meeuse (synonym under Aningeria adolfi-friederici (Engl.) Robyns & Gilbert)	filed	-	-
+12234463	2698264	Aechmea latifolia (Willd. ex Schult. & Schult.f.) Klotzsch ex Baker	SYNONYM	218052	Aechmea latifolia (Willd. ex Schult. & Schult.f.) Klotzsch ex Mez (accepted)	entry	-	-
+2794569	2794570	Bletia gracilis var. roezlii L.O.Williams, 1950	ACCEPTED	330354	Bletia gracilis var. roezlii (Rchb.f.) L.O.Williams (synonym under Bletia roezlii Rchb.f.)	filed	-	-
+11291432	3857521	Leycesteria crocothyrsos Airy Shaw	SYNONYM	2337464	Leycesteria crocothyrsos Airy Shaw (accepted)	entry	-	-
+3034262	3636694	Cogswellia laevigata (Nutt.) M.E.Jones	SYNONYM	2730368	Cogswellia laevigata (Nutt.) M.E.Jones (synonym under Lomatium laevigatum (Nutt.) J.M.Coult. & Rose)	filed	-	-
+3034262	8415826	Peucedanum laevigatum Nutt.	SYNONYM	2403976	Peucedanum laevigatum Nutt. (synonym under Lomatium laevigatum (Nutt.) J.M.Coult. & Rose)	filed	-	-
+7373959	2965411	Medicago ciliaris (L.) Krock.	SYNONYM	2368282	Medicago ciliaris (L.) All. (accepted)	entry	-	-
+7622278	3631260	Carum saxifraga (L.) Benth. & Hook.fil.	HETEROTYPIC_SYNONYM	2701674	Carum saxifraga (L.) Baill. (synonym under Pimpinella saxifraga L.)	filed	-	-
+7286785	3992535	Protium ambrosiacum (Willd.) Druce	SYNONYM	2412413	Protium ambrosiacum Druce (illegitimate under Protium heptaphyllum (Aubl.) Marchand)	filed	-	-
+7286785	7471225	Amyris ambrosiaca Willd.	SYNONYM	2635459	Amyris ambrosiaca Willd. (illegitimate under Protium heptaphyllum (Aubl.) Marchand)	filed	-	-
+3997575	5638318	Leucadendron calligerum Knight	SYNONYM	2492136	Leucadendron calligerum Knight (synonym under Leucospermum calligerum (Salisb. ex Knight) Rourke)	filed	-	-
+3996925	5637426	Leucadendron truncatulum Knight	SYNONYM	2492354	Leucadendron truncatulum Knight (synonym under Leucospermum truncatulum (Salisb. ex Knight) Rourke)	filed	-	-
+8280065	3727147	Maurandya scandens var. erubescens (D.Don) Voss	SYNONYM	2892611	Maurandya scandens var. erubescens (D.Don) Voss (synonym under Lophospermum erubescens D.Don)	filed	-	-
+3852395	12339635	Olax thouarsiana Baill.	HETEROTYPIC_SYNONYM	2400221	Olax thouarsiana Baill. (synonym under Turraea thouarsiana (Baill.) Cavaco & Keraudren)	filed	-	-
+7305454	7304983	Piper elongatum (Kunth) Poir.	SYNONYM	2558221	Piper elongatum (Kunth) Poir. (illegitimate under Peperomia elongata Kunth)	filed	-	-
+3083750	4037927	Calligonum canescens Pursh	HETEROTYPIC_SYNONYM	2692493	Calligonum canescens Pursh (synonym under Atriplex canescens (Pursh) Nutt.)	filed	-	-
+3171189	5595037	Obolaria caroliniana Walter	SYNONYM	2387863	Obolaria caroliniana Walter (synonym under Bacopa caroliniana (Walter) B.L.Rob.)	filed	-	-
+3041800	3041780	Biscutella valentina var. laevigata (L.) Grau & Klingenberg	SYNONYM	2676664	Biscutella valentina var. laevigata (L.) J.Grau & Klingenberg (synonym under Biscutella laevigata L.)	filed	-	-
+3190513	3851054	Xylocarpus guineensis (Sw.) M.Roem.	SYNONYM	2467078	Xylocarpus guineensis (Aubl.) M.Roem. (synonym under Carapa guianensis Aubl.)	filed	-	-
+2928794	3803191	Habrothamnus fasciculatus Benth.	HETEROTYPIC_SYNONYM	2837351	Habrothamnus fasciculatus (Schltdl.) Benth. (synonym under Cestrum fasciculatum (Schltdl.) Miers)	filed	-	-
+7536179	3048181	Erysimum grandiflorum Desf.	HETEROTYPIC_SYNONYM	2800072	Erysimum grandiflorum Desf. (accepted)	entry	-	-
+7536179	12293159	Erysimum australe var. grandiflorum (Desf.) Ball	SYNONYM	2907251	Erysimum australe var. grandiflorum (Desf.) Ball (synonym under Erysimum grandiflorum Desf.)	filed	-	-
+3595086	7554262	Cistus rosmarinifolius All.	SYNONYM	2723624	Cistus rosmarinifolius All. (illegitimate under Helianthemum hirtum (L.) Mill.)	filed	-	-
+3595086	8077729	Helianthemum lippii var. rosmarinifolium (J.Presl) Bég. & Vacc.	SYNONYM	2908943	Helianthemum lippii var. rosmarinifolium Bég. & A.Vacc. (illegitimate under Helianthemum hirtum (L.) Mill.)	filed	-	-
+3595086	8715912	Helianthemum rosmarinifolium C.Presl	HETEROTYPIC_SYNONYM	2842734	Helianthemum rosmarinifolium C.Presl (illegitimate under Helianthemum hirtum (L.) Mill.)	filed	-	-
+5533588	3722316	Scleroxylum mite (L.) Willd.	SYNONYM	2603098	Scleroxylum mite (L.) Willd. (synonym under Ilex mitis (L.) Radlk.)	filed	-	-
+5391599	5391601	Ormenis nobilis (L.) J.Gay	SYNONYM	2906830	Ormenis nobilis (L.) J.Gay ex Coss. & Germ. (synonym under Chamaemelum nobile (L.) All.)	filed	-	-
+5603969	7443645	Guidonia corymbulosa (Spruce ex Benth.) Kuntze	SYNONYM	247381	Guidonia corymbulosa (Kunth) Kuntze (synonym under Casearia corymbosa Kunth)	filed	-	-
+7860851	7493378	Artanthe magnifica Miq.	HETEROTYPIC_SYNONYM	2653585	Artanthe magnifica Miq. (synonym under Piper magnificum L.Gentil ex Trel.)	filed	-	-
+3127518	10907089	Centaurea jacea var. pratensis Hampe, 1836	SYNONYM	3310086	Centaurea jacea var. pratensis (Gray) Hampe (synonym under Centaurea thuillieri J.Duvign. & Lambinon)	filed	-	-
+3131727	10961138	Helichrysum panormitanum var. angustifolia Tineo ex Guss.	SYNONYM	3234114	Helichrysum panormitanum var. angustifolium Guss. (invalid under Helichrysum panormitanum Tineo ex Guss.)	gender	-	-
+7414345	3095595	Pulicaria paludosa Link	SYNONYM	3112832	Pulicaria paludosa Link (accepted)	entry	-	-
+7358042	5395623	Blumea megacephala (Randeria) C.T.Chang & C.H.Yu ex Y.Ling, 1979	SYNONYM	3113295	Blumea megacephala (Randeria) C.T.Chang & C.H.Yu (accepted)	entry	-	-
+4120648	4145939	Micropyrum tenellum f. aristatum (Tausch) O.Bolòs & Vigo, 2001	DOUBTFUL	424297	Micropyrum tenellum f. aristatum (Tausch) Lambinon (synonym under Festuca maritima L.)	filed	-	-
+9060332	3678441	Convolvulus heptaphyllus Roxb.	SYNONYM	484053	Convolvulus heptaphyllus Roxb. (illegitimate under Ipomoea heptaphylla Sweet)	filed	-	-
+7329869	12091593	Hypericum perfoliatum var. annulatum (Moris) Fiori	SYNONYM	516277	Hypericum perfoliatum var. annulatum (Moris) Fiori (synonym under Hypericum annulatum Moris)	filed	-	-
+6436923	7745123	Hypericum origanifolium var. candolleanum C.A.Mey.	SYNONYM	516206	Hypericum origanifolium var. candolleanum C.A.Mey. (synonym under Hypericum cerastoides (Spach) N.Robson)	filed	-	-
