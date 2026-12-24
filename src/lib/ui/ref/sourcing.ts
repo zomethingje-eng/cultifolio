@@ -86,8 +86,8 @@ export const IN_PART = 'This plant has too many records at GBIF to read them all
 /** Round 382, the reviewer's words (reply 96): said under the six where the page was read from one in forty of GBIF's records. */
 export const ONE_IN_FORTY = "GBIF holds more records of this plant than are read here. One in forty was taken, by GBIF's own record number and not by place. Regions where few plants are recorded may count for less than they should.";
 
-/** Round 372, the reviewer's words (reply 83): why this place, and that the page keeps it. `sampled` (replies 96 and 98): read from a download of its own, so the middle is of the places read, not of all of them. */
-export const spotWhy = (wild: boolean, sampled = false) => `Its coldest month is close to ${sampled ? 'the middle of the recorded places read here' : `the middle of all the places ${wild ? 'where the plant grows wild' : 'its records come from'}`}. The page keeps this place while it still fits, so the figures do not jump when a few records are added.`;
+/** Round 372, the reviewer's words (reply 83): why this place, and that the page keeps it. Round 395: "of the recorded places read here" on every page, as a sampled page said since round 382: no page reads all the places a plant grows. */
+export const spotWhy = () => `Its coldest month is close to the middle of the recorded places read here. The page keeps this place while it still fits, so the figures do not jump when a few records are added.`;
 const dayWords = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 /** The day it was chosen and the records then, or how far back it is known to have been read. */
 export const chosenWords = (c: Chosen) => c.first ? `This page has read it since ${dayWords(c.on)} or earlier; it then rested on ${plural(c.records, 'record')}.` : `Chosen on ${dayWords(c.on)}, on ${plural(c.records, 'record')}${c.kept ? ', and kept since' : ''}.`;
@@ -100,12 +100,12 @@ const noStop = (x: string) => x.replace(/\.$/, '');
 export type Figure = 'cold' | 'heat' | 'rain' | 'light' | 'air' | 'ground';
 /** Steps 3 and 4: the places, and the source. `spot`: the cold figure is NASA POWER's, at the typical spot. */
 export function placeSteps(k: Figure, s: SourceIn, o: { spot: { from: number; to: number; corrected: boolean } | null; cellGround?: boolean }): Step[] {
-  const c = s.climate, sampled = !!s.occurrences.part;
+  const c = s.climate;
   if (k === 'cold' && o.spot) return [
-    { t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: noStop([c.inPart ? IN_PART : spotWhy(s.wild, sampled), c.spanned || c.inPart ? '' : alikeWords(c.alike ?? 0), c.chosen ? chosenWords(c.chosen) : ''].filter(Boolean).join(' ')) },
+    { t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: noStop([c.inPart ? IN_PART : spotWhy(), c.spanned || c.inPart ? '' : alikeWords(c.alike ?? 0), c.chosen ? chosenWords(c.chosen) : ''].filter(Boolean).join(' ')) },
     { t: `Every night there, ${o.spot.from} to ${o.spot.to}`, s: `NASA POWER, a weather model, not a station${o.spot.corrected ? ", corrected for the spot's height" : ''}` }
   ];
-  if (k === 'ground' && o.cellGround) return [{ t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: noStop(c.inPart ? IN_PART : spotWhy(s.wild, sampled)) }, { t: 'Its height above sea level', s: 'ETOPO 2022, a map of heights' }];
+  if (k === 'ground' && o.cellGround) return [{ t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: noStop(c.inPart ? IN_PART : spotWhy()) }, { t: 'Its height above sea level', s: 'ETOPO 2022, a map of heights' }];
   const at: Step = { t: c.coarse ? plural(c.cells, 'area') : `${plural(c.cells, 'grid cell')} of about 5\u00a0km`, s: c.coarse ? 'Each kept record read as an area, since it is placed only roughly' : 'Each cell holding a kept record is read once' };
   if (k === 'ground') {
     // Round 364 (the reviewer's reply 77, 3): a cell the map of heights reads as sea, kept because a native region's own
@@ -122,6 +122,8 @@ export function placeSteps(k: Figure, s: SourceIn, o: { spot: { from: number; to
 /** "How we know", over the six: the records kept, and the nights behind the cold figure where the page has yearly lows. */
 export function howWeKnow(s: SourceIn, years: number | null): string {
   const c = s.climate;
-  const recs = plural(c.records, s.wild ? 'wild record' : 'record');
-  return `${recs}${s.wild ? ", inside Kew's native range" : ''}${c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}.${s.occurrences.part ? ` ${notesNotRead(s)}` : ''}${years ? ` Cold from ${years} years of nights at one place.` : ''}${c.inPart ? ` ${IN_PART}` : s.occurrences.part === 'sample' ? ` ${ONE_IN_FORTY}` : ''}`;
+  // Round 395: "127 of 824" where fewer than half of the records in range are kept (most are placed only roughly); "of nights" gives it the room, so the line is no taller.
+  const all = s.occurrences.nOpenInRange + s.occurrences.nRestrictedInRange, few = !s.occurrences.part && c.records < all / 2;
+  const recs = plural(few ? all : c.records, s.wild ? 'wild record' : 'record');
+  return `${few ? `${n(c.records)} of ` : ''}${recs}${s.wild ? ", inside Kew's native range" : ''}${c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}.${s.occurrences.part ? ` ${notesNotRead(s)}` : ''}${years ? ` Cold from ${years} years${few ? '' : ' of nights'} at one place.` : ''}${c.inPart ? ` ${IN_PART}` : s.occurrences.part === 'sample' ? ` ${ONE_IN_FORTY}` : ''}`;
 }

@@ -35,6 +35,8 @@ export interface ViewItem {
   /** Round 200: the rain a year in mm and the season's key, null for none; absent where the table holds no such column. */
   rain?: number | null;
   yr?: import('$core/season-key').SeasonKey | null;
+  /** Round 395 (D229): the records the climate rests on, only where they are too few for a zone, so its lows are said with them. */
+  rec?: number;
   /** Round 202 (77.3): the habitat's coldest month's mean night, °C; null for none; absent where the table holds no such column. */
   night?: number | null;
   thumb?: string;

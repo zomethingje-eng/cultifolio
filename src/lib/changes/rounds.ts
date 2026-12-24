@@ -111,6 +111,19 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 395,
+    date: '2026-12-24',
+    reader: "A species known from fewer than 12 wild records no longer shows a hardiness zone; its temperatures stay.",
+    lines: [
+      "Species read from fewer than 12 wild records no longer show a hardiness zone. The page says “3 records: too few for a zone”, and keeps every temperature.",
+      "A low from so few records says so in browse, in search and beside your own spaces.",
+      "A link inside one of the six figures' sheets now closes the sheet and takes you to the place.",
+      "On a phone the month table keeps its heading row in sight as you scroll down it. The one chart opens in your months.",
+      "“Set it beside where you grow” now takes your own coldest night outdoors.",
+      "The zone's measured error is on the Questions page: at ten mountain stations it was 1.7 half zones off on average."
+    ]
+  },
+  {
     n: 394,
     date: '2026-12-24',
     reader: "A line removed from a plant's log takes back what it set, and changing many plants at once asks first.",

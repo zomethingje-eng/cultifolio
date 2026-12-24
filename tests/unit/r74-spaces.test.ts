@@ -107,6 +107,8 @@ const ALLOWED: Array<[string, RegExp]> = [
   // Round 374: the other places as typical, and what they read.
   ['geographic', /[Tt]ypical places?\b|places? as typical|place is as typical|[Tt]he place shown|run of hardiness zones across those places|stays the shown place|now use the place nearest the middle|at the places' own height/],
   // an order: a change's place in the arrival order, a name's place among names
+  // Round 395: the heat and rain sheets' two figures, and the map's biome against the climate read: the recorded places.
+  ['geographic', / at one place\.|this is one place in it|the middle of the places' own yearly totals|The map draws these places as Mediterranean/],
   ['order', /ha(s|ve) no place in it|has a place, which came first|the plant's place among the plants|the matching name's place among|a marked stamp's place|places its own repair/],
   // a stored field's name, Kew's place_of_publication as the dossier keeps it (round eighty-seven, stage 2: elsewhere.published)
   ['field', /\{ place, volPage\?/],

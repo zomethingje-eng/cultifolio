@@ -36,6 +36,7 @@
   import { units } from '$lib/ui/units.svelte';
   import { temp, rain as rainOf } from '$core/units';
   import { rowAbout, rowRun } from './row-run';
+  import { fewTail } from './row-words';
   import { SEASON_HEAD } from '$core/season-key';
   import { facetWords, type FacetKey } from './habitat-filters';
 
@@ -317,7 +318,7 @@
               <td data-label="Family">{it.family ?? ''}</td>
               <td data-label="Native to">{it.where}{#if it.only}<span class="only"> · only here</span>{/if}</td>
               <td data-label="Habitat climate" class:mut={!it.climateKnown} title={climateTitle(it.climate)}>{it.climateCell}</td>
-              <td data-label="Record low" class="num" class:mut={!view.lows || it.low == null}>{!view.lows ? 'not in this index' : it.low == null ? (it.climateKnown ? 'not in the index' : it.climateCell) : lowWords(it.low)}</td>
+              <td data-label="Record low" class="num" class:mut={!view.lows || it.low == null}>{!view.lows ? 'not in this index' : it.low == null ? (it.climateKnown ? 'not in the index' : it.climateCell) : `${lowWords(it.low)}${fewTail(it.rec)}`}</td>
               <td data-label="Coldest month's night" class="num" class:mut={it.night == null}>{it.night === undefined ? 'not in this index' : it.night === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : lowWords(it.night)}</td>
               <td data-label="Rain a year" class="num" class:mut={it.rain == null}>{it.rain === undefined ? 'not in this index' : it.rain === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : rainOf(it.rain, units.current)}</td>
               <td data-label="Season" class:mut={!it.yr}>{it.yr === undefined ? 'not in this index' : it.yr === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : SEASON_HEAD[it.yr]}</td>
@@ -337,7 +338,7 @@
               <span class="nm"><SpeciesName name={it.name} /></span>
               {#if it.common}<span class="com">{it.common}</span>{/if}
               <span class="meta">{it.where}{#if it.only}{' · only here'}{/if}</span>
-              <span class="meta"><span title={climateTitle(it.climate)}>{it.climate}</span><span>{it.grown ? ` · ${fmt(it.grown)} grown` : ''}{it.low != null ? ` · record low ${lowWords(it.low)}` : it.night != null ? ` · coldest month's night ${lowWords(it.night)}` : ''}{it.rain != null ? ` · ${rainOf(it.rain, units.current)} a year` : ''}{it.yr ? ` · ${SEASON_HEAD[it.yr].charAt(0).toLowerCase()}${SEASON_HEAD[it.yr].slice(1)}` : ''}</span><!-- round 204: its own span, so an empty line hydrates (the text after an element, empty on the server, was a hydration mismatch on every browse page) --></span>
+              <span class="meta"><span title={climateTitle(it.climate)}>{it.climate}</span><span>{it.grown ? ` · ${fmt(it.grown)} grown` : ''}{it.low != null ? ` · record low ${lowWords(it.low)}${fewTail(it.rec)}` : it.night != null ? ` · coldest month's night ${lowWords(it.night)}${fewTail(it.rec)}` : ''}{it.rain != null ? ` · ${rainOf(it.rain, units.current)} a year` : ''}{it.yr ? ` · ${SEASON_HEAD[it.yr].charAt(0).toLowerCase()}${SEASON_HEAD[it.yr].slice(1)}` : ''}</span><!-- round 204: its own span, so an empty line hydrates (the text after an element, empty on the server, was a hydration mismatch on every browse page) --></span>
               {#if mine?.has(it.slug)}<span class="you">You grow this</span>{/if}
             </a>
             {#if it.credit}<span class="cred">{it.credit}</span>{/if}

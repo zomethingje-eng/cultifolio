@@ -20,6 +20,7 @@ import { tempN, tempUnit, UNIT_SPACE, MINUS, type Units } from './units';
 import { meanOfLows } from '../dossier/hardiness';
 import { besideLine, rangeText, spanOf, within } from './alike-words';
 import { isPartSea, seaWarning } from './extremes';
+import { fromRecords } from './few-records';
 import type { Alike } from '../climate/alike';
 
 /** Under every comparison, always. */
@@ -38,8 +39,10 @@ export interface BesideHabitat {
   alike?: Alike | null;
   /** Round 376: the weather cell's share of land where it is part sea; every comparison with its nights then ends in the warning. */
   seaLand?: number;
+  /** Round 395: "from 3 records", where the climate rests on too few for a zone; said with its coldest night. */
+  from?: string;
 }
-type Climate = { landFraction?: number | null; alike?: Alike | null; months: ReadonlyArray<{ tmin: number; dli?: number }>; extremes?: { lows?: { t: ReadonlyArray<number | null> } | null } | null };
+type Climate = { records?: number | null; landFraction?: number | null; alike?: Alike | null; months: ReadonlyArray<{ tmin: number; dli?: number }>; extremes?: { lows?: { t: ReadonlyArray<number | null> } | null } | null };
 export function besideHabitat(c: Climate): BesideHabitat {
   const lows = c.extremes?.lows;
   const dli = c.months.map((m) => m.dli).filter((v): v is number => v != null);
@@ -49,7 +52,8 @@ export function besideHabitat(c: Climate): BesideHabitat {
     coldMonthC: c.months.length ? Math.min(...c.months.map((m) => m.tmin)) : null,
     darkest: dli.length === 12 ? Math.min(...dli) : null,
     ...(c.alike ? { alike: c.alike } : {}),
-    ...(isPartSea(c.landFraction) ? { seaLand: c.landFraction! } : {})
+    ...(isPartSea(c.landFraction) ? { seaLand: c.landFraction! } : {}),
+    ...(fromRecords(c.records) ? { from: fromRecords(c.records) } : {})
   };
 }
 
@@ -71,7 +75,7 @@ export interface Beside { k: BesideKind; text: string; src: 'NASA POWER' | 'CHEL
 export interface BesideAt { yours: number; its: number; yoursS: string; itsS: string; lo?: number; hi?: number; within?: true }
 
 /** A name the sheet gave is said as the word it is: "your windowsill", not "your Windowsill". A grower's own stands. */
-export const said = (name: string) => (/^(windowsill|greenhouse|cold frame|lights)$/i.test(name.trim()) ? name.trim().toLowerCase() : name.trim());
+export const said = (name: string) => (/^(windowsill|greenhouse|cold frame|lights|garden)$/i.test(name.trim()) ? name.trim().toLowerCase() : name.trim());
 const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
 
 const COLD_MONTH = "the average nightly low in its habitat's coldest month";
@@ -102,9 +106,9 @@ export function coldPair(y: Pick<BesideYours, 'floorC' | 'floorHeld' | 'floorRoo
 }
 
 /** "0.4 °F warmer than X (54.6 °F)", or "the same as X (54.6 °F)": the difference of the two figures as printed. */
-function against(yoursC: number, itsC: number, what: string, u: Units): string {
+function against(yoursC: number, itsC: number, what: string, u: Units, from?: string): string {
   const d = apart(yoursC, itsC, u);
-  const its = `${what} (${theirs(itsC, u)})`;
+  const its = `${what} (${theirs(itsC, u)}${from ? `, ${from}` : ''})`;
   return d === 0 ? `the same as ${its}` : `${Math.abs(d).toFixed(1)}${UNIT_SPACE}${tempUnit(u)} ${d > 0 ? 'warmer' : 'colder'} than ${its}`;
 }
 
@@ -122,9 +126,9 @@ export function coldBeside(o: { name: string; yours: BesideYours; habitat: Besid
     // outside it, or on a page with no span, the difference, and then the span or why there is none.
     const s = spanOf(h.alike), sea = h.seaLand != null ? ` ${seaWarning(h.seaLand)}` : '';
     const at = { yours: y.floorC, its: pair.itsC, yoursS: t, itsS: theirs(pair.itsC, u), ...(s ? { lo: s.lo, hi: s.hi } : {}) };
-    if (s && within(h.alike, y.floorC, u)) return { k: 'year', text: `${who} is within what ${s.most ? 'most of ' : ''}this plant's typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${theirs(pair.itsC, u)}.${sea}`, src: 'NASA POWER', at: { ...at, within: true } };
+    if (s && within(h.alike, y.floorC, u)) return { k: 'year', text: `${who} is within what ${s.most ? 'most of ' : ''}this plant's typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${theirs(pair.itsC, u)}${h.from ? `, ${h.from}` : ''}.${sea}`, src: 'NASA POWER', at: { ...at, within: true } };
     const line = besideLine(h.alike, u);
-    return { k: 'year', text: `${who} is ${against(y.floorC, pair.itsC, YEAR_LOW, u)}.${line ? ` ${line}` : ''}${sea}`, src: 'NASA POWER', at };
+    return { k: 'year', text: `${who} is ${against(y.floorC, pair.itsC, YEAR_LOW, u, h.from)}.${line ? ` ${line}` : ''}${sea}`, src: 'NASA POWER', at };
   }
   const who = y.floorHeld ? `Your ${name} is held at ${t}.` : `Your ${possessive(name)} coldest night is ${t}.`;
   return { k: 'nearest', text: `${who} ${COLD_MONTH[0].toUpperCase()}${COLD_MONTH.slice(1)} is ${theirs(pair.itsC, u)}. ${o.on === 'plant' ? 'Its species page' : 'This page'} has no yearly lows, so the nearest figure is an average, not a coldest night.`, src: 'CHELSA' };

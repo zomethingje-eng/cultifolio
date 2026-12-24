@@ -80,7 +80,9 @@ async function check(page: Page, us: boolean) {
   await expect(table).toBeVisible();
   const heads = (await table.locator('thead th').allTextContents()).map((s) => s.trim().replace(/\s+/g, ' '));
   const rows = await table.locator('tbody tr').evaluateAll((trs) => trs.map((tr) => ({
-    month: tr.querySelector('th')?.textContent?.trim() ?? '',
+    month: tr.querySelector('th')?.firstChild?.textContent?.trim() ?? '',
+    // Round 395: the habitat's month stands under the reader's, in the row's head (a column of its own before).
+    there: /(\w{3}) there$/.exec(tr.querySelector('th')?.textContent?.trim() ?? '')?.[1] ?? null,
     cells: [...tr.querySelectorAll('td')].map((td) => {
       const pp = td.querySelector('.pp');
       const range = pp ? (pp.textContent ?? '').replace(pp.querySelector('.sr')?.textContent ?? '', '').trim() : null;
@@ -95,11 +97,11 @@ async function check(page: Page, us: boolean) {
   expect(file).toHaveLength(12);
   expect(rows).toHaveLength(12);
   const col = (name: string) => { const i = fh.indexOf(name); expect(i, `the file's head has "${name}": ${fh.join(' | ')}`).toBeGreaterThanOrEqual(0); return i; };
+  expect(file.map((f) => f[col('habitat month')])).toEqual(rows.map((r) => r.there ?? r.month)); // in the habitat's own months the row's head is both
   let read = 0;
   heads.slice(1).forEach((head, i) => {
     let names: string[] | null = null;
     let way: Cell | 'rain' = to(0);
-    if (head === 'At the habitat') names = ['habitat month'];
     for (const [re, f, w] of MAP) if (re.test(head)) { names = f({ t, r }); way = w; }
     if (!names && /^(Yours|[A-Z][^,]*), /.test(head)) { names = [head]; way = yoursHow(head); } // the reader's own column, named as the table names it
     const how: Cell | null = way === 'rain' ? (us ? AS_WRITTEN : mm) : way;
@@ -111,7 +113,6 @@ async function check(page: Page, us: boolean) {
       const c = row.cells[i], f = file[k];
       const what = `${row.month}, ${head}`;
       expect(f[0]).toBe(row.month);
-      if (names![0] === 'habitat month') { expect(f[idx[0]]).toBe(c.main); return; }
       same(f[idx[0]], c.main, how, what);
       if (idx.length === 3) {
         if (c.range) {

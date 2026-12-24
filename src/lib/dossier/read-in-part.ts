@@ -8,6 +8,7 @@
  */
 import LIST from './read-in-part.json';
 import { isPartSea } from '../core/extremes';
+import { tooFewForZone } from '../core/few-records';
 
 const KEYS: ReadonlySet<string> = new Set(LIST.keys);
 /** By the page's key, and whether the page, or its row in the index, says it was read again. */
@@ -21,9 +22,12 @@ type Records = { occurrences?: { part?: string } };
 /** Whether a page's climate may stand among the closest climates of others: twelve months, and not read in part. */
 export const forNearest = (d: { key: unknown; climate: { status: string; months?: readonly unknown[] } } & Records): boolean => d.climate.status === 'ok' && d.climate.months?.length === 12 && !readInPart(d.key, d.occurrences?.part);
 
-/** Round 376 (the reviewer's reply 92): a page whose weather cell is part sea gives no hardiness zone or band; one built before the rule still holds them. */
-export function withoutSeaZone<D extends { climate: { status: string; landFraction?: number | null }; hardiness?: unknown }>(d: D): D {
-  if (d.climate.status !== 'ok' || !d.hardiness || !isPartSea(d.climate.landFraction)) return d;
+/**
+ * A page gives no hardiness zone or band where its weather cell is part sea (round 376; the reviewer's reply 92) or its climate
+ * rests on too few records (round 395; the owner's D229). One built before a rule still holds them, and they are left out as it is served.
+ */
+export function withoutUnfoundedZone<D extends { climate: { status: string; landFraction?: number | null; records?: number | null }; hardiness?: unknown }>(d: D): D {
+  if (d.climate.status !== 'ok' || !d.hardiness || !(isPartSea(d.climate.landFraction) || tooFewForZone(d.climate.records))) return d;
   const { hardiness: _, ...rest } = d;
   return rest as D;
 }

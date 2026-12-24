@@ -78,8 +78,8 @@ export function readForm(kind: Exclude<WhereKind, 'outdoors'>, f: WhereForm, uni
 }
 
 /** The space's name: its kind's word, with the first free number when that name is taken (case and spaces ignored). */
-export function spaceName(kind: Exclude<WhereKind, 'outdoors'>, glass: WhereForm['glass'], taken: ReadonlyArray<string>): string {
-  const base = kind === 'greenhouse' ? (glass === 'coldframe' ? 'Cold frame' : 'Greenhouse') : kind === 'windowsill' ? 'Windowsill' : 'Lights';
+export function spaceName(kind: WhereKind, glass: WhereForm['glass'], taken: ReadonlyArray<string>): string {
+  const base = kind === 'outdoors' ? 'Garden' : kind === 'greenhouse' ? (glass === 'coldframe' ? 'Cold frame' : 'Greenhouse') : kind === 'windowsill' ? 'Windowsill' : 'Lights';
   const used = new Set(taken.map((n) => n.trim().toLowerCase()));
   if (!used.has(base.toLowerCase())) return base;
   for (let i = 2; ; i++) if (!used.has(`${base} ${i}`.toLowerCase())) return `${base} ${i}`;
@@ -94,6 +94,10 @@ export function spaceRecord(kind: Exclude<WhereKind, 'outdoors'>, f: WhereForm, 
   if (r.hours != null) rec.lightHours = r.hours;
   return rec;
 }
+
+/** Round 395: the reader's own coldest night outdoors, kept as a garden space, since a location holds no such figure. */
+export const gardenRecord = (name: string, floorC: number): Omit<Location, 'id'> => ({ name, type: 'garden', floorC });
+export const savedGardenWords = (name: string, floorC: number, units: Units): string => `Saved: ${name}, coldest ${tempN(floorC, units, 1)} ${tempUnit(units)}.`;
 
 /** The comparison a kind is shown in on the year's charts. */
 export const viewOfWhere = (k: WhereKind): LensView => k;

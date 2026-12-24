@@ -82,7 +82,7 @@ describe('r372d the typical spot kept while it fits', () => {
     expect(substanceHash({ climate: { ...d.climate, chosen: { on: '2026-12-22', records: 9 } } })).toBe(substanceHash(d));
   });
   it('5: the sheet\'s words', () => {
-    expect(spotWhy(true)).toBe('Its coldest month is close to the middle of all the places where the plant grows wild. The page keeps this place while it still fits, so the figures do not jump when a few records are added.');
+    expect(spotWhy()).toBe('Its coldest month is close to the middle of the recorded places read here. The page keeps this place while it still fits, so the figures do not jump when a few records are added.');
     expect(chosenWords({ on: '2026-12-22', records: 1236, kept: true })).toBe('Chosen on 22 December 2026, on 1,236 records, and kept since.');
   });
 });

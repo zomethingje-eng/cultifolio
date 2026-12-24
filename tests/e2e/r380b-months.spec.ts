@@ -65,7 +65,7 @@ test('r380b 2: "My months" asks, keeps the answer, moves the months, and the nex
   await expect(page.locator('#year-ask')).toHaveCount(0);
   await expect(mine).toBeFocused();
   await expect(mine).toHaveAttribute('aria-pressed', 'true');
-  await expect(january.locator('th, td').nth(1)).toHaveText('Jul'); // a northern January is the habitat's July
+  await expect(january.locator('th')).toHaveText('Jan, Jul there'); // a northern January is the habitat's July
   await expect(page.locator('#year-hemi')).toContainText('Your hemisphere is not the habitat\'s');
   expect(await page.evaluate(() => localStorage.getItem('cultifolio.hemisphere'))).toBe('n');
   expect(await (await context.request.get(SOUTH)).text()).toContain('Your hemisphere is not the habitat&#39;s'.replace('&#39;', "'"));

@@ -16,22 +16,45 @@
     children: Snippet; foot?: Snippet;
   } = $props();
   let dlg: HTMLDialogElement;
+  let panel: HTMLElement;
   let opener: HTMLElement | null = null;
+  /** Round 395: the place on the page a link inside the sheet leads to, while the sheet closes over it. */
+  let going: HTMLElement | null = null;
   $effect(() => {
-    if (open && !dlg.open) { opener = document.activeElement instanceof HTMLElement ? document.activeElement : null; dlg.showModal(); }
+    if (open && !dlg.open) { opener = document.activeElement instanceof HTMLElement ? document.activeElement : null; dlg.showModal(); panel.scrollTop = 0; } // at its head: the panel kept the place it was left at (round 395)
     if (!open && dlg.open) dlg.close();
   });
   const closed = () => {
     open = false; onclose?.();
+    if (going) {
+      const at = going; going = null; opener = null;
+      const head = at.matches('h1, h2, h3, summary, a, button') ? at : (at.querySelector<HTMLElement>('h2, h3') ?? at);
+      if (!head.matches('a, button, summary')) head.tabIndex = -1;
+      at.scrollIntoView();
+      head.focus({ preventScroll: true });
+      return;
+    }
     const to = refocus?.() ?? null, o = opener; opener = null;
     if (to?.isConnected) to.focus({ preventScroll: true }); else if (o?.isConnected) o.focus({ preventScroll: true }); // it was just pressed, so it is on the screen: without this the page scrolled the 5 px of a pinned bar's scroll padding (round 369)
   };
   // A press on the dimmed page (the dialog's own box outside its panel) closes it, as Escape does.
-  const backdrop = (e: MouseEvent) => { if (e.target === dlg) dlg.close(); };
+  // Round 395: a link to a place on the page itself closes the sheet and lands there, with the reader's place in the page; it
+  // moved the page behind the open sheet. One rule for every such link in every sheet. The folds over the place are opened,
+  // and the browser follows the link as it would (the address, and Back). A modified press opens a tab, as on the page.
+  const pressed = (e: MouseEvent) => {
+    if (e.target === dlg) return dlg.close();
+    const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const to = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+    if (!to || dlg.contains(to)) return;
+    for (let f = to.closest('details'); f; f = f.parentElement?.closest('details') ?? null) f.open = true;
+    going = to;
+    dlg.close();
+  };
 </script>
 
-<dialog class="sheet" class:top={from === 'top'} bind:this={dlg} aria-labelledby="{id}-h" onclose={closed} onclick={backdrop}>
-  <div class="panel">
+<dialog class="sheet" class:top={from === 'top'} bind:this={dlg} aria-labelledby="{id}-h" onclose={closed} onclick={pressed}>
+  <div class="panel" bind:this={panel}>
     <header><h2 id="{id}-h">{title}</h2><button type="button" class="x" aria-label="Close" onclick={() => dlg.close()}>×</button></header>
     <div class="body">{@render children()}</div>
     {#if foot}<footer class:sticky={stickyFoot}>{@render foot()}</footer>{/if}

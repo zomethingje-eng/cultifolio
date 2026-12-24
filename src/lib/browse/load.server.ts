@@ -20,6 +20,7 @@ import { nameOrder } from './order';
 import mapPoints from './map-points.json';
 import { lastmodOf } from '$lib/server/sitemap';
 import { climateWord, climateWordOf } from './climate-words';
+import { tooFewForZone } from '$core/few-records';
 import { entranceCountsOf, entranceCountsIn, type EntranceCounts } from './counts';
 import type { BrowseView, ViewItem } from './view';
 import { FACET_KEYS, GROUPS, GROUP_SLUG, facetWords } from './habitat-filters';
@@ -175,6 +176,7 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
       ...(p.lows ? { low: lowAt(p.lows, i) } : {}),
       // Round 200 (the review hand-off's 77): the rain a year and the season, as the search rows print them; null for none.
       ...(held.rains ? { rain: habitatAt(t, i).rain } : {}),
+      ...(tooFewForZone(habitatAt(t, i).rec) != null ? { rec: habitatAt(t, i).rec! } : {}),
       ...(held.yrs ? { yr: habitatAt(t, i).yr } : {}),
       ...(nights ? { night: lowAt(nights, i) } : {}),
       ...(e?.thumb ? { thumb: e.thumb, ...(credit ? { credit } : {}) } : {})

@@ -35,7 +35,8 @@ describe('r82u: a climate read from few records is marked, with its counts', () 
   });
   it('says the counts and the line, and gives no advice', () => {
     const s = fewRecordsSentence({ records: 1, cells: 1 });
-    expect(s).toBe('From few records: this habitat climate is read from 1 record in 1 grid cell; a page says so under 12 records or 5 cells, and shows the figures as read.');
+    expect(s).toBe('From few records: this habitat climate is read from 1 record in 1 grid cell; a page says so under 12 records or 5 cells, and shows the figures as read, with no zone.'); // round 395: no zone under 12 records
+    expect(fewRecordsSentence({ records: 40, cells: 4 })).toMatch(/and shows the figures as read\.$/);
     expect(s).not.toMatch(/treat|indicative|should|careful/i);
   });
 });

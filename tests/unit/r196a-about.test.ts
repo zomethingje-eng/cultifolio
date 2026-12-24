@@ -10,7 +10,7 @@
  *    what is kept if it closes, only what is true of the code: the derived dataset's DOI read from where /about/data reads it.
  * 3. Coverage is counted from the browse table by the index's four climate states and its record lows; a table with no
  *    record lows counts none as not counted (null), never as none; an answer whose parts exceed its whole is refused.
- * 4. The Questions page: eight to ten questions, each answered in two sentences, each linking a part of an about page
+ * 4. The Questions page: eight to ten questions, each answered in two or three sentences, each linking a part of an about page
  *    that is there; the row of about pages reaches it.
  * 5. /about/corrections and /about/how say whether the editor's desk is open from the flag the forms read, and no longer
  *    "once the desk is open"; /about/how names the species page's section by its heading, "The year at the habitat".
@@ -125,7 +125,7 @@ describe('r196a 4: the Questions page', () => {
     const FILE: Record<string, string> = { '/about': ABOUT, '/about/how': HOW, '/about/posting': POSTING, '/about/corrections': 'src/routes/about/corrections/+page.svelte', '/about/privacy': 'src/routes/about/privacy/+page.svelte' }; // round 260: Privacy's own page
     for (const q of QUESTIONS) {
       expect(q.q, q.id).toMatch(/\?$/);
-      expect(q.a, q.id).toHaveLength(2);
+      expect(q.a.length === 2 || (q.id === 'zone' && q.a.length === 3), q.id).toBe(true); // round 395: the zone's measured error and the few-records rule
       for (const s of q.a) expect(s, q.id).toMatch(/^[A-Z"].*[.]$/);
       const [path, part] = q.href.split('#');
       expect(FILE[path], q.href).toBeDefined();

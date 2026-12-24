@@ -313,10 +313,10 @@ table.data th:first-child, table.data td:first-child { text-align: left; }
    table took its place from outside the scroller and widened the phone's page to 560 px (the month table). Not one
    itself hidden (.sr, the month table in Chart view), which stays out of the flow. */
 .scroll-x:not(.sr) { position: relative; }
-/* A table wider than a phone: the right edge fades so the eye knows there is more, and the hint says to scroll (round twenty-three, 19). */
-.scroll-x.cue { position: relative; }
-.scroll-x.cue::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 28px; pointer-events: none; background: linear-gradient(to right, transparent, var(--bg)); }
-.scroll-x.cue.end::after { display: none; }
+/* A table wider than a phone: the right edge fades so the eye knows there is more, and the hint says to scroll (round
+   twenty-three, 19). Round 395: a mask on the scroller itself. The fade was a box laid over what scrolls, and moved with it:
+   a row part scrolled had it across the middle of a link. */
+.scroll-x.cue:not(.end) { -webkit-mask-image: linear-gradient(to left, transparent, #000 28px); mask-image: linear-gradient(to left, transparent, #000 28px); }
 /* An inline link on a phone is a few millimetres of text: the same link, with a hit area the height of a finger, without moving the line (round twenty-three, 19). */
 a.tap, button.tap { display: inline-block; padding: 8px 2px; margin: -8px -2px; }
 /* A row of links that wraps (round 260; the UX hand-off's 94.3): the links spaced by a gap, with no "·" between them, so

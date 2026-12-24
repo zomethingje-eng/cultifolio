@@ -35,10 +35,9 @@ describe('r382c: a page read from a download of its own', () => {
         expect(say(src(part))).not.toContain('all the places');
         expect(say(src(part))).not.toContain(IN_PART.slice(0, 40));
       }
-      expect(say(src())).toContain('close to the middle of all the places where the plant grows wild');
-      expect(say(src())).not.toContain('read here');
+      expect(say(src())).toContain('close to the middle of the recorded places read here'); // round 395: every page's words, since no page reads all the places
     }
-    expect(spotWhy(true)).toBe('Its coldest month is close to the middle of all the places where the plant grows wild. The page keeps this place while it still fits, so the figures do not jump when a few records are added.');
+    expect(spotWhy()).toBe('Its coldest month is close to the middle of the recorded places read here. The page keeps this place while it still fits, so the figures do not jump when a few records are added.');
   });
   it('2. the native countries', () => {
     expect(howWeKnow(src('native'), 45)).toBe("1,600 wild records, inside Kew's native range. Not checked for notes that say it was planted. Cold from 45 years of nights at one place.");

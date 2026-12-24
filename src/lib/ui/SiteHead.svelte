@@ -6,7 +6,7 @@
    * description; a pasted /about/how unfurled as a bare link. The title is the brand's only where the whole fits
    * (`brandTitle`).
    */
-  import { OG_ALT, brandTitle } from '$lib/ui/ref/head';
+  import { OG_ALT, brandTitle } from '$lib/ui/ref/head-site';
 
   let { title, description, path, image = null, robots = null, type = 'website' }: {
     /** The page's own title, without " · Cultifolio". */

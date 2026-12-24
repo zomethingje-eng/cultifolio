@@ -1,9 +1,9 @@
 /**
- * The Questions page's questions (round 196; the review hand-off's 72): each answer is two sentences said on the page it
+ * The Questions page's questions (round 196; the review hand-off's 72): each answer is two or three sentences said on the page it
  * links, word for word (rule 5), so the page says nothing the about pages do not. `at` names the file the sentences are
  * read from; tests/e2e/r196b-about.spec.ts reads each sentence in that page's text.
  */
-export interface Question { id: string; q: string; a: [string, string]; href: string; more: string; at: string }
+export interface Question { id: string; q: string; a: string[]; href: string; more: string; at: string }
 
 export const QUESTIONS: Question[] = [
   {
@@ -18,7 +18,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'zone', q: 'Can I trust the zone?',
-    a: ['From the same nights, the page works out the USDA hardiness zone and the RHS hardiness band of the habitat.', 'They are the habitat\'s, read from where the plant grows wild, not a tested hardiness of the plant.'],
+    a: ['They are the habitat\'s, read from where the plant grows wild, not a tested hardiness of the plant.', 'At ten mountain stations from 2,500\u00a0m up, the cold floor worked out this way was 4.5\u00a0°C off on average, and the USDA zone 1.7 half zones.', 'A habitat read from fewer than 12 records is given no zone and no RHS band.'],
     href: '/about/how#hardiness', more: 'How cold it gets', at: 'src/routes/about/how/+page.svelte'
   },
   {

@@ -9,15 +9,18 @@
  */
 import { temp, rain, type Units } from '$core/units';
 import { SEASON_HEAD, isSeasonKey } from '$core/season-key';
+import { fromRecords } from '$core/few-records';
 
-export interface RowEntry { climate?: string; low?: number; rain?: number; yr?: unknown; origin?: readonly string[]; photos?: number }
+export interface RowEntry { climate?: string; low?: number; /** Round 395: the records its climate rests on, said after the low where they are too few for a zone. */ rec?: number; rain?: number; yr?: unknown; origin?: readonly string[]; photos?: number }
 
+/** " from 3 records", after a low in a browse tile, a search row or a Related tile; nothing where they are enough or not held. */
+export const fewTail = (rec: number | null | undefined): string => (fromRecords(rec) ? ` ${fromRecords(rec)}` : '');
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 export function rowFigures(e: RowEntry, u: Units): string {
   if (e.climate === 'ok') {
     return [
-      typeof e.low === 'number' ? `record low ${temp(e.low, u, 1)}` : '',
+      typeof e.low === 'number' ? `record low ${temp(e.low, u, 1)}${fewTail(e.rec)}` : '',
       typeof e.rain === 'number' ? `${rain(e.rain, u)} a year` : '',
       isSeasonKey(e.yr) ? lower(SEASON_HEAD[e.yr]) : ''
     ].filter(Boolean).join(' · ');

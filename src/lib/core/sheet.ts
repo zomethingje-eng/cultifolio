@@ -16,6 +16,7 @@
 import { COARSE_KM } from './coarse';
 import { NO_GBIF_CLIMATE } from './no-gbif';
 import { frostWording } from './extremes';
+import { fromRecords } from './few-records';
 import { MON3 } from './months';
 import { MON, runs, forReader, sideUnknown, atHabitat } from './runs';
 export { runs, forReader };
@@ -74,6 +75,8 @@ export interface SheetInput {
    * cause is read from it and the months, and said (round eighty-four). Left out, the words say only that it was set aside.
    */
   extremesLapse?: { minAbs: number; minP01?: number; lapseAppliedM?: number } | null;
+  /** Round 395: the records the climate rests on, said with its lows where they are few. */
+  records?: number | null;
   /** Habitat latitude (the map marker's), for the hemisphere. */
   lat?: number | null;
   /** The grower's latitude, if known: the one-sentence shorts print months for that hemisphere. */
@@ -433,7 +436,7 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
     const bits: string[] = [];
     if (ex) {
       const frost = frostWording(ex, input.landFraction);
-      bits.push(`Coldest: the 1st-percentile night over ${ex.years} years at a typical spot in the range is ${T1(ex.minP01)}, the absolute minimum ${T1(ex.minAbs)}, ${frost} (NASA POWER daily minima). Warmest: the 99th-percentile day is ${T1(ex.maxP99)}.`);
+      bits.push(`Coldest: the 1st-percentile night over ${ex.years} years at a typical spot in the range${fromRecords(input.records) ? `, ${fromRecords(input.records)},` : ''} is ${T1(ex.minP01)}, the absolute minimum ${T1(ex.minAbs)}, ${frost} (NASA POWER daily minima). Warmest: the 99th-percentile day is ${T1(ex.maxP99)}.`);
     }
     const spread10 = p10 && p90 ? ` (across the grid cells of the range ${T1(p10[coldI].tmin)} to ${T1(p90[coldI].tmin)})` : '';
     // Every month that ties, as printed, for the coldest night and the warmest day (round sixty-one; visitor 5).

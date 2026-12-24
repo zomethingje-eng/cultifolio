@@ -1,7 +1,7 @@
 <script lang="ts">
   import SiteHead from '$lib/ui/SiteHead.svelte';
   /**
-   * Questions (round 196; the review hand-off's 72): the questions a grower asks first, each answered in two sentences
+   * Questions (round 196; the review hand-off's 72): the questions a grower asks first, each answered in two or three sentences
    * taken from the about pages' own words, with a link to where the page says it in full. Nothing here is said only here
    * (rule 5): tests/e2e/r196b-about.spec.ts reads each answer's sentences on the page it names.
    */
@@ -11,7 +11,7 @@
 </script>
 
 <SiteHead title="Questions" path="/about/questions" description="Is my data private, where the figures come from, whether to trust the zone, why a plant has no climate: the questions growers ask first, each with its answer and where it is said in full." />
-<PageHead title="Questions" kick="About" places={false} sub="The questions growers ask first, each answered in two sentences, with where the answer is said in full." />
+<PageHead title="Questions" kick="About" places={false} sub="The questions growers ask first, each answered in two or three sentences, with where the answer is said in full." />
 <AboutNav at="questions" />
 
 <dl class="qs" id="questions">

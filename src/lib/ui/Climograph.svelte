@@ -9,13 +9,13 @@
   /** `south`: the habitat's hemisphere, so the chart says whose months it draws (round sixty; visitor 3); unset, it says "habitat months" alone. */
   /**
    * `shift`: the months between the reader's calendar and the habitat's (`myMonthsShift`), 6 where the year can be moved
-   * and the reader is in the other hemisphere; then "Show in my months" redraws the chart in the reader's months (round
-   * 106; the first hand-off's round 4), in place of the separate year strip. Off at first: the habitat's own months.
+   * and the reader is in the other hemisphere; then the chart is drawn in the reader's months, as the year panel above it is, and "Show in my months" turned off draws
+   * the habitat's own (round 395; it opened in the habitat's until then, two calendars on one page).
    * `ask`: the year can be moved and the reader has not said where they grow (round 380; the reviewer's reply 91): the
    * button is drawn, and pressing it asks which hemisphere before it shows anyone's months but the habitat's.
    */
   let { climate, id = 'climograph', name, south = null, shift = 0, ask = false }: { climate: ClimoInput; id?: string; name?: string; south?: boolean | null; shift?: number; ask?: boolean } = $props();
-  let mine = $state(false);
+  let mine = $state(true);
   let asking = $state(false);
   /** Once answered here, the button stays: a reader in the habitat's own hemisphere has their answer in the line beside it. */
   let kept = $state(false);

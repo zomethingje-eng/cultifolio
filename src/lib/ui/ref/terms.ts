@@ -3,6 +3,8 @@
  * start of the word's entry in the glossary (/glossary since round 198), word for word (tests/unit/r103b-terms.test.ts holds the two
  * together), and links to it. Where a scale or a source defines its own word, the tip quotes it, linked and read on the day
  * given; the rest are this site's definitions, written for it, and none says anything of a species.
+ * Round 395: the four words of the page's first screen (zone, band, class, DLI) say what they are in one everyday sentence
+ * before the definition, for a reader who has met none of them.
  *
  * Read 21 November 2026: USDA's map page, the RHS's hardiness ratings, iNaturalist's help on quality grades, Beck et al.
  * 2018. CITES's site refused an automated reader that day, so the CITES tip says what the page reads and links to the
@@ -21,23 +23,23 @@ export interface Term {
 
 export const TERMS: Record<TermKey, Term> = {
   coldFloor: { label: 'Cold floor', tip: 'The 1st-percentile night at a typical spot in the range, from NASA POWER, so one night in a hundred is colder.' },
-  dli: { label: 'DLI', tip: 'Daily light integral: the light a day delivers, in moles of photosynthetically active photons per square metre. The habitat\'s is the open sky\'s, converted at 2.07\u00a0mol of PAR per MJ, and says nothing of the shade a plant grows in.' },
+  dli: { label: 'DLI', tip: 'How much light a whole day brings, not how bright one moment is. Daily light integral: the light a day delivers, in moles of photosynthetically active photons per square metre. The habitat\'s is the open sky\'s, converted at 2.07\u00a0mol of PAR per MJ, and says nothing of the shade a plant grows in.' },
   cell: { label: 'Cell', tip: 'One square of the climate grid, 0.05° on a side: about 5.6\u00a0km north to south, and less east to west away from the equator.' },
   range: { label: 'Across the range', tip: 'Across every cell of the climate grid that holds the species\' wild records inside its range. A figure across the range is the median of those cells, with the 10th to 90th percentile span.' },
   typicalSpot: { label: 'A typical spot in the range', tip: 'One cell whose coldest month\'s mean nightly low is close to the median across the range. The daily extremes, which need one weather series, are read there, and the page keeps it while it still fits.' },
   usda: {
     label: 'USDA zone',
-    tip: 'In USDA\'s words: "The map is based on the average annual extreme minimum winter temperature, displayed as 10-degree F zones and 5-degree F half zones." The habitat\'s zone is worked out the same way from the yearly lowest nights at a typical spot.',
+    tip: 'How cold the coldest night of the year is, on average. Lower numbers are colder. In USDA\'s words: "The map is based on the average annual extreme minimum winter temperature, displayed as 10-degree F zones and 5-degree F half zones." The habitat\'s zone is worked out the same way from the yearly lowest nights at a typical spot.',
     quoted: { from: 'USDA Plant Hardiness Zone Map', url: 'https://planthardiness.ars.usda.gov/', read: '21 November 2026' }
   },
   rhs: {
     label: 'RHS band',
-    tip: 'In the RHS\'s words: "Hardiness ratings are determined by the lowest temperature a plant is likely to withstand." Its nine bands, H1a to H7, are ranges of the absolute minimum winter temperature; the page names the band the habitat\'s record low falls in.',
+    tip: 'How much cold a plant is likely to survive, on a British scale from H1a, the least, to H7, the most. In the RHS\'s words: "Hardiness ratings are determined by the lowest temperature a plant is likely to withstand." Its nine bands, H1a to H7, are ranges of the absolute minimum winter temperature; the page names the band the habitat\'s record low falls in.',
     quoted: { from: 'RHS hardiness ratings', url: 'https://www.rhs.org.uk/plants/trials-awards/award-of-garden-merit/rhs-hardiness-rating', read: '21 November 2026' }
   },
   koppen: {
     label: 'Köppen–Geiger class',
-    tip: 'In Beck and others\' words (2018): "The Köppen-Geiger system classifies climate into five main classes and 30 sub-types. The classification is based on threshold values and seasonality of monthly air temperature and precipitation."',
+    tip: 'A short code for the kind of climate: its first letter is A tropical, B dry, C temperate, D cold or E polar. In Beck and others\' words (2018): "The Köppen-Geiger system classifies climate into five main classes and 30 sub-types. The classification is based on threshold values and seasonality of monthly air temperature and precipitation."',
     quoted: { from: 'Beck et al. 2018, Scientific Data 5, 180214', url: 'https://www.nature.com/articles/sdata2018214', read: '21 November 2026' }
   },
   walterLieth: { label: 'Walter–Lieth diagram', tip: 'A chart of the habitat\'s median year: mean temperature and rain on one scale, 10\u00a0°C to 20\u00a0mm, rain over 100\u00a0mm at a tenth. A month whose rain curve falls under its temperature curve is arid.' },

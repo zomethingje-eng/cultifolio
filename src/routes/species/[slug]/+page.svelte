@@ -68,7 +68,7 @@
   import { photoAt, photoOf, srcsetOf, shownAt, inatLargeSize } from '$dossier/photo-size';
   import { heroOf, spreadByObserver } from '$dossier/dedupe';
   import { showable, photoSourceGaps, markWords, UNMARKED_WORDS, CULTIVATED_WORDS, NONE_WORDS, markCounts, marksLine } from '$lib/ui/ref/photos';
-  import { notAnswered, climateDetail, registersNotChecked, namesSource, UPSTREAM_NAME, registerRow } from '$lib/ui/ref/upstream';
+  import { notAnswered, climateDetail, registersNotChecked, namesSource, UPSTREAM_NAME, askedDay, registerRow } from '$lib/ui/ref/upstream';
   import { noGbif, recordsUnchecked, kewKeysSentence, uncheckedSentence, leftWords, unplacedWords, type KeyLeft, type KeyUnplaced } from '$core/no-gbif';
   import { climateReason, outsideOnly, outsideUnused, wideRange, wideRangeSaid } from '$dossier/range-via';
   import { citedNote, rangeNote, olderNames, summaryOlderName, alsoCalledOrder } from '$lib/ui/ref/notes';
@@ -89,7 +89,7 @@
   import { temp, deltaT, rain, tempUnit, rainUnit, cToF, mmToIn, fixed, ruleRain } from '$core/units';
   import { FOG_RAIN_MM } from '$lib/ui/ref/six-answers';
   import { drawNear, drawAll, keepForOffline } from '$lib/map/near';
-  import { fewRecords, fewRecordsSentence } from '$core/few-records';
+  import { fewRecords, fewRecordsSentence, tooFewForZone, tooFewWords, fromRecords } from '$core/few-records';
   import { coarseSentence } from '$core/coarse';
   import { rangeCaption, UNITS_NOTE } from '$lib/ui/ref/range-words';
   import { srcWords, count } from '$lib/ui/ref/src-words';
@@ -238,6 +238,8 @@
   const wdValue = (p: string) => { const w = d.elsewhere?.wikidata; return w && !w.unanswered && w.item === d.ids.wikidata ? (w.ids.find((x) => x.p === p)?.v ?? null) : null; };
   /** A climate read from few records (round eighty-two; `$core/few-records`): marked on the figures and in the climate section, nothing removed. */
   const few = $derived(fewRecords(d.climate as { status: string; records?: number; cells?: number }));
+  /** Round 395 (the owner's D229): the records, where they are too few for a zone and the page would else have shown one. */
+  const fewN = $derived(extremesShown && d.climate.status === 'ok' ? tooFewForZone(d.climate.records) : null);
   /** A climate from records placed only to within 30 km (round 108; `$core/coarse`): marked on the strip, said in the Climate section. */
   const coarse = $derived(d.climate.status === 'ok' ? (d.climate.coarse ?? null) : null);
   // Round 269 (UX-5 4.1, points 1 and 4; amendments 5 to 7): the identity line under the names and the trust line under the
@@ -260,7 +262,8 @@
     const m = kewArea?.match(/\(([^()]+)\)/);
     const place = d.climate.status === 'ok' ? d.climate.place : null;
     if (!m || !place) return null;
-    const named = m[1].trim();
+    // Round 395: the name alone, without the word that joined it to the area before the bracket ("Texas to NE. Mexico (and Jalisco)").
+    const named = m[1].trim().replace(/^(?:and|also|incl(?:uding|\.)?)\s+/i, '');
     return place.toLowerCase().includes(named.toLowerCase()) ? null : { named, place };
   });
   // Round 178 (finding 69.2 c): a hybrid's records inside Kew's range may be planted; the page says so where it reads a climate.
@@ -279,7 +282,7 @@
   const headIn = $derived({ name: d.name, common: common[0] ?? null, climate: d.climate.status === 'ok' ? { status: 'ok', months: d.climate.months, records: d.climate.records, extremes: d.climate.extremes ?? null, annualRain: d.climate.annualRain ?? null } : { status: unchecked ? 'unchecked' : d.climate.status }, native: d.distribution.native.length, photos: photos.length, summary: !!d.summary, kew: (d.distribution.kew as { lifeform?: string | null; climate?: string | null; area?: string | null } | undefined) ?? null, nativeNames: d.distribution.native.map((r) => unitName(r.name)), synonyms, records: d.distribution.native.length && d.occurrences?.rangeTested !== false ? d.occurrences?.nOpenInRange : undefined }); // "in its range" only where a native range was tested (rule 3)
   // Round 114 (SPECIES 18 d): "Habitat in brief", and the title and description from the same figures.
   const headCommon = $derived(commonOf(headIn));
-  const briefIn = $derived({ name: d.name.scientific, months: d.climate.status === 'ok' ? d.climate.months : null, annualRain: d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null, extremes: extremesShown && d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, hardiness: extremesShown ? (d.hardiness ?? null) : null, kewClimate: (d.distribution as { kew?: { climate?: string } }).kew?.climate ?? null, native: d.distribution.native.map((r) => unitName(r.name)), src: d.climate.status === 'ok' ? d.climate.src : null, spot: d.climate.status === 'ok' ? (d.climate.place ?? null) : null, landFraction: extremesShown && d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, few, coarse, noZone: !!zoneWhy });
+  const briefIn = $derived({ name: d.name.scientific, months: d.climate.status === 'ok' ? d.climate.months : null, annualRain: d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null, extremes: extremesShown && d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, hardiness: extremesShown ? (d.hardiness ?? null) : null, kewClimate: (d.distribution as { kew?: { climate?: string } }).kew?.climate ?? null, native: d.distribution.native.map((r) => unitName(r.name)), src: d.climate.status === 'ok' ? d.climate.src : null, spot: d.climate.status === 'ok' ? (d.climate.place ?? null) : null, landFraction: extremesShown && d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, few, coarse, noZone: !!zoneWhy, tooFew: fewN });
   // Round 115 (SPECIES 18 b): "What it is" in the header, and the chips.
   let whatOpen = $state(false);
   let namesOpen = $state(false);
@@ -291,6 +294,8 @@
   let listsOpen = $state<Record<string, boolean>>({});
   let revOpen = $state(false);
   const zoneChip = $derived.by(() => {
+    // Round 395 (the owner's D229): too few records for a zone, said in the zone's own place.
+    if (fewN) return { label: null, value: tooFewWords(fewN), href: '#hardiness', words: undefined };
     // Round 376 (the reviewer's reply 92): no zone from a weather cell part sea, said under the name and why on its tap.
     if (extremesShown && d.climate.status === 'ok' && isPartSea(d.climate.landFraction)) return { label: HABITAT_ZONE, value: 'not given', href: '#hardiness', words: NO_ZONE_SEA };
     if (!extremesShown || !d.hardiness?.usda) return null;
@@ -482,7 +487,7 @@
     // The stage-2 sections are each a <section> with its id, its heading inside it (round eighty-seven, stage 2).
     // Read again at each scroll (round 241, the owner's note of 8 December 2026): a section drawn after the page started,
     // From growers among them, was never in a list read once here, so the tab before it stayed marked through it.
-    const headsNow = () => [...document.querySelectorAll<HTMLElement>('h2.sec[id], section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hardiness', 's-climate', 's-habitat', 's-ground', 's-photos', 's-photos-open', 's-research', 's-related', 's-growers', 's-registers', 's-facts'].includes(h.id));
+    const headsNow = () => [...document.querySelectorAll<HTMLElement>('h2.sec[id], #hard-t, section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hard-t', 'hardiness', 's-climate', 's-habitat', 's-ground', 's-photos', 's-photos-open', 's-research', 's-related', 's-growers', 's-registers', 's-facts'].includes(h.id));
     const first = headsNow();
     if (!first.length) return;
     // The line a heading counts as passed at: where a tab's jump puts it, the page's scroll padding (the top bar) and the
@@ -493,17 +498,16 @@
     const lineNow = () => (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(first[0]).scrollMarginTop) || 110) + 8;
     const onScroll = () => {
       const prev = active;
-      const heads = headsNow();
+      // Round 395: as they stand on the page, not in the markup. On a wide page The year is drawn above How cold it gets
+      // and stands after it in the markup, so the index marked The year all through How cold.
+      const heads = headsNow().map((h) => ({ h, r: h.getBoundingClientRect() })).filter((x) => x.r.height > 0).sort((a, b) => a.r.top - b.r.top);
       const line = lineNow();
       let cur = '';
-      for (const h of heads) {
-        const r = h.getBoundingClientRect();
-        if (r.height > 0 && r.top <= line) cur = h.id; // a heading that is not rendered measures 0,0 and must not count as passed
-      }
+      // A heading that is not rendered measures 0,0 and must not count as passed; How cold's own heading stands over its section.
+      for (const { h, r } of heads) if (r.top <= line) cur = h.id === 'hard-t' ? 'hardiness' : h.id;
       // At the foot of the page the last sections' headings can never reach the line: the last one is marked there, and a
       // tab just tapped stays marked while its scroll settles (round sixty; visitor 9).
-      const rendered = heads.filter((h) => h.getBoundingClientRect().height > 0);
-      if (rendered.length && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = rendered[rendered.length - 1].id;
+      if (heads.length && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = heads[heads.length - 1].h.id;
       if (tapped && Date.now() - tapped.at < 1200) cur = tapped.id;
       active = cur;
       if (cur === prev) return;
@@ -624,7 +628,7 @@
   }
   // The site once loaded; before that (and on the server) the hemisphere cookie, so a southern grower never sees northern months first.
   const readerLat = $derived(readerLatOf(data.hemiLat));
-  const sheetIn = $derived({ readerLat, landFraction: d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, scientific: d.name.scientific, climateStatus: unchecked ? ('unchecked' as const) : d.climate.status, family: d.name.family, months: d.climate.status === 'ok' ? d.climate.months : null, p10: d.climate.status === 'ok' ? d.climate.p10 : null, p90: d.climate.status === 'ok' ? d.climate.p90 : null, annualP10: d.climate.status === 'ok' ? (d.climate.annualRain?.p10 ?? null) : null, annualP90: d.climate.status === 'ok' ? (d.climate.annualRain?.p90 ?? null) : null, annualP50: d.climate.status === 'ok' ? (d.climate.annualRain?.p50 ?? null) : null, extremes: d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, extremesStatus: d.climate.status === 'ok' ? d.climate.extremesStatus : null, extremesLapse: d.climate.status === 'ok' ? (d.climate.extremesLapse ?? null) : null, lat: habitatLatOf(d), units: u, kew: d.distribution.kew ?? null });
+  const sheetIn = $derived({ readerLat, records: d.climate.status === 'ok' ? d.climate.records : null, landFraction: d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, scientific: d.name.scientific, climateStatus: unchecked ? ('unchecked' as const) : d.climate.status, family: d.name.family, months: d.climate.status === 'ok' ? d.climate.months : null, p10: d.climate.status === 'ok' ? d.climate.p10 : null, p90: d.climate.status === 'ok' ? d.climate.p90 : null, annualP10: d.climate.status === 'ok' ? (d.climate.annualRain?.p10 ?? null) : null, annualP90: d.climate.status === 'ok' ? (d.climate.annualRain?.p90 ?? null) : null, annualP50: d.climate.status === 'ok' ? (d.climate.annualRain?.p50 ?? null) : null, extremes: d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, extremesStatus: d.climate.status === 'ok' ? d.climate.extremesStatus : null, extremesLapse: d.climate.status === 'ok' ? (d.climate.extremesLapse ?? null) : null, lat: habitatLatOf(d), units: u, kew: d.distribution.kew ?? null });
   const sheet = $derived(cultivationSheet(sheetIn));
   // Round 201 (the review hand-off's 81; decision 10): searches of the sites where growers write, chosen by rule from Kew's family and words and the native range.
   const writeSites = $derived(growersSites({ family: d.name.family, lifeform: d.distribution.kew?.lifeform, climate: d.distribution.kew?.climate, native: d.distribution.native }, d.name.scientific));
@@ -710,7 +714,7 @@
   const gReports = $derived(data.growers?.cards?.length ?? 0);
   const gGuide = $derived(!!data.growers?.guide);
   /** Round 161 (the look hand-off's 55 d): the habitat's figures set beside three of the growers' tiles; none without a climate. */
-  const growHabitat = $derived(d.climate.status === 'ok' ? { rain: rain(d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0), u), fog: (d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0)) < FOG_RAIN_MM, low: d.climate.extremes ? temp(d.climate.extremes.minAbs, u, 1) : null, years: d.climate.extremes?.years ?? null , read: ((l) => (l ? sourceLineText(l) : undefined))(sourceLineOf(sixPropsOf(d)?.src)) } : null);
+  const growHabitat = $derived(d.climate.status === 'ok' ? { rain: rain(d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0), u), fog: (d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0)) < FOG_RAIN_MM, low: d.climate.extremes ? [temp(d.climate.extremes.minAbs, u, 1), fromRecords(d.climate.records)].filter(Boolean).join(' ') : null, years: d.climate.extremes?.years ?? null , read: ((l) => (l ? sourceLineText(l) : undefined))(sourceLineOf(sixPropsOf(d)?.src)) } : null);
   /** Round 160: the genus's species that hold a habitat climate, for the band on a page with none. */
   const genusClimate = $derived(data.genusClimate ? { name: genusName, n: data.genusClimate, href: '#s-related' } : null);
   const genusExcerpt = $derived(data.genusRecord?.summary ? firstSentences(data.genusRecord.summary.text, 3) : null);
@@ -797,6 +801,8 @@
   let citeCopied = $state(false);
   async function copyCite() { try { await navigator.clipboard.writeText(citeText); citeCopied = true; setTimeout(() => (citeCopied = false), 2000); } catch { /* the text is on the page to select */ } }
   const grownSlugs = $derived(new Set(collection.ready ? growing(collection.accessions).map(plantSlug) : []));
+  /** An elevation in the reader's units, as the Ground card writes it. */
+  const elev = (m: number) => (u === 'us' ? `${Math.round(m * 3.28084).toLocaleString('en-GB')}\u00a0ft` : `${m.toLocaleString('en-GB')}\u00a0m`);
   const groundM = $derived(d.climate.status === 'ok' ? elevationOf(d.climate.src.elevation) : null);
   const youFirst = <T extends { slug: string }>(xs: T[]): T[] => [...xs.filter((x) => grownSlugs.has(x.slug)), ...xs.filter((x) => !grownSlugs.has(x.slug))];
   const markerHow = (how: string) => (how.toLowerCase().startsWith('the map marker: ') ? how.charAt(0).toUpperCase() + how.slice(1) : `The map marker: ${how}`);
@@ -809,7 +815,7 @@
         asCultigen,
         record:
           d.climate.status === 'ok' && d.climate.extremes
-            ? { lowC: d.climate.extremes.minAbs, year: lowYear(d.climate.extremes.minAbs, d.climate.extremes.lows), frost: frostWording(d.climate.extremes, d.climate.landFraction) }
+            ? { lowC: d.climate.extremes.minAbs, year: lowYear(d.climate.extremes.minAbs, d.climate.extremes.lows), frost: frostWording(d.climate.extremes, d.climate.landFraction), from: fromRecords(d.climate.records) }
             : null,
         seasonLead: seasonRow?.plain?.closed ?? null,
         site: site.current ? (site.current.name ?? 'your location') : null,
@@ -997,7 +1003,7 @@
       <FollowButton slug={d.slug} name={d.name.scientific} gbifKey={d.ids.gbif} />
       <CompareButton slug={d.slug} name={d.name.scientific} />
       {#if !sowFirst}{@render sow()}{/if}
-      {#if d.climate.status === 'ok'}<ShareCard input={{ units: u, name: d.name.scientific, family: d.name.family, origin: d.distribution.native.map((r) => unitName(r.name)), slug: d.slug, cells: d.climate.cells, areas: !!coarse, south: sheet.year?.south, climate: { months: d.climate.months, p10: d.climate.p10, p90: d.climate.p90, cells: d.climate.cells, extremes: d.climate.extremes ?? null }, extremesStatus: d.climate.extremesStatus ?? null, extremesLapse: d.climate.extremesLapse ?? null, annualRain: d.climate.annualRain ?? null }} />{/if}
+      {#if d.climate.status === 'ok'}<ShareCard input={{ units: u, name: d.name.scientific, family: d.name.family, origin: d.distribution.native.map((r) => unitName(r.name)), slug: d.slug, cells: d.climate.cells, areas: !!coarse, south: sheet.year?.south, records: d.climate.records, climate: { months: d.climate.months, p10: d.climate.p10, p90: d.climate.p90, cells: d.climate.cells, extremes: d.climate.extremes ?? null }, extremesStatus: d.climate.extremesStatus ?? null, extremesLapse: d.climate.extremesLapse ?? null, annualRain: d.climate.annualRain ?? null }} />{/if}
     </span>
   {/snippet}
   <div class="spgrid">
@@ -1029,7 +1035,7 @@
   <div class="idcard" class:nophoto={!hero}>
     <div class="who">
       <!-- The trail of the reference: the family, the genus, and where the species stands in the genus's row. -->
-      <div class="crumbrow"><div class="viewsw" role="group" aria-label="How much of the page is open"><button type="button" class="vbrief" aria-pressed={!full} onclick={() => setView(false)}>Brief</button><button type="button" class="vfull" aria-pressed={full} onclick={() => setView(true)}>Full</button></div><p class="spcrumb plain"><span class="trail">{#if d.name.family}<a href="/family/{slugify(d.name.family)}">{d.name.family}</a>{' › '}{/if}<a href="/genus/{genusSlug}"><i>{genusName}</i></a>{#if data.genusAt && data.genusAt.of > 1}{' › '}{data.genusAt.n} of {data.genusAt.of}{/if}</span>{#if !collection.ready}<span class="yougrow1 hint" aria-hidden="true"><span>You grow 1</span>{' · '}<span class="accno">2026-0001</span>{' '}›</span>{/if}{#if collection.ready && mine.length}<!-- Round 186 (the review hand-off's 71.5): a species the reader grows says so on its first screen, drawn on the device once the collection opens, in a line that is there for every visitor. --><span class="yougrow1" id="you-grow"><a href="#s-cultivation">You grow {mine.length}</a>{#each mine.slice(0, 3) as a (a.id)}{' · '}<a class="accno" href={plantHref(a)} title={a.status !== 'growing' ? a.status : 'yours'}>{accNo(a)}</a>{/each}{#if mine.length > 3}<span class="more">{' '}+{mine.length - 3}</span>{/if}{' '}›</span>{/if}{#if gReports || gGuide}<a class="gchip hit" id="growers-chip" href="#s-growers">{#if gReports}<span class="gl">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"}</span><span class="gs">{gReports} report{gReports === 1 ? '' : 's'}</span>{/if}{#if gReports && gGuide}{' · '}{/if}{#if gGuide}1 guide{/if} ›</a>{/if}</p></div>
+      <div class="crumbrow"><div class="viewsw" role="group" aria-label="How much of the page is open"><button type="button" class="vbrief" aria-pressed={!full} onclick={() => setView(false)}>Brief</button><button type="button" class="vfull" aria-pressed={full} onclick={() => setView(true)}>Full</button></div><p class="spcrumb plain"><span class="trail">{#if d.name.family}<a href="/family/{slugify(d.name.family)}">{d.name.family}</a>{' › '}{/if}<a href="/genus/{genusSlug}">{#if data.genusAt && data.genusAt.of > 1}{data.genusAt.of.toLocaleString('en-GB')} species in <i>{genusName}</i>{:else}<i>{genusName}</i>{/if}</a></span>{#if !collection.ready}<span class="yougrow1 hint" aria-hidden="true"><span>You grow 1</span>{' · '}<span class="accno">2026-0001</span>{' '}›</span>{/if}{#if collection.ready && mine.length}<!-- Round 186 (the review hand-off's 71.5): a species the reader grows says so on its first screen, drawn on the device once the collection opens, in a line that is there for every visitor. --><span class="yougrow1" id="you-grow"><a href="#s-cultivation">You grow {mine.length}</a>{#each mine.slice(0, 3) as a (a.id)}{' · '}<a class="accno" href={plantHref(a)} title={a.status !== 'growing' ? a.status : 'yours'}>{accNo(a)}</a>{/each}{#if mine.length > 3}<span class="more">{' '}+{mine.length - 3}</span>{/if}{' '}›</span>{/if}{#if gReports || gGuide}<a class="gchip hit" id="growers-chip" href="#s-growers">{#if gReports}<span class="gl">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"}</span><span class="gs">{gReports} report{gReports === 1 ? '' : 's'}</span>{/if}{#if gReports && gGuide}{' · '}{/if}{#if gGuide}1 guide{/if} ›</a>{/if}</p></div>
       <h1 class="sci"><SpeciesName name={d.name.scientific} authorship={d.name.authorship} /></h1>
       <!-- Up to three common names, a middle dot between them; the rest a tap away (round 156). -->
       {#if common.length || d.name.status !== 'accepted'}<p class="vern">
@@ -1039,7 +1045,7 @@
       <!-- Round 269 (UX-5 4.1, point 1; amendment 7): the identity line, Kew's life form and the native regions, from
            src/lib/ui/ref/identity-words.ts. -->
       <!-- Round 358 (Design, 4.2): the habitat zone ends the same line; it stood as a chip under it (round 178). -->
-      {#if identity || zoneChip}<div class="idrow">{@html identity ?? ''}{#if zoneChip}{#if identity}{' · '}{/if}<span class="chip-usda"><Term k="usda">{zoneChip.label}</Term> <a href={zoneChip.href} title={zoneChip.words}>{zoneChip.value}{#if zoneChip.words}<span class="vh">{zoneChip.words.startsWith(zoneChip.value) ? zoneChip.words.slice(zoneChip.value.length) : `: ${zoneChip.words}`}</span>{/if}</a></span>{/if}</div>{/if}
+      {#if identity || zoneChip}<div class="idrow">{@html identity ?? ''}{#if zoneChip}{#if identity}{' · '}{/if}<span class="chip-usda" class:few={!zoneChip.label}>{#if zoneChip.label}<Term k="usda">{zoneChip.label}</Term>{' '}{/if}<a href={zoneChip.href} title={zoneChip.words}>{zoneChip.value}{#if zoneChip.words}<span class="vh">{zoneChip.words.startsWith(zoneChip.value) ? zoneChip.words.slice(zoneChip.value.length) : `: ${zoneChip.words}`}</span>{/if}</a></span>{/if}</div>{/if}
       <!-- Its other names, as the record holds them; the whole list under Names and registers (round eighty-seven). -->
       {#if (gbifOwn && d.name.gbif) || synonyms.length}<p class="also">Also called {#if gbifOwn && d.name.gbif}<i class="sciname">{d.name.gbif.scientific}</i> (GBIF's name){#if synonyms.length}{', '}{/if}{/if}{#each synonyms.slice(0, 2) as n, i (n)}{i ? ', ' : ''}<i class="sciname">{n}</i>{/each}{#if synonyms.length > 2}, and <a href="#s-registers">{synonyms.length - 2} more</a>{/if}.</p>{/if}
       <!-- Round 381: the parts Kew accepts within the species, never among its other names; all of them under Names and registers. -->
@@ -1222,7 +1228,7 @@
     <!-- The habitat's hardiness, its two scales beside "neither is a tested hardiness of the plant"; the grower's own place
          against the cold floor under it (round fifty, 3; under the figures until round 106). -->
     {#if coldDrawn}<Fold id="s-cold" hid="hard-t" hclass="hsec" line={lines.cold} anchors={['hardiness', 'rhs-night', 'zone-why']}>{#snippet heading()}How cold it gets{/snippet}
-        <Hardiness heading={false} alike={d.climate.alike ?? null} land={d.climate.landFraction ?? null} hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />{#if data.coldLine}<div class="spotcold" data-units={u}>{@html data.coldLine}</div>{/if}
+        <Hardiness heading={false} alike={d.climate.alike ?? null} land={d.climate.landFraction ?? null} records={d.climate.records} hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />{#if data.coldLine}<div class="spotcold" data-units={u}>{@html data.coldLine}</div>{/if}
     </Fold>{/if}
     {#if placeLine}
       <a class="placeline" href={placeLine.href}>{placeLine.text}<span class="chev">›</span></a>
@@ -1255,10 +1261,10 @@
     {#if coarse}<p class="notice small" id="coarse-records">{coarseSentence(coarse, d.climate.records)} <a class="help" href="/about/how#coarse">The rule</a>.</p>{/if}<!-- round 108 -->
     {#if few}<p class="notice small" id="few-records">{fewRecordsSentence(few, kewArea)} <a class="help" href="/about/how#few">The rule</a>.</p>{/if}<!-- linked to its rule, as the other notices are (round eighty-six; review P's P11) -->
     <!-- Round 118 (SPECIES 19): the year panel, three charts and four thin rows on one month axis, Chart | Table, the halves. -->
-    <Late name="YearPanel" props={() => ({ months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, lat: okClimate().at.lat, shift: myShift, ask: askSide, floorC: okClimate().extremes?.minP01 ?? null, yearLowC: meanOfLows(okClimate().extremes?.lows), alike: okClimate().alike ?? null, land: okClimate().landFraction ?? null, annualMm: okClimate().annualRain?.p50 ?? null, units: u, year: sheet.year ?? null, dossierKey: d.key, name: d.name.scientific, src: `CHELSA V2.1, 1981–2010; ${count(okClimate().cells)} ${coarse ? 'areas' : 'cells'}`, plants: mine, slug: d.slug, busFrom })} />
+    <Late name="YearPanel" props={() => ({ months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, lat: okClimate().at.lat, shift: myShift, ask: askSide, floorC: okClimate().extremes?.minP01 ?? null, yearLowC: meanOfLows(okClimate().extremes?.lows), alike: okClimate().alike ?? null, land: okClimate().landFraction ?? null, annualMm: okClimate().annualRain?.p50 ?? null, records: okClimate().records, units: u, year: sheet.year ?? null, dossierKey: d.key, name: d.name.scientific, src: `CHELSA V2.1, 1981–2010; ${count(okClimate().cells)} ${coarse ? 'areas' : 'cells'}`, plants: mine, slug: d.slug, busFrom })} />
     {#if glance && sheet.year}
       <!-- One line on whose months are shown (round 158). -->
-      <p class="small muted yhemi" id="year-hemi">{#if !sheet.year.shiftable}The habitat's own months: it lies too near the equator, or its warmth changes too little, for them to be moved to your hemisphere.{:else if askSide}The habitat's own months ({sheet.year.south ? 'southern' : 'northern'} hemisphere). <HemiChoice />{:else}{myShift ? 'Your hemisphere is not the habitat\'s: "My months" above draws the charts in yours, and "Show in my months" moves the folded chart by six months.' : 'Your hemisphere is the habitat\'s, so its months are yours.'}{' '}{#if readerFrom === 'site'}Your hemisphere from your location.{:else if readerFrom === 'cookie'}Your hemisphere as this device keeps it.{:else if readerFrom === 'places'}Your hemisphere from your spaces.{:else}<HemiChoice />{/if}{/if}</p>
+      <p class="small muted yhemi" id="year-hemi">{#if !sheet.year.shiftable}The habitat's own months: it lies too near the equator, or its warmth changes too little, for them to be moved to your hemisphere.{:else if askSide}The habitat's own months ({sheet.year.south ? 'southern' : 'northern'} hemisphere). <HemiChoice />{:else}{myShift ? 'Your hemisphere is not the habitat\'s, so the charts are moved six months, into yours. "Its months" above shows the habitat\'s own, and "Show in my months" turned off does so in the folded chart.' : 'Your hemisphere is the habitat\'s, so its months are yours.'}{' '}{#if readerFrom === 'site'}Your hemisphere from your location.{:else if readerFrom === 'cookie'}Your hemisphere as this device keeps it.{:else if readerFrom === 'places'}Your hemisphere from your spaces.{:else}<HemiChoice />{/if}{/if}</p>
     {/if}
     <details class="figures" id="one-chart-fold">
       <summary>The year as one chart</summary>
@@ -1275,7 +1281,7 @@
     {#if koppenShown}
       <details class="figures" id="climate-class-fold">
         <summary>Climate class and the Walter–Lieth diagram</summary>
-        <Late name="Koppen" props={() => ({ koppen: d.koppen, months: okClimate().months, cells: okClimate().cells, areas: !!coarse, src: srcWords(okClimate().src.normals), units: u })} />
+        <Late name="Koppen" props={() => ({ koppen: d.koppen, months: okClimate().months, cells: okClimate().cells, areas: !!coarse, src: srcWords(okClimate().src.normals), south: sheet.year?.south ?? null, units: u })} />
       </details>
     {/if}
     <!-- "Figures by month" is the year panel's Table since round 118 (SPECIES 19). -->
@@ -1315,7 +1321,7 @@
     <summary>Evidence used, and what was left out</summary>
   <div class="factgrid" id="evidence-grid">
     <!-- Round 117 (SPECIES 22): the ground, as the Ground answer gives it, with what is not read yet (rule 2). -->
-    {#if d.climate.status === 'ok'}<div class="wide" id="ground"><b>Ground</b>{#if groundM != null}{groundM.toLocaleString('en-GB')}&nbsp;m, the elevation of the typical cell<span class="small muted">{' · '}ETOPO 2022, the cell's mean</span>{:else}Not in this page's record{/if}<span class="small muted">{' · '}{#if d.climate.status === 'ok' && d.climate.elevationRange}the range across the cells is above{:else}the range across the cells: not in the reference yet{/if}</span></div>{/if}
+    {#if d.climate.status === 'ok'}<div class="wide" id="ground"><b>Ground</b>{#if groundM != null}{elev(groundM)}, the elevation of the typical cell<span class="small muted">{' · '}ETOPO 2022, the cell's mean</span>{:else}Not in this page's record{/if}<span class="small muted">{' · '}{#if d.climate.status === 'ok' && d.climate.elevationRange}the range across the cells is above{:else}the range across the cells: not in the reference yet{/if}</span></div>{/if}
     <div class:wide={longRange}><b>Native</b>{#if d.distribution.native.length}{d.distribution.native.map((r) => unitName(r.name)).join(', ')}{#if cultigen}{asCultigen}<span class="small muted" id="cultigen-note">{' · '}Kew's World Checklist lists it only as a cultigen (its words below): the region is where the crop comes from, not a wild range</span>{/if}{#if d.distribution.verified === false}<span class="small muted">{' · '}stated native by a national checklist, not by WCVP: unverified</span>{/if}{:else if d.distribution.reported?.length}<span class="muted">Not verified.</span><span class="small muted">{' '}Reported present (native status not stated): {d.distribution.reported.map((r) => unitName(r.name)).join(', ')}</span>{:else}{distWords}{/if}{#if d.distribution.introduced.length}<span class="small muted">{' · '}introduced: {#if d.distribution.introduced.length > FOLD_AT}{d.distribution.introduced.length} regions, <a href="#introduced">listed above</a>{:else}{d.distribution.introduced.map((r) => unitName(r.name)).join(', ')}{/if}</span>{/if}{#if d.distribution.native.length || d.distribution.introduced.length || d.distribution.reported?.length}<span class="small muted" id="units-note">{' · '}{UNITS_NOTE} (<a class="help" href="/about/how#regions">how</a>).</span>{/if}</div>
     {#if d.centroid}<div class:wide={longRange}><b>Map marker</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}in the densest population, {d.centroid.n} records ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
     <!-- A range Kew files under another of the species' names says which (round sixty-eight). -->
@@ -1361,11 +1367,10 @@
         {#if d.climate.status === 'ok' && d.climate.elevationRange}
           {@const er = d.climate.elevationRange}
           {@const top = Math.max(100, Math.ceil((er.p90 * 1.12) / (er.p90 > 2000 ? 1000 : er.p90 > 500 ? 500 : 100)) * (er.p90 > 2000 ? 1000 : er.p90 > 500 ? 500 : 100))}
-          {@const ex = (m: number) => (u === 'us' ? `${Math.round(m * 3.28084).toLocaleString('en-GB')}\u00a0ft` : `${m.toLocaleString('en-GB')}\u00a0m`)}
           <div class="wide" id="elevation-strip"><b>Elevation across the range</b>
             <div class="estrip" aria-hidden="true"><span class="ebar" style="left: {(Math.max(0, er.p10) / top) * 100}%; width: {((er.p90 - Math.max(0, er.p10)) / top) * 100}%"></span><span class="emed" style="left: {(Math.max(0, er.p50) / top) * 100}%"></span></div>
-            <span class="elabs"><span>10th percentile {ex(er.p10)}</span><span>median {ex(er.p50)}</span><span>90th percentile {ex(er.p90)}</span></span>
-            <span class="small muted">{' · '}ETOPO 2022, across {er.cells.toLocaleString('en-GB')} cells, on a scale from 0 to {ex(top)}</span></div>
+            <!-- Round 395: one line of words, lowest first. Spread to the bar's ends, the median's label stood under the bar's right end on a phone. --><span class="elabs"><span>10th percentile {elev(er.p10)}</span> · <span>median {elev(er.p50)}</span> · <span>90th percentile {elev(er.p90)}</span></span>
+            <span class="small muted">{' · '}ETOPO 2022, across {er.cells.toLocaleString('en-GB')} cells, on a scale from 0 to {elev(top)}</span></div>
         {/if}
         {#if d.centroid}<div class="wide"><b>Densest part</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}the map's marker, {d.centroid.n} records ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
         {#if d.distribution.introduced.length}<div class="wide" id="introduced"><b>Introduced in</b>{d.distribution.introduced.slice(0, FOLD_AT).map((r) => unitName(r.name)).join(', ')}{#if d.distribution.introduced.length > FOLD_AT}<span class="foldrest" hidden={!listsOpen.introduced}>, {d.distribution.introduced.slice(FOLD_AT).map((r) => unitName(r.name)).join(', ')}</span>{/if}{@render more('introduced', d.distribution.introduced.length)}<span class="small muted">{' · '}WCVP, RBG Kew</span></div>{/if}{#if data.wildRows}{@html data.wildRows}{/if}
@@ -1428,7 +1433,7 @@
       {#await import('$lib/ui/ref/GrowingPanels.svelte')}
         <div class="gp-wait" aria-hidden="true"></div>
       {:then { default: GrowingPanels }}
-        <GrowingPanels months={d.climate.months} lat={d.climate.at.lat} floorC={d.climate.extremes?.minP01 ?? null} yearLowC={meanOfLows(d.climate.extremes?.lows)} alike={d.climate.alike ?? null} land={d.climate.landFraction ?? null} annualMm={d.climate.annualRain?.p50 ?? null} units={u} plants={mine} slug={d.slug} />
+        <GrowingPanels months={d.climate.months} lat={d.climate.at.lat} floorC={d.climate.extremes?.minP01 ?? null} yearLowC={meanOfLows(d.climate.extremes?.lows)} alike={d.climate.alike ?? null} land={d.climate.landFraction ?? null} annualMm={d.climate.annualRain?.p50 ?? null} records={d.climate.records} units={u} plants={mine} slug={d.slug} />
       {/await}
     {/if}
     {#if sheetCards.length}
@@ -1667,7 +1672,7 @@
   {#if !papers.length && !litOff}
     <!-- Round 265 (item 8): on a phone, no work is one quiet line in Literature's place, in the record's words. -->
     {@const oa = d.upstream['openalex']}
-    <p class="quietline" id="literature-quiet">Literature · {refused('openalex') ? `${oa?.status === 'skipped' ? 'not asked' : 'not checked'}: OpenAlex ${notAnswered(oa?.status)} when this page was built` : `OpenAlex lists no paper naming this species${oa?.at || oa?.asOf ? `, asked ${localDateOf(oa?.asOf ?? oa?.at ?? '') ?? oa?.asOf ?? oa?.at}` : ''}`}</p>
+    <p class="quietline" id="literature-quiet">Literature · {refused('openalex') ? `${oa?.status === 'skipped' ? 'not asked' : 'not checked'}: OpenAlex ${notAnswered(oa?.status)} when this page was built` : `OpenAlex lists no paper with this name in its title${askedDay(oa) ? `, asked ${askedDay(oa)}` : ''}`}</p>
   {/if}
   {#if (refused('openalex') && !papers.length && !litOff) || papers.length}
   <section class="sband b-sunk" class:litquiet={!papers.length}>
@@ -1675,7 +1680,7 @@
   {#if refused('openalex') && !papers.length && !litOff}
     <!-- Literature off (round seventy-eight, the owner's decision 2) has no section: nothing is asked, and the record of
          sources says so, "not asked" with why (round eighty-two; the independent review's 23). A source that did not answer is said here. -->
-    <div class="notice"><b>{d.upstream['openalex']?.status === 'skipped' ? 'Not asked.' : 'Not checked.'}</b> OpenAlex {notAnswered(d.upstream['openalex']?.status)} when this page was built. Not a statement that no paper names this species.</div>
+    <div class="notice"><b>{d.upstream['openalex']?.status === 'skipped' ? 'Not asked.' : 'Not checked.'}</b> OpenAlex {notAnswered(d.upstream['openalex']?.status)} when this page was built. Not a statement that no paper has this name in its title.</div>
   {/if}
   {#if papers.length && !litNew}
     <p class="small muted" style="margin: 0 0 8px">Works whose title or abstract names <i>{d.name.scientific}</i>, most cited first, from OpenAlex (CC0). A mention, not a cultivation source: nothing on this page is taken from them.</p>
@@ -1687,7 +1692,7 @@
 
   {#if litNew && papers.length}
     <!-- Literature (round 133; SPECIES 23): after Names, the works whose title names the species, with a DOI. -->
-    <Literature name={d.name.scientific} papers={papers} counts={d.literatureCounts!} at={d.upstream['openalex']?.at} heading={false} />
+    <Literature name={d.name.scientific} papers={papers} counts={d.literatureCounts!} at={askedDay(d.upstream['openalex'])} heading={false} />
   {/if}
   </Fold>
   </section>
@@ -1698,7 +1703,7 @@
   <div class="facts">
     <!-- Round 157 (the look hand-off's 51): Family, Described by and Native to are said once, in "What it is". -->
     <!-- "Wild" only of records the rule tested against a native range (round sixty; words 20). -->
-    <div class="fact"><div class="lab">{d.occurrences.rangeTested === false || !d.distribution.native.length || cultigen ? 'Records' : 'Wild records'}</div><div class="v">{#if d.occurrences.nOpenInRange || d.occurrences.nRestrictedInRange}{d.occurrences.nOpenInRange + d.occurrences.nRestrictedInRange} {d.occurrences.rangeTested === false ? 'georeferenced' : 'in range'}<span class="small muted">{' · '}{d.occurrences.nOpenInRange} open{d.occurrences.rangeTested === false ? ' · range not tested' : ''}</span>{:else if unchecked || ['refused', 'error'].includes(d.upstream['gbif.occurrences']?.status ?? '')}{#if unchecked}<span class="muted">not asked</span><span class="small muted">{' · '}<a href="#records-unchecked">see the note at the top</a></span>{:else}<span class="muted">not checked</span>{/if}{:else if d.occurrences.rangeTested === false}<span class="muted">no georeferenced records · range not tested</span>{:else}<span class="muted">none in range{d.occurrences.nOutsideRange ? ` · ${d.occurrences.nOutsideRange} outside it` : ''}</span>{/if}</div></div>
+    <div class="fact"><div class="lab">{d.occurrences.rangeTested === false || !d.distribution.native.length || cultigen ? 'Records' : 'Wild records'}</div><div class="v">{#if d.occurrences.nOpenInRange || d.occurrences.nRestrictedInRange}{d.occurrences.nOpenInRange + d.occurrences.nRestrictedInRange} {d.occurrences.rangeTested === false ? 'georeferenced' : 'in range'}<span class="small muted">{' · '}{d.occurrences.nOpenInRange} open{d.occurrences.rangeTested === false ? ' · range not tested' : ''}</span>{:else if unchecked || ['refused', 'error'].includes(d.upstream['gbif.occurrences']?.status ?? '')}{#if unchecked}<span class="muted">not asked</span><span class="small muted">{' · '}<a href="#records-unchecked">see the note at the top</a></span>{:else}<span class="muted">not checked</span>{/if}{:else if d.occurrences.rangeTested === false}<span class="muted">no georeferenced records · range not tested</span>{:else}<span class="muted">none in range{d.occurrences.nOutsideRange ? ` · ${d.occurrences.nOutsideRange} outside it` : ''}</span>{/if}</div></div>{#if data.grown}<div class="fact" id="grown-count"><div class="lab">In cultivation</div><div class="v">{data.grown[0]}<span class="small muted"> {data.grown[1]}</span></div></div>{/if}
   </div>
   <!-- Kew's predicted extinction risk and the CITES status, in a short block of their own under the facts (round
        eighty-seven, stage 2; the sources agent's lines), each linking IUCN's or Species+'s page by the ids the page's own
@@ -2053,7 +2058,8 @@
   .estrip { position: relative; height: 10px; margin: 8px 0 6px; border-radius: 999px; background: var(--rule); }
   .estrip .ebar { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--m-ground); opacity: 0.55; }
   .estrip .emed { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--m-ground); border-radius: 2px; }
-  .elabs { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: var(--fs-sm); color: var(--ink2); }
+  .elabs { font-size: var(--fs-sm); color: var(--ink2); }
+  .elabs > span { white-space: nowrap; }
   /* Round 277: the ecoregions' line, server markup (src/lib/ui/ref/ecoregion-words.ts). */
   :global(.eco) { margin: 6px 0 10px; }
   :global(.eco .ecolead), :global(.eco .ecosrc) { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink2); font-variant-numeric: var(--figs); overflow-wrap: anywhere; }
@@ -2287,7 +2293,7 @@
   /* Round 269 (UX-5 4.1): the identity line, small and on one line where it fits, so the six stay on the first screen. */
   .idrow { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--ink2); }
   .idrow :global(.ident) { display: inline; margin: 0; }
-  .idrow .chip-usda { white-space: nowrap; }
+  .idrow .chip-usda:not(.few) { white-space: nowrap; }
   .idrow .chip-usda a { font-weight: 600; color: var(--ink); }
   /* Round 265 (item 3): the brief's "more", under 700 px only. */
   .briefmore { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }

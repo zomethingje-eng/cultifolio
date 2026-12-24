@@ -31,7 +31,7 @@
   import { readSpaces, viewOf, holdingOf, spaceFor, readSite, openWhere, whereBus, besideSaved, showOnCharts, type SpaceIn, type WhereView } from './lens-bus.svelte';
 
   let { climate, units, slug, plants = [], growing = 0, plantsHref }: {
-    climate: { months: ReadonlyArray<{ tmin: number; dli?: number }>; at: { lat: number }; extremes?: { lows?: { t: ReadonlyArray<number | null> } | null } | null };
+    climate: { records?: number | null; months: ReadonlyArray<{ tmin: number; dli?: number }>; at: { lat: number }; extremes?: { lows?: { t: ReadonlyArray<number | null> } | null } | null };
     units: Units;
     slug: string;
     /** The reader's plants of this species, and how many are growing, once the collection has opened. */
@@ -43,6 +43,8 @@
   const KINDS: ReadonlyArray<{ k: WhereView; label: string }> = [{ k: 'outdoors', label: 'Outdoors' }, { k: 'greenhouse', label: 'Greenhouse' }, { k: 'windowsill', label: 'Windowsill' }, { k: 'lights', label: 'Under lights' }];
   const INTRO = 'Each asks one or two figures. The answer appears here, and stays on this device unless you turn on sync.';
   const READING = 'Reading your location’s climate…', SEA = 'Your location’s cell has no land climate in the grid (it counts as sea), so nothing is compared.', UNREACHED = 'Your location’s climate was not reached just now, so nothing is compared.';
+  /** Round 395: outdoors, the way to the sheet, which takes the reader's own coldest night and holds the location too. */
+  const ADD_COLD = 'Add your coldest night';
   const NAME_MAX = 24;
 
   const habitat = $derived(besideHabitat(climate));
@@ -66,14 +68,14 @@
   function show(v: WhereView, id: string | null = null) { picked = v; pickedSpace = id; light = false; writeSetting('cultifolio.lensView', 'device', v); }
 
   // The reader's spaces that hold a figure their view compares.
-  const holds = (v: WhereView, c: BesideYours) => (v === 'greenhouse' ? c.floorC != null : v === 'windowsill' ? c.floorC != null || c.ppfd != null : v === 'lights' ? c.lightHours != null : false);
+  const holds = (v: WhereView, c: BesideYours) => (v === 'greenhouse' ? c.floorC != null : v === 'windowsill' ? c.floorC != null || c.ppfd != null : v === 'lights' ? c.lightHours != null : c.floorC != null); // round 395: outdoors, a garden's own coldest night
   const usable = $derived.by(() => {
     const out: Array<SpaceIn & { v: WhereView }> = [];
     if (mounted) for (const x of readSpaces()) { const v = viewOf(x) as WhereView | null; if (v && holds(v, x.c)) out.push({ ...x, v }); }
     return out;
   });
   const holding = $derived(collection?.ready ? holdingOf(plants.filter((a) => a.status === 'growing')) : new Set<string>());
-  const has = (v: WhereView) => (v === 'outdoors' ? mounted && !!siteStore.current : usable.some((x) => x.v === v));
+  const has = (v: WhereView) => (v === 'outdoors' && mounted && siteStore.current ? true : usable.some((x) => x.v === v));
   /** Shown: what the reader chose here; else the space their plant of this species is in; else the view used last; else the first held. */
   const view = $derived.by<WhereView | null>(() => {
     if (picked && has(picked)) return picked;
@@ -94,7 +96,7 @@
     void tries;
     const c = siteStore.current;
     site = null;
-    if (view !== 'outdoors' || !c) return;
+    if (view !== 'outdoors' || !c || here) return;
     let gone = false;
     void readSite(c).then((r) => { if (!gone) site = r; });
     return () => { gone = true; };
@@ -102,7 +104,8 @@
 
   const nameOf = (x: SpaceIn & { v: WhereView }) => (x.l.name.trim().length <= NAME_MAX ? x.l.name : x.l.type === 'windowsill' || x.l.type === 'greenhouse' ? x.l.type : x.l.type === 'coldframe' ? 'cold frame' : 'space');
   const answer = $derived.by<{ cold: Beside | null; light: Beside | null; say?: string } | null>(() => {
-    if (view === 'outdoors') return { cold: site == null || typeof site === 'string' ? null : outdoorsBeside({ coldMonthC: Math.min(...site.map((m) => m.tmin)), habitat, units }), light: null, say: site == null ? READING : site === 'sea' ? SEA : site === 'unreached' ? UNREACHED : undefined };
+    // Round 395: the reader's own coldest night outdoors where a garden space holds one; else the location's averages.
+    if (view === 'outdoors' && !here) return { cold: site == null || typeof site === 'string' ? null : outdoorsBeside({ coldMonthC: Math.min(...site.map((m) => m.tmin)), habitat, units }), light: null, say: site == null ? READING : site === 'sea' ? SEA : site === 'unreached' ? UNREACHED : undefined };
     if (!here) return null;
     const name = nameOf(here), yours = here.c, lamp = here.v === 'lights';
     return { cold: coldBeside({ name, yours, habitat, units }), light: lamp && yours.ppfd == null && yours.lightHours != null ? lampBeside(yours.lightHours, days) : lightBeside({ name, yours, habitat, lamp }) };
@@ -183,7 +186,7 @@
   </div>
   <!-- One cell: what is shown, and until it stands, unseen under it, a sentence of its kind with its links and the note. -->
   <div class="cell">
-    {#if !settled}<div class="gh" aria-hidden="true">{#each room as g (g.k)}<div data-k={g.k}><p class="ans">{#each g.t as t, i (i)}{#if i}<span class="nm"></span>{/if}<span data-t={t}></span>{/each}</p>{#if g.line}<span class="pl"></span><span class="pn"></span>{/if}</div>{/each}<span class="gl links">{#each [coldLink, 'See it month by month', 'Change'] as t (t)}<span data-t={t}></span>{/each}<span class="two" data-t="Show its light"></span><span class="own" data-t="You grow one of these ›"></span></span><p class="close0" data-t={BESIDE_CLOSING}></p></div>{/if}
+    {#if !settled}<div class="gh" aria-hidden="true">{#each room as g (g.k)}<div data-k={g.k}><p class="ans">{#each g.t as t, i (i)}{#if i}<span class="nm"></span>{/if}<span data-t={t}></span>{/each}</p>{#if g.line}<span class="pl"></span><span class="pn"></span>{/if}</div>{/each}<span class="gl links">{#each [coldLink, 'See it month by month', 'Change'] as t (t)}<span class:ch={t === 'Change'} data-t={t}></span>{/each}<span class="ocn" data-t={ADD_COLD}></span><span class="two" data-t="Show its light"></span><span class="own" data-t="You grow one of these ›"></span></span><p class="close0" data-t={BESIDE_CLOSING}></p></div>{/if}
     <div class="said" class:wait={!settled}>
     <p class="ans" id="set-beside-answer" role="status">{#if text}{#each besideParts(text, said?.at) as s, i (i)}{#if s.k}<b class={s.k}>{s.t}</b>{:else}{s.t}{/if}{/each}{#if text === UNREACHED}{' '}<button type="button" class="linkish" onclick={() => tries++}>Try again</button>{/if}{:else}{INTRO}{/if}</p>
     {#if marks}<span class="pl" id="set-beside-marks" role="img" aria-label={names!.said}>{#if marks.lo != null}<i class="span" style:left="{marks.lo}%" style:width="{marks.hi! - marks.lo}%"></i>{/if}<i class="its" style:left="{marks.its}%"></i><i class="yo" style:left="{marks.yours}%"></i></span><span class="pn" class:stack={names!.stack} aria-hidden="true"><span style:left="{marks.yours}%" style:transform="translateX(-{marks.yours}%)">{names!.yours}</span><span class="b" style:left="{marks.its}%" style:transform="translateX(-{marks.its}%)">{names!.its}</span></span>{/if}
@@ -191,7 +194,7 @@
       <a href="#hardiness">{coldLink}</a>
       {#if text}
         <button type="button" class="linkish" onclick={charts}>See it month by month</button>
-        {#if view === 'outdoors'}<button type="button" class="linkish" aria-label="Change your location" onclick={() => void ask('outdoors')}>Change</button>{:else if editHref}<a href={editHref} aria-label="Change its figures">Change</a>{/if}
+        {#if view === 'outdoors' && !here}<button type="button" class="linkish" id="beside-add-cold" onclick={() => void ask('outdoors')}>{ADD_COLD}</button>{:else if editHref}<a href={editHref} aria-label="Change its figures">Change</a>{/if}
         {#if both}<button type="button" class="linkish" onclick={() => (light = !light)}>{onLight ? 'Show its temperature' : 'Show its light'}</button>{/if}
       {/if}
       {#if mine}<a href={plantsHref} class="mine">{mine}</a>{/if}
@@ -226,7 +229,8 @@
   .pn.stack .b { top: 1.3em; }
   /* The unseen sentence: drawn only where the device says which kind it last showed, and only that kind's. */
   .gh { visibility: hidden; pointer-events: none; }
-  :global(html:not([data-beside])) .gh, .gh [data-k], .gh .two, .gh .own { display: none; }
+  :global(html:not([data-beside])) .gh, .gh [data-k], .gh .two, .gh .own, .gh .ocn, :global(html[data-beside~='outdoors']) .gh .ch { display: none; }
+  :global(html[data-beside~='outdoors']) .gh .ocn { display: inline-flex; }
   :global(html[data-beside~='year']) .gh [data-k~='year'],
   :global(html[data-beside~='within']) .gh [data-k~='within'],
   :global(html[data-beside~='nearest']) .gh [data-k~='nearest'],

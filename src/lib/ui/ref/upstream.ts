@@ -7,6 +7,7 @@
 
 import { lapseSetAside } from '$core/lapse';
 import { readerWords } from './words';
+import { localDateOf } from '$core/dates';
 
 type Up = Record<string, { status: string; detail?: string } | undefined>;
 
@@ -33,6 +34,21 @@ export function registerDetail(status: string, text: string): string {
   const w = (UPSTREAM_WORD[status] ?? status).split(':')[0];
   const t = text.startsWith(`${w}: `) ? text.slice(w.length + 2) : text;
   return status === 'skipped' ? t.replace(/,? so (?:GBIF's records|they|it) (?:were|was) not asked(?: for (?:this one|this page|it))?(?=[.;]|$)/g, '') : t;
+}
+
+/**
+ * The day a source was asked, for every list on a page that gives one (round 395: "Where each figure comes from" said
+ * "read 2026-12-22", the day the page was worked out again, of a name "Where this page came from" said was fetched on
+ * 22 October). A file's own day first; then the day the row's words keep, since a build that asked nothing stamps the
+ * row with its own day: "filled", "fetched", and the earliest build it was carried from; the row's day last, on the
+ * reader's calendar. '' where none is known, or the source was not asked.
+ */
+export function askedDay(u: { status?: string; at?: string; asOf?: string; detail?: string } | null | undefined): string {
+  if (!u || u.status === 'skipped') return '';
+  if (u.asOf) return u.asOf;
+  const d = u.detail ?? '';
+  const kept = /\b(?:filled|names fetched) (\d{4}-\d{2}-\d{2})/.exec(d)?.[1] ?? [...d.matchAll(/carried from build of (\d{4}-\d{2}-\d{2})/g)].map((m) => m[1]).sort()[0];
+  return kept ?? (u.at ? (localDateOf(u.at) ?? '') : '');
 }
 
 /** Each recorded source in plain words, for Provenance's rows (the id stays beside it for anyone checking the file). */

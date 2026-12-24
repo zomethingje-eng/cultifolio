@@ -63,16 +63,14 @@ test('r106b 2: "Show in my months" for a northern reader moves the chart six mon
   const sw = page.getByRole('button', { name: 'Show in my months' });
   const cal = page.locator('figure.climo .cal');
   const desc = page.locator('figure.climo svg:visible desc');
-  await expect(sw).toHaveAttribute('aria-pressed', 'false');
-  await expect(cal).toHaveText('Habitat months, southern hemisphere');
-  await expect(desc).toContainText('Warmest months January and February');
   await expect(page.locator('#year-hemi')).toContainText('Your hemisphere is not the habitat\'s');
-  await sw.click();
+  // Round 395: it opens in the reader's months, as the panel above it does; the press shows the habitat's.
   await expect(sw).toHaveAttribute('aria-pressed', 'true');
   await expect(cal).toHaveText('Your months, northern hemisphere: the habitat\'s moved by six');
   await expect(desc).toContainText('Warmest months July and August');
   await expect(desc).toContainText('coldest month January');
   await sw.click();
+  await expect(sw).toHaveAttribute('aria-pressed', 'false');
   await expect(cal).toHaveText('Habitat months, southern hemisphere');
   await expect(desc).toContainText('Warmest months January and February');
 });

@@ -20,7 +20,7 @@
   import { LOCATION_WHY, PLACE_MIN, PLACE_MAX, shortPlace, type Place } from '$lib/weather/place';
   import { LENS_VIEWS, type LensView } from '$climate/lens-spaces';
   import { readSpaces, viewOf, showOnCharts, besideSaved, type SpaceIn, type WhereView } from '$lib/ui/ref/lens-bus.svelte';
-  import { WHERE_KINDS, emptyForm, readForm, spaceName, spaceRecord, savedWords, savedPlaceWords, type WhereKind } from './where-save';
+  import { WHERE_KINDS, emptyForm, readForm, readTemp, gardenRecord, savedGardenWords, spaceName, spaceRecord, savedWords, savedPlaceWords, type WhereKind } from './where-save';
 
   let { st }: { st: { open: boolean; kind: WhereKind | null; n: number; box: boolean } } = $props();
 
@@ -49,7 +49,7 @@
   const pathName = (x: SpaceIn) => collection.locationPath(x.l.id).map((l) => l.name).join(' › ');
   const tu = $derived(tempUnit(units.current));
   const space = $derived(kind && kind !== 'outdoors' ? readForm(kind, f, units.current) : null);
-  const name = $derived(kind && kind !== 'outdoors' ? spaceName(kind, f.glass, ready ? collection.locations.map((l) => l.name) : []) : '');
+  const name = $derived(kind ? spaceName(kind, f.glass, ready ? collection.locations.map((l) => l.name) : []) : '');
   const title = $derived(kind == null ? 'Where you grow' : kind === 'outdoors' ? 'Outdoors' : kind === 'greenhouse' ? 'A greenhouse or cold frame' : kind === 'windowsill' ? 'A windowsill' : 'Under lights');
 
   /** The year section opened, the place chosen under "Compare with", focus on that choice. */
@@ -111,6 +111,21 @@
       msg = `Not saved: ${(collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))).replace(/\.$/, '')}.`;
     } finally { busy = false; }
   }
+  /** Round 395: outdoors, the reader's own coldest night, asked only from the box that sets it beside the habitat's. */
+  const cold = $derived(readTemp(f.temp, units.current));
+  async function saveCold(e: SubmitEvent) {
+    e.preventDefault();
+    if (cold.v == null || busy) return;
+    const n = name, c = cold.v, u = units.current;
+    busy = true; msg = '';
+    try {
+      const rec = await collection.addLocation(gardenRecord(n, c));
+      pendingToast = () => toast.show(savedGardenWords(n, c, u), 8000, { label: 'Undo', run: () => void collection.removeLocation(rec.id) });
+      shown('outdoors', rec.id);
+    } catch (err) {
+      msg = `Not saved: ${(collection.lastWriteError ?? (err instanceof Error ? err.message : String(err))).replace(/\.$/, '')}.`;
+    } finally { busy = false; }
+  }
   /**
    * A place found by name: TownSearch's own ask (`/api/place`, OpenStreetMap's Nominatim from the server, on a press), in
    * the same words. Written here rather than imported: shared with Today and Settings, TownSearch became a chunk of its
@@ -168,6 +183,14 @@
         <p class="hint">{credit}.</p>
       {/if}
       <p class="hint">For this comparison, only the one-degree square around it is asked of this site. {LOCATION_WHY}</p>
+      {#if st.box && ready}
+        <form class="town" id="where-cold" onsubmit={saveCold}>
+          <label class="cap" for="where-temp">Your coldest night outdoors, if you have measured it</label>
+          <span class="trow"><span class="field"><input id="where-temp" type="text" inputmode="decimal" autocomplete="off" bind:value={f.temp} /></span><span>{tu}</span><button class="btn big" type="submit" disabled={cold.v == null} aria-disabled={busy}>{busy ? 'Saving…' : 'Save and compare'}</button></span>
+        </form>
+        {#if cold.bad}<p class="bad" role="status" id="where-bad">{cold.bad}</p>{/if}
+        <p class="hint">Your location gives averages. This is the lowest your own thermometer has read outside. It is saved as a space named &ldquo;{name}&rdquo; and set beside the average coldest night where the plant grows wild. The frost watch uses it too.</p>
+      {/if}
     {:else}
       <form id="where-form" onsubmit={(e) => { e.preventDefault(); void save(); }}>
         <p class="lead">One or two figures. Then this plant&rsquo;s habitat is shown beside them.</p>
@@ -209,7 +232,7 @@
   {/if}
   {#snippet foot()}
     {#if kind && kind !== 'outdoors'}<p id="where-foot">Saved as a space named &ldquo;{name}&rdquo;, on this device{synced ? ' and, through sync, on your others' : ''}. Rename it under My plants › Spaces.</p>
-    {:else if kind === 'outdoors'}<p id="where-foot">Kept on this device, with no account.</p>
+    {:else if kind === 'outdoors'}<p id="where-foot">Kept on this device, with no account.{#if st.box}{' '}A space goes to your other devices only if you turn on sync.{/if}</p>
     {:else}<p id="where-foot">Kept on this device, with no account. A space goes to your other devices only if you turn on sync.</p>{/if}
   {/snippet}
 </Sheet>

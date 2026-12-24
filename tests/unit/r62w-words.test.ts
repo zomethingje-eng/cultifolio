@@ -11,6 +11,7 @@ import { careLine } from '$core/note';
 import { listedFor } from '$core/arch';
 import { climateCardSvg } from '$lib/share/card';
 import { speciesDescription, photoCredit, creditParts } from '$lib/ui/ref/head';
+import { askedDay } from '$lib/ui/ref/upstream';
 import { showable, photoSourceGaps } from '$lib/ui/ref/photos';
 import { makeHeader, cellOf, encodeCell } from '$climate/grid';
 import { memoryGridSource } from '$climate/source';
@@ -172,7 +173,8 @@ describe('the species page, compare and the 404 (A13, A21, A33, A35, visitor-wor
   });
   it('Provenance gives no "asked" date for a source not asked, and its footer names "not asked"', () => {
     const p = code('src/lib/ui/Provenance.svelte');
-    expect(p).toMatch(/u\.status !== 'skipped'/);
+    expect(p).toContain('{:else if askedDay(u)}'); // round 395: one function reads the day, for both lists
+    expect(askedDay({ status: 'skipped', at: '2026-09-14T00:00:00Z' })).toBe('');
     // Round sixty-nine (triage-68 M8): the list gains the `ambiguous` status, "answered twice where one answer is taken".
     expect(p).toMatch(/refused, failed, not been asked, or answered twice where one answer is taken/); // round sixty-two, second pass: the words review's 12, every pill named
   });

@@ -12,6 +12,7 @@ import { temp, rain, ruleRain, tempUnit, rainUnit, METRIC, type Units, dryLabel 
 import { tiedMonths, monthNames, extremesWhyTag } from '$core/sheet';
 import { yearRain } from '$climate/year-rain';
 import { lapseCause } from '$core/lapse';
+import { fromRecords } from '$core/few-records';
 
 export interface CardInput {
   units?: Units;
@@ -21,6 +22,8 @@ export interface CardInput {
   slug: string;
   climate: ClimoInput & { extremes?: { minAbs: number; minP01: number; maxP99: number; years: number; frostDaysPerYear: number; frostNights?: number } | null };
   cells: number;
+  /** Round 395: the records behind the figures, said beside the lows where they are few (`fromRecords`). */
+  records?: number;
   /** Round 108 (`$core/coarse`): the cells are areas around records placed only to within 30 km. */
   areas?: boolean;
   /** The habitat's hemisphere, so the chart can say whose months it draws (round sixty; visitor 3). */
@@ -68,7 +71,7 @@ export function climateCardSvg(c: CardInput): string {
   const figs: Array<[string, string, string]> = [
     // "typical spot" and the figures' own names, as on the glance row; with no floor, the glance row's reason (round
     // sixty-two; outside review A3, visitor-words 3 and 11).
-    ex ? ['Cold floor (1 night in 100)', temp(ex.minP01, u, 1), `record low ${temp(ex.minAbs, u, 1)} in ${ex.years} years at a typical spot · NASA POWER`] : ['Coldest month, mean nightly low', temp(m[cold].tmin, u, 1), `${coldAt}, not a floor; ${extremesWhyTag(c.extremesStatus, c.extremesStatus === 'lapse' && c.extremesLapse ? lapseCause({ months: m, extremes: c.extremesLapse }) : null, u)} · CHELSA`],
+    ex ? ['Cold floor (1 night in 100)', temp(ex.minP01, u, 1), `record low ${temp(ex.minAbs, u, 1)} in ${ex.years} years at a typical spot${fromRecords(c.records) ? `, ${fromRecords(c.records)}` : ''} · NASA POWER`] : ['Coldest month, mean nightly low', temp(m[cold].tmin, u, 1), `${coldAt}, not a floor; ${extremesWhyTag(c.extremesStatus, c.extremesStatus === 'lapse' && c.extremesLapse ? lapseCause({ months: m, extremes: c.extremesLapse }) : null, u)} · CHELSA`],
     ['Warmest month, mean daily high', temp(m[hot].tmax, u), `${hotAt} · CHELSA`],
     [yr.cells ? 'Rain a year (median across the range)' : 'Rain a year (sum of monthly medians)', `${rain(rainYear, u)}`, `${wetMonths === 0 ? 'no month' : `${wetMonths} month${wetMonths === 1 ? '' : 's'}`} of ${ruleRain(25, u)} or more in the median year · CHELSA`],
     dlis.length ? ['Open-sky light', `${Math.min(...dlis).toFixed(0)}–${Math.max(...dlis).toFixed(0)} DLI`, 'mol/m²/day, lowest to highest month · CHELSA'] : ['Cells', String(c.cells), `habitat grid cell${c.cells === 1 ? '' : 's'} read`]

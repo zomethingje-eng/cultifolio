@@ -69,7 +69,6 @@ const ALLOWED: Array<{ file: string; has: string; why: string }> = [
   { file: 'src/lib/import/csv.ts', has: "Date.UTC(1899, 11, 30)", why: 'a spreadsheet\'s day number counted in UTC: a calendar date, not an instant' },
   { file: 'src/lib/core/dates.ts', has: 'on > d.built.slice(0, 10)', why: 'the build\'s UTC day against `changed.on`, the builder\'s own UTC day: two of the builder\'s days compared as written (round 252)' },
   { file: 'src/lib/ui/Provenance.svelte', has: 'dossier.built.slice(0, 10)', why: 'the reference page\'s build day, a UTC stamp the page states as such' },
-  { file: 'src/lib/ui/Provenance.svelte', has: 'u.at.slice(0, 10)', why: 'the day a source was asked during the build, in UTC like the build' },
   { file: 'src/lib/ui/ref/HabitatLine.svelte', has: 'iso.slice(0, 10)', why: 'the day a source was asked during the build, in a six-answer panel, in UTC like the build (round 156)' },
   { file: 'src/lib/ui/ref/Literature.svelte', has: 'at.slice(0, 10)', why: 'the day OpenAlex was asked for the page\'s papers, in UTC like the build (round 133)' },
   { file: 'src/lib/climate/kept-spot.ts', has: "(d!.upstream?.climate?.at ?? d!.built ?? '').slice(0, 10)", why: 'the day of the build that read the typical spot, in UTC as the builder writes it (round 372)' },

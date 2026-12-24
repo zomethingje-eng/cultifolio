@@ -1,7 +1,7 @@
 // Draws the link-preview image, static/app/og.png (1200 x 630), from scripts/dev/og.html in Chromium:
 //   node scripts/dev/og.mjs            (Playwright's own Chromium; PW_CHROMIUM=<path> for another)
 // The page's fonts and the icon are the files the site serves (static/fonts/, static/app/favicon.svg), put in as data
-// URLs (a file:// page may not load a font beside it). Its words and OG_ALT (src/lib/ui/ref/head.ts) say the same thing:
+// URLs (a file:// page may not load a font beside it). Its words and OG_ALT (src/lib/ui/ref/head-site.ts) say the same thing:
 // change both (round sixty-three; the review of round sixty-two, 8 and 11). Nothing imports this.
 //
 // Round ninety-one: the card names the species count, the index's (static/s/v3/index.json, the corpus on disk, which the
@@ -18,8 +18,8 @@ const species = JSON.parse(readFileSync(root + 'static/s/v3/index.json', 'utf8')
 // Round 110: the list grows each day, and the card is not drawn each day. It says the count rounded down to the thousand
 // ("More than 49,000 species"), true as the list grows; the live check fails a card that says more than the site holds.
 const count = (Math.floor(species / 1000) * 1000).toLocaleString('en-GB');
-// OG_ALT's count, read from its line in head.ts (this script is plain Node, and head.ts is TypeScript).
-const alt = /export const OG_ALT = '([^']+)'/.exec(readFileSync(root + 'src/lib/ui/ref/head.ts', 'utf8'))?.[1] ?? '';
+// OG_ALT's count, read from its line in head-site.ts (this script is plain Node, and that file is TypeScript).
+const alt = /export const OG_ALT = '([^']+)'/.exec(readFileSync(root + 'src/lib/ui/ref/head-site.ts', 'utf8'))?.[1] ?? '';
 const altCount = /More than ([\d,]+) species/.exec(alt)?.[1];
 if (altCount !== count) throw new Error(`og.mjs: the index holds ${species.toLocaleString('en-GB')} species and OG_ALT says ${altCount ? `more than ${altCount}` : 'no count'}: set OG_ALT to "More than ${count} species" first, so the card and its words say the same`);
 const html = readFileSync(root + 'scripts/dev/og.html', 'utf8')

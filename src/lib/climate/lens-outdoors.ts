@@ -36,7 +36,7 @@ export function monthRunsText(ms: number[]): string {
 }
 
 export function outdoorsLines(o: {
-  site: SiteMonth[]; siteLat: number; habitat: HabitatMonth[]; habitatLat: number; floorC: number | null;
+  site: SiteMonth[]; siteLat: number; habitat: HabitatMonth[]; habitatLat: number; floorC: number | null; /** Round 395: "from 3 records", where they are few. */ from?: string;
   temp: (c: number) => string; mm: (n: number) => string; dtemp?: (c: number) => string;
   /** Round 182 (68.15): the year's rain the page's card gives (the cells' own yearly totals' median), where the page holds it. */
   habitatYearMm?: number | null;
@@ -48,7 +48,7 @@ export function outdoorsLines(o: {
     const d = y - its, shown = dtemp(Math.abs(d)); // converted first, rounded once (round 268; UX-5 10.12)
     out.push({ k: 'nights', text: `Your coldest month's average night, ${o.temp(y)}: ${Number.parseFloat(shown) === 0 ? 'the same as' : `${shown} ${d > 0 ? 'warmer' : 'colder'} than`} its coolest month's average night (${o.temp(its)}).` });
   }
-  if (o.floorC != null) out.push({ k: 'floor', text: `Its cold floor is ${o.temp(o.floorC)}: 1 night in 100 is colder. Your location's coldest nights are not read, so nothing is set against it or its record low.` });
+  if (o.floorC != null) out.push({ k: 'floor', text: `Its cold floor is ${o.temp(o.floorC)}${o.from ? `, ${o.from}` : ''}: 1 night in 100 is colder. Your location's coldest nights are not read, so nothing is set against it or its record low.` });
   const yours = o.site.reduce((a, m) => a + m.precipMm, 0), its = o.habitatYearMm ?? o.habitat.reduce((a, m) => a + m.precipMm, 0);
   const yDry = Math.min(...o.site.map((m) => m.precipMm)), yWet = Math.max(...o.site.map((m) => m.precipMm));
   const iDry = Math.min(...o.habitat.map((m) => m.precipMm)), iWet = Math.max(...o.habitat.map((m) => m.precipMm));

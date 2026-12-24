@@ -70,17 +70,19 @@ const coolestNight = (h: HabitatMonth[]) => Math.min(...h.map((m) => m.tmin));
 // to a tenth of a °C and then multiplied, so a °F difference could be a tenth off. "At" and "the same as" are said when
 // the difference as shown is nought.
 export const shownZero = (shown: string): boolean => Number.parseFloat(shown) === 0;
-function against(yours: number, its: number, what: string, f: Fmt): string {
+/** `from` (round 395): "from 3 records", with a figure that rests on too few for a zone. */
+function against(yours: number, its: number, what: string, f: Fmt, from?: string): string {
   const d = yours - its, shown = f.dtemp(Math.abs(d));
-  return shownZero(shown) ? `at ${what} (${f.temp(its)})` : `${shown} ${d < 0 ? 'under' : 'over'} ${what} (${f.temp(its)})`;
+  const fig = `${f.temp(its)}${from ? `, ${from}` : ''}`;
+  return shownZero(shown) ? `at ${what} (${fig})` : `${shown} ${d < 0 ? 'under' : 'over'} ${what} (${fig})`;
 }
 
 /** Its coldest night against the year's: inside what the typical places read no difference is said; outside, the span after it (round 374; `$core/beside`'s rule). */
-function againstYear(yours: number, its: number, a: { alike?: Alike | null; land?: number | null; units?: Units }, f: Fmt): string {
+function againstYear(yours: number, its: number, a: { alike?: Alike | null; land?: number | null; units?: Units; from?: string }, f: Fmt): string {
   const s = spanOf(a.alike), u = a.units ?? 'metric', sea = isPartSea(a.land) ? ` ${seaWarning(a.land!)}` : '';
-  if (s && within(a.alike, yours, u)) return `within what ${s.most ? 'most of ' : ''}its typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${f.temp(its)}.${sea}`;
+  if (s && within(a.alike, yours, u)) return `within what ${s.most ? 'most of ' : ''}its typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${f.temp(its)}${a.from ? `, ${a.from}` : ''}.${sea}`;
   const line = besideLine(a.alike, u);
-  return `${against(yours, its, YEAR_LOW, f)}.${line ? ` ${line}` : ''}${sea}`;
+  return `${against(yours, its, YEAR_LOW, f, a.from)}.${line ? ` ${line}` : ''}${sea}`;
 }
 
 export const GLASS = 'Light under glass is not estimated.';
@@ -96,7 +98,7 @@ const YEAR_LOW = 'the average coldest night of the year where it grows wild';
 const noYearLows = (said: string, its: number, f: Fmt): SpaceLine => ({ k: 'nights', text: `${said}. This page has no yearly lows. The average nightly low in its habitat's coldest month is ${f.temp(its)}, an average, not a coldest night.` });
 
 /** Greenhouse or cold frame: the temperature the space is held at (or bottoms out at) against the average coldest night of the year alone (round 364: the month's average beside it was a figure of another kind). A room at night is no coldest night: the coolest month's nights alone. */
-export function greenhouseLines(o: { heldC: number; held: boolean; room?: boolean; yearLowC: number | null; alike?: Alike | null; land?: number | null; units?: Units; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
+export function greenhouseLines(o: { from?: string; heldC: number; held: boolean; room?: boolean; yearLowC: number | null; alike?: Alike | null; land?: number | null; units?: Units; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
   const out: SpaceLine[] = [];
   const said = `${o.held ? 'Held at' : o.room ? 'Your room at night,' : 'Its coldest'} ${o.temp(o.heldC)}`; // the room's figure said as the room's (round 359)
   if (o.room && !o.held) out.push({ k: 'nights', text: `${said}: ${against(o.heldC, coolestNight(o.habitat), "its coolest month's average night", o)}.` });
@@ -106,7 +108,7 @@ export function greenhouseLines(o: { heldC: number; held: boolean; room?: boolea
 }
 
 /** Windowsill: the space's light and hours as mol/m²/day against the habitat's darkest and brightest months; its coldest night against the average coldest night of the year, and the coolest month's average for a room at night. */
-export function windowsillLines(o: { ppfd: number | null; hours: number | null; nightC: number | null; room?: boolean; yearLowC: number | null; alike?: Alike | null; land?: number | null; units?: Units; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
+export function windowsillLines(o: { from?: string; ppfd: number | null; hours: number | null; nightC: number | null; room?: boolean; yearLowC: number | null; alike?: Alike | null; land?: number | null; units?: Units; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
   const out: SpaceLine[] = [];
   const dli = o.habitat.map((m) => m.dli).filter((v): v is number => v != null);
   if (o.ppfd != null && o.hours != null && dli.length === 12) {
@@ -162,13 +164,14 @@ export function lampCell(table: NonNullable<ReturnType<typeof lampTable>>, ppfd:
 export const otherShift = (lat: number, otherLat: number): number => ((lat < 0) !== (otherLat < 0) ? 6 : 0);
 export function speciesLines(o: {
   name: string; other: string; habitat: Array<{ tmax: number; tmin: number; precipMm: number }>; theirs: Array<{ tmax: number; tmin: number; precipMm: number }>;
+  /** Round 395: each page's own year of rain, the figure its card shows (`yearRain`), and "from 3 records" where its lows rest on few. */
+  yearMm: number; theirYearMm: number; from?: string; theirFrom?: string;
   floorC: number | null; theirFloorC: number | null; temp: (c: number) => string; mm: (n: number) => string;
 }): SpaceLine[] {
   const nights = (h: typeof o.habitat) => `${o.temp(Math.min(...h.map((m) => m.tmin)))} to ${o.temp(Math.max(...h.map((m) => m.tmin)))}`;
   const out: SpaceLine[] = [{ k: 'nights', text: `Average nights through the year: ${nights(o.theirs)} for ${o.other}; ${nights(o.habitat)} for ${o.name}.` }];
-  if (o.floorC != null && o.theirFloorC != null) out.push({ k: 'floor', text: `Cold floors: ${o.temp(o.theirFloorC)} for ${o.other}; ${o.temp(o.floorC)} for ${o.name}.` });
-  const yr = (h: typeof o.habitat) => o.mm(h.reduce((a, m) => a + m.precipMm, 0));
-  out.push({ k: 'rain', text: `Rain a year: ${yr(o.theirs)} for ${o.other}; ${yr(o.habitat)} for ${o.name}.` });
+  if (o.floorC != null && o.theirFloorC != null) out.push({ k: 'floor', text: `Cold floors: ${o.temp(o.theirFloorC)} for ${o.other}${o.theirFrom ? `, ${o.theirFrom}` : ''}; ${o.temp(o.floorC)} for ${o.name}${o.from ? `, ${o.from}` : ''}.` });
+  out.push({ k: 'rain', text: `Rain a year: ${o.mm(o.theirYearMm)} for ${o.other}; ${o.mm(o.yearMm)} for ${o.name}.` });
   const warm = (h: typeof o.habitat) => o.temp(Math.max(...h.map((m) => m.tmax)));
   out.push({ k: 'days', text: `The warmest month's average day: ${warm(o.theirs)} for ${o.other}; ${warm(o.habitat)} for ${o.name}.` });
   return out;

@@ -22,6 +22,7 @@
 
 import { isPartSea } from '../core/extremes';
 import { cToF, fixed } from '../core/units';
+import { tooFewForZone } from '../core/few-records';
 
 export interface HardinessFigures {
   /** USDA's zone of the mean yearly low; absent where the yearly lows are not held or too few years are whole. */
@@ -117,15 +118,16 @@ export function usdaRange(zone: string): string | null {
 export const USDA_YEARS_MIN = 20;
 
 type Ex = { years: number; minAbs: number; lows?: { from: number; t: Array<number | null> } | null };
-type ClimateIn = { status: string; landFraction?: number | null; extremes?: Ex | null; src?: { extremes?: string } };
+type ClimateIn = { status: string; records?: number | null; landFraction?: number | null; extremes?: Ex | null; src?: { extremes?: string } };
 
 /**
  * The page's hardiness figures from its climate as shown (`setAsideExtremes` already applied: extremes read at sea or
  * beyond a lapse correction are none here). Null where the page shows no daily extremes: no record low, no band; and where
- * its weather cell is part sea (round 376; the reviewer's reply 92), whose nights read too mild for either.
+ * its weather cell is part sea (round 376; the reviewer's reply 92), whose nights read too mild for either; and where the
+ * climate rests on too few records for a zone (round 395; the owner's D229).
  */
 export function hardinessOf(c: ClimateIn): HardinessFigures | null {
-  if (c.status !== 'ok' || !c.extremes || isPartSea(c.landFraction)) return null;
+  if (c.status !== 'ok' || !c.extremes || isPartSea(c.landFraction) || tooFewForZone(c.records)) return null;
   const ex = c.extremes;
   const src = c.src?.extremes ?? 'NASA POWER (MERRA-2) daily';
   const rhs = { lowC: r1(ex.minAbs), band: rhsBand(r1(ex.minAbs)), years: ex.years };

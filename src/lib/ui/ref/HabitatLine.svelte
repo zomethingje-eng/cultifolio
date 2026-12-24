@@ -16,7 +16,7 @@
    */
   import { temp, rain, rainSay, ruleRain, tempN, tempRangeN, tempUnit } from '$core/units';
   import { frostWording, isPartSea, readsWarm, seaWarning } from '$core/extremes';
-  import { sixAnswers } from './six-answers';
+  import { sixAnswers, FOG_RAIN_MM } from './six-answers';
   import type { Units } from '$core/units';
   import type { Year } from '$core/sheet';
   import { yearRain } from '$climate/year-rain';
@@ -29,6 +29,7 @@
   import UnitSwitch from './UnitSwitch.svelte';
   import Sheet from '$lib/ui/kit/Sheet.svelte';
   import { barsLine, placeWords, type Places } from './position-words';
+  import { fromRecords } from '$core/few-records';
   import { howWeKnow, placeSteps, recordSteps, type SourceIn } from './sourcing';
   type M = { tmax: number; tmin: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number };
   type Ex = { minP01: number; minAbs?: number; maxP99?: number; years?: number; frostDaysPerYear?: number; frostNights?: number; lows?: { from: number; t: Array<number | null> } };
@@ -129,6 +130,8 @@
   const spot = $derived(` · 1 typical spot${spotPlace ? ` (${spotPlace})` : ''}${extremes?.years ? `, ${extremes.years} years` : ''}`);
   /** Round 178 (finding 69.8): the card leads with the mean of the yearly lowest nights, the figure a USDA zone is built on. */
   const yl = $derived(yearLowsOf(extremes?.lows));
+  /** Round 395: "from 3 records", where they are too few for a zone; on the cold card in the place of the count of yearly lows. */
+  const lowsFrom = $derived(fromRecords(records));
   const lowY = $derived(extremes?.minAbs != null ? lowYear(extremes.minAbs, extremes.lows) : null);
   /** Round 178 (finding 69.11): where the coldest month's nights span widely across the range, one spot cannot stand for it. */
   const WIDE_SPAN_C = 15;
@@ -193,7 +196,7 @@
     ground: six?.ground.range || six?.ground.m != null ? 'Height above sea level' : 'Height not in the record'
   });
   const FROM = $derived<Record<K, string>>({
-    cold: yl ? `${yl.n} yearly lows · NASA POWER` : six?.cold.floor != null ? 'NASA POWER' : 'CHELSA 1981–2010',
+    cold: six?.cold.floor != null ? 'NASA POWER' : 'CHELSA 1981–2010',
     heat: 'CHELSA 1981–2010',
     rain: yr.cells ? 'median across its range · CHELSA 1981–2010' : 'CHELSA 1981–2010',
     light: 'darkest to brightest month · CHELSA',
@@ -213,7 +216,7 @@
     // Round 178 (findings 69.3, 69.14): what the cold figure rests on, on the card itself.
     const tags: string[] = [];
     if (coarse) tags.push(`Placed to ${coarse.km}\u00a0km.`);
-    else if (few) tags.push(`From ${few.records} record${few.records === 1 ? '' : 's'} in ${few.cells} cell${few.cells === 1 ? '' : 's'}.`);
+    else if (few && !(yl && lowsFrom)) tags.push(`From ${few.records} record${few.records === 1 ? '' : 's'} in ${few.cells} cell${few.cells === 1 ? '' : 's'}.`);
     if (tags.length) out.cold = tags.join(' ');
     return out;
   });
@@ -257,7 +260,7 @@
         <div class="pbody">
           <div class="plines">
             <p>The warmest month's mean daily high{tRange(six.heat.warmest.p10, six.heat.warmest.p90) ? `, ${tRange(six.heat.warmest.p10, six.heat.warmest.p90)} across the range` : ''}.</p>
-            {#if six.heat.p99 != null}<p>The hottest day in 100: {t1(six.heat.p99)}, at a typical spot (NASA POWER{spot}).</p>{/if}
+            {#if six.heat.p99 != null}<p>The hottest day in 100: {t1(six.heat.p99)}, at one typical spot (NASA POWER{spot}).{#if six.heat.p99 < six.heat.warmest.mid}{' '}<span id="heat-two">It is under the figure above because that is the middle of the whole range, and this is one place in it.</span>{/if}</p>{/if}
             <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}{#if six.heat.p99 != null}; {srcWords(src?.extremes ?? 'NASA POWER')}{read(src?.extremesDay)}{/if}</p>
             <p><a {href} class="hit">The year at the habitat ›</a></p>
           </div>
@@ -267,8 +270,10 @@
         <div class="pbody">
           <div class="plines">
             <p>{rainSay(yr.mm, units)} a year, {yr.cells ? 'median across the range' : 'monthly medians added'}{six.rain.p10 != null && six.rain.p90 != null ? `, ${rain(six.rain.p10, units)}–${rain(six.rain.p90, units)}` : ''}.</p>
-            {#if yr.cells && addedMm != null && Math.abs(addedMm - yr.mm) > 0.1 * yr.mm}<p id="rain-added">The month-by-month year below adds to {rainSay(addedMm, units)}, the twelve monthly medians: <a href="#s-cultivation">why the two differ</a>.</p>{/if}
+            {#if yr.cells && addedMm != null && Math.abs(addedMm - yr.mm) > 0.1 * yr.mm}<p id="rain-added">The month-by-month year below adds to {rainSay(addedMm, units)}, the twelve monthly medians added. The figure above is the middle of the places' own yearly totals, so the two need not agree.</p>{/if}
+            <p id="rain-pot">Rain where it grows wild, not a measure for a pot.</p>
             {#if season}<p>{season.head}, {season.months}{six.rain.dryMonths ? `; ${six.rain.dryMonths} month${six.rain.dryMonths === 1 ? '' : 's'} under ${ruleRain(5, units)}` : ''}.</p>{:else if six.rain.dryMonths}<p>{six.rain.dryMonths} month{six.rain.dryMonths === 1 ? '' : 's'} under {ruleRain(5, units)}.</p>{/if}
+            {#if year}<p id="rain-rule">{year.fog ? `No rainy season is named where the median year brings under ${ruleRain(FOG_RAIN_MM, units)}.` : year.spread ? "The rainy season is the fewest months that hold 70% of the year's rain. Here that takes eight or more, so none is named." : "The rainy season is the fewest months that hold 70% of the year's rain."}</p>{/if}
             <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}</p>
             <p><a {href} class="hit">The year at the habitat ›</a></p>
           </div>
@@ -288,6 +293,7 @@
           <div class="plines">
             {#if six.air.rh}<p>Humidity {six.air.rh.min.toFixed(0)}–{six.air.rh.max.toFixed(0)}%, lowest to highest month.</p>{:else}<p>Humidity not in this page's figures.</p>{/if}
             {#if six.air.vpd || six.air.wind}<p>{six.air.vpd ? `Dryness ${r2(six.air.vpd.min)}–${r2(six.air.vpd.max)}\u00a0kPa` : ''}{six.air.vpd && six.air.wind ? ', wind' : six.air.wind ? 'Wind' : ''}{six.air.wind ? ` ${r1(six.air.wind.min)}–${r1(six.air.wind.max)}\u00a0m/s` : ''}, lowest to highest month.</p>{/if}
+            <p id="air-fog">Fog and dew are not measured.</p>
             <p>Nights {gapRange(six.air.gap.min, six.air.gap.max)} cooler than days.</p>
             <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}</p>
             <p><a {href} class="hit">The year at the habitat ›</a></p>
@@ -363,7 +369,7 @@
       {:else}{#each KEYS as k (k)}
         <div class="card m-{k}">
           <dt>{#if live}<button type="button" class="open" id="six-btn-{k}" aria-haspopup="dialog" onclick={() => toggle(k)}>{LABEL[k]}<span class="vh">: where this figure comes from</span></button>{:else}<a class="open" id="six-btn-{k}" href="#six-{k}">{LABEL[k]}</a>{/if}</dt>
-          <dd>{@render body(k)}<span class="what">{WHAT[k]}</span>{#if k === 'cold' && alikeLine}<span class="alk" id="cold-alike">{alikeLine}</span>{/if}{@render bar(k)}{#if nm[k]}<span class="nm">{nm[k]}</span>{/if}<i class="src">{#if k === 'cold' && yl}{yl.n} yearly lows · <span class="srcn">NASA POWER</span>{:else}{FROM[k]}{/if}</i></dd>
+          <dd>{@render body(k)}<span class="what">{WHAT[k]}</span>{#if k === 'cold' && alikeLine}<span class="alk" id="cold-alike">{alikeLine}</span>{/if}{@render bar(k)}{#if nm[k]}<span class="nm">{nm[k]}</span>{/if}<i class="src">{#if k === 'cold' && yl}{lowsFrom || `${yl.n} yearly lows`} · <span class="srcn">NASA POWER</span>{:else}{FROM[k]}{/if}</i></dd>
         </div>
       {/each}{/if}
     </dl>
@@ -381,7 +387,7 @@
     {:else}
       <Sheet bind:open={sheetOpen.on} id="six-sheet" title="Where this figure comes from" refocus={() => document.getElementById(`six-btn-${last}`)}>
         {#if open}{@const k = open}
-          <div class="m-{k}" id="six-{k}"><p class="shead">{@render body(k)}<span class="what">{WHAT[k]}</span></p>
+          <div class="m-{k} inbox" id="six-{k}"><p class="shead">{@render body(k)}<span class="what">{WHAT[k]}</span></p>
           {@render working(k)}</div>
         {/if}
       </Sheet>
@@ -452,6 +458,8 @@
   .knowb::after { content: '›'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); }
   .knowb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .six:not(.onpage) .card::after { content: '›'; position: absolute; right: 10px; top: 8px; color: var(--mc); pointer-events: none; }
+  /* Round 395: an address that names a figure (#six-rain) opens its box at the box's head, not under its title bar. */
+  .inbox { scroll-margin-top: 100vh; }
   .shead { margin: 0 0 10px; }
   .shead .what { font-size: var(--fs-base); color: var(--ink); }
   .steps { list-style: none; counter-reset: s; margin: 0 0 10px; padding: 0; border-top: 1px solid var(--rule); }

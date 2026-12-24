@@ -280,7 +280,7 @@ for (const path of ['/about/how', '/about/privacy', `/species/${species}`, '/off
     if (!card || !live) fail(`/: the share card's count (${card ?? 'not found in og:image:alt'}) or the page's (${live ?? 'not found'}) could not be read`, r);
     const num = (x) => Number(x.replace(/,/g, ''));
     const floor = (Math.floor(num(live) / 1000) * 1000).toLocaleString('en-GB');
-    if (num(card) > num(live)) fail(`/: the share card says more than ${card} species and the reference holds ${live}: set OG_ALT (src/lib/ui/ref/head.ts) to "More than ${floor} species", draw the card again (node scripts/dev/og.mjs), and deploy`, r);
+    if (num(card) > num(live)) fail(`/: the share card says more than ${card} species and the reference holds ${live}: set OG_ALT (src/lib/ui/ref/head-site.ts) to "More than ${floor} species", draw the card again (node scripts/dev/og.mjs), and deploy`, r);
     ok(`/: the share card says more than ${card} species, and the reference holds ${live}`);
     if (num(live) - num(card) >= 5000) note(`/: the share card says more than ${card} species and the reference has grown to ${live}: set OG_ALT to "More than ${floor} species", draw the card again (node scripts/dev/og.mjs), and deploy when convenient`);
   }

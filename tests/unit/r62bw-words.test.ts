@@ -57,7 +57,7 @@ describe('a refusal is said as one on the species page (the grower review\'s 2, 
     expect(species).not.toContain('OpenAlex did not answer when this page was built');
     // And what is said instead, whole (round sixty-seven; triage-66 P4, R45-13: an absence alone passed with the line gone).
     expect(species).toContain("<b>{d.upstream['wikipedia']?.status === 'skipped' ? 'Not asked.' : 'Not checked.'}</b> Wikipedia {notAnswered(d.upstream['wikipedia']?.status)} when this page was built. Not a statement that it has no article.");
-    expect(species).toContain("<b>{d.upstream['openalex']?.status === 'skipped' ? 'Not asked.' : 'Not checked.'}</b> OpenAlex {notAnswered(d.upstream['openalex']?.status)} when this page was built. Not a statement that no paper names this species.");
+    expect(species).toContain("<b>{d.upstream['openalex']?.status === 'skipped' ? 'Not asked.' : 'Not checked.'}</b> OpenAlex {notAnswered(d.upstream['openalex']?.status)} when this page was built. Not a statement that no paper has this name in its title.");
     expect([notAnswered('skipped'), notAnswered('refused'), notAnswered('error')]).toEqual(['was not asked', 'refused the request', 'did not answer']);
   });
 });

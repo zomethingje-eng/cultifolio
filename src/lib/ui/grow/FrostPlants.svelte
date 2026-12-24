@@ -9,6 +9,7 @@
   import { kindOf, type Accession } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';
   import { speciesSlug } from '$core/names';
+  import { fromRecords } from '$core/few-records';
   import { sheetsOr, isUnreached, type Sheet } from '$lib/ui/index.svelte';
   import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
   import { spanOf, sheetReadRow } from '$dossier/read-day';
@@ -32,14 +33,14 @@
     asked = want;
     void sheetsOr(slugs).then((m) => { if (asked !== want) return; if (isUnreached(m)) { failed = true; asked = ''; } else { failed = false; sheets = m; } }, () => { failed = true; asked = ''; });
   });
-  type Row = { a: Accession; rec: number; years: number };
+  type Row = { a: Accession; rec: number; years: number; from: string };
   const rows = $derived.by<Row[]>(() => {
     if (!sheets) return [];
     const out: Row[] = [];
     for (const a of outdoors) {
       const c = sheets.get(speciesSlug(a.taxonName))?.climate;
       if (c?.status !== 'ok' || !c.extremes || c.extremesStatus) continue; // a series set aside is no record low
-      if (c.extremes.minAbs > low) out.push({ a, rec: c.extremes.minAbs, years: c.extremes.years });
+      if (c.extremes.minAbs > low) out.push({ a, rec: c.extremes.minAbs, years: c.extremes.years, from: fromRecords(c.records) });
     }
     return out.sort((x, y) => y.rec - x.rec);
   });
@@ -58,7 +59,7 @@
       <p class="small"><b>Forecast low {temp(low, u, 1)}</b> ({date}, MET Norway). Plants in a space not marked indoors whose habitat's coldest night on record is above it:</p>
       <ul>
         {#each rows as r (r.a.id)}
-          <li><a href={plantHref(r.a)}><PlantWho plant={r.a} /></a> <span class="muted">{where(r.a)}</span>: coldest night on record at its habitat {temp(r.rec, u, 1)} (NASA POWER, {r.years} years at a typical spot in its range)</li>
+          <li><a href={plantHref(r.a)}><PlantWho plant={r.a} /></a> <span class="muted">{where(r.a)}</span>: coldest night on record at its habitat {temp(r.rec, u, 1)} (NASA POWER, {r.years} years at a typical spot in its range{r.from ? `, ${r.from}` : ''})</li>
         {/each}
       </ul>
       <p class="small muted">Two figures side by side: the forecast at your location, and the lowest night the habitat's record holds. Neither says what a plant in a pot survives.</p>

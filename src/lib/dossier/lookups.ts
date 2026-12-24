@@ -29,6 +29,7 @@ import { genusOf, slugify, canonicalSynonym, nameOrder } from '$core/names';
 import { prepare, search } from '$core/search';
 import type { IndexEntry } from './index-entry';
 import { gbifAlias, type PageId } from '$core/page-id';
+import { tooFewForZone } from '$core/few-records';
 import { BYS, catalogueItems, rowGroupsOf, featuredPoolOf, featuredOf, type By, type Item, type Featured, type GrownRule } from './catalogue';
 
 /* ---------- the maps over the whole index, as the Worker built them per isolate until round seventy-six ---------- */
@@ -147,6 +148,10 @@ export type Card = {
    * habitat tile prints them. Absent in card files written before; a tile then shows none, never "none".
    */
   low?: number;
+  /** Round 395 (D229): the records its climate rests on (`IndexEntry.rec`), only where too few for a zone, so its low is said with them. */
+  rec?: number;
+  /** Round 395: iNaturalist's count of the plant marked captive or cultivated (`IndexEntry.grown`), for the page's record. */
+  grown?: number;
   rain?: number;
   yr?: import('../core/season-key').SeasonKey;
   /**
@@ -179,7 +184,7 @@ const ref = (e: IndexEntry): Ref => [e.key, e.slug, e.name];
  * species records the older names that are another's accepted name, `Card.x`).
  */
 /** A card's search-row figures (round 186), only those the entry holds. */
-export const figuresOf = (e: Pick<IndexEntry, 'low' | 'rain' | 'yr' | 'rd'>): Pick<Card, 'low' | 'rain' | 'yr' | 'rd'> => ({ ...(typeof e.low === 'number' ? { low: e.low } : {}), ...(typeof e.rain === 'number' ? { rain: e.rain } : {}), ...(e.yr ? { yr: e.yr } : {}), ...(e.rd !== undefined ? { rd: e.rd } : {}) });
+export const figuresOf = (e: Pick<IndexEntry, 'low' | 'rec' | 'grown' | 'rain' | 'yr' | 'rd'>): Pick<Card, 'low' | 'rec' | 'grown' | 'rain' | 'yr' | 'rd'> => ({ ...(typeof e.low === 'number' ? { low: e.low } : {}), ...(e.rec && tooFewForZone(e.rec) != null ? { rec: e.rec } : {}), ...(e.grown ? { grown: e.grown } : {}), ...(typeof e.rain === 'number' ? { rain: e.rain } : {}), ...(e.yr ? { yr: e.yr } : {}), ...(e.rd !== undefined ? { rd: e.rd } : {}) });
 export function buildCardFiles(index: readonly IndexEntry[], synonymsOf?: (key: PageId) => readonly string[] | undefined): Map<string, CardFile> {
   const files = cardFilesFor(index.length);
   const m = indexMaps(index);

@@ -100,9 +100,9 @@ function rowOf(id: string, c: Extract<SheetClimate, { status: 'ok' }>, m: Measur
   }
   const s = spanOf(h.alike), sea = h.seaLand != null;
   const figure = theirs(pair.itsC, u);
-  if (!s) return { id, figure, sub: null, said: cold(from), off: from, sea };
+  if (!s) return { id, figure, sub: h.from ?? null, said: cold(from), off: from, sea };
   // In tenths, as the rule reads them, so no row says "colder" of a figure its own span seems to hold.
-  const sub = `${s.most ? 'most ' : ''}${rangeText(s.lo, s.hi, u, 1)}`;
+  const sub = `${s.most ? 'most ' : ''}${rangeText(s.lo, s.hi, u, 1)}${h.from ? `, ${h.from}` : ''}`; // round 395: "from 3 records", where they are few
   if (within(h.alike, yours, u)) return { id, figure, sub, said: `within what ${s.most ? 'most of ' : ''}its typical places read`, off: 0, sea };
   return { id, figure, sub, said: cold(from), off: from < 0 ? apart(yours, s.lo, u) : apart(yours, s.hi, u), sea };
 }

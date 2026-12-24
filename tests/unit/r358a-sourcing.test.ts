@@ -40,15 +40,15 @@ describe('r358a: where a figure comes from', () => {
     expect(recordSteps(snake()).steps[0].s).toBe('GBIF');
   });
   it('3. the kept count, and a range not tested is not claimed', () => {
-    expect(howWeKnow(snake(), 44)).toBe("17 wild records, inside Kew's native range. Cold from 44 years of nights at one place.");
-    expect(howWeKnow(snake({}, {}, false), 44)).toBe('17 records. Cold from 44 years of nights at one place.');
+    expect(howWeKnow(snake(), 44)).toBe("17 of 42 wild records, inside Kew's native range. Cold from 44 years at one place.");
+    expect(howWeKnow(snake({}, {}, false), 44)).toBe('17 of 42 records. Cold from 44 years at one place.');
     expect(recordSteps(snake({}, {}, false)).steps[1].s).not.toMatch(/native range/);
     expect(recordSteps(snake()).steps[1].s).toBe("Inside its native range (Kew's World Checklist), placed to within 10\u00a0km, and not noted as planted");
     expect(recordSteps(snake({}, {}, false)).steps[1].s).toBe('Placed to within 10\u00a0km, and not noted as planted');
   });
   it('4. the cold figure is one spot, corrected for height; the others are read across the cells', () => {
     const spot = { from: 1981, to: 2024, corrected: true };
-    expect(flat(placeSteps('cold', snake(), { spot }))).toMatch(/One typical spot: Nord-Kivu.*close to the middle of all the places where the plant grows wild\. The page keeps this place while it still fits.*added \/ Every night there, 1981 to 2024 \| NASA POWER, a weather model, not a station, corrected for the spot's height/);
+    expect(flat(placeSteps('cold', snake(), { spot }))).toMatch(/One typical spot: Nord-Kivu.*close to the middle of the recorded places read here\. The page keeps this place while it still fits.*added \/ Every night there, 1981 to 2024 \| NASA POWER, a weather model, not a station, corrected for the spot's height/);
     expect(flat(placeSteps('rain', snake(), { spot }))).toMatch(/17 grid cells.*rain in an average year.*median.*CHELSA/);
     expect(flat(placeSteps('cold', snake(), { spot: null }))).toMatch(/average nightly low/);
   });
@@ -62,7 +62,7 @@ describe('r358a: where a figure comes from', () => {
     for (const s of [snake({ funnel: undefined, sample: undefined }), snake()]) for (const x of [...recordSteps(s).steps, ...placeSteps('ground', s, { spot: null })]) expect(x.s).not.toMatch(/\.$/);
   });
   it('5. no yearly lows: nothing is said of nights; records placed to 30 km say so', () => {
-    expect(howWeKnow(snake(), null)).toBe("17 wild records, inside Kew's native range.");
+    expect(howWeKnow(snake(), null)).toBe("17 of 42 wild records, inside Kew's native range.");
     expect(howWeKnow(snake({}, { coarse: { km: 30 } }), null)).toMatch(/placed only to within 30\u00a0km/);
     const c = snake({ funnel: { read: 50, living: 0, introduced: 0, gardens: 0, defaults: 0, outside: 1, inRange: 49 } }, { coarse: { km: 30 } });
     expect(leftOut(c)!.map((x) => x.k)).toEqual(['outside', 'merged', 'unread']);

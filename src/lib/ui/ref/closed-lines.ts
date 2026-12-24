@@ -13,7 +13,7 @@ export type LineInput = {
   /** Kew's words where it lists the plant only as a cultigen (' (as a cultigen)'), else empty (round 86, D1). */
   asCultigen: string;
   /** The record low, its year where the yearly lows name it, and the frost in the section's own words (frostWording). */
-  record: { lowC: number; year: number | null; frost: string | null } | null;
+  record: { lowC: number; year: number | null; frost: string | null; /** Round 395: "from 3 records", where they are few. */ from?: string } | null;
   seasonLead: string | null;
   site: string | null;
   photos: number;
@@ -88,7 +88,7 @@ export function closedLines(i: LineInput, temp: (c: number) => string) {
       : kewWords(i.kew)
         ? `${kewWords(i.kew)}, Kew's description`
         : [i.family, places ? `native to ${places}${i.asCultigen}` : 'native range not recorded by Kew'].filter(Boolean).join(' · ') || null,
-    cold: i.record ? [`Record low ${temp(i.record.lowC)}${i.record.year != null ? ` in ${i.record.year}` : ''}`, i.record.frost].filter(Boolean).join(' · ') : null,
+    cold: i.record ? [`Record low ${temp(i.record.lowC)}${i.record.year != null ? ` in ${i.record.year}` : ''}${i.record.from ? `, ${i.record.from}` : ''}`, i.record.frost].filter(Boolean).join(' · ') : null,
     year: i.seasonLead,
     wild: places ? `Native to ${places}${i.asCultigen}` : 'Native range not recorded by Kew',
     growing: i.site ? `Compared with ${i.site}` : 'No location set yet', // round 269: UX-5 7.2's name for where the grower is ("your location", no longer "site"); r74 keeps "place" for none of it
@@ -112,7 +112,7 @@ export function indexFacts(i: LineInput, temp: (c: number) => string) {
   const n = (x: number) => x.toLocaleString('en-GB');
   return {
     what: i.family,
-    cold: i.record ? `record ${temp(i.record.lowC)}` : null,
+    cold: i.record ? `record ${temp(i.record.lowC)}${i.record.from ? ` ${i.record.from}` : ''}` : null,
     year: null,
     wild: i.native.length === 1 ? i.native[0] : i.native.length > 1 ? `${n(i.native.length)} regions` : null,
     growing: i.site ? 'compared' : null,

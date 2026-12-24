@@ -54,7 +54,7 @@
     <h2 id="not">What this is not</h2>
     <p>The habitat figures are not care advice. They describe where a species is recorded growing wild, month by month; how a plant is kept at home is the grower's judgment, and each grower's report is one grower's account.</p>
     <Coverage as="sentence" />
-    <p>Not measured: the soil and how it drains, the shade and shelter a plant grows in, wind, and the small climate of a crevice or a slope inside a grid cell. The figures are of the habitat, not of how a plant does in cultivation.</p>
+    <p>Not measured: the soil and how it drains, the shade and shelter a plant grows in, and the small climate of a crevice or a slope inside a grid cell. The figures are of the habitat, not of how a plant does in cultivation.</p>
     <p>To report an error, use "Report a problem with this page" on the species page, beside "Cite this page", or mail <a href={CONTACT_HREF}>{CONTACT}</a>. What was wrong, and whose error it was, is listed on <a href="/about/corrections">Corrections</a>.</p>
   </section>
 

@@ -22,7 +22,7 @@ type Ok = Extract<SheetClimate, { status: 'ok' }>;
 const months = (coldest: number, dark = 20) => Array.from({ length: 12 }, (_, i) => ({ tmax: 25, tmin: i === 6 ? coldest : coldest + 5, tmean: 18, precipMm: 10, dli: i === 5 ? dark : dark + 10 }));
 const alike = (lo: number, hi: number, most = false) => ({ squares: 5, read: 5, lo, hi, ...(most ? { min: lo - 3, max: hi + 3 } : {}) });
 const ok = (o: { year?: number | null; month?: number; dark?: number; span?: [number, number]; most?: boolean; land?: number; status?: string }): Ok => ({
-  status: 'ok', cells: 1, records: 1, at: { lat: -30 }, months: months(o.month ?? 8, o.dark), p10: [], p90: [],
+  status: 'ok', cells: 1, records: 40, /* round 395: enough for no "from 1 record" */ at: { lat: -30 }, months: months(o.month ?? 8, o.dark), p10: [], p90: [],
   ...(o.year != null ? { extremes: { lows: { t: [o.year, o.year] } } } : {}), ...(o.span ? { alike: alike(o.span[0], o.span[1], o.most) } : {}), ...(o.land != null ? { landFraction: o.land } : {}), ...(o.status ? { extremesStatus: o.status } : {})
 }) as unknown as Ok;
 const p = (id: string, climate: SheetClimate | null, more: Partial<TablePlant> = {}): TablePlant => ({ id, name: id, found: climate ? { s: 'sheet', climate } : { s: 'none' }, ...more });

@@ -37,10 +37,13 @@ import '$lib/server/late-ssr';
 import { groundPhotoHtml, groundPhotoOf } from '$lib/ui/ref/ground-photo';
 import { coldSectionDrawn } from '$lib/ui/ref/cold-words';
 import { redListView, redListHtml } from '$dossier/redlist';
+import { GROWN_DAY } from '$lib/browse/sources';
+import { koppenOf } from '$dossier/koppen';
+import { yearRain } from '$climate/year-rain';
 import { typeWords, typeHtml } from '$dossier/type-specimen';
 import { ecoregionView, type EcoregionTable } from '$dossier/ecoregion-view';
 import ecoregionTable from '$dossier/ecoregions.json';
-import { ecoregionRow, ecoregionRowHtml, ecoregionWords, ecoregionHtml } from '$lib/ui/ref/ecoregion-words';
+import { ecoregionRow, ecoregionRowHtml, ecoregionWords, ecoregionHtml, mapAndClimate } from '$lib/ui/ref/ecoregion-words';
 import { describedBy } from '$lib/ui/ref/words';
 import { parentKeys, parentPage, elsewhereView } from '$lib/ui/ref/links-words';
 import { publishedHtml } from '$lib/ui/ref/published-html';
@@ -230,7 +233,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   const kewNo = withKewLinks(key, d.ids, d.links as Record<string, string>);
   const shown: Omit<typeof d, 'occurrences'> & { occurrences: typeof occurrences } = { ...d, name: signed === d.name.scientific ? d.name : { ...d.name, scientific: signed }, ids: kewNo.ids, links: kewNo.links as typeof d.links, occurrences };
   // Related: the rest of the genus, and the species whose habitat climate is nearest (from the index; nothing computed here).
-  const card = (e: Pick<Card, 'key' | 'slug' | 'name' | 'family' | 'common' | 'thumb' | 'credit' | 'open' | 'climate'> & Partial<Pick<Card, 'low' | 'rain' | 'yr' | 'rd'>>) => ({ key: e.key, slug: e.slug, name: signedName(e.key, e.name), family: e.family, common: e.common, thumb: e.thumb, credit: e.credit, open: e.open, climate: e.climate, low: e.low, rain: e.rain, yr: e.yr, rd: e.rd });
+  const card = (e: Pick<Card, 'key' | 'slug' | 'name' | 'family' | 'common' | 'thumb' | 'credit' | 'open' | 'climate'> & Partial<Pick<Card, 'low' | 'rec' | 'rain' | 'yr' | 'rd'>>) => ({ key: e.key, slug: e.slug, name: signedName(e.key, e.name), family: e.family, common: e.common, thumb: e.thumb, credit: e.credit, open: e.open, climate: e.climate, low: e.low, rec: e.rec, rain: e.rain, yr: e.yr, rd: e.rd });
   const genus = genusOf(d.name.scientific);
   // The English names by the index's own rule, with the corpus's genera, so the page, its title and its JSON-LD show the name its tile shows (round sixty-one; decision 7).
   const names = englishNames(d.name.vernacular, { genus: d.name.scientific, genera: generaHeld(genera), older: [...(d.name.synonyms ?? []), ...(d.name.kew?.synonyms ?? [])], shared: d.name.shared, wiki: wikiOf(d.summary), page: d.slug }); // the names another species of the genus is given more often, as the index (round eighty-four, D9)
@@ -424,6 +427,9 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     /** Round 276: the page's IUCN Red List entry (the category, the year, the link; never in the dossier or JSON-LD). */
     redList: rlv,
     redListHtml: redListHtml(rlv),
+    /** Round 395: how many the source counts in cultivation, a fact of The record; null where the index holds no
+     *  count (the species list does not count every species, and none is never said of it). */
+    grown: me?.grown ? [`${me.grown.toLocaleString('en-GB')} observation${me.grown === 1 ? '' : 's'}`, `marked captive or cultivated on iNaturalist, counted ${GROWN_DAY}`] : null,
     /** Round 278: Elsewhere's head, where the name was published and the type specimen, as markup drawn here (every word
      *  escaped there), so the page's script carries neither their words nor their markup. */
     elsewhereHead: publishedHtml(elsewhereView(d).published) + (typeHtml(typeWords(d.type, d.name.scientific)) ?? ''),
@@ -431,7 +437,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     /** Round 291: the list sources' rows ride in the same two places, after the ecoregion's: a row of "What it is" and a
      *  line of "Where it grows wild", each drawn here (`listSpots`), so a source adds nothing to the page's script. */
     ecoRow: (eco ? ecoregionRowHtml(ecoregionRow(eco)) : '') + listRows.what || null,
-    ecoHtml: eco ? ecoregionHtml(ecoregionWords(eco)) : null,
+    ecoHtml: eco ? ecoregionHtml(ecoregionWords(eco), d.climate.status === 'ok' ? mapAndClimate(eco, { rainMm: yearRain(d.climate.months, d.climate.annualRain).mm, koppen: koppenOf(d.climate.months)?.cls }) : null) : null,
     /** Round 305: the list sources' lines of "Where it grows wild", after "Introduced in" (the reviewer's reply 11, part
      *  1); with the ecoregion's line until then. No key where there are none. */
     ...(listRows.wild ? { wildRows: listRows.wild } : {}),

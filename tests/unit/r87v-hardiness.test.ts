@@ -99,7 +99,7 @@ describe('deriveFigures: written from the climate the page is written with', () 
   it('sets both from an ok climate, clears both where the climate is gone', async () => {
     const { deriveFigures } = await import('$dossier/habitat-figures');
     const months = Array.from({ length: 12 }, (_, i) => ({ tmax: 25, tmin: 12, tmean: 18 + (i < 6 ? 1 : -1), precipMm: 80 }));
-    const d: Record<string, unknown> = { climate: { status: 'ok', cells: 4, records: 9, cell: 'x', at: { lat: -30, lon: 20 }, months, p10: months, p90: months, extremes: { years: 44, minAbs: 2.1, minP01: 4, maxP99: 33, frostDaysPerYear: 0, lapseAppliedM: 0 }, src: { normals: 'n', envelope: 'e', extremes: 'NASA POWER' } } };
+    const d: Record<string, unknown> = { climate: { status: 'ok', cells: 4, records: 12, cell: 'x', at: { lat: -30, lon: 20 }, months, p10: months, p90: months, extremes: { years: 44, minAbs: 2.1, minP01: 4, maxP99: 33, frostDaysPerYear: 0, lapseAppliedM: 0 }, src: { normals: 'n', envelope: 'e', extremes: 'NASA POWER' } } };
     deriveFigures(d as never);
     expect((d.koppen as { cls: string }).cls).toBe('Cfb');
     expect((d.hardiness as { rhs: { band: string } }).rhs.band).toBe('H2');

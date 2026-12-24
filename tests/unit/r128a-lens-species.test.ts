@@ -18,7 +18,7 @@ const FORBIDDEN = /\b(will|should|needs?|wants?|tolerates?|survive|die|safe)\b/i
 
 describe('Another species', () => {
   it('Welwitschia against Fenestraria: the nights, the floors, the rain, the warmest days, two figures a line', () => {
-    const l = speciesLines({ name: 'Welwitschia mirabilis', other: 'Fenestraria rhopalophylla', habitat: W.climate.months, theirs: Fe.climate.months, floorC: W.climate.extremes.minP01, theirFloorC: Fe.climate.extremes.minP01, temp, mm });
+    const l = speciesLines({ name: 'Welwitschia mirabilis', other: 'Fenestraria rhopalophylla', habitat: W.climate.months, theirs: Fe.climate.months, floorC: W.climate.extremes.minP01, theirFloorC: Fe.climate.extremes.minP01, yearMm: 80, theirYearMm: 56, temp, mm }); // round 395: each page's own year of rain is given, not added up here
     expect(l.map((x) => x.k)).toEqual(['nights', 'floor', 'rain', 'days']);
     expect(l[0].text).toBe('Average nights through the year: 10.6 °C to 16.1 °C for Fenestraria rhopalophylla; 12.5 °C to 18.7 °C for Welwitschia mirabilis.');
     expect(l[1].text).toBe('Cold floors: 5.7 °C for Fenestraria rhopalophylla; 5.5 °C for Welwitschia mirabilis.');
@@ -27,7 +27,7 @@ describe('Another species', () => {
     for (const x of l) expect(x.text).not.toMatch(FORBIDDEN);
   });
   it('a cold floor missing on either side: its line is not drawn', () => {
-    expect(speciesLines({ name: 'A', other: 'B', habitat: W.climate.months, theirs: Fe.climate.months, floorC: 5.5, theirFloorC: null, temp, mm }).map((x) => x.k)).toEqual(['nights', 'rain', 'days']);
+    expect(speciesLines({ name: 'A', other: 'B', habitat: W.climate.months, theirs: Fe.climate.months, floorC: 5.5, theirFloorC: null, yearMm: 80, theirYearMm: 56, temp, mm }).map((x) => x.k)).toEqual(['nights', 'rain', 'days']);
   });
   it('the hemispheres: the same, nothing moved; different, six months', () => {
     expect(otherShift(-20.5, Fe.climate.at.lat)).toBe(0);

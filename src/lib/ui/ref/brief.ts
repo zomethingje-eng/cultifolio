@@ -15,13 +15,14 @@
  *    then "One night in 100 is colder than X, the cold floor." (`extremes.minP01`) and what the figures rest on where it is thin
  * 3. "That places its habitat in USDA zone Z and RHS B." (the hardiness the page shows)
  * 4. "Rain is X a year at the median across its range" and ", and N months bring under 5 mm"
- * 5. "The hottest 1 day in 100 reaches X." (`extremes.maxP99`)
+ * 5. "The hottest 1 day in 100 at that spot reaches X." (`extremes.maxP99`)
  * 6. "Kew gives its climate as “P”; it is native to L." (Kew's climate field, quoted; the native list)
  * "In habitat, Name" opens whichever of 1 and 4 comes first.
  */
 import { isPartSea, NO_FROST_READ } from '$core/extremes';
 import { temp, rain, rainSay, ruleRain, type Units } from '$core/units';
 import { usdaRead } from '$dossier/hardiness';
+import { tooFewWords } from '$core/few-records';
 import { yearLowsOf } from './cold-words';
 
 type Month = { tmax: number; tmin: number; precipMm: number };
@@ -46,6 +47,8 @@ export interface BriefIn {
   coarse?: { km: number } | null;
   /** Round 178 (finding 69.6): the page has a habitat climate and no zone; the description says so. */
   noZone?: boolean;
+  /** Round 395 (the owner's D229): the records, where they are too few for a zone. */
+  tooFew?: number | null;
 }
 
 /** The year a record low fell in, from the yearly lows (the same series), or null where none of them is it. */
@@ -125,7 +128,7 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
   }
   // What the figures rest on, where it is thin (finding 69.14).
   if (b.coarse && (m || e)) say(`Read from records placed only to within ${b.coarse.km}\u00a0km. `);
-  else if (b.few && (m || e)) say(`Read from only ${b.few.records.toLocaleString('en-GB')} record${b.few.records === 1 ? '' : 's'} in ${b.few.cells.toLocaleString('en-GB')} cell${b.few.cells === 1 ? '' : 's'}. `);
+  else if (b.few && (m || e)) say(`Read from only ${b.few.records.toLocaleString('en-GB')} record${b.few.records === 1 ? '' : 's'} in ${b.few.cells.toLocaleString('en-GB')} cell${b.few.cells === 1 ? '' : 's'}${b.tooFew ? ', too few for a zone' : ''}. `);
   // 3. The hardiness of the habitat, as the page shows it.
   const zone = e && b.hardiness?.usda ? usdaRead(b.hardiness.usda, e.lows).zone : null;
   const band = e && b.hardiness?.rhs ? b.hardiness.rhs.band : null;
@@ -151,7 +154,7 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
     src(chelsa);
   }
   // 5. The hottest day in 100.
-  if (e) { say('The hottest 1 day in 100 reaches '); fig(t1(e.maxP99, u)); say('. '); }
+  if (e) { say('The hottest 1 day in 100 at that spot reaches '); fig(t1(e.maxP99, u)); say('. '); }
   // 6. Kew's phrase and the native list.
   const kew = b.kewClimate?.trim() || null;
   const native = b.native?.length ? placesPhrase(b.native) : null;
@@ -196,7 +199,7 @@ export function briefDescription(b: BriefIn, u: Units): string | null {
   if (!m && !e) return null;
   const zone = e && b.hardiness?.usda ? usdaRead(b.hardiness.usda, e.lows).zone : null;
   const band = e && b.hardiness?.rhs ? b.hardiness.rhs.band : null;
-  const head = zone ? `USDA zone ${zone} (NASA POWER)` : band ? `habitat RHS ${band} (NASA POWER)` : e && b.noZone ? 'no hardiness zone derived' : null;
+  const head = zone ? `USDA zone ${zone} (NASA POWER)` : band ? `habitat RHS ${band} (NASA POWER)` : e && b.tooFew ? tooFewWords(b.tooFew) : e && b.noZone ? 'no hardiness zone derived' : null;
   let coldFull: string | null = null, coldShort: string | null = null;
   if (e) {
     const frost = frostCount(e);

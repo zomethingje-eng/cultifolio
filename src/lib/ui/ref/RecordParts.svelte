@@ -7,8 +7,7 @@
    * `registerRow`'s and `UPSTREAM_NAME`'s, as "Where this page came from" says them; that fold stays beneath, whole.
    */
   import type { Dossier } from '$dossier/schema';
-  import { UPSTREAM_NAME, registerRow } from './upstream';
-  import { localDateOf } from '$core/dates';
+  import { UPSTREAM_NAME, askedDay, registerRow } from './upstream';
   // Only what it reads: the name, the record of the sources, and what `registerRow` reads of the climate.
   let { d }: { d: Pick<Dossier, 'name' | 'upstream'> & Parameters<typeof registerRow>[2] } = $props();
   const kew = $derived((d.name as { kew?: { file?: string; entry?: string; accepted?: { name?: string } } }).kew);
@@ -16,8 +15,8 @@
   const rows = $derived(Object.entries(d.upstream).map(([src, u]) => ({ src, name: UPSTREAM_NAME[src] ?? src, ...registerRow(src, u, d) })));
   const none = $derived(rows.filter((r) => r.status === 'none'));
   const answered = $derived(rows.filter((r) => r.status === 'ok'));
-  // A day as written stays; an instant is said on the reader's calendar, never cut to its UTC day (r84u).
-  const day = (r: { asOf?: string; at?: string }) => { const v = r.asOf ?? r.at ?? ''; return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : (localDateOf(v) ?? ''); };
+  // The day the source was asked, as "Where this page came from" gives it (round 395).
+  const day = askedDay;
 </script>
 
 <section class="recparts" aria-labelledby="rec-accepted">

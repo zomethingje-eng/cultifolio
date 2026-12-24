@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { hardinessOf } from '$dossier/hardiness';
-import { withoutSeaZone } from '$dossier/read-in-part';
+import { withoutUnfoundedZone } from '$dossier/read-in-part';
 import { besideHabitat, coldBeside } from '$core/beside';
 import { greenhouseLines, windowsillLines } from '$climate/lens-spaces';
 import { readsWarm, seaWarning } from '$core/extremes';
@@ -28,9 +28,9 @@ describe('round 376: a weather cell part sea', () => {
     expect(hardinessOf(climate(0.64))).toBeNull();
     expect(hardinessOf(climate(0.8))?.usda?.zone).toBe(hardinessOf(climate())?.usda?.zone);
     const d = { climate: climate(0.64), hardiness: { rhs: { band: 'H2' } } }, land = { ...d, climate: climate(0.9) };
-    expect('hardiness' in withoutSeaZone(d)).toBe(false);
+    expect('hardiness' in withoutUnfoundedZone(d)).toBe(false);
     expect(d.hardiness.rhs.band).toBe('H2');
-    expect(withoutSeaZone(land)).toBe(land);
+    expect(withoutUnfoundedZone(land)).toBe(land);
   });
   it('2: the comparisons, made and warned of', () => {
     const say = (l?: number, floorC = 12) => coldBeside({ name: 'Greenhouse', yours: { floorC, floorHeld: true, ppfd: null, lightHours: null }, habitat: besideHabitat(climate(l)), units: 'metric' })!.text;

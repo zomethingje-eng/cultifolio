@@ -55,10 +55,23 @@ export function ecoregionWords(v: EcoregionView, shown = 3): EcoregionWords {
  * The lead is a div, not a p: a details may not stand in a p, and a parser closes the p before it (the reviewer, 15 December).
  * The wrapper the page links (#ecoregions) is drawn here too, so the page's script carries none of it.
  */
-export function ecoregionHtml(w: EcoregionWords): string {
+export function ecoregionHtml(w: EcoregionWords, against: string | null = null): string {
   const more = w.more ? ` <details class="ecomore"><summary>${esc(w.more)}.</summary><span class="ecorest"> ${esc(w.rest ?? '')}</span></details>` : '';
   const biome = w.biome ? ` ${termLink('term-biome', w.biome.split(':')[0])}:${esc(w.biome.slice(w.biome.indexOf(':') + 1))}` : '';
-  return `<div class="eco" id="ecoregions"><div class="ecolead">${esc(w.lead)}${more}${w.outside ? ` ${esc(w.outside)}` : ''}${w.ice ? ` ${esc(w.ice)}` : ''}${biome}</div><p class="ecosrc">${termLink('term-ecoregion', 'Ecoregions')}: ${esc(w.source)}</p></div>`;
+  return `<div class="eco" id="ecoregions"><div class="ecolead">${esc(w.lead)}${more}${w.outside ? ` ${esc(w.outside)}` : ''}${w.ice ? ` ${esc(w.ice)}` : ''}${biome}${against ? ` <span id="eco-desert">${esc(against)}</span>` : ''}</div><p class="ecosrc">${termLink('term-ecoregion', 'Ecoregions')}: ${esc(w.source)}</p></div>`;
+}
+
+/**
+ * Round 395: where the map's leading biome is the Mediterranean one and the climate read for the page is a desert's, the
+ * page says that the two disagree, since "Mediterranean" beside 60 mm of rain reads as a mistake. The map draws the fog
+ * desert of Chile's coast and Baja California's west as part of the scrub beside them. The rule: that biome first, a
+ * year's rain under `DESERT_RAIN_MM`, and a desert class (BW) by the page's own months. 91 pages on 24 December 2026.
+ */
+export const MEDITERRANEAN = 'Mediterranean Forests, Woodlands & Scrub';
+export const DESERT_RAIN_MM = 120;
+export function mapAndClimate(v: EcoregionView, c: { rainMm: number; koppen?: string | null }): string | null {
+  if (v.biomes[0]?.name !== MEDITERRANEAN || c.rainMm >= DESERT_RAIN_MM || !c.koppen?.startsWith('BW')) return null;
+  return 'The map draws these places as Mediterranean. The climate read here is a desert\'s.';
 }
 
 /** The fact list's row as markup, drawn by the page's server: "Ecoregion", and the row's words linking the line. */

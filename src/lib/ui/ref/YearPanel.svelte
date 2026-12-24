@@ -10,6 +10,8 @@
   import { tempN, tempUnit, tempRangeN, trueMinus, fixed, cToF, rain, rainUnit, deltaT, type Units } from '$core/units';
   import { dayLengths } from '$climate/day-length';
   import { yearHalves } from '$climate/year-halves';
+  import { yearRain as yearRainOf } from '$climate/year-rain';
+  import { fromRecords } from '$core/few-records';
   import { site as siteStore } from '$lib/ui/site.svelte';
   import type { SiteMonth } from '$climate/site-climate';
   import { readSite, siteReadNow, lensBus, spaceFor, readSpaces, lampOf, viewOf, holdingOf, openWhere, type SpaceIn } from './lens-bus.svelte';
@@ -28,8 +30,8 @@
   import HemiChoice from '$lib/ui/HemiChoice.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[]; south?: boolean } | null;
-  let { months, p10, p90, lat, shift = 0, ask = false, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom }: {
-    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; /** Round 380: the year can be moved and the reader has not said where they grow. */ ask?: boolean; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
+  let { months, p10, p90, lat, shift = 0, ask = false, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, records = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom }: {
+    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; /** Round 380: the year can be moved and the reader has not said where they grow. */ ask?: boolean; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; /** Round 395: the records the climate rests on, said with its lows where they are few. */ records?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
     /** Round 299: the lens bus's count when the page started. The panel's code arrives after the page's (Late.svelte), so
      *  a "Month by month on the year's charts" pressed before it is a send this panel has not seen, and is shown as it
      *  arrives (the coordinator's condition 3). Absent, the count at the panel's own start, as before. */
@@ -168,8 +170,9 @@
   const fmtT = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
   const fmtD = (c: number) => deltaT(c, units);
   const sp = $derived(here ? { name: here.l.name, id: here.l.id, ...here.c } : null);
-  const ghLines = $derived(lens === 'greenhouse' && sp?.floorC != null ? greenhouseLines({ heldC: sp.floorC, held: sp.floorHeld, room: sp.floorRoom, yearLowC, alike, land, units, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
-  const wsLines = $derived(lens === 'windowsill' && sp ? windowsillLines({ ppfd: sp.ppfd, hours: sp.lightHours, nightC: sp.floorC, room: sp.floorRoom, yearLowC, alike, land, units, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
+  const from = $derived(fromRecords(records));
+  const ghLines = $derived(lens === 'greenhouse' && sp?.floorC != null ? greenhouseLines({ heldC: sp.floorC, held: sp.floorHeld, room: sp.floorRoom, yearLowC, from, alike, land, units, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
+  const wsLines = $derived(lens === 'windowsill' && sp ? windowsillLines({ ppfd: sp.ppfd, hours: sp.lightHours, nightC: sp.floorC, room: sp.floorRoom, yearLowC, from, alike, land, units, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
   const ltLines = $derived(lens === 'lights' && sp ? lightsLines({ ppfd: sp.ppfd, hours: sp.lightHours, habitat: months, days, temp: fmtT, dtemp: fmtD }) : []);
   const table = $derived(lens === 'lights' ? lampTable(months) : null);
   const mark = $derived(table && sp ? lampCell(table, sp.ppfd, sp.lightHours) : null);
@@ -182,7 +185,7 @@
    * Its medians are drawn dashed, without bands, each species in its own season: where the typical cells lie in different
    * hemispheres its months are moved six, and the card says so.
    */
-  type Other = { name: string; slug: string; months: M[]; floorC: number | null; lat: number };
+  type Other = { name: string; slug: string; months: M[]; floorC: number | null; mm: number; from: string; lat: number };
   let spQ = $state('');
   let spHits = $state<Found[]>([]);
   let spOther = $state<Other | 'loading' | 'none' | 'unreached' | null>(null);
@@ -200,9 +203,9 @@
     try {
       const r = await fetch(`/api/dossier/${h.key}`);
       if (!r.ok) { spOther = 'unreached'; return; }
-      const j = (await r.json()) as { climate?: { status?: string; months?: M[]; extremes?: { minP01?: number }; at?: { lat?: number } } };
+      const j = (await r.json()) as { climate?: { status?: string; months?: M[]; records?: number; annualRain?: { p50?: number | null } | null; extremes?: { minP01?: number }; at?: { lat?: number } } };
       const c = j?.climate;
-      spOther = c?.status === 'ok' && Array.isArray(c.months) && c.months.length === 12 ? { name: h.name, slug: h.slug, months: c.months, floorC: c.extremes?.minP01 ?? null, lat: c.at?.lat ?? 0 } : 'none';
+      spOther = c?.status === 'ok' && Array.isArray(c.months) && c.months.length === 12 ? { name: h.name, slug: h.slug, months: c.months, floorC: c.extremes?.minP01 ?? null, mm: yearRainOf(c.months, c.annualRain).mm, from: fromRecords(c.records), lat: c.at?.lat ?? 0 } : 'none';
     } catch { spOther = 'unreached'; }
   }
   const oth = $derived(lens === 'species' && spOther && typeof spOther === 'object' ? spOther : null);
@@ -213,7 +216,7 @@
   const oRain = $derived(ocol((m) => m.precipMm)), oDli = $derived(oth && oth.months.every((m) => m.dli != null) ? ocol((m) => m.dli) : null);
   const oDays = $derived(oth ? (() => { const d = dayLengths(oth.lat); return Array.from({ length: 12 }, (_, k) => d[(hm(k) + oS) % 12]); })() : null);
   const oRow = (k: string) => (k === 'day' ? oDays : k === 'rh' ? ocol((m) => m.rh) : k === 'vpd' ? ocol((m) => m.vpdKpa) : k === 'wind' ? ocol((m) => m.windMs) : k === 'cloud' ? ocol((m) => m.cloudPct) : null);
-  const spLines = $derived(oth ? speciesLines({ name, other: oth.name, habitat: months, theirs: oth.months, floorC, theirFloorC: oth.floorC, temp: fmtT, mm: (n) => rain(n, units) }) : []);
+  const spLines = $derived(oth ? speciesLines({ name, other: oth.name, habitat: months, theirs: oth.months, yearMm: annualMm ?? yearRainOf(months).mm, theirYearMm: oth.mm, from, theirFrom: oth.from, floorC, theirFloorC: oth.floorC, temp: fmtT, mm: (n) => rain(n, units) }) : []);
   const KIND_WORD: Record<string, string> = { greenhouse: 'a greenhouse or cold frame', windowsill: 'a windowsill (or a room, shelf, bench or tray without a lamp)', lights: 'a room, shelf, bench or tray with a lamp' };
   const sm = $derived(Array.isArray(siteData) ? siteData : null);
   const sDay = $derived(sm ? sm.map((m) => T(m.tmax)) : null), sNight = $derived(sm ? sm.map((m) => T(m.tmin)) : null);
@@ -237,7 +240,7 @@
     if (lens === 'windowsill' && sp?.floorRoom && sp.floorC != null) out.push(ranged(ROOM_NIGHT, winterOnly(sp.floorC), (m) => m.tmin)); // its winter months alone (round 210; 80.4)
     return out.filter((x): x is string => !!x);
   });
-  const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, habitatYearMm: annualMm, temp: (c) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
+  const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, from, habitatYearMm: annualMm, temp: (c) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
 
   /**
    * Round 210 (the review hand-off's 80.3): with a comparison on, the reader's own figures for each month, printed where
@@ -595,19 +598,19 @@
   <!-- Round 256 (the UX hand-off's 93.1): the sentence a cell holds is a paragraph above the scroller, wrapped at the
        screen's width (as the table's caption it was the table's width, cut mid-word at a phone's edge); the table is
        described by it, and its own caption is short. -->
-  <p class="small muted" class:sr={view === 'chart'} id="bymonth-what">Each cell: the month's median across the habitat's grid cells and, under it where it differs, the 10th to 90th percentile across them.{#if yours} <span class="ycap" id="yours-caption">{yours.who === 'Yours' ? 'Yours' : yours.who}: {yours.src}.</span>{/if}</p>
+  <p class="small muted" class:sr={view === 'chart'} id="bymonth-what">Each cell: the month's median across the habitat's grid cells and, under it where it differs, the 10th to 90th percentile across them.{#if s}{' '}Under your month, the habitat's own.{/if}{#if yours} <span class="ycap" id="yours-caption">{yours.who === 'Yours' ? 'Yours' : yours.who}: {yours.src}.</span>{/if}</p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div class="scroll-x" class:cue={view === 'table'} class:end={atEnd} class:sr={view === 'chart'} bind:this={scroller} onscroll={measure} tabindex={view === 'table' ? 0 : -1} role="region" aria-label="Habitat climate by month">
-    <table class="wx bymonth" class:hs={!!s} aria-describedby="bymonth-what">
+    <table class="wx bymonth" aria-describedby="bymonth-what">
       <!-- Round 219 (the review hand-off's 84.4): the table is the charts' only text for a blind reader, so it says what a
            cell holds (the paragraph above, since round 256), each month is its row's header, and each span is named as the
            10th to 90th percentile. -->
       <caption class="small muted">Habitat climate by month</caption>
-      <thead><tr><th scope="col">Month</th>{#if s}<th scope="col">At the habitat</th>{/if}<th scope="col">Day {tu}</th><th scope="col">Night {tu}</th><th scope="col">Day to night {tu}</th><th scope="col">Rain {rainUnit(units)}</th><th scope="col">Light, DLI</th><th scope="col">Humidity, %</th><th scope="col">Dryness of the air, kPa</th><th scope="col">Wind m/s</th><th scope="col">Day h</th>{#if hasCloud}<th scope="col">Cloud %</th>{/if}{#each yCols as c (c.key)}<th scope="col" class="ycol">{c.head} {c.unit}</th>{/each}</tr></thead>
+      <thead><tr><th scope="col">Month</th><th scope="col">Day {tu}</th><th scope="col">Night {tu}</th><th scope="col">Day to night {tu}</th><th scope="col">Rain {rainUnit(units)}</th><th scope="col">Light, DLI</th><th scope="col">Humidity, %</th><th scope="col">Dryness of the air, kPa</th><th scope="col">Wind m/s</th><th scope="col">Day h</th>{#if hasCloud}<th scope="col">Cloud %</th>{/if}{#each yCols as c (c.key)}<th scope="col" class="ycol">{c.head} {c.unit}</th>{/each}</tr></thead>
       <tbody>
         {#each MON as mo, k (k)}
           {@const h = hm(k)}
-          <tr class:now={k === now}><th scope="row">{mo}</th>{#if s}<td>{MON[h]}</td>{/if}<td>{tempN(months[h].tmax, units, 0)}{#if spread(tempN(months[h].tmax, units, 0), tempN(p10[h].tmax, units, 0), tempN(p90[h].tmax, units, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{tempRangeN(p10[h].tmax, p90[h].tmax, units, 0)}</span>{/if}</td><td>{tempN(months[h].tmin, units, 0)}{#if spread(tempN(months[h].tmin, units, 0), tempN(p10[h].tmin, units, 0), tempN(p90[h].tmin, units, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{tempRangeN(p10[h].tmin, p90[h].tmin, units, 0)}</span>{/if}</td><td>{dayToNight(months[h], units).toFixed(1)}</td><td>{rain(months[h].precipMm, units).replace(/\s(mm|in)$/, '')}{#if spread(rain(months[h].precipMm, units).replace(/\s(mm|in)$/, ''), rain(p10[h].precipMm, units).replace(/\s(mm|in)$/, ''), rain(p90[h].precipMm, units).replace(/\s(mm|in)$/, ''))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{rain(p10[h].precipMm, units).replace(/\s(mm|in)$/, '')}–{rain(p90[h].precipMm, units).replace(/\s(mm|in)$/, '')}</span>{/if}</td><td>{fmt(months[h].dli, 0)}{#if spread(fmt(months[h].dli, 0), fmt(p10[h].dli, 0), fmt(p90[h].dli, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].dli, 0)}–{fmt(p90[h].dli, 0)}</span>{/if}</td><td>{fmt(months[h].rh, 0)}{#if spread(fmt(months[h].rh, 0), fmt(p10[h].rh, 0), fmt(p90[h].rh, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].rh, 0)}–{fmt(p90[h].rh, 0)}</span>{/if}</td><td>{fmt(months[h].vpdKpa, 2)}{#if spread(fmt(months[h].vpdKpa, 2), fmt(p10[h].vpdKpa, 2), fmt(p90[h].vpdKpa, 2))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].vpdKpa, 2)}–{fmt(p90[h].vpdKpa, 2)}</span>{/if}</td><td>{fmt(months[h].windMs, 1)}{#if spread(fmt(months[h].windMs, 1), fmt(p10[h].windMs, 1), fmt(p90[h].windMs, 1))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].windMs, 1)}–{fmt(p90[h].windMs, 1)}</span>{/if}</td><td>{days[h].toFixed(1)}</td>{#if hasCloud}<td>{fmt(months[h].cloudPct, 0)}{#if spread(fmt(months[h].cloudPct, 0), fmt(p10[h].cloudPct, 0), fmt(p90[h].cloudPct, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].cloudPct, 0)}–{fmt(p90[h].cloudPct, 0)}</span>{/if}</td>{/if}{#each yCols as c (c.key)}<td class="ycol">{c.cell(k)}</td>{/each}</tr>
+          <tr class:now={k === now}><th scope="row">{mo}{#if s}<span class="pp"><span class="sr">,{' '}</span>{MON[h]} there</span>{/if}</th><td>{tempN(months[h].tmax, units, 0)}{#if spread(tempN(months[h].tmax, units, 0), tempN(p10[h].tmax, units, 0), tempN(p90[h].tmax, units, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{tempRangeN(p10[h].tmax, p90[h].tmax, units, 0)}</span>{/if}</td><td>{tempN(months[h].tmin, units, 0)}{#if spread(tempN(months[h].tmin, units, 0), tempN(p10[h].tmin, units, 0), tempN(p90[h].tmin, units, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{tempRangeN(p10[h].tmin, p90[h].tmin, units, 0)}</span>{/if}</td><td>{dayToNight(months[h], units).toFixed(1)}</td><td>{rain(months[h].precipMm, units).replace(/\s(mm|in)$/, '')}{#if spread(rain(months[h].precipMm, units).replace(/\s(mm|in)$/, ''), rain(p10[h].precipMm, units).replace(/\s(mm|in)$/, ''), rain(p90[h].precipMm, units).replace(/\s(mm|in)$/, ''))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{rain(p10[h].precipMm, units).replace(/\s(mm|in)$/, '')}–{rain(p90[h].precipMm, units).replace(/\s(mm|in)$/, '')}</span>{/if}</td><td>{fmt(months[h].dli, 0)}{#if spread(fmt(months[h].dli, 0), fmt(p10[h].dli, 0), fmt(p90[h].dli, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].dli, 0)}–{fmt(p90[h].dli, 0)}</span>{/if}</td><td>{fmt(months[h].rh, 0)}{#if spread(fmt(months[h].rh, 0), fmt(p10[h].rh, 0), fmt(p90[h].rh, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].rh, 0)}–{fmt(p90[h].rh, 0)}</span>{/if}</td><td>{fmt(months[h].vpdKpa, 2)}{#if spread(fmt(months[h].vpdKpa, 2), fmt(p10[h].vpdKpa, 2), fmt(p90[h].vpdKpa, 2))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].vpdKpa, 2)}–{fmt(p90[h].vpdKpa, 2)}</span>{/if}</td><td>{fmt(months[h].windMs, 1)}{#if spread(fmt(months[h].windMs, 1), fmt(p10[h].windMs, 1), fmt(p90[h].windMs, 1))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].windMs, 1)}–{fmt(p90[h].windMs, 1)}</span>{/if}</td><td>{days[h].toFixed(1)}</td>{#if hasCloud}<td>{fmt(months[h].cloudPct, 0)}{#if spread(fmt(months[h].cloudPct, 0), fmt(p10[h].cloudPct, 0), fmt(p90[h].cloudPct, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].cloudPct, 0)}–{fmt(p90[h].cloudPct, 0)}</span>{/if}</td>{/if}{#each yCols as c (c.key)}<td class="ycol">{c.cell(k)}</td>{/each}</tr>
         {/each}
       </tbody>
     </table>
@@ -689,18 +692,24 @@
   /* The month table's layout, from the page's old "Figures by month" fold (round 118). */
   table.wx { margin-top: 6px; }
   table.bymonth { width: auto; min-width: min(100%, 640px); }
-  @media print { .scroll-x { overflow: visible !important; } .ytool { display: none; } } /* round 186 (71.15): the screen's controls are not printed */
+  /* Round 395: under 900 px the table scrolls in a box a little shorter than the window, and its heading row stays at the
+     box's top as the months do at its left; from August on a phone showed figures under no heading. A cell keeps its own
+     line under it (borders joined are left behind by a cell that stays). */
+  @media (max-width: 899.98px) {
+    .scroll-x.cue { max-height: max(320px, calc(100dvh - 230px)); overflow-y: auto; }
+    table.bymonth { border-collapse: separate; }
+    .bymonth thead th { position: sticky; top: 0; z-index: 1; background: var(--bg); }
+    .bymonth thead th:first-child { z-index: 2; }
+  }
+  @media print { .scroll-x { overflow: visible !important; max-height: none !important; } .ytool { display: none; } } /* round 186 (71.15): the screen's controls are not printed */
   .bymonth .pp { display: block; font-size: var(--fs-xs); color: var(--ink3); }
   .bymonth tr.now td, .bymonth tr.now th { background: var(--sunk); }
   /* Round 269 (UX-5 4.2): each column in its measure's colour, its head and its figures (the head names the measure, so the
-     colour is never alone): day heat, night cold, rain, light, humidity and dryness air. With "At the habitat" the columns
-     are one along. The current month's row keeps ink: on its fill heat, rain and light are 4.46 to 4.49 to 1, under 4.5. */
+     colour is never alone): day heat, night cold, rain, light, humidity and dryness air. Round 395: the habitat's
+     month stands under yours in the row's head. The current month's row keeps ink: on its fill heat, rain and light are 4.46 to 4.49 to 1, under 4.5. */
   .bymonth tr > :nth-child(2) { --mc: var(--m-heat); } .bymonth tr > :nth-child(3) { --mc: var(--m-cold); }
   .bymonth tr > :nth-child(5) { --mc: var(--m-rain); } .bymonth tr > :nth-child(6) { --mc: var(--m-light); }
   .bymonth tr > :nth-child(7), .bymonth tr > :nth-child(8) { --mc: var(--m-air); }
-  .bymonth.hs tr > :nth-child(2) { --mc: initial; } .bymonth.hs tr > :nth-child(3) { --mc: var(--m-heat); } .bymonth.hs tr > :nth-child(4) { --mc: var(--m-cold); }
-  .bymonth.hs tr > :nth-child(5) { --mc: initial; } .bymonth.hs tr > :nth-child(6) { --mc: var(--m-rain); } .bymonth.hs tr > :nth-child(7) { --mc: var(--m-light); }
-  .bymonth.hs tr > :nth-child(8), .bymonth.hs tr > :nth-child(9) { --mc: var(--m-air); }
   .bymonth thead th, .bymonth td { color: var(--mc, inherit); }
   .bymonth tr.now td { color: inherit; }
   .bymonth caption { caption-side: top; text-align: start; padding: 0 0 6px; }
