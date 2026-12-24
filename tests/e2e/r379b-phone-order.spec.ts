@@ -166,7 +166,7 @@ test('r379b 7: the plant\'s name, the cards\' sources and the row of verbs keep 
     await page.setViewportSize({ width: w, height: 2600 });
     const lines = await page.evaluate(() => {
       const parts = [...document.querySelectorAll<HTMLElement>('.idcard h1.sci, dl.six .src, #top-add .acts2')].filter((e) => e.offsetHeight > 0);
-      const st = document.createElement('style'); document.head.append(st);
+      const st = document.createElement('style'); document.head.appendChild(st);
       const seen = parts.map(() => new Set<number>());
       for (const s of [-0.02, -0.01, 0, 0.01, 0.02]) { st.textContent = `* { letter-spacing: ${s}em !important }`; parts.forEach((e, i) => seen[i].add(Math.round(e.getBoundingClientRect().height))); }
       st.remove();
