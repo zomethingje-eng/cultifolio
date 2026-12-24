@@ -193,6 +193,7 @@ function folder(part: 'sample' | 'native' | 'all', there: boolean): string {
   const dir = mkdtempSync(join(tmpdir(), 'r382a-build-'));
   for (const d of ['scripts', 'static/s/v3', 'bulk/own']) mkdirSync(join(dir, d), { recursive: true });
   copyFileSync('scripts/tdwg3-shapes.json', join(dir, 'scripts/tdwg3-shapes.json'));
+  copyFileSync('scripts/power-land.bin.gz', join(dir, 'scripts/power-land.bin.gz')); // round 391: the weather cells' land
   const keys = (p: string) => (p === part ? [GK] : []);
   writeFileSync(join(dir, 'scripts/most-recorded.json'), JSON.stringify({ bar: 1, sample: { folder: 'own', oneIn: 40, keys: keys('sample'), beside: [] }, native: { folder: 'own', keys: keys('native') }, all: { folder: 'own', keys: keys('all') } }));
   writeFileSync(join(dir, `static/s/v3/${PAGE}.json`), JSON.stringify(DOS));

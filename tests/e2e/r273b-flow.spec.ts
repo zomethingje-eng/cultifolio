@@ -7,8 +7,8 @@
  *    cursor, Search, the hint, Cancel; Search goes to the results for the words; Escape closes it, the cursor back on the
  *    magnifier and the page where it was.
  * 3. The desktop bar holds Growers and Compare from 1,200 px, not below; on /compare Compare is lit, not Reference.
- * 4. An empty /compare offers the one pair whose two pages the fixture holds (Two cacti: round 271 added Astrophytum
- *    asterias's page beside Copiapoa cinerea's) with its figure and its link, draws neither pair whose pages are missing,
+ * 4. An empty /compare offers the one pair whose two pages the fixture holds (Two cacti: round 396 added Rhipsalis
+ *    baccifera's page beside Copiapoa cinerea's) with its figure and its link, draws neither pair whose pages are missing,
  *    and keeps its field and its words; the figures themselves are r273a's.
  * On e24c956b: 1, 2 and 3 FAILED (the page opened on "Write a report"; the magnifier opened the box over the bar with no
  * title, hint or Search; the bar had three places at 1,280 px). On 390b0262 (main) 4 cannot pass: no "Or start with a
@@ -127,8 +127,8 @@ test('r273b 4: an empty Compare offers the pair whose pages are there, not one w
   const pairs = page.locator('#cmp-pairs li');
   await expect(page.locator('#cmp-pairs h2')).toHaveText('Or start with a pair');
   await expect(pairs).toHaveCount(1);
-  await expect(pairs.locator('a')).toHaveText('Astrophytum asterias and Copiapoa cinerea');
-  await expect(pairs.locator('a')).toHaveAttribute('href', /astrophytum-asterias.*copiapoa-cinerea/);
+  await expect(pairs.locator('a')).toHaveText('Rhipsalis baccifera and Copiapoa cinerea');
+  await expect(pairs.locator('a')).toHaveAttribute('href', /rhipsalis-baccifera.*copiapoa-cinerea/);
   await expect(pairs.locator('.pline')).toHaveText(/^Two cacti: \S.* of rain a year beside \S.*$/);
   await expect(page.locator('#cmp-pairs')).not.toContainText(/pines|calliandras/i);
   await expect(page.locator('.emptybox')).toContainText('Search for a species above');

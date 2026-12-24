@@ -3,11 +3,20 @@ import { tick } from 'svelte';
 /**
  * Focus the element a control was replaced by (a "×" that becomes "Remove?", "Archive" that becomes "Mark growing"):
  * without this, replacing the focused button drops keyboard focus to the top of the page mid-action (round eighteen, 14).
- * Runs after the next render, and only if the replacement exists.
+ * Runs after the next render, and only if the replacement exists. On a busy phone or PC the replacement can be drawn some
+ * frames after `tick` (a quarter of a second, traced on "No longer held…" in round 396), so it is waited for, a second at
+ * most, and has the focus only while nothing else took it meanwhile.
  */
 export async function focusNext(selector: string): Promise<void> {
   await tick();
-  (document.querySelector(selector) as HTMLElement | null)?.focus();
+  const find = () => document.querySelector<HTMLElement>(selector), was = document.activeElement;
+  let el = find();
+  for (const end = performance.now() + 1000; !el && performance.now() < end; el = find()) {
+    await new Promise((r) => setTimeout(r, 16));
+    const now = document.activeElement;
+    if (now && now !== was && now !== document.body) return;
+  }
+  el?.focus();
 }
 
 /** The scroll behaviour the reader asked for: smooth, unless reduced motion is preferred (round fifty-eight; the accessibility review). */

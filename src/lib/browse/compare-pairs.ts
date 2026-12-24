@@ -2,12 +2,12 @@
  * Compare's three pairs (round 273; UX-5 5.3): an empty /compare offers "Or start with a pair", each two species and the
  * one figure that sets them apart. The figures are read from each species' own page as it is now, never written here.
  *
- * The first is the front page's pair (UX-5 §3: Astrophytum asterias and Copiapoa cinerea, a fixed choice like the
+ * The first is the front page's pair (UX-5 §3; since round 396 Rhipsalis baccifera and Copiapoa cinerea, a fixed choice like the
  * featured species). The other two were picked by one rule, stated on /about/how#compare-pairs and in
  * docs/REVIEW-ROUND-273.md: of the species with a habitat climate, photographed eight times or more and recorded in
  * cultivation at least 100 times (the index's `grown`), two of one genus; the second pair the two whose coldest night on
  * record differs most, the third, sharing no species with the others, the two whose rain in a year differs most by ratio.
- * Round 396: and each in a weather cell read as land throughout (`climate.landFraction` 1), since the sea keeps a cell's
+ * Round 396: and each in a weather cell that is all land (`climate.landFraction` 1, the true share since round 391), since the sea keeps a cell's
  * nights warm. The Canary pine stood in the second pair from a cell stored as 64% land. Read from the index of
  * 23 December 2026 (73,372 pages): Pinus caribaea and Pinus sibirica (9.4 °C beside −50.8 °C), Calliandra californica
  * and Calliandra trinervia (147 mm beside 3,053 mm). Each pair names its figure (`by`): the rule's figure.
@@ -16,7 +16,7 @@ import { rain, rainSay, temp, type Units } from '$core/units';
 
 export type PairBy = 'rain' | 'low';
 export const COMPARE_PAIRS: ReadonlyArray<{ a: string; b: string; group: string; by: PairBy }> = [
-  { a: 'astrophytum-asterias', b: 'copiapoa-cinerea', group: 'Two cacti', by: 'rain' },
+  { a: 'rhipsalis-baccifera', b: 'copiapoa-cinerea', group: 'Two cacti', by: 'rain' },
   { a: 'pinus-caribaea', b: 'pinus-sibirica', group: 'Two pines', by: 'low' },
   { a: 'calliandra-californica', b: 'calliandra-trinervia', group: 'Two calliandras', by: 'rain' }
 ];

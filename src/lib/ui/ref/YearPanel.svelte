@@ -49,12 +49,24 @@
   let scroller = $state<HTMLDivElement | null>(null);
   let atEnd = $state(true);
   const measure = () => { const el = scroller; atEnd = !el || el.scrollLeft + el.clientWidth >= el.scrollWidth - 2; };
+  /**
+   * Round 396 (Design's reply 18): the box slides a column at a time, so the months cover whole columns and no heading is cut
+   * through. The stops start at the months' right edge (`--mw`), and `--over` gives the last stop the room to be one of them.
+   */
+  const stops = () => {
+    const ths = scroller?.querySelectorAll<HTMLElement>('thead th'), table = scroller?.querySelector('table');
+    if (!scroller || !ths?.length || !table) return;
+    const mw = ths[0].offsetWidth, was = parseFloat(getComputedStyle(table).paddingRight) || 0, most = table.offsetWidth - was - scroller.clientWidth;
+    const at = [...ths].slice(1).map((t) => t.offsetLeft - mw).find((x) => x >= most - 1);
+    scroller.style.setProperty('--mw', `${mw}px`);
+    scroller.style.setProperty('--over', `${most > 1 && at != null ? Math.max(0, Math.ceil(at - most)) : 0}px`);
+  };
   $effect(() => {
     const el = scroller;
     void view;
     if (!el) return;
-    measure();
-    const ro = new ResizeObserver(() => requestAnimationFrame(measure)); // r214e: written in the next frame
+    stops(); measure();
+    const ro = new ResizeObserver(() => requestAnimationFrame(() => { stops(); measure(); })); // r214e: written in the next frame
     ro.observe(el);
     return () => ro.disconnect();
   });
@@ -696,8 +708,9 @@
      box's top as the months do at its left; from August on a phone showed figures under no heading. A cell keeps its own
      line under it (borders joined are left behind by a cell that stays). */
   @media (max-width: 899.98px) {
-    .scroll-x.cue { max-height: max(320px, calc(100dvh - 230px)); overflow-y: auto; }
-    table.bymonth { border-collapse: separate; }
+    .scroll-x.cue { max-height: max(320px, calc(100dvh - 230px)); overflow-y: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--mw, 0); }
+    table.bymonth { border-collapse: separate; padding-right: var(--over, 0); }
+    .bymonth thead th:not(:first-child) { scroll-snap-align: start; }
     .bymonth thead th { position: sticky; top: 0; z-index: 1; background: var(--bg); }
     .bymonth thead th:first-child { z-index: 2; }
   }

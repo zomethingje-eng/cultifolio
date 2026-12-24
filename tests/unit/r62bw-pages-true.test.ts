@@ -14,7 +14,7 @@ const formats = text('src/routes/about/formats/+page.svelte');
 
 describe('the corpus cache holds what the page says', () => {
   it('no species page data is kept in cultifolio-corpus: /api/dossier is no-store, and the service worker keeps no no-store answer', () => {
-    expect(raw('src/routes/api/dossier/[key]/+server.ts')).toMatch(/return json\(d, \{ headers: \{ 'cache-control': 'no-store' \} \}\)/);
+    expect(raw('src/routes/api/dossier/[key]/+server.ts')).toMatch(/return json\(why \? \{ \.\.\.d, hardiness: \{ usdaWhy: why \} \} : d, \{ headers: \{ 'cache-control': 'no-store' \} \}\)/); // round 396: with the reason a page has no zone
     expect(raw('src/service-worker.ts')).toMatch(/!\/no-store\/\.test\(r\.headers\.get\('cache-control'\)/);
     expect(formats).toContain('answered no-store and kept by no cache');
     // …and yet /about/how lists it in the corpus cache:

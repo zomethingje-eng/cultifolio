@@ -28,6 +28,6 @@ describe('r309f: the tiles are the index\'s; the front page\'s photographs are p
     // today's plant shows its species page's lead (r271a 4).
     expect(['frontPhotoOf', 'frontPickOf'].filter((x) => x in lead)).toEqual([]);
     expect('FRONT_PIN' in pair).toBe(false);
-    expect(pair.FRONT_PAIR).toEqual(['astrophytum-asterias', 'copiapoa-cinerea']);
+    expect(pair.FRONT_PAIR).toEqual(['rhipsalis-baccifera', 'copiapoa-cinerea']);
   });
 });

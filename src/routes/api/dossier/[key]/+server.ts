@@ -2,6 +2,7 @@ import { json, error } from '@sveltejs/kit';
 import { getDossier, corpusNow } from '$lib/server/dossiers';
 import { lookupOf } from '$lib/server/lookup';
 import { limited } from '$lib/server/sync';
+import { whyNoZone } from '$dossier/read-in-part';
 import { isPageId, gbifKeyOf } from '$core/page-id';
 import type { RequestHandler } from './$types';
 
@@ -42,5 +43,6 @@ export const GET: RequestHandler = async ({ params, platform, fetch, getClientAd
     if (d === undefined || listed) return json({ message: 'This species page could not be read just now' }, { status: 503, headers: { 'cache-control': 'no-store', 'retry-after': '60' } });
     error(404, 'no species page for that key');
   }
-  return json(d, { headers: { 'cache-control': 'no-store' } });
+  const why = whyNoZone(d); // round 396: a program is told why there is no zone, as a reader is
+  return json(why ? { ...d, hardiness: { usdaWhy: why } } : d, { headers: { 'cache-control': 'no-store' } });
 };

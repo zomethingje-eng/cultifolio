@@ -1,0 +1,54 @@
+/**
+ * Round 396 (the reviewer's reply 100): no species the site shows as an example has a climate read from few records.
+ * Astrophytum asterias, read from 7, stood in the front page's pair and in Compare's first; three of the front page's fifty
+ * stood on 3, 5 and 8 (Hibiscus syriacus, Aloe vera, Delonix regia). Proves:
+ * 1. the pairs, against the records of each species' page, read on 24 December 2026 into fixtures/example-records.json;
+ *    and against the corpus itself where it is on this PC (static/s/v3 is not in git);
+ * 2. the fifty, by the rule that makes them: under 12 records a species is none of them, at 12 it is; the search's examples
+ *    are taken from the fifty (`exampleNames`);
+ * 3. the plant under the search, Welwitschia mirabilis, a fixed choice;
+ * 4. /api/dossier says why a page gives no zone (`whyNoZone`), for few records and for a part-sea cell.
+ * On 47006675: 1 FAILED on astrophytum-asterias, 2 on the species of 11 records.
+ */
+import { describe, it, expect } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { FRONT_PAIR } from '$lib/ui/front-pair';
+import { COMPARE_PAIRS } from '$lib/browse/compare-pairs';
+import { FRONT_PLANT } from '$lib/server/todays-plant';
+import { exampleNames, todayPool } from '$dossier/todays-plant';
+import { whyNoZone } from '$dossier/read-in-part';
+import { FEW_CELLS, FEW_RECORDS } from '$core/few-records';
+
+const HELD = JSON.parse(readFileSync('tests/unit/fixtures/example-records.json', 'utf8')) as { read: string; species: Record<string, { records: number; cells: number }> };
+const EXAMPLES = [...new Set([...FRONT_PAIR, ...COMPARE_PAIRS.flatMap((p) => [p.a, p.b]), FRONT_PLANT])];
+const row = (slug: string, x: Record<string, unknown> = {}) => ({ key: `k-${slug}`, slug, name: `Testia ${slug}`, common: `plant ${slug}`, grown: 5, climate: 'ok', low: -3, thumb: 't', photos: 3, rec: 40, ...x });
+
+describe('r396d: no example rests on few records', () => {
+  it('1, 3. the pairs and the plant under the search', () => {
+    for (const s of EXAMPLES) {
+      expect(HELD.species[s], `${s} is not in fixtures/example-records.json`).toBeTruthy();
+      expect(HELD.species[s].records, s).toBeGreaterThanOrEqual(FEW_RECORDS);
+      expect(HELD.species[s].cells, s).toBeGreaterThanOrEqual(FEW_CELLS);
+    }
+    expect(Object.keys(HELD.species).sort()).toEqual([...EXAMPLES].sort()); // and nothing kept that is no example now
+  });
+  it.skipIf(!existsSync('static/s/v3/index.json'))('1. and on the pages themselves, where the corpus is here', () => {
+    const ix = JSON.parse(readFileSync('static/s/v3/index.json', 'utf8')) as Array<{ slug: string; rec?: number }>;
+    if (ix.length < 1000) return; // a folder with a few pages for a trial
+    const by = new Map(ix.map((e) => [e.slug, e.rec ?? 0]));
+    for (const s of EXAMPLES) expect(by.get(s), s).toBeGreaterThanOrEqual(FEW_RECORDS);
+  });
+  it('2. the fifty, and the search\'s examples from them', () => {
+    const pool = todayPool([row('a', { rec: 11 }), row('b', { rec: 12 }), row('c')] as never);
+    expect(pool.map((p) => p.slug)).toEqual(['b', 'c']);
+    expect(exampleNames(pool, 0, null).map((p) => p.slug)).toEqual(['b', 'c']);
+    expect(readFileSync('src/routes/about/how/+page.svelte', 'utf8')).toContain('with a habitat climate read from 12 records or more, a record low,');
+  });
+  it('4. a program is told why there is no zone', () => {
+    const c = { status: 'ok', extremes: {}, landFraction: 1, records: 40 };
+    expect(whyNoZone({ climate: { ...c, records: 3 } })).toBe('the climate rests on 3 records: too few for a zone');
+    expect(whyNoZone({ climate: { ...c, landFraction: 0.6 } })).toMatch(/under 80% land/);
+    expect(whyNoZone({ climate: c, hardiness: {} })).toBeNull();
+    expect(whyNoZone({ climate: { ...c, extremes: null, records: 3 } })).toBeNull();
+  });
+});

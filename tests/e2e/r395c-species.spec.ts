@@ -82,6 +82,15 @@ test('r395c 3: one calendar, and the headings of the month table in sight as it 
   const was = await left();
   await box.evaluate((e) => { e.scrollLeft = 200; });
   await expect.poll(() => box.evaluate((e) => e.scrollLeft)).toBeGreaterThan(100);
+  // Design's reply 18: the box slides, never the page, and it stops with whole columns beside the months, at its end too.
+  const cut = () => box.evaluate((e) => {
+    const ths = [...e.querySelectorAll('thead th')].map((t) => t.getBoundingClientRect()), edge = ths[0].right;
+    return ths.slice(1).filter((t) => t.left < edge - 1.5 && t.right > edge + 1.5).length;
+  });
+  await expect.poll(cut).toBe(0);
+  await box.evaluate((e) => { e.scrollLeft = e.scrollWidth; });
+  await expect.poll(cut).toBe(0);
+  expect(await page.evaluate(() => { window.scrollTo(300, window.scrollY); const x = window.scrollX; window.scrollTo(0, window.scrollY); return x; }), 'the page slides sideways').toBe(0);
   expect(Math.abs((await left()) - was)).toBeLessThanOrEqual(1);
   // Down to December: the heading row is still at the top of the box, over the figures, and the box is within the window.
   await box.evaluate((e) => { e.scrollTop = e.scrollHeight; e.scrollIntoView({ block: 'end' }); });
@@ -122,4 +131,14 @@ test('r395c 5: your own coldest night outdoors, asked for and answered in the bo
   await expect(page.locator('#set-beside-answer')).toHaveText(/^Your garden's coldest night, −4\s°C, is .* than the average coldest night of the year where it grows wild \([^)]*, from 4 records\)/);
   await expect(page.locator('.toast')).toContainText('Saved: Garden, coldest −4.0 °C.');
   await expect(page.locator('#set-beside [data-kind=outdoors]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('r395c 6: the page never slides sideways, with a scrollbar in the window', async ({ page }) => {
+  // Round 396: the photograph, the tabs and the bands were as wide as the window, its scrollbar with it, and the page slid 8 px
+  // in a narrow window or a zoomed one (47006675: 8 at 390, 860 and 900). A phone has no such scrollbar.
+  for (const width of [320, 390, 700, 860, 900, 1100, 1160, 1161, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(FEW); await ready(page);
+    expect(await page.evaluate(() => { window.scrollTo(300, 0); const x = window.scrollX; window.scrollTo(0, 0); return x; }), `${width} px`).toBe(0);
+  }
 });

@@ -1,0 +1,33 @@
+{
+ "read": "2026-12-24",
+ "species": {
+  "calliandra-californica": {
+   "records": 516,
+   "cells": 300
+  },
+  "calliandra-trinervia": {
+   "records": 126,
+   "cells": 78
+  },
+  "copiapoa-cinerea": {
+   "records": 146,
+   "cells": 54
+  },
+  "pinus-caribaea": {
+   "records": 134,
+   "cells": 87
+  },
+  "pinus-sibirica": {
+   "records": 1568,
+   "cells": 1550
+  },
+  "rhipsalis-baccifera": {
+   "records": 749,
+   "cells": 741
+  },
+  "welwitschia-mirabilis": {
+   "records": 551,
+   "cells": 213
+  }
+ }
+}

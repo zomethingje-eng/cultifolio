@@ -58,7 +58,7 @@ describe('the rule, for a page without a GBIF key', () => {
 describe('the download asks for them', () => {
   const list = everySpecies(readFileSync('scripts/species-list.txt', 'utf8'), readFileSync('scripts/species-added.txt', 'utf8'), readFileSync('scripts/species-queue.txt', 'utf8'), readFileSync('scripts/species-queue-second.txt', 'utf8'));
   const kew = parseExtraKeys(readFileSync('scripts/extra-keys-kew.txt', 'utf8'));
-  it('scripts/extra-keys-kew.txt: 4,393 keys on 3,453 of the pages without a GBIF key, listed, added or queued (round eighty, A: Xanthoceras sorbifolium\'s key refused), none of them a page\'s own key', () => {
+  it('scripts/extra-keys-kew.txt: 4,469 keys on 3,456 of the pages without a GBIF key, listed, added or queued (round eighty, A: Xanthoceras sorbifolium\'s key refused), none of them a page\'s own key', () => {
     const keyless = new Set(list.filter((e) => e.gbifKey == null).map((e) => e.pageId as string));
     // Round eighty (X): 11 that a reference page holds through its range left out of the list, none of which read a key;
     // 19 whose key Kew's file reads as another species' name read none now, and no key of Kew's synonymy yet.
@@ -76,18 +76,19 @@ describe('the download asks for them', () => {
     // script. 1,932 keys before; on 7b73054 these FAILED with 1933.
     // Round 354 (docs/REVIEW-ROUND-354.md): every species the site has or has queued, not October's list alone; 1,933 keys
     // on 1,441 pages of 2,354 before; on 5a33184d these FAILED with 4393.
+    // Round 391: made again with GBIF's autonyms read as the plant; 4,393 keys on 3,453 pages before.
     expect(keyless.size).toBe(5425);
-    expect(kew.length).toBe(4393);
+    expect(kew.length).toBe(4469);
     expect(kew.every((k) => k.pageId && keyless.has(k.pageId) && k.page === 0)).toBe(true);
-    expect(new Set(kew.map((k) => k.pageId)).size).toBe(3453);
+    expect(new Set(kew.map((k) => k.pageId)).size).toBe(3456);
     const listKeys = new Set(downloadKeysOf(list).keys);
     expect(kew.some((k) => listKeys.has(k.key))).toBe(false);
-    expect(new Set(kew.map((k) => k.key)).size).toBe(4393); // no key read by two pages
+    expect(new Set(kew.map((k) => k.key)).size).toBe(4469); // no key read by two pages
   });
   it('every request\'s keys hold them beside the list\'s, written into keys.json by page id', () => {
     const k = kewDownloadKeysOf(list, kew);
-    expect(k.keys.length).toBe(4393);
-    expect(k.pages).toBe(3453);
+    expect(k.keys.length).toBe(4469);
+    expect(k.pages).toBe(3456);
     expect(Object.keys(k.byName)[0]).toMatch(/^k\d+ by /);
     // Round 335: the request (keysFor's listRequest) asks every key a page reads (r335a), Kew's synonymy's among them.
     const asked = new Set(listRequest(everyListText(list)).all);

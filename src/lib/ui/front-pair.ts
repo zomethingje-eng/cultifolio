@@ -12,8 +12,9 @@ import type { SourceSrc } from './ref/source-line';
 import { temp, rain, type Units } from '$core/units';
 import { isPartSea } from '$core/extremes';
 
-/** The pair (UX-5 part 3, item 7): fixed, as the lead species is. */
-export const FRONT_PAIR = ['astrophytum-asterias', 'copiapoa-cinerea'] as const;
+/** The pair (UX-5 part 3, item 7): fixed, as the lead species is. Round 396 (the reviewer's reply 100): Rhipsalis baccifera, for
+ *  Astrophytum asterias, whose climate is read from 7 records; no example rests on fewer than 12 (r396d). */
+export const FRONT_PAIR = ['rhipsalis-baccifera', 'copiapoa-cinerea'] as const;
 
 /** One species' five figures, in °C and mm; null where its page shows none. */
 export type PairSide = {

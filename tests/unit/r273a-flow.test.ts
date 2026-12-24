@@ -1,7 +1,7 @@
 /**
  * Round 273 (UX-5 5.2, 5.3, amendment 13). Proves:
  * 1. The search limit is one sentence wherever it is said, the wait rounded up to whole minutes, never under one.
- * 2. Compare's pairs: the first is the front page's (Astrophytum asterias and Copiapoa cinerea, by rain); each line names
+ * 2. Compare's pairs: the first is the front page's (Rhipsalis baccifera and Copiapoa cinerea, by rain); each line names
  *    its two figures in the reader's units; a pair is read from its pages as the index reads them, and a pair with a page
  *    or a figure missing is left out.
  * 3. A Growers row: the species, the tag, the grower, where, the day (the change's, else the posting's), and the opening
@@ -28,7 +28,7 @@ describe('r273a 1: one limit, one sentence', () => {
 const copiapoa = JSON.parse(readFileSync('fixtures/dossiers/s/v3/k2735933.json', 'utf8'));
 describe('r273a 2: Compare\'s pairs', () => {
   it('the first is the front page\'s pair, by its rain', () => {
-    expect(COMPARE_PAIRS[0]).toMatchObject({ a: 'astrophytum-asterias', b: 'copiapoa-cinerea', by: 'rain', group: 'Two cacti' });
+    expect(COMPARE_PAIRS[0]).toMatchObject({ a: 'rhipsalis-baccifera', b: 'copiapoa-cinerea', by: 'rain', group: 'Two cacti' });
     expect(COMPARE_PAIRS).toHaveLength(3);
     expect(new Set(COMPARE_PAIRS.flatMap((p) => [p.a, p.b])).size).toBe(6);
   });

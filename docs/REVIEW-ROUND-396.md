@@ -134,10 +134,21 @@ A town comes first; the coordinates are in a fold. The answer stands beside the 
 
 **Tests:** r396a (search and the not-found page, 9), r396b (words, figures, import, pairs, 7), r396c (seven in the browser). On this round's code: 2,913 unit tests of the files that name what changed passed, 8 skipped; svelte-check 0 errors; r396c passed in Chromium, the phone, WebKit and Firefox.
 
+## After the reviewer's reply 100 and Design's reply 18
+
+- **No example rests on few records.** *Astrophytum asterias*, whose climate is read from 7 records, stood in the front page's pair and in Compare's first. *Rhipsalis baccifera* takes its place: 749 records in 741 grid cells, a weather cell that is all land, 1,969 mm of rain in an average year. Three of the front page's fifty stood on 3, 5 and 8 records (*Hibiscus syriacus*, *Aloe vera*, *Delonix regia*). The rule that makes the fifty now asks for 12, and r396d holds the pairs, the fifty and the search's examples to it.
+- **A program is told why there is no zone.** `/api/dossier` gives `hardiness.usdaWhy` where the climate rests on under 12 records or the weather cell is under 80% land; `hardiness` was absent for both. /about/data says how to apply the rule to the Zenodo file.
+- **Words.** "No grower's report is published yet." for "are just opening"; /about/how says lower ground was measured at coastal stations only, for the average coldest night only; Questions gives the coastal stations' result beside the mountains'; /changes gives the search's rule as it is.
+- **Compare:** each chart's twelve months stand closed under "The figures drawn", both alike.
+- **The month table on a phone** slides a column at a time, so no heading is cut through where it rests. The table never slid the page: r395c 3 now holds that, and the picture 513 px wide was the table's box captured whole.
+- **The page slid 8 px in a narrow window.** Looking for the table's slide found another: with a scrollbar in the window, a species page's photograph, tabs and bands were as wide as the window and the scrollbar together. They reach the page's own margin now, at every width from 320 to 1,280 px (r395c 6).
+- **"No longer held…" keeps the focus.** Reached from Record, the box did not have it 2 times in 30, and 10 in 40 on a busy PC: it was drawn up to a quarter of a second after the press, and the focus had looked for it once and given up. `focusNext` now waits for what it is to focus, a second at most.
+- **On the list:** "umbrela tree" gives a magnolia where most mean *Heptapleurum*.
+
 ## For /changes
 
 - Search finds a plant by its everyday name typed as one word: snakeplant, foxglove as two words, stringofpearls.
-- A misspelt everyday name now leads to the plant most often grown under it.
+- A misspelt or one-word everyday name now leads to the plant that has that name. Where several do, one called “Common” comes first, then the most often grown.
 - An older name two species share says so, and Enter opens the list.
 - Search rows and front page tiles name the sources of their figures.
 - Settings takes a town first, and says which hemisphere it gives.

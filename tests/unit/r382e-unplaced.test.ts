@@ -42,8 +42,8 @@ describe('r382e', () => {
     for (const [k, u] of marks) { expect(m.sample.keys).toContain(Number(k)); expect(u.keys.length).toBeGreaterThan(0); }
     markUnplaced(m, [xs]);
     expect(xs.map((x) => x.unplaced)).toEqual([marks[0][1], undefined]);
-    // Four of the 18 had over one in twenty under such names, and /about/how gives the rule.
-    expect(marks.filter(([, u]) => u.out).map(([k]) => Number(k)).sort((a, b) => a - b)).toEqual([3992189, 5341197, 5364245, 6082337]);
+    // Four of the 18 had over one in twenty under such names; two since round 391, which reads GBIF's autonyms as the plant; and /about/how gives the rule.
+    expect(marks.filter(([, u]) => u.out).map(([k]) => Number(k)).sort((a, b) => a - b)).toEqual([5341197, 6082337]);
     expect(readFileSync('src/routes/about/how/+page.svelte', 'utf8')).toContain("are counted in the page's record, and left out where they are over one in twenty.");
   });
 });

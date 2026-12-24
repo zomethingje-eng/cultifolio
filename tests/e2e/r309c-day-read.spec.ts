@@ -38,7 +38,7 @@ test('r309c 1: the front page\'s figure says its day read; Compare holds the pai
   // the day, and the pair is a door to Compare, whose five rows are read here on their own.
   await page.goto('/'); await ready(page);
   await expect(page.locator('#front-mean-low ~ .src')).toHaveText(READ_DAY);
-  await expect(page.locator('#front-pair-compare')).toHaveAttribute('href', '/compare?s=astrophytum-asterias,copiapoa-cinerea');
+  await expect(page.locator('#front-pair-compare')).toHaveAttribute('href', '/compare?s=rhipsalis-baccifera,copiapoa-cinerea');
   await page.locator('#front-pair-compare').click();
   await expect(page).toHaveURL(/\/compare\?s=/);
   await ready(page);

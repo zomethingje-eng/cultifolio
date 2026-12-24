@@ -64,7 +64,7 @@ describe('r360a 1: the rule', () => {
   it('/about/how says the rule', () => {
     const how = read('src/routes/about/how/+page.svelte');
     const li = /<li id="today">(.*?)<\/li>/s.exec(how)![1];
-    for (const w of ['fifty species most recorded in cultivation', 'a habitat climate, a record low, a photograph and an everyday name', 'The date in UTC', 'the next in the list']) expect(li).toContain(w);
+    for (const w of ['fifty species most recorded in cultivation', 'a habitat climate read from 12 records or more, a record low, a photograph and an everyday name', 'The date in UTC', 'the next in the list']) expect(li).toContain(w);
   });
 });
 

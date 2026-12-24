@@ -26,7 +26,7 @@ describe('r391a: an autonym GBIF files under its species\' newer name', () => {
     expect(read([poterium, K('5', 'Sanguisorba minor subsp. minor', '', 'Synonym', '1', 'Subspecies')]).rows).toEqual([]);
   });
   it('3: is no one\'s where Kew gives the words to two plants, or places them in none, and says so', () => {
-    const why = 'an autonym of Sanguisorba minor, which Kew holds as more than one plant\'s name, or places in none';
+    const why = 'an autonym of Sanguisorba minor, which Kew holds as more than one plant\'s name, or as none\'s';
     expect(read([poterium, minor, other, K('6', 'Sanguisorba minor', 'Mill.', 'Illegitimate', '9')])).toEqual({ rows: [], why });
     expect(read([poterium, K('7', 'Sanguisorba minor', 'Hook.', 'Unplaced', '')])).toEqual({ rows: [], why });
   });

@@ -1802,13 +1802,15 @@
   .hero.failed .cred { position: absolute; left: 8px; top: 6px; right: auto; }
   .hero.failed :global(.ph) { position: absolute; inset: 0; height: auto; }
   /* Round 160: the native range in the photograph's place, 3 to 2, its caption under it. */
+  /* How far a band reaches past the column where the page fills the window: round 396: the page's own margin and no more: 100vw holds a window's scrollbar too, and the page slid 8 px. */
+  @media (max-width: 899.98px) { .species { --bleed: max(-1 * max(16px, env(safe-area-inset-left, 0px)), 50% - 50vw); } }
   .leadmap { margin: 0; }
   .lmbox { aspect-ratio: 3 / 2; border-radius: var(--r-card); overflow: hidden; background: var(--map-sea); }
   .lmbox :global(.mapwrap), .lmbox :global(svg.map) { display: block; width: 100%; height: 100%; }
   .leadmap .lmcap { margin: 8px 0 0; font-size: var(--fs-xs); color: var(--ink3); line-height: 1.45; }
   .leadmap .short { display: none; }
   @media (max-width: 700px) {
-    .leadmap { margin: 0 calc(50% - 50vw); }
+    .leadmap { margin: 0 var(--bleed); }
     .lmbox { border-radius: 0; aspect-ratio: auto; height: 200px; }
     .leadmap .lmcap { padding: 0 16px; }
     .leadmap .long { display: none; }
@@ -1918,6 +1920,7 @@
     .rcol > .lead .brief { margin-top: 22px; padding-top: 0; border-top: 0; }
     .top :global(section.hline::before) { inset: 0 -16px; border-radius: var(--r-card); } /* its band a card in the column, not the window's width */
     .rcol .sband::before { inset: 0 -24px; border-radius: var(--r-card); }
+    @media (max-width: 1160px) { .rcol .sband::before { inset: 0 -16px; } } /* round 396: the page's margin is 16 px until its column is whole */
     nav.tabs { display: none; }
     .relstrip { grid-auto-columns: minmax(132px, 168px); }
     .sindex { grid-area: index; display: flex; flex-direction: column; margin: 22px 0 0; border-top: 1px solid var(--rule); font-size: var(--fs-md); }
@@ -1956,7 +1959,7 @@
      under it; Köppen leaves the first screen. */
   @media (max-width: 700px) {
     .top { margin-top: 0; grid-template-areas: 'hero' 'card' 'quote' 'six' 'add' 'stance' 'cmp'; }
-    .hero.photo:not(.failed), .hero.failed { margin: 0 calc(50% - 50vw); }
+    .hero.photo:not(.failed), .hero.failed { margin: 0 var(--bleed); }
     /* Round 358 (Design's screen 04): 200 px, so the first figures come sooner; 30.8% of the screen's height until then. */
     .phbox { aspect-ratio: auto; height: 200px; border-radius: 0; }
     .hero.photo:not(.failed) .cred, .hero.photo.failed .credkept { padding: 0 16px; margin-top: 6px; }
@@ -1990,7 +1993,7 @@
      under them (--chips-h, Fold.svelte). */
   @media (max-width: 700px) {
     .species { --chips-h: 56px; }
-    nav.tabs { position: sticky; top: var(--bar-h, 53px); z-index: 6; display: flex; flex-wrap: nowrap; gap: 8px; height: 56px; box-sizing: border-box; align-items: center; margin: 12px calc(50% - 50vw) 0; padding: 0 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--bg); border: solid var(--rule); border-width: 1px 0; }
+    nav.tabs { position: sticky; top: var(--bar-h, 53px); z-index: 6; display: flex; flex-wrap: nowrap; gap: 8px; height: 56px; box-sizing: border-box; align-items: center; margin: 12px var(--bleed) 0; padding: 0 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--bg); border: solid var(--rule); border-width: 1px 0; }
     nav.tabs::-webkit-scrollbar { display: none; }
     nav.tabs a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--card-bg); color: var(--ink); text-decoration: none; font-size: var(--fs-sm); white-space: nowrap; }
     nav.tabs a.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
@@ -1999,7 +2002,7 @@
   /* Round 157 (the look hand-off's 51): each section on its band, the band the window's width and the content held to the
      page's; a section's title a real h2 at the section size; an act's label in small capitals above its first title. */
   .sband { position: relative; isolation: isolate; padding: var(--pad-section) 0; }
-  .sband::before { content: ''; position: absolute; inset: 0 calc(50% - 50vw); background: var(--bandc, transparent); z-index: -1; }
+  .sband::before { content: ''; position: absolute; inset: 0 var(--bleed, calc(50% - 50vw)); background: var(--bandc, transparent); z-index: -1; }
   .b-plain { --bandc: var(--band-plain); }
   .b-sunk { --bandc: var(--band-sunk); }
   .b-cool { --bandc: var(--band-cool); }

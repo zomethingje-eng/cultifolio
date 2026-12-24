@@ -8,7 +8,7 @@
  */
 import LIST from './read-in-part.json';
 import { isPartSea } from '../core/extremes';
-import { tooFewForZone } from '../core/few-records';
+import { tooFewForZone, tooFewWords } from '../core/few-records';
 
 const KEYS: ReadonlySet<string> = new Set(LIST.keys);
 /** By the page's key, and whether the page, or its row in the index, says it was read again. */
@@ -30,6 +30,17 @@ export function withoutUnfoundedZone<D extends { climate: { status: string; land
   if (d.climate.status !== 'ok' || !d.hardiness || !(isPartSea(d.climate.landFraction) || tooFewForZone(d.climate.records))) return d;
   const { hardiness: _, ...rest } = d;
   return rest as D;
+}
+
+/**
+ * Why a page gives no zone and no band, for a program (round 396; the reviewer's reply 100): `/api/dossier` says it in `hardiness.usdaWhy`,
+ * as the page says it in words. Null where the page gives one, or where it has no lows for either.
+ */
+export function whyNoZone(d: { climate: { status: string; landFraction?: number | null; records?: number | null; extremes?: unknown }; hardiness?: unknown }): string | null {
+  const c = d.climate, few = tooFewForZone(c.records);
+  if (c.status !== 'ok' || !c.extremes || d.hardiness) return null;
+  if (few != null) return `the climate rests on ${tooFewWords(few)}`;
+  return isPartSea(c.landFraction) ? 'the weather cell is under 80% land, and its nights read too mild for a zone' : null;
 }
 
 /** The dossier with `climate.readInPart` set where its page is one of them, else the same object. */

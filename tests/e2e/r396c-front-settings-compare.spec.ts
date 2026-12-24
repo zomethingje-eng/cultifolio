@@ -63,7 +63,7 @@ test('r396c 3: "Look up a plant" is the search box; growers\' reports are said t
   await expect(page.locator('#search')).toBeFocused();
   await expect(page.locator('#search')).toBeInViewport();
   const none = await page.locator('#front-growers').getByText('Reports are just opening. None published yet.').count();
-  await expect(page.locator('.under .free', { hasText: "Growers' reports are just opening." })).toHaveCount(none);
+  await expect(page.locator('.under .free', { hasText: "No grower's report is published yet." })).toHaveCount(none);
   const ctx = await browser.newContext({ baseURL, javaScriptEnabled: false, storageState: NO_STATE });
   try {
     const p = await ctx.newPage();
@@ -115,6 +115,10 @@ test('r396c 6: Compare: the height, the records, the rain by month, and nothing 
   await expect(row('Elevation where it grows')).toHaveCount(3);
   await expect(page.locator('#cmp-not')).toHaveText('Fog, dew and shade are not measured.');
   await expect(page.locator('#cmp-rain svg text.endlab')).toHaveText(['C. humilis', 'C. cinerea']);
+  // Design's reply 18: each chart's twelve months closed under it, both alike.
+  await expect(page.locator('details.figs:not([open]) > summary')).toHaveText([/^The figures drawn/, /^The figures drawn/]);
+  for (const k of [0, 1]) await page.locator('details.figs > summary').nth(k).click();
+  await expect(page.locator('#cmp-rain-table')).toBeVisible();
   await expect(page.locator('#cmp-rain-table tbody tr')).toHaveCount(12);
   await expect(page.locator('#cmp-rain-table tbody tr').first().locator('td').first()).toHaveText(/^[\d.]+\s(mm|in)$/);
   for (const width of [390, 640]) {

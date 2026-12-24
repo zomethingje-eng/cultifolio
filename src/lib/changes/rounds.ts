@@ -116,7 +116,7 @@ export const ROUNDS: readonly Round[] = [
     reader: "Search finds plants by everyday names typed as one word or misspelt, and Compare draws the rain by month.",
     lines: [
       "Search finds a plant by its everyday name typed as one word, or as two: snakeplant, stringofpearls, fox glove.",
-      "A misspelt everyday name now leads to the plant most often grown under it.",
+      "A misspelt or one-word everyday name now leads to the plant that has that name. Where several do, one called “Common” comes first, then the most often grown.",
       "An older name two species share says so, and Enter opens the list.",
       "Search rows and front page tiles name the sources of their figures.",
       "Settings takes a town first, and says which hemisphere it gives.",

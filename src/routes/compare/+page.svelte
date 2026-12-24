@@ -349,7 +349,7 @@
   {#if overlay}
     <div class="rowlab">The year, overlaid</div>
     <figure class="overlay">
-      <svg viewBox="0 0 {W + LABW} {H}" role="img" aria-labelledby="ov-t"><title id="ov-t">Mean daily high and mean nightly low by month, each species' lines named at their end; the figures are in the table below</title>
+      <svg viewBox="0 0 {W + LABW} {H}" role="img" aria-labelledby="ov-t"><title id="ov-t">Mean daily high and mean nightly low by month, each species' lines named at their end; the figures are under the chart</title>
         {#each overlay.ticks as t (t)}<line x1={PADL} x2={W - 4} y1={overlay.y(t)} y2={overlay.y(t)} class="grid" /><text x={PADL - 4} y={overlay.y(t) + 3} class="tick" text-anchor="end">{temp(t, u, 0).replace(/ ?°[CF]$/, '°')}</text>{/each}
         {#each ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'] as m, i (i)}<text x={overlay.x(i)} y={H - 4} class="tick" text-anchor="middle">{m}</text>{/each}
         {#each overlay.lines as l (l.c.d.key)}<path d={l.day} fill="none" stroke={l.colour} stroke-width="2" /><path d={l.night} fill="none" stroke={l.colour} stroke-width="2" stroke-dasharray="4 3" />{/each}
@@ -363,9 +363,10 @@
       <figcaption class="small muted">{#each overlay.lines as l, i (l.c.d.key)}{i ? ' · ' : ''}<span class="sw" class:sq={l.shape === 1} class:tri={l.shape === 2} style:background={l.colour}></span><i>{l.c.d.name.scientific}</i>{/each}. Solid: mean daily high; dashed: mean nightly low (CHELSA).</figcaption>
     </figure>
     <!-- The figures drawn, as the year panel gives its chart's (round 219; 84.11). -->
+    <details class="figs"><summary class="hit">The figures drawn<span class="visually-hidden">: the year</span></summary>
     <div class="scroll-x overtable" role="region" aria-label="The year, overlaid: the figures" tabindex="-1">
       <table class="wx">
-        <caption class="small muted">The figures drawn: each month's median across the habitat's grid cells (CHELSA V2.1, 1981–2010), as on its page.</caption>
+        <caption class="small muted">Each month's median across the habitat's grid cells (CHELSA V2.1, 1981–2010), as on its page.</caption>
         <thead><tr><th scope="col">Month</th>{#each overlay.lines as l (l.c.d.key)}<th scope="col"><i>{shortName(l.c.d.name.scientific)}</i> high</th><th scope="col"><i>{shortName(l.c.d.name.scientific)}</i> low</th>{/each}</tr></thead>
         <tbody>
           {#each ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as m, k (k)}
@@ -373,12 +374,12 @@
           {/each}
         </tbody>
       </table>
-    </div>
+    </div></details>
   {/if}
   {#if wet && overlay}
     <div class="rowlab">Rain by month, overlaid</div>
     <figure class="overlay" id="cmp-rain">
-      <svg viewBox="0 0 {W + LABW} {H}" role="img" aria-labelledby="ov-r"><title id="ov-r">Rain by month, each species' line named at its end; the figures are in the table below</title>
+      <svg viewBox="0 0 {W + LABW} {H}" role="img" aria-labelledby="ov-r"><title id="ov-r">Rain by month, each species' line named at its end; the figures are under the chart</title>
         {#each wet.ticks as t (t.mm)}<line x1={PADL} x2={W - 4} y1={wet.y(t.mm)} y2={wet.y(t.mm)} class="grid" /><text x={PADL - 4} y={wet.y(t.mm) + 3} class="tick" text-anchor="end">{t.t}</text>{/each}
         {#each ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'] as m, i (i)}<text x={overlay.x(i)} y={H - 4} class="tick" text-anchor="middle">{m}</text>{/each}
         {#each wet.lines as l (l.c.d.key)}
@@ -390,9 +391,10 @@
       </svg>
       <figcaption class="small muted">{#each wet.lines as l, i (l.c.d.key)}{i ? ' · ' : ''}<span class="sw" class:sq={l.shape === 1} class:tri={l.shape === 2} style:background={l.colour}></span><i>{l.c.d.name.scientific}</i>{/each}. Rain in each month, in {u === 'us' ? 'inches' : 'millimetres'} (CHELSA).</figcaption>
     </figure>
+    <details class="figs"><summary class="hit">The figures drawn<span class="visually-hidden">: rain by month</span></summary>
     <div class="scroll-x overtable" role="region" aria-label="Rain by month: the figures" tabindex="-1">
       <table class="wx" id="cmp-rain-table">
-        <caption class="small muted">The figures drawn: each month's median across the habitat's grid cells (CHELSA V2.1, 1981–2010), as on its page. Added up they need not be the year's rain above, which is the median of the cells' own years where the page has one.</caption>
+        <caption class="small muted">Each month's median across the habitat's grid cells (CHELSA V2.1, 1981–2010), as on its page. Added up they need not be the year's rain above, which is the median of the cells' own years where the page has one.</caption>
         <thead><tr><th scope="col">Month</th>{#each wet.lines as l (l.c.d.key)}<th scope="col"><i>{shortName(l.c.d.name.scientific)}</i></th>{/each}</tr></thead>
         <tbody>
           {#each ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as m, k (k)}
@@ -400,7 +402,7 @@
           {/each}
         </tbody>
       </table>
-    </div>
+    </div></details>
   {/if}
   <p class="small muted" style="margin-top: 14px">Each figure is the species page's own, with the same source. The sheet lines are the cards' one-line forms. A row marked "differs" is shaded by a fixed rule, not a verdict. Cold: the average coldest nights are more than {ruleDeltaT(2, u)} apart, and the ranges their typical places read do not overlap; the lowest nights on record, or the cold floors where they are figures of one kind, are more than {ruleDeltaT(2, u)} apart. The lowest night on record and the cold floor are read at the place shown alone, and are marked by their figures alone. Heat: the warmest months' typical daily highs are more than {ruleDeltaT(2, u)} apart. Rain: the larger year is more than a quarter above the smaller, and by more than {ruleRain(10, u)}, where both are read the same way. Light: the brightest months are more than 5 DLI apart. Open a column's page for the spans, the cells and the evidence.</p>
 {/if}
@@ -479,6 +481,9 @@
   .overlay .sw.sq { border-radius: 0; }
   .overlay .sw.tri { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
   .overlay .endlab { font-size: 12px; font-family: var(--ui); font-style: italic; }
+  /* Round 396 (Design's reply 18): each chart's twelve months, closed under it. */
+  .figs { margin-top: 6px; }
+  .figs > summary { cursor: pointer; font-size: var(--fs-sm); font-weight: 500; color: var(--accent); text-decoration: underline; }
   .overtable { margin-top: 10px; }
   .overtable caption { caption-side: top; text-align: start; padding: 0 0 6px; }
   .overtable tbody th { font-family: var(--ui); font-size: var(--fs-sm); font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--ink); text-align: left; padding: 8px 10px; }

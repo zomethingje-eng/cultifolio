@@ -123,7 +123,7 @@ export function kewReading(u: Usage, idx: Pick<KewNamesIndex, 'rowsOf'>, parentO
       // read by the species' words, where Kew's every species of those words is one plant; two plants of them, and it is neither's.
       const rows = idx.rowsOf(w.slice(0, 2).join(' ')).filter((r) => r.status !== 'Misapplied' && r.rank === 'Species'), of = new Set(rows.map(entryOf));
       if (of.size === 1 && [...of][0]) return { rows, how: 'autonym' };
-      return { rows: [], why: rows.length ? `an autonym of ${w.slice(0, 2).join(' ')}, which Kew holds as more than one plant's name, or places in none` : 'an autonym whose species GBIF does not give' };
+      return { rows: [], why: rows.length ? `an autonym of ${w.slice(0, 2).join(' ')}, which Kew holds as more than one plant's name, or as none's` : 'an autonym whose species GBIF does not give' };
     }
     const r = kewReading(p, idx);
     return r.rows.length ? { rows: r.rows, how: 'autonym' } : { rows: [], why: `an autonym of ${p.label}, which ${'why' in r ? r.why : 'Kew does not hold'}` };

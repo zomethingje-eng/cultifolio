@@ -418,7 +418,7 @@
 <style>
   /* The band: the sunk ground, full width under the two columns, the cards on it (round 156). */
   .hline { display: block; margin: 0; padding: 22px 0 14px; position: relative; }
-  .hline::before { content: ''; position: absolute; inset: 0 calc(50% - 50vw); background: var(--band-sunk); z-index: -1; }
+  .hline::before { content: ''; position: absolute; inset: 0 var(--bleed, calc(50% - 50vw)); background: var(--band-sunk); z-index: -1; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
   dl.six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 0; }
   .card { position: relative; min-width: 0; display: flex; flex-direction: column; padding: 14px 16px 12px; background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--card-sh); border-top: 3px solid var(--mc); }

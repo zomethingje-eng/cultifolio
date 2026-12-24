@@ -125,7 +125,7 @@ describe('r196a 4: the Questions page', () => {
     const FILE: Record<string, string> = { '/about': ABOUT, '/about/how': HOW, '/about/posting': POSTING, '/about/corrections': 'src/routes/about/corrections/+page.svelte', '/about/privacy': 'src/routes/about/privacy/+page.svelte' }; // round 260: Privacy's own page
     for (const q of QUESTIONS) {
       expect(q.q, q.id).toMatch(/\?$/);
-      expect(q.a.length === 2 || (q.id === 'zone' && q.a.length === 3), q.id).toBe(true); // round 395: the zone's measured error and the few-records rule
+      expect(q.a.length === 2 || (q.id === 'zone' && q.a.length === 4), q.id).toBe(true); // round 395: the zone's measured error, on mountains and coasts, and the few-records rule
       for (const s of q.a) expect(s, q.id).toMatch(/^[A-Z"].*[.]$/);
       const [path, part] = q.href.split('#');
       expect(FILE[path], q.href).toBeDefined();

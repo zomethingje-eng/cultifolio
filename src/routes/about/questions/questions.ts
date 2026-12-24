@@ -18,7 +18,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'zone', q: 'Can I trust the zone?',
-    a: ['They are the habitat\'s, read from where the plant grows wild, not a tested hardiness of the plant.', 'At ten mountain stations from 2,500\u00a0m up, the cold floor worked out this way was 4.5\u00a0°C off on average, and the USDA zone 1.7 half zones.', 'A habitat read from fewer than 12 records is given no zone and no RHS band.'],
+    a: ['They are the habitat\'s, read from where the plant grows wild, not a tested hardiness of the plant.', 'At ten mountain stations from 2,500\u00a0m up, the cold floor worked out this way was 4.5\u00a0°C off on average, and the USDA zone 1.7 half zones.', 'At 18 coastal stations, a cell of 80% land missed the average coldest night by 1.8\u00a0°C at the median.', 'A habitat read from fewer than 12 records is given no zone and no RHS band.'],
     href: '/about/how#hardiness', more: 'How cold it gets', at: 'src/routes/about/how/+page.svelte'
   },
   {
