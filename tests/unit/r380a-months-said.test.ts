@@ -81,7 +81,7 @@ describe("3. what turns on the reader's season is not known, never the north's",
   it("no rest months are offered; the habitat's are said and the hemisphere asked", () => {
     expect(suggestSeason(y, null)).toBeNull();
     expect(suggestSeason(y, 51)!.rest).toEqual([3, 4, 5, 6, 7, 8, 9, 10]);
-    expect(seasonAsk(y, null)).toBe("At its habitat 70% of the year's rain falls in May to August (southern hemisphere): wet winters, by the rain rule of its page. Which months it leaves dry where you grow turns on your hemisphere.");
+    expect(seasonAsk(y, null)).toBe("At its habitat 70% of the year's rain falls in May to August (southern hemisphere): wet winters, by the rain rule of its page. Say which hemisphere you grow in to see these as your months.");
     expect(seasonAsk(y, 51)).toBeNull();
     expect(seasonAsk(growingYear(flat, 1)!, null)).toBeNull(); // nothing would be offered on either side
   });

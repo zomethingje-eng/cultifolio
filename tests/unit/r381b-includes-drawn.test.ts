@@ -51,7 +51,7 @@ describe('r381b: the parts on the page', () => {
       expect(await words('#kew-parts')).toBe(`Includes ${PARTS.slice(0, 10).map((x) => `subsp. ${x}`).join('; ')} 2 more (WCVP, RBG Kew, file of 2026-06-04)`);
       await p.locator('#kew-parts button').evaluate((b) => (b as HTMLButtonElement).click());
       await expect.poll(() => words('#kew-parts')).toContain('subsp. madeup9 fewer');
-      expect(await words('#typical-part')).toBe("Typical part Copiapoa cinerea var. cinerea: the species' own name repeated, not another name for it (GBIF Backbone)");
+      expect(await words('#typical-part')).toBe("Also in GBIF's Backbone Copiapoa cinerea var. cinerea, the species' own name repeated at a lower rank. Kew's checklist does not accept it.");
       const known = p.locator('p.names', { hasText: 'Also known as' });
       expect(await known.textContent()).not.toContain('Copiapoa cinerea');
       const ld = await p.locator('script[type="application/ld+json"]').allTextContents();

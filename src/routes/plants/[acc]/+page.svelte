@@ -529,7 +529,7 @@
     // The median year's total, named as that: the species page's glance card shows the median of the cells' own yearly
     // totals, a different figure (round sixty-three; the fix pass, R2 1).
     if (y.none) return { label: 'No season to read', note: `${rain(y.annualMm, u)} of rain in the median year and a flat temperature curve (${deltaT(y.rangeT, u)} of range): no rainy season and no cooler half (CHELSA).` };
-    const same = !y.shiftable ? 'not shifted: no thermal season to reverse' : hereLat == null ? "the habitat's own months: which hemisphere you grow in is not said" : (hereLat < 0) === y.south ? 'the same here' : shift;
+    const same = !y.shiftable ? 'not shifted: no thermal season to reverse' : hereLat == null ? "the habitat's own months until you say which hemisphere you grow in" : (hereLat < 0) === y.south ? 'the same here' : shift;
     if (y.fog) return { label: 'No rainy season to read', note: `${rain(y.annualMm, u)} of rain in the median year; the temperature rule's cooler six months ${home}, ${same} (CHELSA).` };
     if (y.spread) return { label: 'Rain spread, no season', note: `70% of the rain takes ${y.growMonths.length} months, ${home} (CHELSA).` };
     if (y.flat) return { label: `Rain ${home}, flat temperature`, note: `a sharp rainy season in a temperature curve that moves ${deltaT(y.rangeT, u)}; ${same} (CHELSA).` };

@@ -126,10 +126,10 @@ test('r359 3: light alone, then both @phone', async ({ page }) => {
   ]);
   await open(page);
   await choice(page, 'greenhouse').click();
-  await expect(answer(page)).toHaveText(/^Your greenhouse's coldest night, −10\.5\s°C, is 16\.7\s°C cooler than/);
+  await expect(answer(page)).toHaveText(/^Your greenhouse's coldest night, −10\.5\s°C, is 16\.7\s°C colder than/);
   await choice(page, 'greenhouse').click(); // shown already: the sheet's list, to pick another
   await sheet(page).locator('#where-yours .row', { hasText: 'Upstairs bathroom window' }).click();
-  await expect(answer(page)).toHaveText(/^Your Upstairs bathroom window's coldest night, −12\.4\s°C, is 18\.6\s°C cooler than/);
+  await expect(answer(page)).toHaveText(/^Your Upstairs bathroom window's coldest night, −12\.4\s°C, is 18\.6\s°C colder than/);
   await page.locator('#set-beside').getByRole('button', { name: 'Show its light' }).click();
   await expect(answer(page)).toHaveText(/^Light at your Upstairs bathroom window, 8\.5\smol\/m²\/day \(296\sµmol\/m²\/s held for 8\sh\), is [\d.]+\smol\/m²\/day less than the open sky gives in its habitat's darkest month \([\d.]+\smol\/m²\/day\)\.$/);
 });

@@ -258,14 +258,14 @@
        arriving moved the whole page down under a press on "Merge into this device" in Safari's engine, which lost the
        press (smoke-1's backup). Both sentences share one cell, so sync's shorter one moves nothing either. The browser's
        own answer is under "What this browser says" below: it is no reason to leave this out. -->
-  {#snippet extra()}{#if ios}{' '}In Safari that is after seven days of use without opening the site; the Home Screen app is not cleared that way, and keeps a collection of its own, apart from Safari's. <button class="linkish" type="button" onclick={() => (keepSheet.open = true)}>Keep your plants</button>{:else if !inApp}{' '}Installing the app is one of the things a browser weighs in what it clears. <InstallButton how />{/if}{/snippet}
+  {#snippet extra()}{#if ios}{' '}In Safari that is after seven days of use in which you do not tap or type on this site; the Home Screen app is not cleared that way, and keeps a collection of its own, apart from Safari's. <button class="linkish" type="button" onclick={() => (keepSheet.open = true)}>Keep your plants</button>{:else if !inApp}{' '}Installing the app is one of the things a browser weighs in what it clears. <InstallButton how />{/if}{/snippet}
   <div class="cult warn" id="bk-where" class:hold={!example.settled} aria-hidden={!example.settled ? 'true' : undefined}><div class="body whereslot">{#if sync.configured}<span class="unseen" aria-hidden="true" inert>{KEEP_LOCAL}{@render extra()}</span><span>{KEEP_SYNC}</span>{:else}<span>{KEEP_LOCAL}{@render extra()}</span>{/if}</div></div>
 {/if}
 
 <div class="secrule"><h2>Take a backup</h2><div class="line"></div><span class="n">{lastBackup ? `last ${ago(lastBackup)}${lastFrom === 'restore' ? ', restored from a file' : ''}` : 'never'}</span></div>
 <div class="cult">
   <div class="body">
-    <p>One zip file: <code>changes.json</code> (the collection itself, every change ever made), a folder of photographs, and <code>plants.csv</code>, <code>batches.csv</code> and <code>events.csv</code> for a spreadsheet. Restoring it on another device merges by the same rule sync will use, so nothing is lost by restoring an old file over a newer collection, and restoring twice changes nothing.</p>
+    <p>One zip file: <code>changes.json</code> (the collection itself, every change ever made), a folder of photographs, and <code>plants.csv</code>, <code>batches.csv</code> and <code>events.csv</code> for a spreadsheet. Restoring it on another device merges by the same rule sync uses, so nothing is lost by restoring an old file over a newer collection, and restoring twice changes nothing.</p>
     <div class="row">
       <button id="bk-export" class="btn pri" onclick={doExport} disabled={!collection.ready || !!exporting}>{exporting ?? 'Download backup'}</button>
       {#if exported}<span class="ok" id="bk-started">Download started: <span class="mono">{exported.name}</span>, {mb(exported.bytes)}. Put it somewhere that is not this device.</span>{/if}

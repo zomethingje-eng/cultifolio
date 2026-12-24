@@ -71,7 +71,7 @@ export interface Beside { k: BesideKind; text: string; src: 'NASA POWER' | 'CHEL
 export interface BesideAt { yours: number; its: number; yoursS: string; itsS: string; lo?: number; hi?: number; within?: true }
 
 /** A name the sheet gave is said as the word it is: "your windowsill", not "your Windowsill". A grower's own stands. */
-const said = (name: string) => (/^(windowsill|greenhouse|cold frame|lights)$/i.test(name.trim()) ? name.trim().toLowerCase() : name.trim());
+export const said = (name: string) => (/^(windowsill|greenhouse|cold frame|lights)$/i.test(name.trim()) ? name.trim().toLowerCase() : name.trim());
 const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
 
 const COLD_MONTH = "the average nightly low in its habitat's coldest month";
@@ -105,7 +105,7 @@ export function coldPair(y: Pick<BesideYours, 'floorC' | 'floorHeld' | 'floorRoo
 function against(yoursC: number, itsC: number, what: string, u: Units): string {
   const d = apart(yoursC, itsC, u);
   const its = `${what} (${theirs(itsC, u)})`;
-  return d === 0 ? `the same as ${its}` : `${Math.abs(d).toFixed(1)}${UNIT_SPACE}${tempUnit(u)} ${d > 0 ? 'warmer' : 'cooler'} than ${its}`;
+  return d === 0 ? `the same as ${its}` : `${Math.abs(d).toFixed(1)}${UNIT_SPACE}${tempUnit(u)} ${d > 0 ? 'warmer' : 'colder'} than ${its}`;
 }
 
 /** The space's temperature beside its like; null where the space or the habitat holds none. `on`: whose page says it. */
@@ -118,7 +118,7 @@ export function coldBeside(o: { name: string; yours: BesideYours; habitat: Besid
   const name = said(o.name);
   if (pair.k === 'year') {
     const who = y.floorHeld ? `Your ${name}, held at ${t},` : `Your ${possessive(name)} coldest night, ${t},`;
-    // Round 374 (the reviewer's replies 85 and 86): inside what the typical places read, neither warmer nor cooler is said;
+    // Round 374 (the reviewer's replies 85 and 86): inside what the typical places read, neither warmer nor colder is said;
     // outside it, or on a page with no span, the difference, and then the span or why there is none.
     const s = spanOf(h.alike), sea = h.seaLand != null ? ` ${seaWarning(h.seaLand)}` : '';
     const at = { yours: y.floorC, its: pair.itsC, yoursS: t, itsS: theirs(pair.itsC, u), ...(s ? { lo: s.lo, hi: s.hi } : {}) };

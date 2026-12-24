@@ -41,7 +41,7 @@ test('r380b 1: with nothing said, the habitat\'s own months and its hemisphere, 
   expect(html).not.toMatch(assumed);
   await page.goto(SOUTH); await ready(page);
   await expect(page.locator('#year-hemi')).toContainText(OWN);
-  await expect(page.locator('#year-hemi')).toContainText('Which hemisphere you grow in is not said:');
+  await expect(page.locator('#year-hemi')).toContainText('You have not said which hemisphere you grow in.');
   await expect(page.locator('#year-panel').getByRole('button', { name: 'My months', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#year-panel').getByRole('button', { name: 'Its months', exact: true })).toHaveAttribute('aria-pressed', 'true');
   expect(await page.locator('main').innerText()).not.toMatch(assumed);
@@ -59,7 +59,7 @@ test('r380b 2: "My months" asks, keeps the answer, moves the months, and the nex
   await expect(page.locator('#year-ask')).toHaveCount(0);
   await mine.click();
   await expect(mine).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#year-ask')).toContainText('Which hemisphere you grow in is not said:');
+  await expect(page.locator('#year-ask')).toContainText('You have not said which hemisphere you grow in.');
   expect(await january.innerText()).toBe(habitats); // asking moves nothing
   await page.locator('#year-ask').getByRole('button', { name: 'I grow in the north' }).click();
   await expect(page.locator('#year-ask')).toHaveCount(0);

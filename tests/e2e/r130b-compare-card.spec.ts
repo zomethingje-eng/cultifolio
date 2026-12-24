@@ -32,7 +32,7 @@ test('r130b 1: a plant on a bench in a greenhouse: the card open, two figures a 
   await page.goto('/plants/2026-0001'); await ready(page);
   const card = page.locator('#compare-card');
   await expect(card.locator('h2')).toHaveText('On Bench 2, against its habitat');
-  await expect(card.locator('#cmp-cold')).toHaveText('Your Bench 2, held at 5 °C, is 1.2 °C cooler than the average coldest night of the year where it grows wild (6.2 °C).'); // round 359: one figure and one sentence, the species page's own; two lines before, on the cold floor and the coolest month
+  await expect(card.locator('#cmp-cold')).toHaveText('Your Bench 2, held at 5 °C, is 1.2 °C colder than the average coldest night of the year where it grows wild (6.2 °C).'); // round 359: one figure and one sentence, the species page's own; two lines before, on the cold floor and the coolest month
   await expect(card).toContainText('A comparison of two climates, not a prediction for your plant.');
   await expect(card.getByRole('link', { name: 'All three cold figures' })).toHaveAttribute('href', '/species/copiapoa-cinerea#hardiness');
   await expect(card.getByRole('link', { name: 'The species page' })).toHaveAttribute('href', /\/species\/copiapoa-cinerea#year-panel$/);

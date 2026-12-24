@@ -27,7 +27,7 @@ export function isAutonymName(name: string): boolean {
  * the record's `infra` (the rows Kew accepts under the page's own entry), such a name is a part and is never listed as
  * another name; a name Kew does not accept there stays the synonym it was.
  * `typical`: a name that repeats the species' own epithet (an autonym) and that Kew does not accept within it, as GBIF's
- * record holds one on 5,680 pages: by the Code it stands for the species' typical part, so it is no other name either.
+ * record holds one on 5,680 pages: said on a line of its own as what was found (the reviewer's reply 97): in GBIF's Backbone, not accepted by Kew.
  */
 export type Part = { name: string };
 type PartsOf = { of: readonly Part[]; file?: string } | null | undefined;

@@ -207,7 +207,7 @@ export function limitSentence(wait: number | null | undefined): string {
  * requienii") may be a part Kew accepts within it or a synonym, and a row holds no word on which, so it is said as what it
  * is by its words alone, never as an older name (round 381; the reviewer's reply 91, 5). The page it opens says which.
  */
-export const olderRowWords = (older: string, accepted: string): string => (belowOwn(older, accepted) ? `a name below this species: ${older}` : `older name: ${older}`);
+export const olderRowWords = (older: string, accepted: string): string => (belowOwn(older, accepted) ? `${older}, a subspecies or variety name filed under this species` : `older name: ${older}`);
 
 /**
  * Why a search listed a species whose name is not what was typed (round 370): the older name, GBIF's name, the merged

@@ -109,8 +109,8 @@ export function wasLine(w: WasIn): Part[] {
   // Round 381 (the reviewer's reply 91, 5): a part of the species is said as that, by Kew's hierarchy, never as an older
   // name of it: "Rubia peregrina subsp. requienii is an older name of this species in GBIF's backbone".
   const part = partOf(w.was, w.parts);
-  if (part && !ranksClash(part.name, w.was)) return [{ t: `is a ${partKind(part.name)} of this species: Kew's World Checklist accepts it within ` }, H, { t: '. The reference files species, so the name is shown here.' }];
-  if (ownTypicalPart(w.was, w.heading)) return [{ t: "repeats the species' own name, and stands for the typical part of " }, H, { t: '. The reference files species, so the name is shown here.' }];
+  if (part && !ranksClash(part.name, w.was)) return [{ t: `is a ${partKind(part.name)} of this species: Kew's World Checklist accepts it within ` }, H, { t: '. This reference has one page for each species, so the name is shown here.' }];
+  if (ownTypicalPart(w.was, w.heading)) return [{ t: "is this species' own name repeated at a lower rank. This reference has one page for each species, so the name is shown here." }];
   // A name Kew's file places in another plant: GBIF's filing, then Kew's placement (round eighty-six; review-c C1:
   // "Echinopsis chalaensis … Kew's World Checklist accepts the species as Echinopsis macrogona" left out that Kew accepts
   // E. chalaensis apart).
@@ -118,8 +118,8 @@ export function wasLine(w: WasIn): Part[] {
   if (w.below && away) return [{ t: "is, in GBIF's backbone, a synonym of a subspecies or variety of " }, G, { t: gbifName ? ", GBIF's name for this plant." : '.' }, ...kewElsewhereTail(w, H)];
   if (w.below) {
     return gbifName
-      ? [{ t: "is, in GBIF's backbone, a synonym of a subspecies or variety of " }, G, { t: ", GBIF's name for this plant. Kew's World Checklist accepts the species as " }, H, { t: ', which heads this page. The reference files species, so the name is shown here.' }]
-      : [{ t: "is, in GBIF's backbone, a synonym of a subspecies or variety of " }, H, { t: '. The reference files species, so the name is shown here.' }];
+      ? [{ t: "is, in GBIF's backbone, a synonym of a subspecies or variety of " }, G, { t: ", GBIF's name for this plant. Kew's World Checklist accepts the species as " }, H, { t: ', which heads this page. This reference has one page for each species, so the name is shown here.' }]
+      : [{ t: "is, in GBIF's backbone, a synonym of a subspecies or variety of " }, H, { t: '. This reference has one page for each species, so the name is shown here.' }];
   }
   // The heading's own words, written without its rank ("Conophytum calculus vanzylii", GBIF's form of Kew's subspecies).
   if (plainWords(w.was) === plainWords(w.heading)) return [{ t: "is this plant's name written without its rank. Kew's World Checklist writes it " }, H, { t: ', which heads this page.' }];

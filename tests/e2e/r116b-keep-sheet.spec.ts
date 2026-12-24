@@ -31,7 +31,7 @@ test.describe('in Safari on an iPhone', () => {
     const sheet = page.locator('dialog.keep');
     await expect(sheet).toBeVisible();
     await expect(sheet.locator('#keep-state')).toHaveText('1 plant · no backup yet · sync off');
-    await expect(sheet).toContainText('Safari can delete what a website has stored once seven days pass without the site being used.');
+    await expect(sheet).toContainText('Safari can delete what a website has stored after seven days of use in which you do not tap or type on it.');
     await expect(sheet.locator('.ways li').first()).toContainText('Turn on sync');
     await expect(sheet.locator('.ways li').first()).toContainText('recommended');
     await expect(sheet.locator('.ways li').nth(1)).toContainText('The app starts empty');
@@ -44,7 +44,7 @@ test.describe('in Safari on an iPhone', () => {
     await expect(page.locator('dialog.keep')).toBeHidden(); // not again before the week is out
     // The list's line, true of an iPhone, opens it.
     const line = page.locator('#storage-notice');
-    await expect(line).toContainText('Saved in Safari on this device only, which may delete it after seven days unused');
+    await expect(line).toContainText('Saved in Safari on this device only. Safari may delete it after seven days of use in which you do not tap or type on this site.');
     await line.getByRole('button', { name: 'keep your plants' }).click();
     await expect(page.locator('dialog.keep')).toBeVisible();
   });

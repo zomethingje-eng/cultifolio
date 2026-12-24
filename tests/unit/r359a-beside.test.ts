@@ -2,7 +2,7 @@
  * Round 359 (docs/REVIEW-ROUND-359.md): "Set it beside where you grow". Proves:
  *
  * 1. The coldest at the plant is set beside the average coldest night of the year, the exact mean the Cold card shows; a
- *    room at night beside the coldest month's average nightly low; in °F and °C, warmer, cooler and the same.
+ *    room at night beside the coldest month's average nightly low; in °F and °C, warmer, colder and the same.
  * 2. The difference printed is the difference of the two figures printed, in either unit, over every tenth of a degree
  *    from −40 to 40 °C, and nothing says "0.0".
  * 3. A page with no yearly lows gives both figures, no difference, and why.
@@ -39,15 +39,15 @@ const cold = (y: Partial<BesideYours>, h: BesideHabitat = SNAKE, units: 'us' | '
 describe('r359a 1: like beside like', () => {
   it("the reviewer's two sentences, exactly", () => {
     expect(cold({ floorC: at55 })).toBe("Your windowsill's coldest night, 55 °F, is 0.4 °F warmer than the average coldest night of the year where it grows wild (54.6 °F).");
-    expect(cold({ floorC: at55, floorRoom: true })).toBe("Your room at night, 55 °F, is 9.8 °F cooler than the average nightly low in its habitat's coldest month (64.8 °F).");
+    expect(cold({ floorC: at55, floorRoom: true })).toBe("Your room at night, 55 °F, is 9.8 °F colder than the average nightly low in its habitat's coldest month (64.8 °F).");
   });
-  it('in °C; cooler; the same', () => {
-    expect(cold({ floorC: 8 }, SNAKE, 'metric')).toBe("Your windowsill's coldest night, 8 °C, is 4.6 °C cooler than the average coldest night of the year where it grows wild (12.6 °C).");
+  it('in °C; colder; the same', () => {
+    expect(cold({ floorC: 8 }, SNAKE, 'metric')).toBe("Your windowsill's coldest night, 8 °C, is 4.6 °C colder than the average coldest night of the year where it grows wild (12.6 °C).");
     expect(cold({ floorC: 12.6 }, SNAKE, 'metric')).toBe("Your windowsill's coldest night, 12.6 °C, is the same as the average coldest night of the year where it grows wild (12.6 °C).");
     expect(cold({ floorC: 18.2, floorRoom: true }, SNAKE, 'metric')).toBe("Your room at night, 18.2 °C, is the same as the average nightly low in its habitat's coldest month (18.2 °C).");
   });
   it("a heater's set-point is what it is held at; a grower's own name stands as they wrote it", () => {
-    expect(cold({ floorC: 5, floorHeld: true }, SNAKE, 'metric', 'Greenhouse')).toMatch(/^Your greenhouse, held at 5 °C, is 7\.6 °C cooler than the average coldest night/);
+    expect(cold({ floorC: 5, floorHeld: true }, SNAKE, 'metric', 'Greenhouse')).toMatch(/^Your greenhouse, held at 5 °C, is 7\.6 °C colder than the average coldest night/);
     expect(cold({ floorC: 5 }, SNAKE, 'metric', 'East sill')).toMatch(/^Your East sill's coldest night, 5 °C, is /);
     expect(cold({ floorC: 5 }, SNAKE, 'metric', 'Kitchen shelves')).toMatch(/^Your Kitchen shelves' coldest night, /);
   });
@@ -58,7 +58,7 @@ describe('r359a 1: like beside like', () => {
     for (const u of ['us', 'metric'] as const) expect(sp(coldBeside({ name: 'x', yours: yours({ floorC: 1 }), habitat: h, units: u })!.text)).toContain(`(${sp(temp(yearLowsOf(lows)!.mean, u, 1))})`);
   });
   it('outdoors: average beside average', () => {
-    expect(sp(outdoorsBeside({ coldMonthC: 3, habitat: SNAKE, units: 'metric' })!.text)).toBe("Your coldest month's average nightly low, 3.0 °C, is 15.2 °C cooler than the average nightly low in its habitat's coldest month (18.2 °C).");
+    expect(sp(outdoorsBeside({ coldMonthC: 3, habitat: SNAKE, units: 'metric' })!.text)).toBe("Your coldest month's average nightly low, 3.0 °C, is 15.2 °C colder than the average nightly low in its habitat's coldest month (18.2 °C).");
   });
 });
 
@@ -69,7 +69,7 @@ describe('r359a 2: the difference is the difference of the figures printed', () 
       const c = i / 10 + 0.03;
       const t = cold({ floorC: c }, { ...SNAKE, yearLowC: its }, u);
       const a = Number(tempN(c, u, 1).replace('−', '-')), b = Number(tempN(its, u, 1).replace('−', '-'));
-      const m = /is (?:([\d.]+) °[CF] (warmer|cooler) than|the same as)/.exec(t);
+      const m = /is (?:([\d.]+) °[CF] (warmer|colder) than|the same as)/.exec(t);
       const d = m?.[1] ? (m[2] === 'warmer' ? 1 : -1) * Number(m[1]) : 0;
       if (!m || Math.abs(a - b - d) > 0.001 || m[1] === '0.0') off.push(`${u} ${c} ${its}: ${t}`);
     }
@@ -84,7 +84,7 @@ describe('r359a 3: no yearly lows', () => {
     expect(cold({ floorC: 5, floorHeld: true }, H, 'metric', 'Greenhouse')).toMatch(/^Your greenhouse is held at 5 °C\. The average nightly low/);
   });
   it('a room at night has its like there as anywhere', () => {
-    expect(cold({ floorC: at55, floorRoom: true }, H)).toMatch(/^Your room at night, 55 °F, is 9\.8 °F cooler/);
+    expect(cold({ floorC: at55, floorRoom: true }, H)).toMatch(/^Your room at night, 55 °F, is 9\.8 °F colder/);
   });
 });
 

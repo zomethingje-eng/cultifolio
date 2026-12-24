@@ -20,8 +20,8 @@
    */
   import { onMount } from 'svelte';
   import type { Units } from '$core/units';
-  import { besideHabitat, coldBeside, lightBeside, lampBeside, outdoorsBeside, BESIDE_CLOSING, type Beside, type BesideYours } from '$core/beside';
-  import { besideParts, besidePlaces } from './beside-marks';
+  import { besideHabitat, coldBeside, lightBeside, lampBeside, outdoorsBeside, said as nameSaid, BESIDE_CLOSING, type Beside, type BesideYours } from '$core/beside';
+  import { besideNames, besideParts, besidePlaces } from './beside-marks';
   import { dayLengths } from '$climate/day-length';
   import type { SiteMonth } from '$climate/site-climate';
   import { site as siteStore } from '$lib/ui/site.svelte';
@@ -114,6 +114,8 @@
   const said = $derived(onLight ? answer?.light : answer?.cold);
   const text = $derived(said?.text ?? answer?.say);
   const marks = $derived(said?.at ? besidePlaces(said.at) : null);
+  /** Whose each mark is, under it (Design's reply 15). */
+  const names = $derived(marks ? besideNames(said!.k === 'outdoors' ? 'your location' : said!.k === 'night' ? 'your room at night' : onLight && lightFirst ? 'your lamp' : `your ${nameSaid(nameOf(here!))}`, marks) : null);
 
   /** The answer stands (or there is none to come): the unseen sentence goes. */
   const settled = $derived(mounted && !!collection?.ready && text !== READING);
@@ -123,7 +125,7 @@
     const root = document.documentElement.dataset;
     if (text === READING) { root.beside = 'outdoors'; return; }
     const long = said && here && text?.includes(here.l.name.trim()) && here.l.name.trim().length > 14;
-    const hint = said ? `${said.at?.within ? 'within' : said.k}${both ? ' both' : ''}${long ? ' long' : ''}` : null;
+    const hint = said ? `${said.at?.within ? 'within' : said.k}${both ? ' both' : ''}${long ? ' long' : ''}${names?.stack ? ' stack' : ''}` : null;
     if (hint) { root.beside = hint; if (readSetting('cultifolio.beside', 'device') !== hint) writeSetting('cultifolio.beside', 'device', hint); }
     else if (collection?.ready && !view) { delete root.beside; writeSetting('cultifolio.beside', 'device', null); }
   });
@@ -181,10 +183,10 @@
   </div>
   <!-- One cell: what is shown, and until it stands, unseen under it, a sentence of its kind with its links and the note. -->
   <div class="cell">
-    {#if !settled}<div class="gh" aria-hidden="true">{#each room as g (g.k)}<div data-k={g.k}><p class="ans">{#each g.t as t, i (i)}{#if i}<span class="nm"></span>{/if}<span data-t={t}></span>{/each}</p>{#if g.line}<span class="pl"></span>{/if}</div>{/each}<span class="gl links">{#each [coldLink, 'See it month by month', 'Change'] as t (t)}<span data-t={t}></span>{/each}<span class="two" data-t="Show its light"></span><span class="own" data-t="You grow one of these ›"></span></span><p class="close0" data-t={BESIDE_CLOSING}></p></div>{/if}
+    {#if !settled}<div class="gh" aria-hidden="true">{#each room as g (g.k)}<div data-k={g.k}><p class="ans">{#each g.t as t, i (i)}{#if i}<span class="nm"></span>{/if}<span data-t={t}></span>{/each}</p>{#if g.line}<span class="pl"></span><span class="pn"></span>{/if}</div>{/each}<span class="gl links">{#each [coldLink, 'See it month by month', 'Change'] as t (t)}<span data-t={t}></span>{/each}<span class="two" data-t="Show its light"></span><span class="own" data-t="You grow one of these ›"></span></span><p class="close0" data-t={BESIDE_CLOSING}></p></div>{/if}
     <div class="said" class:wait={!settled}>
     <p class="ans" id="set-beside-answer" role="status">{#if text}{#each besideParts(text, said?.at) as s, i (i)}{#if s.k}<b class={s.k}>{s.t}</b>{:else}{s.t}{/if}{/each}{#if text === UNREACHED}{' '}<button type="button" class="linkish" onclick={() => tries++}>Try again</button>{/if}{:else}{INTRO}{/if}</p>
-    {#if marks}<span class="pl" id="set-beside-marks" aria-hidden="true">{#if marks.lo != null}<i class="span" style:left="{marks.lo}%" style:width="{marks.hi! - marks.lo}%"></i>{/if}<i class="its" style:left="{marks.its}%"></i><i class="yo" style:left="{marks.yours}%"></i></span>{/if}
+    {#if marks}<span class="pl" id="set-beside-marks" role="img" aria-label={names!.said}>{#if marks.lo != null}<i class="span" style:left="{marks.lo}%" style:width="{marks.hi! - marks.lo}%"></i>{/if}<i class="its" style:left="{marks.its}%"></i><i class="yo" style:left="{marks.yours}%"></i></span><span class="pn" class:stack={names!.stack} aria-hidden="true"><span style:left="{marks.yours}%" style:transform="translateX(-{marks.yours}%)">{names!.yours}</span><span class="b" style:left="{marks.its}%" style:transform="translateX(-{marks.its}%)">{names!.its}</span></span>{/if}
     <span class="gl links shown">
       <a href="#hardiness">{coldLink}</a>
       {#if text}
@@ -218,6 +220,10 @@
   .pl .span { top: 4px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--m-cold) 30%, var(--card-bg)); }
   .pl .its { top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--m-cold); }
   .pl .yo { top: 0; width: 4px; height: 18px; margin-left: -2px; border-radius: 1px; background: var(--ink); box-shadow: 0 0 0 1px var(--card-bg); }
+  .pn { position: relative; display: block; height: 1.3em; margin: 0 6px; font-size: var(--fs-sm); line-height: 1.3; color: var(--ink2); }
+  .pn.stack, :global(html[data-beside~='stack']) .gh .pn { height: 2.6em; }
+  .pn span { position: absolute; top: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pn.stack .b { top: 1.3em; }
   /* The unseen sentence: drawn only where the device says which kind it last showed, and only that kind's. */
   .gh { visibility: hidden; pointer-events: none; }
   :global(html:not([data-beside])) .gh, .gh [data-k], .gh .two, .gh .own { display: none; }

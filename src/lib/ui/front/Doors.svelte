@@ -25,8 +25,8 @@
   /** The third door's example: a windowsill whose coldest night is 13 °C, beside today's plant's average coldest night. */
   const SILL = 13;
   const gap = $derived(today ? SILL - today.meanLowC : 0);
-  const sill = $derived(Math.abs(gap) < 0.05 ? 'the same as' : `${deltaT(Math.abs(gap), u, 1)} ${gap > 0 ? 'warmer' : 'cooler'} than`);
-  /** Round 374: the sentence's own rule (`$core/beside`): within what its typical places read, neither warmer nor cooler is said. */
+  const sill = $derived(Math.abs(gap) < 0.05 ? 'the same as' : `${deltaT(Math.abs(gap), u, 1)} ${gap > 0 ? 'warmer' : 'colder'} than`);
+  /** Round 374: the sentence's own rule (`$core/beside`): within what its typical places read, neither warmer nor colder is said. */
   const inside = $derived.by(() => { const s = today && within(today.alike, SILL, u) ? spanOf(today.alike) : null; return s ? `is within what ${s.most ? 'most of ' : ''}its typical places read, ${rangeText(s.lo, s.hi, u, 1)}` : null; });
   const batch = $derived(example?.rows.find((r) => / sown, /.test(r.what)) ?? null);
   const plant = $derived(example?.rows.find((r) => r !== batch) ?? null);

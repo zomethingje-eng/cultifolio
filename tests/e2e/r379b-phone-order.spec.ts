@@ -36,12 +36,17 @@ const flowOf = (page: Page, sels: string[]) => page.evaluate((ss) => {
 
 test('r379b 1: a phone\'s order, drawn and read', async ({ page }) => {
   await open(page, 390, 844);
-  const flow = ['.top > .hero', 'h1.sci', '#first-quote', '#how-we-know', 'dl.six', '#top-add', '#stance', '#set-beside', '#growers-card', '.lead .acts', 'section.brief'];
+  const flow = ['.top > .hero', 'h1.sci', '#first-quote', '#how-we-know', 'dl.six', '#top-add .btn.pri', '#top-add .acts2', '#stance', '#set-beside', '#growers-card', 'section.brief'];
   const r = await flowOf(page, flow);
   expect([...r.tops].sort((a, b) => a - b), flow.join(' > ')).toEqual(r.tops);
   expect(r.dom).toBe(true);
   await expect(page.getByRole('link', { name: 'Add one to my plants' })).toHaveCount(1);
-  await expect(page.locator('.lead .acts').getByRole('link', { name: 'Sow seed' })).toBeVisible();
+  // Design's reply 15, 3: the other four on one line under Add, and nowhere else.
+  const verbs = page.locator('#top-add .acts2 > .btn');
+  await expect(verbs).toHaveText(['Add to wanted', 'Compare', 'Sow seed', /^Share card/]);
+  const ys = await verbs.evaluateAll((es) => es.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(new Set(ys).size, ys.join(' ')).toBe(1);
+  await expect(page.locator('.lead .acts')).toBeHidden();
   const card = (await page.locator('dl.six > .card').nth(1).boundingBox())!, bar = (await page.locator('#tabbar').boundingBox())!;
   expect(card.y + card.height, 'the first two figures whole over the tab bar').toBeLessThanOrEqual(bar.y);
 });
@@ -60,12 +65,12 @@ test('r379b 3: the quoted sentence, three lines at most, its source at the end, 
   const q = page.locator('#first-quote');
   const look = () => q.evaluate((e) => {
     const p = e.querySelector('.pqin')!, box = e.querySelector('.pqbox')!.getBoundingClientRect(), d = e.querySelector('.pqdots')!.getBoundingClientRect(), s = e.querySelector('.pqsrc')!.getBoundingClientRect();
-    const range = document.createRange(); range.selectNodeContents(p.firstChild!.nodeType === 3 ? p.firstChild! : p);
+    const range = document.createRange(); range.selectNodeContents([...p.childNodes].find((n) => n.nodeType === 3)!);
     const words = [...range.getClientRects()].filter((r) => r.top < box.bottom - 2);
     const l = parseFloat(getComputedStyle(p).lineHeight);
     return { lines: Math.round(box.height / l), dots: d.top < box.bottom - 2, src: { top: s.top, bottom: s.bottom, left: s.left }, box: { top: box.top, bottom: box.bottom, right: box.right }, over: words.some((r) => r.bottom > s.top + 4 && r.right > s.left + 1) };
   });
-  const whole = (await q.locator('.pqin').evaluate((e) => e.firstChild!.textContent))!;
+  const whole = (await q.locator('.pqin').evaluate((e) => [...e.childNodes].find((n) => n.nodeType === 3)!.textContent))!;
   expect(whole).toMatch(/^“.+”/);
   let g = await look();
   expect(g.lines).toBeLessThanOrEqual(3);
@@ -73,12 +78,21 @@ test('r379b 3: the quoted sentence, three lines at most, its source at the end, 
   expect(g.over, 'the source is not over the words').toBe(false);
   await expect(q.locator('.pqsrc')).toHaveText(/^Wikipedia · more/);
   // The page's own rule for a long one, at 320 and 390 px: a sentence of 60 words put in the quotation's place.
-  await q.locator('.pqin').evaluate((e) => { (e.firstChild as Text).data = `“${'Copiapoa is a genus of flowering plants in the cactus family from the dry coast of northern Chile '.repeat(3).trim()}.” `; });
-  for (const w of [390, 320]) {
+  await q.locator('.pqin').evaluate((e) => { e.closest('.pquote')!.classList.add('cut', 'cut2'); ([...e.childNodes].find((n) => n.nodeType === 3) as Text).data = `“${'Copiapoa is a genus of flowering plants in the cactus family from the dry coast of northern Chile '.repeat(3).trim()}.” `; });
+  for (const w of [390, 360, 320]) {
     await page.setViewportSize({ width: w, height: 844 });
     g = await look();
     expect(g.lines, `${w} px`).toBe(3);
     expect(g.dots, `${w} px: the ellipsis on the third line`).toBe(true);
+    // Design's reply 15, 2: the last word drawn is a whole one, and the ellipsis is over none of it.
+    const last = await q.locator('.pqin').evaluate((p) => {
+      const t = [...p.childNodes].find((n) => n.nodeType === 3) as Text, box = p.closest('.pqbox')!.getBoundingClientRect(), dots = p.querySelector('.pqdots')!.getBoundingClientRect(), r = document.createRange();
+      const words = [...t.data.matchAll(/\S+/g)].map((m) => { r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); const c = [...r.getClientRects()]; return { w: m[0], parts: c.length, top: c[0].top, right: c[c.length - 1].right }; }).filter((x) => x.top < box.bottom - 2);
+      const third = words.filter((x) => x.top > box.bottom - box.height / 3 - 4);
+      return { broken: words.filter((x) => x.parts > 1).map((x) => x.w), third: third.length, over: third.some((x) => x.right > dots.left + 1) };
+    });
+    expect(last, `${w} px`).toEqual({ broken: [], third: last.third, over: false });
+    expect(last.third).toBeGreaterThan(0);
     expect(Math.abs(g.src.bottom - g.box.bottom), `${w} px: the source on that line`).toBeLessThanOrEqual(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${w} px`).toBe(true);
   }
@@ -115,7 +129,7 @@ test('r379b 5: From growers, one line on a phone and the card on a desktop, unti
   expect((await card.boundingBox())!.height).toBeGreaterThan(50);
 });
 
-const WATCH = ['#first-quote', '#how-we-know', 'dl.six', '#top-add', '#stance', '#set-beside', '#growers-card', '.lead .acts'];
+const WATCH = ['#first-quote', '#how-we-know', 'dl.six', '#top-add', '#stance', '#set-beside', '#growers-card', '#top-add .acts2'];
 for (const grows of [false, true])
   test(`r379b 6: nothing moves as the page opens, for ${grows ? 'a reader who grows the plant' : 'a visitor'}`, async ({ page, context, browserName }) => {
     await page.setViewportSize({ width: 390, height: 2600 }); // tall, so every watched part is on the screen and its moves count
@@ -124,13 +138,13 @@ for (const grows of [false, true])
       await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
       await inject(page, Object.entries({ acc: '2026-0379', taxonName: 'Copiapoa cinerea', status: 'growing', nameKind: 'species' }).map(([k, v]) => ['accession', 'p1', k, v] as Row), Date.now() - 5 * 86_400_000, 'r379bbbbbbbbb001');
       await page.goto(PAGE); await ready(page);
-      await expect(page.locator('#top-add')).toHaveText('Add another');
+      await expect(page.locator('#top-add .btn.pri')).toHaveText('Add another');
     }
     await positionsFromStart(context, WATCH);
     await page.goto(PAGE); await ready(page);
     await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
     await page.waitForFunction(() => document.fonts.status === 'loaded');
-    if (grows) await expect(page.locator('#top-add')).toHaveText('Add another');
+    if (grows) await expect(page.locator('#top-add .btn.pri')).toHaveText('Add another');
     // The faces are scaled to one width, not one height: in WebKit the page settles by 3 px as they come, never a line.
     const m = await positionMoves(page, browserName === 'chromium' ? 2 : 4);
     expect(m.frames, 'frames recorded').toBeGreaterThan(5);

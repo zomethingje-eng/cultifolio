@@ -36,7 +36,7 @@ const kept = (page: Page) => page.evaluate(() => localStorage.getItem('cultifoli
 const KINDS: Array<[string, Record<string, unknown>, RegExp, string]> = [
   ['a coldest night', { name: 'Windowsill', type: 'windowsill', floorC: 8 }, /warmer than the average coldest night/, 'year'],
   ['a room at night', { name: 'Windowsill', type: 'windowsill', floorC: 13, floorRoom: true }, /^Your room at night/, 'night'],
-  ['two figures and a long name', { name: 'Upstairs bathroom window', type: 'windowsill', floorC: -12.4, ppfd: 296, lightHours: 8 }, /cooler than the average coldest night/, 'year both long'],
+  ['two figures and a long name', { name: 'Upstairs bathroom window', type: 'windowsill', floorC: -12.4, ppfd: 296, lightHours: 8 }, /colder than the average coldest night/, 'year both long'],
   ['a day of light', { name: 'Windowsill', type: 'windowsill', ppfd: 296, lightHours: 8 }, /^Light at your windowsill, /, 'light'],
   ['a light reading', { name: 'Windowsill', type: 'windowsill', ppfd: 296 }, /when it was read/, 'reading'],
   ['a lamp', { name: 'Shelf', type: 'shelf', lightHours: 14 }, /^Your lamp is on/, 'lamp']
@@ -82,7 +82,7 @@ for (const [w, h] of [[390, 2600], [1280, 1400]] as const)
       await expect(answer(page), what).toHaveText(says);
       const a = await shape(page);
       expect(a.blank, `${what}: no blank under the note`).toBeLessThanOrEqual(20);
-      await expect.poll(() => kept(page), what).toBe(hint);
+      await expect.poll(async () => (await kept(page))?.replace(' stack', ''), what).toBe(hint); // Design's reply 15: with whether the marks' names stand one above the other
       const again = await context.newPage();
       await again.setViewportSize({ width: w, height: h });
       await positionsFromStart(again, ['#growers-card', '#set-beside .close']);
@@ -133,7 +133,7 @@ test('r379c 5: with nothing kept, the box says what it asks and nothing moves @p
 test('r379c 6: what was kept goes with the last figure', async ({ page }) => {
   await space(page, KINDS[0][1]);
   await page.goto(PAGE); await ready(page); await opened(page);
-  await expect.poll(() => kept(page)).toBe('year');
+  await expect.poll(async () => (await kept(page))?.replace(' stack', '')).toBe('year');
   await space(page, { floorC: null });
   await page.goto('/plants'); await ready(page); await opened(page);
   await expect.poll(() => kept(page)).toBeNull();
@@ -145,7 +145,7 @@ test('r379c 7: "How cold it gets" says the same comparison with no red or green 
     await space(page, { name: 'Greenhouse', type: 'greenhouse', floorC });
     await page.goto(PAGE); await ready(page); await opened(page);
     const line = page.locator('.placeline');
-    await expect(line).toContainText(floorC < 0 ? 'cooler than' : 'warmer than');
+    await expect(line).toContainText(floorC < 0 ? 'colder than' : 'warmer than');
     bars.push(await line.evaluate((e) => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(e).borderLeftColor; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].join(','); }));
   }
   expect(bars[0]).toBe(bars[1]);

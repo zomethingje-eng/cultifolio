@@ -35,7 +35,7 @@ test('r381c 1: a photograph opens in the sheet with its credit, licence and sour
     const img = s.locator('.pic img');
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
     // All of it on the screen at once: the photograph, the credit and the link.
-    for (const x of [img, s.locator('#photo-sheet-credit'), s.locator('a.src')]) await expect(x).toBeInViewport({ ratio: 1 });
+    for (const x of [img, s.locator('#photo-sheet-credit'), s.locator('a.src')]) await expect(x).toBeInViewport({ ratio: 0.99 }); // a part of a pixel at the edge: phone WebKit reads 0.9989
     await page.keyboard.press('Escape');
     await expect(s).toHaveCount(0);
   }
@@ -80,7 +80,7 @@ test('r381c 3: Escape, the close button and Back close it, and the focus returns
   }
 });
 
-test('r381c 4: a middle press or one with a key held is the link\'s own', async ({ page, browser }) => {
+test('r381c 4: a middle press or one with a key held is the link\'s own', async ({ page }) => {
   await open(page);
   const left = await page.locator('.hero a.phlink').evaluate((a) => [{ button: 0, ctrlKey: true }, { button: 0, metaKey: true }, { button: 0, shiftKey: true }, { button: 1 }].map((o) => {
     let prevented = false;
@@ -91,11 +91,9 @@ test('r381c 4: a middle press or one with a key held is the link\'s own', async 
   }));
   expect(left).toEqual([false, false, false, false]);
   await expect(sheet(page)).toHaveCount(0);
-  const bare = await browser.newContext({ javaScriptEnabled: false });
-  const p = await bare.newPage();
-  await p.goto(new URL(PAGE, page.url()).href);
-  await expect(p.locator('.hero a.phlink')).toHaveAttribute('href', 'https://www.inaturalist.org/observations/' + (await page.locator('.hero a.phlink').getAttribute('href'))!.split('/').pop());
-  await bare.close();
+  // With no script the link is the server's: read from its HTML, since a second context beside the page hangs in Firefox.
+  const html = await (await page.request.get(PAGE)).text(), tag = /<a [^>]*class="[^"]*phlink[^>]*>/.exec(html)?.[0] ?? '';
+  expect(tag).toContain('href="https://www.inaturalist.org/observations/' + (await page.locator('.hero a.phlink').getAttribute('href'))!.split('/').pop() + '"');
 });
 
 test('r381c 5: its code comes with the first press, its photographs from the site\'s own host', async ({ page }) => {

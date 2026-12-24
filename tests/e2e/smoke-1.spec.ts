@@ -296,7 +296,7 @@ test('the path species → my plants → bench is prefilled at every step and lo
   // back on the plant, the comparison shows both figures and no verdict: the judgement is the grower's
   await page.goto(`/plants/${acc}`); await ready(page);
   await page.locator('#habitat > summary').click();
-  await expect(page.locator('.hvh')).toContainText("Your East sill's coldest night, 2 °C, is 4.2 °C cooler than the average coldest night of the year where it grows wild (6.2 °C)."); // round 359: the species page's sentence
+  await expect(page.locator('.hvh')).toContainText("Your East sill's coldest night, 2 °C, is 4.2 °C colder than the average coldest night of the year where it grows wild (6.2 °C)."); // round 359: the species page's sentence
   // the habitat figure is the median with its 10th–90th span across the envelope cells, and the quantity is named
   await expect(page.locator('.hvh')).toContainText(/The average coldest night of the year where it grows wild is 6\.2\s°C, over 39 years at a typical spot in the range \(NASA POWER\)\. The average nightly low in its habitat's coldest month \(\w+\) is \d+(\.\d)?\s°C: the median year; across the range, 40 grid cells, \d+ to \d+; CHELSA\./);
   await expect(page.locator('.hvh')).toContainText(/open sky over the habitat \d+–\d+\smol\/m²\/day across the year \(median year; across the range, 40 grid cells, \d+ to \d+; CHELSA\)/);

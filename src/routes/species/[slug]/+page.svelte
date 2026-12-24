@@ -996,6 +996,16 @@
   <!-- Round 270 (UX-5 4.3): from 900 px two columns: at the left the photograph, the name card, the six, the compare row
        and an index of the sections; at the right the brief and the sections. Under 900 px one column, as before. -->
   {#snippet addOne()}<a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}><span class="addw"><span>{collection.ready && mine.length ? 'Add another' : 'Add one to my plants'}</span></span></a>{/snippet}
+  {#snippet sow()}<a class="btn" href="/propagation/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/propagation/new?${addQuery}`)}>Sow seed</a><!-- leads out of the example first (round sixty-nine; triage-68 X7; S-C4) -->{/snippet}
+  {#snippet verbs(sowFirst: boolean)}
+    <span class="acts2">
+      {#if sowFirst}{@render sow()}{/if}
+      <FollowButton slug={d.slug} name={d.name.scientific} gbifKey={d.ids.gbif} />
+      <CompareButton slug={d.slug} name={d.name.scientific} />
+      {#if !sowFirst}{@render sow()}{/if}
+      {#if d.climate.status === 'ok'}<ShareCard input={{ units: u, name: d.name.scientific, family: d.name.family, origin: d.distribution.native.map((r) => unitName(r.name)), slug: d.slug, cells: d.climate.cells, areas: !!coarse, south: sheet.year?.south, climate: { months: d.climate.months, p10: d.climate.p10, p90: d.climate.p90, cells: d.climate.cells, extremes: d.climate.extremes ?? null }, extremesStatus: d.climate.extremesStatus ?? null, extremesLapse: d.climate.extremesLapse ?? null, annualRain: d.climate.annualRain ?? null }} />{/if}
+    </span>
+  {/snippet}
   <div class="spgrid">
   <div class="top" class:withhero={!!hero || !!leadMap}>
   {#if hero && heroFailed}
@@ -1054,10 +1064,10 @@
     </div>
   </div>
   <!-- Round 379 (Design's reply 14, 3): on a phone the first quoted sentence stands under the names, held to three lines and
-       cut, if at all, at the third line's end with an ellipsis, its source named there; "more" opens "What it is", where the
+       cut, if at all, after a whole word with an ellipsis (Design's reply 15, 2), its source named there; "more" opens "What it is", where the
        whole quotation, its credit and its licence are. No quotation: nothing, and no room kept. -->
   {#if lineIn.quote}
-    <div class="pquote" id="first-quote"><div class="pqbox"><p class="pqin">“{lineIn.quote}” <span class="pqroom" data-t="Wikipedia · more" aria-hidden="true"></span><span class="pqdots" data-t="…”" aria-hidden="true"><span class="pqroom" data-t="Wikipedia · more"></span></span></p></div><p class="pqsrc">Wikipedia · <a class="hit" href="#s-summary" onclick={(e) => goTab(e, 's-summary')}>more<span class="vh"> of the quotation, in What it is</span></a></p></div>
+    <div class="pquote" class:cut={lineIn.quote.length > 100} class:cut2={lineIn.quote.length > 170} id="first-quote"><div class="pqbox"><p class="pqin"><span class="pqhold" data-t="…”" aria-hidden="true"><span class="pqroom" data-t="Wikipedia · more"></span></span>“{lineIn.quote}” <span class="pqroom" data-t="Wikipedia · more" aria-hidden="true"></span><span class="pqdots" data-t="…”" aria-hidden="true"><span class="pqroom" data-t="Wikipedia · more"></span></span></p></div><p class="pqsrc">Wikipedia · <a class="hit" href="#s-summary" onclick={(e) => goTab(e, 's-summary')}>more<span class="vh"> of the quotation, in What it is</span></a></p></div>
   {/if}
   {#if glance || (!unchecked && d.climate.status !== 'refused')}
     <div class="sixw">
@@ -1070,8 +1080,8 @@
       {/if}
     </div>
   {/if}
-  <!-- Round 379 (Design's reply 14, 3): on a phone Add follows the six; wider, it stays with the other verbs. One of the two is drawn. -->
-  <div class="topadd" id="top-add">{@render addOne()}</div>
+  <!-- Round 379 (Design's reply 14, 3): on a phone Add follows the six, and the other verbs stay with it on one line (reply 15, 3); wider, all stand in the lead. One of the two is drawn. -->
+  <div class="topadd" id="top-add">{@render addOne()}{@render verbs(false)}</div>
   <!-- Round 358 (stage 1 of the first-visit rework, 4.3): what the site is, on a first visit, until "Got it". Under the
        six on a phone (Design's reply 2: the figures are what a first visit came for), under the name on a desktop. -->
   {#if stance}
@@ -1110,12 +1120,7 @@
     <!-- The one filled button, the reader's own plants beside it, and the other verbs as quiet links (round fifty, 3; round 156). -->
     <div class="acts">
       {@render addOne()}
-      <span class="acts2">
-        <a class="btn" href="/propagation/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/propagation/new?${addQuery}`)}>Sow seed</a><!-- leads out of the example first (round sixty-nine; triage-68 X7; S-C4) -->
-        <FollowButton slug={d.slug} name={d.name.scientific} gbifKey={d.ids.gbif} />
-        <CompareButton slug={d.slug} name={d.name.scientific} />
-        {#if d.climate.status === 'ok'}<ShareCard input={{ units: u, name: d.name.scientific, family: d.name.family, origin: d.distribution.native.map((r) => unitName(r.name)), slug: d.slug, cells: d.climate.cells, areas: !!coarse, south: sheet.year?.south, climate: { months: d.climate.months, p10: d.climate.p10, p90: d.climate.p90, cells: d.climate.cells, extremes: d.climate.extremes ?? null }, extremesStatus: d.climate.extremesStatus ?? null, extremesLapse: d.climate.extremesLapse ?? null, annualRain: d.climate.annualRain ?? null }} />{/if}
-      </span>
+      {@render verbs(true)}
       <!-- Round 280 (the layout-shift audit, 10): the plants compared with it come after the verbs, so their arrival moves none. -->
       {#if compared.length}
         <span class="vern mine compared" id="compared-plants">Compared with this species: {#each compared.slice(0, 3) as a (a.id)}<a class="accno" href={plantHref(a)} title={a.taxonName}>{accNo(a)}</a>{/each}{#if compared.length > 3}<span class="more">+{compared.length - 3}</span>{/if}</span>
@@ -1627,12 +1632,12 @@
   {#if synonyms.length}
     <p class="small muted names"><b>Also known as</b> {synonyms.slice(0, 5).join('; ')}{synonyms.length > 5 ? ` and ${synonyms.length - 5} more` : ''}{synonyms.slice(0, 5).join('; ').endsWith('.') && synonyms.length <= 5 ? '' : '.'} <span class="faint">({gbifless ? 'WCVP, RBG Kew' : 'GBIF Backbone'})</span></p>
   {/if}
-  <!-- Round 381: the species' parts by Kew's hierarchy, and GBIF's name for its typical part where Kew accepts none. -->
+  <!-- Round 381: the species' parts by Kew's hierarchy, and the species' own name repeated, which GBIF holds and Kew does not accept (the reviewer's reply 97). -->
   {#if d.infra?.of.length}
     <p class="small muted names" id="kew-parts"><b>Includes</b> {#each d.infra.of as x, i (x.row)}<span class="foldrest" hidden={i >= FOLD_AT && !listsOpen.parts}>{i ? '; ' : ''}{partShort(x.name, d.name.scientific)}</span>{/each}{@render more('parts', d.infra.of.length)} <span class="faint">(WCVP, RBG Kew{d.infra.file ? `, file of ${d.infra.file}` : ''})</span></p>
   {/if}
   {#if ownParts.typical.length}
-    <p class="small muted names" id="typical-part"><b>Typical part</b> {ownParts.typical.join('; ')}: the species' own name repeated, not another name for it <span class="faint">(GBIF Backbone)</span></p>
+    <p class="small muted names" id="typical-part"><b>Also in GBIF's Backbone</b> {ownParts.typical.join('; ')}, the species' own name repeated at a lower rank.{#if d.infra || d.elsewhere?.published}{' '}Kew's checklist {ownParts.typical.length > 1 ? 'accepts none of them' : 'does not accept it'}.{/if}</p>
   {/if}
   <!-- WFO's reading of the name, beside Kew's (round eighty-seven, stage 2; the sources agent), after "Also known as". -->
   <div class="srclines"><NameAgreement agreement={d.nameAgreement} /></div>
@@ -2315,20 +2320,39 @@
   .gcard p { margin: 0; font-size: var(--fs-md); color: var(--ink2); }
   /* Round 379 (Design's reply 14, 3): the phone's own order. The quoted sentence is three lines at most: the cut's ellipsis
      (`.pqdots`) is laid over the third line's end only where the sentence is taller than three, by its own height, so no
-     script measures it; `.pqroom` keeps the source's room at the sentence's end. */
+     script measures it; `.pqroom` keeps the source's room at the sentence's end. Design's reply 15: a sentence that fills three
+     lines (`.cut`, by its length; a wide phone's by `.cut2`) wraps round a float as wide as the ellipsis and the source, on the third line, so the last word
+     drawn is a whole one. */
   .pquote, .topadd, .gslim { display: none; }
   @media (max-width: 700px) {
     .pquote { --l: 1.4em; display: block; grid-area: quote; position: relative; min-width: 0; margin-top: 6px; font-size: var(--fs-md); line-height: var(--l); }
     .pqbox { max-height: calc(3 * var(--l)); overflow: hidden; }
-    .pqin { position: relative; margin: 0; overflow-wrap: anywhere; }
+    .pqin { position: relative; margin: 0; overflow-wrap: break-word; }
     .pqin [data-t]::before { content: attr(data-t); }
     .pqroom { visibility: hidden; font-size: var(--fs-sm); line-height: 1; white-space: nowrap; }
     .pqdots { position: absolute; right: 0; top: max(calc(2 * var(--l)), calc(2 * var(--l) + (3.5 * var(--l) - 100%) * 1000)); height: var(--l); padding-left: 1em; background: linear-gradient(to right, transparent, var(--bg) 0.9em); white-space: nowrap; }
-    .pqdots .pqroom { margin-left: 0.4em; }
+    .pqdots .pqroom, .pqhold .pqroom { margin-left: 0.4em; }
+    .pqhold { display: none; }
     .pqsrc { position: absolute; right: 0; bottom: 0; margin: 0; font-size: var(--fs-sm); line-height: calc(var(--fs-md) * 1.4); color: var(--ink3); white-space: nowrap; }
     .pquote + .sixw { margin-top: 2px; }
+  }
+  @media (max-width: 480px) {
+    .cut .pqin::before { content: ''; float: right; width: 0; height: calc(2 * var(--l)); }
+    .cut .pqhold { display: block; float: right; clear: right; visibility: hidden; height: var(--l); padding-left: 0.3em; white-space: nowrap; }
+    .cut .pqin > .pqroom { display: none; }
+    .cut .pqdots { padding-left: 0; background: none; }
+  }
+  @media (min-width: 480.02px) and (max-width: 700px) {
+    .cut2 .pqin::before { content: ''; float: right; width: 0; height: calc(2 * var(--l)); }
+    .cut2 .pqhold { display: block; float: right; clear: right; visibility: hidden; height: var(--l); padding-left: 0.3em; white-space: nowrap; }
+    .cut2 .pqin > .pqroom { display: none; }
+    .cut2 .pqdots { padding-left: 0; background: none; }
+  }
+  @media (max-width: 700px) {
     .topadd { display: block; grid-area: add; margin-top: 14px; }
-    .lead .acts > :global(.btn.pri) { display: none; }
+    .lead .acts > :global(.btn.pri), .lead .acts > .acts2, .lead .acts:not(:has(.compared)) { display: none; }
+    .topadd .acts2 { display: flex; justify-content: space-between; gap: 0 10px; margin-top: 2px; }
+    .topadd :global(.cardw) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .gcard.none { display: block; margin: 16px 0 6px; padding: 0; border: 0; background: none; font-size: var(--fs-sm); line-height: 1.45; }
     .gcard.none > div, .gcard.none .gch, .gcard.none p { display: inline; margin: 0; font-family: var(--ui); font-size: inherit; }
     .gcard.none .gwide { display: none; }

@@ -17,6 +17,18 @@ export function besidePlaces(a: BesideAt): { yours: number; its: number; lo?: nu
   return { yours: at(a.yours), its: at(a.its), ...(a.lo != null && a.hi != null ? { lo: at(a.lo), hi: at(a.hi) } : {}) };
 }
 
+/**
+ * The two marks' names under them (Design's reply 15): "your windowsill" and "its habitat", each kept within the line's own
+ * width by its place along it. On one line where they stand clear of each other on the narrowest phone, else one above the other.
+ */
+export function besideNames(yours: string, at: { yours: number; its: number }): { yours: string; its: string; stack: boolean; said: string } {
+  const its = 'its habitat', LINE = 242, wide = (s: string) => s.length * 6.7;
+  const span = (x: number, s: string) => { const l = (x / 100) * (LINE - wide(s)); return [l, l + wide(s)] as const; };
+  const a = span(at.yours, yours), b = span(at.its, its);
+  const order = at.yours === at.its ? `${yours} and ${its} at the same point` : at.yours < at.its ? `${yours} at the left, ${its} at the right` : `${its} at the left, ${yours} at the right`;
+  return { yours, its, stack: a[0] < b[1] + 8 && b[0] < a[1] + 8, said: `Two marks on one line: ${order}` };
+}
+
 /** The sentence in parts, the reader's figure and the habitat's each marked with its ink; the words are not changed. */
 export function besideParts(text: string, a: BesideAt | undefined): Array<{ t: string; k?: 'yo' | 'its' }> {
   if (!a) return [{ t: text }];

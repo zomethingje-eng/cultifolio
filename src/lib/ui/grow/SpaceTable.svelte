@@ -157,7 +157,7 @@
     return parts.length ? ` (${parts.join('; ')})` : '';
   };
   const beside = $derived(measure === 'cold' && !room ? 'the average coldest night of the year' : measure === 'light' ? "the open sky's light in the darkest month" : 'the average nightly low in the coldest month');
-  const order = $derived(by === 'name' ? 'Sorted by name.' : measure === 'light' ? 'Sorted by the difference, this space darkest against the habitat first.' : measure === 'cold' && !room ? "Sorted by how far this space is outside what each plant's typical places read, coldest against the habitat first." : 'Sorted by the difference, this space coldest against the habitat first.');
+  const order = $derived(by === 'name' ? 'Sorted by name.' : measure === 'cold' && !room ? 'In order, from the plants whose typical places this space is furthest below to those it is furthest above.' : "In order, from the plants whose habitat's figure this space is furthest below to those it is furthest above.");
   const sourceLine = $derived.by(() => {
     if (!all?.rows.length) return null;
     const night = measure === 'cold' && !room;
@@ -223,7 +223,7 @@
     {#if outAt < 0 || outAt >= shown.length}<div class="partroom"></div>{/if}
     <div class="foot small muted">
       {#if failed && all?.unread}<p id="space-table-unread">{all.unread} not compared: {unreachedClause(failed, 'the species pages', nowMs)}. <button type="button" class="linkish" aria-disabled={!!waitLeft(failed, nowMs)} onclick={again}>{againWords(failed, nowMs)}</button></p>{/if}
-      {#if seas}<p id="space-table-sea">Part sea ({plural(seas, 'row')}): the weather cell is less than 80% land, so its nights read warmer than on land.</p>{/if}
+      {#if seas}<p id="space-table-sea">Part sea ({plural(seas, 'row')}): the weather cell is less than 80% land, so its nights usually read warmer than on land.</p>{/if}
       <p>{BESIDE_CLOSING}</p>
       {#if sourceLine}<p id="space-table-source">{sourceLine}</p>{/if}
     </div>

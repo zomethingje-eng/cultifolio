@@ -55,11 +55,11 @@ describe('r381a 2: "Includes"', () => {
 describe('r381a 3: the line of a page reached by the name', () => {
   const at = (was: string, o: object = {}) => said(wasLine({ was, heading: 'Euphorbia obesa', gbifSynonyms: ['Euphorbia obesa subsp. obesa', 'Euphorbia cucumerina', was], kewSynonyms: ['Euphorbia cucumerina'], parts: OBESA, ...o }));
   it('a part Kew accepts', () => {
-    expect(at('Euphorbia obesa subsp. symmetrica')).toBe("is a subspecies of this species: Kew's World Checklist accepts it within Euphorbia obesa. The reference files species, so the name is shown here.");
+    expect(at('Euphorbia obesa subsp. symmetrica')).toBe("is a subspecies of this species: Kew's World Checklist accepts it within Euphorbia obesa. This reference has one page for each species, so the name is shown here.");
     expect(at('Euphorbia obesa subsp. symmetrica', { below: true })).toContain('is a subspecies of this species');
   });
   it('the typical part, where Kew accepts none; an older name is still said as one', () => {
-    expect(at('Euphorbia obesa var. obesa', { parts: null })).toBe("repeats the species' own name, and stands for the typical part of Euphorbia obesa. The reference files species, so the name is shown here.");
+    expect(at('Euphorbia obesa var. obesa', { parts: null })).toBe("is this species' own name repeated at a lower rank. This reference has one page for each species, so the name is shown here.");
     expect(at('Euphorbia cucumerina')).toContain('older name');
   });
 });
@@ -67,7 +67,7 @@ describe('r381a 3: the line of a page reached by the name', () => {
 describe('r381a 4: a search row', () => {
   const h = { slug: 'euphorbia-obesa', name: 'Euphorbia obesa', older: [], syn: ['Euphorbia cucumerina', 'Euphorbia obesa subsp. obesa'] } as never;
   it('a name below the species found is said as that, another as an older name', () => {
-    expect(foundBy('Euphorbia obesa subsp. obesa', h)).toBe('a name below this species: Euphorbia obesa subsp. obesa');
+    expect(foundBy('Euphorbia obesa subsp. obesa', h)).toBe('Euphorbia obesa subsp. obesa, a subspecies or variety name filed under this species');
     expect(foundBy('Euphorbia cucumerina', h)).toBe('older name: Euphorbia cucumerina');
   });
 });

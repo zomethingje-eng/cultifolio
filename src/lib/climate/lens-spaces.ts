@@ -117,7 +117,7 @@ export function windowsillLines(o: { ppfd: number | null; hours: number | null; 
   else if (o.nightC != null && !o.room) out.push(noYearLows(`Its coldest night, ${o.temp(o.nightC)}`, coolestNight(o.habitat), o));
   else if (o.nightC != null) {
     const its = coolestNight(o.habitat), d = o.nightC - its, shown = o.dtemp(Math.abs(d));
-    out.push({ k: 'nights', text: `Your room at night, ${o.temp(o.nightC)}: ${shownZero(shown) ? 'the same as' : `${shown} ${d > 0 ? 'warmer' : 'cooler'} than`} its coolest month's average night (${o.temp(its)}).` });
+    out.push({ k: 'nights', text: `Your room at night, ${o.temp(o.nightC)}: ${shownZero(shown) ? 'the same as' : `${shown} ${d > 0 ? 'warmer' : 'colder'} than`} its coolest month's average night (${o.temp(its)}).` });
   }
   return out;
 }

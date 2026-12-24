@@ -83,7 +83,7 @@
       <p class="small muted">That is the habitat's rain, not this plant. If you rest it outside those months, {runs(suggestion.rest)}, Today does not count it as due then.{#if bothSuggested}{' '}<span id="season-dry-ask">{dryBy ?? 'Its space'} is kept dry {bothSuggested.dry}, so Today would count it as due by its rhythm only {bothSuggested.due}.</span>{/if}</p>
       <p class="acts"><button class="btn small" type="button" id="season-confirm" onclick={confirm} aria-disabled={busy}>Rest it {runs(suggestion.rest)}</button> <button class="btn small" type="button" id="season-other" onclick={open}>Set my own</button></p>
     {:else if ask}
-      <p id="season-ask"><b>Not set.</b> {ask} <HemiChoice id="season-hemi" onpick={answered} /></p>
+      <p id="season-ask"><b>Not set.</b> {ask} <HemiChoice id="season-hemi" lead={false} onpick={answered} /></p>
       <p class="small muted">That is the habitat's rain, not this plant. Until a season is set Today counts it as due by its rhythm in every month its space is not kept dry.</p>
       <p class="acts"><button class="btn small" type="button" id="season-open" onclick={open}>Set my own</button></p>
     {:else}

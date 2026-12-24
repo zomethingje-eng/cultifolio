@@ -187,7 +187,7 @@
     // The sheets gave no answer: said, so no line reads as "none of them resting" (round sixty-two; rule 2), and a refusal
     // as a refusal (round sixty-seven; triage-66 S8).
     const unread = sheetsWhy && !resting.length && dry.some((a) => kindOf(a) === 'species') ? `; resting months not checked: ${unreachedClause(sheetsWhy, 'the species pages')}` : '';
-    const asks = restRead.asks.size && dry.some((a) => restRead.asks.has(a.id)) ? '; resting months not read: which hemisphere you grow in is not said' : '';
+    const asks = restRead.asks.size && dry.some((a) => restRead.asks.has(a.id)) ? '; resting months not read: you have not said which hemisphere you grow in' : '';
     return parts.join(', and ') + (resting.length ? `; ${resting.length === dry.length ? (dry.length === 1 ? 'it is' : 'all of them are') : `${resting.length} of them ${resting.length === 1 ? 'is' : 'are'}`} ${where}` : '') + unread + asks + '.';
   });
   // Round 378 (Design's reply 14, 8): a plant is named by the name it leads with, its number after it; by its number where the list leads with that.

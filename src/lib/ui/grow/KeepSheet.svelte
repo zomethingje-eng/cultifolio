@@ -20,7 +20,7 @@
 <dialog class="keep" bind:this={dlg} aria-labelledby="keep-h" onclose={() => { if (keepSheet.open) later(); }}>
   <h2 id="keep-h">Keep your plants</h2>
   <p class="state" id="keep-state">{stateLine}</p>
-  <p class="why">Safari can delete what a website has stored once seven days pass without the site being used.</p>
+  <p class="why">Safari can delete what a website has stored after seven days of use in which you do not tap or type on it.</p>
   <ol class="ways">
     <li class="rec">
       <p><b>Turn on sync</b> <span class="tag">recommended</span></p>

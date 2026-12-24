@@ -90,7 +90,7 @@ describe('r378a: a space beside each plant\'s habitat', () => {
   it('8: the table and the box give one difference', () => {
     const c = ok({ year: 6.24, span: [5.9, 7] });
     const box = flat(coldBeside({ name: 'Greenhouse', yours: { floorC: 5, floorHeld: true, ppfd: null, lightHours: null }, habitat: besideHabitat(c), units: 'metric' })!.text)!;
-    expect(box).toContain('is 1.2 °C cooler than the average coldest night of the year where it grows wild (6.2 °C)');
+    expect(box).toContain('is 1.2 °C colder than the average coldest night of the year where it grows wild (6.2 °C)');
     expect(run(held(5), [p('a', c)]).rows[0]).toMatchObject({ figure: '6.2 °C', said: '1.2 °C colder' });
   });
 });

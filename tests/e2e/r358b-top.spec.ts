@@ -90,7 +90,7 @@ for (const [w, h] of [[390, 844], [1280, 900]] as const) {
     await page.goto(PAGE); await ready(page);
     // Round 379 (Design's reply 14): on a phone the quoted sentence under the name, and Add after the six.
     const top = async (s: string) => (await page.locator(s).first().boundingBox())!;
-    const flow = w < 700 ? ['.top > .hero', 'h1.sci', '#first-quote', '#how-we-know', 'dl.six', '#top-add', '#stance', '#set-beside', '#growers-card', '.lead .acts', 'section.brief', 'nav.tabs'] : ['h1.sci', '#stance', '#set-beside', '#growers-card', '.lead .acts', 'section.brief', '#s-summary'];
+    const flow = w < 700 ? ['.top > .hero', 'h1.sci', '#first-quote', '#how-we-know', 'dl.six', '#top-add', '#top-add .acts2', '#stance', '#set-beside', '#growers-card', 'section.brief', 'nav.tabs'] : ['h1.sci', '#stance', '#set-beside', '#growers-card', '.lead .acts', 'section.brief', '#s-summary'];
     const ys: number[] = [];
     for (const s of flow) ys.push((await top(s)).y);
     expect(ys, flow.join(' > ')).toEqual([...ys].sort((a, b) => a - b));

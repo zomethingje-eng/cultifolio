@@ -29,7 +29,7 @@ test('r225b 1: "in the south" with no location: the habitat\'s months are the re
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const note = page.locator('#year-hemi');
   await expect(note).toContainText('The habitat\'s own months (southern hemisphere).');
-  await expect(note.locator('#hemi-choice')).toContainText('Which hemisphere you grow in is not said:');
+  await expect(note.locator('#hemi-choice')).toContainText('You have not said which hemisphere you grow in.');
   await note.getByRole('button', { name: 'in the south' }).click();
   await expect(note).toContainText('Your hemisphere is the habitat\'s, so its months are yours.');
   await expect(note.locator('#hemi-choice')).toContainText('Southern hemisphere, as you said');

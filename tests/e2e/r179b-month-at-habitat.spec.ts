@@ -41,7 +41,7 @@ test('r179b 1 and 2: the card below By space; twelve species, five rows and Show
   const first = card.locator('li').first();
   await expect(first).toContainText('Copiapoa cinerea');
   await expect(first).toContainText('Bench 2');
-  await expect(first).toContainText(/(January|February|March|April|May|June|July|August|September|October|November|December) there: days .+, nights .+, rain /);
+  await expect(first).toContainText(/(January|February|March|April|May|June|July|August|September|October|November|December) there( \((southern|northern) hemisphere\))?: days .+, nights .+, rain /);
   await expect(card.locator('li', { hasText: 'Refusia' }).first()).toContainText('no species page under this name');
   await expect(card.locator('#habitat-months-src')).toContainText('It says what the habitat is doing, not what to do.');
   await card.locator('#habitat-months-more').click();

@@ -489,7 +489,7 @@
           {@render where()}
           {#if sp?.ppfd == null || sp.lightHours == null}<p id="lens-ask">Set your lamp's light at the plant and its hours on <a href={editHref(here.l.id)}>{here.l.name}'s page</a> to mark it in the table.</p>{/if}
         {/if}
-        {#if ask}<p class="small muted" id="lens-months">The months are the habitat's own{year?.south == null ? '' : ` (${year.south ? 'southern' : 'northern'} hemisphere)`}: which hemisphere you grow in is not said.</p>{/if}
+        {#if ask}<p class="small muted" id="lens-months">The months are the habitat's own{year?.south == null ? '' : ` (${year.south ? 'southern' : 'northern'} hemisphere)`} until you say which hemisphere you grow in.</p>{/if}
         <p class="small muted">{CLOSING} Your figures are the space's own, or the nearest space above it that sets them, and stay on this device unless you turn on sync.</p>
       {/if}
       {#if lens === 'lights' && table}
@@ -504,7 +504,7 @@
     </div>
   {/if}
   {#if view === 'chart'}
-    <p class="readout" id="year-readout" aria-hidden="true"><b>{MONTH[sel]}</b>{#if s}{' '}for you · {MONTH[hm(sel)]} at the habitat{/if}{' '}<span class="ro w">days {tN(tDay[sel])}&nbsp;{tu}{#if yT(yours?.day, sel)}<span class="yo"> · {yWord} {yT(yours?.day, sel)}</span>{/if}</span>{' '}<span class="ro c">nights {tN(tNight[sel])}&nbsp;{tu}{#if yT(yours?.night, sel)}<span class="yo"> · {yWord} {yT(yours?.night, sel)}</span>{/if}</span>{' '}<span class="ro r">rain {rain(rMm[sel] ?? 0, units)}{spread(rMm[sel], r10[sel], r90[sel]) ? ` (${rain(r10[sel] ?? 0, units)}–${rain(r90[sel] ?? 0, units)})` : ''}{#if yR(yours?.rain, sel)}<span class="yo"> · {yWord} {yR(yours?.rain, sel)}</span>{/if}</span>{#if lSc}{' '}<span class="ro l">light {fmt(lDli[sel], 0)} DLI{#if yL(yours?.dli, sel)}<span class="yo"> · {yWord} {yL(yours?.dli, sel)}</span>{/if}</span>{/if}</p>
+    <p class="readout" id="year-readout" aria-hidden="true"><b>{MONTH[sel]}</b>{#if s}{' '}for you · {MONTH[hm(sel)]} at the habitat{:else}{' '}at the habitat{year?.south == null ? '' : ` (${year.south ? 'southern' : 'northern'} hemisphere)`}{/if}{' '}<span class="ro w">days {tN(tDay[sel])}&nbsp;{tu}{#if yT(yours?.day, sel)}<span class="yo"> · {yWord} {yT(yours?.day, sel)}</span>{/if}</span>{' '}<span class="ro c">nights {tN(tNight[sel])}&nbsp;{tu}{#if yT(yours?.night, sel)}<span class="yo"> · {yWord} {yT(yours?.night, sel)}</span>{/if}</span>{' '}<span class="ro r">rain {rain(rMm[sel] ?? 0, units)}{spread(rMm[sel], r10[sel], r90[sel]) ? ` (${rain(r10[sel] ?? 0, units)}–${rain(r90[sel] ?? 0, units)})` : ''}{#if yR(yours?.rain, sel)}<span class="yo"> · {yWord} {yR(yours?.rain, sel)}</span>{/if}</span>{#if lSc}{' '}<span class="ro l">light {fmt(lDli[sel], 0)} DLI{#if yL(yours?.dli, sel)}<span class="yo"> · {yWord} {yL(yours?.dli, sel)}</span>{/if}</span>{/if}</p>
     <!-- The charts are one control: the month shown, moved by a pointer, a tap or the arrow keys; a screen reader hears the
          month and its figures. The figures themselves are the table's, read by assistive technology always. -->
     <div class="charts" role="slider" tabindex="0" aria-label="Month shown" aria-valuemin={1} aria-valuemax={12} aria-valuenow={sel + 1} aria-valuetext={readText} style="--fsu: {fsu}px" bind:clientWidth={chartW} onpointermove={onPointer} onclick={onTap} onkeydown={onKey}>

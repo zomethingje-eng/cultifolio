@@ -24,6 +24,8 @@ export type HabitatMonth = {
   /** The habitat's month, 1 to 12, and its name ("June"). */
   at: number;
   atName: string;
+  /** The habitat's side of the equator, said beside its month until the reader has given theirs (the reviewer's reply 97). */
+  south?: boolean;
   /** Whether the month was moved six months for the reader's hemisphere. */
   moved: boolean;
   m: SheetMonth;
@@ -58,7 +60,7 @@ export function habitatMonth(sheet: Pick<Sheet, 'climate' | 'habitatLat'>, reade
     else if (last) turns.push("the last month of its habitat's rains");
   }
   const turn = turns.length ? `${turns.map((t, k) => (k ? t : t[0].toUpperCase() + t.slice(1))).join('; ')}.` : null;
-  return { at, atName: MON[i], moved: shift !== 0, m: months[i], turn };
+  return { at, atName: MON[i], south: year.south, moved: shift !== 0, m: months[i], turn };
 }
 
 /**

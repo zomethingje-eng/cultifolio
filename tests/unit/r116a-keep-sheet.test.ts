@@ -5,7 +5,7 @@
  * - In Safari on an iPhone or iPad, from the first plant, with no backup and no sync: due once, and again a week after it
  *   was last shown. Never in the Home Screen app or elsewhere, never with no plant, with sync on, after a backup, or in
  *   the example.
- * - The line says Safari may delete it after seven days unused on that device, and what it said before everywhere else.
+ * - The line says Safari may delete it after seven days of its own use without a tap, and what it said before everywhere else.
  *
  * On 1764df3 there is no sheet and the line said "install the app" on an iPhone too: every test FAILED.
  */
@@ -34,7 +34,7 @@ describe('r116a sheetDue', () => {
 
 describe('r116a the list\'s line', () => {
   it('true of the device it is read on', () => {
-    expect(storageWords(true)).toEqual({ lead: 'Saved in Safari on this device only, which may delete it after seven days unused:', act: 'keep your plants' });
+    expect(storageWords(true)).toEqual({ lead: 'Saved in Safari on this device only. Safari may delete it after seven days of use in which you do not tap or type on this site.', act: 'Keep your plants' });
     expect(storageWords(false).act).toBe('back up or install the app');
   });
 });

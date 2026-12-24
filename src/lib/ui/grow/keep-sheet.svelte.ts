@@ -2,7 +2,7 @@ import { askAgain, AGAIN_DAYS_IOS } from '$lib/ui/backup-since';
 /**
  * "Keep your plants" on an iPhone or iPad (round 116; MYPLANTS 26, docs/PLAN-IPHONE.md). The owner's device test of
  * 23 November 2026: Safari and the Home Screen app keep separate collections, and a label scanned with the Camera opens
- * Safari. WebKit's page says Safari may delete a site's stored data after seven days without the site being used.
+ * Safari. WebKit's page says Safari may delete a site's stored data after seven days of Safari's own use in which nobody taps or types on the site.
  *
  * The sheet shows once after the first plant in Safari on an iPhone or iPad, and again a week after it was last shown
  * while nothing has been done: never in the Home Screen app, on Android or on a desktop, and never once sync is on; a
@@ -32,6 +32,6 @@ export function markShown(now = Date.now()): void {
 /** The list's storage line, true of the device it is read on. */
 export function storageWords(iosSafari: boolean): { lead: string; act: string } {
   return iosSafari
-    ? { lead: 'Saved in Safari on this device only, which may delete it after seven days unused:', act: 'keep your plants' }
+    ? { lead: 'Saved in Safari on this device only. Safari may delete it after seven days of use in which you do not tap or type on this site.', act: 'Keep your plants' }
     : { lead: 'Saved in this browser only:', act: 'back up or install the app' };
 }

@@ -94,7 +94,7 @@ export function ruleWords(s: SeasonSuggestion): string {
 /** The habitat's rain where an offer waits on the reader's hemisphere (round 380): its own months, its side named; null where nothing waits. */
 export function seasonAsk(year: Year | null | undefined, readerLat: number | null | undefined): string | null {
   if (!year || !sideUnknown(year, readerLat) || !suggestSeason(year, year.south ? -1 : 1)) return null;
-  return `At its habitat 70% of the year's rain falls in ${runs(year.growMonths)} (${year.south ? 'southern' : 'northern'} hemisphere): wet ${year.grow === 'winter' ? 'winters' : 'summers'}, by the rain rule of its page. Which months it leaves dry where you grow turns on your hemisphere.`;
+  return `At its habitat 70% of the year's rain falls in ${runs(year.growMonths)} (${year.south ? 'southern' : 'northern'} hemisphere): wet ${year.grow === 'winter' ? 'winters' : 'summers'}, by the rain rule of its page. Say which hemisphere you grow in to see these as your months.`;
 }
 
 /** Why the page offers nothing, in the habitat's terms (round 257; OUTSIDE 103, item 2): under 120 mm, or spread rain; null otherwise. */
