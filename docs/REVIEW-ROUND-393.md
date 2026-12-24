@@ -33,6 +33,6 @@ The papers stay in photos/ too, since every version's reader takes them there an
 - The import's review counts each column's filled and blank cells, and names rows that repeat and rows with no name.
 - Parents, and how a plant was taken, are kept in the notes when no field takes them.
 - A corrected sheet run again leaves its changed lines out until you add them.
-- Undoing an import on its done page counts the plants worked on since, and offers to keep them.
+- Undoing an import counts the plants worked on since, and offers to keep them.
 - A backup holds your papers as their own files, a list of whose photographs are whose, and more of this device's settings.
 - A restore names plants in the file that were removed here, and can bring them back.

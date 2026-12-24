@@ -7,6 +7,7 @@
  * 2. The same sheet with a line corrected leaves that line out until it is added.
  * 3. A pasted list with columns goes to the sheet reader, with what the form gave every line; a plain list does not.
  * 4. Undo, after a plant was watered in another tab, counts it and offers to keep it.
+ *    My plants' own Undo asks the same (7).
  * 5. On a phone, "Did the file save?" is on the screen and has the focus; the file brings the hemisphere, the appearance
  *    and the label choices to a device with none; a plant removed there is named, and brought back by one press.
  * 6. The spreadsheet's download says what is not in it, with the way to a backup.
@@ -149,4 +150,25 @@ test('r393d 5 and 6: the backup question is seen, the settings travel, a removed
   await b.goto('/plants'); await ready(b);
   await expect(b.locator('.accrow')).toHaveCount(2);
   await other.close();
+});
+
+test('r393d 7: My plants’ Undo of an import counts a plant watered since, and can keep it', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/plants/import'); await ready(page);
+  await page.fill('#imp-text', `${NAMES[0]}\n${NAMES[2]}`);
+  await check(page);
+  await add(page, 'Add 2 plants');
+  await page.goto(`/plants?q=${encodeURIComponent(NAMES[2])}`); await ready(page);
+  await page.locator('a.accrow').click();
+  await expect(page.locator('h1')).toContainText(NAMES[2]);
+  await page.getByRole('button', { name: 'Water', exact: true }).click();
+  await expect(page.locator('.toastregion')).toContainText('Watering recorded');
+  await page.goto('/plants'); await ready(page);
+  await page.click('#imported-undo-btn');
+  await expect(page.locator('#imported-undo-since')).toContainText('One of these plants has entries, photographs or changes made since');
+  await expect(page.locator('#imported-undo-keep')).toBeFocused();
+  await page.click('#imported-undo-keep');
+  await expect(page.locator('#imported-undone')).toContainText('1 plant removed');
+  await expect(page.locator('.accrow')).toHaveCount(1);
+  await expect(page.locator('.accrow')).toContainText('Welwitschia');
 });

@@ -126,6 +126,21 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 393,
+    date: '2026-12-24',
+    reader: "An import shows what it read and what it left out, and a backup holds more of what a new device needs.",
+    lines: [
+      "An import reads Excel's plain CSV with its accents and currency signs, and says how it read the file.",
+      "A list pasted with columns is read as a sheet, so dates and field numbers go where they belong.",
+      "The import's review counts each column's filled and blank cells, and names rows that repeat and rows with no name.",
+      "Parents, and how a plant was taken, are kept in the notes when no field takes them.",
+      "A corrected sheet run again leaves its changed lines out until you add them.",
+      "Undoing an import counts the plants worked on since, and offers to keep them.",
+      "A backup holds your papers as their own files, a list of whose photographs are whose, and more of this device's settings.",
+      "A restore names plants in the file that were removed here, and can bring them back."
+    ]
+  },
+  {
     n: 392,
     date: '2026-12-24',
     reader: 'A spreadsheet import now leaves an empty cell empty; it could give a plant the first plant\'s pot, collector or clone.',
