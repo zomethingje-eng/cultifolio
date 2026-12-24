@@ -46,6 +46,7 @@ describe('r265c 2: what it does', () => {
     const face = (family: string, status = 'unloaded', fail = false): Face => ({ family, status, load: () => { asked.push(family); return fail ? Promise.reject(new Error('no local face')) : Promise.resolve(); } });
     let watcher: ((ms: unknown[], o: { disconnect: () => void }) => void) | null = null;
     let disconnected = false;
+    let tick: (() => void) | null = null;
     const links: { cfK?: number; addEventListener: (t: string, f: () => void) => void; fire?: () => void }[] = [];
     const doc = {
       body: null as unknown,
@@ -57,12 +58,15 @@ describe('r265c 2: what it does', () => {
       window: { CSS: {} },
       CSS: { supports: (p: string) => gecko && p === '-moz-appearance' },
       document: doc,
+      setInterval: (f: () => void, ms: number) => { expect(ms).toBe(100); tick = f; return 1; },
+      clearInterval: () => { tick = null; },
       MutationObserver: class { constructor(cb: typeof watcher) { watcher = cb; } observe() {} }
     });
     return {
       asked, faces, face, links, doc,
       grow: () => watcher?.([], { disconnect: () => (disconnected = true) }),
-      watching: () => !!watcher && !disconnected
+      watching: () => !!watcher && !disconnected,
+      looks: (n: number) => { for (let i = 0; i < n; i++) tick?.(); return tick !== null; }
     };
   }
   it('outside Gecko: nothing watched, nothing asked for', () => {
@@ -80,6 +84,19 @@ describe('r265c 2: what it does', () => {
     link.fire!(); // the stylesheet has loaded
     await new Promise((r) => setTimeout(r, 0));
     expect(w.asked).toEqual(['"Source Sans 3 Fallback Segoe"', '"Source Sans 3 Fallback Liberation"', 'Source Code Pro Fallback DejaVu']);
+  });
+  // Round 387. As a further sheet arrives Firefox may drop every face it had opened and list them anew, unopened; nothing asked again, and the
+  // stand-ins came only when the web faces landed or gave up: the front page grew 2 to 20 px shorter then (r387a FAILED in Firefox).
+  it('in Gecko: faces dropped after the last sheet has loaded are asked for again, for ten seconds', () => {
+    const w = world(true);
+    w.faces.push(w.face('Source Serif 4 Fallback Georgia'), w.face('Source Serif 4'));
+    expect(w.looks(1)).toBe(true);
+    expect(w.asked).toEqual(['Source Serif 4 Fallback Georgia']);
+    w.faces.splice(0, 2, w.face('Source Sans 3 Fallback Segoe'), w.face('Source Sans 3 Fallback Arial', 'loaded'));
+    expect(w.looks(1)).toBe(true);
+    expect(w.asked).toEqual(['Source Serif 4 Fallback Georgia', 'Source Sans 3 Fallback Segoe']);
+    expect(w.looks(97)).toBe(true);
+    expect(w.looks(1)).toBe(false);
   });
   it('in Gecko: it stops watching the document once the body has begun', () => {
     const w = world(true);

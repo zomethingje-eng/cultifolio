@@ -13,6 +13,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { webFaces } from './helpers/faces';
 
 const SENTENCES = [
   'A reference for the plants people grow and their wild relatives, 8,945 species so far, each with its habitat climate where its records allow one.', // the front page's first line since round seventy-four
@@ -28,6 +29,7 @@ test('r63u U1: every fallback face this machine has sets the site\'s sentences w
   await page.goto('/about/how');
   await page.locator('html[data-ready]').waitFor({ state: 'attached', timeout: 60_000 });
   await page.evaluate(() => document.fonts.ready);
+  await webFaces(page); // round 387: this page asks for no Source Code Pro in time, so it is measured in faces taken here
   const out = await page.evaluate(async ({ SENTENCES, MONO }) => {
     // The faces of round eighty-seven (DESIGN-87): Source Sans 3, Source Serif 4 (upright and italic, round 268) and Source Code Pro.
     const webOf = (fam: string) => (fam.startsWith('Source Sans 3') ? 'Source Sans 3' : fam.startsWith('Source Serif 4') ? 'Source Serif 4' : 'Source Code Pro');
@@ -52,7 +54,7 @@ test('r63u U1: every fallback face this machine has sets the site\'s sentences w
       try { await f.load(); } catch { missing.push(name); continue; }
       if (f.status !== 'loaded') { missing.push(name); continue; }
       const web = webOf(fam);
-      await document.fonts.load(`${f.style === 'italic' ? 'italic ' : ''}${weight} 20px "${web}"`);
+      await document.fonts.load(`${f.style === 'italic' ? 'italic ' : ''}${weight} 20px "${web}"`).catch(() => null); // Firefox rejects for a face that came late; webFaces has taken it
       const texts = fam.startsWith('Source Code Pro') ? MONO : SENTENCES;
       // The variable faces are declared at 200 to 900; Source Code Pro at 400 alone (its other weights are drawn from it).
       const w = web === 'Source Code Pro' ? '400' : weight;

@@ -111,6 +111,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 387,
+    date: '2026-12-24',
+    reader: 'The first page you open stays still while the site\'s letters arrive, and they are asked for sooner.',
+    lines: [
+      'A page used to be drawn in your device\'s own letters and then changed to the site\'s, which could move a line under your eye. Now it keeps the letters it was first drawn in.',
+      'The front page, a species page and the rest ask for the site\'s letters before anything else, so on an ordinary connection the first page has them from the start.',
+      'On a slow connection the first page may stay in your device\'s letters. The next page you open has the site\'s.'
+    ]
+  },
+  {
     n: 385,
     date: '2026-12-24',
     reader: 'The line on a plant\'s type specimen, missing from the species pages for about a day and a half, is back.',

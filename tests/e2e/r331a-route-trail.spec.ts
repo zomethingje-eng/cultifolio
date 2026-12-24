@@ -21,6 +21,8 @@
  * not the trail's fault this test guards, so an entry within a second of a face landing (document.fonts' loadingdone,
  * either side)
  * is kept apart and said, and any other entry still fails.
+ *   Since round 387 a face that comes late is not drawn on that page, so as served the held fonts nudge nothing; 4b asks that
+ *   first, and proves the watcher on the same pages with the sheet's `swap` put back.
  * - r331a 5: two readers at once, each bar's trail its own (the trail is per request, never the Worker's module state).
  * - r331a 6: at 1280 px, a grower's Sync drawn, the trail draws the page's own name whole beside the search field (160 px at
  *   least), on /compare, a species page and a plant's page; its earlier parts are still the trail a screen reader reads.
@@ -161,22 +163,35 @@ test('r331a 4: a plain reload\'s layout shifts name no node of the bar', chromiu
   expect(found).toEqual([]);
 });
 
-test('r331a 4b: the fonts held 300 ms, their nudge is seen and told apart, and nothing else moves the bar', chromiumOnly('layout-shift entries with their sources are Chromium\'s'), async ({ page }) => {
+test('r331a 4b: the fonts held 300 ms, nothing moves the bar; with swap put back their nudge is seen and told apart', chromiumOnly('layout-shift entries with their sources are Chromium\'s'), async ({ page, browser, baseURL }) => {
   test.setTimeout(120_000);
   // No grower's state first: a page opened before would put the fonts in the memory cache, where no hold reaches them.
   await page.route(/\.woff2$/, async (r) => { await new Promise((res) => setTimeout(res, 300)); await r.continue(); });
   await watchBar(page);
   await page.setViewportSize({ width: 1280, height: 844 });
-  const fonts: string[] = [], found: string[] = [];
-  for (const path of ['/about/corrections', '/about/how', '/about/posting']) {
-    await page.goto(path); await ready(page);
-    await framesSettled(page);
-    const s = await barShifts(page);
-    if (s.font.length) fonts.push(path);
-    if (s.other.length) found.push(`${path}: ${s.other.join(' | ')}`);
-  }
-  expect(found).toEqual([]);
-  expect(fonts.length, 'the held fonts nudged the bar (round 350: 3 of 3 before the split)').toBeGreaterThan(0);
+  const open = async (p: Page) => {
+    const fonts: string[] = [], found: string[] = [];
+    for (const path of ['/about/corrections', '/about/how', '/about/posting']) {
+      await p.goto(path); await ready(p);
+      await framesSettled(p);
+      const s = await barShifts(p);
+      if (s.font.length) fonts.push(path);
+      if (s.other.length) found.push(`${path}: ${s.other.join(' | ')}`);
+    }
+    return { fonts, found };
+  };
+  expect(await open(page), 'as served (round 387): a late face moves nothing').toEqual({ fonts: [], found: [] });
+  // The watcher proved: the same pages with the sheet as it was before round 387, in a browser context whose cache is empty.
+  const ctx = await browser.newContext({ baseURL, viewport: { width: 1280, height: 844 }, locale: 'en-GB', serviceWorkers: 'block' });
+  try {
+    const old = await ctx.newPage();
+    await old.route(/\.css(\?|$)/, async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace(/font-display:\s*optional/g, 'font-display:swap') }); });
+    await old.route(/\.woff2$/, async (r) => { await new Promise((res) => setTimeout(res, 300)); await r.continue(); });
+    await watchBar(old);
+    const s = await open(old);
+    expect(s.found).toEqual([]);
+    expect(s.fonts.length, 'the held fonts nudged the bar (round 350: 3 of 3 before the split)').toBeGreaterThan(0);
+  } finally { await ctx.close(); }
 });
 
 // The server draws these four (the grower's pages are drawn on the device, where each tab has its own module state).

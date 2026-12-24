@@ -162,10 +162,19 @@ test('r80u layout 12: the name check\'s line names the button as it reads, "Add 
 test('r80u layout 13: a page of the collection, drawn on the device, raises no warning about unused preloaded fonts; a server page still preloads them @phone', async ({ page, request }) => {
   const warned: string[] = [];
   page.on('console', (m) => { if (/preloaded using link preload/.test(m.text())) warned.push(m.text()); });
+  // Round 387: nor does a page the server draws, which asks for three or two: each is set in every face it asks for.
+  for (const p of ['/', '/species/copiapoa-cinerea', '/about', '/browse', '/compare', '/glossary', '/changes', '/about/how']) {
+    const tab = await page.context().newPage();
+    tab.on('console', (m) => { if (/preloaded using link preload/.test(m.text())) warned.push(`${p}: ${m.text()}`); });
+    await tab.goto(p); await ready(tab);
+  }
   await page.goto('/plants/new'); await ready(page);
   await page.waitForTimeout(5000); // a negative, by the browser's own timer: it warns a few seconds after the load, or not at all, and the page shows nothing of it
   expect(warned).toEqual([]);
-  const html = await (await request.get('/species/copiapoa-cinerea')).text();
-  // One since round eighty-seven (DESIGN-87): Source Sans 3's roman, the face every page sets its text in; the serif is the names' alone.
-  expect(html.match(/<link rel="preload" as="font"[^>]*>/g)).toEqual([expect.stringMatching(/source-sans-3-latin-wght-normal/)]);
+  const res = await request.get('/species/copiapoa-cinerea');
+  const html = await res.text();
+  // Round 387: every face the first screen sets, in the page and at the head of its Link header, before the sheets and scripts.
+  expect(html.match(/<link rel="preload" as="font"[^>]*>/g)).toHaveLength(3);
+  expect(res.headers()['link'].split(', ').map((x) => x.includes('as="font"')).indexOf(false)).toBe(3);
+  expect((await request.get('/plants/new')).headers()['link'] ?? '').not.toContain('as="font"');
 });

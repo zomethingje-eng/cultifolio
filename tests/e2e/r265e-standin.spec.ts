@@ -19,6 +19,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { ready } from './helpers/smoke';
+import { webFaces } from './helpers/faces';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -46,8 +47,10 @@ test('r265e: with the web fonts held back, the headline keeps its lines from the
   const page = await ctx.newPage();
   await page.goto('/'); await ready(page);
   const first = await page.evaluate(() => (window as unknown as { first: { faces: string[]; lines: number } }).first);
+  // Round 387: the page keeps the letters it was drawn in, and Firefox reports a face that came late as failed. The headline is
+  // measured again in the site's own faces, added as the next page adds them ($lib/ui/faces.ts), which is what the lines must agree with.
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForFunction(() => [...document.fonts].some((f) => f.family.replace(/["']/g, '') === 'Source Sans 3' && f.status === 'loaded'));
+  await webFaces(page);
   const after = await page.locator('#front-h').evaluate((h) => { const r = document.createRange(); r.selectNodeContents(h); return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; });
   await ctx.close();
   test.info().annotations.push({ type: 'notice-r265e', description: `first frame: ${first.faces.join(' | ') || 'no face loaded'}; headline ${first.lines} lines, then ${after}` });

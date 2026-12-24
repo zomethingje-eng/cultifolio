@@ -70,7 +70,7 @@ test('r87pd 1: the species page\'s trail is a whole number of px high, so the ph
   await page.goto('/species/copiapoa-cinerea', { waitUntil: 'domcontentloaded' }); await ready(page);
   // The faces asked for by name, not `document.fonts.ready`: Safari's engine resolves that with the page's load, which the
   // photograph held here never lets come (the owner's third predeploy: 60 s, twice).
-  await page.evaluate(() => Promise.all([document.fonts.load('400 16px "Source Sans 3"'), document.fonts.load('italic 400 16px "Source Serif 4"')]).then(() => undefined));
+  await page.evaluate(() => Promise.all([document.fonts.load('400 16px "Source Sans 3"'), document.fonts.load('italic 400 16px "Source Serif 4"')]).then(() => undefined, () => undefined));
   // Round 156: the photograph leads, edge to edge, a third of the window's height (here 800 × 0.308, 246.4 px, kept whole by
   // the box's own rounding), and the trail is under it; each starts on a whole pixel.
   const box = await page.locator('.hero.photo .phbox').evaluate((e) => e.getBoundingClientRect());

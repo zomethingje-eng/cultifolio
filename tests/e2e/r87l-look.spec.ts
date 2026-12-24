@@ -23,7 +23,7 @@ const tokens = (page: Page) => page.evaluate(() => {
   return Object.fromEntries(['--bg', '--ink', '--ink2', '--mut', '--link', '--hov', '--edge', '--field', '--sunk'].map((n) => [n, hex(n)]));
 });
 
-test('r87 look 1: the text is Source Sans 3, a scientific name Source Serif 4 italic, and one font is preloaded, from this site', async ({ page, request }) => {
+test('r87 look 1: the text is Source Sans 3, a scientific name Source Serif 4 italic, and the first screen\'s faces are preloaded, from this site', async ({ page, request }) => {
   await noThirdParty(page);
   const fonts: string[] = [];
   page.on('request', (r) => { if (/\.woff2(\?|$)/.test(r.url())) fonts.push(r.url()); });
@@ -38,7 +38,8 @@ test('r87 look 1: the text is Source Sans 3, a scientific name Source Serif 4 it
   expect(f.loaded).toContain('Source Serif 4');
   for (const u of fonts) expect(new URL(u).origin).toBe(new URL(page.url()).origin);
   const html = await (await request.get('/species/copiapoa-cinerea')).text();
-  expect(html.match(/<link rel="preload" as="font"[^>]*>/g)).toEqual([expect.stringMatching(/source-sans-3-latin-wght-normal/)]);
+  // Round 387: the headings' and the names' faces with the text's, since a face that comes late is not drawn on that page.
+  expect(html.match(/<link rel="preload" as="font"[^>]*>/g)).toEqual([expect.stringMatching(/source-sans-3-latin-wght-normal/), expect.stringMatching(/source-serif-4-latin-400-normal/), expect.stringMatching(/source-serif-4-latin-400-italic/)]);
 });
 
 for (const scheme of ['light', 'dark'] as const) {

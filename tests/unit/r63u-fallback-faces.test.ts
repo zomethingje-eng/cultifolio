@@ -49,7 +49,7 @@ describe('the fallback faces (round sixty-three, U1; the fonts of round eighty-s
       expect(css).toMatch(new RegExp(`font-family: 'Source Serif 4 Fallback ${k}'; font-style: italic; font-weight: 100 900; src: local\\(`));
     }
     expect(css).not.toMatch(/font-family: 'Source Serif 4 Fallback[^}]*local\('[^']*Bold/);
-    expect(css).toMatch(/@font-face \{ font-family: 'Source Serif 4'; font-style: normal; font-display: swap; font-weight: 100 900; src: url\('[^']*source-serif-4-latin-400-normal\.woff2'\)/);
+    expect(css).toMatch(/@font-face \{ font-family: 'Source Serif 4'; font-style: normal; font-display: optional; font-weight: 100 900; src: url\('[^']*source-serif-4-latin-400-normal\.woff2'\)/);
   });
   it("the Consolas face is scaled to Source Code Pro's advance: (600/1000) / (1126/2048) = 109.1297%", () => {
     expect(css).toMatch(/'Source Code Pro Fallback Consolas'; src: local\('Consolas'\); ascent-override: 90\.168%; descent-override: 25\.0161%; line-gap-override: 0%; size-adjust: 109\.1297%;/);
