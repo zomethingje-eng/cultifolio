@@ -65,10 +65,13 @@ export interface BesideYours {
 
 export type BesideKind = 'year' | 'night' | 'nearest' | 'light' | 'reading' | 'lamp' | 'outdoors';
 /** One sentence, what it compares, and whose the habitat's figure in it is; null where it holds none. */
-export interface Beside { k: BesideKind; text: string; src: 'NASA POWER' | 'CHELSA' | null }
+export interface Beside { k: BesideKind; text: string; src: 'NASA POWER' | 'CHELSA' | null; at?: BesideAt }
+/** Round 379: the two figures a sentence sets side by side, as numbers and as it prints them, with the typical places' span
+ *  where it gives one, for the species page's box to draw. Absent where the two are not alike. */
+export interface BesideAt { yours: number; its: number; yoursS: string; itsS: string; lo?: number; hi?: number; within?: true }
 
 /** A name the sheet gave is said as the word it is: "your windowsill", not "your Windowsill". A grower's own stands. */
-const said = (name: string) => (/^(windowsill|greenhouse|cold frame|lights)$/i.test(name.trim()) ? name.trim().toLowerCase() : name.trim());
+export const said = (name: string) => (/^(windowsill|greenhouse|cold frame|lights)$/i.test(name.trim()) ? name.trim().toLowerCase() : name.trim());
 const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
 
 const COLD_MONTH = "the average nightly low in its habitat's coldest month";
@@ -79,40 +82,56 @@ const print = (c: number, u: Units) => { const s = tempN(c, u, 1); return { s, n
 /** The grower's own figure as they would write it: "55 °F", not "55.0 °F". */
 const own = (c: number, u: Units) => `${tempN(c, u, 1).replace(/\.0$/, '')}${UNIT_SPACE}${tempUnit(u)}`;
 export const ownTemp = own;
-const theirs = (c: number, u: Units) => `${tempN(c, u, 1)}${UNIT_SPACE}${tempUnit(u)}`;
+/** The habitat's figure, to a tenth always. */
+export const theirs = (c: number, u: Units) => `${tempN(c, u, 1)}${UNIT_SPACE}${tempUnit(u)}`;
+
+/** Yours less its, in the reader's unit: the difference of the two figures as printed (round 378: the space's table reads it too). */
+export const apart = (yoursC: number, itsC: number, u: Units): number => Math.round((print(yoursC, u).n - print(itsC, u).n) * 10) / 10;
+
+/**
+ * Which of the habitat's cold figures a space's temperature is like, the one decision behind the sentence below and the
+ * space page's table (round 378): 'night', a room's night beside the coldest month's average nightly low; 'year', a held or
+ * lowest temperature beside the average coldest night of the year; 'nearest', a page with no yearly lows, whose monthly
+ * figure is no coldest night, so no difference is given. Null where the space or the habitat holds none.
+ */
+export function coldPair(y: Pick<BesideYours, 'floorC' | 'floorHeld' | 'floorRoom'>, h: BesideHabitat): { k: 'night' | 'year' | 'nearest'; itsC: number } | null {
+  if (y.floorC == null) return null;
+  if (y.floorRoom && !y.floorHeld) return h.coldMonthC == null ? null : { k: 'night', itsC: h.coldMonthC };
+  if (h.yearLowC != null) return { k: 'year', itsC: h.yearLowC };
+  return h.coldMonthC == null ? null : { k: 'nearest', itsC: h.coldMonthC };
+}
 
 /** "0.4 °F warmer than X (54.6 °F)", or "the same as X (54.6 °F)": the difference of the two figures as printed. */
 function against(yoursC: number, itsC: number, what: string, u: Units): string {
-  const d = Math.round((print(yoursC, u).n - print(itsC, u).n) * 10) / 10;
+  const d = apart(yoursC, itsC, u);
   const its = `${what} (${theirs(itsC, u)})`;
-  return d === 0 ? `the same as ${its}` : `${Math.abs(d).toFixed(1)}${UNIT_SPACE}${tempUnit(u)} ${d > 0 ? 'warmer' : 'cooler'} than ${its}`;
+  return d === 0 ? `the same as ${its}` : `${Math.abs(d).toFixed(1)}${UNIT_SPACE}${tempUnit(u)} ${d > 0 ? 'warmer' : 'colder'} than ${its}`;
 }
 
 /** The space's temperature beside its like; null where the space or the habitat holds none. `on`: whose page says it. */
 export function coldBeside(o: { name: string; yours: BesideYours; habitat: BesideHabitat; units: Units; on?: 'species' | 'plant' }): Beside | null {
   const { yours: y, habitat: h, units: u } = o;
-  if (y.floorC == null) return null;
+  const pair = coldPair(y, h);
+  if (y.floorC == null || !pair) return null;
   const t = own(y.floorC, u);
-  if (y.floorRoom && !y.floorHeld) {
-    return h.coldMonthC == null ? null : { k: 'night', text: `Your room at night, ${t}, is ${against(y.floorC, h.coldMonthC, COLD_MONTH, u)}.`, src: 'CHELSA' };
-  }
+  if (pair.k === 'night') return { k: 'night', text: `Your room at night, ${t}, is ${against(y.floorC, pair.itsC, COLD_MONTH, u)}.`, src: 'CHELSA', at: { yours: y.floorC, its: pair.itsC, yoursS: t, itsS: theirs(pair.itsC, u) } };
   const name = said(o.name);
-  if (h.yearLowC != null) {
+  if (pair.k === 'year') {
     const who = y.floorHeld ? `Your ${name}, held at ${t},` : `Your ${possessive(name)} coldest night, ${t},`;
-    // Round 374 (the reviewer's replies 85 and 86): inside what the typical places read, neither warmer nor cooler is said;
+    // Round 374 (the reviewer's replies 85 and 86): inside what the typical places read, neither warmer nor colder is said;
     // outside it, or on a page with no span, the difference, and then the span or why there is none.
     const s = spanOf(h.alike), sea = h.seaLand != null ? ` ${seaWarning(h.seaLand)}` : '';
-    if (s && within(h.alike, y.floorC, u)) return { k: 'year', text: `${who} is within what ${s.most ? 'most of ' : ''}this plant's typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${theirs(h.yearLowC, u)}.${sea}`, src: 'NASA POWER' };
+    const at = { yours: y.floorC, its: pair.itsC, yoursS: t, itsS: theirs(pair.itsC, u), ...(s ? { lo: s.lo, hi: s.hi } : {}) };
+    if (s && within(h.alike, y.floorC, u)) return { k: 'year', text: `${who} is within what ${s.most ? 'most of ' : ''}this plant's typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${theirs(pair.itsC, u)}.${sea}`, src: 'NASA POWER', at: { ...at, within: true } };
     const line = besideLine(h.alike, u);
-    return { k: 'year', text: `${who} is ${against(y.floorC, h.yearLowC, YEAR_LOW, u)}.${line ? ` ${line}` : ''}${sea}`, src: 'NASA POWER' };
+    return { k: 'year', text: `${who} is ${against(y.floorC, pair.itsC, YEAR_LOW, u)}.${line ? ` ${line}` : ''}${sea}`, src: 'NASA POWER', at };
   }
-  if (h.coldMonthC == null) return null;
   const who = y.floorHeld ? `Your ${name} is held at ${t}.` : `Your ${possessive(name)} coldest night is ${t}.`;
-  return { k: 'nearest', text: `${who} ${COLD_MONTH[0].toUpperCase()}${COLD_MONTH.slice(1)} is ${theirs(h.coldMonthC, u)}. ${o.on === 'plant' ? 'Its species page' : 'This page'} has no yearly lows, so the nearest figure is an average, not a coldest night.`, src: 'CHELSA' };
+  return { k: 'nearest', text: `${who} ${COLD_MONTH[0].toUpperCase()}${COLD_MONTH.slice(1)} is ${theirs(pair.itsC, u)}. ${o.on === 'plant' ? 'Its species page' : 'This page'} has no yearly lows, so the nearest figure is an average, not a coldest night.`, src: 'CHELSA' };
 }
 
 /** µmol/m²/s held for some hours, as mol/m²/day (/about/how's sum). */
-const molADay = (ppfd: number, hours: number) => (ppfd * hours * 3600) / 1e6;
+export const molADay = (ppfd: number, hours: number) => (ppfd * hours * 3600) / 1e6;
 const DAY = `mol/m²/day`;
 
 /** The space's light: a day's figure beside a day's figure, or the reading alone and what it lacks; null with no reading. */
@@ -127,7 +146,7 @@ export function lightBeside(o: { name: string; yours: BesideYours; habitat: Besi
   if (h.darkest == null) return { k: 'reading', text: `${where} comes to ${made}. The habitat's light is not in its figures, so nothing is set beside it.`, src: null };
   const its = h.darkest.toFixed(1), d = Math.round((Number(mine) - Number(its)) * 10) / 10;
   const than = d === 0 ? 'the same as' : `${Math.abs(d).toFixed(1)}${UNIT_SPACE}${DAY} ${d > 0 ? 'more' : 'less'} than`;
-  return { k: 'light', text: `${where}, ${made}, is ${than} the open sky gives in its habitat's darkest month (${its}${UNIT_SPACE}${DAY}).`, src: 'CHELSA' };
+  return { k: 'light', text: `${where}, ${made}, is ${than} the open sky gives in its habitat's darkest month (${its}${UNIT_SPACE}${DAY}).`, src: 'CHELSA', at: { yours: Number(mine), its: Number(its), yoursS: `${mine}${UNIT_SPACE}${DAY}`, itsS: `${its}${UNIT_SPACE}${DAY}` } };
 }
 
 /** A lamp with its hours alone: its hours beside the habitat's day, shortest to longest (`dayLengths`). */
@@ -139,5 +158,5 @@ export function lampBeside(hours: number, days: ReadonlyArray<number>): Beside |
 /** Outdoors: the location's coldest month beside the habitat's, both CHELSA's averages. Its coldest nights are not read. */
 export function outdoorsBeside(o: { coldMonthC: number; habitat: BesideHabitat; units: Units }): Beside | null {
   if (o.habitat.coldMonthC == null) return null;
-  return { k: 'outdoors', text: `Your coldest month's average nightly low, ${theirs(o.coldMonthC, o.units)}, is ${against(o.coldMonthC, o.habitat.coldMonthC, COLD_MONTH, o.units)}.`, src: 'CHELSA' };
+  return { k: 'outdoors', text: `Your coldest month's average nightly low, ${theirs(o.coldMonthC, o.units)}, is ${against(o.coldMonthC, o.habitat.coldMonthC, COLD_MONTH, o.units)}.`, src: 'CHELSA', at: { yours: o.coldMonthC, its: o.habitat.coldMonthC, yoursS: theirs(o.coldMonthC, o.units), itsS: theirs(o.habitat.coldMonthC, o.units) } };
 }

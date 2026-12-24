@@ -115,7 +115,7 @@ test('the species page carries the envelope: median with its span, the cells it 
   const t = page.locator('.card', { hasText: 'Habitat rain season' });
   await page.locator('#habitat > summary').click(); // folded under the log since round fifty-eight
   await expect(t).toContainText('No rainy season to read');
-  await expect(t).toContainText("72 mm of rain in the median year; the temperature rule's cooler six months May–Oct (S), shifted to the north (no location or hemisphere set): Nov–Apr (CHELSA).");
+  await expect(t).toContainText("72 mm of rain in the median year; the temperature rule's cooler six months May–Oct (S), the habitat's own months until you say which hemisphere you grow in (CHELSA).");
   await expect(t.getByRole('link', { name: 'Cultivation on its species page' })).toBeVisible(); // 'The sheet' until round 221 (84.15)
   await expect(t).not.toContainText(/Rest expected|Growth expected|Water when/);
 });
@@ -471,6 +471,7 @@ test('a forecast source that does not answer is "not checked" in a plain notice 
   // the site is set once, in Settings; the Today tab reads it (the old /frost address goes there; round fifty-three, 3)
   await page.goto('/frost');
   await expect(page).toHaveURL(/\/today$/);
+  await ready(page); // the card is drawn once the page has started and the collection is open: that wait is not the card's five seconds (round 383)
   await expect(page.locator('#frost #frost-none')).toContainText('The nights ahead at your location'); // under what needs you, not above it (round sixty; the grower review, §4); a card since round 274b (UX-5 6.3)
   await page.goto('/settings');
   await ready(page);
@@ -752,7 +753,7 @@ test('at 390 px every tap target is a finger wide: top-bar icons, breadcrumb, se
   await page.setViewportSize({ width: 390, height: 844 });
   // Round 265: on a species page at 390 px the sections' rows are the navigation, and since round 358 the chips and Brief | Full too.
   const SEL = 'a.btn, button.btn, #tabbar a, .chipbtn, #topbar .iconbtn, .crumb a, nav.tabs a, .rm, footer.credits a, details.sfold > summary, .viewsw button';
-  const sample = () => page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => { const r = e.getBoundingClientRect(); return { t: (e.textContent ?? e.getAttribute('aria-label') ?? '').trim().slice(0, 20), h: Math.round(r.height), w: Math.round(r.width) }; }).filter((x) => x.h > 0 && (x.h < 40 || x.w < 40)), SEL);
+  const sample = () => page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => { const r = e.getBoundingClientRect(), a = getComputedStyle(e, '::after'); /* round 383: a link in a line of text is pressed over its ::after, as tall as a finger */ const h = r.height && a.content !== 'none' && a.position === 'absolute' ? Math.max(r.height, parseFloat(a.height) || 0) : r.height; return { t: (e.textContent ?? e.getAttribute('aria-label') ?? '').trim().slice(0, 20), h: Math.round(h), w: Math.round(r.width) }; }).filter((x) => x.h > 0 && (x.h < 40 || x.w < 40)), SEL);
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   // The link's key checked before Add: at 390 px its pill wraps under the field and moves Add 30 px down, and in Safari's
   // engine on the PC the press was made as it moved and missed (round sixty-six; the all-engines run, a flake).

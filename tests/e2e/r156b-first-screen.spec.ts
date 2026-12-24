@@ -71,7 +71,9 @@ test('r156b 2: the first screen at 390 × 844 holds the photograph, the name, ho
   await page.goto(PAGE); await ready(page);
   const tabTop = await page.locator('#tabbar').evaluate((e) => e.getBoundingClientRect().top);
   for (const sel of ['.top > .hero', 'h1.sci', '#how-we-know']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(tabTop);
-  expect(await bottomOf(page, 'dl.six > .card'), 'the first row, 4 px clear').toBeLessThanOrEqual(tabTop - 4);
+  // Round 379 (Design's reply 14): the quoted sentence stands over them, so of the first two cards the figure and what it is
+  // clear the bar; the card's last line, its source, may stand under it.
+  for (const n of [0, 1]) for (const part of ['.fig', '.what']) expect(await page.locator('dl.six > .card').nth(n).locator(part).first().evaluate((e) => e.getBoundingClientRect().bottom), `card ${n + 1}, ${part}, 4 px clear`).toBeLessThanOrEqual(tabTop - 4);
   const h = await page.locator('.top > .hero').evaluate((e) => e.getBoundingClientRect().height);
   expect(h).toBeGreaterThanOrEqual(200);
   await expect(page.locator('.chip-kop')).toBeHidden();

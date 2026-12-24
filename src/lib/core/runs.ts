@@ -35,5 +35,24 @@ export function runs(ms: number[], style: 'long' | 'short' = 'long'): string {
   return style === 'long' ? out.slice(0, -1).join(', ') + ' and ' + out[out.length - 1] : out.join(', ');
 }
 
-/** The months in the reader's hemisphere: the habitat's own when both lie on the same side of the equator, else shifted. */
-export const forReader = (year: Year, readerLat: number | null | undefined) => (!year.shiftable || ((readerLat ?? 40) < 0) === year.south ? year.growMonths : year.shifted);
+/**
+ * Whether the months wait on a reader who has not said where they grow (round 380; the reviewer's reply 91): the year can be
+ * moved six months, and neither a location, a hemisphere nor a space with coordinates says whether to. Until round 380 such
+ * a reader was read as northern, and a habitat in the south was printed six months out under "your months".
+ */
+export const sideUnknown = (year: Pick<Year, 'shiftable'>, readerLat: number | null | undefined): boolean => year.shiftable && readerLat == null;
+
+/** The habitat's own months, said as that: "at the habitat (southern hemisphere)". */
+export const atHabitat = (year: Pick<Year, 'south'>): string => `at the habitat (${year.south ? 'southern' : 'northern'} hemisphere)`;
+
+/** The months in the reader's hemisphere: the habitat's own when both lie on the same side of the equator, or when the reader's side is not known (`sideUnknown`; whoever prints them then says whose they are), else shifted. */
+export const forReader = (year: Year, readerLat: number | null | undefined) => (!year.shiftable || readerLat == null || (readerLat < 0) === year.south ? year.growMonths : year.shifted);
+
+/**
+ * Whether the reader's month (1 to 12) lies outside the habitat's rainy season, or its cooler half: null where the answer
+ * turns on a hemisphere nobody has said (round 380), so a list that sets plants apart by it can ask rather than assume.
+ */
+export function outsideGrow(year: Year, readerLat: number | null | undefined, month: number): boolean | null {
+  const out = !forReader(year, readerLat).includes(month);
+  return sideUnknown(year, readerLat) && out === year.shifted.includes(month) ? null : out;
+}

@@ -79,7 +79,7 @@
     <summary>Spent this year: {spendLines.year}</summary>
     <p>All time: {spendLines.all}</p>
     {#if spendLines.left}<p class="muted">{spendLines.left}</p>{/if}
-    <p class="muted">Counted from each plant's price where it is a plain number, by the date it was acquired. Each currency is totalled apart, as written; none is converted.</p>
+    <p class="muted">Counted from each plant's price where it is a plain number, by the date it was acquired; a plant whose day is not recorded is in no year. Each currency is totalled apart, as written; none is converted.</p>
   </details>
 {/if}
 

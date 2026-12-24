@@ -33,6 +33,14 @@ def fine(o, path=''):
             la, lo = float(m[1]), float(m[2])
             if not grid(la, lo): yield path + ' (words)', la, lo
 
+CHANCE = re.compile(r'\.box(es\[\])?\.[nsew]$|\.at$|^climate\.src\.extremes$|^upstream\.climate\.extremes\.detail$|^hardiness\.src$')
+def leaves(o, path=''):
+    if isinstance(o, dict):
+        for k, v in o.items(): yield from leaves(v, f'{path}.{k}' if path else k)
+    elif isinstance(o, list):
+        for v in o: yield from leaves(v, path + '[]')
+    elif o is not None: yield path, o if isinstance(o, str) else repr(o)
+
 def one(names):
     z = zipfile.ZipFile(ZIP); n = collections.Counter(); where = collections.Counter(); raw = {}
     for name in names:
@@ -42,9 +50,12 @@ def one(names):
         if not listed(d): continue
         n['listed'] += 1
         before = {(a, b) for _, a, b in fine(d)}; n['stored positions finer than 0.1'] += len(before)
-        # Each number of a stored fine position, as text, looked for anywhere in the file given out.
-        text = z.read(name).decode('utf8'); f = {repr(x) for p in before for x in p if dec(x) > 2}
-        n['numbers of them found as text'] += sum(1 for x in f if re.search(rf'(?<![\d.]){re.escape(x)}(?!\d)', text))
+        # Each number of a stored fine position, as text, looked for in every field given out. Three kinds of field hold other things and meet
+        # one by chance: the boxes of Kew's regions, the times a source answered, and the weather cell's own centre (round 383, each seen).
+        f = {repr(x) for p in before for x in p if dec(x) > 2}
+        for path, x in leaves(out):
+            if CHANCE.search(path) or not (hit := {m for m in re.findall(r'(?<![\d.])-?\d+\.\d{3,}(?!\d)', x) if m in f}): continue
+            n['numbers of them found as text'] += len(hit); where[f'{path} (one number)'] += len(hit)
         for p, _, _ in fine(out): where[p] += 1
         raw[out['key']] = (before, (out.get('name') or {}).get('scientific'))
     return n, where, raw
@@ -55,12 +66,14 @@ if __name__ == '__main__':
     with ProcessPoolExecutor(W) as ex:
         for a, b, c in ex.map(one, [names[i::40] for i in range(40)]): n += a; where += b; raw.update(c)
     print(dict(n)); print('finer than 0.1 in the species files, by field:', dict(where) or 'none')
-    bad = sum(where.values()) + n['photographs with words of place'] + n['numbers of them found as text']
+    bad = sum(where.values()) + n['photographs with words of place']
     rows = list(csv.DictReader(io.StringIO(z.read('species.csv').decode('utf-8-sig')))); m = 0
     for r in rows:
         if r['key'] in raw and any(len(r[c].split('.')[1]) > 1 for c in ('marker_lat', 'marker_lon') if '.' in r[c]): m += 1
     print('species.csv:', len(rows), 'rows,', m, 'listed with a fine marker'); bad += m
     for f in sorted(x for x in z.namelist() if not x.startswith('species/')):
         t = z.read(f).decode('utf8'); pairs = {(float(a), float(b)) for a, b in PAIR.findall(t)}; allraw = set().union(*[v[0] for v in raw.values()]) if raw else set()
-        h = len(pairs & allraw); bad += h; print(f'{f}: {len(t):,} characters, {h} stored fine positions')
+        # A plant not listed can stand at the same spot, and its own marker is given as it is: a row of the table is read with its key.
+        if f == 'species.csv': pairs = {(float(a), float(b)) for r in rows if r['key'] in raw for a, b in PAIR.findall(','.join(r.values()))}
+        h = len(pairs & allraw); bad += h; print(f'{f}: {len(t):,} characters, {h} stored fine positions of a listed plant')
     print('PASS' if not bad and n['listed'] else f'FAIL: {bad}'); sys.exit(1 if bad or not n['listed'] else 0)

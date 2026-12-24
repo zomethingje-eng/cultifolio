@@ -3,8 +3,8 @@
  * visit, as served, on the test corpus (nothing there is counted in cultivation, so today's plant is the strip's: Copiapoa
  * cinerea, the one record that holds every part). Proves:
  *
- * 1. The first screens: at 390 x 844 the headline, the search, the examples and the proof numbers stand above the tab bar;
- *    at 1,280 x 800 the headline, the search and the whole exhibit.
+ * 1. The first screens: at 390 x 844 the headline, the search, the examples and today's plant's photograph stand above the tab bar
+ *    (round 379: the proof numbers until then, which follow the plant now); at 1,280 x 800 the headline, the search and the whole exhibit.
  * 2. Today's plant says what its own page says: its three figures and its year, each held to the page's record; the month
  *    and the day are today's in UTC; every link goes to its page.
  * 3. The order down the page, and the jump links on a phone, each to a section that is there.
@@ -34,7 +34,7 @@ test('r360b 1: the first screens hold what they are for @phone', async ({ page }
   await page.goto('/'); await ready(page);
   await page.evaluate(() => document.fonts.ready);
   const foot = phone ? (await box(page, '#tabbar')).y : 800;
-  for (const sel of phone ? ['#front-h', '.frontsearch', '.tries', '#front-proof'] : ['#front-h', '.frontsearch', '#front-today']) {
+  for (const sel of phone ? ['#front-h', '.frontsearch', '.tries', '#front-today a.ph'] : ['#front-h', '.frontsearch', '#front-today']) {
     const b = await box(page, sel);
     expect(b.y + b.height, sel).toBeLessThanOrEqual(foot);
   }
@@ -71,7 +71,7 @@ test('r360b 2: today\'s plant says what its own page\'s record says @phone', asy
 
 test('r360b 3: the order down the page, and the jump links @phone-only', async ({ page }) => {
   await page.goto('/'); await ready(page);
-  const tops = await page.evaluate(() => ['#front-h', '#search', '.tries', '#front-proof', '#front-today', '#front-say-h', '#front-do', '#front-growers', '#front-how', '.steps', '.beyond', '#front-plants', '#front-browse-h', '#front-last'].map((s) => Math.round(document.querySelector(s)!.getBoundingClientRect().top + scrollY)));
+  const tops = await page.evaluate(() => ['#front-h', '#search', '.tries', '#front-today', '#front-proof', '#front-say-h', '#front-do', '#front-growers', '#front-how', '.steps', '.beyond', '#front-plants', '#front-browse-h', '#front-last'].map((s) => Math.round(document.querySelector(s)!.getBoundingClientRect().top + scrollY)));
   expect([...tops].sort((a, b) => a - b)).toEqual(tops);
   const jumps = page.locator('nav.jump a');
   await expect(jumps).toHaveText(['What you can do', 'The evidence', 'An example']);
@@ -121,9 +121,10 @@ test('r360b 6: no sideways scroll from 320 px, and nothing moves as the fonts co
       await p.goto('/'); await ready(p);
       if (fonts === 'web') await p.evaluate(() => document.fonts.ready);
       expect(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${width} ${fonts}`).toBeLessThanOrEqual(0);
-      at[fonts] = await p.evaluate(() => ['.frontsearch', '.tries', '#front-proof', '#front-today'].map((s) => document.querySelector(s)!.getBoundingClientRect().top));
+      at[fonts] = await p.evaluate(() => ['.frontsearch', '.tries', '#front-today'].map((s) => document.querySelector(s)!.getBoundingClientRect().top));
       await ctx.close();
     }
+    // Round 379: the proof numbers stand under today's plant now, so their place is the whole card's height and is not read here.
     // The faces are scaled to the same width, not the same height: a few pixels, never a line.
     at.web.forEach((y, i) => expect(Math.abs(y - at.fallback[i]), `${width} px: ${JSON.stringify(at)}`).toBeLessThan(10));
   }

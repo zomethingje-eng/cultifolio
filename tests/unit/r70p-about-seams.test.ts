@@ -100,7 +100,9 @@ describe('the cookies (H204; the cookie clause of the full detail)', () => {
     const detail = said('privacy', 'The hemisphere goes only with');
     const clause = detail.text;
     const pages = claim({ ...detail, text: clause }, /goes only with ([a-z]+(?: and [a-z]+)*) pages/).split(' and ').map((w) => `/${w}`).sort();
-    const paths = (name: string) => [...new Set(cookies.filter((c) => c.startsWith(`${name}=`)).map((c) => /path=([^;]+)/.exec(c)![1]))].sort();
+    // Written with a value or taken back on that path; a path only ever expired holds none (Compare's, since round 380).
+    const held = (name: string, path: string) => cookies.some((c) => c.startsWith(`${name}=`) && !c.startsWith(`${name}=;`) && c.includes(`path=${path};`));
+    const paths = (name: string) => [...new Set(cookies.filter((c) => c.startsWith(`${name}=`) && held(name, /path=([^;]+)/.exec(c)![1])).map((c) => /path=([^;]+)/.exec(c)![1]))].sort();
     expect(paths('cultifolio.hemi'), detail.where).toEqual(pages);
     expect(paths('cultifolio.units')).toEqual(['/']);
   });

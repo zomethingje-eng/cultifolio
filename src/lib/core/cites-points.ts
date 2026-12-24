@@ -44,8 +44,18 @@ export const roundDeg = (x: number): number => {
 const roundPlace = (x: number): number => roundDeg(x) || (x ? Math.sign(x) * CITES_ROUND_DEG : 0);
 const place = <P extends { lat: number; lon: number }>(p: P): P => ({ ...p, lat: roundPlace(p.lat), lon: roundPlace(p.lon) });
 
+/**
+ * A position written out in a quoted text: two decimals a comma apart, or degrees and minutes, each with its other half, and
+ * the brackets and the words for it around them. A length or a height in decimals is not one: both halves are asked for.
+ */
+const HALF = String.raw`(?:-?\d{1,3}\.\d{2,}\s*°?\s*[NSEWO]?|\d{1,3}\s*°\s*\d{1,2}(?:\.\d+)?\s*[′'’](?:\s*\d{1,2}(?:\.\d+)?\s*(?:[″"”]|['′’]{2}))?\s*[NSEWO]?)`;
+const WRITTEN = new RegExp(String.raw`(?:(?:geographical |GPS )?coordinates?:?\s*)?${HALF}\s*[,;/ ]\s*${HALF}(?!\.?\d)`, 'gi');
+/** The text with each written position left out and marked "[…]", as a quotation marks what it leaves out (round 383). */
+export const withoutPosition = (t: string): string => t.replace(WRITTEN, '[…]').replace(/\(\[…\]\)/g, '[…]');
+
 type Placed = {
   cites?: CitesLike;
+  summary?: { text?: string };
   occurrences?: { open?: ReadonlyArray<ReadonlyArray<unknown>>; pointsRounded?: unknown };
   centroid?: { lat: number; lon: number; how?: string };
   climate?: { cell?: string; at?: { lat: number; lon: number }; edge?: ReadonlyArray<readonly [number, number, unknown]> };
@@ -59,9 +69,10 @@ export function withRoundedPoints<D>(d: D): D {
   const x = d as unknown as Placed;
   const app = roundedFor(x?.cites);
   if (!app || x.occurrences?.pointsRounded) return d;
-  const { occurrences: o, centroid: m, climate: c } = x, at = c?.at && place(c.at);
+  const { occurrences: o, centroid: m, climate: c, summary: q } = x, at = c?.at && place(c.at);
   return {
     ...(d as object),
+    ...(q?.text ? { summary: { ...q, text: withoutPosition(q.text) } } : {}),
     ...(o ? { occurrences: { ...o, ...(o.open ? { open: o.open.map((p) => (typeof p[0] === 'number' && typeof p[1] === 'number' ? [roundDeg(p[0]), roundDeg(p[1]), ...p.slice(2)] : [...p])) } : {}), pointsRounded: { deg: CITES_ROUND_DEG, ...(app === 'undecided' ? { undecided: true } : { appendix: app }) } } } : {}),
     ...(m ? { centroid: { ...place(m), ...(m.how ? { how: `${m.how}; shown rounded to ${CITES_ROUND_DEG}°, as its points are` } : {}) } } : {}),
     ...(at ? { climate: { ...c, at, ...(c.cell ? { cell: `${at.lat},${at.lon}` } : {}), ...(c.edge ? { edge: c.edge.map(([a, b, how]) => [roundPlace(a), roundPlace(b), how]) } : {}) } } : {})

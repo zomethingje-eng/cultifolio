@@ -25,7 +25,7 @@
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
   import { tileCredit, OG_ALT } from '$lib/ui/ref/head';
   import { SITE_REACH, SITE_TITLE, SEARCH_PLACEHOLDER } from '$lib/ui/site-words';
-  import { limitSentence, searchedSentence, narrowSentence, countSentence, moreOf, regionSentence, olderNameOf, homonymOf, mergedOf, mergedSentence, gbifNameWords, isGbifName, SEARCH_PAGE, SEARCH_MORE, type SearchedAnswer } from '$lib/ui/ref/searched';
+  import { limitSentence, searchedSentence, narrowSentence, countSentence, moreOf, regionSentence, olderNameOf, homonymOf, mergedOf, mergedSentence, gbifNameWords, isGbifName, olderRowWords, SEARCH_PAGE, SEARCH_MORE, type SearchedAnswer } from '$lib/ui/ref/searched';
   import { plantHref } from '$lib/db/links';
   import { site } from '$lib/ui/site.svelte';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
@@ -842,7 +842,7 @@
   const myPreview = $derived.by(() => {
     if (!hasMine || !collection?.ready) return null;
     const where = new Map(collection.locations.map((l) => [l.id, l.name]));
-    const plants = collection.accessions.filter((a) => a.status === 'growing').map((a) => ({ no: accNo(a), name: a.taxonName, space: a.locationId ? (where.get(a.locationId) ?? null) : null, acquired: a.acquired ?? null }));
+    const plants = collection.accessions.filter((a) => a.status === 'growing').map((a) => ({ no: accNo(a), name: a.taxonName, space: a.locationId ? (where.get(a.locationId) ?? null) : null, acquired: a.acquired ?? collection.madeOn('accession', a.id) ?? null })); // the order alone is read from it: a plant with no day acquired stands by the day it was added (round 380)
     const batches = collection.sowings.filter((b) => b.status === 'active').map((b) => ({ no: b.no ?? b.id, name: b.taxonName, sown: b.count, up: collection.sowingStats(b.id).germinated }));
     return previewOf(plants, collection.locations.length, batches);
   });
@@ -1097,7 +1097,7 @@
     <span class="im" aria-hidden="true">{#if c.thumb}<img src={imgUrl(photoAt(c.thumb, 'square'))} width="40" height="40" alt="" loading="lazy" use:failedBeforeHydration={(im) => { const ini = document.createElement('span'); ini.className = 'ini'; ini.textContent = c.name[0] ?? ''; im.replaceWith(ini); }} />{:else}<span class="ini">{c.name[0] ?? ''}</span>{/if}</span>
     <span>
       <span class="nm"><SpeciesName name={c.name} /></span>
-      <span class="fam">{[merged ? mergedSentence(merged) : older && isGbifName(older, c as unknown as Found) ? gbifNameWords(older) : older ? `older name: ${older}` : homonym ? `older name under another author: ${homonym.text}` : '', c.common, c.family, c.climate === 'ok' ? 'climate known' : c.climate === 'pending' && keyless(c) ? 'climate not asked' : c.climate === 'pending' ? 'climate pending' : c.climate === 'refused' ? 'climate not checked' : c.climate ? 'no habitat climate' : ''].filter(Boolean).join(' · ')}</span>
+      <span class="fam">{[merged ? mergedSentence(merged) : older && isGbifName(older, c as unknown as Found) ? gbifNameWords(older) : older ? olderRowWords(older, c.name) : homonym ? `older name under another author: ${homonym.text}` : '', c.common, c.family, c.climate === 'ok' ? 'climate known' : c.climate === 'pending' && keyless(c) ? 'climate not asked' : c.climate === 'pending' ? 'climate pending' : c.climate === 'refused' ? 'climate not checked' : c.climate ? 'no habitat climate' : ''].filter(Boolean).join(' · ')}</span>
     </span>
     <span class="fig" aria-hidden="true">›</span>
   </a>

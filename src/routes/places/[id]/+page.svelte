@@ -29,6 +29,7 @@
   import { monthRuns } from '$lib/ui/today-words';
   import { growsWhenDry, seasonOf } from '$core/season';
   import { alertsUnchecked as uncheckedOf, alertsWhy, alertsRead, NO_ALERTS_SERVICE } from '$lib/ui/alert-words';
+  import SpaceTable from '$lib/ui/grow/SpaceTable.svelte'; // round 378: the space beside each plant's habitat
   import { addLeavesExample } from '$lib/ui/grow/example.svelte'; // the adds below lead out of the example first (round sixty-nine; triage-68 X7; R46-27)
   onMount(async () => {
     site.load(); // the frost watch falls back to the grower's site (round fifty-eight; the grower review)
@@ -567,6 +568,8 @@
       {/each}
     </div>
   {/if}
+
+  {#if deep.length}{#key id}<SpaceTable {id} plants={deep} onset={(field) => { startEdit(); void focusNext(field); }} />{/key}{/if}
 
   <div class="secrule"><h2>{auditing ? 'Stock check: tick what you can see' : `Plants${kids.length ? ' (including spaces inside)' : ''}`}</h2><div class="line"></div><span class="n">{deep.length}</span></div>
   {#if !deep.length}

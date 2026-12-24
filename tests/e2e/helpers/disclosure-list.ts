@@ -94,6 +94,7 @@ export const DISCLOSURES: Disclosure[] = [
   // Round 209 (85.1): My plants' filters, folded until one is on, and the table's columns.
   { file: 'src/routes/plants/+page.svelte', cls: 'plantfilters', at: 'plants-table', sel: '#plant-filters' },
   { file: 'src/routes/plants/+page.svelte', cls: 'tablecols small', at: 'plants-table', sel: '#table-cols' },
+  { file: 'src/lib/ui/StorageFacts.svelte', cls: 'says', at: 'settings', sel: '#storage-says' }, // round 380: what the browser answered
   { file: 'src/lib/ui/StateNote.svelte', cls: 'why', at: 'parked', sel: '#waiting-notice details.why' },
   { file: 'src/routes/today/+page.svelte', cls: 'why howdecides', at: 'today', sel: '#how-today' },
   { file: 'src/routes/today/+page.svelte', cls: 'nights', at: 'today', sel: '#frost details.nights' },

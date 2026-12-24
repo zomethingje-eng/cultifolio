@@ -1176,6 +1176,12 @@ class Collection {
     const t = this.born.get(k);
     return t ? localDate(new Date(hlcWall(t))) : null;
   }
+  /** The local day a field was last set, from its own change (round 378); null where the log holds none, or where its stamp was placed past another and says no day (`isPastStamp`). */
+  setOn(kind: Kind, id: string, field: string): string | null {
+    void this.state.get(recKey(kind, id)); // reactive on the record, as `stillParked`
+    const t = this.seen.get(recKey(kind, id) + '\0' + field);
+    return t && !isPastStamp(t) ? localDate(new Date(hlcWall(t))) : null;
+  }
   private noteParents(changes: Iterable<Change>): void {
     for (const c of changes) {
       const k = recKey(c.kind, c.id);

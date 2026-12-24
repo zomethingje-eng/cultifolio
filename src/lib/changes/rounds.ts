@@ -111,6 +111,31 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 383,
+    date: '2026-12-24',
+    reader: 'A phone shows the plant first, a growing space stands beside its plants\' habitats, and no month is called yours unasked.',
+    lines: [
+      'A growing space\'s page sets its coldest night, or its light, beside the habitat of each plant in it, with the difference in words and the reason where a plant cannot be compared.',
+      'My plants and Today lead with a plant\'s everyday name, the botanical name under it and the number at the row\'s end. "Lead with the number" puts the number first again.',
+      'On a phone the front page shows its plant straight after the search. A species page opens with the first quoted sentence, and what you can do with the plant stands under the six figures.',
+      '"Set it beside where you grow" shows your figure and the habitat\'s as two marks on one line, with no red or green.',
+      'Until you say where you grow, months are the habitat\'s own and its hemisphere is named. Compare shows every species in its habitat\'s own months.',
+      'A species page says which subspecies and varieties a plant includes, by Kew\'s World Checklist, and no longer lists them as other names for it.',
+      'A photograph on a species page opens larger on the page, with its credit, its licence and its source. On a phone a dotted word opens its meaning in a sheet.',
+      'The site says plainly where your plants are saved, what erases them, and when a backup is needed. A new plant\'s day acquired starts empty.'
+    ]
+  },
+  {
+    n: 384,
+    date: '2026-12-23',
+    reader: 'Some 11,000 species pages now read their coldest nights at a better spot, so that figure, and often the zone, has moved.',
+    lines: [
+      '6,456 pages now read them at the spot nearest the middle of where their plant typically grows. 4,740 on a coast now use a weather cell that is mostly land.',
+      'The average coldest night moved by over 2 °C on 7,566 of them, and by over 5 °C on 989.',
+      'The range that other typical places read now stands beside that figure on some 38,000 more pages.'
+    ]
+  },
+  {
     n: 376,
     date: '2026-12-23',
     reader: 'The pages of 866 very widely recorded plants now say their climate rests on an uneven reading, and is being read again.',

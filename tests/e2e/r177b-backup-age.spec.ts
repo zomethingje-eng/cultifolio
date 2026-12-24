@@ -6,7 +6,8 @@
  * 2. "Saved" only when it is known: the stamp does not move when a download is started and "No, try again" is pressed.
  * 3. /backup in an iPhone's browser does not say "so they are safe".
  * 4. A label this device does not hold never says whose it is.
- * 5. Settings prints what the site stores of what the browser allows, and whether the browser promised to keep it.
+ * 5. Settings prints what the site stores of what the browser allows, and what the browser says of keeping it, under a line that opens
+ *    (the words changed in round 380, the reviewer's reply 91: "has promised to keep your plants: yes" read as a guarantee).
  *
  * On ac7a199: My plants said "backup today" and nothing of changes; the download stamped the backup at once; the label
  * said "This label is from someone's collection"; Settings printed neither fact. 1, 2, 4 and 5 FAILED; 3 passed there
@@ -67,7 +68,7 @@ test.describe('r177b 3: an iPhone in the browser', () => {
     await open(page);
     await page.goto('/backup'); await ready(page);
     await expect(page.locator('main')).not.toContainText('so they are safe');
-    await expect(page.locator('.cult.warn')).toContainText('the Home Screen app keeps a collection of its own');
+    await expect(page.locator('.cult.warn')).toContainText('the Home Screen app is not cleared that way, and keeps a collection of its own'); // round 380's words
   });
 });
 
@@ -80,9 +81,11 @@ test('r177b 4: a label this device does not hold never says whose it is', async 
   await expect(page.locator('#foreign-not-here')).toBeVisible();
 });
 
-test('r177b 5: Settings prints the storage the site uses of what the browser allows, and whether it promised to keep it', async ({ page }) => {
+test('r177b 5: Settings prints the storage the site uses of what the browser allows, and what the browser says of keeping it', async ({ page }) => {
   await page.goto('/settings'); await ready(page);
   // Round 279: the lines as shown; each holds an unseen copy of its longest answer beside it, read by no one.
-  await expect(page.locator('#storage-kept')).toContainText('This browser has promised to keep your plants:');
+  await expect(page.locator('#storage-kept')).toBeHidden();
+  await page.locator('#storage-says > summary').click();
+  await expect(page.locator('#storage-kept')).toHaveText(/^This browser (says it will try not to clear this site's data|has not said it will try not to clear this site's data|does not say whether it will try not to clear this site's data)\.$/);
   await expect(page.locator('#storage-use')).toContainText(/This site is using about .+ of about .+ this browser allows|does not report how much storage/);
 });

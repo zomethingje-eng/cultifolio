@@ -29,7 +29,7 @@ describe('r107a payoff: one comparison, two figures, each with its source', () =
   });
   it('a floor held, under the habitat, in °F', () => {
     const p = payoff({ ...base, yours: { ...yours, floorC: 2, floorHeld: true }, units: 'us' });
-    expect(p.text).toBe("Your windowsill, held at 35.6\u00a0°F, is 4.3\u00a0°F cooler than the average coldest night of the year where it grows wild (39.9\u00a0°F).");
+    expect(p.text).toBe("Your windowsill, held at 35.6\u00a0°F, is 4.3\u00a0°F colder than the average coldest night of the year where it grows wild (39.9\u00a0°F).");
   });
   it('the same figure is said as the same', () => {
     expect(payoff({ ...base, yours: { ...yours, floorC: 4.4 } }).text).toContain('is the same as the average coldest night');

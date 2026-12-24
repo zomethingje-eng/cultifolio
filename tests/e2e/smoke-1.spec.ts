@@ -296,7 +296,7 @@ test('the path species → my plants → bench is prefilled at every step and lo
   // back on the plant, the comparison shows both figures and no verdict: the judgement is the grower's
   await page.goto(`/plants/${acc}`); await ready(page);
   await page.locator('#habitat > summary').click();
-  await expect(page.locator('.hvh')).toContainText("Your East sill's coldest night, 2 °C, is 4.2 °C cooler than the average coldest night of the year where it grows wild (6.2 °C)."); // round 359: the species page's sentence
+  await expect(page.locator('.hvh')).toContainText("Your East sill's coldest night, 2 °C, is 4.2 °C colder than the average coldest night of the year where it grows wild (6.2 °C)."); // round 359: the species page's sentence
   // the habitat figure is the median with its 10th–90th span across the envelope cells, and the quantity is named
   await expect(page.locator('.hvh')).toContainText(/The average coldest night of the year where it grows wild is 6\.2\s°C, over 39 years at a typical spot in the range \(NASA POWER\)\. The average nightly low in its habitat's coldest month \(\w+\) is \d+(\.\d)?\s°C: the median year; across the range, 40 grid cells, \d+ to \d+; CHELSA\./);
   await expect(page.locator('.hvh')).toContainText(/open sky over the habitat \d+–\d+\smol\/m²\/day across the year \(median year; across the range, 40 grid cells, \d+ to \d+; CHELSA\)/);
@@ -479,8 +479,8 @@ test('backup: export a zip, wipe the device, restore it, and the collection is i
   // restore by merge into the empty device
   await page.goto('/backup'); await ready(page);
   await page.locator('#bk-file').setInputFiles(path!);
-  await expect(page.locator('.preview')).toContainText('1 plant · 2 log entries · 1 space · 0 batches · 1 photo');
-  await expect(page.locator('#bk-preview')).toContainText('1 plant, 1 space, 2 log entries and 1 photo will be added. Nothing here is removed.');
+  await expect(page.locator('.preview')).toContainText('1 plant · 1 log entry · 1 space · 0 batches · 1 photo'); // two until round 380: no acquired line where no day was given
+  await expect(page.locator('#bk-preview')).toContainText('1 plant, 1 space, 1 log entry and 1 photo will be added. Nothing here is removed.');
   await page.click('#bk-merge');
   await expect(page.locator('#bk-done')).toContainText('1 photo');
   await expect(page.locator('#bk-done')).toContainText(/This device had no location( or preferences)? of its own, so the file's (was|were) applied/);
@@ -585,7 +585,7 @@ test('labels: pick plants, choose a sheet, print at true size with a code that o
   expect(box!.height).toBeGreaterThan(90); // 25.4 mm ≈ 96 px
   expect(box!.height).toBeLessThan(102);
   // the care line arrives from the dossier for the species with climate
-  await expect(page.locator('.page .label .care', { hasText: 'cooler six months Nov–Apr · floor 6.5 °C (1 in 100, NASA POWER) · open sky 30–65 DLI' })).toHaveCount(1); // the same rules and the same month formatter as the sheet
+  await expect(page.locator('.page .label .care', { hasText: 'cooler six months May–Oct (hab., S) · floor 6.5 °C (1 in 100, NASA POWER) · open sky 30–65 DLI' })).toHaveCount(1); // "Nov–Apr", as the north's, until round 380 (the reviewer's reply 91); the same rules and the same month formatter as the sheet
   // and it was asked for by hash bucket only: no key, no slug, no species name left the browser (round ten, 1)
   // Each also names the build (`v=`, round sixty-seven; triage-66 S7): a version, never a name, so it is left out here.
   const noBuild = (u: string) => u.replace(/&v=[^&]*$/, '');
@@ -601,7 +601,7 @@ test('the species page condenses its cultivation sheet into a note by rule', asy
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   // the reading, fact first and its rule and source after: the season card's from round sixty, under the chart since round 106
   const season = page.locator('#year-lines');
-  await expect(season).toContainText("72 mm of rain in the median year, under the rule's 120 mm, so no rainy season is read; the cooler six months are November to April");
+  await expect(season).toContainText("72 mm of rain in the median year, under the rule's 120 mm, so no rainy season is read; the cooler six months are May to October at the habitat (southern hemisphere)"); // "November to April", as the north's, until round 380 (the reviewer's reply 91)
   await expect(season).toContainText('How the rain and temperature rules read it');
   await expect(season).not.toContainText(/fog/);
   await expect(page.locator('[data-fold="s-climate"] details.why .whybody').first()).toContainText('absolute minimum 4.0 °C');
@@ -718,7 +718,7 @@ test('sync: two devices share one encrypted vault; changes and photos cross both
   await a.goto(`/plants/${acc}`); await ready(a);
   await openRow(a, 'log'); // round 274b: the Log, a row closed when the page opens
   await expect(a.locator('.tlrow', { hasText: 'from device B' })).toBeVisible();
-  await expect(a.locator('.tl .tlrow')).toHaveCount(4); // acquired, watered, photographed, fed
+  await expect(a.locator('.tl .tlrow')).toHaveCount(3); // watered, photographed, fed; no acquired line since round 380 (the reviewer's reply 91): the day starts empty
 
   // Concurrent edit of the same field: both change the notes offline; the later one wins on both.
   await openFold(a, 'plant-notes'); // round 136: the section is folded to one line

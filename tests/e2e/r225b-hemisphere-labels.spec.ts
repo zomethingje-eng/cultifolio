@@ -3,7 +3,9 @@
  *
  * 1. A reader with no location says "I grow in the south" under a southern habitat's year chart: the page says the
  *    habitat's months are theirs, as it says for a southern location, and keeps it on a reload (the cookie draws it
- *    from the first paint); Settings shows the same choice, and "Save location" beside it.
+ *    from the first paint); Settings shows the same choice, and "Save location" beside it. With nothing said the page gives
+ *    the habitat's months and says it does not know (round 380, the reviewer's reply 91, which took back this round's
+ *    "Northern hemisphere unless you say").
  * 2. The Ground answer says the soil is "not in the reference yet" (84.28).
  * 3. Labels on A4 come in three sizes, as on Letter (84.29): L7163 holds 14 a sheet and L7651 65, every label inside
  *    the A4 page.
@@ -26,8 +28,8 @@ test('r225b 1: "in the south" with no location: the habitat\'s months are the re
   await noThirdParty(page);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const note = page.locator('#year-hemi');
-  await expect(note).toContainText('Your hemisphere is not the habitat\'s');
-  await expect(note.locator('#hemi-choice')).toContainText('Northern hemisphere unless you say');
+  await expect(note).toContainText('The habitat\'s own months (southern hemisphere).');
+  await expect(note.locator('#hemi-choice')).toContainText('You have not said which hemisphere you grow in.');
   await note.getByRole('button', { name: 'in the south' }).click();
   await expect(note).toContainText('Your hemisphere is the habitat\'s, so its months are yours.');
   await expect(note.locator('#hemi-choice')).toContainText('Southern hemisphere, as you said');
@@ -37,9 +39,9 @@ test('r225b 1: "in the south" with no location: the habitat\'s months are the re
   await page.goto('/settings'); await ready(page);
   await expect(page.locator('#pref-hemi').getByRole('radio', { name: 'I grow in the south' })).toBeChecked();
   await expect(page.getByRole('button', { name: 'Save location', exact: true })).toBeVisible();
-  await page.locator('#pref-hemi').getByRole('radio', { name: 'Not said (north is assumed)' }).check();
+  await page.locator('#pref-hemi').getByRole('radio', { name: 'Not said', exact: true }).check();
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await expect(note).toContainText('Your hemisphere is not the habitat\'s');
+  await expect(note).toContainText('The habitat\'s own months (southern hemisphere).');
 });
 
 test('r225b 2: the Ground answer says nothing of the soil (round 252: not planned; "not in the reference yet" from round 225 to 251)', async ({ page }) => {

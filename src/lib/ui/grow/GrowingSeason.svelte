@@ -7,11 +7,13 @@
    * resting and why, as what the grower did.
    */
   import { collection } from '$lib/db/open';
-  import { seasonOf, suggestSeason, ruleWords, noOfferWords, seasonSetWords, restAndDry, type Season, type SeasonFrom } from '$core/season';
+  import { seasonOf, suggestSeason, seasonAsk, ruleWords, noOfferWords, seasonSetWords, restAndDry, type Season, type SeasonFrom } from '$core/season';
   import { runs, type Year } from '$core/sheet';
   import type { Accession } from '$lib/db/types';
   import { toast } from '$lib/ui/toast.svelte';
   import { units } from '$lib/ui/units.svelte';
+  import HemiChoice from '$lib/ui/HemiChoice.svelte';
+  import { tick } from 'svelte';
 
   /** `year`: the species page's reading of the habitat (`growingYear`), null when there is none; `readerLat`: where the months are read for; `why`: why there is no reading, when there is none (for the sentence). */
   let { plant, year, readerLat, why = null }: { plant: Accession; year: Year | null; readerLat: number | null; why?: string | null } = $props();
@@ -21,13 +23,17 @@
   const cond = $derived(plant.locationId && collection.placeOf(plant.locationId) ? collection.conditions(plant.locationId) : null);
   const dryBy = $derived(cond?.dryMonths?.length ? cond.from.dryMonths ?? null : null);
   const suggestion = $derived(suggestSeason(year, readerLat));
+  /** The offer waits on the reader's hemisphere (round 380): the habitat's months said, and the question asked. */
+  const ask = $derived(seasonAsk(year, readerLat));
+  /** The question goes with its answer: focus goes to the offer it made. */
+  const answered = () => void tick().then(() => document.getElementById('season-confirm')?.focus());
   const both = $derived(set && set.season !== 'none' ? restAndDry(set.rest, cond?.dryMonths) : null);
   const bothSuggested = $derived(!set && suggestion && suggestion.season !== 'none' ? restAndDry(suggestion.rest, cond?.dryMonths) : null);
   let editing = $state(false);
   let busy = $state(false);
   let f = $state<{ season: Season; rest: number[] }>({ season: 'winter', rest: [] });
-  /** The three months of the reader's summer or winter, for a season set with no suggestion to start from: a starting point the form shows, not a reading. */
-  const quarter = (s: Season) => ((readerLat ?? 40) < 0) === (s === 'winter') ? [12, 1, 2] : [6, 7, 8];
+  /** The three months of the reader's summer or winter, for a season set with no suggestion to start from: a starting point the form shows, not a reading. None is ticked while the hemisphere is not said (round 380). */
+  const quarter = (s: Season) => (readerLat == null ? [] : (readerLat < 0) === (s === 'winter') ? [12, 1, 2] : [6, 7, 8]);
   function open() {
     if (set) f = { season: set.season, rest: [...set.rest] };
     else if (suggestion) f = { season: suggestion.season, rest: [...suggestion.rest] };
@@ -76,6 +82,10 @@
       <p id="season-suggested"><b>Not set.</b> {ruleWords(suggestion)}</p>
       <p class="small muted">That is the habitat's rain, not this plant. If you rest it outside those months, {runs(suggestion.rest)}, Today does not count it as due then.{#if bothSuggested}{' '}<span id="season-dry-ask">{dryBy ?? 'Its space'} is kept dry {bothSuggested.dry}, so Today would count it as due by its rhythm only {bothSuggested.due}.</span>{/if}</p>
       <p class="acts"><button class="btn small" type="button" id="season-confirm" onclick={confirm} aria-disabled={busy}>Rest it {runs(suggestion.rest)}</button> <button class="btn small" type="button" id="season-other" onclick={open}>Set my own</button></p>
+    {:else if ask}
+      <p id="season-ask"><b>Not set.</b> {ask} <HemiChoice id="season-hemi" lead={false} onpick={answered} /></p>
+      <p class="small muted">That is the habitat's rain, not this plant. Until a season is set Today counts it as due by its rhythm in every month its space is not kept dry.</p>
+      <p class="acts"><button class="btn small" type="button" id="season-open" onclick={open}>Set my own</button></p>
     {:else}
       <p id="season-none"><b>Not set.</b> {noOffer ?? (why ? `${why[0].toUpperCase()}${why.slice(1)}.` : '')}</p>
       <p class="small muted">Set a season yourself if this plant has one. Until then Today counts it as due by its rhythm in every month its space is not kept dry.</p>

@@ -12,6 +12,7 @@
  * come from the sheet's own `runs()`, so a label and a sheet agree.
  */
 import { cultivationSheet, runs, forReader, coldFloor, type SheetInput } from './sheet';
+import { sideUnknown } from './runs';
 import { aLabel, type ArchGuess } from './arch';
 import { temp, METRIC } from './units';
 
@@ -28,7 +29,7 @@ export interface Condensed {
   hab: boolean;
 }
 
-/** Which hemisphere the reader is in decides which months to print. Default north. */
+/** Which hemisphere the reader is in decides which months to print. Not known, they are the habitat's own, marked so (round 380). */
 export interface NoteOpts {
   /** Latitude of the grower's place, when known; the months are shifted for the reader. */
   readerLat?: number | null;
@@ -78,8 +79,9 @@ export function careParts(input: SheetInput, o: NoteOpts = {}): string[] {
   if (year) {
     // Months the shift rule cannot move (a flat curve, or within 10° of the equator) are the habitat's own whichever side of
     // the equator the reader is on, and the label marks them, as the pages say "not shifted" (round fifteen, 15).
-    const otherSide = ((o.readerLat ?? 40) < 0) !== year.south;
-    const months = span3(forReader(year, o.readerLat)) + (!year.shiftable && otherSide ? ' (hab.)' : '');
+    // With no hemisphere said, months that could be moved are printed as the habitat's with its side: "(hab., S)" (round 380).
+    const otherSide = o.readerLat == null || (o.readerLat < 0) !== year.south;
+    const months = span3(forReader(year, o.readerLat)) + (sideUnknown(year, o.readerLat) ? ` (hab., ${year.south ? 'S' : 'N'})` : !year.shiftable && otherSide ? ' (hab.)' : '');
     if (year.none) bits.push('no season to read');
     else if (year.fog) bits.push(`cooler six months ${months}`);
     else if (year.spread) bits.push('rain spread, no short season');

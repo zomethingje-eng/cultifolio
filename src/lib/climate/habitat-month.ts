@@ -4,7 +4,8 @@
  * device from the species sheets the device already reads by hash bucket; nothing names a species to the server.
  *
  * The month: the reader's calendar month, moved six months where the species page moves it ("Show in my months",
- * `myMonthsShift`: the year can be moved and the reader's hemisphere is not the habitat's), else the same month.
+ * `myMonthsShift`: the year can be moved and the reader's hemisphere is not the habitat's), else the same month. With no
+ * hemisphere said it is the calendar's own month at the habitat (round 380): nothing is moved, and Today says so and asks.
  * The figures: CHELSA's median month across the habitat's grid cells, as the species page's year panel gives them (days the
  * mean daily high, nights the mean nightly low, rain the month's total).
  * The turns, by rules the species page already publishes (/about/how#season):
@@ -23,6 +24,8 @@ export type HabitatMonth = {
   /** The habitat's month, 1 to 12, and its name ("June"). */
   at: number;
   atName: string;
+  /** The habitat's side of the equator, said beside its month until the reader has given theirs (the reviewer's reply 97). */
+  south?: boolean;
   /** Whether the month was moved six months for the reader's hemisphere. */
   moved: boolean;
   m: SheetMonth;
@@ -57,7 +60,7 @@ export function habitatMonth(sheet: Pick<Sheet, 'climate' | 'habitatLat'>, reade
     else if (last) turns.push("the last month of its habitat's rains");
   }
   const turn = turns.length ? `${turns.map((t, k) => (k ? t : t[0].toUpperCase() + t.slice(1))).join('; ')}.` : null;
-  return { at, atName: MON[i], moved: shift !== 0, m: months[i], turn };
+  return { at, atName: MON[i], south: year.south, moved: shift !== 0, m: months[i], turn };
 }
 
 /**

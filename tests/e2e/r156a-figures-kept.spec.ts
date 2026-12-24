@@ -37,7 +37,9 @@ export function tokensOf(html: string): string[] {
   return [...out].sort();
 }
 async function read(request: APIRequestContext, slug: string) {
-  const r = await request.get(`/species/${slug}`, { headers: { 'accept-language': 'en-GB' } });
+  // As a northern reader, whom the snapshot was written for: until round 380 (the reviewer's reply 91) a request that said
+  // nothing was read as one, and the month's figures on the page are that reader's month at the habitat.
+  const r = await request.get(`/species/${slug}`, { headers: { 'accept-language': 'en-GB', cookie: 'cultifolio.hemi=n' } });
   const html = await r.text();
   const key = /\/api\/dossier\/([a-z]\d+)/.exec(html)?.[1];
   const d = key ? ((await (await request.get(`/api/dossier/${key}`)).json()) as { changed?: { h?: string } }) : null;

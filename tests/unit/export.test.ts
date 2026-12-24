@@ -47,6 +47,9 @@ describe('dataset bundle', () => {
   it('README states the counts and the terms name every source', () => {
     expect(b.files['README.md']).toContain('5 species, 2 with a habitat climate');
     expect(b.files['README.md']).toContain('2026.09');
+    // Round 383: it said the files were "exactly as the build wrote it" while a listed plant's positions are rounded (375, 377).
+    expect(b.files['README.md']).not.toContain('exactly as the build wrote it');
+    expect(b.files['README.md']).toContain('is rounded to a tenth of a degree, here and in the CSV files');
     // 7 December 2026, before the first deposit: the README said nothing in it "was written by a person" while each species
     // file carries its Wikipedia summary, which people wrote (on a7b0df7 this check FAILED).
     expect(b.files['README.md']).not.toContain('Nothing in it was written by a person');

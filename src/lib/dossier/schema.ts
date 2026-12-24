@@ -730,9 +730,10 @@ export const Dossier = v.object({
   elsewhere: v.optional(Elsewhere),
   parents: v.optional(Parents),
   /**
-   * Round 356: the subspecies and varieties Kew accepts under the page's Kew entry (WCVP, CC BY 3.0: rank subsp. or var.,
+   * Round 356: the subspecies and varieties Kew accepts under the page's Kew entry (WCVP, CC BY 3.0: accepted,
    * `parent_plant_name_id` the entry), each by its row, its name, its authors and where Kew says it grows, in Kew's
-   * words; forms and hybrids of the rank are not listed. `file`: the day of Kew's file. Absent: none, or not read.
+   * words. Round 381: every rank below species; a page written before holds subsp. and var. alone. `file`: the day of
+   * Kew's file. Absent: none, or not read.
    */
   infra: v.optional(v.object({ file: v.optional(v.string()), of: v.array(v.object({ row: v.string(), name: v.string(), authors: v.optional(v.string()), area: v.optional(v.string()) })) })),
   /** Round 278: `TypeSpecimen` above. */

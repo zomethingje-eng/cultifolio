@@ -14,6 +14,7 @@
   import { nameChange, nameKept, nameKeptId, pairOf, type NameChange } from '$core/name-change';
   import { KEW_DAY } from '$lib/browse/sources';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
+  import { prefs } from '$lib/ui/prefs.svelte';
 
   type Row = { id: string; acc: string; href: string; change: NameChange };
   let found = $state<Row[]>([]);
@@ -43,7 +44,7 @@
     <h3 class="nch">Kew changed the name of {list.length === 1 ? 'one of your plants' : `${list.length} of your plants`}</h3>
     <ul>
       {#each list as r (r.id)}
-        <li><a href="{r.href}#name-change"><span class="accno">{r.acc}</span>{' '}<SpeciesName name={r.change.from} /></a><span class="to">{' '}now <SpeciesName name={r.change.to} /></span></li>
+        <li><a href="{r.href}#name-change">{#if prefs.numberFirst}<span class="accno">{r.acc}</span>{' '}<SpeciesName name={r.change.from} />{:else}<SpeciesName name={r.change.from} />{' '}<span class="accno">{r.acc}</span>{/if}</a><span class="to">{' '}now <SpeciesName name={r.change.to} /></span></li>
       {/each}
     </ul>
     <p class="small muted">Kew's file of {KEW_DAY}. Nothing is renamed until you choose on the plant's page. <button type="button" class="linkish" id="name-changes-seen" onclick={markSeen}>Seen</button></p>

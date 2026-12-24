@@ -3,7 +3,8 @@
  * under it:
  *
  * 1. "Show in my months" in both hemispheres: the chart moves by six months only where the year can be moved and the
- *    reader's hemisphere is not the habitat's (the reader's from their latitude, north when none is known).
+ *    reader's hemisphere is not the habitat's (the reader's from their latitude; not at all when none is known, since
+ *    round 380: the reviewer's reply 91, where it was read as the north).
  * 2. The months moved: the reader's January is the habitat's July, every figure with its month.
  * 3. Flowering at 0, at 11 and at 12 observations: under 12 the months in a sentence, each month's count beside it where
  *    any month has more than one; at 12 the chart (Flowering.svelte, rendered).
@@ -18,9 +19,9 @@ import { floweringFewLine } from '$lib/ui/ref/links-words';
 import Flowering from '$lib/ui/ref/Flowering.svelte';
 
 describe('r106a 1: "Show in my months" in both hemispheres', () => {
-  it('a southern habitat moves for a northern reader, and for a reader whose hemisphere is not known', () => {
+  it('a southern habitat moves for a northern reader, and not for a reader whose hemisphere is not known', () => {
     expect(myMonthsShift(true, 51.5, true)).toBe(6);
-    expect(myMonthsShift(true, null, true)).toBe(6);
+    expect(myMonthsShift(true, null, true)).toBe(0); // 6 until round 380
   });
   it('a northern habitat moves for a southern reader, and not for a northern one', () => {
     expect(myMonthsShift(false, -33.9, true)).toBe(6);

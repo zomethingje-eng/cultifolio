@@ -125,7 +125,11 @@ test('r80u offline 2: the install fetches what offline use needs, not the share 
   // it lapsed the server's own reads came through the proxy too (above), and the count was 270 on main and 279 on the tip;
   // the browser's own, as now counted, 265 and 268 to 274: main 258 to 271 and the tip 268 to 274 cold or warm, so 285
   // stands, 11 over the tip's most.
-  expect(files.length, report).toBeLessThan(285);
+  // Round 383 (23 December 2026): offlineBuild lists 275 files where the live round's build lists 267. The 8 are all code
+  // a page of the collection draws: the everyday names, the space's table (beside, lens-bus), the hemisphere's choice, the
+  // words for where plants are saved, the term's sheet, and styles the bundler split by them. By round 321's sum, the list
+  // and 12, WebKit asks 287 at most, and asked 287 in both its projects; so 297, the margin of ten restored.
+  expect(files.length, report).toBeLessThan(297);
   await ctx.close();
 });
 

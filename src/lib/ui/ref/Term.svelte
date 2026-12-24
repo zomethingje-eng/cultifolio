@@ -8,8 +8,12 @@
    *
    * Round 214 (the owner's rule of 6 December 2026, b): until the page has started, the word is a link to its glossary
    * entry, which the browser follows on a tap; once started it is the button above. Both are drawn alike.
+   *
+   * Round 381 (Design's reply 14, 9): a tip is a hover's idea and a phone has no hover. Under a finger, or where nothing
+   * can hover, a press opens the sheet with the same words (`TermSheet.svelte`, asked for on the first one); with a pointer
+   * or a keyboard on a desktop the tip stays, held inside the screen, or inside the sheet the word stands in.
    */
-  import { onMount, type Snippet } from 'svelte';
+  import { mount, onMount, unmount, type Snippet } from 'svelte';
   import { app } from '$lib/ui/started';
   import { TERMS, termHref, type TermKey } from './terms';
   let { k, children }: { k: TermKey; children?: Snippet } = $props();
@@ -21,7 +25,51 @@
   const open = $derived(pinned || hovered);
   let root: HTMLElement | undefined = $state();
   let live = $state(app.started);
-  onMount(() => { live = true; });
+  /** Nothing here hovers (a phone, a tablet): the word says it opens a dialog, not that it expands. */
+  let noHover = $state(false);
+  onMount(() => { live = true; noHover = matchMedia('(hover: none)').matches; });
+
+  /** The press under way was a finger's: a laptop's touch screen is asked press by press, whatever else it has. */
+  let finger = false;
+  let btn: HTMLButtonElement | undefined = $state();
+  function press() {
+    const sheet = finger || noHover;
+    finger = false;
+    if (sheet) return void inSheet();
+    pinned = !pinned;
+    if (!pinned) hovered = false;
+  }
+  let asking = false;
+  async function inSheet() {
+    if (asking) return;
+    asking = true;
+    try {
+      const { default: TermSheet } = await import('./TermSheet.svelte');
+      if (!btn?.isConnected) { asking = false; return; } // the page was left while the sheet's code came
+      const c = mount(TermSheet, { target: document.body, props: { k, back: btn, done: () => { if (asking) { asking = false; void unmount(c); } } } });
+    } catch { asking = false; pinned = true; } // its code did not come (offline): the tip says the same words
+  }
+
+  /** The tip held inside the screen, and inside whatever box would cut it (a sheet's panel), before it is painted. */
+  let tip: HTMLElement | undefined = $state();
+  function hold() {
+    if (!tip) return;
+    tip.style.left = tip.style.top = tip.style.bottom = '';
+    let l = 0, r = document.documentElement.clientWidth, b = innerHeight;
+    for (let e = tip.parentElement; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).overflowX !== 'visible') { const x = e.getBoundingClientRect(); l = Math.max(l, x.left); r = Math.min(r, x.right); b = Math.min(b, x.bottom); }
+    tip.style.maxWidth = `${Math.max(160, Math.min(300, r - l - 16))}px`;
+    const at = tip.getBoundingClientRect(), dx = Math.max(l + 8 - at.left, Math.min(0, r - 8 - at.right));
+    if (dx) tip.style.left = `${dx}px`;
+    // Over the word where there is no room under it and there is above.
+    const word = btn?.getBoundingClientRect();
+    if (word && at.bottom > b && word.top > at.height + 6) { tip.style.top = 'auto'; tip.style.bottom = 'calc(100% + 6px)'; }
+  }
+  $effect(() => {
+    if (!open) return;
+    hold();
+    addEventListener('resize', hold);
+    return () => removeEventListener('resize', hold);
+  });
 
   function key(e: KeyboardEvent) {
     if (e.key === 'Escape' && open) {
@@ -46,7 +94,7 @@
      to the page's text (a search engine's, a screen reader's reading of the line, a copy of it). The three are written with
      no space between them, so the word sits in its sentence as if plain ("Köppen–Geiger, worked out", not "Köppen–Geiger ,"). -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<span class="term" bind:this={root} onpointerenter={(e) => { if (e.pointerType === 'mouse') hovered = true; }} onpointerleave={(e) => { if (e.pointerType === 'mouse') hovered = false; }}>{#if live}<button type="button" class="tw" aria-expanded={open} aria-describedby={open ? tipId : undefined} onclick={() => { pinned = !pinned; if (!pinned) hovered = false; }} onkeydown={key}>{#if children}{@render children()}{:else}{t.label}{/if}</button>{:else}<a class="tw" href={termHref(k)}>{#if children}{@render children()}{:else}{t.label}{/if}</a>{/if}<span class="tip" id={tipId} role="status" hidden={!open}>{#if open}{t.tip} <a href={termHref(k)}>More<span class="visually-hidden"> on {t.label}</span></a>{/if}</span></span>
+<span class="term" bind:this={root} onpointerenter={(e) => { if (e.pointerType === 'mouse') hovered = true; }} onpointerleave={(e) => { if (e.pointerType === 'mouse') hovered = false; }}>{#if live}<button type="button" class="tw" bind:this={btn} aria-expanded={noHover ? undefined : open} aria-haspopup={noHover ? 'dialog' : undefined} aria-describedby={open ? tipId : undefined} onpointerdown={(e) => { finger = e.pointerType === 'touch'; }} onclick={press} onkeydown={key}>{#if children}{@render children()}{:else}{t.label}{/if}</button>{:else}<a class="tw" href={termHref(k)}>{#if children}{@render children()}{:else}{t.label}{/if}</a>{/if}<span class="tip" bind:this={tip} id={tipId} role="status" hidden={!open}>{#if open}{t.tip} <a href={termHref(k)}>More<span class="visually-hidden"> on {t.label}</span></a>{/if}</span></span>
 
 <style>
   .term { position: relative; display: inline; }

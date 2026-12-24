@@ -5,6 +5,7 @@
  * self-review's experience item 3).
  */
 import { forReader, runs, type Year } from '$core/sheet';
+import { atHabitat, sideUnknown } from '$core/runs';
 
 export interface SeasonStrip {
   /** January first, in the reader's months. */
@@ -17,9 +18,10 @@ export interface SeasonStrip {
 
 export function seasonStrip(year: Year | null, months: Array<{ precipMm: number }>, readerLat: number | null | undefined): SeasonStrip | null {
   if (!year || months.length !== 12) return null;
-  const south = (readerLat ?? 40) < 0;
+  const south = readerLat != null && readerLat < 0;
+  const unsaid = sideUnknown(year, readerLat); // the habitat's own months, and said so (round 380)
   // The habitat's months move to the reader's side only where the shift rule applies, as `forReader` decides for the sheet.
-  const flip = year.shiftable && south !== year.south;
+  const flip = year.shiftable && !unsaid && south !== year.south;
   const toReader = (m: number) => (flip ? ((m + 5) % 12) + 1 : m);
   const shaded = new Set(!year.none && !year.spread ? forReader(year, readerLat) : []);
   const dry = new Set(months.map((x, i) => (x.precipMm < 5 ? toReader(i + 1) : 0)).filter(Boolean));
@@ -27,7 +29,7 @@ export function seasonStrip(year: Year | null, months: Array<{ precipMm: number 
   return {
     cells: Array.from({ length: 12 }, (_, i) => ({ m: i + 1, on: shaded.has(i + 1), dry: dry.has(i + 1) })),
     shadeIs: shaded.size ? shadeIs : null,
-    calendar: !year.shiftable ? "the habitat's months, not shifted" : `your months, ${south ? 'southern' : 'northern'} hemisphere`
+    calendar: !year.shiftable ? "the habitat's months, not shifted" : unsaid ? `the habitat's months, ${year.south ? 'southern' : 'northern'} hemisphere` : `your months, ${south ? 'southern' : 'northern'} hemisphere`
   };
 }
 
@@ -38,7 +40,8 @@ export function seasonStrip(year: Year | null, months: Array<{ precipMm: number 
  */
 export function seasonWords(year: Year, readerLat: number | null | undefined): { head: string; months: string; rule: string } {
   const months = runs(forReader(year, readerLat), 'short');
-  const whose = year.shiftable ? 'your months' : "the habitat's months";
+  // "your months" is said only to a reader who has said where they grow (round 380; the reviewer's reply 91).
+  const whose = sideUnknown(year, readerLat) ? atHabitat(year) : year.shiftable ? 'your months' : "the habitat's months";
   if (year.none) return { head: 'No season to read', months: 'little rain, even warmth', rule: 'CHELSA' };
   if (year.fog) return { head: 'Little rain', months: `cooler half ${months}, ${whose}`, rule: 'CHELSA' };
   if (year.spread) return { head: 'Rain spread', months: 'over eight months or more', rule: 'CHELSA' };

@@ -87,11 +87,11 @@ for (const width of [390, 1280]) {
         await expect(panel).toHaveAttribute('open', '');
         // 4: "Add to wanted" and Compare are links. Share card, which needs the script, is hidden with scripts off (round
         // 219's noscript rule, every type="button" but a term's); its inert room before the start is test 12's.
-        await expect(p.locator('a', { hasText: /^Add to wanted$/ })).toHaveAttribute('href', '/plants?want=copiapoa-cinerea#wanted');
+        await expect(p.locator('a', { hasText: /^Add to wanted$/ }).filter({ visible: true })).toHaveAttribute('href', '/plants?want=copiapoa-cinerea#wanted');
         // The page's own Compare (a.btn); since round 250 each related tile has its own small Compare, a link to its species.
-        await expect(p.locator('a.btn', { hasText: /^Compare$/ })).toHaveAttribute('href', '/compare?s=copiapoa-cinerea');
+        await expect(p.locator('a.btn', { hasText: /^Compare$/ }).filter({ visible: true })).toHaveAttribute('href', '/compare?s=copiapoa-cinerea');
         await expect(p.locator('.relcell', { has: p.locator('a.reltile[href="/species/copiapoa-humilis"]') }).first().locator('a', { hasText: /^Compare$/ })).toHaveAttribute('href', '/compare?s=copiapoa-humilis');
-        await expect(p.locator('.acts2 button', { hasText: 'Share card' })).toBeHidden();
+        await expect(p.locator('.acts2 button', { hasText: 'Share card' }).filter({ visible: true })).toHaveCount(0);
         // A term's link keeps its look with scripts off: round 219's noscript style is for a term's button only.
         expect(await p.locator('a.tw:visible').first().evaluate((e) => getComputedStyle(e).cursor)).toBe('help');
       } finally { await close(); }
@@ -229,7 +229,7 @@ test.describe('r214b with JavaScript', () => {
     const held = new Promise<void>((r) => { release = r; });
     await page.route('**/_app/immutable/**/*.js', async (route) => { await held; await route.continue(); });
     await page.goto('/species/copiapoa-cinerea', { waitUntil: 'commit' }); // before the start, on purpose
-    const early = page.getByRole('button', { name: /^Share card\s*, not ready yet$/ });
+    const early = page.locator('.lead .acts').getByRole('button', { name: /^Share card\s*, not ready yet$/ }); // the other row's is a phone's (r383)
     await expect(early).toBeVisible();
     await expect(early).toHaveAttribute('aria-disabled', 'true');
     release();

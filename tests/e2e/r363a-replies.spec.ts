@@ -2,7 +2,8 @@
  * Round 363 (Design's reply 2 and the reviewer's reply 76). Proves:
  *
  * 1. At 1,280 px each small chart's two scale figures stand apart, and the chart is tall enough to read.
- * 2. The comparison box keeps its room as one band at the foot: the links follow the sentence, and the note the links.
+ * 2. In the comparison box the links follow the sentence, and the note the links, with nothing under it (a band of room kept
+ *    for the longest answer until round 379, which makes the box as tall as its answer: r379c).
  * 3. The search's examples on a phone are at most three everyday names and a place, on two rows; the genus is a desktop's.
  * 4. Every picture on the front page's doors of something the reader does not have says it is an example.
  *
@@ -24,13 +25,15 @@ test('r363a 1: the small charts\' scale figures stand apart', async ({ page }) =
   for (const g of got) { expect(g.gap).toBeGreaterThanOrEqual(2); expect(g.h).toBeGreaterThanOrEqual(31); }
 });
 
-test('r363a 2: the box\'s room is one band at its foot @phone', async ({ page }) => {
+test('r363a 2: the box\'s lines follow each other, with no blank between or under them @phone', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('cultifolio.beside', '1'));
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
+  // Round 379: read once the collection has opened and holds nothing to compare; until then the mark kept its answer's room.
+  await expect(page.locator('#set-beside .gh')).toHaveCount(0);
   const g = await page.locator('#set-beside').evaluate((e) => { const r = (s: string) => e.querySelector(s)!.getBoundingClientRect(); const a = r('.ans'), l = r('.shown'), c = r('.close'); return { al: l.top - a.bottom, lc: c.top - l.bottom, foot: e.getBoundingClientRect().bottom - c.bottom }; });
   expect(g.al).toBeLessThanOrEqual(8);
   expect(g.lc).toBeLessThanOrEqual(8);
-  expect(g.foot, 'the room kept for the longest answer').toBeGreaterThan(20);
+  expect(g.foot, 'the box ends with its note').toBeLessThanOrEqual(20);
 });
 
 test('r363a 3: a phone\'s examples are everyday names and a place @phone', async ({ page }) => {

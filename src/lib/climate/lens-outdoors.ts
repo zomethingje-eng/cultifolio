@@ -46,7 +46,7 @@ export function outdoorsLines(o: {
   if (o.site.length && o.habitat.length) {
     const y = Math.min(...o.site.map((m) => m.tmin)), its = Math.min(...o.habitat.map((m) => m.tmin));
     const d = y - its, shown = dtemp(Math.abs(d)); // converted first, rounded once (round 268; UX-5 10.12)
-    out.push({ k: 'nights', text: `Your coldest month's average night, ${o.temp(y)}: ${Number.parseFloat(shown) === 0 ? 'the same as' : `${shown} ${d > 0 ? 'warmer' : 'cooler'} than`} its coolest month's average night (${o.temp(its)}).` });
+    out.push({ k: 'nights', text: `Your coldest month's average night, ${o.temp(y)}: ${Number.parseFloat(shown) === 0 ? 'the same as' : `${shown} ${d > 0 ? 'warmer' : 'colder'} than`} its coolest month's average night (${o.temp(its)}).` });
   }
   if (o.floorC != null) out.push({ k: 'floor', text: `Its cold floor is ${o.temp(o.floorC)}: 1 night in 100 is colder. Your location's coldest nights are not read, so nothing is set against it or its record low.` });
   const yours = o.site.reduce((a, m) => a + m.precipMm, 0), its = o.habitatYearMm ?? o.habitat.reduce((a, m) => a + m.precipMm, 0);

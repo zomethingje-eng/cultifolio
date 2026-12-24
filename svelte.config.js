@@ -84,7 +84,7 @@ const config = {
         // taken away at the start (the species page's 264 px shift at 390 px); r61h-csp-hash fails if the line and its hash differ.
         // The second hash is Svelte's own `this.__e=event` on images and iframes, which lets a load or error that fires
         // before hydration be replayed after it; `unsafe-hashes` is what lets a hash cover an attribute handler.
-        'script-src': ['self', 'sha256-fX/bwzGpbujCLsUpuV2/0bDnSXIMHL5BaxVt3zOJads=', 'sha256-DbTEuivjlW4kQvCJBhhUMJhiG3hDEsBiMVC1jIAfi1s=', 'unsafe-hashes', 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I=', 'sha256-c9hEslE7uLCxq4HiIj0DuhI+1DU3XfyZopLQKvhjdl8='],
+        'script-src': ['self', 'sha256-xX/VdDg3KmQCHjA7inLjMj9dTOXyyllps2L3X5iHuko=', 'sha256-DbTEuivjlW4kQvCJBhhUMJhiG3hDEsBiMVC1jIAfi1s=', 'unsafe-hashes', 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I=', 'sha256-c9hEslE7uLCxq4HiIj0DuhI+1DU3XfyZopLQKvhjdl8='],
         'style-src': ['self', 'unsafe-inline'],
         // Round 111: the reference's photographs are served from the site's own copies (img.cultifolio.com, the bucket
         // cultifolio-img; docs/PLAN-109.md), so no page asks iNaturalist or GBIF for an image; Wikimedia Commons' until its

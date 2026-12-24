@@ -113,10 +113,10 @@ for (const width of [1280, 390]) {
     await expect.poll(() => page.evaluate(() => localStorage.getItem('cultifolio.grows'))).toBe('copiapoa-cinerea');
     await holdLate(page);
     await page.goto('/species/copiapoa-cinerea'); await ready(page);
-    const sels = ['.acts a.btn.pri', '.acts2 a.btn', 'h1', '.spcrumb'];
+    const sels = [':is(#top-add, .acts) a.btn.pri', ':is(#top-add, .acts) .acts2 a.btn', 'h1', '.spcrumb']; // round 379: the one drawn, under the six on a phone
     const b = await before(page, sels);
     const a = await after(page, sels);
-    await expect(page.locator('.acts a.btn.pri')).toHaveText('Add another');
+    await expect(page.locator('#top-add a.btn.pri, .acts a.btn.pri').filter({ visible: true })).toHaveText('Add another');
     await expect(page.locator('#you-grow')).toBeVisible();
     for (const s of sels.filter((x) => x !== '.spcrumb')) expect(a[s], s).toBe(b[s]);
   });

@@ -10,7 +10,7 @@
  * eighty-six folds as fields it does not know. Read here, and only here, so a value another version wrote that is not
  * one of these words or months is read as not set, and the plant follows its space as before.
  */
-import { forReader, runs } from './runs';
+import { forReader, runs, sideUnknown } from './runs';
 import { rain, ruleRain, type Units } from './units';
 import type { Year } from './sheet';
 
@@ -69,11 +69,14 @@ export interface SeasonSuggestion {
  * outside the rain, in the reader's hemisphere (as Today has read a habitat's dry season since round fifty-four).
  * Nothing otherwise (round 257; OUTSIDE 99 and 103): under 120 mm a year (the temperature rule's cooler half is the
  * habitat's, not a season of the plant's), rain spread over eight months or more (it says nothing against a long rainy
- * season), a rainy season at the year's mean temperature, a flat temperature curve, wet months below freezing.
+ * season), a rainy season at the year's mean temperature, a flat temperature curve, wet months below freezing. Nor where
+ * the months turn on a hemisphere nobody has said (round 380): the plant's page then asks (`seasonAsk`), where it offered
+ * the northern months.
  */
 export function suggestSeason(year: Year | null | undefined, readerLat: number | null | undefined): SeasonSuggestion | null {
   if (!year || year.none || year.fog || year.spread || year.frozen || year.flat) return null;
   if (year.grow !== 'winter' && year.grow !== 'summer') return null;
+  if (sideUnknown(year, readerLat)) return null;
   const grow = [...forReader(year, readerLat)].sort((a, b) => a - b);
   if (!grow.length || grow.length >= 12) return null;
   const rest = Array.from({ length: 12 }, (_, i) => i + 1).filter((m) => !grow.includes(m));
@@ -86,6 +89,12 @@ export const seasonWords = (s: Season): string => (s === 'winter' ? 'a winter-gr
 /** The habitat's rain behind an offer, in the species page's words (round 257: "wet summers", never a growing season). */
 export function ruleWords(s: SeasonSuggestion): string {
   return `At its habitat 70% of the year's rain falls in ${runs(s.grow)}, here: wet ${s.season === 'winter' ? 'winters' : 'summers'}, by the rain rule of its page.`;
+}
+
+/** The habitat's rain where an offer waits on the reader's hemisphere (round 380): its own months, its side named; null where nothing waits. */
+export function seasonAsk(year: Year | null | undefined, readerLat: number | null | undefined): string | null {
+  if (!year || !sideUnknown(year, readerLat) || !suggestSeason(year, year.south ? -1 : 1)) return null;
+  return `At its habitat 70% of the year's rain falls in ${runs(year.growMonths)} (${year.south ? 'southern' : 'northern'} hemisphere): wet ${year.grow === 'winter' ? 'winters' : 'summers'}, by the rain rule of its page. Say which hemisphere you grow in to see these as your months.`;
 }
 
 /** Why the page offers nothing, in the habitat's terms (round 257; OUTSIDE 103, item 2): under 120 mm, or spread rain; null otherwise. */

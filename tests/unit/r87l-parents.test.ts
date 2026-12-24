@@ -61,7 +61,7 @@ describe("a hybrid's parents as Kew's formula states them, matched by Kew's exac
     });
     expect((s.m.get('k6449.json') as { parents?: unknown }).parents).toBeUndefined();
     expect((s.m.get('k700.json') as { parents: { of: Array<{ name: string; why?: string }> } }).parents.of.map((p) => p.why ?? 'ok')).toEqual(['ok', expect.stringMatching(/none taken/), expect.stringMatching(/not the hybrid's own genus/), 'a genus, not one species']);
-    expect(kewPublishedLine(c, '2026-06-04').split('\n')[0]).toBe("  Kew's file of 2026-06-04: 3 pages read, 3 Kew entries; 2 pages say where their name was published; 2 hybrids list 6 parents as Kew states them: 1 linked to their pages here, 2 Kew entries with no page here, 3 not matched (said why); 0 pages list 0 subspecies and varieties Kew accepts; 3 pages written:");
+    expect(kewPublishedLine(c, '2026-06-04').split('\n')[0]).toBe("  Kew's file of 2026-06-04: 3 pages read, 3 Kew entries; 2 pages say where their name was published; 2 hybrids list 6 parents as Kew states them: 1 linked to their pages here, 2 Kew entries with no page here, 3 not matched (said why); 0 pages list 0 names below species Kew accepts; 3 pages written:");
     const again = await fillKewPublished(s, lines, pageOf, '2026-06-04');
     expect(again.changed).toBe(0);
   });

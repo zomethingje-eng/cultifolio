@@ -59,7 +59,8 @@ for (const width of [1280, 360]) {
       await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-      await expect(page.locator('#storage-kept'), 'measured while the answers are awaited').toContainText('Reading whether');
+      await expect(page.locator('#storage-kept'), 'measured while the answers are awaited').toContainText("Reading this browser's answer"); // round 380's words, under a line that opens: opened below so its line is on the page
+      await page.locator('#storage-says > summary').click();
       const before = await page.evaluate(measure);
       await page.evaluate(() => (globalThis as { r279bLetGo?: () => void }).r279bLetGo?.());
       await expect(page.locator('#storage-kept')).not.toContainText('Reading', { timeout: 10_000 });

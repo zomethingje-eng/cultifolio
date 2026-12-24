@@ -69,7 +69,8 @@ describe('Today\'s words (the verification review\'s words 6 and 7)', () => {
   it('the front page\'s one plant to water is named by its number, not "this one"', () => {
     const line = code('src/lib/ui/Today.svelte');
     expect(line).not.toContain("'Water this one'");
-    expect(line).toContain('`Water ${accNo(toWater[0])}`');
-    expect(line).toContain('aria-label={toWater.length === 1 ? `Water ${accNo(toWater[0])} ${plantLabel(toWater[0])}` : undefined}');
+    // Round 378: by the name the lists lead with, the number where the grower has them lead with that.
+    expect(line).toContain('`Water ${prefs.numberFirst ? accNo(toWater[0]) : lead(toWater[0])}`');
+    expect(line).toContain('aria-label={toWater.length === 1 ? (prefs.numberFirst ? `Water ${accNo(toWater[0])} ${plantLabel(toWater[0])}` : `Water ${lead(toWater[0])}, ${accNo(toWater[0])}`) : undefined}');
   });
 });

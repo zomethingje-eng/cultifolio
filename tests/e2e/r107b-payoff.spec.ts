@@ -53,7 +53,7 @@ test('r107b 1: a plant just added opens on its space\'s coldest beside the avera
   await addFromSpecies(page, 'East sill');
   const card = page.locator('#payoff');
   await expect(card.locator('h2')).toHaveText('Your plant against its habitat');
-  await expect(page.locator('#payoff-line')).toHaveText("Your East sill's coldest night, 2 °C, is 4.2 °C cooler than the average coldest night of the year where it grows wild (6.2 °C).");
+  await expect(page.locator('#payoff-line')).toHaveText("Your East sill's coldest night, 2 °C, is 4.2 °C colder than the average coldest night of the year where it grows wild (6.2 °C).");
   await expect(card).not.toContainText(/should|too cold|protect/i);
   await page.reload(); await ready(page);
   await expect(page.locator('h1.sci')).toBeVisible();

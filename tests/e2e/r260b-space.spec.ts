@@ -30,11 +30,12 @@ async function open(page: Page) {
   ], Date.now() - 20 * DAY, 'r260bbbbbbbbb001');
 }
 
-/** The page's words above the plant list's heading, as read (hidden text left out). */
+/** The page's words above the plant list's heading, as read (hidden text left out). Round 378's table stands between the
+ *  two and says the space's figure once more, as Design's reply 14 draws it ("Its coldest night: 5 °C"): cut at its heading. */
 async function aboveThePlants(page: Page) {
   return page.evaluate(() => {
     const lines = (document.querySelector('main') as HTMLElement).innerText.split('\n');
-    const at = lines.findIndex((l) => /^plants( \(including spaces inside\))?$/i.test(l.trim()));
+    const at = lines.findIndex((l) => /^(plants( \(including spaces inside\))?|beside each plant's habitat)$/i.test(l.trim()));
     return (at < 0 ? lines : lines.slice(0, at)).join('\n');
   });
 }
