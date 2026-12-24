@@ -1,0 +1,30 @@
+# Round 383: the site in a visitor's hands (24 December 2026)
+
+Two outside reviews of the live site (23 December 2026) found its facts sound and its good parts hard to reach, most of all on a phone. Design's
+reply 14 and the reviewer's reply 91 ruled on what to build. Four parts, made side by side as rounds 378 to 381 and joined here.
+
+- **Round 378, a growing space beside its plants' habitats.** A table on each space's page: the plant, its habitat's figure with its span, and how
+  far this space is from it. What cannot be compared stands last with its reason. My plants and Today lead with a plant's everyday name.
+- **Round 379, the first screen of a phone.** The front page's plant stands straight after the search; a species page opens with its first quoted sentence, its
+  source named, and Add under the six figures. The comparison box shows two marks on one line, with no red or green. The count of sentences written by AI is gone;
+  the sentence under the search stays.
+- **Round 380, whose months.** A reader who has not said where they grow is given the habitat's own months, its hemisphere named; before, they were read as
+  northern. Compare gives every species its habitat's own months. A new plant's day starts empty. Where plants are saved, and what erases them, is said plainly.
+- **Round 381, names, photographs and terms.** What Kew's World Checklist accepts within a species is "Includes", not another name for it. A photograph opens
+  larger on the page with its credit, its licence and a link to its source. A dotted word opens its meaning in a sheet on a phone.
+- **The offline install** lists 275 build files where it listed 267: eight more, every one the code of a page of the collection (r80u offline 2).
+- **Pages older than Kew's list of parts** say what the list says once their Kew step has run again on this code.
+
+- **After Design's reply 15 and the reviewer's reply 97:** the quotation is cut after a whole word; Add, Add to wanted, Compare, Sow seed and Share stand together
+  under the six figures; each mark of the comparison box is named. GBIF's name that repeats the species' own is said as found, "Kew's checklist does not accept it", and
+  not as its typical part. Safari's seven days are said as WebKit counts them. "Colder" is the word everywhere, where the box said "cooler".
+
+Tests: r378a to r378d, r379a to r379e, r380a to r380d, r381a to r381d, r383a.
+
+## A position in a quoted text (r383b)
+
+The finished export was read back before it was sent anywhere. One of 73,372 pages, an orchid in Appendix II, quoted a Wikipedia sentence that gives a village's position to
+six decimals. For a plant whose places are rounded, a position written out in the quotation is now left out and marked "[…]", on the page, in the page's data and in the export.
+The export's own read-me said each species file was "exactly as the build wrote it"; it now says what is rounded and what is left out. The check of the export
+(`scripts/dev/r375-zip-check.py`) counted region boxes, times of day, the weather grid's centres and other plants' own markers as finds; it now tells them apart, by field and by row.
+A wider search, degrees and minutes and words such as latitude with it, read all 9,521 pages whose places are rounded and found no other.
