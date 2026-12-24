@@ -1964,6 +1964,9 @@
     .phpill { right: 10px; bottom: 10px; }
     .idcard { margin-top: 8px; } /* round 269: 12 px, and the name's 4 px under it, until the identity line */
     .idcard h1.sci { margin: 2px 0 2px; }
+    /* Round 383: the author on a line of its own. After a name of a certain length it stood beside it in the fallback face and under it in
+       the web font, so the page below moved by a line as the font came (GitHub's WebKit, r379b 6). */
+    .idcard h1.sci :global(.auth) { display: block; line-height: 1.35; }
     .idcard .vern { font-size: var(--fs-md); }
     .chips { margin-top: 6px; gap: 6px; }
     .chip { min-height: 30px; padding: 0 10px; }

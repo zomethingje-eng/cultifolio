@@ -11,15 +11,17 @@
  * 4. A page with no quotation draws nothing there.
  * 5. With nothing written by growers, one line on a phone, its last words the link; the card on a desktop.
  * 6. Nothing on the first screens moves as the page opens, for a visitor and for a reader who grows the plant.
+ * 7. Nor do they as the web fonts come, at six phone widths, from the faces of a machine without Segoe UI and Georgia.
  *
  * On f5dfdb10: 1 FAILED (no sentence; Add under From growers), 3 FAILED (no sentence), 5 FAILED (the card on a phone).
  * 6 for a reader who grows the plant FAILED too, for want of the Add it waits for. 2, 4 and 6 for a visitor passed, and hold.
+ * On 73971c23: 7 FAILED (a line under the plant's name, or in the cold card, more or fewer).
  */
 import { test, expect, type Page } from '@playwright/test';
 import { servePhotos } from './r62w-shapes';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
-import { positionsFromStart, positionMoves } from './helpers/positions';
+import { positionsFromStart, positionMoves, startPositions } from './helpers/positions';
 
 test.use({ serviceWorkers: 'block', locale: 'en-GB' });
 test.beforeEach(async ({ page }) => { await servePhotos(page); });
@@ -114,13 +116,12 @@ test('r379b 4: no quotation, nothing there', async ({ page }) => {
 });
 
 test('r379b 5: From growers, one line on a phone and the card on a desktop, until a report is there', async ({ page }) => {
-  await open(page, 390, 844);
+  await open(page, 390, 844, '/species/refusia-testii'); // the fixture's plant that no file posts a report on (r161a)
   const card = page.locator('#growers-card');
-  // Other tests publish reports while this one runs, on another plant; here the page says what it was served.
   await expect(card.locator('.gwide')).toBeHidden();
   expect((await card.innerText()).replace(/\s+/g, '')).toBe('Fromgrowers:noneforthisplantyet.Writethefirst'); // the engines put the parts' spaces differently
   const link = card.getByRole('link', { name: 'Write the first' });
-  await expect(link).toHaveAttribute('href', '/growers/write?species=copiapoa-cinerea');
+  await expect(link).toHaveAttribute('href', '/growers/write?species=refusia-testii');
   const tall = (await card.boundingBox())!.height;
   expect(tall, 'one line').toBeLessThan(30);
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -148,5 +149,30 @@ for (const grows of [false, true])
     // The faces are scaled to one width, not one height: in WebKit the page settles by 3 px as they come, never a line.
     const m = await positionMoves(page, browserName === 'chromium' ? 2 : 4);
     expect(m.frames, 'frames recorded').toBeGreaterThan(5);
+    expect(m.moves.map((x) => `${x.sel} ${x.from.top} -> ${x.to.top}`)).toEqual([]);
+  });
+
+/**
+ * The faces a page is first drawn in differ by machine: Segoe UI and Georgia on Windows, Helvetica or Arial and Times on an iPhone, a Mac and
+ * GitHub's Linux. A line that fits its card in one and not in the other moved the page below it as the web font came, and only
+ * GitHub's run saw it. Here Windows' own faces are hidden, and the web fonts come late.
+ */
+const WEB_FACE = () => [...document.fonts].some((f) => /^["']?Source Sans 3["']?$/.test(f.family) && f.status === 'loaded'); // Safari's fonts.check is true of a face not come
+for (const w of [360, 375, 390, 393, 412, 430])
+  test(`r379b 7: nothing at the top moves as the fonts come, from the faces of a machine without Segoe and Georgia (${w} px)`, async ({ page, browserName }) => {
+    await page.setViewportSize({ width: w, height: 1400 });
+    await page.route((u) => u.pathname.endsWith('.css') || u.pathname === PAGE, async (r) => {
+      const a = await r.fetch();
+      await r.fulfill({ response: a, body: (await a.text()).replace(/local\((['"]?)(Segoe|Georgia|Roboto)[^)]*\)/g, 'local("No Such Face")') });
+    });
+    let come!: () => void; const late = new Promise<void>((r) => { come = r; });
+    await page.route(/\.woff2(\?|$)/, async (r) => { await late; await r.continue(); });
+    await page.goto(PAGE, { waitUntil: 'commit' }); await ready(page); // styled and started, in the fallback faces
+    expect(await page.evaluate(WEB_FACE), 'the web font has not come yet').toBe(false);
+    await startPositions(page, ['#first-quote', '#how-we-know', 'dl.six', '#top-add']);
+    come();
+    await page.waitForFunction(WEB_FACE); await page.waitForFunction(() => document.fonts.status === 'loaded');
+    const m = await positionMoves(page, browserName === 'chromium' ? 2 : 4);
+    expect(m.frames, 'frames recorded').toBeGreaterThan(0);
     expect(m.moves.map((x) => `${x.sel} ${x.from.top} -> ${x.to.top}`)).toEqual([]);
   });

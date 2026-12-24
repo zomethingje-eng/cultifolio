@@ -28,3 +28,11 @@ six decimals. For a plant whose places are rounded, a position written out in th
 The export's own read-me said each species file was "exactly as the build wrote it"; it now says what is rounded and what is left out. The check of the export
 (`scripts/dev/r375-zip-check.py`) counted region boxes, times of day, the weather grid's centres and other plants' own markers as finds; it now tells them apart, by field and by row.
 A wider search, degrees and minutes and words such as latitude with it, read all 9,521 pages whose places are rounded and found no other.
+
+## What GitHub's run found (r379b 7)
+
+GitHub's machines draw a page first in Liberation, which is as wide as an iPhone's Helvetica and Times; this PC draws it in Segoe UI and Georgia. In the first, two lines at the top of a
+phone's species page took a line more or fewer than in the web font: the author beside or under the plant's name, and "39 yearly lows · NASA POWER" on the cold card. So the page below moved by
+16 or 33 px as the font came. On a phone the author now has a line of its own, the source of the cold figure has one everywhere, and each card's words keep two lines' room. The test
+hides Windows' own faces and reads six phone widths, so the PC sees it too. Left as it is: under the first screen, two sentences can still take a line more in one face at 360, 393 and 430 px.
+Another failure was the test's: it read "none for this plant yet" on a plant that other tests post reports on.
