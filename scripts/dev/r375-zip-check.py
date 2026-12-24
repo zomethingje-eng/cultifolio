@@ -33,7 +33,8 @@ def fine(o, path=''):
             la, lo = float(m[1]), float(m[2])
             if not grid(la, lo): yield path + ' (words)', la, lo
 
-CHANCE = re.compile(r'\.box(es\[\])?\.[nsew]$|\.at$|^climate\.src\.extremes$|^upstream\.climate\.extremes\.detail$|^hardiness\.src$')
+CHANCE = re.compile(r'\.box(es\[\])?\.[nsew]$|\.at$|^climate\.src\.extremes$|^upstream\.climate\.extremes\.detail$|^hardiness\.src$'
+                    r'|^built$|^climate\.extremes\.frostDaysPerYear$|^koppen\.summerShare$')
 def leaves(o, path=''):
     if isinstance(o, dict):
         for k, v in o.items(): yield from leaves(v, f'{path}.{k}' if path else k)
@@ -50,8 +51,9 @@ def one(names):
         if not listed(d): continue
         n['listed'] += 1
         before = {(a, b) for _, a, b in fine(d)}; n['stored positions finer than 0.1'] += len(before)
-        # Each number of a stored fine position, as text, looked for in every field given out. Three kinds of field hold other things and meet
-        # one by chance: the boxes of Kew's regions, the times a source answered, and the weather cell's own centre (round 383, each seen).
+        # Each number of a stored fine position, as text, looked for in every field given out. These fields hold other things and meet
+        # one by chance, each seen: the boxes of Kew's regions, the times a source answered, the weather cell's own centre (round 383), and the
+        # seconds a page was built at, its frost days a year and its summer share of rain (round 385: six, three and one).
         f = {repr(x) for p in before for x in p if dec(x) > 2}
         for path, x in leaves(out):
             if CHANCE.search(path) or not (hit := {m for m in re.findall(r'(?<![\d.])-?\d+\.\d{3,}(?!\d)', x) if m in f}): continue

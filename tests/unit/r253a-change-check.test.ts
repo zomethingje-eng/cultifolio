@@ -106,12 +106,15 @@ describe('r253a 3: --index runs the check', () => {
     expect(taken.status, taken.stderr).toBe(0);
     expect(taken.stdout).toMatch(/the change check: 1 pages' own figures moved with no step writing them/);
     expect(taken.stdout).not.toContain('the change check: the figures of ');
+    expect(taken.stdout).toMatch(/the parts check: 0 parts of a page held by fewer pages than at the index of [0-9-]+ [0-9:]+ UTC\n/); // round 385: counted by the index that is written
     expect(readFileSync(join(dir, LEDGER_FILE), 'utf8')).toBe('');
     // Nothing changed since: the same index, said as 0.
     const fourth = run(dir);
     expect(fourth.status, fourth.stderr).toBe(0);
     expect(fourth.stdout).toContain("the change check: 0 pages' own figures moved with no step writing them");
     expect(fourth.stdout).toContain('the change check: 0 pages whose change stamp moved with no step writing them');
+    // Round 385: said on the short path too, where no dossier changed: the daily plan's review reads the line on every run.
+    expect(fourth.stdout).toContain('the parts check: 0 parts of a page held by fewer pages than at the index of ');
   }, 360_000);
 
   it('the daily plan\'s review checks both counts', () => {

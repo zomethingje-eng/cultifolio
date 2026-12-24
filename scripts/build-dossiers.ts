@@ -267,7 +267,7 @@ import { makeFetcher, restingFetcher, fixtureFetcher, isThrottle, gbifTaxonomyAs
 import { dayCached, type DayStore } from '../src/lib/dossier/day-cache';
 import { dayBudget, INAT_DAY_BUDGET } from '../src/lib/dossier/day-budget';
 import { writeAtomic, setWriteLedger, ledgerHeld } from './write-atomic';
-import { figuresOf, compareFigures, ledgerKeys, movesWords, movesText, FIGURES_FILE, MOVES_FILE, LEDGER_FILE, HELD_FILE, type Figures } from './index-moves';
+import { figuresOf, compareFigures, heldParts, lostParts, lostWords, ledgerKeys, movesWords, movesText, FIGURES_FILE, MOVES_FILE, LEDGER_FILE, HELD_FILE, type Figures } from './index-moves';
 import { writeProduct, checkProducts, productsSentence } from './product-files';
 import { writeExamplesFixture } from './about-examples';
 import { loadKewInfra } from './kew-infra-load';
@@ -897,9 +897,10 @@ const stampedKeys = new Set<string>();
  * Round 253, the change check (scripts/index-moves.ts): this index's figures against the last index's, for the pages no
  * step wrote since; said, listed in index-moves.txt, then kept for the next index, and the ledger emptied.
  */
+let partsHeld: Record<string, number> = {};
 function changeCheck(index: ReadonlyArray<IndexEntry>): void {
   const at = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
-  const now = figuresOf(index, at);
+  const now = figuresOf(index, at, partsHeld);
   const before = (() => { try { return existsSync(FIGURES_FILE) ? (JSON.parse(gunzipSync(readFileSync(FIGURES_FILE)).toString('utf8')) as Figures) : null; } catch (e) { console.error(`  the change check: ${FIGURES_FILE} could not be read (${e instanceof Error ? e.message : String(e)}), so nothing is compared this time`); return null; } })();
   const written = existsSync(LEDGER_FILE) ? ledgerKeys(readFileSync(LEDGER_FILE, 'utf8')) : new Set<string>();
   if (!before) console.log(`  the change check: not run, no figures kept by an earlier index (${FIGURES_FILE}); this index's are kept for the next`);
@@ -907,11 +908,13 @@ function changeCheck(index: ReadonlyArray<IndexEntry>): void {
     const m = compareFigures(before, now, written, stampedKeys);
     for (const line of movesWords(m, before.at)) console.log(line);
     writeFileSync(MOVES_FILE, movesText(m, before.at, at));
+    console.log(lostWords(before, partsHeld)); // round 385: a part of the page a walk dropped
+    const lost = lostParts(before.fields, partsHeld);
     // Round 254: a finding is held until it has been read. An index run inside a step (a fill's own) replaced the kept
     // figures, so the plan's own index, the one its review reads, compared only with it: the 12 December run's 19 moves
     // were found at 02:40 and gone from the review. While pages moved with no step writing them, the figures and the
     // ledger kept stay as they are, so every later index names the same pages, until --accept-moves takes this index's.
-    if ((m.moved.length || m.unwrittenStamps.length) && !acceptMoves) {
+    if ((m.moved.length || m.unwrittenStamps.length || lost.length) && !acceptMoves) {
       console.log(`  the change check: the figures of ${before.at} and the ledger are kept until these are read; index-moves.txt lists them; --index --accept-moves takes this index's`);
       writeFileSync(HELD_FILE, `${before.at}\n`);
       return;
@@ -937,6 +940,7 @@ function scanDossiers(stamp = false): Array<IndexEntry & { status?: string }> {
   unreadable = [];
   aliases = [];
   c5.entries = c5.low = c5.rain = c5.night = c5.group = c5.life = c5.carried = c5.fromDossier = 0;
+  partsHeld = {};
   for (const f of readdirSync(dir)) {
     if (!DOSSIER_FILE.test(f)) continue;
     try {
@@ -944,6 +948,7 @@ function scanDossiers(stamp = false): Array<IndexEntry & { status?: string }> {
       const st = stamp ? restamp(d, today(), sha1) : null;
       if (st) { d.changed = st; ledgerHeld(() => writeAtomic(`${dir}/${f}`, JSON.stringify(d))); stamped++; stampedKeys.add(d.key); }
       out.push(indexEntry(d));
+      for (const k of heldParts(d as unknown as Record<string, unknown>)) partsHeld[k] = (partsHeld[k] ?? 0) + 1;
       for (const x of d.occurrences.keys ?? []) if (x.slug) aliases.push({ slug: x.slug, key: d.key });
       // GBIF's name for the page's key, where Kew's heads the page: the sheets answer a plant of that key by it (round eighty-five; review-c C4).
       const viaGbif = gbifAliasOf(d);
@@ -3159,6 +3164,7 @@ function writeIndexFromDisk(): void {
     // ledger is kept for the index that is written.
     console.log(`  the change check: 0 pages' own figures moved with no step writing them: the index is as the last --index wrote it, from the same dossiers and the same code`);
     console.log(`  the change check: 0 pages whose change stamp moved with no step writing them: no dossier changed since that index`);
+    console.log(`  the parts check: 0 parts of a page held by fewer pages than at the index of ${same.at.replace('T', ' ').slice(0, 16)} UTC: no dossier changed since it`);
     console.log(`  the index, its products and the manifest are as written ${same.at.replace('T', ' ').slice(0, 16)} UTC: no dossier and none of the builder's code has changed since, so they are not written again (delete ${INDEX_STAMP} to write them anyway)`);
     // The browse pages' two files as the manifest on disk names them (round eighty-seven).
     const m = (() => { try { return JSON.parse(readFileSync(`${corpusDir}/manifest.json`, 'utf8')) as Manifest; } catch { return null; } })();

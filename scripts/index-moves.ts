@@ -31,7 +31,28 @@ export const LEDGER_FILE = 'corpus-writes.txt';
 /** Round 254: present while a finding is held (the figures and ledger kept until --accept-moves). */
 export const HELD_FILE = 'corpus-figures.held';
 
-export type Figures = { at: string; pages: Record<string, Record<string, unknown>> };
+/** `fields` (round 385): how many pages hold each part of a page's file (`heldParts`). Absent: figures kept by an index before it. */
+export type Figures = { at: string; pages: Record<string, Record<string, unknown>>; fields?: Record<string, number> };
+
+/** The parts a page's file holds: every field of it with something in it. An empty list or object is not held. Pure. */
+export function heldParts(d: Record<string, unknown>): string[] {
+  return Object.keys(d).filter((k) => { const x = d[k]; return x !== undefined && x !== null && !(typeof x === 'object' && Object.keys(x as object).length === 0); });
+}
+
+/**
+ * Round 385: a part of the page fewer pages hold than at the index before, whoever wrote them. The change check above leaves
+ * out the pages a step wrote, and a walk writes every page: the walks of 22 and 23 December 2026 dropped the type specimen's
+ * line from 97% of them and no check said so. A fall of more than one in a hundred, and of more than ten pages, is a loss to read.
+ */
+export function lostParts(before: Record<string, number> | undefined, now: Record<string, number>): Array<{ part: string; was: number; is: number }> {
+  if (!before) return [];
+  return Object.entries(before).map(([part, was]) => ({ part, was, is: now[part] ?? 0 })).filter((x) => x.was - x.is > Math.max(10, x.was / 100)).sort((a, b) => b.was - b.is - (a.was - a.is) || (a.part < b.part ? -1 : 1));
+}
+export function lostWords(before: Figures, now: Record<string, number>): string {
+  if (!before.fields) return `  the parts check: not run, the index of ${before.at} kept no counts of them; this index's are kept for the next`;
+  const l = lostParts(before.fields, now);
+  return `  the parts check: ${l.length} parts of a page held by fewer pages than at the index of ${before.at}${l.length ? `: ${l.map((x) => `${x.part} ${x.was} before, ${x.is} now`).join('; ')}` : ''}`;
+}
 export type Moves = {
   compared: number;
   written: number;
@@ -53,14 +74,14 @@ export type Moves = {
 const CROSS = new Set<string>(CROSS_FIELDS);
 
 /** A page's figures as the check keeps them: every field of its index entry, the key apart. */
-export function figuresOf(index: ReadonlyArray<IndexEntry>, at: string): Figures {
+export function figuresOf(index: ReadonlyArray<IndexEntry>, at: string, fields?: Record<string, number>): Figures {
   const pages: Record<string, Record<string, unknown>> = {};
   for (const e of index) {
     const o: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(e)) if (k !== 'key' && v !== undefined) o[k] = v;
     pages[e.key] = o;
   }
-  return { at, pages };
+  return { at, pages, ...(fields ? { fields } : {}) };
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);

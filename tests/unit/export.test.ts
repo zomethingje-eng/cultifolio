@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { buildBundle, type Corpus } from '../../scripts/export-corpus-lib';
+import { Dossier as DossierShape } from '$dossier/schema';
 
 function fixtures(): Corpus {
   const index = JSON.parse(readFileSync('fixtures/dossiers/index.json', 'utf8'));
@@ -55,5 +56,10 @@ describe('dataset bundle', () => {
     expect(b.files['README.md']).not.toContain('Nothing in it was written by a person');
     expect(b.files['README.md']).toContain("its one piece of prose is each species' Wikipedia summary");
     for (const s of ['GBIF', 'World Checklist', 'CHELSA', 'NASA POWER', 'Wikipedia', 'iNaturalist', 'OpenAlex', 'CC BY-SA']) expect(b.files['LICENSE.md']).toContain(s);
+    // Round 385: every part of a species file is named with its source and terms. On db80d8ea thirteen were not, eight of them other people's data
+    // (Kew's risk predictions, ChromoDB, WFO, CITES, RESOLVE, ETOPO, the type specimens, the flowering counts): this check FAILED.
+    for (const k of Object.keys(DossierShape.entries)) expect(b.files['LICENSE.md'], k).toMatch(new RegExp('`' + k + '[.`]'));
+    for (const s of ['elevationRange', 'ecoregions', 'snowDays', 'freezeThaw', 'place', 'extremes']) expect(b.files['LICENSE.md'], s).toContain('`climate.' + s + '`');
+    expect(b.files['LICENSE.md']).toContain('IUCN Red List categories that https://example.test shows are not in this bundle');
   });
 });

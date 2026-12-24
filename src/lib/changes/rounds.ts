@@ -111,6 +111,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 385,
+    date: '2026-12-24',
+    reader: 'The line on a plant\'s type specimen, missing from the species pages for about a day and a half, is back.',
+    lines: [
+      'Rebuilding every page on 22 and 23 December dropped the line. It is back from the same GBIF file, and 71,355 of the 71,367 pages that had been read for it say what they said before.',
+      '2,000 newer pages have been read for a type specimen for the first time. 15,752 pages now name one.',
+      'Each index of the site now counts the pages that hold each part, so a part that goes missing is seen before it is published.'
+    ]
+  },
+  {
     n: 383,
     date: '2026-12-24',
     reader: 'A phone shows the plant first, a growing space stands beside its plants\' habitats, and no month is called yours unasked.',

@@ -204,18 +204,38 @@ The bundle carries data from the sources below unchanged or lightly reshaped. Ea
 | \`name\`, \`ids\`, synonyms, vernacular names | GBIF Backbone Taxonomy | CC BY 4.0 |
 | vernacular names whose \`source\` is \`Wikidata\` (a page's Wikidata item, P1843; round eighty) | Wikidata | CC0 1.0 |
 | \`occurrences.open\` (coordinates; each row's last field is its own licence code: \`cc0\`, \`by\` or \`by-sa\`) | GBIF occurrence records, dataset-by-dataset; the download DOI is under \`upstream\` | CC0 1.0, CC BY 4.0 or CC BY-SA 4.0 per record, as coded. CC BY-NC records were used to find the marker and the envelope and are not included. |
-| \`distribution\` (regions, boxes) | World Checklist of Vascular Plants, Royal Botanic Gardens, Kew (Govaerts et al.) | CC BY 3.0 |
+| \`name.kew\` (and the name and authors at the head of \`name\` where \`name.gbif\` stands beside them), \`infra\`, \`parents\`, \`elsewhere.published\` (Kew's names, what it accepts within a species, a hybrid's parents, where a name was published) and \`distribution\` (regions, boxes) | World Checklist of Vascular Plants, Royal Botanic Gardens, Kew (Govaerts et al.) | CC BY 3.0 |
 | \`climate.months\`, \`climate.p10\`, \`climate.p90\`, \`climate.annualRain\` and \`climate.csv\` | CHELSA V2.1 (Karger et al.), read at every cell holding an in-range record | CC0 1.0 |
+| \`climate.snowDays\`, \`climate.freezeThaw\` | CHELSA V2.1, as above | CC0 1.0 |
+| \`climate.elevationRange\` | ETOPO 2022 (NOAA) | Public domain (United States Government) |
+| \`climate.ecoregions\` | RESOLVE Ecoregions 2017 (Dinerstein et al. 2017) | CC BY 4.0 |
+| \`climate.place\` | Natural Earth | Public domain |
 | \`climate.extremes\` | NASA POWER daily data | Public domain (United States Government) |
 | \`summary.text\` | Wikipedia, the article named in \`summary.url\` | CC BY-SA 4.0. Reuse of the text carries share-alike. Delete the \`summary\` field for a bundle free of it. |
 | \`photos\` (URL, credit, licence; no image files) | iNaturalist, GBIF and Wikimedia Commons, per photo | The licence named on each record: CC0, public domain (\`pd\`, not a CC0 waiver), CC BY or CC BY-SA. The image itself is the photographer's and is not redistributed here. |
-| \`literature\` | OpenAlex | CC0 1.0 |
+| \`literature\`, \`literatureCounts\` | OpenAlex | CC0 1.0 |
+| \`risk\` (a model's prediction, never an assessment) | Bachman et al. 2024, Royal Botanic Gardens, Kew, on Zenodo (https://doi.org/10.5281/zenodo.10605228) | CC BY 4.0 |
+| \`cites\` | The CITES Appendices, transcribed by hand; \`cites.validFrom\` gives their day | The Convention's text; no Species+ data |
+| \`chromosomes\` | ChromoDB, IAPT/IOPB chromosome data, version 3.1 (https://doi.org/10.5281/zenodo.24057855) | CC BY 4.0 |
+| \`nameAgreement\` | WFO Plant List, release 2026-06 (https://doi.org/10.5281/zenodo.20782718) | CC0 1.0 |
+| \`elsewhere.wikidata\` (the item's identifiers in other registers) | Wikidata | CC0 1.0 |
+| \`type\` (a type specimen's herbarium, year and record) | GBIF type specimens (https://doi.org/10.15468/dl.mmhn4x) | CC0 1.0 or CC BY 4.0 per record |
+| \`flowering\` (counts by month; no observation is copied) | iNaturalist's research-grade observations, from the GBIF download \`flowering.doi\` names or, where it names none, iNaturalist's API | Counts only; the observations keep their observers' CC0, CC BY and CC BY-NC |
+| \`listed\` (counts alone) | iNaturalist's open data, on the days it names | Counts only; no observation is copied |
+
+\`centroid\`, \`hardiness\` and \`koppen\` are worked out from the parts above. \`links\`, \`upstream\`, \`key\`, \`slug\`, \`v\`, \`built\`, \`builtBy\` and \`changed\` are the build's own.
+
+The IUCN Red List categories that ${opts.homepage} shows are not in this bundle: they are shown there with IUCN's written permission, which does not cover reuse.
 
 ## Citations
 
 GBIF.org. GBIF Backbone Taxonomy and occurrence downloads; each species file names its download DOI under \`upstream\`.
 
 Govaerts R, Nic Lughadha E, Black N, Turner R, Paton A. The World Checklist of Vascular Plants, a continuously updated resource for exploring global plant diversity. Scientific Data 8, 215 (2021). Royal Botanic Gardens, Kew.
+
+Bachman SP, Brown MJM, Leão TCC, Nic Lughadha E, Walker BE. Extinction risk predictions for the world's flowering plants to support their conservation. New Phytologist 242, 797 (2024). Data: https://doi.org/10.5281/zenodo.10605228.
+
+Dinerstein E, Olson D, Joshi A, et al. An ecoregion-based approach to protecting half the terrestrial realm. BioScience 67, 534 (2017).
 
 Karger DN, Conrad O, Böhner J, et al. Climatologies at high resolution for the earth's land surface areas. Scientific Data 4, 170122 (2017). CHELSA V2.1.
 

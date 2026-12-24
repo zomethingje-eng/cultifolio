@@ -9,13 +9,15 @@
  *   - `elsewhere.wikidata` only while the page's Wikidata item is the one read;
  *   - `elsewhere.published`, `parents` and `infra` (round 356; Kew's file's) as they were; a walk given Kew's file reads them again after
  *     deriving the pages (`fillKewPublished`), which corrects them where Kew's entry changed.
+ *   - `type` (round 385; round 278's fill): while the page is the one it was read for. The fill was never named here, so the walks of 22 and
+ *     23 December 2026 left the line on 3% of the pages. It names the download and the day it was read; `--fill types` reads it again.
  *
  * A field this build already holds is left as it is. Pure.
  */
 import type { Dossier } from './schema';
 import { literatureOff } from './sources/openalex';
 
-type Carried = Pick<Dossier, 'ids'> & Partial<Pick<Dossier, 'flowering' | 'elsewhere' | 'parents' | 'infra'>>;
+type Carried = Pick<Dossier, 'ids'> & Partial<Pick<Dossier, 'key' | 'flowering' | 'elsewhere' | 'parents' | 'infra' | 'type'>>;
 
 export function carryLinks(prev: Carried | null | undefined, d: Carried): void {
   if (!prev) return;
@@ -27,6 +29,7 @@ export function carryLinks(prev: Carried | null | undefined, d: Carried): void {
   if (wd || pub) d.elsewhere = { ...(d.elsewhere ?? {}), ...(wd ? { wikidata: wd } : {}), ...(pub ? { published: pub } : {}) };
   if (!d.parents && prev.parents) d.parents = prev.parents;
   if (!d.infra && prev.infra) d.infra = prev.infra;
+  if (!d.type && prev.type && prev.key === d.key) d.type = prev.type;
 }
 
 type WithPapers = Pick<Dossier, 'name' | 'literature' | 'upstream'> & Partial<Pick<Dossier, 'literatureCounts'>>;
