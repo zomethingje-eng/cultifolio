@@ -44,10 +44,12 @@ export function notesLine(detail: string | undefined): string {
     const k = n(out[1]);
     parts.push(`${num(k)} ${k === 1 ? 'record' : 'records'} ${said(k)} own notes say the plant was planted or tended (${out[2]}; word list ${out[3]}).`);
   }
+  // Round 382: said in full where nothing before it names the notes ("such notes" stood alone under the map).
+  const such = () => (parts.length ? 'such notes' : 'notes that say it was planted');
   const unreadFile = UNREAD_FILE.exec(d);
   if (unreadFile) {
     const m = n(unreadFile[1]);
-    parts.push(`${num(m)} ${m === 1 ? 'record was' : 'records were'} not checked for such notes.`);
+    parts.push(`${num(m)} ${m === 1 ? 'record was' : 'records were'} not checked for ${such()}.`);
   }
   if (unread) {
     const m = n(unread[1]);
@@ -55,6 +57,6 @@ export function notesLine(detail: string | undefined): string {
   }
   const clauses = d.split('; ');
   if (clauses.includes(NOT_CHECKED_SEARCH)) parts.push("Its records from GBIF's search were not checked for such notes.");
-  else if (clauses.includes(NOT_CHECKED_ALL)) parts.push('Its records were not checked for such notes.');
+  else if (clauses.includes(NOT_CHECKED_ALL)) parts.push(`Its records were not checked for ${such()}.`);
   return parts.join(' ');
 }

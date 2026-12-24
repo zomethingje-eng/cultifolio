@@ -27,7 +27,7 @@ export interface Sample {
 
 /** The page's sample from the keys it read (its own first), or undefined where no key read from the download exceeds the cap. */
 export function sampleOf(read: ReadonlyArray<{ key: number; held?: Held }>): Sample | undefined {
-  const over = read.filter((r): r is { key: number; held: Held } => !!r.held && r.held.n > r.held.cap);
+  const over = read.filter((r): r is { key: number; held: Held } => !!r.held && (r.held.inside ?? r.held.n) > r.held.cap);
   if (!over.length) return undefined;
   const seen = new Set<number>();
   const keys = over.filter((r) => (seen.has(r.key) ? false : (seen.add(r.key), true))).map((r) => ({ key: r.key, n: r.held.n }));

@@ -225,6 +225,8 @@ export const Occurrences = v.object({
    * record in forty by GBIF's own record number (`sample`) or every record in the native countries (`native`). Absent: any other page.
    */
   part: v.optional(v.picklist(['sample', 'native'])),
+  /** Round 382 (the reviewer's reply 98): a `native` page's records in the native countries (`held`), and those of them inside the native range (`inside`), which alone were drawn from. */
+  cut: v.optional(v.object({ held: v.number(), inside: v.number() })),
   /**
    * Round 344 (`sample.ts`): each GBIF key the page read from a download whose records there exceed the most it reads of
    * one key (`cap`, 2,000), with how many the download holds under it, the page's own key first. Absent: no key over the

@@ -10,7 +10,7 @@ import { createInterface } from 'node:readline';
 import { unzipSync, strFromU8 } from 'fflate';
 import { wcvpLicenceProblem } from '../src/lib/dossier/wcvp-licence';
 import { kewAreaCheck } from '../src/lib/dossier/tdwg';
-import { WcvpIndex, OccIndex, type Thin, MediaIndex, parseWcvpName, parseWcvpDist, occHeader, parseOccRow, parseMediaRow, wcvpExtractedDay, downloadDay, ownText } from '../src/lib/dossier/bulk';
+import { WcvpIndex, OccIndex, type Thin, type Inside, MediaIndex, parseWcvpName, parseWcvpDist, occHeader, parseOccRow, parseMediaRow, wcvpExtractedDay, downloadDay, ownText } from '../src/lib/dossier/bulk';
 import { USER_AGENT } from '../src/lib/dossier/fetch';
 import { parseFloweringRows, type FloweringTable, type FloweringDownload } from '../src/lib/dossier/flowering-gbif';
 
@@ -248,7 +248,7 @@ const notBackboneKey = (raw: string | undefined) => !!raw && !/^\d+$/.test(raw.t
  * occurrence.csv is read too, for the small case. The same records give the same sample and the same photographs by
  * either form: the reader reads each column by its name, in any order and either case.
  */
-export async function loadOccurrences(dir: string, cap = 2000, wanted?: Set<number>, under?: ReadonlyMap<number, readonly number[]>, opts: { cache?: 'off' | 'read' | 'readwrite'; thin?: Thin } = {}): Promise<{ occ: OccIndex; media: MediaIndex | null; format: 'dwca' | 'sql' | 'csv'; photos: string; mediaDoi?: string; mediaDay?: string; mediaInat?: boolean } | null> {
+export async function loadOccurrences(dir: string, cap = 2000, wanted?: Set<number>, under?: ReadonlyMap<number, readonly number[]>, opts: { cache?: 'off' | 'read' | 'readwrite'; thin?: Thin; inside?: ReadonlyMap<number, Inside> } = {}): Promise<{ occ: OccIndex; media: MediaIndex | null; format: 'dwca' | 'sql' | 'csv'; photos: string; mediaDoi?: string; mediaDay?: string; mediaInat?: boolean } | null> {
   // A names file with nothing in the download (a handful of extras) should not cost a pass over 28 M rows.
   if (wanted && wanted.size === 0) {
     console.log('  none of these species are in the occurrence download: occurrences will come from the API');
@@ -259,6 +259,7 @@ export async function loadOccurrences(dir: string, cap = 2000, wanted?: Set<numb
   // The bulk cache (round eighty-eight, `bulk-cache.ts`): this read of these files, kept by the build before, read back.
   const mode = opts.cache ?? 'off';
   let key: string | undefined;
+  if (opts.inside && mode !== 'off') throw new Error('records cut to a range are not kept in the bulk cache: its key does not name the range');
   if (mode !== 'off') {
     const files = [...new Set(parts.map((p) => p.file))];
     if (!parts.some((p) => p.media) && existsSync(`${dir}/media.zip`)) files.push(`${dir}/media.zip`);
@@ -273,7 +274,7 @@ export async function loadOccurrences(dir: string, cap = 2000, wanted?: Set<numb
     }
   }
   // A key's records under the key GBIF files it under too, where the build says (round eighty-six, final review M1).
-  const idx = new OccIndex(cap, wanted, under, opts.thin);
+  const idx = new OccIndex(cap, wanted, under, opts.thin, opts.inside);
   idx.doi = parts[0].doi;
   idx.day = downloadDay(parts[0]);
   let format: 'dwca' | 'sql' | 'csv' = 'csv';

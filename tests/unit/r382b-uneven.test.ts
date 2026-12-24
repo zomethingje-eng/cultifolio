@@ -3,10 +3,10 @@
  * more than others is held by the build and said, not written silently. Proves:
  * 1, the old way of reading a species with a million records in one native region and a thousand in another is uneven by
  *    the regions' own counts, and one whose regions hold alike, or that was read whole, is not;
- * 2, either sign is enough, on a reading by regions alone: a quarter of the records in the wrong region, or the middle of
+ * 2, either sign is enough, on a reading by regions alone: 15% of the records in the wrong region, or the middle of
  *    the open records 500 km from that of all;
  * 3, the real builder leaves the page's reading as it was, names it at its end and in drops.txt, and fails.
- * On 63235d95: every test FAILED (the page was written, its cold figure read among the thousand, and nothing said so).
+ * On 63235d95: the file does not load (no $dossier/uneven). 3 run there without 1 and 2 FAILED: the page was written.
  */
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -45,7 +45,7 @@ describe('r382b 1: how far a reading is from the regions\' own counts', () => {
 describe('r382b 2: the two signs', () => {
   const box = (share: number) => [{ n: 1000, read: 1000 * (1 - share) }, { n: 0, read: 1000 * share }];
   it('at the bound and under it', () => {
-    expect(unevenWords([{ key: 1, boxes: box(UNEVEN_SHARE) }], 0)).toMatch(/^25% of the records/);
+    expect(unevenWords([{ key: 1, boxes: box(UNEVEN_SHARE) }], 0)).toMatch(/^15% of the records/);
     expect(unevenWords([{ key: 1, boxes: box(UNEVEN_SHARE - 0.01) }], UNEVEN_KM - 1)).toBeUndefined();
     expect(unevenWords([{ key: 1, boxes: box(0) }], UNEVEN_KM)).toBe('the middle of its open records is 500 km from the middle of all of them');
     expect(unevenWords([{ key: 1 }], 5_000)).toBeUndefined(); // a download's reading is not by regions

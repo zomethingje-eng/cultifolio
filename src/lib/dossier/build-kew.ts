@@ -328,10 +328,11 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
     mark('gbif.occurrences', occ);
     if (occ.status === 'ok' || occ.status === 'none') {
       const rows = occ.status === 'ok' ? occ.data : [];
-      const doi = rows.find((r) => r.downloadDoi)?.downloadDoi;
-      const day = rows.find((r) => r.downloadDay)?.downloadDay;
-      upstream['gbif.occurrences'].detail = [kewKeysWords(extra.keys), ...(doi ? [`GBIF occurrence download https://doi.org/${doi}${day ? `, of ${day}` : ''}`] : []), ...(extra.part ? [READ_WORDS[extra.part]] : []), ...extra.keys.map((x) => extraKeyWords(x, doi))].join('; ');
-      if (doi && day && extra.keys.every((x) => x.from === 'download')) upstream['gbif.occurrences'].asOf = day;
+      // Round 382: the download of their own the most recorded species are read from first.
+      const doi = extra.from?.doi ?? rows.find((r) => r.downloadDoi)?.downloadDoi;
+      const day = extra.from ? extra.from.day : rows.find((r) => r.downloadDay)?.downloadDay;
+      upstream['gbif.occurrences'].detail = [kewKeysWords(extra.keys), ...(doi ? [`GBIF occurrence download https://doi.org/${doi}${day ? `, of ${day}` : ''}`] : []), ...(extra.from ? [READ_WORDS[extra.from.part]] : []), ...extra.keys.map((x) => extraKeyWords(x, doi, extra.from))].join('; ');
+      if (doi && day && extra.keys.every((x) => x.from === 'download' && !x.doi)) upstream['gbif.occurrences'].asOf = day;
       // The day GBIF's search gave the records read from it, where its answers were kept (round eighty-nine).
       const answered = answeredWords(rows);
       if (answered.words) upstream['gbif.occurrences'].detail = [upstream['gbif.occurrences'].detail, answered.words].filter(Boolean).join('; ');
@@ -367,7 +368,7 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
       // The in-range records GBIF's search API gave, by dataset (round eighty-seven), where this build read the records.
       ...(occ.status === 'ok' || occ.status === 'none' ? { api: apiDatasetsOf(r.apiDatasets) } : {}),
       ...(extra.keys.length ? { keys: extra.keys } : {}),
-      ...(extra.part ? { part: extra.part } : {}), // round 382
+      ...(extra.from ? { part: extra.from.part } : {}), // round 382
       // Round 344 (`sample.ts`): the keys whose records in the download exceed what the page reads of one key.
       ...(occ.status === 'ok' && sampleOf(extra.held) ? { sample: sampleOf(extra.held) } : {})
     };

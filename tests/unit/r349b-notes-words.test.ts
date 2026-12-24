@@ -92,7 +92,7 @@ describe('r349b 4: the line under the records map', () => {
     expect(notesLine(t([], 0, 4))).toBe("4 records from GBIF's search were not checked for such notes.");
     expect(notesLine(t([], 0, 1))).toBe("1 record from GBIF's search was not checked for such notes.");
     expect(notesLine(`${base}; ${NOT_CHECKED_SEARCH}`)).toBe("Its records from GBIF's search were not checked for such notes.");
-    expect(notesLine(`${base}; ${NOT_CHECKED_ALL}`)).toBe('Its records were not checked for such notes.');
+    expect(notesLine(`${base}; ${NOT_CHECKED_ALL}`)).toBe('Its records were not checked for notes that say it was planted.'); // round 382: the notes named, where no line before it does
     expect(notesLine(t([['cultivated', 2]], 8, 1))).toBe("2 records were left out because their own notes say the plant was planted or tended (cultivated 2; word list 1.7). 1 record from GBIF's search was not checked for such notes.");
   });
   it('says nothing where nothing was left out, or the page was built before the rule', () => {

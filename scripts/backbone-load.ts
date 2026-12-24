@@ -78,11 +78,10 @@ export async function loadBackbone(file: string, wanted: ReadonlySet<string>): P
       if (!keys.size) return;
       await eachRow(file, (c) => {
         const k = Number(c[C.id]);
-        if (!(k > 0 && k < MAX) || keys.has(k)) return;
-        const up = lineage(k).slice(1);
-        const at = up.find((x) => keys.has(x));
-        if (at === undefined) return;
-        under.set(at, [...(under.get(at) ?? []), usageOfRow(c)]);
+        if (!(k > 0 && k < MAX)) return;
+        // Under every one of them it is filed below, itself one or not (round 382): a name another page reads was given to no
+        // key's exceptions, so 11 records of Kew's Anchusa ovata were read on Anchusa arvensis too.
+        for (const at of lineage(k).slice(1)) if (keys.has(at)) under.set(at, [...(under.get(at) ?? []), usageOfRow(c)]);
       });
     }
   };

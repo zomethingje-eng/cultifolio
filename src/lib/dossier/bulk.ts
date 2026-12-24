@@ -727,6 +727,9 @@ export const OCC_SAMPLE_CAP = 2000;
 /** Round 382: keys of which one record in `oneIn` is taken, by GBIF's own record number, as the sample's download was asked. */
 export type Thin = { oneIn: number; keys: ReadonlySet<number> };
 
+/** Round 382 (the reviewer's reply 98): whether a record lies in the native range of the page a key is read for; undefined for one that another page reads (`givenAway`). */
+export type Inside = (o: GbifOccurrence) => boolean | undefined;
+
 export class OccIndex {
   private by = new Map<number, Rows>();
   private worst = new Map<number, number>(); // per species, the largest hash still inside the cap (Infinity until full)
@@ -736,6 +739,10 @@ export class OccIndex {
    * a download of several parts can hold a record in two, so `heldOf` says nothing for one.
    */
   private held = new Map<number, number>();
+  /** Round 382: of them, those inside the native range, for a key whose records are cut to it before any are drawn (`inside`). */
+  private heldIn = new Map<number, number>();
+  /** And those under its key that are another page's (`givenAway`), in neither count. */
+  private heldAway = new Map<number, number>();
   private cc = new Strings('countryCode', 0xffff);
   private ds = new Strings('datasetKey');
   private est = new Strings('establishmentMeans', 0xffff);
@@ -777,7 +784,7 @@ export class OccIndex {
    * variety's page, which the API path gives it (Salix lucida subsp. lasiandra's 7225949, about 2,306 records, for
    * Salix lasiandra's page k2918186). Read only where the other key is wanted, as every key is.
    */
-  constructor(private cap = 2000, private wanted?: Set<number>, private under?: ReadonlyMap<number, readonly number[]>, private thin?: Thin) {}
+  constructor(private cap = 2000, private wanted?: Set<number>, private under?: ReadonlyMap<number, readonly number[]>, private thin?: Thin, private inside?: ReadonlyMap<number, Inside>) {}
   private isWanted(k: number): boolean {
     return !this.wanted || this.wanted.has(k);
   }
@@ -810,8 +817,11 @@ export class OccIndex {
     this.addMedia(o);
     for (const k of recordKeys(o, this.under)) {
       if (!this.isWanted(k)) continue;
+      const cut = this.inside?.get(k), isIn = cut?.(o);
+      if (cut && isIn === undefined) { this.heldAway.set(k, (this.heldAway.get(k) ?? 0) + 1); continue; }
       this.held.set(k, (this.held.get(k) ?? 0) + 1);
       if (this.thin?.keys.has(k) && o.key % this.thin.oneIn) continue;
+      if (cut) { if (!isIn) continue; this.heldIn.set(k, (this.heldIn.get(k) ?? 0) + 1); }
       if (h >= (this.worst.get(k) ?? Infinity)) continue;
       let rows = this.by.get(k);
       if (!rows) this.by.set(k, (rows = new Rows(8)));
@@ -901,6 +911,12 @@ export class OccIndex {
     if (this.parts.length > 1 || !this.heldKnown) return undefined;
     return this.held.get(key);
   }
+  /** Round 382: those of `heldOf` inside the native range; undefined where the key's records were not cut to it. */
+  insideOf(key: number): number | undefined {
+    return this.inside?.has(key) && this.heldOf(key) != null ? this.heldIn.get(key) ?? 0 : undefined;
+  }
+  /** Round 382: the records under the key left to the pages that read them, where its records were cut. */
+  awayOf(key: number): number { return this.heldAway.get(key) ?? 0; }
   /** False for an index read back from a cache that kept no counts. */
   private heldKnown = true;
   /** Whether `heldOf` counts distinct records: one part, and counts kept. */
@@ -1325,10 +1341,10 @@ export function mostFetcher(base: JsonFetcher, most: ReadonlyMap<number, MostRea
     const m = RE_OCC.exec(url), key = Number(m?.[1]), from = m ? most.get(key) : undefined;
     if (!from) return base<T>(url, opts);
     if (!from.occ) return { status: 'skipped', detail: `not read: the GBIF download this species is read from (${from.folder}) was not in the build's folder` };
-    const rows = from.occ.get(key) ?? (from.part === 'native' ? [] : undefined), held = from.occ.heldOf(key);
+    const rows = from.occ.get(key) ?? (from.part === 'native' ? [] : undefined), held = from.occ.heldOf(key), inside = from.occ.insideOf(key);
     if (!rows) return { status: 'error', detail: `the GBIF download this species is read from (${from.folder}) holds no record under its key ${key}` };
     if (stats) stats.occ++;
-    const page: OccPage = { results: rows, endOfRecords: true, count: rows.length, part: from.part, downloadDoi: from.occ.doi, downloadDay: from.occ.day, ...(held != null ? { downloadHeld: held, downloadCap: from.occ.capOf } : {}) };
+    const page: OccPage = { results: rows, endOfRecords: true, count: rows.length, part: from.part, downloadDoi: from.occ.doi, downloadDay: from.occ.day, ...(held != null ? { downloadHeld: held, downloadCap: from.occ.capOf, ...(inside != null ? { downloadInside: inside, downloadAway: from.occ.awayOf(key) } : {}) } : {}) };
     return { status: 'ok', data: page as unknown as T };
   };
   return f as JsonFetcher;

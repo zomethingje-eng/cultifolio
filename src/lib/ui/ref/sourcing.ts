@@ -15,7 +15,7 @@ import type { Chosen } from '$climate/kept-spot';
 
 export type Funnel = { read: number; living: number; introduced: number; notes?: number; gardens: number; defaults: number; outside: number; inRange: number };
 export interface SourceIn {
-  occurrences: Pick<Dossier['occurrences'], 'nOpenInRange' | 'nRestrictedInRange' | 'nVague' | 'funnel' | 'sample' | 'rangeTested' | 'keys' | 'part'>;
+  occurrences: Pick<Dossier['occurrences'], 'nOpenInRange' | 'nRestrictedInRange' | 'nVague' | 'funnel' | 'sample' | 'rangeTested' | 'keys' | 'part' | 'cut'>;
   climate: { records: number; cells: number; coarse?: { km: number } | null; /** The cells the map of heights reads on land. */ elevationRange?: { cells: number } | null; hemispheres?: unknown; place?: string | null; /** Round 376: `climate.readInPart`. */ inPart?: boolean; /** When the typical spot was chosen (round 372, `chosenOf`). */ chosen?: Chosen | null; /** The other places as close to the middle (round 373, `alikeOf`). */ alike?: number; /** The page holds what they read, said on the sheet in its place (round 374). */ spanned?: boolean };
   /** Kew gives a native range the records were tested by, and the plant is no cultigen. */
   wild: boolean;
@@ -56,17 +56,23 @@ export function gbifTotal(o: SourceIn['occurrences']): number | null {
   return k?.length === 1 && !o.keys?.length ? k[0].n : null;
 }
 
+/** Round 382: the notes file was not read over the two downloads of the most recorded species (the reviewer's replies 96 and 98). */
+const notesNotRead = (s: SourceIn) => s.occurrences.keys?.some((k) => k.doi) ? 'Not all were checked for notes that say it was planted.' : 'Not checked for notes that say it was planted.';
+
 export type Step = { t: string; s: string };
 /** Steps 1 and 2: the records, the same under each of the six. */
 export function recordSteps(s: SourceIn): { steps: Step[]; left: string } {
   const f = s.occurrences.funnel, all = gbifTotal(s.occurrences), c = s.climate, km = c.coarse?.km ?? 10, part = s.occurrences.part;
   const at = part === 'native' ? ' with a position in its native countries' : ' with a position';
-  const one = f
+  const cut = s.occurrences.cut, drew = f && cut;
+  const one = drew
+    ? `${plural(cut.held, 'published record')} of it${at}, ${n(cut.inside)} of them inside its native range; ${n(f.read)} read`
+    : f
     ? all != null && all > f.read ? `${n(all)} published records of it${at}; ${n(f.read)} read` : `${plural(f.read, 'published record')} of it${at} read`
     : all != null ? `${n(all)} published records of it${at}; at most ${n(s.occurrences.sample!.cap)} read` : 'Published records of it with a position';
   const steps: Step[] = [
     { t: one, s: part === 'native' ? 'GBIF, asked for its records in the native countries only' : all != null ? 'GBIF' : f ? "GBIF. GBIF's total is not on this page" : "GBIF. Its total was not kept when this page was built" },
-    { t: `${n(c.records)} kept`, s: `${s.wild ? "Inside its native range (Kew's World Checklist), placed " : 'Placed '}to within ${km}\u00a0km${!part ? ', and not noted as planted' : s.occurrences.keys?.some((k) => k.doi) ? '. Not all were checked for notes that say it was planted' : '. Not checked for notes that say it was planted'}` }
+    { t: `${n(c.records)} kept`, s: `${s.wild ? "Inside its native range (Kew's World Checklist), placed " : 'Placed '}to within ${km}\u00a0km${part ? `. ${noStop(notesNotRead(s))}` : ', and not noted as planted'}` }
   ];
   const left = leftOut(s);
   return { steps, left: left ? (left.length ? `Left out: ${left.map((x) => `${n(x.n)} ${x.words}`).join('; ')}.` : 'None was left out.') : 'The full count of what was left out, and why, was not kept when this page was built. The record has the counts that were.' };
@@ -78,7 +84,7 @@ export const IN_PART = 'This plant has too many records at GBIF to read them all
 /** Round 382, the reviewer's words (reply 96): said under the six where the page was read from one in forty of GBIF's records. */
 export const ONE_IN_FORTY = "GBIF holds more records of this plant than are read here. One in forty was taken, by GBIF's own record number and not by place. Regions where few plants are recorded may count for less than they should.";
 
-/** Round 372, the reviewer's words (reply 83): why this place, and that the page keeps it. `sampled` (reply 96): the middle is of the places read, not of all of them. */
+/** Round 372, the reviewer's words (reply 83): why this place, and that the page keeps it. `sampled` (replies 96 and 98): read from a download of its own, so the middle is of the places read, not of all of them. */
 export const spotWhy = (wild: boolean, sampled = false) => `Its coldest month is close to ${sampled ? 'the middle of the recorded places read here' : `the middle of all the places ${wild ? 'where the plant grows wild' : 'its records come from'}`}. The page keeps this place while it still fits, so the figures do not jump when a few records are added.`;
 const dayWords = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 /** The day it was chosen and the records then, or how far back it is known to have been read. */
@@ -92,7 +98,7 @@ const noStop = (x: string) => x.replace(/\.$/, '');
 export type Figure = 'cold' | 'heat' | 'rain' | 'light' | 'air' | 'ground';
 /** Steps 3 and 4: the places, and the source. `spot`: the cold figure is NASA POWER's, at the typical spot. */
 export function placeSteps(k: Figure, s: SourceIn, o: { spot: { from: number; to: number; corrected: boolean } | null; cellGround?: boolean }): Step[] {
-  const c = s.climate, sampled = s.occurrences.part === 'sample';
+  const c = s.climate, sampled = !!s.occurrences.part;
   if (k === 'cold' && o.spot) return [
     { t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: noStop([c.inPart ? IN_PART : spotWhy(s.wild, sampled), c.spanned || c.inPart ? '' : alikeWords(c.alike ?? 0), c.chosen ? chosenWords(c.chosen) : ''].filter(Boolean).join(' ')) },
     { t: `Every night there, ${o.spot.from} to ${o.spot.to}`, s: `NASA POWER, a weather model, not a station${o.spot.corrected ? ", corrected for the spot's height" : ''}` }
@@ -115,5 +121,5 @@ export function placeSteps(k: Figure, s: SourceIn, o: { spot: { from: number; to
 export function howWeKnow(s: SourceIn, years: number | null): string {
   const c = s.climate;
   const recs = plural(c.records, s.wild ? 'wild record' : 'record');
-  return `${recs}${s.wild ? ", inside Kew's native range" : ''}${c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}.${years ? ` Cold from ${years} years of nights at one place.` : ''}${c.inPart ? ` ${IN_PART}` : s.occurrences.part === 'sample' ? ` ${ONE_IN_FORTY}` : ''}`;
+  return `${recs}${s.wild ? ", inside Kew's native range" : ''}${c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}.${s.occurrences.part ? ` ${notesNotRead(s)}` : ''}${years ? ` Cold from ${years} years of nights at one place.` : ''}${c.inPart ? ` ${IN_PART}` : s.occurrences.part === 'sample' ? ` ${ONE_IN_FORTY}` : ''}`;
 }

@@ -485,6 +485,10 @@ export interface OccPage {
   /** Round 344: the records the download holds under the key (`OccIndex.heldOf`), of which `downloadCap` at most are served. */
   downloadHeld?: number;
   downloadCap?: number;
+  /** Round 382: of those, the ones inside the native range, where the records were cut to it before any were drawn. */
+  downloadInside?: number;
+  /** Round 382: and those under the key left to the pages that read them, in neither count. */
+  downloadAway?: number;
   /** Round 382: the page's species is read from a download of its own (`MostRead`), and which. */
   part?: ReadPart;
 }
@@ -522,7 +526,7 @@ export async function occurrences(f: JsonFetcher, key: number, pages = 3, region
     const k = otherTaxonomyKey(r.data.results);
     if (k) return foreign(out.length, k);
     out.push(...r.data.results);
-    if (p === 0 && r.data.downloadHeld != null && r.data.downloadCap != null) held = { n: r.data.downloadHeld, cap: r.data.downloadCap };
+    if (p === 0 && r.data.downloadHeld != null && r.data.downloadCap != null) held = { n: r.data.downloadHeld, cap: r.data.downloadCap, ...(r.data.downloadInside != null ? { inside: r.data.downloadInside, ...(r.data.downloadAway ? { away: r.data.downloadAway } : {}) } : {}) };
     if (p === 0 && r.data.part) from = { part: r.data.part, doi: r.data.downloadDoi, day: r.data.downloadDay };
     if (r.data.endOfRecords) break;
     if (p === 0 && boxes.length && r.data.count > pages * 300) {
@@ -547,7 +551,7 @@ export type ReadFrom = { part: ReadPart; doi?: string; day?: string };
 /** Round 382: a native region's box as GBIF's search was read in it: the records GBIF counts there, and those read there. */
 export type BoxRead = { n: number; read: number };
 /** Round 344: the records a GBIF download holds under a key, and the most of them its sample keeps (`OccIndex`). */
-export type Held = { n: number; cap: number };
+export type Held = { n: number; cap: number; /** Round 382: those inside the native range, where only they were drawn from. */ inside?: number; /** And those left to the pages that read them, in neither count. */ away?: number };
 /** How many native regions' boxes a page read through GBIF's search asks for records of its own (round eighty-five). */
 export const MAX_REGION_PAGES = 5;
 

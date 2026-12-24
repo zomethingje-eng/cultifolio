@@ -41,7 +41,8 @@ describe('round 376', () => {
     expect(readInPart('k0')).toBe(false);
     const months = Array(12).fill({}), page = (key: string, m = months) => ({ key, climate: { status: 'ok', months: m } });
     expect([forNearest(page(IN)), forNearest(page('k0')), forNearest(page('k0', []))]).toEqual([false, true, false]);
-    expect([LIST.keys.length, new Set(LIST.keys).size]).toEqual([866, 866]);
+    // Round 382: and 18 more, read the same way under a GBIF key that is not the page's own.
+    expect([LIST.keys.length, new Set(LIST.keys).size]).toEqual([884, 884]);
     // Round 382 (the reviewer's reply 96): how these species are read now is said beside it (`#most-recorded`), and what is said of a page not yet read again stays.
     expect(readFileSync('src/routes/about/how/+page.svelte', 'utf8')).toContain("A page not yet read again from its download says so, no other species' closest climates name it");
   });

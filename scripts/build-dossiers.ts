@@ -237,7 +237,7 @@ import { POLICY_BEFORE, POLICIES } from '../src/lib/dossier/admission-policy';
 import { pageChange, changeLine, tallyInto, DryRunTotals, type DryPage, type RangeTally, type PageChange } from '../src/lib/dossier/range-dry-run';
 import { carriesCore } from '../src/lib/dossier/carry-core';
 import { offlinePages, offlineWhy, type OfflinePage } from '../src/lib/dossier/offline-list';
-import { buildDossier, sharedOf, NETWORK_EXTRAS, photosFromMedia, mergeGbifPhotos, gbifPhotosFromFile, withoutGivenMedia, commonsEnough, type SkippableSource } from '../src/lib/dossier/build';
+import { buildDossier, rangeTest, regionsOf, sharedOf, NETWORK_EXTRAS, photosFromMedia, mergeGbifPhotos, gbifPhotosFromFile, withoutGivenMedia, commonsEnough, type SkippableSource } from '../src/lib/dossier/build';
 import { commonsRecordOf } from '../src/lib/dossier/commons-record';
 import { mendGbifThumb, mendCommonsThumb } from '../src/lib/dossier/md5';
 import { heroOf } from '../src/lib/dossier/dedupe';
@@ -296,7 +296,7 @@ import { batchSources, BATCH_CHUNK } from '../src/lib/dossier/batch';
 import { kewRowsFetcher, type SameTypeName } from '../src/lib/dossier/kew-rows';
 import { loadKewRows } from './kew-rows-load';
 import { nearestByClimate } from '../src/lib/core/near';
-import { forNearest } from '../src/lib/dossier/read-in-part';
+import { forNearest, readAgainLine } from '../src/lib/dossier/read-in-part';
 import { heldSaid, keptEnd, keptSaid, type NotReadAgain } from '../src/lib/dossier/uneven';
 import { loadMostRecorded, mostRecorded, thinnedKeys } from './most-recorded';
 import { sampleFillOf, withSample, type SamplePage, type SampleFillWhy } from '../src/lib/dossier/sample';
@@ -3188,6 +3188,7 @@ function writeIndexFromDisk(): void {
   const indexText = JSON.stringify(shownIndex, null, 1);
   writeAtomic(`${idxDir}/index.json`, indexText);
   console.log(`  index: ${index.length} species`);
+  if (!fixtures) console.log(`  ${readAgainLine(index)}`);
   if (!fixtures) changeCheck(shownIndex);
   console.log(c5Line());
   console.log(hemispheresLine());
@@ -3787,9 +3788,8 @@ async function main() {
       const withUnder = withKeysUnder(infraKeys);
       // Round 382: the most recorded species, each read from a download of its own (`most-recorded.ts`), and the other keys
       // the sample's pages read from this one, taken at the sample's share.
-      const listedMost = mostRecorded(), thin = { oneIn: listedMost.sample.oneIn, keys: thinnedKeys(listedMost, (k) => extraKeys.get(k) ?? []) };
+      const listedMost = mostRecorded(), thin = { oneIn: listedMost.sample.oneIn, keys: thinnedKeys(listedMost, [...[...extraKeys].map(([k, xs]) => [k, ...xs.map((x) => x.key)]), ...[...kewExtra.values()].map((xs) => xs.map((x) => x.key))]) };
       const pageKeys = new Set<number>([...(wanted ?? []), ...whole.flatMap((p) => (p.key ? [p.key, ...(extraKeys.get(p.key) ?? []).map((x) => x.key)] : [])), ...[...kewWanted.keys(), ...before.kew].flatMap((id) => (kewExtra.get(`k${id}`) ?? []).map((x) => x.key))]);
-      const most = await loadMostRecorded(bulkDir, listedMost, pageKeys, withUnder);
       // 2000: the cap --fill sample counts against, OCC_SAMPLE_CAP (round 344); r70b2 reads this line as written.
       const [wcvp, loaded] = await Promise.all([loadWcvp(bulkDir, [...names, ...olderGenera], fixtures ? undefined : scanDossiers().map((e) => e.name)), loadOccurrences(bulkDir, 2000, wanted, withUnder, { cache: args.includes('--no-bulk-cache') ? 'off' : dryRun ? 'read' : 'readwrite', thin })]);
       if (renew) {
@@ -3827,6 +3827,12 @@ async function main() {
       // The download's photographs are files, not a network extra: a re-derivation reads them and merges them in.
       if (mediaFromFiles) skip.splice(0, skip.length, ...skip.filter((x) => x !== 'gbif.media'));
       bulkStats = bf.stats;
+      // Round 382: the native range of a key's page, as the page's build works it out (`regionsOf`, `rangeTest`), and the names under the key that other pages read.
+      const insideOf = async (key: number) => {
+        const d = await gbif.distributions(bf, key), t = d.status === 'ok' ? rangeTest(regionsOf(d.data.rows, !!d.data.wcvp).native, regions) : undefined, away = givenAwayOf.get(key)?.keys;
+        return t && ((o: gbif.GbifOccurrence) => o.taxonKey != null && away?.has(o.taxonKey) ? undefined : o.decimalLatitude != null && o.decimalLongitude != null && t.test(o.decimalLatitude, o.decimalLongitude, o.countryCode, o.stateProvince));
+      };
+      const most = await loadMostRecorded(bulkDir, listedMost, pageKeys, withUnder, insideOf);
       f = most.size ? mostFetcher(bf, most, bf.stats) : bf;
     }
     for (const p of unique) jobs.push({ name: p.name, key: p.key, fetcher: f });

@@ -12,6 +12,10 @@ import { isPartSea } from '../core/extremes';
 const KEYS: ReadonlySet<string> = new Set(LIST.keys);
 /** By the page's key, and whether the page, or its row in the index, says it was read again. */
 export const readInPart = (key: unknown, again?: unknown): boolean => KEYS.has(String(key)) && !again;
+/** The index's own line (the reviewer's reply 98), for a plan to check: how many pages were read again from a download of their own, and how many still say they are being read again. */
+export function readAgainLine(index: ReadonlyArray<{ key: unknown; climate?: string; part?: unknown }>): string {
+  return `the most recorded species: ${index.filter((e) => e.part).length} pages read from a download of their own; ${index.filter((e) => e.climate === 'ok' && readInPart(e.key, e.part)).length} still say their climate is being read again`;
+}
 type Records = { occurrences?: { part?: string } };
 
 /** Whether a page's climate may stand among the closest climates of others: twelve months, and not read in part. */

@@ -3,13 +3,15 @@
  * 1, a listed key is answered from its own download, with which download it is, and GBIF's search is not asked for it; one
  *    whose download is not in the folder, or whose sample holds none of it, was not read, and is never "no record"; the
  *    native countries holding none of one is an answer;
- * 2, the committed list: 749 and 121, no key twice; the loader reads a download only for the keys listed for it;
+ * 2, the committed list: 767 and 121, no key twice; the loader reads a download only for the keys listed for it;
+ * 2b, the native countries' records are cut to the native range before the 2,000 are drawn (the reviewer's reply 98);
  * 3, another key of a sample page, read from the main download, is taken at the sample's share, by GBIF's record number,
  *    and one of which the share took none is an answer, not a question for GBIF's search;
  * 4, a page says which download it was read from, cites it, cites another where a key came from another, and says its
  *    records were not checked for notes;
  * 5, the real builder reads both downloads, and says on the page's line and at its end a page it did not read again.
- * On 63235d95: every test FAILED (no such list, loader, fetcher or field; the page was read from GBIF's search).
+ * On 63235d95: the file does not load (no scripts/most-recorded). 5 run there without 1 to 4: both tests FAILED (the page has
+ * no `part`; the page not read is written with no word of it).
  */
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -21,6 +23,7 @@ import { OccIndex, SQL_SELECT, bulkFetcher, mostFetcher, type MostRead } from '$
 import { fixtureFetcher, type JsonFetcher } from '$dossier/fetch';
 import { extraKeyWords, extraOccurrences } from '$dossier/build';
 import * as gbif from '$dossier/sources/gbif';
+import { sampleOf } from '$dossier/sample';
 import { loadMostRecorded, mostRecorded, thinnedKeys } from '../../scripts/most-recorded';
 import { writeZip } from '../../scripts/dev/zip-store';
 
@@ -59,9 +62,9 @@ describe('r382a 1: a listed species is read from its own download', () => {
 
 describe('r382a 2: the list and the loader', () => {
   const m = mostRecorded();
-  it('749 from the sample at the bar of 1,168, 121 from their native countries, none twice', () => {
-    expect([m.bar, m.sample.oneIn, m.sample.keys.length, m.native.keys.length]).toEqual([1168, 40, 749, 121]);
-    expect(new Set([...m.sample.keys, ...m.sample.beside, ...m.native.keys]).size).toBe(749 + m.sample.beside.length + 121);
+  it('767 from the sample at the bar of 1,168, 121 from their native countries, none twice', () => {
+    expect([m.bar, m.sample.oneIn, m.sample.keys.length, m.native.keys.length]).toEqual([1168, 40, 767, 121]);
+    expect(new Set([...m.sample.keys, ...m.sample.beside, ...m.native.keys]).size).toBe(767 + m.sample.beside.length + 121);
   });
   it('a download is read only for its own keys, by GBIF\'s status.json, and not at all where none is wanted', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'r382a-'));
@@ -80,10 +83,31 @@ describe('r382a 2: the list and the loader', () => {
   });
 });
 
+describe('r382a 2b: the native countries, cut to the native range before any are drawn (the reviewer\'s reply 98)', () => {
+  // Twenty records inside, in cells of their own, and 5,000 outside, each in a cell of its own: drawn uncut, they take the places.
+  const add = (x: OccIndex) => { x.doi = '10.15468/dl.bbbbbb'; x.startPart(x.doi, '2026-12-23'); for (let i = 1; i <= 5020; i++) x.add({ ...rec(i, 2, i <= 20 ? 10 + i * 0.1 : 30), decimalLongitude: i <= 20 ? 20 : -170 + (i % 5000) * 0.06 } as never); x.seal(); return x; };
+  const isIn = (o: { decimalLatitude?: number }) => o.decimalLatitude! < 20;
+  it('every record inside is read, and the count of all of them kept beside it', async () => {
+    const uncut = add(new OccIndex(2000)).get(2)!, cut = add(new OccIndex(2000, undefined, undefined, undefined, new Map([[2, isIn]])));
+    expect(uncut.filter(isIn).length).toBeLessThan(20);
+    expect(cut.get(2)!.map((r) => r.key)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+    expect([cut.heldOf(2), cut.insideOf(2)]).toEqual([5020, 20]);
+    const read = mostFetcher(never().f, new Map<number, MostRead>([[2, { part: 'native', folder: 'n', occ: cut }]])), a = await gbif.occurrences(read, 2);
+    expect(a.held).toEqual({ n: 5020, cap: 2000, inside: 20 });
+    expect(sampleOf([{ key: 2, held: a.held }])).toBeUndefined(); // none of them was left out by the 2,000
+  });
+  it('a name under the key that another page reads takes no place either, and is counted apart', async () => {
+    const x = add(new OccIndex(2000, undefined, undefined, undefined, new Map([[2, (o: { key: number; decimalLatitude?: number }) => (o.key > 5010 ? undefined : isIn(o))]])));
+    expect([x.heldOf(2), x.insideOf(2), x.awayOf(2)]).toEqual([5010, 20, 10]);
+    expect((await gbif.occurrences(mostFetcher(never().f, new Map<number, MostRead>([[2, { part: 'native', folder: 'n', occ: x }]])), 2)).held).toEqual({ n: 5010, cap: 2000, inside: 20, away: 10 });
+  });
+});
+
 describe('r382a 3: another key of a sample page, at the sample\'s share', () => {
   const list = { bar: 1, sample: { folder: 's', oneIn: 40, keys: [1], beside: [6] }, native: { folder: 'n', keys: [2] } };
-  const others: Record<number, Array<{ key: number }>> = { 1: [{ key: 50 }, { key: 6 }], 2: [{ key: 60 }] };
-  it('only the sample pages\' keys that the main download holds', () => expect([...thinnedKeys(list, (k) => others[k] ?? [])]).toEqual([50]));
+  it('only the sample pages\' keys that the main download holds, the page\'s own among them where the sample\'s is another', () => {
+    expect([...thinnedKeys(list, [[1, 50, 6], [2, 60], [70, 1], [80]])]).toEqual([50, 70]);
+  });
   it('one record in forty by its number, the others whole; none taken is an answer', async () => {
     const x = index('10.15468/dl.cccccc', [[50, 400], [60, 400], [70, 20]], { oneIn: 40, keys: new Set([50, 70]) });
     expect(x.get(50)!.map((r) => r.key)).toEqual([40, 80, 120, 160, 200, 240, 280, 320, 360, 400]);
@@ -101,8 +125,20 @@ describe('r382a 4: what the page keeps and says', () => {
     const own = await gbif.occurrences(read, 1), extra = await extraOccurrences(read, own, [X]);
     expect(extra.keys).toMatchObject([{ key: 50, from: 'download', doi: '10.15468/dl.cccccc', day: '2026-12-23' }]);
     expect(extra.held).toEqual([]); // no "at most 2,000 of": its count is not what was drawn from
-    expect(extraKeyWords(extra.keys[0], '10.15468/dl.aaaaaa', true)).toMatch(/: the GBIF occurrence download https:\/\/doi\.org\/10\.15468\/dl\.cccccc, of 2026-12-23, one in forty of its records there$/);
+    expect(extraKeyWords(extra.keys[0], '10.15468/dl.aaaaaa', extra.from)).toMatch(/: the GBIF occurrence download https:\/\/doi\.org\/10\.15468\/dl\.cccccc, of 2026-12-23, one in forty of its records there$/);
     expect(extraKeyWords({ ...extra.keys[0], doi: undefined }, '10.15468/dl.aaaaaa')).toMatch(/: the GBIF download$/);
+  });
+  it('the sample read under another key than the page\'s own: each download with its share, and no count said to be in the other', async () => {
+    const main = bulkFetcher(never().f, { occ: index('10.15468/dl.cccccc', [[50, 80]], { oneIn: 40, keys: new Set([50]) }) });
+    const read = mostFetcher(main, new Map<number, MostRead>([[1, { part: 'sample', folder: 's', occ: index('10.15468/dl.aaaaaa', [[1, 2300]]) }]]));
+    const own = await gbif.occurrences(read, 50), big = { ...(X as object), key: 1 } as never, extra = await extraOccurrences(read, own, [big]);
+    expect(extra.from).toMatchObject({ part: 'sample', doi: '10.15468/dl.aaaaaa' });
+    expect(extra.held).toEqual([]);
+    expect(extraKeyWords(extra.keys[0], '10.15468/dl.cccccc', extra.from, extra.apart!.get(1))).toMatch(/dl\.aaaaaa, of 2026-12-23, at most 2,000 of its 2,300 records there; it holds one in forty of GBIF's records of it, taken by GBIF's own record number$/);
+    // A page with no key of its own names the sample first, whichever key is read first.
+    const none = await extraOccurrences(read, { status: 'none' }, [X, big]);
+    expect(none.keys.map((k) => k.doi)).toEqual(['10.15468/dl.cccccc', undefined]);
+    expect(none.held).toMatchObject([{ key: 1, held: { n: 2300 } }]);
   });
   it('a built page: the field, the citation, one in forty; the native countries for the other; no field on any other page', async () => {
     const { buildDossier } = await import('$dossier/build');
@@ -160,7 +196,8 @@ describe('r382a 5: the real builder', () => {
       const dir = folder(part, true), r = build(dir), d = page(dir);
       expect(r.status, r.stdout + r.stderr).toBe(0);
       expect(d.occurrences.part).toBe(part);
-      expect(d.occurrences.funnel.read).toBe(RECS.length);
+      expect(d.occurrences.funnel.read).toBe(part === 'native' ? 22 : 24); // two lie outside the range: left out before any is drawn
+      expect([d.occurrences.cut, d.occurrences.nOutsideRange]).toEqual([part === 'native' ? { held: 24, inside: 22 } : undefined, part === 'native' ? 2 : 1]); // at one spot, which a page counts once where it tests them itself
       expect(d.upstream['gbif.occurrences'].detail).toMatch(/^GBIF occurrence download https:\/\/doi\.org\/10\.15468\/dl\.bbbbbb, of 2026-12-23;/);
       expect(JSON.parse(readFileSync(join(dir, 'static/s/v3/index.json'), 'utf8'))[0].part).toBe(1);
       expect(r.stdout).toContain(`the most recorded species: ${part === 'sample' ? 1 : 0} pages read from one in forty of GBIF's records, ${part === 'native' ? 1 : 0} from all of them in their native countries`);

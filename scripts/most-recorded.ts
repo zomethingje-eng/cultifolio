@@ -8,7 +8,7 @@
  * download's rows of a species below one of these (round 362, part 5) are never taken for all of the species' records.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import type { MostRead } from '../src/lib/dossier/bulk';
+import type { Inside, MostRead } from '../src/lib/dossier/bulk';
 import { loadOccurrences } from './bulk-load';
 
 export const MOST_RECORDED = 'scripts/most-recorded.json';
@@ -30,30 +30,32 @@ export function mostRecorded(path = MOST_RECORDED): MostRecorded {
 }
 
 /**
- * The other keys the sample's pages read from the main download (`others`: a page's key to the keys it reads beside it).
+ * The other keys the sample's pages read from the main download (`pages`: each page's keys, its own and the others).
  * Their records are taken at the sample's own share, by the same rule, or a synonym's 2,000 would outweigh one in forty of
  * the plant's own (Bistorta officinalis: 99,578 under another key).
  */
-export function thinnedKeys(m: MostRecorded, others: (pageKey: number) => readonly { key: number }[]): Set<number> {
-  const own = new Set([...m.sample.keys, ...m.sample.beside, ...m.native.keys]);
-  return new Set(m.sample.keys.flatMap((k) => others(k).map((x) => x.key)).filter((k) => !own.has(k)));
+export function thinnedKeys(m: MostRecorded, pages: Iterable<readonly number[]>): Set<number> {
+  const sample = new Set(m.sample.keys), own = new Set([...m.sample.keys, ...m.sample.beside, ...m.native.keys]);
+  return new Set([...pages].filter((ks) => ks.some((k) => sample.has(k))).flat().filter((k) => !own.has(k)));
 }
 
 /**
  * The listed keys among `wanted`, each with its download's index; no file is read for a build that wants none of them. A
  * key whose download is not in the folder is given with no index, so its page says it was not read (never GBIF's search in
- * its place).
+ * its place). `insideOf`: the native range of the page a key is read for. The native countries' records are cut to it before
+ * the 2,000 are drawn, or those outside it take the places of those inside (the reviewer's reply 98: 1,852 of the 2,000 of
+ * Impatiens parviflora); a key whose range is not known is drawn uncut.
  */
-export async function loadMostRecorded(bulkDir: string, m: MostRecorded, wanted: ReadonlySet<number>, under?: ReadonlyMap<number, readonly number[]>): Promise<Map<number, MostRead>> {
+export async function loadMostRecorded(bulkDir: string, m: MostRecorded, wanted: ReadonlySet<number>, under?: ReadonlyMap<number, readonly number[]>, insideOf?: (key: number) => Promise<Inside | undefined>): Promise<Map<number, MostRead>> {
   const out = new Map<number, MostRead>();
   for (const part of ['sample', 'native'] as const) {
     const all = part === 'sample' ? [...m.sample.keys, ...m.sample.beside] : m.native.keys;
     const keys = new Set(all.filter((k) => wanted.has(k)));
     if (!keys.size) continue;
     const dir = `${bulkDir}/${m[part].folder}`;
-    // 2,000 a key, as from the main download. At 20,000 the average coldest night of the 32 capped native pages under the
-    // bar moved by 0.4 °C at the median, by over 1 °C on six and by 2.1 °C at most (measured on 23 December 2026).
-    const loaded = existsSync(`${dir}/occurrence.zip`) || existsSync(`${dir}/occurrence.csv`) ? await loadOccurrences(dir, 2000, keys, under) : null;
+    const inside = part === 'native' && insideOf ? new Map<number, Inside>() : undefined;
+    if (inside) for (const k of keys) { const t = await insideOf!(k); if (t) inside.set(k, t); }
+    const loaded = existsSync(`${dir}/occurrence.zip`) || existsSync(`${dir}/occurrence.csv`) ? await loadOccurrences(dir, 2000, keys, under, { inside }) : null;
     if (loaded && !loaded.occ.doi) throw new Error(`${dir} does not say which download it is (status.json: key, doi, created): a page could not cite it`);
     if (!loaded) console.log(`  ${dir} holds no download: ${keys.size} species are read from it, and none of them can be read again by this build`);
     const bare = loaded ? [...keys].filter((k) => !loaded.occ.heldOf(k)) : [];
