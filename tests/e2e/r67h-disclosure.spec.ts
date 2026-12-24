@@ -66,11 +66,19 @@ test('r67h disclosure 4: "Use my own number" and Add stay put while the name che
   // what the WebKit failure was is recorded below for the owner's run.
   const fontsAtStart = await page.evaluate(async () => { const before = document.fonts.status; await document.fonts.ready; return before; });
   await startPositions(page, ['details.own > summary', 'form button[type="submit"]']);
+  // Where they stand before the answers is read, then the answers' own words are waited for, then the page quiet with two
+  // frames more. Round 390: `goneQuiet` counts the requests begun after it is called, so with the checks already out it could
+  // end before their answers; and how many frames were drawn by then (four, on a busy runner in WebKit) said how fast the
+  // machine was, not that the answer had been seen.
+  const framesRead = () => page.evaluate(() => (window as unknown as { __pos: { frames: number } }).__pos.frames);
+  await expect.poll(framesRead, { message: 'a frame was read before the answers' }).toBeGreaterThan(0);
+  await expect(page.locator('.picker .pill.ok')).toHaveCount(0);
   await page.locator('#species-name').blur();
-  // Both answers in, and what they draw (the page quiet once the held answers have come).
+  await expect(page.locator('.picker .pill.ok')).toContainText('matched to the reference', { timeout: 15_000 });
+  const atAnswer = await framesRead();
   await goneQuiet(page);
   const { moves, frames } = await positionMoves(page);
-  expect(frames, 'frames were read').toBeGreaterThan(5); // round 383: WebKit on a busy runner drew ten in the two seconds, and nothing moved
+  expect(frames, 'frames were read after the answer was drawn').toBeGreaterThan(atAnswer);
   // What a failure needs to be read where only WebKit fails: the words under the field, the room kept for them and the
   // room they took, and the fonts' state when the recording began.
   const room = await page.evaluate(() => { const st = document.querySelector('.picker .status') as HTMLElement | null; return st ? { words: st.innerText.replace(/\s+/g, ' ').trim(), height: Math.round(st.getBoundingClientRect().height), kept: getComputedStyle(st).minHeight } : null; });

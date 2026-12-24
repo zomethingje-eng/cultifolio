@@ -20,3 +20,5 @@ Design's entry 19 left one question: on a 4G-like line a species page's sans arr
 **Tests:** r390a (the rule), r390b (as served; every script a page names is one it asks for).
 
 **Checked on this PC:** svelte-check clean; the specs that watch loading in Chromium, phone, WebKit and Firefox, and every spec that opens a page built ahead in Chromium and phone, all passed on the first try.
+
+**The first gate (0771c6fb) was not a strict pass:** r67h disclosure 4 failed once in phone-WebKit (four frames read, where it asked for six; nothing had moved) and passed on its retry. The page it opens is drawn on the device and is served as before. The test's own wait was the fault: it counted only the requests begun after it was called, so with the name check already out it could end before the late answer the test is about, and its count of frames told how fast the machine was. It now waits for the answer's words and asks for a frame after them. Twenty of 20 with four at once in phone-WebKit; with the room under the field taken away it fails in both phone engines.
