@@ -433,7 +433,8 @@
   .overtable tbody th { font-family: var(--ui); font-size: var(--fs-sm); font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--ink); text-align: left; padding: 8px 10px; }
   @media (max-width: 700px) {
     /* One scroller for the whole table, not one per row: a thumb drags the columns and every row follows, and the row labels stay put. */
-    .cmp { overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; margin-right: -16px; padding-right: 16px; }
+    /* `relative`: the words for a screen reader are placed absolutely, and without it stood outside this box and widened the page (round 389). */
+    .cmp { position: relative; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; margin-right: -16px; padding-right: 16px; }
     /* Two to a phone's width and the third showing at the edge, a column's width short of whole, so it is seen to be there
        (round sixty; visitor 10: it was a 6 px sliver). */
     .row { grid-template-columns: repeat(var(--n), minmax(calc(43% - 6px), 1fr)); }
