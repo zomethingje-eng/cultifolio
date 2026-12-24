@@ -35,7 +35,8 @@ GitHub's machines draw a page first in Liberation, which is as wide as an iPhone
 species page took a line more or fewer than in the web font, and the page below moved as it came:
 - **The author** stood beside the plant's name or under it (33 px). On a phone it now has a line of its own.
 - **"39 yearly lows · NASA POWER"** on the cold card took one line or two (16 px). The source has a line of its own, and each card's words keep two lines' room.
-- **The verbs under "Add one to my plants"** went to a second row in WebKit on Linux (41 px). They are one row in any face.
+- **The verbs under "Add one to my plants"** went to a second row in WebKit on Linux (41 px). They are one row in any face while the text is the size the page was drawn for; a reader's larger text wraps them (kept on one row there, they made the page 532 px wide at 320, which GitHub's
+  200% tests caught).
 
 To find them all, every letter was set up to 2% of its size wider and narrower at seven widths, in Chromium and WebKit, on three pages. r379b 7 holds the parts above to that.
 

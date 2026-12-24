@@ -62,6 +62,7 @@ test('r87p 2: /about/data reads the corpus served: its id for the citation, the 
 });
 
 test('r87p 3: /changes lists the rounds, newest first, each with its date and its record @phone', async ({ page }) => {
+  test.setTimeout(90_000); // round 383: some seven hundred checks and eight pages, more with every round; 30 s was too short for Firefox on a slow runner
   await page.goto('/changes');
   await ready(page);
   const heads = page.locator('article.changes section h2');
