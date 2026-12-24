@@ -15,7 +15,7 @@
  * sentence was kept), 6 FAILED (the mark stayed), 7 FAILED (a red bar where the reader's was the colder, a green one where
  * not). 4 and 5 passed, 4 by that same room, and hold.
  */
-import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
 import { positionsFromStart, positionMoves } from './helpers/positions';
@@ -30,8 +30,8 @@ async function space(page: Page, f: Record<string, unknown>) {
 }
 const answer = (page: Page) => page.locator('#set-beside-answer');
 const shape = (page: Page) => page.locator('#set-beside').evaluate((e) => { const b = e.getBoundingClientRect(); return { h: b.height, blank: b.bottom - e.querySelector('.close')!.getBoundingClientRect().bottom }; });
-/** Where moves are read, the web fonts never come: one face draws the page throughout, and any move is of something that came late. */
-const oneFace = (context: BrowserContext) => context.route(/\.woff2(\?|$)/, (r) => r.abort());
+/** The faces are scaled to one width, not one height: outside Chromium the page settles by up to 3 px as they come, never a line. */
+const FACES = (engine: string) => (engine === 'chromium' ? 1 : 4);
 const kept = (page: Page) => page.evaluate(() => localStorage.getItem('cultifolio.beside'));
 const KINDS: Array<[string, Record<string, unknown>, RegExp, string]> = [
   ['a coldest night', { name: 'Windowsill', type: 'windowsill', floorC: 8 }, /warmer than the average coldest night/, 'year'],
@@ -72,8 +72,8 @@ for (const scheme of ['light', 'dark'] as const)
   });
 
 for (const [w, h] of [[390, 2600], [1280, 1400]] as const)
-  test(`r379c 2 and 3: as tall as its answer, and its room kept from the first paint (${w} px)`, async ({ page, context }) => {
-    test.setTimeout(150_000); await oneFace(context);
+  test(`r379c 2 and 3: as tall as its answer, and its room kept from the first paint (${w} px)`, async ({ page, context, browserName }) => {
+    test.setTimeout(150_000);
     await page.setViewportSize({ width: w, height: h });
     for (const [what, f, says, hint] of KINDS) {
       // Every field written, so the space holds what this case says and nothing of the last one's.
@@ -88,7 +88,7 @@ for (const [w, h] of [[390, 2600], [1280, 1400]] as const)
       await positionsFromStart(again, ['#growers-card', '#set-beside .close']);
       await again.goto(PAGE); await opened(again);
       await expect(answer(again), what).toHaveText(says);
-      const m = await positionMoves(again);
+      const m = await positionMoves(again, FACES(browserName));
       expect(m.moves.map((x) => `${what}: ${x.sel} ${x.from.top} -> ${x.to.top}`)).toEqual([]);
       expect(Math.abs((await shape(again)).h - a.h), what).toBeLessThanOrEqual(1);
       await again.close();
@@ -96,8 +96,8 @@ for (const [w, h] of [[390, 2600], [1280, 1400]] as const)
   });
 
 for (const [w, h] of [[390, 2600], [1280, 1400]] as const)
-  test(`r379c 4: on another plant's page the box corrects by a line at most (${w} px)`, async ({ page, context }) => {
-    test.setTimeout(90_000); await oneFace(context);
+  test(`r379c 4: on another plant's page the box corrects by a line at most (${w} px)`, async ({ page, context, browserName }) => {
+    test.setTimeout(90_000);
     await page.setViewportSize({ width: w, height: h });
     for (const i of [0, 1, 3]) {
       await space(page, { floorC: null, floorRoom: null, ppfd: null, lightHours: null, ...KINDS[i][1] });
@@ -110,8 +110,8 @@ for (const [w, h] of [[390, 2600], [1280, 1400]] as const)
         await positionsFromStart(next, ['#growers-card', '#set-beside']);
         await next.goto(to); await opened(next);
         await expect(answer(next)).toContainText(/[Yy]our/);
-        // Against the box's own place in the same frame: what stands over the box may take a line more, and all under it moves with it.
-        const all = (await positionMoves(next)).moves;
+        // Against the box's own place in the same frame: Copiapoa humilis's name takes a second line as its font comes, and all under it moves with it.
+        const all = (await positionMoves(next, FACES(browserName))).moves;
         const moves = all.filter((x) => x.sel === '#growers-card' && !all.some((b) => b.sel === '#set-beside' && b.at === x.at && Math.abs(b.to.top - b.from.top - (x.to.top - x.from.top)) <= 1));
         expect(moves.length, `${KINDS[i][0]}, ${from} to ${to}: once at most`).toBeLessThanOrEqual(1);
         for (const x of moves) expect(Math.abs(x.to.top - x.from.top), `${KINDS[i][0]}, ${from} to ${to}`).toBeLessThanOrEqual(25);
@@ -120,15 +120,14 @@ for (const [w, h] of [[390, 2600], [1280, 1400]] as const)
     }
   });
 
-test('r379c 5: with nothing kept, the box says what it asks and nothing moves @phone', async ({ page, context }) => {
-  await oneFace(context);
+test('r379c 5: with nothing kept, the box says what it asks and nothing moves @phone', async ({ page, browserName }) => {
   await positionsFromStart(page, ['#growers-card', '#set-beside']);
   await page.goto(PAGE); await ready(page); await opened(page);
   await expect(answer(page)).toHaveText('Each asks one or two figures. The answer appears here, and stays on this device unless you turn on sync.');
   expect(await kept(page)).toBeNull();
   await expect(page.locator('#set-beside-marks')).toHaveCount(0);
   expect((await shape(page)).blank).toBeLessThanOrEqual(20);
-  expect((await positionMoves(page)).moves).toEqual([]);
+  expect((await positionMoves(page, FACES(browserName))).moves).toEqual([]);
 });
 
 test('r379c 6: what was kept goes with the last figure', async ({ page }) => {

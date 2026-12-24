@@ -41,8 +41,9 @@ To find them all, every letter was set up to 2% of its size wider and narrower a
 
 **What is left, and was there before this round.** A sentence can still take a line more in one face than in the other: the plant's own line, "How we know", the welcome's words, the line under the
 comparison. It is one line of 16 to 22 px, once, on a first visit where the fonts are not kept yet. No layout can stop it on 73,000 pages of different words. How the faces load could
-(`font-display: optional`: the first page stays in the face it was drawn in); that changes what a first visit looks like, so it is asked of Design. The tests that nothing moves (r379b 6,
-r379c 2 to 5) therefore draw the page in one face throughout, so that any move they see is of something that came late; that is what they are for.
+(`font-display: optional`: the first page stays in the face it was drawn in); that changes what a first visit looks like, so it is asked of Design. The test that nothing
+moves as the page opens (r379b 6) therefore draws the page in one face throughout, so that any move it sees is of something that came late; that is what it is for. The comparison's own tests
+(r379c 2 to 5) keep the web fonts: the room they check was measured in them, and in Segoe UI alone "a day of light" takes a line more than its room at 1,280 px.
 
 **The other two failures were the tests'.** r379b 5 read "none for this plant yet" on a plant that other tests post reports on. r67h disclosure 4 asked for more than ten frames, and a busy runner's
 WebKit drew ten; nothing had moved.
