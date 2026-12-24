@@ -2354,7 +2354,8 @@
   @media (max-width: 700px) {
     .topadd { display: block; grid-area: add; margin-top: 14px; }
     .lead .acts > :global(.btn.pri), .lead .acts > .acts2, .lead .acts:not(:has(.compared)) { display: none; }
-    .topadd .acts2 { display: flex; justify-content: space-between; gap: 0 10px; margin-top: 2px; }
+    .topadd .acts2 { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 0 6px; margin-top: 2px; } /* one row in any face: a second one moved the page by 41 px as the web font came (round 383) */
+    .topadd .acts2 :global(.btn) { white-space: nowrap; }
     .topadd :global(.cardw) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .gcard.none { display: block; margin: 16px 0 6px; padding: 0; border: 0; background: none; font-size: var(--fs-sm); line-height: 1.45; }
     .gcard.none > div, .gcard.none .gch, .gcard.none p { display: inline; margin: 0; font-family: var(--ui); font-size: inherit; }
