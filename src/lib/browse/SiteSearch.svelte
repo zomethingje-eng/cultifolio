@@ -25,6 +25,7 @@
   import { openPin } from './pinned.svelte';
   import type { Suggestion } from './suggest';
   import { rowFigures } from './row-words';
+  import { withRain, holdsFigure, FIGURE_SOURCES } from './rain-words';
   import { placeSentence, noPlaceWords, unreadWords } from './place-sentence';
   import { knownName, botanicalUnder } from '$lib/ui/plant-label';
   import { NEAREST, NONE_NEAR } from './nearest-words';
@@ -89,6 +90,17 @@
   const listId = $derived(`${id}-list`);
   const fold = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/×/g, ' ').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
+  /**
+   * The words typed are an older name of two of the species listed or more, and no species' own (round 396; the outside
+   * review's B 14: Enter on "Dendrobium aggregatum" opened Maxillaria aggregata, the first of its two). The panel says
+   * so, and Enter opens the list, where the reader picks: the reference does not guess which was meant (rule 3).
+   */
+  const shared = $derived.by(() => {
+    const t = answeredFor === null || !Array.isArray(species) ? '' : fold(answeredFor);
+    if (!t || !Array.isArray(species) || species.some((h) => fold(h.name) === t)) return false;
+    return species.filter((h) => !mergedOf(answeredFor!, h) && fold(olderNameOf(answeredFor!, h) ?? '') === t).length > 1;
+  });
+
   /** A species row's words: why it matched (an older name, GBIF's name, a merged page, another author's name), its English name, its family. */
   function speciesOption(h: SearchFound[number], i: number, typed: string): Option {
     const merged = mergedOf(typed, h);
@@ -97,14 +109,14 @@
     const was = older ?? homonym?.name;
     const why = foundBy(typed, h);
     const t = fold(typed);
-    const exact = !!t && (fold(h.name) === t || (!!older && fold(older) === t) || (!!merged && fold(merged) === t));
+    const exact = !!t && !shared && (fold(h.name) === t || (!!older && fold(older) === t) || (!!merged && fold(merged) === t));
     // Figures, never "climate known" (round 104): the record low, the rain a year and the season in words, or, with no
     // habitat climate, the first native region and the photographs (`rowFigures`); the family where an older index gives
     // neither, so no row stands bare.
     // The English name shown is the one the words matched, else the page's own (round 355): "golden pothos" listed
     // Epipremnum aureum as "Devil's ivy", with nothing to say why.
     const matched = why ? null : everydayName(answeredFor ?? typed, h);
-    const figures = rowFigures(h, units.current) || h.family;
+    const figures = withRain(rowFigures(h, units.current)) || h.family;
     const unsaid = !exact && !why && !namesTheHit(answeredFor ?? typed, h);
     if (i === 0 && everyday) {
       const name = matched ?? h.common;
@@ -179,7 +191,7 @@
    * The row Enter opens with nothing picked: that row, or the whole list where that row is a species whose names do not say
    * why it answers (`namesTheHit`; round 355, Design's amendment of 22 December 2026).
    */
-  const enterPick = $derived(options[firstPick]?.unsaid ? options.findIndex((o) => o.group === 'all') : firstPick);
+  const enterPick = $derived(options[firstPick]?.unsaid || (shared && options[firstPick]?.group !== 'mine') ? options.findIndex((o) => o.group === 'all') : firstPick);
   const shown = $derived(open && options.length > 0);
   const activeId = $derived(shown && active >= 0 && options[active] ? options[active].id : undefined);
 
@@ -189,6 +201,8 @@
     if (!text.trim()) { browse = []; species = null; note = null; busy = false; waiting = null; answeredFor = text; enterPending = false; return; }
     if (!collection.ready && !collection.failed) { waiting = text; busy = true; return; }
     waiting = null;
+    // A line that said the last words matched nothing goes with them, not when the next answer comes (round 396; B 17).
+    if (note && answeredFor !== text && !(Array.isArray(species) && species.length)) note = null;
     if (plantNumberShaped(text, collection.ready ? collection.scheme : null)) { browse = []; species = null; note = KEPT_HERE; busy = false; answeredFor = text; if (enterPending) { enterPending = false; enterNow(); } return; }
     busy = true;
     timer = setTimeout(async () => {
@@ -204,6 +218,7 @@
       busy = false;
       active = -1;
       answeredFor = text;
+      if (shared) note = `“${text.trim()}” is an older name of more than one species here. Choose the one you mean.`;
       if (enterPending && text === q) { enterPending = false; enterNow(); }
     }, 120);
   }
@@ -214,8 +229,8 @@
     const typed = q.trim();
     if (typed || o.group === 'recent') rememberSearch({ q: typed || o.label, label: o.label, href: o.href });
     open = false;
-    q = '';
-    browse = []; species = null; note = null;
+    // A page's own box keeps its words for the way back (`words`); the bar's, which every page has, is emptied.
+    if (size !== 'large') { q = ''; browse = []; species = null; note = null; }
     input?.blur();
     if (o.group === 'pinned' && o.view !== undefined) openPin(o.href, o.view); // the view opens with its changes (C9)
     else goto(o.href);
@@ -242,8 +257,12 @@
   }
   /** The words put in the box from outside (the front page's "Try" line; round 104), and its panel opened for them. */
   export function fill(text: string) { q = text; input?.focus(); open = true; active = -1; ask(text); }
+  /** The words in the box, kept with the page's history entry, and put back on the way back to it without opening the panel (round 396; the outside review's A 15 and B 17). */
+  export function words(): string { return q; }
+  export function restore(text: string) { if (text && !q) { q = text; kept = true; } }
+  let kept = false;
   function oninput() { open = true; active = -1; enterPending = false; ask(q); }
-  function onfocus() { focused = true; recent = recentSearches(); pinned = pinnedViews(); pinsRead = collection.ready; open = true; }
+  function onfocus() { focused = true; if (kept) { kept = false; ask(q); } recent = recentSearches(); pinned = pinnedViews(); pinsRead = collection.ready; open = true; }
   function onblur() { focused = false; setTimeout(() => { if (!focused) open = false; }, 120); }
 
   const groupLabel = $derived<Record<Group, string>>({ mine: 'Your plants', pinned: 'Pinned', recent: 'Recent searches', everyday: everyday ?? '', browse: everyday && onlyThatGenus(answeredFor ?? '', browse) ? GENUS_OF_NAME : placed ? 'Places' : browse[0]?.near ? NEAREST : 'Browse', species: 'Species', all: '', clear: '' });
@@ -315,7 +334,7 @@
       </div>
     {/each}
   </div>
-    {#if q.trim()}<p class="foot">↑ ↓ to move · Enter opens the row marked; a full species name typed comes first · botanical names and English names are searched · names from Kew's checklist</p>{/if}
+    {#if q.trim()}<p class="foot">{#if options.some((o) => holdsFigure(o.sub))}<span class="srcs">{FIGURE_SOURCES}</span><span class="keys">{' · '}</span>{/if}<span class="keys">↑ ↓ to move · Enter opens the row marked; a full species name typed comes first · botanical names and English names are searched · names from Kew's checklist</span></p>{/if}
   </div>
   <span class="sr" id="{id}-note">{note ?? ''}</span>
   <span class="sr" role="status" aria-live="polite">{status}</span>
@@ -349,7 +368,8 @@
   .large input::placeholder { font-size: min(1em, max(0.6875rem, 3.5vw)); }
   .large .list { min-width: 0; }
   @media (max-width: 899px) {
-    .foot { display: none; }
+    .keys { display: none; }
+    .foot:not(:has(.srcs)) { display: none; }
     .sitesearch.focused .cancel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--link, var(--accent)); font: inherit; }
     .box { height: 40px; }
     .sitesearch:not(.large) .list { position: fixed; top: var(--bar-h, 56px); left: 0; right: 0; bottom: 0; max-height: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; min-width: 0; }

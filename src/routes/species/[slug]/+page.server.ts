@@ -16,6 +16,7 @@ import { plainName, synonymKey, type Card } from '$dossier/lookups';
 /** The genera the species list takes whole (the file the derivation reads), for the 404 to say so. */
 import { WHOLE_GENERA } from '$lib/ui/ref/whole-genera';
 import { limited, clientIp } from '$lib/server/sync';
+import { holdsTheName } from '$core/search';
 import { genusOf, slugify, canonicalSynonym, ranksClash } from '$core/names';
 import { isPageId, type PageId } from '$core/page-id';
 import { hybridOf, signedName, withKewLinks } from '$core/hybrids';
@@ -174,7 +175,11 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     // from the postings: a miss of them is no suggestion, never a whole-index pass.
     const found = asked ? await nearest() : null;
     const suggest = found && 'hits' in found ? found.hits.filter((e) => e.slug !== params.slug).map((e) => ({ slug: e.slug, name: e.name })) : [];
-    const species = genus ? { name: asked, genus, inGenus: (await look.genera()).get(genus) ?? 0, wholeGenus: WHOLE_GENERA.has(genus), ...(syn ? { accepted: syn.acceptedName } : {}), suggest } : undefined;
+    // An everyday name in the address ("/species/tomato"): the species whose English name it is whole, as the search box
+    // finds them (round 396; the outside review's C 10: the page said the reference has no Tomato).
+    const said = asked && !syn ? asked.toLowerCase() : '';
+    const byName = said && found && 'hits' in found ? found.hits.filter((e) => holdsTheName(said, e)) : [];
+    const species = byName.length ? { name: asked, genus, inGenus: 0, wholeGenus: false, everyday: said, suggest: byName.map((e) => ({ slug: e.slug, name: e.name })) } : genus ? { name: asked, genus, inGenus: (await look.genera()).get(genus) ?? 0, wholeGenus: WHOLE_GENERA.has(genus), ...(syn ? { accepted: syn.acceptedName } : {}), suggest } : undefined;
     // GBIF files the name under a page whose record says Kew's file places it in another plant: what Kew holds, and why
     // the address does not lead to the page GBIF lumps it into (round eighty-six; review-c C1, review-d D3).
     if (syn?.elsewhere) {

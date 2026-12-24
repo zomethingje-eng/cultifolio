@@ -73,8 +73,10 @@ describe('the check in front of the site (round 285)', () => {
     expect(text).toContain(EDGE_CHECK.cookie);
     for (const said of ['/browse', "genus's", "family's", "region's", "care group's", 'with a filter in its address']) expect(text, said).toContain(said);
     expect(text).toContain('may first be checked by Cloudflare');
-    expect(text).toContain('No species page, search or about page is checked');
-    expect(text).toContain('neither is a filter chosen inside the app');
+    // Round 396: said as what this site asks for, since Cloudflare may check a browser it takes for a program anywhere.
+    expect(text).toContain('This site asks for the check on those views alone, and not for a filter chosen inside the app');
+    expect(text).toContain('Cloudflare may also check a browser it takes for a program on another page');
+    expect(text).not.toMatch(/No species page|every other page can still be read/);
     expect(text).toContain('Without JavaScript the check cannot pass');
     expect(text).toContain("This site's code does not read the cookie.");
     for (const s of text.split(/(?<=[.:])\s+(?=[A-Z])/)) expect(s.split(/\s+/).length, s).toBeLessThanOrEqual(60);

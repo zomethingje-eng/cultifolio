@@ -32,7 +32,7 @@ test('r102a 1: the pitch and the one search box are on the first screen, with no
   // nav.letters: the catalogue's letter index (round 271's hero chart has a span.letters of its own, the months')
   for (const gone of ['nav.seg', '.chiprow', 'nav.letters', '.rows .grow', '#welcome', 'ul.pitch']) await expect(page.locator(gone), gone).toHaveCount(0);
   // Round 360: the proof is today's plant's three figures (r360b); the lead's sentence is the catalogue address's alone.
-  await expect(page.locator('#front-figs li.cold b')).toHaveText(/^−?\d+(\.\d)?\s°[CF], its coldest night on record$/);
+  await expect(page.locator('#front-figs li.cold b')).toHaveText(/^−?\d+(\.\d)?\s°[CF], the coldest night on record$/);
   // The invitation keeps the welcome's ways in, the example first by its id (round 360: in the example's section).
   await expect(page.locator('#front-plants #try-sample-home')).toBeVisible();
   await expect(page.locator('#front-plants a[href="/plants/new"]')).toBeVisible();

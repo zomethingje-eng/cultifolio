@@ -21,7 +21,9 @@
      its box it was one line at 430 px in the web face and two before it arrived, and the headline moved (r360b 6). */
   h1 { margin: 14px 0 0; font-weight: 400; font-size: 2.625rem; line-height: 1.14; text-wrap: nowrap; }
   h1 span { display: block; }
-  @media (max-width: 999px) and (min-width: 641px) { h1 { font-size: 2rem; } }
+  /* To 1,099 px (round 396; the outside review's C 30): from 1,000 to 1,057 px the first line ran under the plant's card. */
+  @media (max-width: 1099px) and (min-width: 641px) { h1 { font-size: 2rem; } }
+  @media (max-width: 999px) and (min-width: 900px) { h1 { font-size: min(2rem, 3.2vw); } }
   .hg { color: var(--accent); }
   .frontwhat { margin: 14px 0 0; font-size: 1.125rem; line-height: 1.5; color: var(--ink2); max-width: 40rem; }
   @media (max-width: 640px) {

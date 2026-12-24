@@ -5,6 +5,7 @@
  * or a spelling one letter out. A name the reference does not hold can still be added as typed and is marked "not in the
  * reference"; a search that did not answer leaves the name "not checked", never "not in the reference" (rule 2).
  */
+import { holdsTheName } from '$core/search';
 import { parseName, speciesOf, speciesSlug, isNamedHybrid, withoutSign, speciesNotStated } from '$core/names';
 
 export type NameCheck =
@@ -35,7 +36,7 @@ export type NameCheck =
   | { s: 'genus' };
 
 /** An entry as the check reads it: `gbif` is the page's GBIF key (round seventy-eight), what a plant files. */
-type Entry = { slug: string; name: string; gbif?: number; syn?: string[]; older?: string[]; kew?: string[]; gname?: string };
+type Entry = { slug: string; name: string; gbif?: number; syn?: string[]; older?: string[]; kew?: string[]; gname?: string; common?: string; commons?: string[] };
 export interface Lookup {
   entries(slugs: string[]): Promise<Map<string, Entry> | null>;
   search(q: string): Promise<Entry[] | { limited: number } | null>;
@@ -138,6 +139,12 @@ export function readSearch(scientific: string, rankSpecies: boolean, hits: Entry
   const genus = want.split(' ')[0];
   const close = hits.find((h) => plain(h.name).split(' ')[0] === genus && editDistance(plain(h.name), want) <= 2);
   if (close) return { s: 'near', suggestion: close.name, key: close.gbif ?? null, why: 'spelling', slug: close.slug };
+  // An older name a letter or two out ("Notocactus leninghausii"), then an everyday name ("Spider plant"), both of which the
+  // search box finds (round 396; the outside review's C 10: the import said "not in the reference"). Offered, as every name
+  // here is, never taken.
+  const closeOlder = hits.find((h) => [...(h.syn ?? []), ...(h.older ?? []), ...(h.kew ?? [])].some((n) => plain(n).split(' ')[0] === genus && editDistance(plain(n), want) <= 2));
+  if (closeOlder) return { s: 'near', suggestion: closeOlder.name, key: closeOlder.gbif ?? null, why: 'spelling', slug: closeOlder.slug };
+  if (hits[0] && holdsTheName(scientific, hits[0])) return { s: 'near', suggestion: hits[0].name, key: hits[0].gbif ?? null, why: 'similar', slug: hits[0].slug };
   return { s: 'missing' };
 }
 

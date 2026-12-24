@@ -63,3 +63,13 @@ export function readPlaces(body: unknown): Place[] {
 
 /** The site's name from a place chosen: its first part ("Kew"), as a grower would name it. */
 export const shortPlace = (p: Place): string => p.name.split(',')[0].trim() || p.name;
+/**
+ * A place chosen, as Settings says it back (round 396): its first part, the last part before the country that is no
+ * postcode, and the country ("Melbourne, Victoria, Australia"; "Kew, England, United Kingdom"). Each part is Nominatim's.
+ */
+export function placeWords(p: Pick<Place, 'name'>): string {
+  const parts = p.name.split(',').map((x) => x.trim()).filter(Boolean);
+  if (parts.length < 3) return parts.join(', ') || p.name;
+  const region = parts.slice(1, -1).filter((x) => !/\d/.test(x)).at(-1);
+  return [parts[0], region, parts.at(-1)].filter(Boolean).join(', ');
+}

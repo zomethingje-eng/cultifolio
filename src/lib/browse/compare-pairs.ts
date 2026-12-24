@@ -4,18 +4,20 @@
  *
  * The first is the front page's pair (UX-5 §3: Astrophytum asterias and Copiapoa cinerea, a fixed choice like the
  * featured species). The other two were picked by one rule, stated on /about/how#compare-pairs and in
- * docs/REVIEW-ROUND-273.md: of the species with a habitat climate, photographed eight times or more and grown in at least
- * 100 collections (the index's `grown`), two of one genus; the second pair the two whose coldest night on record differs
- * most, the third, sharing no species with the others, the two whose rain in a year differs most by ratio. Read from the
- * index of 16 December 2026 (72,372 pages): Pinus canariensis and Pinus sibirica (11.4 °C beside −51.0 °C), Calliandra
- * californica and Calliandra trinervia (146 mm beside 3,035 mm). Each pair names its figure (`by`): the rule's figure.
+ * docs/REVIEW-ROUND-273.md: of the species with a habitat climate, photographed eight times or more and recorded in
+ * cultivation at least 100 times (the index's `grown`), two of one genus; the second pair the two whose coldest night on
+ * record differs most, the third, sharing no species with the others, the two whose rain in a year differs most by ratio.
+ * Round 396: and each in a weather cell read as land throughout (`climate.landFraction` 1), since the sea keeps a cell's
+ * nights warm. The Canary pine stood in the second pair from a cell stored as 64% land. Read from the index of
+ * 23 December 2026 (73,372 pages): Pinus caribaea and Pinus sibirica (9.4 °C beside −50.8 °C), Calliandra californica
+ * and Calliandra trinervia (147 mm beside 3,053 mm). Each pair names its figure (`by`): the rule's figure.
  */
 import { rain, rainSay, temp, type Units } from '$core/units';
 
 export type PairBy = 'rain' | 'low';
 export const COMPARE_PAIRS: ReadonlyArray<{ a: string; b: string; group: string; by: PairBy }> = [
   { a: 'astrophytum-asterias', b: 'copiapoa-cinerea', group: 'Two cacti', by: 'rain' },
-  { a: 'pinus-canariensis', b: 'pinus-sibirica', group: 'Two pines', by: 'low' },
+  { a: 'pinus-caribaea', b: 'pinus-sibirica', group: 'Two pines', by: 'low' },
   { a: 'calliandra-californica', b: 'calliandra-trinervia', group: 'Two calliandras', by: 'rain' }
 ];
 

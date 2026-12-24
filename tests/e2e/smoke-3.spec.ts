@@ -603,6 +603,7 @@ test('no page address goes out as a referrer: the policy is on every document an
 test('the hemisphere cookie rides only on species pages, never on sync or the API (round sixteen, 11)', async ({ page, baseURL }) => {
   await page.goto('/settings');
   await ready(page);
+  await page.locator('#site-coords > summary').click(); // the coordinates are in a fold since round 396
   await page.getByLabel('Latitude').fill('-33.9');
   await page.getByLabel('Longitude').fill('18.4');
   await page.locator('#site').locator('..').getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)
@@ -1710,6 +1711,7 @@ test('round fifty-four: a site set in Settings is watched without a reload, and 
   // the site set in Settings: the watch reads it on the next navigation, no reload (round fifty-four, 4; the second reviewer's finding 2)
   await page.goto('/settings');
   await ready(page);
+  await page.locator('#site-coords > summary').click(); // the coordinates are in a fold since round 396
   await page.fill('#site-lat', '40.38');
   await page.fill('#site-lon', '-80.05');
   await page.getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)

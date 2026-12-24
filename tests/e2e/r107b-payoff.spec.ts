@@ -97,5 +97,5 @@ test('r107b 3: Today with no plants is one button to add one; the frost watch sa
   await expect(page.locator('#frost-why')).toHaveCount(0); // the site is set: the strip that asked for one is gone
   await page.goto('/settings'); await ready(page);
   await expect(page.locator('#site-lat')).toHaveValue('51.479');
-  await expect(page.getByText('Set: Kew, 51.479, -0.296')).toBeVisible();
+  await expect(page.locator('#site-set')).toHaveText(/^Set: Kew \(northern hemisphere\) 51\.479, -0\.296 · frost watch\.$/); // round 396: with its hemisphere
 });

@@ -32,6 +32,7 @@
   import { PAIR_ROWS, pairSide } from '$lib/ui/front-pair';
   import { cardLine, spanOf, spansApart, spanText } from '$core/alike-words';
   import { sixPropsOf } from '$lib/ui/ref/six-props';
+  import { heightFact, recordsFact, rainTicks } from '$lib/ui/compare-facts';
   import { sourceLinesOf } from '$lib/ui/ref/source-line';
   import { recordsUnchecked, uncheckedSentence } from '$core/no-gbif';
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
@@ -153,6 +154,18 @@
     const labelY = (i: number) => ends.find((e) => e.i === i)!.at;
     return { lines: ok.map((c, i) => ({ c, colour: COLOURS[i], shape: i, day: line(series[i], 'tmax'), night: line(series[i], 'tmin'), endX: x(11), endY: y(series[i][11].tmax), labY: labelY(i), months: series[i] })), ticks, y, x };
   });
+  /** Round 396 (the outside review's C 29): each habitat's rain by month, on one scale, in the months the chart above uses; each line's points take the species' own shape. */
+  const wet = $derived.by(() => {
+    if (!overlay) return null;
+    const ticks = rainTicks(Math.max(...overlay.lines.flatMap((l) => l.months.map((m) => m.precipMm))), u);
+    const top = ticks[ticks.length - 1].mm;
+    const y = (mm: number) => 8 + ((top - mm) * (H - PADB - 8)) / top;
+    const ends = overlay.lines.map((l, i) => ({ i, at: y(l.months[11].precipMm) })).sort((a, b) => a.at - b.at);
+    for (let k = 1; k < ends.length; k++) ends[k].at = Math.max(ends[k].at, ends[k - 1].at + 12);
+    const over = ends[ends.length - 1].at - (H - PADB);
+    if (over > 0) for (let k = ends.length - 1; k >= 0; k--) ends[k].at = Math.min(ends[k].at, H - PADB - 12 * (ends.length - 1 - k)); // never onto the months' letters
+    return { ticks, y, lines: overlay.lines.map((l, i) => ({ ...l, path: l.months.map((m, k) => `${k ? 'L' : 'M'}${overlay.x(k).toFixed(1)} ${y(m.precipMm).toFixed(1)}`).join(''), labY: ends.find((e) => e.i === i)!.at })) };
+  });
   /* ---- a picker on the page itself: the tray was the only way to choose ---- */
   let pq = $state('');
   let found = $state<Array<{ slug: string; name: string }>>([]);
@@ -208,6 +221,7 @@
 
 <SiteHead title={cols.length ? `Compare ${cols.map((c) => c.d.name.scientific).join(' · ')}` : 'Compare species'} path="/compare" robots="noindex" description="Up to three species side by side: each species page's own habitat figures next to each other, each with its source, and no verdict drawn." />
 
+{#snippet mark(shape: number, x: number, y: number, fill: string, r: number)}{#if shape === 0}<circle cx={x} cy={y} {r} {fill} />{:else if shape === 1}<rect x={x - r} y={y - r} width={2 * r} height={2 * r} {fill} />{:else}<path d="M{x} {y - r - 1}L{x + r + 1} {y + r}L{x - r - 1} {y + r}Z" {fill} />{/if}{/snippet}
 <PageHead title="Side by side" places={false} sub="Each page's own figures side by side, each with its source. No verdict is given." />
 {#if data.missing.length}<p class="notice">Not in the reference: {data.missing.join(', ')}.</p>{/if}
 <!-- A page the reference lists but whose data could not be read just now is not an absence (round sixty; A6). -->
@@ -286,6 +300,15 @@
       <div class="rowlab" role="rowheader">{coldKinds.has('mean') ? (coldKinds.has('night') ? 'Cold floor (1 night in 100), or coldest month, mean nightly low' : 'Coldest month, mean nightly low') : 'Cold floor (1 night in 100)'}{#if differs.cold}<span class="dif">differs</span>{:else if coldKinds.size > 1}<span class="kinds">figures of different kinds, not compared</span>{/if}</div>
       {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if c.ex}<b>{temp(c.ex.minP01, u, 1)}</b><span>cold floor, 1 night in 100 colder at a typical spot in the range (NASA POWER)</span>{:else if c.cold}<b>{temp(c.cold.v, u, 1)}</b><span>coldest month's mean nightly low, {c.cold.mo} (CHELSA), not a floor; {extremesWhyTag(c.d.climate.status === 'ok' ? c.d.climate.extremesStatus : null, c.d.climate.status === 'ok' && c.d.climate.extremesLapse ? lapseCause({ months: c.d.climate.months, extremes: c.d.climate.extremesLapse }) : null, u)}</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
     </div>
+    <!-- Round 396 (the outside review's C 29): how high, and from how many records. -->
+    <div class="row factrow" role="row">
+      <div class="rowlab" role="rowheader">Elevation where it grows <span class="src">· ETOPO 2022</span></div>
+      {#each cols as c (c.d.key)}{@const f = heightFact(c.d, u)}<div class="cell fig" role="cell">{#if f}<b>{f.v}</b><span>{f.note}</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
+    </div>
+    <div class="row factrow" role="row">
+      <div class="rowlab" role="rowheader">Records its climate is read from <span class="src">· GBIF</span></div>
+      {#each cols as c (c.d.key)}{@const f = recordsFact(c.d)}<div class="cell fig" role="cell">{#if f}<b>{f.v}</b><span>{f.note}</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
+    </div>
     <!-- Each species' own chart is on its page: in a column of this table it was too small to read at any width, labels of
          four pixels at 1280 (round fifty-nine; the interface review). One small link per column (round sixty; visitor 10). -->
     <div class="row yearrow" role="row">
@@ -321,6 +344,7 @@
   </div>
   <!-- Round 309 (the reviewer's reply 15; rule 1): the figures' sources and the days they were read, one line where the
        species agree, else one a species, from the function the front page's hero card and pair draw theirs with. -->
+  <p class="small muted" id="cmp-not">Fog, dew and shade are not measured.</p>
   {#each srcLines as l (l.name ?? '')}<p class="small muted cmpsrc">{#if l.name}<i>{l.name}</i>:{' '}{/if}{l.text}</p>{/each}
   {#if overlay}
     <div class="rowlab">The year, overlaid</div>
@@ -332,7 +356,7 @@
         {#each overlay.lines as l (l.c.d.key)}
           {@const mx = l.endX + 10}
           {@const my = l.labY}
-          {#if l.shape === 0}<circle cx={mx} cy={my} r="3.5" fill={l.colour} />{:else if l.shape === 1}<rect x={mx - 3.5} y={my - 3.5} width="7" height="7" fill={l.colour} />{:else}<path d="M{mx} {my - 4.5}L{mx + 4.5} {my + 3.5}L{mx - 4.5} {my + 3.5}Z" fill={l.colour} />{/if}
+          {@render mark(l.shape, mx, my, l.colour, 3.5)}
           <text x={mx + 7} y={my + 4} class="endlab" fill={l.colour}>{shortName(l.c.d.name.scientific)}</text>
         {/each}
       </svg>
@@ -351,6 +375,33 @@
       </table>
     </div>
   {/if}
+  {#if wet && overlay}
+    <div class="rowlab">Rain by month, overlaid</div>
+    <figure class="overlay" id="cmp-rain">
+      <svg viewBox="0 0 {W + LABW} {H}" role="img" aria-labelledby="ov-r"><title id="ov-r">Rain by month, each species' line named at its end; the figures are in the table below</title>
+        {#each wet.ticks as t (t.mm)}<line x1={PADL} x2={W - 4} y1={wet.y(t.mm)} y2={wet.y(t.mm)} class="grid" /><text x={PADL - 4} y={wet.y(t.mm) + 3} class="tick" text-anchor="end">{t.t}</text>{/each}
+        {#each ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'] as m, i (i)}<text x={overlay.x(i)} y={H - 4} class="tick" text-anchor="middle">{m}</text>{/each}
+        {#each wet.lines as l (l.c.d.key)}
+          <path d={l.path} fill="none" stroke={l.colour} stroke-width="2" />
+          {#each l.months as m, i (i)}{@render mark(l.shape, overlay.x(i), wet.y(m.precipMm), l.colour, 2.5)}{/each}
+          {@render mark(l.shape, l.endX + 10, l.labY, l.colour, 3.5)}
+          <text x={l.endX + 17} y={l.labY + 4} class="endlab" fill={l.colour}>{shortName(l.c.d.name.scientific)}</text>
+        {/each}
+      </svg>
+      <figcaption class="small muted">{#each wet.lines as l, i (l.c.d.key)}{i ? ' · ' : ''}<span class="sw" class:sq={l.shape === 1} class:tri={l.shape === 2} style:background={l.colour}></span><i>{l.c.d.name.scientific}</i>{/each}. Rain in each month, in {u === 'us' ? 'inches' : 'millimetres'} (CHELSA).</figcaption>
+    </figure>
+    <div class="scroll-x overtable" role="region" aria-label="Rain by month: the figures" tabindex="-1">
+      <table class="wx" id="cmp-rain-table">
+        <caption class="small muted">The figures drawn: each month's median across the habitat's grid cells (CHELSA V2.1, 1981–2010), as on its page. Added up they need not be the year's rain above, which is the median of the cells' own years where the page has one.</caption>
+        <thead><tr><th scope="col">Month</th>{#each wet.lines as l (l.c.d.key)}<th scope="col"><i>{shortName(l.c.d.name.scientific)}</i></th>{/each}</tr></thead>
+        <tbody>
+          {#each ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as m, k (k)}
+            <tr><th scope="row">{m}</th>{#each wet.lines as l (l.c.d.key)}<td>{rain(l.months[k].precipMm, u)}</td>{/each}</tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+  {/if}
   <p class="small muted" style="margin-top: 14px">Each figure is the species page's own, with the same source. The sheet lines are the cards' one-line forms. A row marked "differs" is shaded by a fixed rule, not a verdict. Cold: the average coldest nights are more than {ruleDeltaT(2, u)} apart, and the ranges their typical places read do not overlap; the lowest nights on record, or the cold floors where they are figures of one kind, are more than {ruleDeltaT(2, u)} apart. The lowest night on record and the cold floor are read at the place shown alone, and are marked by their figures alone. Heat: the warmest months' typical daily highs are more than {ruleDeltaT(2, u)} apart. Rain: the larger year is more than a quarter above the smaller, and by more than {ruleRain(10, u)}, where both are read the same way. Light: the brightest months are more than 5 DLI apart. Open a column's page for the spans, the cells and the evidence.</p>
 {/if}
 </div>
@@ -359,7 +410,7 @@
   .cmp { display: grid; gap: 0; margin-top: 14px; }
   #cmp-months { margin: 14px 0 0; }
   /* Round 309: the sources and days under the table, as the front page names them. */
-  .cmpsrc { margin: 8px 0 0; }
+  .cmpsrc, #cmp-not { margin: 8px 0 0; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .row > .rowlab { grid-column: 1 / -1; }
   .head img { visibility: hidden; }

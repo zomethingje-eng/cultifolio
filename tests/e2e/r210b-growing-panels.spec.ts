@@ -155,6 +155,7 @@ test('r210b 5: no panel says the plant needs, tolerates, is hardy or will do any
   await page.route('**/api/site-climate?**', (r) => r.fulfill({ status: 200, contentType: 'application/gzip', body: tile() }));
   await seed(page, [...space('gh', { name: 'Glasshouse', type: 'greenhouse', floorC: 5, floorHeld: true }), ...space('ws', { name: 'Kitchen sill', type: 'windowsill', ppfd: 296, lightHours: 8, floorC: 15 }), ...space('sh', { name: 'Shelf 1', type: 'shelf', ppfd: 300, lightHours: 14 })]);
   await page.goto('/settings'); await ready(page);
+  await page.locator('#site-coords > summary').click(); // the coordinates are in a fold since round 396
   await page.fill('#site-lat', '51.48'); await page.fill('#site-lon', '-0.29');
   await page.getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)
   await page.goto(SLUG); await ready(page);

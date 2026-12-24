@@ -475,6 +475,7 @@ test('a forecast source that does not answer is "not checked" in a plain notice 
   await expect(page.locator('#frost #frost-none')).toContainText('The nights ahead at your location'); // under what needs you, not above it (round sixty; the grower review, §4); a card since round 274b (UX-5 6.3)
   await page.goto('/settings');
   await ready(page);
+  await page.locator('#site-coords > summary').click(); // the coordinates are in a fold since round 396
   await page.fill('#site-lat', '40.38');
   await page.fill('#site-lon', '-80.05');
   await page.getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)

@@ -32,6 +32,7 @@ function tile(): Buffer {
 }
 async function withSite(page: Page) {
   await page.goto('/settings'); await ready(page);
+  await page.locator('#site-coords > summary').click(); // the coordinates are in a fold since round 396
   await page.fill('#site-lat', '51.48');
   await page.fill('#site-lon', '-0.29');
   await page.getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)

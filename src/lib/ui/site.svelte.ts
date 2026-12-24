@@ -32,6 +32,8 @@ export interface Site {
   lat: number;
   lon: number;
   name?: string;
+  /** The town chosen from the place search with its region and country (`placeWords`), for Settings to say back (round 396). */
+  place?: string;
 }
 
 class SiteStore {
@@ -44,7 +46,7 @@ class SiteStore {
     try {
       const s = readSetting(KEY, 'collection'); // the sample's own, never the grower's (round sixty-one)
       const v = s ? (JSON.parse(s) as Partial<Site>) : null;
-      this.current = v && typeof v.lat === 'number' && typeof v.lon === 'number' && Math.abs(v.lat) <= 90 && Math.abs(v.lon) <= 180 ? { lat: v.lat, lon: v.lon, name: siteName(v.name) ?? undefined } : null; // bounded as a restored one is (round eighty-four; A16)
+      this.current = v && typeof v.lat === 'number' && typeof v.lon === 'number' && Math.abs(v.lat) <= 90 && Math.abs(v.lon) <= 180 ? { lat: v.lat, lon: v.lon, name: siteName(v.name) ?? undefined, ...(siteName(v.place) ? { place: siteName(v.place)! } : {}) } : null; // bounded as a restored one is (round eighty-four; A16)
     } catch {
       this.current = null;
     }
@@ -69,7 +71,7 @@ class SiteStore {
     // Bounded on the way in as on the way back (round eighty-five; outside review A19): Settings' own field, or any other
     // caller, stored a name of any length, which every page that names the site drew whole. A name that is only spaces
     // or control characters is no name.
-    if (s) { const name = siteName(s.name); s = { lat: s.lat, lon: s.lon, ...(name ? { name } : {}) }; }
+    if (s) { const name = siteName(s.name), place = siteName(s.place); s = { lat: s.lat, lon: s.lon, ...(name ? { name } : {}), ...(place ? { place } : {}) }; }
     this.current = s;
     writeSetting(KEY, 'collection', s ? JSON.stringify(s) : null); // a private window keeps it for the page
     // The hemisphere alone goes in a cookie, so the server renders a southern grower's months southern from the first

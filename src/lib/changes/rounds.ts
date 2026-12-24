@@ -111,6 +111,21 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 396,
+    date: '2026-12-24',
+    reader: "Search finds plants by everyday names typed as one word or misspelt, and Compare draws the rain by month.",
+    lines: [
+      "Search finds a plant by its everyday name typed as one word, or as two: snakeplant, stringofpearls, fox glove.",
+      "A misspelt everyday name now leads to the plant most often grown under it.",
+      "An older name two species share says so, and Enter opens the list.",
+      "Search rows and front page tiles name the sources of their figures.",
+      "Settings takes a town first, and says which hemisphere it gives.",
+      "Compare shows rain by month, the height where each plant grows, and how many records its climate is read from.",
+      "The import offers a species for an everyday name, and still files nothing by itself.",
+      "The privacy page says where Cloudflare's check may appear."
+    ]
+  },
+  {
     n: 395,
     date: '2026-12-24',
     reader: "A species known from fewer than 12 wild records no longer shows a hardiness zone; its temperatures stay.",

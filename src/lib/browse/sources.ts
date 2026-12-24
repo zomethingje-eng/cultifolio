@@ -4,8 +4,8 @@
  * they are read from (/about/how for Kew's file, scripts/species-list.txt's header for iNaturalist's counts).
  */
 
-/** The "Extracted" day of Kew's files (README_WCVP.xlsx), which every native range of this reference is read from. */
-export const KEW_DAY = '2026-06-04';
+import { KEW_DAY } from './kew-day';
+export { KEW_DAY };
 /** The day iNaturalist's counts of observations marked captive or cultivated were read (scripts/species-list.txt). */
 export const GROWN_DAY = '2026-10-17';
 

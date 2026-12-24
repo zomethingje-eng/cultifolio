@@ -38,6 +38,7 @@ test('r225b 1: "in the south" with no location: the habitat\'s months are the re
   await expect(note).toContainText('Your hemisphere is the habitat\'s, so its months are yours.');
   await page.goto('/settings'); await ready(page);
   await expect(page.locator('#pref-hemi').getByRole('radio', { name: 'I grow in the south' })).toBeChecked();
+  await page.locator('#site-coords > summary').click(); // the coordinates are in a fold since round 396
   await expect(page.getByRole('button', { name: 'Save location', exact: true })).toBeVisible();
   await page.locator('#pref-hemi').getByRole('radio', { name: 'Not said', exact: true }).check();
   await page.goto('/species/copiapoa-cinerea'); await ready(page);

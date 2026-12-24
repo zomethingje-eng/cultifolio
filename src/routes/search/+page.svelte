@@ -6,6 +6,7 @@
    */
   import SiteSearch from '$lib/browse/SiteSearch.svelte';
   import { rowFigures } from '$lib/browse/row-words';
+  import { withRain } from '$lib/browse/rain-words';
   import { placeSentence, noPlaceWords, unreadWords } from '$lib/browse/place-sentence';
   import { NEAREST, NONE_NEAR } from '$lib/browse/nearest-words';
   import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
@@ -49,7 +50,7 @@
   <section aria-labelledby="search-everyday-h">
     <h2 class="sec" id="search-everyday-h">{everyday}</h2>
     <ul class="rows" id="search-everyday">
-      <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{#if name}<b>{name}</b>{' · '}{/if}{everydayCount(h.grown) || rowFigures(h as never, units.current) || h.family}</span></li>
+      <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{#if name}<b>{name}</b>{' · '}{/if}{everydayCount(h.grown) || withRain(rowFigures(h as never, units.current)) || h.family}</span></li>
     </ul>
     {#if !rest.length}<p class="count" role="status">1 species</p>{#if readLine}<p class="note small" id="read-line">{readLine}</p>{/if}{/if}
   </section>
@@ -94,7 +95,7 @@
         <p class="count" role="status">{data.at ? `${fmt(data.at + 1)} to ${fmt(data.at + hits.length)} of ` : hits.length < total ? `${fmt(rest.length)} of ` : ''}{everyday && total > 1 ? `${fmt(total - 1)} more` : fmt(total)} species</p>
         <ul class="rows" id="search-hits">
           {#each rest as h (h.slug)}
-            <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{[foundBy(data.q, h), everydayName(data.q, h) ?? h.common, everydayCountOf(everyday, data.q, h) || rowFigures(h as never, units.current) || h.family].filter(Boolean).join(' · ')}</span></li>
+            <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{[foundBy(data.q, h), everydayName(data.q, h) ?? h.common, everydayCountOf(everyday, data.q, h) || withRain(rowFigures(h as never, units.current)) || h.family].filter(Boolean).join(' · ')}</span></li>
           {/each}
         </ul>
         {#if readLine}<p class="note small" id="read-line">{readLine}</p>{/if}

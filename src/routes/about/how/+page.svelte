@@ -6,7 +6,7 @@
   import { ALLOWED, NEVER } from '$lib/growers/report-lists';
   import { PHOTO_LONG_EDGE } from '$lib/growers/photo';
   import { GROWER_POSTS_PER_DAY, NEW_GROWERS_PER_ADDRESS, GROWER_HELPFUL_PER_DAY, GROWER_FLAGS_PER_DAY, GROWER_REPORTS_MAX, NEW_GROWER_WAITING, WAITING_MAX } from '$lib/growers/limits';
-  import { KEW_DAY } from '$lib/browse/sources';
+  import { KEW_DAY } from '$lib/browse/kew-day';
   import AboutNav from '../AboutNav.svelte';
   import { COUNTS_ON, liveCounts, countText, type Counts } from '$lib/ui/about-counts';
   import { revealHash, printOpens } from '$lib/ui/about-fold';
@@ -42,7 +42,7 @@
       <li>Nothing about a species is written for its page by a person or by AI, apart from credited quotations (<a href="#written">who wrote the templates</a>).</li>
       <li>A source that did not answer is said as "not checked", and one the build or this site did not ask as "not asked", each with why; never as "none".</li>
       <li>Your own plants are kept in this browser. They leave it only through sync, encrypted with a key only you hold, or a backup you download. A name you type or import may be looked up in the catalogue, as <a href="/about/privacy">the privacy section</a> says.</li>
-      <li>No accounts, no analytics, no third-party scripts; the code is open.</li>
+      <li>No accounts, no analytics, no third-party scripts but <a href="/about/privacy#edge-check">Cloudflare's check</a>; the code is open.</li>
       <li id="language">In English, with botanical names throughout; figures in US units where your browser asks for American English, in metric units elsewhere, and in either if you choose it in <a href="/settings#units">Settings</a>.</li>
       <li>A page shows what its sources said on the day it was built; its record of its sources gives that day.</li>
       <li>Each section below opens with what a grower needs. The rules behind it are one tap away, under "The rules in full".</li>
@@ -621,7 +621,8 @@
     <li>Then the query read whole against each English name, every word in one name: <span class="ex" data-q="Black eyed Susan" data-order="Rudbeckia hirta">"Black eyed Susan" finds every black-eyed Susan, Rudbeckia hirta among them</span>, however it is capitalised. <span class="ex" data-q="snake plant" data-order="Dracaena trifasciata" data-first>"snake plant" is Dracaena trifasciata</span>, never the words of two names.</li>
     <li>Then every other match, such as a word of an English name with a word of a place.</li>
     <li id="search-everyday">An everyday name typed whole puts one species before all of these, under the heading "Everyday name": of the species that hold the name, the one with the most observations marked cultivated on iNaturalist, with the exceptions below. That counts observations, not plants grown or sold. The others that hold the name follow by the same count. A page lists its English names with those more sources give first, so a species that holds the name further down its list comes before one that holds it higher only with 10 times its count, and past the first six names it counts only where no species holds it higher. Nothing is put before a first species that holds the name and has as high a count.</li>
-    <li>A species that only ends a longer name with the words ("wax plant" ends "Common wax-plant") is taken where none holds the name whole, or where the longer name heads its page and it has 5,000 such observations and 10 times the count of any that does. One word is an everyday name only where the name heading the page holds it, and never a generic noun. A scientific name typed keeps the order above.</li>
+    <li>A species that only ends a longer name with the words ("wax plant" ends "Common wax-plant") is taken where none holds the name whole, or where the longer name heads its page and it has 5,000 such observations and 10 times the count of any that does. One word is an everyday name only where the name heading the page holds it, or closed up (below), and never a generic noun. A scientific name typed keeps the order above.</li>
+    <li id="search-closed">A name typed closed up, or in parts where it is one word, is that name: "snakeplant" is Dracaena trifasciata. "Common" before a heading's name is left out: "lilac" is Syringa vulgaris, "Common Lilac". One word that is not a page's heading gives way to another genus with three headings that end with it: "airplant" is a Tillandsia.</li>
     <li>So does a genus typed alone, unless a species of another genus has 5,000 such observations and 10 times the count of the genus's own most observed, and is called by that word ("nasturtium" is Tropaeolum majus) or ends a longer name with it and was once named in that genus ("pothos" is Epipremnum aureum, "Golden pothos").</li>
     <li>A family is matched by a whole word, or from its start by a word of six letters or more that is neither a genus here nor a word of the species' own name. So "aizoac" finds the Aizoaceae, and "plant" is never the start of Plantaginaceae.</li>
     <li>Within each, a name that is exactly the query comes first, the shown English name before the others.</li>
@@ -656,14 +657,14 @@
   <p class="sum">A query is read as a botanical name written the way growers write it, so an author, a cultivar or "cf." is left out. A query that finds nothing is tried again, and the page says how it read it.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: how a query is read</span></summary>
   <ul class="rules">
-    <li>A query is read as a botanical name written the way growers write it. Var., subsp., f., fo. and v. are ranks; after cv. the rest is a cultivar and is left out.</li>
+    <li>Var., subsp., f., fo. and v. are ranks; after cv. the rest is a cultivar and is left out.</li>
     <li>"cf.", "cfr.", "aff.", "vel aff.", "nr." and "near" (between two words of a name) are skipped. "sp.", "spp." and "nov." end the name.</li>
     <li>"x" or "×" marks a hybrid, and the name starts again after it, so the word after the sign is never an author. A hybrid is found the same with the sign, with an "x" or with neither.</li>
     <li>A cultivar in quotes after the name, any quotes („…“ and «…» among them), is left out when it begins with a capital. A cultivar whose name holds an apostrophe is not read as one, and its words are searched: "Galanthus 'Wendy's Gold'" finds nothing. Quotes around the whole query are taken off, and the text inside is searched.</li>
     <li>An author citation pasted after a name is left out, in either case ("L.", "l.", "Britton &amp; Rose").</li>
     <li>A capitalised word is read as an author only after an epithet of four letters or more. A word ending in a full stop, or a capitalised abbreviation of four characters or fewer ("St.", "L."), is read so only after an epithet or a rank. So "Lily of St. James" and "String of pearls." are searched whole.</li>
     <li>When the reading as a botanical name would leave words out, the whole query is read against the English names first.</li>
-    <li>When nothing matches exactly, one typing error is allowed per word of four letters or more, against the species' names only. Family and places are matched only as written. The nearest spelling comes first.</li>
+    <li>When nothing matches exactly, one typing error is allowed per word of four letters or more, against the species' names only. Family and places are matched only as written. The name nearest to the words comes first, and of names as near, the one whose species has the most such observations.</li>
     <li>A genus of four letters or more still being typed, or misspelt, that several genera answer lists them by how near each is to the word typed, then the genus with more species, then the alphabet: <span class="ex" data-q="lithop" data-order="Lithops | Lithophragma" data-first>"lithop" is Lithops before Lithophragma</span>.</li>
     <li>A genus of the reference typed in full is matched only as typed. So "Aloe × nobilis", a hybrid the reference does not hold, is not Margaritaria nobilis by a word one letter from "aloe"; it is answered by its first parent.</li>
     <li>After a first word with a capital, a capitalised word is matched only against a whole word: <span class="ex" data-q="Aloe Verra" data-order="Aloe vera" data-first>"Aloe Verra" is Aloe vera</span>, not a plant of Algeria, and "Echeveria Lola" is not Echeveria lilacina.</li>
@@ -681,7 +682,8 @@
     <li>A query that names a region of origin, whole or in part ("cape prov"), is also answered with the broad region it is part of in the Origin grouping, linked to that row. A region is read through a typing error only where no species answered the query as typed.</li>
     <li>The page says how many species match ("30 of 259 matches"). It shows thirty, and sixty more each time "Show more" is pressed. A genus typed alone links to its catalogue row, which lists every species of the genus.</li>
     <li>An address under an older name goes to the one species that holds it, so /species/arbutus-uva-ursi is Arctostaphylos uva-ursi.</li>
-    <li>A name two species or more hold goes to none of them. The page says it is an older name of those species, and names each with the author under which its record holds the name ("Echeveria farinosa Lindl., now Dudleya farinosa; Echeveria farinosa VanHoutte, now Dudleya pulverulenta").</li>
+    <li>An address that is an English name (/species/tomato) is answered "not found", with the species that bear it.</li>
+    <li>A name two species or more hold goes to none of them, and Enter in the search box opens the list. The page says it is an older name of those species, and names each with the author under which its record holds the name ("Echeveria farinosa Lindl., now Dudleya farinosa; Echeveria farinosa VanHoutte, now Dudleya pulverulenta").</li>
     <li>Where GBIF files one name by one author under two of them it says so ("one name, not two").</li>
     <li>But the old address of a page merged into one of them goes to that one (/species/echeveria-peacockii is Echeveria desmetiana, though Kew's file also files the name under Dudleya pulverulenta). The page says the name is merged into it, and is also an older name of the others, with the author under which each one's record holds it.</li>
     <li>An address the backbone resolves through a subspecies or variety goes to its species, and the page says so, from the names its record holds under the species' varieties.</li>
@@ -1342,7 +1344,7 @@
     <li>Names on the browse pages are in one alphabet, English at base strength: accents and case are not differences, Æ is read as Ae, and numbers as numbers.</li>
     <li id="ready-views">The ready-made views (<a href="/views">/views</a>) are browse addresses with names, made by rule: each is named by its filters, in the words the browse page heads that address with, and counted as the address gives today. A view whose filter the index does not hold says so and counts nothing; each filter on a habitat figure says how many of the view's species have no such figure in the index. "A species at random" (<a href="/random" data-sveltekit-reload>/random</a>) is drawn from the species that have a photograph and a habitat climate, each as likely as the next, drawn again at each visit. Where the index in use does not hold which species have a photograph, it opens any species, and <a href="/views">/views</a> gives the whole number.</li>
     <li>A list row of a browse view, and each tile of a species page's related strips, has Compare: it puts the species in the compare tray, three at most, as a species page's Compare does.</li>
-    <li id="compare-pairs">With nothing chosen, Compare offers three pairs, each with the one figure that sets them apart, read from the two species' pages as they are now. The first is the front page's pair. The other two follow one rule: two species of one genus, each with a habitat climate, eight or more photographs and at least 100 collections growing it.</li>
+    <li id="compare-pairs">With nothing chosen, Compare offers three pairs, each with the one figure that sets them apart, read from the two species' pages as they are now. The first is the front page's. The others are two species of one genus, each with a habitat climate, eight or more photographs, at least 100 records in cultivation, and a weather cell with land at all 25 points tested.</li>
     <li>Of those, the second pair is the two whose coldest night on record differs most, and the third, sharing no species with the others, the two whose rain in a year differs most by ratio. A pair whose page or figure is missing is left out.</li>
   </ul>
   <p class="tocback"><a href="#contents">Contents</a></p>

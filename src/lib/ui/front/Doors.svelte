@@ -10,6 +10,7 @@
   import { temp, rain, deltaT } from '$core/units';
   import { units } from '$lib/ui/units.svelte';
   import { pairHref, type PairSide } from '$lib/ui/front-pair';
+  import { FIGURE_SOURCES } from '$lib/browse/rain-words';
   import type { Preview } from '$lib/ui/front-plants';
   import type { Today } from '$lib/server/todays-plant';
 
@@ -18,6 +19,17 @@
     groups: ReadonlyArray<{ label: string; n: number }>; pair: [PairSide, PairSide] | null; example: Preview | null;
   } = $props();
   const n = (x: number) => x.toLocaleString('en-US');
+  /**
+   * "Look up a plant" puts the cursor in the page's search box (round 396; the outside review's C 15: it opened the day's
+   * plant). Without scripts it is a link to the box.
+   */
+  function lookUp(e: MouseEvent) {
+    const box = document.getElementById('search');
+    if (!box || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    box.scrollIntoView({ block: 'center' });
+    box.focus({ preventScroll: true });
+  }
   const u = $derived(units.current);
   const t = (c: number) => temp(c, u, 1).replace(/^-/, '−');
   const at = $derived(today ? `/species/${today.slug}` : '/browse');
@@ -32,6 +44,7 @@
   const plant = $derived(example?.rows.find((r) => r !== batch) ?? null);
 </script>
 
+{#snippet figsrc()}<span class="m fs">{FIGURE_SOURCES}</span>{/snippet}
 {#snippet door(title: string, long: string, short: string)}
   <span class="dt">{title}</span>
   <span class="long">{long}</span><span class="short">{short}</span>
@@ -42,8 +55,8 @@
   <div class="grp">
     <div class="gh"><h3>I have a plant</h3><p>See where it comes from, then set that beside the place you keep it.</p></div>
     <div class="ds">
-      <a class="d" href={at}>
-        <span class="pic" aria-hidden="true">{#if today}<span class="sci"><SpeciesName name={today.name} /></span>{#if today.common}<span class="m">{today.common}</span>{/if}<span>{t(today.low.c)} coldest night on record · {rain(today.rainMm, u)} of rain</span>{/if}</span>
+      <a class="d" id="front-look-up" href="#search" onclick={lookUp}>
+        <span class="pic" aria-hidden="true">{#if today}<span class="sci"><SpeciesName name={today.name} /></span>{#if today.common}<span class="m">{today.common}</span>{/if}<span>{t(today.low.c)} coldest night on record · {rain(today.rainMm, u)} of rain a year</span>{@render figsrc()}{/if}</span>
         {@render door('Look up a plant', 'Its wild habitat in six figures: cold, heat, rain, light, humidity and elevation. Each shows its source.', 'Six habitat figures, each with its source.')}
       </a>
       <a class="d" href="{at}{today ? '#s-climate' : ''}">
@@ -64,7 +77,7 @@
         {@render door('Find plants by place or habitat', `Filter ${n(total)} species by record low, rain, season or region. ${regions != null && families != null ? `${n(regions)} regions, ${n(families)} families, a map, a spreadsheet.` : 'A map, a spreadsheet.'}`, `Filter ${n(total)} species by cold, rain or region.`)}
       </a>
       <a class="d" id="front-pair-compare" href={pair ? pairHref(pair[0].slug, pair[1].slug) : '/compare'}>
-        <span class="pic two" aria-hidden="true">{#if pair}{#each pair as p (p.slug)}<span><span class="sci"><SpeciesName name={p.name} /></span><span>{p.coldRecord != null ? `${t(p.coldRecord)} record low` : ''}</span><span>{rain(p.rainMm, u)} of rain</span></span>{/each}{/if}</span>
+        <span class="pic two" aria-hidden="true">{#if pair}{#each pair as p (p.slug)}<span><span class="sci"><SpeciesName name={p.name} /></span><span>{p.coldRecord != null ? `${t(p.coldRecord)} record low` : ''}</span><span>{rain(p.rainMm, u)} of rain a year</span></span>{/each}{@render figsrc()}{/if}</span>
         {@render door('Compare plants', `Two or three habitats row by row, and the six closest climates among ${n(withClimate)} species.`, `Habitats row by row. The closest climates among ${n(withClimate)}.`)}
       </a>
       <a class="d" href={at}>
@@ -123,6 +136,8 @@
     .pic .row { display: flex; justify-content: space-between; gap: 8px; }
     .pic.two { display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 12px; }
     .pic.two > span { display: flex; flex-direction: column; gap: 3px; }
+    .pic .fs { font-size: var(--fs-xs); }
+    .pic.two > .fs { grid-column: 1 / -1; margin-top: -8px; }
     .dt { font-family: var(--serif); font-size: 1.125rem; line-height: 1.25; }
     .long { display: block; font-size: 0.875rem; }
     .short { display: none; }

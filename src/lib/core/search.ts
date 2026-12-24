@@ -644,8 +644,27 @@ function rank(p: Prepared<unknown>, qs: string[], match: (q: string, w: string) 
   // Or one of Kew's older names typed as a name (round eighty): the species is then a hit of the older names' group.
   // Or a name of the record by another author typed as a name (round eighty-two), in the same group, after the rest.
   // Or the name of a page merged into this one typed as a name (round eighty-three), in the same group, before the rest.
-  return rankWords(p, qs, match) ?? (kewTyped(p, qs).length || homTyped(p, qs).length || mergedTyped(p, qs).length ? 3 : null);
+  // Or a common name typed closed up, or in parts where the name is one word (round 396).
+  return rankWords(p, qs, match) ?? (kewTyped(p, qs).length || homTyped(p, qs).length || mergedTyped(p, qs).length || closedTyped(p, qs) ? 3 : null);
 }
+/** From how many letters words closed up are read as an everyday name: "zzplant" is seven. */
+export const CLOSED_MIN = 6;
+/** Whether a name is the words typed with its spaces and hyphens left out, or put in: the whole name and the whole query, never a part of either. */
+export const closedName = (cn: readonly string[], qs: readonly string[]): boolean => {
+  if (cn.length === qs.length || (cn[0]?.length ?? 0) < 2) return false;
+  const joined = qs.join('');
+  return joined.length >= CLOSED_MIN && cn.join('') === joined;
+};
+/**
+ * Whether a common name is the words typed closed up, or spaced otherwise (round 396; the outside review of 24 December
+ * 2026, C 10: "snakeplant" answered Nassauvia serpens of the Falkland Islands, "Snakeplant", and never Dracaena
+ * trifasciata, "Snake plant"). A word that is a genus is the genus. The key files' search reads the candidates for it (`$core/search-files`).
+ */
+export const closedTyped = (p: Pick<Prepared<unknown>, 'commonNames' | 'genera'>, qs: readonly string[]): boolean => !(qs.length === 1 && p.genera.has(qs[0])) && p.commonNames.some((cn) => closedEnd(cn, qs));
+/** Whether the closed-up names a species is found by all begin with a word of two letters ("St John's wort"; round 396). */
+const closedShort = (p: Prepared<unknown>, qs: readonly string[]) => !p.commonNames.some((cn) => cn.some((w, i) => w.length > 2 && closedName(cn.slice(i), qs)));
+/** The same, or a name that ends with it where one word is typed: "christmascactus" is the end of "False Christmas cactus". */
+export const closedEnd = (cn: readonly string[], qs: readonly string[]): boolean => closedName(cn, qs) || (qs.length === 1 && cn.some((_, i) => i > 0 && closedName(cn.slice(i), qs)));
 /**
  * Kew's older names (their places in `kewWords`) a query types as a name (round eighty; review-d 5): two words or more,
  * the first the name's genus in full, every word but the last a whole word of the name, the last the start of one ("Aloe
@@ -749,6 +768,7 @@ function group(p: Prepared<unknown>, qs: string[], r: number, match: (q: string,
   if (olderTyped(p, qs, match).length || kewTyped(p, qs).length || homTyped(p, qs).length || mergedTyped(p, qs).length) return Group.Older;
   const cm = commonMatch(match, qs);
   for (const cn of p.commonNames) if (holds(cn, qs, cm)) return Group.Common;
+  if (closedTyped(p, qs)) return Group.Common;
   return r === 1 ? Group.NameWords : r === 2 ? Group.Mixed : Group.Other;
 }
 /** The older names (their places in `synWords`) a query of two words or more is typed as: every word but the last in full, the genus first. */
@@ -841,10 +861,11 @@ function closeness(p: Prepared<unknown>, qs: string[], g: number): number {
 const headlineHolds = (p: Prepared<unknown>, qs: string[]) => p.headed && p.commonNames[0].length > qs.length && qs.every((q) => p.commonNames[0].includes(q));
 /**
  * Whether a common name is the query itself, a typed plural read as its singular in a phrase (round eighty-four): "hens and
- * chicks" is Sempervivum tectorum's "Hen-and-chicks", exactly, where before it was a name holding the words.
+ * chicks" is Sempervivum tectorum's "Hen-and-chicks", exactly, where before it was a name holding the words. Closed up
+ * or spaced otherwise, it is the same name (`closedName`; round 396).
  */
 function sameName(cn: string[], qs: string[]): boolean {
-  if (cn.length !== qs.length) return false;
+  if (cn.length !== qs.length) return closedName(cn, qs);
   for (let i = 0; i < cn.length; i++) { if (cn[i] === qs[i]) continue; const s = qs.length > 1 ? singularStart(qs[i]) : null; if (s !== cn[i]) return false; }
   return true;
 }
@@ -936,10 +957,67 @@ export function search<T extends Searchable>(prepared: Prepared<T>[], q: string,
   const genera = prepared[0]?.genera;
   const typedGenus = new Set(genera ? qs.filter((x) => genera.has(x)) : []);
   const near = typedGenus.size ? (x: string, w: string) => (typedGenus.has(x) ? w.startsWith(x) : loose(x, w)) : loose;
-  if (!hits.length && qs.some((x) => x.length >= 4)) hits = collect(prepared, qs, near, true, typed);
+  const nearly = (ws: string[]) => byNearestReading(collect(prepared, ws, near, true, typed), ws, near);
+  if (!hits.length && qs.some((x) => x.length >= 4)) hits = nearly(qs);
   // The near match too without the marker: "copiapoa cinera var" found the species before the marker was a word (round thirty-eight, R1-10).
-  if (!hits.length && trailingMarker && qs.slice(0, -1).some((x) => x.length >= 4)) hits = collect(prepared, qs.slice(0, -1), near, true, typed);
+  if (!hits.length && trailingMarker && qs.slice(0, -1).some((x) => x.length >= 4)) hits = nearly(qs.slice(0, -1));
   return hits.slice(0, limit).map((h) => h.p.item);
+}
+
+type Hits<T> = ReturnType<typeof collect<T>>;
+/**
+ * The hits of a similar spelling in the order the name meant would give (round 396; the outside review's B 16: "spidr
+ * plant" put Chlorophytum krookianum, which a source also calls so, before the spider plant). The name nearest to the words
+ * typed is found among the names the hits hold, one letter a word at most, each word of the query a word of that one name;
+ * of names as near, the one whose species is most recorded in cultivation. The hits that answer that name as typed then
+ * come first, in its own order (`everydayFirst` and the rest), and the others after them as they stood.
+ */
+function byNearestReading<T>(hits: Hits<T>, qs: string[], match: (q: string, w: string) => boolean): Hits<T> {
+  if (hits.length < 2) return hits;
+  type Read = { w: string; d: number } | null;
+  const read = qs.map(() => new Map<string, Read>());
+  /** What a typed word is read as in a name's word: itself where that begins with it, the word one letter off, or as much of it as is typed. */
+  const as = (i: number, w: string): Read => {
+    let r = read[i].get(w);
+    if (r !== undefined) return r;
+    const q = qs[i];
+    if (w.startsWith(q)) r = { w: q, d: w === q ? 0 : 0.25 };
+    else if (!match(q, w)) r = null;
+    else if (edit1(q, w)) r = { w, d: 1 };
+    else { const part = [q.length, q.length + 1, q.length - 1].map((n) => w.slice(0, n)).find((x) => edit1(q, x)); r = part ? { w: part, d: 1.5 } : null; }
+    read[i].set(w, r);
+    return r;
+  };
+  let best: { ws: string[]; d: number; n: number } | null = null;
+  for (const h of hits) {
+    const n = grownOf(h.p);
+    for (const name of [h.p.nameWords, ...h.p.commonNames, ...h.p.synWords]) {
+      const ws: string[] = [];
+      let d = 0;
+      for (let i = 0; i < qs.length; i++) {
+        let one: Read = null;
+        for (const w of name) { const r = as(i, w); if (r && (!one || r.d < one.d)) one = r; }
+        if (!one) break;
+        ws.push(one.w); d += one.d;
+      }
+      if (ws.length === qs.length && (!best || d < best.d || (d === best.d && n > best.n))) best = { ws, d, n };
+    }
+  }
+  if (!best) return hits;
+  // A merged page's name is never read by a similar spelling (`mergedTyped`), here as before.
+  const was = new Map(hits.map((h) => [h.p.mergedWords?.length ? { ...h.p, mergedWords: [] } : h.p, h.p]));
+  const first = collect([...was.keys()], [...new Set(best.ws)], EXACT, false, best.ws.join(' ')).map((h) => ({ ...h, p: was.get(h.p)! }));
+  const got = new Set(first.map((h) => h.p));
+  return [...first, ...hits.filter((h) => !got.has(h.p))];
+}
+/**
+ * The shown English name of a hit that the words typed are, with one letter wrong a word at most ("peace lilly", "Peace
+ * lily"), else null: such words are no misspelt genus, which the search route read them as ("Peuce lilly"; round 396).
+ */
+export function nearlyNames(typed: string, hit: Searchable): string | null {
+  const qs = rankedWords(typed);
+  if (!qs.length) return null;
+  return [...(hit.common ? [hit.common] : []), ...(hit.commons ?? [])].find((n) => { const ws = words(n); return ws.length === qs.length && ws.every((w, i) => w === qs[i] || (qs[i].length >= 4 && edit1(qs[i], w))); }) ?? null;
 }
 
 /**
@@ -1018,17 +1096,25 @@ const farMoreGrown = (n: number, than: number) => n >= LONGER_NAME.grown && n >=
  */
 export function everydayFit(p: Prepared<unknown>, qs: string[], genus = false): 'whole' | 'longer' | null {
   if (!qs.length || genericAlone(qs)) return null;
-  const counts = (i: number) => qs.length > 1 || (genus ? i < p.shownCommon : i === 0 && p.headed) || headlineHolds(p, qs);
+  // A name of two words or more typed closed up is a phrase, not a word (round 396).
+  const counts = (i: number) => qs.length > 1 || closedName(p.commonNames[i], qs) || (genus ? i < p.shownCommon : i === 0 && p.headed) || headlineHolds(p, qs);
   const at = placeOfName(p, qs);
   if (at !== null && !(genus && at >= NAME_PLACE.first) && (counts(at) || p.commonNames.some((cn, i) => sameName(cn, qs) && counts(i)))) return 'whole';
   return p.commonTexts.slice(0, p.shownCommon).some((t) => endsWithWords(t, qs)) ? 'longer' : null;
 }
 /** The place of the name typed among those the page shows (0 the name it is headed by), closed up or not; null where it shows none. */
 function placeOfName(p: Prepared<unknown>, qs: string[]): number | null {
+  if (p.headed && commonOf(p.commonNames[0], qs)) return 0;
   const joined = qs.join('');
   const i = p.commonNames.findIndex((cn, k) => k < p.shownCommon && (sameName(cn, qs) || (qs.length > 1 && cn.join('') === joined)));
   return i < 0 ? null : i;
 }
+/**
+ * Whether a page's headline is "Common" and the words typed (round 396; the outside review's A 13 and C 10): "Common lilac"
+ * is the lilac, so Syringa vulgaris, recorded in cultivation 31,762 times, comes before Melia azedarach, headed "Lilac",
+ * 11,272. Only the headline, and only that word: "Japanese tree lilac" is another plant's name.
+ */
+const commonOf = (cn: string[], qs: string[]) => cn.length > 1 && cn[0] === 'common' && sameName(cn.slice(1), qs);
 /** Whether a name ends with the words typed, begun after a space (never inside a hyphened word). */
 function endsWithWords(text: string, qs: string[]): boolean {
   for (let i = text.indexOf(' '); i >= 0; i = text.indexOf(' ', i + 1)) if (sameName(words(text.slice(i + 1)), qs)) return true;
@@ -1054,11 +1140,13 @@ function everydayFirst<H extends { p: Prepared<unknown>; g: number; o: number }>
   const most = (a: H | null, h: H) => (grownOf(h.p) > (a ? grownOf(a.p) : 0) ? h : a);
   let whole: H | null = null, longer: H | null = null, headedLonger: H | null = null, own: H | null = null;
   const holders: Array<{ h: H; at: number }> = [];
+  // One word that is an everyday name of two or more closed up is weighed as that name (round 396).
+  const phrase = qs.length > 1 || (!isGenus && hits.some((h) => closedTyped(h.p, qs)));
   for (const h of hits) {
     if (isGenus && h.p.nameWords[0] === qs[0]) { own = most(own, h); continue; }
     const fit = everydayFit(h.p, qs, isGenus);
     if (fit === 'whole') holders.push({ h, at: placeOfName(h.p, qs)! });
-    else if (fit === 'longer' && (qs.length > 1 || (isGenus && h.p.synWords.some((g) => g[0] === qs[0])))) {
+    else if (fit === 'longer' && (phrase || (isGenus && h.p.synWords.some((g) => g[0] === qs[0])))) {
       longer = most(longer, h);
       if (h.p.headed && endsWithWords(h.p.commonTexts[0], qs)) headedLonger = most(headedLonger, h);
     }
@@ -1079,7 +1167,18 @@ function everydayFirst<H extends { p: Prepared<unknown>; g: number; o: number }>
   // recurvata, whose second name it is, though B. gracilis's page is headed by it. A phrase's first counts only where it holds the name
   // whole; of one word, any does ("houseleek" is Sempervivum tectorum, "House-leek").
   if (today && grown(today) >= grown(whole) && (qs.length === 1 || everydayFit(today.p, qs) === 'whole')) whole = today;
-  if (qs.length === 1) return whole;
+  if (!phrase) return whole;
+  // A name spelt as typed before the same one spaced otherwise, where its species is recorded as often (round 396): "money
+  // tree" is Pachira aquatica, though P. glabra's page has "Moneytree" higher in its list.
+  const asTyped = (h: H) => h.p.commonNames.some((cn) => cn.length === qs.length && sameName(cn, qs));
+  // One word a species shows below its headline, where three headlines of another genus end with it as typed, is that genus's
+  // word: "airplant" is a Tillandsia ("Upright airplant", "Giant Airplant"), not Kalanchoe pinnata, "Air plant" second.
+  if (qs.length === 1 && whole && (placeOfName(whole.p, qs) ?? 0) > 0) {
+    const ends = new Map<string, H[]>();
+    for (const h of hits) { const cn = h.p.commonNames[0]; if (h.p.headed && cn.length > 1 && cn[cn.length - 1] === qs[0]) ends.set(h.p.nameWords[0], [...(ends.get(h.p.nameWords[0]) ?? []), h]); }
+    if ((ends.get(whole.p.nameWords[0])?.length ?? 0) < 3) for (const its of ends.values()) if (its.length >= 3) return its[0];
+  }
+  if (whole && !asTyped(whole)) { const spelt = holders.reduce<H | null>((a, x) => (asTyped(x.h) ? most(a, x.h) : a), null); if (spelt && grown(spelt) >= grown(whole)) whole = spelt; }
   if (!holders.length) return longer ?? whole;
   return headedLonger && farMoreGrown(grown(headedLonger), grown(whole)) ? headedLonger : whole;
 }
@@ -1116,6 +1215,7 @@ export function holdsTheName(typed: string, hit: Searchable): boolean {
   const qs = wholeReading(typed) ?? rankedWords(typed);
   if (!qs.length) return false;
   const joined = qs.join('');
+  if (hit.common && commonOf(words(hit.common), qs)) return true;
   return [...(hit.common ? [hit.common] : []), ...(hit.commons ?? [])].some((n) => sameName(words(n), qs) || words(n).join('') === joined);
 }
 /**
@@ -1142,6 +1242,12 @@ function collect<T>(prepared: Prepared<T>[], qs: string[], match: (q: string, w:
     if (r == null) continue;
     const g = group(p, qs, r, match);
     hits.push({ p, g, d: near ? farness(p, qs) : 0, o: g === Group.Older ? olderOrder(p, qs, match) : 0, c: closeness(p, qs, g), t: g === Group.Common ? commonTie(p, qs, typed) : [0, 0, 0, 0], k: 0 });
+  }
+  // A name whose first word is two letters is read closed up only where no word begins with what is typed (round 396): the
+  // key files read a second file for one, and "lavender" would pay for "La vender".
+  if (!near && qs.length === 1 && qs[0].length >= CLOSED_MIN) {
+    const short = new Set(hits.filter((h) => rankWords(h.p, qs, match) === null && closedShort(h.p, qs)));
+    if (short.size && hits.some((h) => !short.has(h) && rankWords(h.p, qs, match) !== null)) hits.splice(0, hits.length, ...hits.filter((h) => !short.has(h)));
   }
   // An older name typed whole, held exactly, comes before a name reached only by its genus's start (round seventy-one;
   // S-F12: "Tecoma speciosa", Campsis radicans' older name, answered Tecomanthe speciosa first, "tecoma" being the start of

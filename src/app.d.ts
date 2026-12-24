@@ -4,7 +4,7 @@ declare global {
     interface Error {
       message: string;
       /** A species address the reference does not hold: the name as read from the address, what the reference holds of its genus, and whether the genus is one the list takes whole (round forty-one, R15). */
-      species?: { name: string; genus: string; inGenus: number; wholeGenus: boolean; accepted?: string; /** The reference's nearest names, by its own search (round fifty-eight). */ suggest?: Array<{ slug: string; name: string }> };
+      species?: { name: string; genus: string; inGenus: number; wholeGenus: boolean; accepted?: string; /** The reference's nearest names, by its own search (round fifty-eight). */ suggest?: Array<{ slug: string; name: string }>; /** The address is an everyday name of the species suggested, whole (round 396). */ everyday?: string };
       /** The page exists but its data could not be read just now (a 503): not a statement that it does not exist (round sixty). */
       unreadable?: boolean;
       /** A not-found answer: whether the corpus has the browse pages' table, so the page links them only where they answer; absent, not known, and they are not linked (round eighty-seven, the review of stage 1, B2). */

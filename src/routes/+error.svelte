@@ -77,18 +77,21 @@
     {@const sp = page.error?.species}
     {#if sp}
       <!-- What the reference takes, and where the name is held elsewhere (round forty-one, R15). -->
-      {#if sp.inGenus === 0}
+      {#if sp.everyday}
+        <!-- An everyday name, not a genus the reference lacks (round 396). -->
+        <p>Species pages stand at their botanical names. “{sp.everyday}” is an English name of {#each sp.suggest ?? [] as s, i (s.slug)}{i ? (i === (sp.suggest?.length ?? 0) - 1 ? ' and ' : ', ') : ''}<a href="/species/{s.slug}"><i>{s.name}</i></a>{/each}. <a href="/search?q={encodeURIComponent(sp.everyday)}">Everything the search finds for it →</a></p>
+      {:else if sp.inGenus === 0}
         <!-- No "yet": the reference is built from a fixed list of names, and nothing is prepared on demand (round forty-one, R15) -->
         <p>The reference has no {sp.genus}: it is built from a fixed list of names, and none of this genus is on it. <a href="/about/how#list">Which species are here →</a></p>
       {:else}
         <!-- What the list is, as a fact about the list: not "Kew does not accept", which no source said here (round fifty-eight). -->
         <p>The reference has {sp.inGenus} {sp.genus}{sp.inGenus === 1 ? '' : ' species'}{sp.wholeGenus ? `, a genus the list takes whole, and this name as written is not among them` : `: the genus is not taken whole, only the species of it most often recorded as cultivated on iNaturalist`}. <a href="/about/how#list">Which species are here →</a></p>
       {/if}
-      {#if sp.suggest?.length}
+      {#if sp.suggest?.length && !sp.everyday}
         <!-- The catalogue's own search, which retries on the first two words when the whole name finds nothing (round sixty). -->
         <p>Did you mean {#each sp.suggest as s, i (s.slug)}{i ? (i === sp.suggest.length - 1 ? ' or ' : ', ') : ''}<a href="/species/{s.slug}"><i>{s.name}</i></a>{/each}?</p>
       {/if}
-      <p>Elsewhere: <a href="https://www.gbif.org/species/search?q={encodeURIComponent(sp.accepted ?? sp.name)}" rel="noopener">GBIF</a> · <a href="https://powo.science.kew.org/results?q={encodeURIComponent(sp.accepted ?? sp.name)}" rel="noopener">POWO (Kew)</a>. You can still <a href="/plants/new?species={encodeURIComponent(sp.accepted ?? sp.name)}" onclick={(e) => addLeavesExample(e, `/plants/new?species=${encodeURIComponent(sp.accepted ?? sp.name)}`)}>add it as a plant</a>; its record works without a species page.</p>
+      {#if !sp.everyday}<p>Elsewhere: <a href="https://www.gbif.org/species/search?q={encodeURIComponent(sp.accepted ?? sp.name)}" rel="noopener">GBIF</a> · <a href="https://powo.science.kew.org/results?q={encodeURIComponent(sp.accepted ?? sp.name)}" rel="noopener">POWO (Kew)</a>. You can still <a href="/plants/new?species={encodeURIComponent(sp.accepted ?? sp.name)}" onclick={(e) => addLeavesExample(e, `/plants/new?species=${encodeURIComponent(sp.accepted ?? sp.name)}`)}>add it as a plant</a>; its record works without a species page.</p>{/if}
     {:else}
       <!-- "species page", not "dossier" (round fifty-eight; the accessibility review). -->
       <p>This species has no species page: the reference is built from a fixed list of names, and this one is not on it. You can still <a href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>add it as a plant</a>; its record works without a species page.</p>

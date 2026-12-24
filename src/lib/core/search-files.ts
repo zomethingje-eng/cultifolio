@@ -21,6 +21,12 @@
  * a word always leaves one of these keys shared (the proof is in `nearKeysOf`). A family or a region of origin is matched as typed
  * only, so its words are posted under their prefixes alone.
  *
+ * **A name closed up** (round 396): an everyday name typed without its spaces ("snakeplant"), or with one its name does
+ * not have ("fox glove"), is found with no key of its own. The words closed up are a word's own key; one word typed
+ * begins with the name's first word, so the first key on the way down to it that has a file holds every such name, but
+ * for a first word of two letters ("St John's wort"), read under the word after it (`startsOf`). That file is read beside
+ * the exact pass's, and only the species whose name it is are taken from it.
+ *
  * **Kew's older names** (round eighty; review-d 5; `kew` in the index) are read only as a name typed, its genus in full
  * first (`kewTyped`), so they are never words of the trees above, which they would have grown by two fifths (the full
  * list's 71,424 names: 1,830 MB of key files became 2,574 MB, the largest light file 1.06 MB became 1.43 MB). Each genus
@@ -49,7 +55,7 @@
  */
 import { words, entryWords, type Wordy } from './postings';
 import { rankOfWord } from './names';
-import { prepare, search, hasExact, readingHits, rankedWords, wholeReading, wholeHits, cultivarShape, typedOf, searchGenera, readStart, RANK_MARKERS, type Searchable, type Prepared } from './search';
+import { prepare, search, hasExact, readingHits, rankedWords, wholeReading, wholeHits, cultivarShape, typedOf, searchGenera, readStart, closedEnd, CLOSED_MIN, RANK_MARKERS, type Searchable, type Prepared } from './search';
 
 /** A key with more entries than this is heavy: its file would be the size of a large part of the reference. */
 export const SEARCH_CAP = 2000;
@@ -458,14 +464,17 @@ async function searchFromFilesOnce<T>(r: SearchReader<T>, q: string, n: number, 
    * counts. With `kew` (a query's first word, for a query of two words or more), the species holding a Kew name of that
    * genus too (its `@` file; round eighty), each with those names, whether or not the bound holds it.
    */
-  const read = async (b: Bound, cap = Infinity, kew?: string): Promise<Cand[]> => {
+  const read = async (b: Bound, cap = Infinity, kew?: string, closed?: { files: string[]; is: (d: Doc) => boolean }): Promise<Cand[]> => {
     const files = b.kind === 'light' ? b.files : [];
     reads += files.length;
     // Each file parsed as it comes and let go once its species are taken: what a pass holds is the species it ranks,
     // never every file at once (a typing error's keys reach files that share most of their species).
     const byAt = new Map<number, Doc>();
     const kewDocs = new Map<number, Doc>();
+    const more = (closed?.files ?? []).filter((h) => !files.includes(h));
+    reads += more.length;
     await Promise.all([
+      ...more.map(async (h) => { for (const [i, d] of JSON.parse(await r.node(h)) as NodeFile) if (!byAt.has(i) && closed!.is(d)) byAt.set(i, d); }),
       ...files.map(async (h) => { for (const [i, d] of JSON.parse(await r.node(h)) as NodeFile) if (!byAt.has(i)) byAt.set(i, d); }),
       (async () => {
         if (!kew) return;
@@ -496,6 +505,35 @@ async function searchFromFilesOnce<T>(r: SearchReader<T>, q: string, n: number, 
       const grown = grownBy?.get(Math.floor(i / PHOTO_BLOCK))?.[i % PHOTO_BLOCK];
       return { at: i, name, family: family >= 0 ? t.families[family] : undefined, origin: origin.map((o) => t.regions[o]), common: common || undefined, commons, spellings, syn, older, kew, hom, merged, photos: counts.get(Math.floor(i / PHOTO_BLOCK))![i % PHOTO_BLOCK], ...(grown ? { grown } : {}) };
     });
+  };
+  /** The file that holds every everyday name that is the query closed up, or spaced otherwise, and the test of one (round 396). */
+  const closedUp = async (ws: string[], genera: ReadonlySet<string>, alone: boolean): Promise<{ files: string[]; is: (d: Doc) => boolean } | undefined> => {
+    const joined = ws.join('');
+    if (joined.length < CLOSED_MIN || (ws.length === 1 && genera.has(joined))) return undefined;
+    // A name's length and its last letter first, so a file's many names are not each folded.
+    const last = joined.at(-1)!;
+    const ends = (n: string) => { const c = n.at(-1)!; return c > '~' || c.toLowerCase() === last; };
+    const is = ([, , , common = '', commons = [], spellings = []]: Doc) => [common, ...commons, ...spellings].some((n) => n.length >= joined.length && ends(n) && closedEnd(words(n), ws));
+    if (ws.length > 1) { const b = await exactBound(joined); return b.kind === 'light' ? { files: b.files, is } : undefined; }
+    const files = await startsOf(joined, SEARCH_FLOOR - 1, alone);
+    return files.length ? { files, is } : undefined;
+  };
+  /**
+   * The files that hold every name whose words closed up are `s`: the first key with a file on the way down to the whole
+   * of it, and for a key passed over (one or two letters stand for too many species to read), the names whose first word is
+   * that key alone, under the word after it: "stjohnswort" is read under "johnswort". Only where no word begins with what is
+   * typed (`alone`), as the ranking counts them, so a word the reference holds ("lavender") costs no such reading.
+   */
+  const startsOf = async (s: string, from: number, alone: boolean): Promise<string[]> => {
+    const after: string[] = [];
+    let here: string | null = null;
+    for (let len = from; len <= s.length; len++) {
+      const e = await line(s.slice(0, len));
+      if (!e) break;
+      if (e.length === 2 || (e.length === 3 && e[2] === 2 && (len >= SEARCH_FLOOR || e[0] <= SEARCH_SPLIT))) { here = e[1]; break; }
+      if (alone && len < s.length) after.push(s.slice(len));
+    }
+    return [...new Set([...(here ? [here] : []), ...(await Promise.all(after.map((x) => startsOf(x, 1, alone)))).flat()])];
   };
   /** The entries of the hits, in their order: from the show blocks, read only for them. */
   const show = async (ats: number[]): Promise<T[]> => {
@@ -528,7 +566,13 @@ async function searchFromFilesOnce<T>(r: SearchReader<T>, q: string, n: number, 
     ?? (held.some((w) => readStart(w, qs) !== w) ? lightest(await Promise.all(held.map((w) => exactBound(w)))) : null);
   if (exact) {
     // Kew's older names are reached only as a name typed, its genus the query's first word (`kewTyped`; round eighty).
-    const cands = await read(exact, Infinity, qs.length >= 2 ? qs[0] : undefined);
+    const cands = await read(exact, Infinity, qs.length >= 2 ? qs[0] : undefined, trailing ? undefined : await closedUp(qs, await genera, exact.kind === 'none'));
+    // One word no name begins with, though a key on the way to it has a file: the names that begin with a word of two letters too.
+    if (qs.length === 1 && exact.kind !== 'none' && qs[0].length >= CLOSED_MIN && !cands.some((c) => entryWords(c).some((w) => w.startsWith(qs[0])))) {
+      const had = new Set(cands.map((c) => c.at));
+      cands.push(...(await read({ kind: 'none' }, Infinity, undefined, await closedUp(qs, await genera, true))).filter((c) => !had.has(c.at)));
+      cands.sort((a, b) => a.at - b.at);
+    }
     if (await rank(cands)) return { stop: true };
     const pe = prepare(cands, await genera);
     if (hasExact(pe, q)) return done(await hitsOf(search(pe, q)));

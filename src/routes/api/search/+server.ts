@@ -6,7 +6,7 @@ import { searchAnswer, corpusNow, searchRegions, warmSearch, product } from '$li
 import { regionsTyped, broadRegion, regionWords } from '$core/regions';
 import { slugify } from '$core/names';
 import { limited } from '$lib/server/sync';
-import { droppedLabel, nearAnswer, genusReading, genusOfReading, leftOut, shorterReadings, nearestGenus, rankedWords } from '$core/search';
+import { droppedLabel, nearAnswer, genusReading, genusOfReading, leftOut, shorterReadings, nearestGenus, nearlyNames, rankedWords } from '$core/search';
 import { lookupOf } from '$lib/server/lookup';
 import { placeSpelt as placeSpeltAs, sentenceOf } from '$lib/browse/suggest';
 import { genusOf } from '$core/names';
@@ -152,7 +152,10 @@ export const GET: RequestHandler = async ({ url, platform, fetch, getClientAddre
   const placeNames = await regionNames;
   const typed = regionWords(q).join(' ');
   const placeSpelt = !!typed && (placeSpeltAs(q) || !!placeNames?.some((n) => regionWords(n).join(' ') === typed));
-  if ((!a.hits.length || nearAnswer(q, a.hits)) && !a.narrow && !at && !a.relaxed && !cultivar && !placeSpelt) {
+  // Nor an everyday name of two words or more, a letter wrong in each at most, of the first species found (round 396:
+  // "peace lilly" was read as "Peuce lilly").
+  const everydaySlip = a.hits.length > 0 && rankedWords(q).length > 1 && !!nearlyNames(q, a.hits[0]);
+  if ((!a.hits.length || nearAnswer(q, a.hits)) && !a.narrow && !at && !a.relaxed && !cultivar && !placeSpelt && !everydaySlip) {
     const ws = q.trim().split(/\s+/);
     // The reference's genera and its older names' (`older-genera.json`, absent in a corpus built before).
     const older = ws.length <= 3 && rankedWords(q).length === ws.length ? await product<Array<[string, number]>>(c, platform, fetch, 'older-genera.json').catch(() => null) : null;

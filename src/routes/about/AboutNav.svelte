@@ -40,6 +40,6 @@
   .aboutnav a.on { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
   .aboutnav a.on:hover { text-decoration: none; }
   /* Wide enough for one row, nothing scrolls and no edge fades (the row fits from 700 px up). */
-  @media (min-width: 700px) { .aboutnav.cue { -webkit-mask-image: none; mask-image: none; overflow-x: visible; } }
+  @media (min-width: 700px) { nav.aboutnav.cue { -webkit-mask-image: none; mask-image: none; overflow-x: visible; } }
   @media (max-width: 699.98px) { .aboutnav ul { flex-wrap: nowrap; } .aboutnav li:last-child { padding-right: 28px; } }
 </style>

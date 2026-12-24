@@ -28,7 +28,7 @@
   import DeskLine from '$lib/growers/DeskLine.svelte';
   import InstallButton from '$lib/ui/InstallButton.svelte';
   import StorageFacts from '$lib/ui/StorageFacts.svelte';
-  import { LOCATION_WHY } from '$lib/weather/place';
+  import { LOCATION_WHY, placeWords } from '$lib/weather/place';
 
   onMount(async () => {
     site.load();
@@ -47,7 +47,10 @@
 
   /* ---- your location ---- */
   let lat = $state(''), lon = $state(''), siteName = $state('');
-  let siteMsg = $state('');
+  /** What a press answered, and which control was pressed, so the answer stands beside it (round 396). */
+  type SiteFrom = 'town' | 'coords' | 'row';
+  let siteMsg = $state(''), siteFrom = $state<SiteFrom>('coords');
+  const hemisphere = $derived(site.current && site.current.lat < 0 ? 'southern' : 'northern');
   let locating = $state(false);
   $effect(() => {
     if (site.loaded && site.current && lat === '' && lon === '') {
@@ -57,19 +60,21 @@
     }
   });
   const benches = $derived(collection.ready ? collection.locations.filter((l) => l.lat != null && l.lon != null) : []);
-  function saveSite() {
+  function saveSite(from: SiteFrom, place?: string) {
+    siteFrom = from;
     const la = Number(lat), lo = Number(lon);
     if (!lat.trim() || !lon.trim() || Number.isNaN(la) || Number.isNaN(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) {
       siteMsg = 'Latitude is −90 to 90 and longitude −180 to 180; check the figures.';
       return;
     }
-    site.set({ lat: +la.toFixed(4), lon: +lo.toFixed(4), name: siteName.trim() || undefined });
+    site.set({ lat: +la.toFixed(4), lon: +lo.toFixed(4), name: siteName.trim() || undefined, ...(place ? { place } : {}) });
     siteName = site.current?.name ?? ''; // the name as kept, bounded (round eighty-five; A19)
     // The watch reads the new site now: the old site's nights are not this site's, and are not shown meanwhile (round fifty-eight).
     void frost.check(true);
     siteMsg = 'Saved on this device.';
   }
   function clearSite() {
+    siteFrom = 'row';
     site.set(null);
     void frost.check(true);
     lat = lon = siteName = '';
@@ -81,11 +86,12 @@
     lat = String(b.lat);
     lon = String(b.lon);
     siteName = b.name;
-    saveSite();
+    saveSite('row');
   }
   function locate() {
+    siteFrom = 'row';
     if (!navigator.geolocation) {
-      siteMsg = 'This browser has no location service; type coordinates instead.';
+      siteMsg = 'This browser has no location service; type a town or coordinates instead.';
       return;
     }
     locating = true;
@@ -94,7 +100,8 @@
         lat = p.coords.latitude.toFixed(3);
         lon = p.coords.longitude.toFixed(3);
         locating = false;
-        saveSite();
+        if (site.current?.place) siteName = ''; // the town chosen before is not where this is
+        saveSite('row');
       },
       (e) => {
         locating = false;
@@ -279,39 +286,51 @@
   </div>
 </div>
 
+{#snippet siteSaid(at: SiteFrom)}{#if siteMsg && siteFrom === at}<p class="small" id="site-said" role={at === 'town' ? undefined : 'status'} style="margin: 8px 0 0">{siteMsg}</p>{/if}{/snippet}
 <!-- Reachable at /settings#site from the first-visit setup; h2.sec carries the scroll margin for the sticky top bar (round fifty-eight; the grower review). -->
 <h2 class="sec" id="site">Your location</h2>
 <div class="cult">
   <div class="body">
     <p class="small" style="margin: 0 0 10px">Where you grow: the frost watch reads its forecast here, the months in the notes follow its hemisphere, and the Outdoors comparison on every species page sets its year beside the habitat&rsquo;s.{#if !site.current && benches.length}{' '}Until it is set, the hemisphere below, or else the first space with coordinates, decides the months; the frost watch here and on the front page needs the location itself, and a space with coordinates is watched on its own page regardless.{/if}</p>
-    <!-- Placeholders that read as examples, muted, not as figures already set (round fifty-eight; the grower review). -->
-    <div class="fields">
-      <label><span>Name</span><input type="text" bind:value={siteName} placeholder="e.g. home, the greenhouse" maxlength={SITE_NAME_MAX} /></label>
-      <label><span>Latitude (decimal degrees)</span><input id="site-lat" type="text" inputmode="decimal" bind:value={lat} placeholder="e.g. 51.5" /></label>
-      <label><span>Longitude (decimal degrees)</span><input id="site-lon" type="text" inputmode="decimal" bind:value={lon} placeholder="e.g. -0.12" /></label>
-    </div>
-    <p class="hint">North and east are positive, south and west negative.</p>
-    <p class="small muted" id="site-why" style="margin: 0 0 6px">{LOCATION_WHY}</p>
-    <div class="row">
-      <button class="btn pri" type="button" onclick={saveSite}>Save location</button>
+    <!-- Round 396 (the outside review's B 10 and C 25): the town first and the coordinates folded; what was saved is said
+         beside the button pressed, with the region, the country and the hemisphere. -->
+    <TownSearch id="site-town" onpick={(p) => { lat = String(p.lat); lon = String(p.lon); siteName = p.short; saveSite('town', placeWords(p)); }}>
+      {#snippet said()}{@render siteSaid('town')}{/snippet}
+    </TownSearch>
+    <div class="row sitebtns">
       <button class="btn" type="button" onclick={locate} disabled={locating}>{locating ? 'Locating…' : 'Use my location'}</button>
       {#if benches.length}
         <label class="inline"><span>or a space:</span><select onchange={(e) => useBench((e.currentTarget as HTMLSelectElement).value)}><option value="">choose</option>{#each benches as b (b.id)}<option value={b.id}>{b.name}</option>{/each}</select></label>
       {/if}
       {#if site.current}<button class="linkish" type="button" onclick={clearSite}>Clear</button>{/if}
     </div>
-    <!-- A town instead of coordinates (round 107; the first hand-off's round 7). -->
-    <TownSearch id="site-town" onpick={(p) => { lat = String(p.lat); lon = String(p.lon); siteName = p.short; saveSite(); }} />
-    {#if siteMsg}<p class="small muted" role="status" style="margin: 8px 0 0">{siteMsg}</p>{/if}
-    {#if site.current}<p class="small muted" style="margin: 8px 0 0">Set: {site.current.name ? site.current.name + ', ' : ''}{site.current.lat}, {site.current.lon} · <a href="/today#frost">frost watch</a>.</p>{/if}
+    {@render siteSaid('row')}
+    {#if site.current}<p id="site-set" style="margin: 8px 0 0">Set: <b>{site.current.place ?? site.current.name ?? 'your location'}</b> ({hemisphere} hemisphere) <span class="small muted">{site.current.lat}, {site.current.lon}</span> · <a href="/today#frost">frost watch</a>.</p>{/if}
+    <p class="small muted" id="site-why" style="margin: 8px 0 0">{LOCATION_WHY}</p>
+    <!-- Placeholders that read as examples, muted, not as figures already set (round fifty-eight; the grower review). -->
+    <details class="coords" id="site-coords">
+      <summary class="hit">Coordinates and a name instead</summary>
+      <div class="fields">
+        <label><span>Name</span><input type="text" bind:value={siteName} placeholder="e.g. home, the greenhouse" maxlength={SITE_NAME_MAX} /></label>
+        <label><span>Latitude (decimal degrees)</span><input id="site-lat" type="text" inputmode="decimal" bind:value={lat} placeholder="e.g. 51.5" /></label>
+        <label><span>Longitude (decimal degrees)</span><input id="site-lon" type="text" inputmode="decimal" bind:value={lon} placeholder="e.g. -0.12" /></label>
+      </div>
+      <p class="hint">The name is only a label. North and east are positive, south and west negative.</p>
+      <div class="row"><button class="btn pri" type="button" onclick={() => saveSite('coords')}>Save location</button></div>
+      {@render siteSaid('coords')}
+    </details>
+    {#if site.current}
+      <p class="small" id="pref-hemi" style="margin: 14px 0 0">Your months follow the <b>{hemisphere} hemisphere</b>, read from this location. To change it, choose another town or <button class="linkish" type="button" onclick={clearSite}>clear the location</button> and say which.</p>
+    {:else}
     <!-- Round 225 (the review hand-off's 84.13): the hemisphere alone, for a grower who gives no location. Kept on this device. -->
     <fieldset class="opt hemi" id="pref-hemi">
       <legend class="small">Your hemisphere, with no location</legend>
       <label class="check"><input type="radio" name="hemi" checked={site.hemi === null} onchange={() => site.setHemi(null)} /><span>Not said</span></label>
       <label class="check"><input type="radio" name="hemi" checked={site.hemi === 'n'} onchange={() => site.setHemi('n')} /><span>I grow in the north</span></label>
       <label class="check"><input type="radio" name="hemi" checked={site.hemi === 's'} onchange={() => site.setHemi('s')} /><span>I grow in the south</span></label>
-      <p class="hint">The months on species pages and your plants' pages follow it. While it is not said, the hemisphere of your first space with coordinates is read; with no such space, months stay the habitat's own and the page names its hemisphere. {site.current ? 'Your location is set, so its hemisphere is read instead.' : 'A location, once set, is read instead.'} Kept on this device.</p>
+      <p class="hint">The months on species pages and your plants' pages follow it. While it is not said, the hemisphere of your first space with coordinates is read; with no such space, months stay the habitat's own and the page names its hemisphere. A location, once set, is read instead. Kept on this device.</p>
     </fieldset>
+    {/if}
   </div>
 </div>
 
@@ -505,6 +524,10 @@
   .body :global(.seg) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: min(100%, 440px); border-radius: var(--r); }
   .body :global(.seg > button) { white-space: normal; overflow-wrap: anywhere; justify-content: center; text-align: center; padding: 6px 8px; line-height: 1.25; }
   /* One option per line, its name above and its hint under it (round fifty-eight; the grower review). */
+  .coords { margin: 12px 0 0; }
+  .coords summary { cursor: pointer; }
+  .coords .fields { margin-top: 10px; }
+  .sitebtns { margin-top: 10px; }
   fieldset.hemi { border: 0; padding: 0; margin: 14px 0 0; }
   fieldset.hemi legend { padding: 0; font-weight: 600; color: var(--ink); }
   .opt + .opt { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }

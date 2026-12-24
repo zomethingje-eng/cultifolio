@@ -512,9 +512,12 @@
     });
   }
   // A search's place (round eighty-one; review-p 1), or the catalogue's row (round eighty).
+  type BoxWords = { kind: 'box'; words: string };
+  let frontBox = $state<ReturnType<typeof SiteSearch>>();
   export const snapshot = {
-    capture: (): Place | SearchPlace | null => (flat ? searchPlaceNow() : placeNow()),
-    restore: (s: Place | SearchPlace | null) => { if (!s) return; if ('kind' in s && s.kind === 'search') restoreSearch(s); else void restorePlace(s as Place); }
+    // The front page's own box keeps its words too (round 396; the outside review's A 15 and B 17).
+    capture: (): Place | SearchPlace | BoxWords | null => (flat ? searchPlaceNow() : (placeNow() ?? (frontBox?.words() ? { kind: 'box', words: frontBox.words() } : null))),
+    restore: (s: Place | SearchPlace | BoxWords | null) => { if (!s) return; if ('kind' in s && s.kind === 'box') { frontBox?.restore(s.words); return; } if ('kind' in s && s.kind === 'search') restoreSearch(s); else void restorePlace(s as Place); }
   };
   // A page opened at ?open=<row> (a link or a bookmark) starts at the row, not at the top of a thousand rows. Not on Back:
   // there the browser's own saved position is the grower's place in the genus, and placing the row over it sent them to the
@@ -1272,7 +1275,7 @@
       <!-- One search, the header's, everywhere (round 104; the second hand-off's round 9): the front page's large box is the
            header's engine and rows (Your plants, Browse, Species), its panel under it; the catalogue's list of every species
            matching is its last row (/?q=), which draws the box below as before. -->
-      <div class="frontsearch"><span class="searchlab" aria-hidden="true"><span class="wide">Search by everyday name, botanical name, genus or place</span><span class="slim">Everyday name, botanical name, genus or place</span></span><SiteSearch size="large" id="search" label="Search by everyday name, botanical name, genus or place" placeholder="Search {fmtN(data.total)} species" /></div>
+      <div class="frontsearch"><span class="searchlab" aria-hidden="true"><span class="wide">Search by everyday name, botanical name, genus or place</span><span class="slim">Everyday name, botanical name, genus or place</span></span><SiteSearch bind:this={frontBox} size="large" id="search" label="Search by everyday name, botanical name, genus or place" placeholder="Search {fmtN(data.total)} species" /></div>
     {:else}
     <input class="searchbar" type="search" placeholder={front ? SEARCH_PLACEHOLDER : 'Search species, genus, family or origin…'} id="search" bind:value={q} onkeydown={openTop} onfocus={pinSearch} aria-label="Search the whole reference" />
     {/if}

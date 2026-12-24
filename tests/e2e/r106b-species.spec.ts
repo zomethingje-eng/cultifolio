@@ -78,6 +78,7 @@ test('r106b 2: "Show in my months" for a northern reader moves the chart six mon
 test('r106b 3: a southern reader has no switch, and is told the habitat\'s months are theirs', async ({ page }) => {
   await noThirdParty(page);
   await page.goto('/settings'); await ready(page);
+  await page.locator('#site-coords > summary').click(); // the coordinates are in a fold since round 396
   await page.fill('#site-lat', '-33.9');
   await page.fill('#site-lon', '18.4');
   await page.getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)

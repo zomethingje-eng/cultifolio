@@ -5,8 +5,17 @@
    * from, each with its coordinates; the one chosen is handed to `onpick`. A source that refused or did not answer, or a
    * call held back, is said as that; no place found is said as none found for those words.
    */
+  import { tick, type Snippet } from 'svelte';
   import { PLACE_MIN, PLACE_MAX, shortPlace, type Place } from '$lib/weather/place';
-  let { onpick, id = 'town' }: { onpick: (p: Place & { short: string }) => void; id?: string } = $props();
+  let { onpick, id = 'town', said }: { onpick: (p: Place & { short: string }) => void; id?: string; /** What the page answers to a town chosen (round 396: Settings, whose answer stood below the list): it takes the list's place. */ said?: Snippet } = $props();
+  let saidEl = $state<HTMLElement>();
+  async function pick(p: Place) {
+    onpick({ ...p, short: shortPlace(p) });
+    if (!said) return;
+    places = null; q = '';
+    await tick();
+    saidEl?.focus(); // the button pressed is gone with the list
+  }
   let q = $state('');
   let busy = $state(false);
   let places = $state<Place[] | null>(null);
@@ -34,9 +43,10 @@
   <span class="row"><input id="{id}-q" type="text" bind:value={q} maxlength={PLACE_MAX} autocomplete="address-level2" placeholder="e.g. Kew" /><button class="btn" type="submit" disabled={busy}>{busy ? 'Finding…' : 'Find'}</button></span>
 </form>
 {#if msg}<p class="small muted" role="status" id="{id}-msg">{msg}</p>{/if}
+{#if said}<div role="status" tabindex="-1" class="said" bind:this={saidEl}>{@render said()}</div>{/if}
 {#if places?.length}
   <ul class="places" id="{id}-list">
-    {#each places as p (p.name + p.lat + p.lon)}<li><button class="linkish" type="button" onclick={() => onpick({ ...p, short: shortPlace(p) })}>{p.name}</button> <span class="muted small">{p.lat}, {p.lon}</span></li>{/each}
+    {#each places as p (p.name + p.lat + p.lon)}<li><button class="linkish" type="button" onclick={() => void pick(p)}>{p.name}</button> <span class="muted small">{p.lat}, {p.lon}</span></li>{/each}
   </ul>
   <p class="small muted credit">{credit}.</p>
 {/if}
@@ -49,4 +59,5 @@
   .places { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
   .places button { text-align: left; }
   .credit { margin: 6px 0 0; }
+  .said:focus { outline: none; }
 </style>
