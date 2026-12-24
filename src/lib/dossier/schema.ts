@@ -222,10 +222,10 @@ export const Occurrences = v.object({
   api: v.optional(v.array(v.object({ key: v.string(), n: v.number() }))),
   /**
    * Round 382 (`scripts/most-recorded.json`): the most recorded species are read from a GBIF download of their own, one
-   * record in forty by GBIF's own record number (`sample`) or every record in the native countries (`native`). Absent: any other page.
+   * record in forty by GBIF's own record number (`sample`), every record in the native countries (`native`) or every record (`all`). Absent: any other page.
    */
-  part: v.optional(v.picklist(['sample', 'native'])),
-  /** Round 382 (the reviewer's reply 98): a `native` page's records in the native countries (`held`), and those of them inside the native range (`inside`), which alone were drawn from. */
+  part: v.optional(v.picklist(['sample', 'native', 'all'])),
+  /** Round 382 (the reviewer's reply 98): a `native` page's records in the native countries, or all of an `all` page's (`held`), and those of them inside the native range (`inside`), which alone were drawn from. */
   cut: v.optional(v.object({ held: v.number(), inside: v.number() })),
   /**
    * Round 344 (`sample.ts`): each GBIF key the page read from a download whose records there exceed the most it reads of
@@ -238,7 +238,7 @@ export const Occurrences = v.object({
    * name for it, how Kew's file holds it as this plant, the records it added, whether they came from the download or the
    * search API, and, for a page merged into this one, its old address. Absent: the page's own key alone.
    */
-  keys: v.optional(v.array(v.object({ key: v.number(), name: v.string(), kew: v.string(), n: v.number(), from: v.picklist(['download', 'api']), slug: v.optional(v.string()), left: v.optional(v.object({ keys: v.array(v.number()), n: v.number(), unnamed: v.optional(v.number()) })), hand: v.optional(v.boolean()), /** Round 382: the download its records are from and that download's day, where the page's own key is read from another. */ doi: v.optional(v.string()), day: v.optional(v.string()) }))),
+  keys: v.optional(v.array(v.object({ key: v.number(), name: v.string(), kew: v.string(), n: v.number(), from: v.picklist(['download', 'api']), slug: v.optional(v.string()), left: v.optional(v.object({ keys: v.array(v.number()), n: v.number(), unnamed: v.optional(v.number()) })), /** Round 382: its records under names Kew's file does not hold, or that could not be matched to it: read, or left out. */ unplaced: v.optional(v.object({ n: v.number(), out: v.optional(v.boolean()) })), hand: v.optional(v.boolean()), /** Round 382: the download its records are from and that download's day, where the page's own key is read from another. */ doi: v.optional(v.string()), day: v.optional(v.string()) }))),
   /**
    * A page without a GBIF key that read no key (round eighty): why, for that page (`noKeyWhy` in `$core/no-gbif`, from what
    * GBIF's backbone holds of the names Kew's file gives it), and, where GBIF files those names under other pages of the

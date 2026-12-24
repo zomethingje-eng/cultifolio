@@ -3,15 +3,17 @@
  * 1, a listed key is answered from its own download, with which download it is, and GBIF's search is not asked for it; one
  *    whose download is not in the folder, or whose sample holds none of it, was not read, and is never "no record"; the
  *    native countries holding none of one is an answer;
- * 2, the committed list: 767 and 121, no key twice; the loader reads a download only for the keys listed for it;
+ * 2, the committed list: 763, 121 and four, no key twice; the loader reads a download only for the keys listed for it;
  * 2b, the native countries' records are cut to the native range before the 2,000 are drawn (the reviewer's reply 98);
  * 3, another key of a sample page, read from the main download, is taken at the sample's share, by GBIF's record number,
  *    and one of which the share took none is an answer, not a question for GBIF's search;
  * 4, a page says which download it was read from, cites it, cites another where a key came from another, and says its
  *    records were not checked for notes;
- * 5, the real builder reads both downloads, and says on the page's line and at its end a page it did not read again.
+ * 5, the real builder reads each download, and says on the page's line and at its end a page it did not read again;
+ * 6, it holds a page whose new reading stands in under three quarters of the grid cells of the one on disk (the reviewer's
+ *    reply 99), and writes it, saying so, where `--let-through` names it.
  * On 63235d95: the file does not load (no scripts/most-recorded). 5 run there without 1 to 4: both tests FAILED (the page has
- * no `part`; the page not read is written with no word of it).
+ * no `part`; the page not read is written with no word of it). On 459ae6d8: 6 FAILED (the page is written).
  */
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -25,6 +27,7 @@ import { extraKeyWords, extraOccurrences } from '$dossier/build';
 import * as gbif from '$dossier/sources/gbif';
 import { sampleOf } from '$dossier/sample';
 import { loadMostRecorded, mostRecorded, thinnedKeys } from '../../scripts/most-recorded';
+import { cellOf, encodeCell, makeHeader } from '$climate/grid';
 import { writeZip } from '../../scripts/dev/zip-store';
 
 const rec = (key: number, k: number, lat = 10 + (key % 50) * 0.1) => ({ key, decimalLatitude: lat, decimalLongitude: 20, speciesKey: k, taxonKey: k, acceptedTaxonKey: k });
@@ -62,9 +65,23 @@ describe('r382a 1: a listed species is read from its own download', () => {
 
 describe('r382a 2: the list and the loader', () => {
   const m = mostRecorded();
-  it('767 from the sample at the bar of 1,168, 121 from their native countries, none twice', () => {
-    expect([m.bar, m.sample.oneIn, m.sample.keys.length, m.native.keys.length]).toEqual([1168, 40, 767, 121]);
-    expect(new Set([...m.sample.keys, ...m.sample.beside, ...m.native.keys]).size).toBe(767 + m.sample.beside.length + 121);
+  it('763 from the sample at the bar of 1,168, 121 from their native countries, four from all their records, none twice', () => {
+    expect([m.bar, m.sample.oneIn, m.sample.keys.length, m.native.keys.length, m.all.keys.length]).toEqual([1168, 40, 763, 121, 4]);
+    expect(new Set([...m.sample.keys, ...m.sample.beside, ...m.native.keys, ...m.all.keys]).size).toBe(763 + m.sample.beside.length + 125);
+    expect(new Set([m.sample.folder, m.native.folder, m.all.folder]).size).toBe(3);
+  });
+  it('names left out of a sample key (the reviewer\'s reply 99) take none of the places drawn, and are counted', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'r382a-'));
+    mkdirSync(join(dir, 's'));
+    const head = ['gbifid', 'specieskey', 'taxonkey', 'acceptedtaxonkey', 'decimallatitude', 'decimallongitude'];
+    // 2,300 of the plant and 300 under a name that could not be placed: 2,000 are drawn, all the plant's.
+    const rows = Array.from({ length: 2600 }, (_, i) => [i + 1, 8, i % 26 < 3 ? 80 : 8, 8, 10 + (i % 70) * 0.1, 20 + (i % 37) * 0.1]);
+    writeFileSync(join(dir, 's/occurrence.csv'), [head, ...rows].map((r) => r.join('\t')).join('\n') + '\n');
+    writeFileSync(join(dir, 's/status.json'), JSON.stringify({ key: 'k', doi: '10.15468/dl.aaaaaa', created: '2026-12-23T21:32:34.308+00:00' }));
+    const list = (out?: true) => ({ bar: 1, sample: { folder: 's', oneIn: 40, keys: [8], beside: [], unplaced: { 8: { keys: [80], ...(out ? { out } : {}) } } }, native: { folder: 'n', keys: [] }, all: { folder: 'a', keys: [] } });
+    const of = async (out?: true) => { const got = (await loadMostRecorded(dir, list(out), new Set([8]))).get(8)!.occ!, r = got.get(8)!; return [r.length, r.filter((x) => x.taxonKey === 80).length > 0, got.heldOf(8), got.awayOf(8)]; };
+    expect(await of(true)).toEqual([2000, false, 2300, 300]);
+    expect(await of()).toEqual([2000, true, 2600, 0]);
   });
   it('a download is read only for its own keys, by GBIF\'s status.json, and not at all where none is wanted', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'r382a-'));
@@ -72,12 +89,13 @@ describe('r382a 2: the list and the loader', () => {
     const head = ['gbifid', 'specieskey', 'taxonkey', 'acceptedtaxonkey', 'decimallatitude', 'decimallongitude'];
     writeFileSync(join(dir, 'n/occurrence.csv'), [head, [1, 7, 7, 7, 10, 20], [2, 8, 8, 8, 11, 20]].map((r) => r.join('\t')).join('\n') + '\n');
     writeFileSync(join(dir, 'n/status.json'), JSON.stringify({ key: 'k', doi: '10.15468/dl.bbbbbb', created: '2026-12-23T21:32:34.308+00:00' }));
-    const list = { bar: 1, sample: { folder: 's', oneIn: 40, keys: [8, 9], beside: [] }, native: { folder: 'n', keys: [7] } };
-    const got = await loadMostRecorded(dir, list, new Set([7, 8]));
+    const list = { bar: 1, sample: { folder: 's', oneIn: 40, keys: [8, 9], beside: [] }, native: { folder: 'n', keys: [7] }, all: { folder: 'a', keys: [10] } };
+    const got = await loadMostRecorded(dir, list, new Set([7, 8, 10]));
     // 8 is in the native file's rows too, and is the sample's: those rows are not read, and the sample is not here.
     expect(got.get(7)?.occ?.get(7)).toMatchObject([{ key: 1, downloadDoi: '10.15468/dl.bbbbbb', downloadDay: '2026-12-23' }]);
     expect(got.get(7)?.occ?.get(8)).toBeUndefined();
     expect(got.get(8)).toEqual({ part: 'sample', folder: 's' });
+    expect(got.get(10)).toEqual({ part: 'all', folder: 'a' });
     expect(got.has(9)).toBe(false);
     expect((await loadMostRecorded(join(dir, 'nowhere'), list, new Set([100]))).size).toBe(0);
   });
@@ -104,7 +122,7 @@ describe('r382a 2b: the native countries, cut to the native range before any are
 });
 
 describe('r382a 3: another key of a sample page, at the sample\'s share', () => {
-  const list = { bar: 1, sample: { folder: 's', oneIn: 40, keys: [1], beside: [6] }, native: { folder: 'n', keys: [2] } };
+  const list = { bar: 1, sample: { folder: 's', oneIn: 40, keys: [1], beside: [6] }, native: { folder: 'n', keys: [2] }, all: { folder: 'a', keys: [] } };
   it('only the sample pages\' keys that the main download holds, the page\'s own among them where the sample\'s is another', () => {
     expect([...thinnedKeys(list, [[1, 50, 6], [2, 60], [70, 1], [80]])]).toEqual([50, 70]);
   });
@@ -171,12 +189,12 @@ const zip = (at: string, name: string, rows: Array<Record<string, string | numbe
   const head = SQL_SELECT.map(([, a]) => a);
   writeZip(at, { [`${name}.csv`]: [head.join('\t'), ...rows.map((r) => head.map((a) => String(r[COLS[a]] ?? '')).join('\t'))].join('\n') + '\n' });
 };
-function folder(part: 'sample' | 'native', there: boolean): string {
+function folder(part: 'sample' | 'native' | 'all', there: boolean): string {
   const dir = mkdtempSync(join(tmpdir(), 'r382a-build-'));
   for (const d of ['scripts', 'static/s/v3', 'bulk/own']) mkdirSync(join(dir, d), { recursive: true });
   copyFileSync('scripts/tdwg3-shapes.json', join(dir, 'scripts/tdwg3-shapes.json'));
   const keys = (p: string) => (p === part ? [GK] : []);
-  writeFileSync(join(dir, 'scripts/most-recorded.json'), JSON.stringify({ bar: 1, sample: { folder: 'own', oneIn: 40, keys: keys('sample'), beside: [] }, native: { folder: 'own', keys: keys('native') } }));
+  writeFileSync(join(dir, 'scripts/most-recorded.json'), JSON.stringify({ bar: 1, sample: { folder: 'own', oneIn: 40, keys: keys('sample'), beside: [] }, native: { folder: 'own', keys: keys('native') }, all: { folder: 'own', keys: keys('all') } }));
   writeFileSync(join(dir, `static/s/v3/${PAGE}.json`), JSON.stringify(DOS));
   writeFileSync(join(dir, 'bulk/wcvp_names.csv'), NAMES);
   writeFileSync(join(dir, 'bulk/wcvp_distribution.csv'), 'plant_locality_id|plant_name_id|continent_code_l1|continent|region_code_l2|region|area_code_l3|area|introduced|extinct|location_doubtful\n508436|361567|7|NORTHERN AMERICA|79|Mexico|MXT|Mexico Southeast|0|0|0\n');
@@ -187,28 +205,66 @@ function folder(part: 'sample' | 'native', there: boolean): string {
   writeFileSync(join(dir, 'list.txt'), `${PAGE} Begonia faustinoi\n`);
   return dir;
 }
-const build = (dir: string) => spawnSync(process.execPath, ['--import', pathToFileURL(join(ROOT, 'node_modules/tsx/dist/loader.mjs')).href, join(ROOT, 'scripts/build-dossiers.ts'), '--offline', '--bulk', 'bulk', '--keys', 'list.txt'], { cwd: dir, encoding: 'utf8', env: { ...process.env, TSX_TSCONFIG_PATH: join(ROOT, 'tsconfig.json') } });
+const build = (dir: string, more: string[] = []) => spawnSync(process.execPath, ['--import', pathToFileURL(join(ROOT, 'node_modules/tsx/dist/loader.mjs')).href, join(ROOT, 'scripts/build-dossiers.ts'), '--offline', '--bulk', 'bulk', '--keys', 'list.txt', ...more], { cwd: dir, encoding: 'utf8', env: { ...process.env, TSX_TSCONFIG_PATH: join(ROOT, 'tsconfig.json') } });
 const page = (dir: string) => JSON.parse(readFileSync(join(dir, `static/s/v3/${PAGE}.json`), 'utf8'));
 
 describe('r382a 5: the real builder', () => {
   it('reads the page from the download listed for it, and its index row says so', () => {
-    for (const part of ['sample', 'native'] as const) {
+    for (const part of ['sample', 'native', 'all'] as const) {
       const dir = folder(part, true), r = build(dir), d = page(dir);
       expect(r.status, r.stdout + r.stderr).toBe(0);
       expect(d.occurrences.part).toBe(part);
-      expect(d.occurrences.funnel.read).toBe(part === 'native' ? 22 : 24); // two lie outside the range: left out before any is drawn
-      expect([d.occurrences.cut, d.occurrences.nOutsideRange]).toEqual([part === 'native' ? { held: 24, inside: 22 } : undefined, part === 'native' ? 2 : 1]); // at one spot, which a page counts once where it tests them itself
+      expect(d.occurrences.funnel.read).toBe(part !== 'sample' ? 22 : 24); // two lie outside the range: left out before any is drawn
+      expect([d.occurrences.cut, d.occurrences.nOutsideRange]).toEqual([part !== 'sample' ? { held: 24, inside: 22 } : undefined, part !== 'sample' ? 2 : 1]); // at one spot, which a page counts once where it tests them itself
       expect(d.upstream['gbif.occurrences'].detail).toMatch(/^GBIF occurrence download https:\/\/doi\.org\/10\.15468\/dl\.bbbbbb, of 2026-12-23;/);
       expect(JSON.parse(readFileSync(join(dir, 'static/s/v3/index.json'), 'utf8'))[0].part).toBe(1);
-      expect(r.stdout).toContain(`the most recorded species: ${part === 'sample' ? 1 : 0} pages read from one in forty of GBIF's records, ${part === 'native' ? 1 : 0} from all of them in their native countries`);
+      expect(r.stdout).toContain(`the most recorded species: ${part === 'sample' ? 1 : 0} pages read from one in forty of GBIF's records, ${part === 'native' ? 1 : 0} from all of them in their native countries${part === 'all' ? ', 1 from all of them' : ''}`);
+      if (part === 'all') expect(d.upstream['gbif.occurrences'].detail).toContain("; all of GBIF's records of it, cut to its native range before any were drawn;");
       expect(r.stdout).not.toContain('NOT READ AGAIN');
     }
   }, 180_000);
   it('a page it did not read again is said on its own line and at the end, by name, and keeps what it had', () => {
-    const dir = folder('native', false), r = build(dir), d = page(dir);
+    for (const part of ['native', 'all'] as const) {
+    const dir = folder(part, false), r = build(dir), d = page(dir);
     expect(r.stdout).toMatch(/✓ Begonia faustinoi \[k361567\].* \| NOT READ AGAIN: the range, records and climate of the build before kept \(gbif\.occurrences skipped: not read: the GBIF download this species is read from \(own\)/);
     expect(r.stdout).toMatch(/1 page NOT READ AGAIN: [^\n]*\n +Begonia faustinoi \[k361567\]: gbif\.occurrences skipped/);
     expect(d.occurrences.open).toEqual(DOS.occurrences.open);
     expect(d.upstream['gbif.occurrences'].detail).toContain('carried from build of');
+    }
   }, 180_000);
+});
+
+describe('r382a 6: a page that would stand in far fewer grid cells', () => {
+  /** One mild climate over ten degrees of Mexico and Guatemala, as the build's grid. */
+  function grid(dir: string): void {
+    const h = makeHeader({ north: 20, west: -96, rows: 200, cols: 200 });
+    const v: Record<string, number> = {};
+    for (const l of h.layers) v[l.id] = /^tasmax/.test(l.id) ? 26 : /^tas/.test(l.id) ? 14 : /^elev/.test(l.id) ? 600 : 50;
+    const one = Buffer.from(encodeCell(h, v));
+    mkdirSync(join(dir, 'grid'));
+    writeFileSync(join(dir, 'grid/climate.json'), JSON.stringify(h));
+    writeFileSync(join(dir, 'grid/climate.grid'), Buffer.concat(Array(h.rows * h.cols).fill(one)));
+    expect(cellOf(h, 16.5, -92).index).toBeLessThan(h.rows * h.cols);
+  }
+  it('is held and said, stays as it was, and is written once it is named', () => {
+    const dir = folder('native', true), at = join(dir, `static/s/v3/${PAGE}.json`);
+    grid(dir);
+    const first = build(dir, ['--grid', 'grid']), cells = page(dir).climate.cells;
+    expect(page(dir).climate.status, first.stdout + first.stderr).toBe('ok');
+    // The page as it would be had it stood in three times the cells.
+    const before = { ...page(dir), climate: { ...page(dir).climate, cells: cells * 3 } };
+    writeFileSync(at, JSON.stringify(before));
+    const held = build(dir, ['--grid', 'grid']), why = `its new reading stands in ${cells} grid cell${cells === 1 ? '' : 's'}, under three quarters of the ${cells * 3} of the reading it replaces`;
+    expect(held.stdout).toContain(`HELD Begonia faustinoi [${PAGE}]: not written, the page stays as it was: ${why}`);
+    expect(held.stdout).toContain(`1 page HELD, not written, each for the reason beside it; one that was looked at and is right is written with --let-through ${PAGE}:`);
+    const after = page(dir); // the sources read after a build touch every page, held or not: the reading is what stays
+    expect([after.built, after.occurrences, after.climate]).toEqual([before.built, before.occurrences, before.climate]);
+    expect(readFileSync(join(dir, 'drops.txt'), 'utf8')).toContain('held, not written: ');
+    expect(held.status).toBe(1);
+    const let_ = build(dir, ['--grid', 'grid', '--let-through', PAGE]);
+    expect(let_.stdout).toContain(`LET THROUGH Begonia faustinoi [${PAGE}]: named by --let-through and written, though ${why}`);
+    expect(let_.stdout).toContain('1 page LET THROUGH by --let-through, looked at before:');
+    expect(let_.stdout).not.toContain('HELD');
+    expect(page(dir).climate.cells).toBe(cells);
+  }, 240_000);
 });

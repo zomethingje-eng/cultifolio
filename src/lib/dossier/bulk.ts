@@ -1341,7 +1341,7 @@ export function mostFetcher(base: JsonFetcher, most: ReadonlyMap<number, MostRea
     const m = RE_OCC.exec(url), key = Number(m?.[1]), from = m ? most.get(key) : undefined;
     if (!from) return base<T>(url, opts);
     if (!from.occ) return { status: 'skipped', detail: `not read: the GBIF download this species is read from (${from.folder}) was not in the build's folder` };
-    const rows = from.occ.get(key) ?? (from.part === 'native' ? [] : undefined), held = from.occ.heldOf(key), inside = from.occ.insideOf(key);
+    const rows = from.occ.get(key) ?? (from.part !== 'sample' ? [] : undefined), held = from.occ.heldOf(key), inside = from.occ.insideOf(key);
     if (!rows) return { status: 'error', detail: `the GBIF download this species is read from (${from.folder}) holds no record under its key ${key}` };
     if (stats) stats.occ++;
     const page: OccPage = { results: rows, endOfRecords: true, count: rows.length, part: from.part, downloadDoi: from.occ.doi, downloadDay: from.occ.day, ...(held != null ? { downloadHeld: held, downloadCap: from.occ.capOf, ...(inside != null ? { downloadInside: inside, downloadAway: from.occ.awayOf(key) } : {}) } : {}) };

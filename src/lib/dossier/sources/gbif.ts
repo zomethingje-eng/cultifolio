@@ -492,8 +492,8 @@ export interface OccPage {
   /** Round 382: the page's species is read from a download of its own (`MostRead`), and which. */
   part?: ReadPart;
 }
-/** Round 382: one record in forty of all GBIF holds, by GBIF's own record number; or every record in the native countries. */
-export type ReadPart = 'sample' | 'native';
+/** Round 382: one record in forty of all GBIF holds, by GBIF's own record number; every record in the native countries; or every record. */
+export type ReadPart = 'sample' | 'native' | 'all';
 
 /**
  * The record's words for photographs read from a GBIF download's files (round eighty-six; review D's D5): which download,

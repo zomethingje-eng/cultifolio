@@ -297,8 +297,8 @@ import { kewRowsFetcher, type SameTypeName } from '../src/lib/dossier/kew-rows';
 import { loadKewRows } from './kew-rows-load';
 import { nearestByClimate } from '../src/lib/core/near';
 import { forNearest, readAgainLine } from '../src/lib/dossier/read-in-part';
-import { heldSaid, keptEnd, keptSaid, type NotReadAgain } from '../src/lib/dossier/uneven';
-import { loadMostRecorded, mostRecorded, thinnedKeys } from './most-recorded';
+import { fewerCells, heldSaid, keptEnd, keptSaid, letThrough, throughSaid, type NotReadAgain } from '../src/lib/dossier/uneven';
+import { loadMostRecorded, markUnplaced, mostRecorded, thinnedKeys } from './most-recorded';
 import { sampleFillOf, withSample, type SamplePage, type SampleFillWhy } from '../src/lib/dossier/sample';
 import { OCC_SAMPLE_CAP } from '../src/lib/dossier/bulk';
 import { fillAreaNames } from '../src/lib/dossier/area-names-fill';
@@ -517,6 +517,8 @@ const keysFile = (() => { const i = args.indexOf('--keys'); return i >= 0 ? args
 /** Round 374: the pages built choose their typical spot afresh, by the rule a new page's is chosen by, where a rebuild keeps it (`$climate/kept-spot`). Only with `--keys`, so a whole walk never moves every page. */
 const spotAfresh = args.includes('--spot-afresh');
 if (spotAfresh && !args.includes('--keys')) { console.error('--spot-afresh goes with --keys <file>: the pages that choose again are named'); process.exit(64); }
+/** Round 382: the pages named were looked at, and are written though a rule would hold them (`uneven.ts`). */
+const through = args.includes('--let-through') ? letThrough(args[args.indexOf('--let-through') + 1]) : new Set<string>();
 const force = args.includes('--force') || rederive || !!keysFile;
 const skip: SkippableSource[] = rederive ? [...NETWORK_EXTRAS] : (() => { const i = args.indexOf('--skip'); return i >= 0 ? (args[i + 1] ?? '').split(',').filter((x): x is SkippableSource => (NETWORK_EXTRAS as string[]).includes(x)) : []; })();
 const gridDir = (() => { const i = args.indexOf('--grid'); return i >= 0 ? args[i + 1] : undefined; })();
@@ -3788,7 +3790,9 @@ async function main() {
       const withUnder = withKeysUnder(infraKeys);
       // Round 382: the most recorded species, each read from a download of its own (`most-recorded.ts`), and the other keys
       // the sample's pages read from this one, taken at the sample's share.
-      const listedMost = mostRecorded(), thin = { oneIn: listedMost.sample.oneIn, keys: thinnedKeys(listedMost, [...[...extraKeys].map(([k, xs]) => [k, ...xs.map((x) => x.key)]), ...[...kewExtra.values()].map((xs) => xs.map((x) => x.key))]) };
+      const listedMost = mostRecorded();
+      markUnplaced(listedMost, [...extraKeys.values(), ...kewExtra.values()]);
+      const thin = { oneIn: listedMost.sample.oneIn, keys: thinnedKeys(listedMost, [...[...extraKeys].map(([k, xs]) => [k, ...xs.map((x) => x.key)]), ...[...kewExtra.values()].map((xs) => xs.map((x) => x.key))]) };
       const pageKeys = new Set<number>([...(wanted ?? []), ...whole.flatMap((p) => (p.key ? [p.key, ...(extraKeys.get(p.key) ?? []).map((x) => x.key)] : [])), ...[...kewWanted.keys(), ...before.kew].flatMap((id) => (kewExtra.get(`k${id}`) ?? []).map((x) => x.key))]);
       // 2000: the cap --fill sample counts against, OCC_SAMPLE_CAP (round 344); r70b2 reads this line as written.
       const [wcvp, loaded] = await Promise.all([loadWcvp(bulkDir, [...names, ...olderGenera], fixtures ? undefined : scanDossiers().map((e) => e.name)), loadOccurrences(bulkDir, 2000, wanted, withUnder, { cache: args.includes('--no-bulk-cache') ? 'off' : dryRun ? 'read' : 'readwrite', thin })]);
@@ -3894,7 +3898,7 @@ async function main() {
   // counted for the end's line, which points to --list-offline (the list itself is read from the dossiers on disk).
   let offlineLeft = 0;
   // Round 382: the pages whose range, records and climate this build did not read again, and those it held (`uneven.ts`).
-  const notReadAgain: NotReadAgain[] = [], heldPages: NotReadAgain[] = [], ownRead = { sample: 0, native: 0 };
+  const notReadAgain: NotReadAgain[] = [], heldPages: NotReadAgain[] = [], letPages: NotReadAgain[] = [], ownRead = { sample: 0, native: 0, all: 0 };
   // What the institution rule left out across this build, and the climate beside the build before (round seventy-nine, Q).
   const instEffect = new InstitutionEffect();
   // A species kept clean is not built, so the batches are not asked for it.
@@ -4096,12 +4100,15 @@ async function main() {
     const legacyPath = d.ids.gbif != null ? `${outDir}/s/v${DOSSIER_V - 1}/${d.ids.gbif}.json` : null;
     const prevPath = existsSync(path) ? path : legacyPath && existsSync(legacyPath) ? legacyPath : null;
     // Round 382: a reading that weighs some regions far more than others is not written (a fill writes no climate, and goes on).
-    if (r.uneven && !ground && !notesFill && !ecoFill) {
-      const p = { name: d.name.scientific, key: String(d.key), why: r.uneven };
+    const heldFor = (why: string | undefined): boolean => {
+      if (!why || ground || notesFill || ecoFill) return false;
+      const p = { name: d.name.scientific, key: String(d.key), why };
+      if (through.has(p.key)) { const had = letPages.find((x) => x.key === p.key); if (had) had.why += `; ${why}`; else letPages.push(p); say(throughSaid(p)); return false; }
       heldPages.push(p);
       say(heldSaid(p));
-      continue;
-    }
+      return true;
+    };
+    if (heldFor(r.uneven)) continue;
     let notAgain = '';
     let prevFile: typeof d | null = null;
     if (prevPath) {
@@ -4249,6 +4256,8 @@ async function main() {
       built++;
       continue;
     }
+    // Round 382 (the reviewer's reply 99): nor one in under three quarters of the grid cells it had, once what was not read is carried.
+    if (!fixtures && heldFor(fewerCells(prevFile?.climate, d.climate))) continue;
     // The dry run (round eighty-six): what the rule changes on this page, beside the dossier on disk, and nothing written.
     if (dryRun) {
       deriveFigures(d);
@@ -4417,8 +4426,8 @@ async function main() {
   // or none to carry. The list is --list-offline's, from the dossiers on disk (the review's S2: a walk that stopped and was
   // resumed lost its first part's pages when the run wrote it at its end).
   if (offlineLeft) console.log(`  ${offlineLeft} page${offlineLeft === 1 ? '' : 's'} built in this run had a source of the range not asked offline (the rows say which; the range, records and climate of the build before kept where it had them): list every such page on disk with --list-offline (→ ${OFFLINE_LIST}), then build them online with --keys ${OFFLINE_LIST} --grid climate --bulk bulk`);
-  if (ownRead.sample || ownRead.native) console.log(`  the most recorded species: ${ownRead.sample} pages read from one in forty of GBIF's records, ${ownRead.native} from all of them in their native countries`);
-  for (const l of keptEnd(notReadAgain, heldPages)) console.log(`  ${l}`);
+  if (ownRead.sample || ownRead.native || ownRead.all) console.log(`  the most recorded species: ${ownRead.sample} pages read from one in forty of GBIF's records, ${ownRead.native} from all of them in their native countries${ownRead.all ? `, ${ownRead.all} from all of them` : ''}`);
+  for (const l of keptEnd(notReadAgain, heldPages, letPages, through)) console.log(`  ${l}`);
   if (drops.length) {
     writeFileSync('drops.txt', drops.join('\n') + '\n');
     const species = new Set(drops.map((x) => x.replace(/\]:.*$/, ''))).size;

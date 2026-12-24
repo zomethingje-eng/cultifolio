@@ -183,6 +183,8 @@ export interface ExtraKey {
   merged?: string;
   /** The keys GBIF files under this one whose records are not read: names Kew holds as another plant, pro parte synonyms, and what GBIF files under those. */
   except?: number[];
+  /** Round 382: the keys GBIF files under this one whose names Kew's file does not hold, or that could not be matched to it (`scripts/most-recorded.json`), their records counted, and left out where `out`. */
+  unplaced?: { keys: number[]; out?: boolean };
   /**
    * Round eighty-six (review D's D6; `infraFromHolder`): the reference page's GBIF key under which GBIF files this key, a
    * variety or subspecies (or, round ninety-three's `speciesFromHolder`, a species GBIF holds as a synonym) Kew's synonymy

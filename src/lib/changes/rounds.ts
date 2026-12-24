@@ -130,9 +130,9 @@ export const ROUNDS: readonly Round[] = [
     date: '2026-12-24',
     reader: 'The pages of 888 very widely recorded plants were read again from even samples, and most of their coldest nights moved.',
     lines: [
-      'They used to be read through GBIF\'s search, which gave some regions far more than their share. 767 now read one in forty of GBIF\'s records, by its own record number. The page says so.',
-      'The other 121 read GBIF\'s records from their native countries, cut to the native range. 105 of them now rest on 1,168 records or more in that range.',
-      'The average coldest night moved by over 2 °C on 712 of them, and by over 5 °C on 548. No page lost its climate; one lost its cold figure.',
+      'They used to be read through GBIF\'s search, which gave some regions far more than their share. 763 now read one in forty of GBIF\'s records, by its own record number. The page says so.',
+      '121 read GBIF\'s records from their native countries, cut to the native range. 105 of them now rest on 1,168 records or more in that range. The last four read all of GBIF\'s records, cut in the same way.',
+      'The average coldest night moved by over 2 °C on 713 of them, and by over 5 °C on 548. No page lost its climate or that figure.',
       'They are back in the front page\'s list and among the closest climates. Their records were not checked for notes that say the plant was planted, and each page says that.'
     ]
   },

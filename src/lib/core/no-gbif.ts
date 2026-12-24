@@ -61,6 +61,12 @@ export function leftWords(l: KeyLeft): string {
   const said = l.n ? `${recs(l.n)} GBIF gave under it left out as one of them` : 'none of the records GBIF gave under it was one of them';
   return `not read under it: ${keyList(l.keys)}, names Kew's World Checklist holds as another plant or of another type, or pro parte synonyms (${said}${l.unnamed ? `; ${recs(l.unnamed)} GBIF names no taxon for, left out too` : ''})`;
 }
+/**
+ * Round 382 (the reviewer's reply 99): of a key's records, those GBIF files under names Kew's list does not hold, or that could
+ * not be matched to it: `out`, where they were over a twentieth of the page's records and were left out; else they are read.
+ */
+export interface KeyUnplaced { n: number; out?: boolean }
+export const unplacedWords = (u: KeyUnplaced): string => `${u.out ? `${recs(u.n)} more` : u.n ? `${u.n.toLocaleString('en-US')} of them` : 'none of them'} under names Kew's World Checklist does not hold, or that could not be matched to it${u.out ? ', left out' : ''}`;
 /** As the sentence of a page without a GBIF key says it, inside a key's brackets. */
 export function leftShort(l: KeyLeft): string {
   return `${keyList(l.keys)} under it not read, ${l.n ? `${recs(l.n)} left out` : 'no record left out'}${l.unnamed ? `, and ${recs(l.unnamed)} with no name` : ''}`;

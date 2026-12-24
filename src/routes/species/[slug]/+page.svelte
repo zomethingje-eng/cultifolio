@@ -69,7 +69,7 @@
   import { heroOf, spreadByObserver } from '$dossier/dedupe';
   import { showable, photoSourceGaps, markWords, UNMARKED_WORDS, CULTIVATED_WORDS, NONE_WORDS, markCounts, marksLine } from '$lib/ui/ref/photos';
   import { notAnswered, climateDetail, registersNotChecked, namesSource, UPSTREAM_NAME, registerRow } from '$lib/ui/ref/upstream';
-  import { noGbif, recordsUnchecked, kewKeysSentence, uncheckedSentence, leftWords, type KeyLeft } from '$core/no-gbif';
+  import { noGbif, recordsUnchecked, kewKeysSentence, uncheckedSentence, leftWords, unplacedWords, type KeyLeft, type KeyUnplaced } from '$core/no-gbif';
   import { climateReason, outsideOnly, outsideUnused, wideRange, wideRangeSaid } from '$dossier/range-via';
   import { citedNote, rangeNote, olderNames, summaryOlderName, alsoCalledOrder } from '$lib/ui/ref/notes';
   import { wasLine, gbifNameLine, plainWords } from '$lib/ui/ref/was-words';
@@ -537,7 +537,7 @@
    * each key, GBIF's name for it, how Kew's file holds it as this plant, the records it added, where they came from, and,
    * for a page merged into this one, its old address. None on a dossier built before.
    */
-  type OtherKey = { key: number; name: string; kew: string; n: number; from: 'download' | 'api'; slug?: string; left?: KeyLeft; hand?: boolean };
+  type OtherKey = { key: number; name: string; kew: string; n: number; from: 'download' | 'api'; slug?: string; left?: KeyLeft; unplaced?: KeyUnplaced; hand?: boolean };
   const otherKeys = $derived(((d.occurrences as { keys?: OtherKey[] }).keys ?? []) as OtherKey[]);
   /** Round 192 (67.8): a key the hand list gives this page, matched by hand; said where the records show (rule 3). */
   const handKeys = $derived(otherKeys.filter((k) => k.hand));
@@ -1331,7 +1331,7 @@
     <div class="wide"><b>Evidence used</b>{evidence.text}{#if d.occurrences.nVague}{' '}{d.occurrences.nVague} in-range record{d.occurrences.nVague === 1 ? ' is' : 's are'} placed only roughly (to worse than 10&nbsp;km, or with no stated accuracy) and stay{d.occurrences.nVague === 1 ? 's' : ''} on the map but out of the climate (<a class="help" href="/about/how#records">which records count</a>).{/if}</div>
     {#if d.distribution.native.length && !d.distribution.boxes.length}<div><b>Range source</b>{d.distribution.source}: {wide ? `${wideRangeSaid(wide)}, so records are not tested against it` : 'country level only, so records are not tested against it'}.</div>{/if}
     <!-- The other GBIF keys the records come from, each named with its Kew reading and its source (round seventy-three; K). -->
-    {#if otherKeys.length}<div class="wide" id="other-keys"><b>Other GBIF keys</b>{#each otherKeys as k (k.key)}<span class="otherkey">Records also from GBIF's key <a href="https://www.gbif.org/species/{k.key}" rel="noopener">{k.key}</a> ({k.name}): {readerWords(k.kew)}; {k.n.toLocaleString('en-US')} record{k.n === 1 ? '' : 's'}, from {fromWords(k.from)}{#if k.left}; <span class="keyleft">{leftWords(k.left)}</span>{/if}.</span>{/each}</div>{/if}
+    {#if otherKeys.length}<div class="wide" id="other-keys"><b>Other GBIF keys</b>{#each otherKeys as k (k.key)}<span class="otherkey">Records also from GBIF's key <a href="https://www.gbif.org/species/{k.key}" rel="noopener">{k.key}</a> ({k.name}): {readerWords(k.kew)}; {k.n.toLocaleString('en-US')} record{k.n === 1 ? '' : 's'}, from {fromWords(k.from)}{#if k.unplaced}; {unplacedWords(k.unplaced)}{/if}{#if k.left}; <span class="keyleft">{leftWords(k.left)}</span>{/if}.</span>{/each}</div>{/if}
   </div>
   {/snippet}
   <section class="sband b-green">

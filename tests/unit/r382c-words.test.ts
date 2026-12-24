@@ -20,7 +20,7 @@ import { notesTally, notesWords } from '$dossier/notes-left-out';
 import { notesLine } from '$lib/ui/ref/notes-line';
 import { mostRecorded } from '../../scripts/most-recorded';
 
-const src = (part?: 'sample' | 'native', over: Partial<SourceIn['occurrences']> = {}): SourceIn => ({ occurrences: { nOpenInRange: 900, nRestrictedInRange: 700, nVague: 0, rangeTested: true, sample: { cap: 2000, keys: [{ key: 1, n: 9043 }] }, funnel: { read: 2000, living: 0, introduced: 0, gardens: 0, defaults: 0, outside: 400, inRange: 1600 }, ...(part ? { part } : {}), ...over } as SourceIn['occurrences'], climate: { records: 1600, cells: 900, alike: 3 }, wild: true });
+const src = (part?: 'sample' | 'native' | 'all', over: Partial<SourceIn['occurrences']> = {}): SourceIn => ({ occurrences: { nOpenInRange: 900, nRestrictedInRange: 700, nVague: 0, rangeTested: true, sample: { cap: 2000, keys: [{ key: 1, n: 9043 }] }, funnel: { read: 2000, living: 0, introduced: 0, gardens: 0, defaults: 0, outside: 400, inRange: 1600 }, ...(part ? { part } : {}), ...over } as SourceIn['occurrences'], climate: { records: 1600, cells: 900, alike: 3 }, wild: true });
 const spot = { from: 1981, to: 2025, corrected: false };
 const cold = (s: SourceIn) => placeSteps('cold', s, { spot })[0].s, ground = (s: SourceIn) => placeSteps('ground', s, { spot: null, cellGround: true })[0].s;
 const WORDS = "GBIF holds more records of this plant than are read here. One in forty was taken, by GBIF's own record number and not by place. Regions where few plants are recorded may count for less than they should.";
@@ -30,7 +30,7 @@ describe('r382c: a page read from a download of its own', () => {
     expect(ONE_IN_FORTY).toBe(WORDS);
     expect(howWeKnow(src('sample'), 45)).toBe(`1,600 wild records, inside Kew's native range. Not checked for notes that say it was planted. Cold from 45 years of nights at one place. ${WORDS}`);
     for (const say of [cold, ground]) {
-      for (const part of ['sample', 'native'] as const) {
+      for (const part of ['sample', 'native', 'all'] as const) {
         expect(say(src(part))).toContain('close to the middle of the recorded places read here');
         expect(say(src(part))).not.toContain('all the places');
         expect(say(src(part))).not.toContain(IN_PART.slice(0, 40));
@@ -45,6 +45,8 @@ describe('r382c: a page read from a download of its own', () => {
     expect(howWeKnow(src(), 45)).toBe("1,600 wild records, inside Kew's native range. Cold from 45 years of nights at one place.");
     // Cut to the native range before any were drawn: both counts, and those read.
     expect(recordSteps(src('native', { sample: undefined, cut: { held: 15603, inside: 402 } })).steps[0].t).toBe('15,603 published records of it with a position in its native countries, 402 of them inside its native range; 2,000 read');
+    // All of GBIF's records of it, for the four read from all of them.
+    expect(recordSteps(src('all', { sample: undefined, cut: { held: 130640, inside: 129000 } })).steps[0]).toEqual({ t: '130,640 published records of it with a position, 129,000 inside its native range, 2,000 read', s: 'GBIF' });
     expect(recordSteps(src('native')).steps[0]).toEqual({ t: '9,043 published records of it with a position in its native countries; 2,000 read', s: 'GBIF, asked for its records in the native countries only' });
     expect(recordSteps(src('native', { sample: undefined })).steps[0].t).toBe('2,000 published records of it with a position in its native countries read');
   });
@@ -75,7 +77,10 @@ describe('r382c: a page read from a download of its own', () => {
   });
   it('6. /about/how', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8'), li = how.slice(how.indexOf('<li id="most-recorded">'), how.indexOf('<li id="read-in-part">')), m = mostRecorded();
-    expect(li).toContain(`${m.sample.keys.length + m.native.keys.length} species have more than 100,000 records each under one of GBIF's keys`);
+    expect(li).toContain(`${m.sample.keys.length + m.native.keys.length + m.all.keys.length} species have more than 100,000 records each under one of GBIF's keys`);
+    expect(li).toContain('are read from three downloads made for them');
+    expect(li).toContain('The last four are');
+    expect(m.all.keys.length).toBe(4);
     expect(li).toContain(`${m.sample.keys.length} are read from one that took one record in forty`);
     expect(li).toContain(`fewer than ${m.bar.toLocaleString('en-GB')} records of the other ${m.native.keys.length} in their native range`);
     expect(li).toContain('every record of them in their native countries, and for none elsewhere. Each page\'s records are cut to the native range first, and to the names Kew holds as the plant');

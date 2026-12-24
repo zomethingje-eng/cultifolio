@@ -39,7 +39,7 @@ import { DOSSIER_V, parseDossier, setAsideExtremes, lapseSetAside, askedDetail, 
 import { shownPhotos, kindNamesOf, photoIdentity, type HeldNames } from './photo-kind';
 import { gbifPage, type PageId } from '../core/page-id';
 import type { KeptSpot } from '../climate/kept-spot';
-import { leftWords } from '../core/no-gbif';
+import { leftWords, unplacedWords } from '../core/no-gbif';
 import { countryOf, placeWords } from '../core/place-words';
 import { extraWhy, type ExtraKey } from './extra-keys';
 import { institutionWords, type InstitutionKind, type PlaceIndex } from './clean';
@@ -619,8 +619,8 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   // Round 344 (`sample.ts`): the page's own key and its other keys, each with its records in the download where known.
   // Round 382: the download of their own the page's records, or those of another of its keys, are from; where that is the sample, its own key's were taken from the main one at the same share, and their count there is not what was drawn from.
   const from = occ.status === 'ok' || occ.status === 'none' ? asked.from ?? extra.from : undefined, part = from?.part, ownFair = part === 'sample' && !asked.from;
-  // The reviewer's reply 98: the records in the native countries, cut to the native range before any were drawn.
-  const cut = part === 'native' && asked.held?.inside != null ? { held: asked.held.n, inside: asked.held.inside } : undefined;
+  // The reviewer's reply 98: the records in the native countries, or all of them, cut to the native range before any were drawn.
+  const cut = part && part !== 'sample' && asked.held?.inside != null ? { held: asked.held.n, inside: asked.held.inside } : undefined;
   const givenN = given + (cut ? asked.held?.away ?? 0 : 0);
   const sample = occ.status === 'ok' ? sampleOf([{ key, held: asked.status === 'ok' && !ownFair ? asked.held : undefined }, ...extra.held]) : undefined;
   mark('gbif.occurrences', occ);
@@ -1468,14 +1468,15 @@ export const citeWords = (doi: string, day?: string) => `GBIF occurrence downloa
 /** Round 382: what the download of their own holds of the most recorded species, beside its citation in the page's record. */
 export const READ_WORDS: Record<gbif.ReadPart, string> = {
   sample: "one in forty of GBIF's records of it, taken by GBIF's own record number",
-  native: "all of GBIF's records of it in its native countries"
+  native: "all of GBIF's records of it in its native countries",
+  all: "all of GBIF's records of it"
 };
 
 /** Beside them, where those outside the native range were left out first (the reviewer's reply 98). */
 const CUT_WORDS = ', cut to its native range before any were drawn';
 const FAIR_THERE = 'one in forty of its records there';
 /** The record's words for one other key the page's records come from; `cited`: the download the page's record names already; `from`: the download of their own the page reads; where that is the sample, another download's records of a key were taken at its share; `held`: the key's records there, where that is not the download cited (`occurrences.sample` counts in the one cited). */
-export const extraKeyWords = (k: ExtraKeyRead, cited?: string, from?: gbif.ReadFrom, held?: gbif.Held) => `${k.n} record${k.n === 1 ? '' : 's'} of GBIF's key ${k.key}, ${k.name} (${k.kew}): ${k.from === 'download' ? (k.doi && k.doi !== cited ? `the ${citeWords(k.doi, k.day)}${from && k.doi === from.doi ? `, ${held && held.n > held.cap ? `at most ${held.cap.toLocaleString('en-GB')} of its ${held.n.toLocaleString('en-GB')} records there; it holds ` : ''}${READ_WORDS[from.part]}` : from?.part === 'sample' ? `, ${FAIR_THERE}` : ''}` : 'the GBIF download') : 'GBIF occurrence search API'}${k.left ? `; ${leftWords(k.left)}` : ''}`;
+export const extraKeyWords = (k: ExtraKeyRead, cited?: string, from?: gbif.ReadFrom, held?: gbif.Held) => `${k.n} record${k.n === 1 ? '' : 's'} of GBIF's key ${k.key}, ${k.name} (${k.kew}): ${k.from === 'download' ? (k.doi && k.doi !== cited ? `the ${citeWords(k.doi, k.day)}${from && k.doi === from.doi ? `, ${held && held.n > held.cap ? `at most ${held.cap.toLocaleString('en-GB')} of its ${held.n.toLocaleString('en-GB')} records there; it holds ` : ''}${READ_WORDS[from.part]}` : from?.part === 'sample' ? `, ${FAIR_THERE}` : ''}` : 'the GBIF download') : 'GBIF occurrence search API'}${k.unplaced ? `; ${unplacedWords(k.unplaced)}` : ''}${k.left ? `; ${leftWords(k.left)}` : ''}`;
 
 /**
  * The records of the page's other keys (round seventy-three), joined to its own key's, one record once (a key GBIF files
@@ -1501,13 +1502,15 @@ export async function extraOccurrences(f: JsonFetcher, own: FetchResult<gbif.Gbi
     of.push({ doi, day });
     if (r.held) held.push({ key: x.key, held: r.held, own: !!r.from, doi });
     const fresh = r.status === 'ok' ? r.data.filter((g) => !seen.has(g.key)) : [];
-    const got = fresh.filter((g) => read(x, g.taxonKey));
+    // Round 382 (the reviewer's reply 99): those under names Kew's file does not hold are counted, and left out where they are many: before the draw, in a download of the species' own (`held.away`).
+    const unsure = new Set(x.unplaced?.keys), odd = (g: gbif.GbifOccurrence) => g.taxonKey != null && unsure.has(g.taxonKey);
+    const got = fresh.filter((g) => read(x, g.taxonKey) && !(x.unplaced?.out && odd(g)));
     for (const g of got) { seen.add(g.key); rows.push(g); }
     // Round ninety-five (docs/PLAN-95.md, 4): what the line's exceptions left out is said, key by key read (rule 3: the
     // record says which). Before, the records were dropped and no page said so.
     const out = fresh.filter((g) => !read(x, g.taxonKey)), unnamed = out.filter((g) => g.taxonKey == null).length;
     const left = x.except?.length ? { keys: [...x.except], n: out.length - unnamed, ...(unnamed ? { unnamed } : {}) } : undefined;
-    keys.push({ key: x.key, name: x.label, kew: extraWhy(x), n: got.length, from: r.from || (r.status === 'ok' ? r.data.some((g) => g.downloadDoi) : r.held) ? 'download' : 'api', ...(x.merged ? { slug: x.merged } : {}), ...(left ? { left } : {}), ...(x.how === 'hand' ? { hand: true } : {}) });
+    keys.push({ key: x.key, name: x.label, kew: extraWhy(x), n: got.length, from: r.from || (r.status === 'ok' ? r.data.some((g) => g.downloadDoi) : r.held) ? 'download' : 'api', ...(x.merged ? { slug: x.merged } : {}), ...(left ? { left } : {}), ...(x.unplaced ? { unplaced: { n: (x.unplaced.out && r.held?.away) || fresh.filter((g) => read(x, g.taxonKey) && odd(g)).length, ...(x.unplaced.out ? { out: true } : {}) } } : {}), ...(x.how === 'hand' ? { hand: true } : {}) });
   }
   // Round 382: a key read from another download than the page's record names first says which. On a page of the most
   // recorded species a count (`held`) is of the download named first alone: the page says it is "there".
@@ -1528,7 +1531,7 @@ export async function extraMedia(f: JsonFetcher, own: FetchResult<OccMedia[]>, l
   for (const x of list) {
     const r = await gbif.media(f, x.key);
     if (r.status !== 'ok' && r.status !== 'none') return { status: r.status, detail: `GBIF's key ${x.key} (${x.label}), whose photographs this page reads too: ${r.detail}` };
-    if (r.status === 'ok') { const ids = new Set(rows.map((m) => m.url)); const add = r.data.filter((m) => !ids.has(m.url) && read(x, m.taxonKey)); rows.push(...add); if (add.length) from.push(`${add.length} from GBIF's key ${x.key}`); }
+    if (r.status === 'ok') { const ids = new Set(rows.map((m) => m.url)); const add = r.data.filter((m) => !ids.has(m.url) && read(x, m.taxonKey) && !(x.unplaced?.out && m.taxonKey != null && x.unplaced.keys.includes(m.taxonKey))); rows.push(...add); if (add.length) from.push(`${add.length} from GBIF's key ${x.key}`); }
   }
   return rows.length ? { status: 'ok', data: rows, ...(from.length ? { detail: `read from the page's key and its other keys: ${from.join(', ')}` } : {}) } : { status: 'none' };
 }

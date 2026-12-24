@@ -65,13 +65,15 @@ export function recordSteps(s: SourceIn): { steps: Step[]; left: string } {
   const f = s.occurrences.funnel, all = gbifTotal(s.occurrences), c = s.climate, km = c.coarse?.km ?? 10, part = s.occurrences.part;
   const at = part === 'native' ? ' with a position in its native countries' : ' with a position';
   const cut = s.occurrences.cut, drew = f && cut;
-  const one = drew
+  const one = drew && part === 'all'
+    ? `${plural(cut.held, 'published record')} of it${at}, ${n(cut.inside)} inside its native range, ${n(f.read)} read`
+    : drew
     ? `${plural(cut.held, 'published record')} of it${at}, ${n(cut.inside)} of them inside its native range; ${n(f.read)} read`
     : f
     ? all != null && all > f.read ? `${n(all)} published records of it${at}; ${n(f.read)} read` : `${plural(f.read, 'published record')} of it${at} read`
     : all != null ? `${n(all)} published records of it${at}; at most ${n(s.occurrences.sample!.cap)} read` : 'Published records of it with a position';
   const steps: Step[] = [
-    { t: one, s: part === 'native' ? 'GBIF, asked for its records in the native countries only' : all != null ? 'GBIF' : f ? "GBIF. GBIF's total is not on this page" : "GBIF. Its total was not kept when this page was built" },
+    { t: one, s: part === 'native' ? 'GBIF, asked for its records in the native countries only' : all != null || part === 'all' ? 'GBIF' : f ? "GBIF. GBIF's total is not on this page" : "GBIF. Its total was not kept when this page was built" },
     { t: `${n(c.records)} kept`, s: `${s.wild ? "Inside its native range (Kew's World Checklist), placed " : 'Placed '}to within ${km}\u00a0km${part ? `. ${noStop(notesNotRead(s))}` : ', and not noted as planted'}` }
   ];
   const left = leftOut(s);
