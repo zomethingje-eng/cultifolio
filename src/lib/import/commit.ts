@@ -90,7 +90,9 @@ export function recordOf(row: ImportRow, check: NameCheck | undefined, placeId: 
     ...(row.pot ? { medPot: row.pot } : {}),
     // The identity and provenance the sheet gave (round eighty-seven, t1): ITF2's codes, the collector, the identification,
     // earlier holders and names, a clone, and a deaccession, each read by $core/identity before it is here.
-    ...(row.ident ?? {}),
+    // Copied whole: the review holds its lines in the page's own reactive lists, which the database cannot copy, and a sheet
+    // with an earlier holder ("ex") stopped at that line (round 392; the outside reviews of 24 December 2026).
+    ...(row.ident ? (JSON.parse(JSON.stringify(row.ident)) as typeof row.ident) : {}),
     // The grower's own fields (round 207), as the sheet wrote them.
     ...(row.own ?? {}),
     // A name the review said is an older name of a page, kept as the sheet gave it: the page goes with the plant, as the
@@ -261,7 +263,10 @@ async function commitNow(rows: ImportRow[], checks: Map<string, NameCheck>, plan
     if (group.length > 1) {
       try {
         const each = group.flatMap((c) => plantsOf(c.r, c.rec, c.numbers).map((own) => ({ ...c.rec, ...own })));
-        const got = await collection.addAccessions(each.length, group[0].rec, each);
+        // No line's record stands under the others (round 392; the outside reviews of 24 December 2026): the first line's did,
+        // and a field a sheet left empty is no field at all in `recordOf` (the pot, the collector, a clone, an older name),
+        // so every plant after it took the first plant's. Each plant's fields are its own line's, whole.
+        const got = await collection.addAccessions(each.length, {} as (typeof group)[number]['rec'], each);
         let k = 0;
         for (const c of group) { landed(c, got.slice(k, k + c.r.qty)); k += c.r.qty; }
         whole = true;

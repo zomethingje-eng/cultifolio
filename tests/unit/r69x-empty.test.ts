@@ -48,11 +48,28 @@ describe('a pending Replace is not "empty" (X4; S-C3)', () => {
     await wipeMeta(vault);
     await vault.setMeta('device', DEV);
   });
-  it('the collection opens with nothing folded and the replacement waiting: it is neither offered the example nor sent into it', async () => {
+  // Round 392: the wipe and the copy are one write, so one the device refuses leaves the old collection as it was, the
+  // replacement still waiting (the refused write kept its wipe before, where the refusal came as the put was asked for).
+  it('a replacement the device cannot take leaves the collection as it was, still waiting', async () => {
     const base = Date.now() - 86_400_000;
     const a = await boot();
     await a.vault.appendChanges(plant('mine', '2026-0001', base, DEV), true);
-    await a.collection.load();
+    const st = await a.vault.openStaging();
+    await st.appendChanges(plant('file', '2025-0001', base - 1000));
+    fullLiveLog();
+    await expect(st.promote()).rejects.toThrow();
+    const b = await boot();
+    await b.collection.load();
+    expect(b.collection.accessions.map((x) => x.id)).toEqual(['mine']);
+    vi.restoreAllMocks(); // the device has room again: the next load brings the file in
+    const c = await boot();
+    await c.collection.load();
+    expect(c.collection.accessions.map((x) => x.id)).toEqual(['file']);
+  });
+  it('the collection opens with nothing folded and the replacement waiting: it is neither offered the example nor sent into it', async () => {
+    const base = Date.now() - 86_400_000;
+    const a = await boot();
+    await a.collection.load(); // nothing here before the replacement
     const st = await a.vault.openStaging();
     await st.putPhoto({ id: 'pfile', blob: jpeg(1), thumb: jpeg(2) });
     await st.appendChanges(plant('file', '2025-0001', base - 1000));

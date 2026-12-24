@@ -39,6 +39,10 @@ describe('the medium', () => {
     expect(problem(med({ parts: ['pumice'] }))?.kind).toBe('step');
     expect(problem(med({ pct: 101 }))?.kind).toBe('pct');
     expect(problem(emptyMedium())).toBeNull();
+    // Round 392: a pot alone is kept and corrected as it is; a report gives a pot only with its medium.
+    expect(problem(med({ pot: '10 cm' }))).toBeNull();
+    expect(problem(med({ pot: '10 cm', parts: ['pumice'] }))?.kind).toBe('step');
+    expect(problem(med({ pot: '10 cm' }), true)?.kind).toBe('step');
   });
   it('the line a plant page shows', () => {
     expect(mediumLine(med({ step: 'all', parts: ['pumice'], pot: '30 cm deep' }))).toBe('all mineral · pumice · pot 30 cm deep');

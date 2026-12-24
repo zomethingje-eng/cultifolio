@@ -379,7 +379,7 @@
 
   async function toPreview() {
     msg = '';
-    const q = isSet(medium) ? mediumProblem(medium) : null;
+    const q = mediumProblem(medium, true);
     if (q) { msg = q.text; return; }
     if (!hemisphere) { msg = 'Say which hemisphere you grow in.'; const h = document.getElementById('r-hemi'); h?.scrollIntoView({ block: 'center' }); h?.querySelector('input')?.focus({ preventScroll: true }); return; } // round 256: taken to it, wherever it is
     if (memory && !mSetting) { msg = 'Say where it grew.'; document.getElementById('m-setting')?.focus(); return; }

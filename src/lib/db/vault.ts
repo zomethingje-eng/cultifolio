@@ -590,7 +590,16 @@ export interface StoreOpts {
  * (round sixty-seven; contract C2, triage-66 R13).
  */
 const NO_OUTBOX = DB_NAME === DEMO_DB;
-async function storeIn(tx: Tx, changes: Change[], fromServer: boolean, extra: Partial<Record<NumberKind, Set<string>>> = {}, strict = false, requireKey?: string, ledger: Partial<Record<NumberKind, Set<string>>> = {}, opts: StoreOpts = {}): Promise<Stored> {
+/**
+ * A write lands whole or not at all (round 392; the outside reviews of 24 December 2026): a value the database refuses to
+ * copy threw between two puts, and the puts before it were committed with the transaction, so an import's group kept two
+ * plants of a write that was refused, and wrote them again line by line. Whatever throws in here ends the transaction.
+ */
+async function storeIn(tx: Tx, ...rest: Parameters<typeof storeAll> extends [Tx, ...infer R] ? R : never): Promise<Stored> {
+  try { return await storeAll(tx, ...rest); }
+  catch (e) { try { tx.abort(); } catch { /* it is over already */ } throw e; }
+}
+async function storeAll(tx: Tx, changes: Change[], fromServer: boolean, extra: Partial<Record<NumberKind, Set<string>>> = {}, strict = false, requireKey?: string, ledger: Partial<Record<NumberKind, Set<string>>> = {}, opts: StoreOpts = {}): Promise<Stored> {
   const ch = tx.objectStore('changes'), ob = tx.objectStore('outbox'), meta = tx.objectStore('meta');
   // A transaction aborted before the write below awaits its end (a read refused first) is the caller's error, thrown
   // from the read: its end is not a second, unhandled one (round sixty-seven; the self-review's E14).
@@ -680,12 +689,14 @@ async function storeIn(tx: Tx, changes: Change[], fromServer: boolean, extra: Pa
     if (k && typeof c.value === 'string') (carried[k] ??= new Set()).add(c.value);
   }
   const order = tx.objectStore('order');
-  const rows = arrived.map((c) => order.add({ t: c.t }));
+  // Each request's own failure is read by the wait below; one that throws before it leaves none unhandled (round 392).
+  const asked = <T>(p: Promise<T>): Promise<T> => { p.catch(() => {}); return p; };
+  const rows = arrived.map((c) => asked(order.add({ t: c.t })));
   // A change this version cannot read waits apart for a version that reads it, never in the outbox (`UNSENT`; round
   // seventy-one, the self-review's D3).
   const toSend = fromServer || NO_OUTBOX ? [] : kept.filter((c) => !changeError(c, true));
   const unsent = fromServer || NO_OUTBOX ? [] : kept.filter((c) => !!changeError(c, true)).map((c) => c.t);
-  const puts: Promise<unknown>[] = [...kept.map((c) => (strict ? ch.add(storedOf(c)) : ch.put(storedOf(c)))), ...toSend.map((c) => ob.put({ t: c.t })), ...rows];
+  const puts: Promise<unknown>[] = [...kept.map((c) => asked(strict ? ch.add(storedOf(c)) : ch.put(storedOf(c)))), ...toSend.map((c) => asked(ob.put({ t: c.t }))), ...rows];
   if (unsent.length) puts.push(noteUnsent(meta, unsent));
   // Contract C1 (round sixty-seven): the caller's meta records, and the arrival number of this write's last change, in
   // this same transaction, so the example's seed and its marks land together or not at all (triage-66 V5).

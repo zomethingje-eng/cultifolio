@@ -2467,7 +2467,7 @@ class Collection {
       const changes: Change[] = [];
       const result: Accession[] = [];
       for (const [i, id] of ids.entries()) {
-        const no = given[i] ?? nextAccession(taken, this.scheme, yearOf(a.acquired));
+        const no = given[i] ?? nextAccession(taken, this.scheme, yearOf(each?.[i]?.acquired ?? a.acquired));
         // A number given is one this app keeps (round eighty-five; outside review A10): one of 309 digits hung the form.
         const bad = given[i] ? plantNumberProblem(no) : null;
         if (bad) throw new Error(`Plant number ${no.length > 40 ? `${no.slice(0, 40)}…` : no} cannot be used: ${bad}. Pick another.`);

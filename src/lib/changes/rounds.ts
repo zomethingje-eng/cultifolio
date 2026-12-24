@@ -111,6 +111,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 392,
+    date: '2026-12-24',
+    reader: 'A spreadsheet import now leaves an empty cell empty; it could give a plant the first plant\'s pot, collector or clone.',
+    lines: [
+      'It happened to plants added together, up to 50 at a time, where the first had a value and a later one had none. Names, dates, sources, spaces and notes were not affected.',
+      'If you imported a sheet with such a column before today, check those plants against it. Your records are not changed for you.',
+      'A sheet with earlier holders (an "ex" column) stopped part way and could add a plant twice. It now comes in whole.',
+      'A pot\'s size keeps the unit its column names, and can be corrected without saying what the medium is.'
+    ]
+  },
+  {
     n: 390,
     date: '2026-12-24',
     reader: 'A page now shows its text sooner on a slow connection, because its scripts are asked for after it.',

@@ -196,6 +196,7 @@ export function rowsFromSheet(rows: string[][], m: Mapping, header: boolean, tod
   let noName = 0;
   let repeatedHeader = 0;
   const head = header ? (rows[0] ?? []).map((c) => cellText(c).toLowerCase()) : null;
+  const potUnit = header && m.pot !== undefined && m.pot >= 0 ? (/(?:\(|,|\bin\b|\s)\s*(cm|mm|inch(?:es)?|in|ltr|litres?|liters?|l)\.?\s*\)?$/i.exec(cellText(rows[0]?.[m.pot]))?.[1].toLowerCase() ?? null) : null;
   const own = opts.own ?? [];
   const extra = (opts.extra ?? unmappedColumns(rows, m, header).extra).filter((c) => !own.some((o) => o.i === c.i));
   // The identity columns (round eighty-seven, t1) enter a line's import key as a column no field takes would, "Collector:
@@ -244,7 +245,10 @@ export function rowsFromSheet(rows: string[][], m: Mapping, header: boolean, tod
       if (d.d && /^\d{4}-\d{2}-\d{2}$/.test(d.d) && d.d <= today) r[f] = d.d;
       else { r.problems.push(`${word.toLowerCase()} "${cell}" was not read as a day up to today; kept in the notes`); addNote(r, `${word}: ${cell}`); }
     }
+    // A bare number takes its column's unit ("Pot size (cm)"), as the column gave it in the notes before it was mapped
+    // (round 392): "8" alone is no size.
     r.pot = orNull(v.pot);
+    if (r.pot && potUnit && /^\d+(?:[.,]\d+)?$/.test(r.pot)) r.pot = `${r.pot} ${potUnit}`;
     if (idCol >= 0) r.recordId = orNull(cellText(cells[idCol]));
     const q = orNull(v.qty);
     if (q) {

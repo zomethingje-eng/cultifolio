@@ -19,7 +19,7 @@
   import { localDate, daysBetween } from '$core/dates';
   import { temp, tempN, rain, deltaT, numberOrNull, fixed, mmToIn, inToMm, fToC, cToF, tempUnit } from '$core/units';
   import MediumFields from '$lib/ui/grow/MediumFields.svelte';
-  import { emptyMedium, fromFlat, toFlat, isSet as mediumSet, sameMedium, problem as mediumProblem, mediumLine, stepWords, shareOf, partLabel, type Medium } from '$core/medium';
+  import { emptyMedium, fromFlat, toFlat, isSet as mediumSet, hasMix, sameMedium, problem as mediumProblem, mediumLine, stepWords, shareOf, partLabel, type Medium } from '$core/medium';
   import { ROOTS, OUTCOMES, LOW_RANGE, cameThrough, coldWords } from '$core/cold';
   import { rememberMedium } from '$lib/ui/grow/last-medium';
   import { plural } from '$core/words';
@@ -967,7 +967,7 @@
     if (lowC != null && (lowC < LOW_RANGE.min || lowC > LOW_RANGE.max)) { evmsg = `${lowN}\u00a0${tempUnit(u)} is outside ${temp(LOW_RANGE.min, u)} to ${temp(LOW_RANGE.max, u)}; check the figure.`; document.getElementById('ev-low')?.focus(); throw new Error(evmsg); }
     // A repot into a new medium: what the group asks is answered first, never fixed (round 138).
     const medNow = fromFlat(a);
-    const medNew = et === 'repot' && (!esame || !mediumSet(medNow)) && mediumSet(emed) && !sameMedium(emed, medNow) ? emed : null;
+    const medNew = et === 'repot' && (!esame || !hasMix(medNow)) && mediumSet(emed) && !sameMedium(emed, medNow) ? emed : null;
     if (medNew && mediumProblem(medNew)) { evmsg = mediumProblem(medNew)!.text; document.getElementById('ev-med-ask')?.scrollIntoView({ block: 'center' }); throw new Error(evmsg); }
     if (potN != null && potN <= 0) { evmsg = `A pot of ${potN} ${lu} is no pot; leave the size blank if it was not measured.`; document.getElementById('ev-pot')?.focus(); throw new Error(evmsg); }
     const m: Record<string, number> = {};
@@ -1484,8 +1484,8 @@
           </div>
           <!-- Round 138 (GROWERS 32 a): "Same medium" by default; a change goes on this line with its day and becomes the plant's. -->
           {#if correcting}<p class="small muted" id="ev-med-kept">The medium this line moved to is kept as recorded; the plant's own medium is set on its Edit page.</p>{:else}
-          {#if mediumSet(medHere)}<label class="samemed"><input id="ev-same-medium" type="checkbox" bind:checked={esame} /> Same medium <span class="faint">({mediumLine(medHere)})</span></label>{/if}
-          {#if !mediumSet(medHere) || !esame}{#key emedKey}<MediumFields bind:value={emed} id="ev-med" potLabel="Pot, in words" />{/key}{/if}
+          {#if hasMix(medHere)}<label class="samemed"><input id="ev-same-medium" type="checkbox" bind:checked={esame} /> Same medium <span class="faint">({mediumLine(medHere)})</span></label>{/if}
+          {#if !hasMix(medHere) || !esame}{#key emedKey}<MediumFields bind:value={emed} id="ev-med" potLabel="Pot, in words" />{/key}{/if}
           {/if}
         {/if}
         {#if et === 'cold'}
@@ -1703,7 +1703,7 @@
     <p class="empty">Not recorded. <button class="linkish" type="button" id="medium-add" onclick={startMedium}>Record what it grows in</button></p>
   {:else}
     <div class="factgrid">
-      <div><b>Mineral share</b><span class="medbar" aria-hidden="true"><i style="width: {shareOf(medHere) ?? 0}%"></i></span> {stepWords(medHere)}</div>
+      <div><b>Mineral share</b>{#if shareOf(medHere) != null}<span class="medbar" aria-hidden="true"><i style="width: {shareOf(medHere)}%"></i></span> {stepWords(medHere)}{:else}not recorded{/if}</div>
       <div><b>What is in it</b>{[...medHere.parts.map(partLabel), ...(medHere.other ? [medHere.other] : [])].join(', ') || 'not recorded'}</div>
       <div><b>Pot</b>{medHere.pot || 'not recorded'}</div>
       {#if medHere.why}<div><b>Why</b>{medHere.why}</div>{/if}

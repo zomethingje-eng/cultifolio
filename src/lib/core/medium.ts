@@ -103,7 +103,9 @@ export function fromFlat(r: MediumFlat | null | undefined): Medium {
 }
 
 /** Whether any part of the group is set. */
-export const isSet = (m: Medium): boolean => !!(m.step || m.pct != null || m.parts.length || m.other.trim() || m.pot.trim() || m.why.trim());
+export const isSet = (m: Medium): boolean => hasMix(m) || !!m.pot.trim();
+/** Whether anything of the medium itself is set. A pot alone says nothing of what is in it (round 392): a sheet gives one, and it is kept and corrected without a mineral share the grower has not said. */
+export const hasMix = (m: Medium): boolean => !!(m.step || m.pct != null || m.parts.length || m.other.trim() || m.why.trim());
 
 /** The flat fields to write: every field, null where unset, so a change clears what it takes out. */
 export function toFlat(m: Medium): Required<{ [K in (typeof MEDIUM_FIELDS)[number]]: MediumFlat[K] }> {
@@ -122,12 +124,12 @@ export function toFlat(m: Medium): Required<{ [K in (typeof MEDIUM_FIELDS)[numbe
 export const sameMedium = (a: Medium, b: Medium): boolean => JSON.stringify(toFlat(a)) === JSON.stringify(toFlat(b));
 
 /**
- * What the form must ask before it saves, never fixes (GROWERS 32 a): a step is required once any part of the group is
- * set; an exact share outside 0 to 100; a step that disagrees with a part chosen ("All mineral" with bark, "No mineral"
+ * What the form must ask before it saves, never fixes (GROWERS 32 a): a step is required once any part of the medium is
+ * set (a pot alone asks for none, but on a report, which gives a pot only with its medium: `withPot`); an exact share outside 0 to 100; a step that disagrees with a part chosen ("All mineral" with bark, "No mineral"
  * with pumice). Null when it holds together.
  */
-export function problem(m: Medium): { kind: 'step' | 'pct' | 'mismatch'; text: string; parts?: string[] } | null {
-  if (!isSet(m)) return null;
+export function problem(m: Medium, withPot = false): { kind: 'step' | 'pct' | 'mismatch'; text: string; parts?: string[] } | null {
+  if (!(withPot ? isSet(m) : hasMix(m))) return null;
   if (m.pct != null && (!Number.isInteger(m.pct) || m.pct < 0 || m.pct > 100)) return { kind: 'pct', text: 'The mineral share is a whole number from 0 to 100.' };
   const step = m.pct != null ? stepOf(m.pct) : m.step;
   if (!step) return { kind: 'step', text: 'Choose how much of it is mineral: the other parts of the medium need it.' };
