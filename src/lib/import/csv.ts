@@ -6,6 +6,7 @@
  */
 import { OWN_HEADS, RESTATED_HEADS, PLANT_COLUMNS } from '$lib/backup/plant-columns';
 import { foldName, type OwnField, type OwnKey } from '$core/own-fields';
+import { LIST_MARK } from './paste';
 
 /**
  * The identity and provenance fields a row can fill (round eighty-seven, t1; $core/identity): the plants sheet's own
@@ -159,9 +160,9 @@ export function fieldOfHeader(cell: string): Field | null {
   return null;
 }
 
-/** The separator the first line uses: a comma, a semicolon (a spreadsheet in a locale with decimal commas) or a tab. */
+/** The separator the first line with anything on it uses: a comma, a semicolon (a spreadsheet in a locale with decimal commas) or a tab. */
 export function sniffDelimiter(text: string): ',' | ';' | '\t' {
-  const first = text.replace(/^﻿/, '').split(/\r\n|\n|\r/, 1)[0] ?? '';
+  const first = text.replace(/^\uFEFF/, '').replace(/^(?:[ \t]*(?:\r\n|\n|\r))+/, '').split(/\r\n|\n|\r/, 1)[0] ?? '';
   const count = (d: string) => {
     let n = 0, q = false;
     for (const ch of first) {
@@ -235,6 +236,27 @@ export function detectHeader(rows: string[][]): boolean {
   return hits.length >= 2 || hits.includes('name');
 }
 
+/**
+ * The separator of a pasted list that is a sheet's columns, or null for a plain list (round 393; the outside reviews of
+ * 24 December 2026). Two things say so: a tab between two cells, as columns copied from a spreadsheet arrive, or a
+ * first line that is a heading row ("Name, Field number, Acquired"). Read as a list, the heading became a plant called
+ * Name, field numbers became cultivars and dates plant numbers. A tab after a list's own mark ("1.\tCopiapoa", as a
+ * word processor copies a numbered list) is no column, and neither is one at a line's end.
+ */
+export function pastedColumns(text: string): ',' | ';' | '\t' | null {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/).map((l) => l.trim().replace(LIST_MARK, '')).filter(Boolean);
+  if (lines.some((l) => l.includes('\t'))) return '\t';
+  for (const l of lines) {
+    const d = sniffDelimiter(l);
+    const cells = l.split(d).map((c) => cellText(c.replace(/^"(.*)"$/, '$1')));
+    if (cells.length > 1 && detectHeader([cells])) return d;
+    if (!l.startsWith('#')) return null; // a comment above the heading is passed over; "#" can head the number column too
+  }
+  return null;
+}
+/** The list without its own comment lines, for the sheet reader: "#" begins a comment only where the line has no column. */
+export const withoutComments = (text: string, sep: string): string => text.split(/\r\n|\n|\r/).filter((l) => !l.trim().startsWith('#') || l.includes(sep)).join('\n');
+
 /** Columns to fields: by the header when there is one (the first column naming a field takes it), else the first column is the name. */
 export function guessMapping(rows: string[][], header: boolean): Mapping {
   const m: Mapping = {};
@@ -280,6 +302,21 @@ export function unmappedColumns(rows: string[][], m: Mapping, header: boolean): 
     extra.push({ i, name: head || `Column ${i + 1}` });
   }
   return { extra, own, restated };
+}
+
+/** What one column of the sheet holds on the review's lines: how many cells are filled and how many blank. */
+export interface ColumnCount { i: number; name: string; to: string; filled: number; blank: number }
+/**
+ * The review's columns, counted (round 393; the outside reviews of 24 December 2026): "Pot: 7 filled, 23 blank" for every
+ * column the import reads, in the sheet's order. The review drew some fields on each line and said nothing of the rest,
+ * so 23 pots an import made up (round 392) could not be seen before Add. `lines` are the review's lines, by their line in
+ * the sheet, and the count is of the sheet's own cells, not of what was read from them.
+ */
+export function columnCounts(rows: string[][], cols: Array<{ i: number; name: string; to: string }>, lines: number[]): ColumnCount[] {
+  return [...cols].sort((a, b) => a.i - b.i).map((c) => {
+    const filled = lines.reduce((n, l) => n + (cellText(rows[l - 1]?.[c.i]) !== '' ? 1 : 0), 0);
+    return { ...c, filled, blank: lines.length - filled };
+  });
 }
 
 /**

@@ -9,12 +9,13 @@ import * as v from 'valibot';
 import { materialise, apply, live, known, readChanges, changeError, isComplete, type Change, type Record_ } from '$core/log';
 import { kindOf, accNo, sowNo, EVENT_LABEL, MEASURES, KEPT_NUMBERS, type Accession, type Photo, type Sowing, type PlantEvent } from '$lib/db/types';
 import { MAX_PHOTO_BYTES, SEAL_OVERHEAD } from '$lib/sync/limits';
-import { isAttachmentRecord } from '$lib/attach/attach';
+import { isAttachmentRecord, attachmentOf, unwrap, EXT as PAPER_EXT, type Attachment } from '$lib/attach/attach';
 import { PLANT_COLUMNS, plantCtx, plantNoOf, type PlantColumn } from './plant-columns';
 import { ownFieldsOf, ownValue } from '$core/own-fields';
 import { isPastStamp } from '$core/hlc';
 import { isRecordedTime } from '$core/when';
 import { BACKUP_FORMAT, BACKUP_V, Manifest, ChangeRow, photoPath, thumbPath } from './format';
+import { BIG_RESTORE_BYTES } from './keep-file';
 import { PIN_PREFIX } from '$lib/browse/pins';
 import { linkId, crossOf } from '$lib/db/lineage';
 
@@ -80,13 +81,16 @@ export interface PhotoBytes {
   thumb: Uint8Array;
 }
 
-/** This device's own settings, which are not records: the site, the units, the label sheet choices, the preferences. Carried as `device.json` so a restore on a cleared or new device gets them back (round twenty-two, 5). */
-/** `device.json` in a backup: this device's settings, which are not records in the log. Each is applied on restore only where the device has none of its own. */
+/** `device.json` in a backup: this device's settings, which are not records in the log, carried so a restore on a cleared or new device gets them back (round twenty-two, 5). Each is applied on restore only where the device has none of its own. */
 export interface DeviceSettings {
   site?: { lat: number; lon: number; name?: string };
   units?: string;
   labels?: Record<string, unknown>;
-  prefs?: { referencePhotos?: boolean };
+  prefs?: Record<string, unknown>;
+  /** The hemisphere chosen with no location, 'n' or 's' (round 393). */
+  hemisphere?: string;
+  /** Light or dark, where one was chosen over the system's (round 393). */
+  appearance?: string;
 }
 export interface BuildOpts {
   changes: Change[];
@@ -121,6 +125,37 @@ export interface BuiltBackup {
   photosMissing: string[];
 }
 
+/**
+ * A paper's own name in the zip (round 393): "papers/2024-0003 Copiapoa cinerea permit.pdf", its plant's number and name
+ * before its file name, with what no file system takes in a name replaced, its true ending, and "(2)" for a second of
+ * one name. The papers were in the file only as `photos/<id>.jpg`, behind a grey pixel, and opened as a grey pixel.
+ */
+export function paperPath(a: Attachment, plant: { no: string; name: string } | null, taken: Set<string>): string {
+  const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f<>:"/\\|?*]/g, '-').replace(/\s+/g, ' ').trim();
+  const ext = PAPER_EXT[a.mime];
+  const own = clean(a.fileName).replace(new RegExp(ext === 'jpg' ? '\\.jpe?g$' : `\\.${ext}$`, 'i'), '');
+  const base = Array.from(`${plant ? `${clean(plant.no)} ${clean(plant.name)} ` : ''}${own}`).slice(0, 150).join('').replace(/^\.+/, '').replace(/[. ]+$/, '') || 'paper';
+  for (let n = 1; ; n++) {
+    const path = `papers/${base}${n > 1 ? ` (${n})` : ''}.${ext}`;
+    if (!taken.has(path.toLowerCase())) { taken.add(path.toLowerCase()); return path; }
+  }
+}
+/** The plant or batch a photograph or paper is filed under, as a sheet names it: its number and name, removed or not. */
+function ownerOf(state: Map<string, Record_>, r: Record_): { no: string; name: string } | null {
+  const a = r.acc ? state.get(`accession:${String(r.acc)}`) : undefined;
+  if (a) return { no: accNo(a as unknown as Accession), name: String(a.taxonName ?? '') };
+  const s = r.sowing ? state.get(`sowing:${String(r.sowing)}`) : undefined;
+  return s ? { no: sowNo(s as unknown as Sowing), name: String(s.taxonName ?? '') } : null;
+}
+/** `photos.csv` (round 393): which photograph is whose. Each file in photos/ is named by a record id, which says nothing. */
+export function photosCsv(photos: Array<Pick<Photo, 'id'> & Record_>, state: Map<string, Record_>): string {
+  const rows = photos
+    .map((p) => { const o = ownerOf(state, p); return { no: o?.no ?? '', d: String(p.d ?? ''), cells: [photoPath(p.id), o?.no ?? null, o?.name || null, p.d ?? null] }; })
+    .sort((a, b) => a.no.localeCompare(b.no) || a.d.localeCompare(b.d))
+    .map((r) => r.cells.map(csvCell).join(','));
+  return csvSheet(['file', 'number', 'species', 'date'], rows);
+}
+
 export async function buildBackup(o: BuildOpts): Promise<BuiltBackup> {
   const s = summarise(o.changes);
   // Every photograph with a record that is not removed, waiting ones included: round thirty-five kept their pixels on the
@@ -149,12 +184,24 @@ export async function buildBackup(o: BuildOpts): Promise<BuiltBackup> {
   let photoBytes = 0;
   let done = 0;
   const photosMissing: string[] = [];
+  const pictures: Array<Pick<Photo, 'id'> & Record_> = [];
+  const paperNames = new Set<string>();
+  // The papers are written twice, so not where that alone would take the file past what a phone is known to read back
+  // (the reason their room is bounded at all: /about/how, "a backup with every paper still opens on a phone").
+  const size0 = (r: Record_) => (typeof r.bytes === 'number' && r.bytes > 0 ? r.bytes : 0);
+  const papersApart = photos.reduce((n, p) => n + size0(p) * (attachmentOf(p) ? 2 : 1), 0) <= BIG_RESTORE_BYTES;
   for (const p of photos) {
     const b = await o.readPhoto(p.id);
     if (b) {
       entry(photoPath(p.id), b.full, false);
       entry(thumbPath(p.id), b.thumb, false);
       photoBytes += b.full.length + b.thumb.length;
+      // A paper also under its own name and type, beside the entry every version's reader takes (round 393). Those readers
+      // pass over a name they do not know before they look at it, so an older app restores this file as it always did.
+      const paper = attachmentOf(p);
+      const file = paper && papersApart ? unwrap(b.full) : null;
+      if (paper && file) entry(paperPath(paper, ownerOf(s.state, p), paperNames), file, false);
+      else if (!paper) pictures.push(p);
     } else photosMissing.push(p.id);
     o.onProgress?.(++done, photos.length);
   }
@@ -178,6 +225,7 @@ export async function buildBackup(o: BuildOpts): Promise<BuiltBackup> {
   entry('plants.csv', strToU8(plantsCsv(live<Accession & Record_>(s.state, 'accession'), s.state)), true);
   entry('batches.csv', strToU8(batchesCsv(live<Sowing & Record_>(s.state, 'sowing'), s.state)), true);
   entry('events.csv', strToU8(eventsCsv(live<PlantEvent & Record_>(s.state, 'event'), s.state)), true);
+  if (pictures.length) entry('photos.csv', strToU8(photosCsv(pictures, s.state)), true);
   zip.end();
   if (failed) throw failed;
   return {
@@ -391,6 +439,8 @@ export function previewMerge(current: Change[], incoming: Change[]) {
   for (const [k, r] of after) before.set(k, r._t);
   apply(after, fresh, seen);
   let added = 0, changed = 0, addedDeleted = 0, addedWaiting = 0;
+  /** Plants held here, and removed here still once the file is in (round 393): the page offers those the file holds live. */
+  const removedPlants: string[] = [];
   const waitingNames: string[] = []; // named, so the grower can find them: a count alone gave nothing to act on (round thirty-seven, R1-4)
   // Added, by kind, live records only, so the preview can say "5 plants, 20 timeline entries" in the words the "In the
   // file" line uses, rather than a total that also counts species notes, the numbering record, deleted records
@@ -412,6 +462,7 @@ export function previewMerge(current: Change[], incoming: Change[]) {
   };
   for (const [k, r] of after) {
     const b = before.get(k);
+    if (b && r._deleted && r.kind === 'accession' && isComplete(r)) removedPlants.push(r.id);
     if (!b) {
       added++;
       if (r._deleted) addedDeleted++;
@@ -450,7 +501,7 @@ export function previewMerge(current: Change[], incoming: Change[]) {
     }
   }
   sharedNumbers.sort((a, b) => a.no.localeCompare(b.no) || Number(b.here) - Number(a.here));
-  return { fresh, added, changed, unchanged: after.size - added - changed, addedByKind, addedDeleted, addedWaiting, waitingNames, addedOnRemoved, addedOnRemovedByKind, sharedNumbers };
+  return { fresh, added, changed, unchanged: after.size - added - changed, addedByKind, addedDeleted, addedWaiting, waitingNames, addedOnRemoved, addedOnRemovedByKind, sharedNumbers, removedPlants };
 }
 
 /** The changes the fold can take (`changeError`'s shape, as `applyHere` skips): the same list when every one can be. */

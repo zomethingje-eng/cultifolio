@@ -81,9 +81,14 @@ export interface ImportRow {
   numberUsed?: boolean;
   /**
    * An unnumbered line whose name, date acquired and source match a plant an earlier import added from a line this sheet
-   * no longer has: most likely that line, changed since (round sixty-seven; triage-66 R3). Said, and added unless dropped.
+   * no longer has: most likely that line, changed since (round sixty-seven; triage-66 R3). Said, and left out until the
+   * grower adds it (round 393: a corrected sheet run again added a second plant for each corrected line).
    */
   changed?: boolean;
+  /** The number of the plant here that such a line looks to be. */
+  changedFrom?: string;
+  /** The line this one repeats in every cell of the sheet (round 393; $lib/import/rows). Said; each is a plant, as before. */
+  sameAs?: number;
   /** Dropped in an earlier pass of this same sheet: left out of later passes, and counted (round sixty-seven; triage-66 R4). */
   droppedBefore?: boolean;
   /** Other keys a plant of this line may have been filed under, tried after its own (`keySheet`; round sixty-nine, triage-68 R1). */
@@ -321,7 +326,7 @@ export function passOf(rows: ImportRow[], max: number): { rows: ImportRow[]; don
   for (const r of rows) {
     if (r.done) { done++; continue; }
     if (r.droppedBefore) { droppedBefore++; continue; } // round sixty-seven; triage-66 R4
-    if (r.already && r.drop) { out.push(r); continue; }
+    if ((r.already || r.changed) && r.drop) { out.push(r); continue; }
     if (taken < max) { out.push(r); taken++; } else later++;
   }
   return { rows: out, done, later, droppedBefore };
@@ -542,20 +547,31 @@ export const numberKey = (no: string): string => no.trim().toLowerCase().replace
  * Unnumbered lines that look already imported, changed since (round sixty-seven; triage-66 R3, the outside review's 15):
  * the line's name, date acquired and source match a plant here that an earlier import added from a line this sheet no
  * longer makes (its import key is none of `sheetKeys`). A note edited, or a column the key reads changed, gave the line
- * a new key and it was offered again with no word. Said, and added unless dropped: a second plant of one name, bought on
- * one day from one source, is common. Each plant here explains one line at most.
+ * a new key and it was offered again with no word. Each plant here explains one line at most.
+ *
+ * Left out until the grower adds it (round 393; the outside reviews of 24 December 2026): said and added all the same, a
+ * corrected sheet of 30 plants made 33. A second plant of one name, bought on one day from one source, is common too, so
+ * the line says which plant it looks to be and one press adds it. A line that gives a date or a source the plant holds
+ * empty is such a line as well, taken after the exact ones: that is the correction most sheets get.
  */
-export function markChanged(rows: ImportRow[], plants: Array<{ taxonName: string; cultivar?: string | null; acquired?: string | null; sourceFrom?: string | null; importKey?: string | null; importKeyBare?: string | null }>, sheetKeys: ReadonlySet<string>): ImportRow[] {
+export function markChanged(rows: ImportRow[], plants: Array<{ id?: string; acc?: string | null; taxonName: string; cultivar?: string | null; acquired?: string | null; sourceFrom?: string | null; importKey?: string | null; importKeyBare?: string | null }>, sheetKeys: ReadonlySet<string>): ImportRow[] {
   const free = plants.filter((a) => a.importKey && !sheetKeys.has(a.importKey) && !(a.importKeyBare && sheetKeys.has(a.importKeyBare)));
   if (!free.length) return rows;
   const used = new Set<number>();
   const fold = (s: string | null | undefined) => (s ?? '').trim().toLowerCase();
+  const from = new Map<ImportRow, number>();
+  /** The plant's value is the line's, or (`filled`) the plant has none and the line now gives one. */
+  const agrees = (here: string | null | undefined, line: string | null | undefined, filled: boolean) => fold(here) === fold(line) || (filled && !fold(here));
+  for (const filled of [false, true]) for (const r of rows) {
+    if (from.has(r) || r.number?.trim() || r.done || r.partDone || r.already || r.droppedBefore) continue;
+    const i = free.findIndex((a, k) => !used.has(k) && sameName(r, a) && agrees(a.acquired, r.acquired, filled) && agrees(a.sourceFrom, r.source, filled));
+    if (i >= 0) { used.add(i); from.set(r, i); }
+  }
   return rows.map((r) => {
-    if (r.number?.trim() || r.done || r.partDone || r.already || r.droppedBefore) return r;
-    const i = free.findIndex((a, k) => !used.has(k) && sameName(r, a) && fold(a.acquired) === fold(r.acquired) && fold(a.sourceFrom) === fold(r.source));
-    if (i < 0) return r;
-    used.add(i);
-    return { ...r, changed: true };
+    const i = from.get(r);
+    if (i === undefined) return r;
+    const no = free[i].acc ?? free[i].id;
+    return { ...r, changed: true, drop: true, ...(no ? { changedFrom: no } : {}) };
   });
 }
 

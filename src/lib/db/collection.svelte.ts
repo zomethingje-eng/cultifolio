@@ -1345,6 +1345,39 @@ class Collection {
     return live.length;
   }
   /**
+   * The newest stamp on some plants, their log lines and their photographs (round 393): kept with an import's mark once
+   * the import is done, so `touchedSince` can tell what was written after it.
+   */
+  newestStamp(ids: string[]): string | undefined {
+    let last: string | undefined;
+    this.eachStampOf(new Set(ids), (_, t) => { if (last === undefined || hlcCompare(t, last) > 0) last = t; });
+    return last;
+  }
+  /**
+   * Which of an import's plants have been worked on since (round 393; the outside reviews of 24 December 2026): a log
+   * line, a photograph or a paper added, changed or taken off, or the plant's own record edited, here or on another
+   * device. Undo removed them with the rest and said nothing. A mark kept before this round has no stamp: its hour is used.
+   */
+  async touchedSince(ids: string[], mark: { at: string; until?: string }): Promise<string[]> {
+    if (!this.ready) await this.untilOpen();
+    await this.catchUp(); // what another tab wrote a moment ago is work done since too
+    const at = Date.parse(mark.at);
+    const out = new Set<string>();
+    this.eachStampOf(new Set(ids), (id, t) => { if (mark.until ? hlcCompare(t, mark.until) > 0 : hlcWall(t) > at) out.add(id); });
+    return ids.filter((id) => out.has(id) && this.exists('accession', id) && !this.isRemoved('accession', id));
+  }
+  /** Every stamp on these plants' records and on the lines and photographs filed under them. */
+  private eachStampOf(ids: Set<string>, f: (id: string, stamp: string) => void): void {
+    for (const [k, t] of this.seen) {
+      if (k.includes('\0held\0') || typeof t !== 'string' || t.length <= 18 || t[13] !== '-') continue; // as `foldReach` reads them
+      const rec = k.slice(0, k.lastIndexOf('\0'));
+      const cut = rec.search(/[^a-z]/i);
+      const kind = rec.slice(0, cut);
+      const id = kind === 'accession' ? rec.slice(cut + 1) : kind === 'event' || kind === 'photo' ? (this.state.get(rec) as { acc?: string } | undefined)?.acc : undefined;
+      if (id && ids.has(id)) f(id, t);
+    }
+  }
+  /**
    * An import undone (round 181; the review hand-off's 75.6): its plants removed as Remove removes them (each can be
    * brought back from No longer held), their import keys cleared so the same sheet imports them again, and each space it
    * made removed when nothing else is in it now (a plant not of the import, a batch, a space inside). One commit.

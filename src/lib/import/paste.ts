@@ -6,8 +6,10 @@ import { QUOTES } from '$core/names';
  *   Haworthia truncata; Lime Green
  *   Gymnocalycium ragonesei; ; 2024-0031; club sale; LB 1427, two heads
  *
- * The name, then optionally the cultivar, the plant's number, where it came from and a note, separated by semicolons (or
- * tabs, which is what columns copied out of a spreadsheet arrive as). Bullets and numbering a list was typed with are
+ * The name, then optionally the cultivar, the plant's number, where it came from and a note, separated by semicolons.
+ * Columns copied out of a spreadsheet arrive with tabs, or with a heading row, in whatever order the sheet has them: read
+ * here, their heading became a plant and their dates plant numbers, so since round 393 the page sends such text to the
+ * sheet reader (`pastedColumns` in ./csv). Bullets and numbering a list was typed with are
  * taken off; empty lines and lines starting with # are skipped. Nothing is guessed: what is left after the note is said
  * on the review list, never filed somewhere it might not belong. A line with no name comes back with an empty name and
  * is counted, never filed.
@@ -26,6 +28,9 @@ export interface PastedLine {
   problem?: string;
 }
 
+/** "- Copiapoa", "• Copiapoa", "12. Copiapoa", "12) Copiapoa": the list's own marks, not the name. */
+export const LIST_MARK = /^(?:[-*•·–]\s+|\d{1,4}[.)]\s+)/;
+
 const cell = (s: string | undefined): string | null => (s ?? '').trim() || null;
 
 export function parsePaste(text: string): PastedLine[] {
@@ -34,8 +39,7 @@ export function parsePaste(text: string): PastedLine[] {
   lines.forEach((raw, i) => {
     let s = raw.trim();
     if (!s || s.startsWith('#')) return;
-    // "- Copiapoa", "• Copiapoa", "12. Copiapoa", "12) Copiapoa": the list's own marks, not the name.
-    s = s.replace(/^(?:[-*•·–]\s+|\d{1,4}[.)]\s+)/, '');
+    s = s.replace(LIST_MARK, '');
     const parts = s.split(/[;\t]/).map((x) => x.trim()); // one separator per tab: an empty cell between two tabs is a column
     const name = (parts[0] ?? '').trim();
     // A line with something on it but no name is not a plant; it is kept here, nameless, so the review can say it was

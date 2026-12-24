@@ -25,7 +25,7 @@
     <h2 id="brief-h">In brief</h2>
     <ul>
       <li>Your collection is a log of changes, each setting one field of one record. Read them in order and you have the collection.</li>
-      <li>A backup is an ordinary zip: the whole log as JSON, your photographs as JPEGs, and spreadsheets for reading.</li>
+      <li>A backup is an ordinary zip: the whole log as JSON, your photographs as JPEGs, your papers as they were added, and spreadsheets for reading.</li>
       <li>Sync stores the same log on the server, sealed with a key only you hold.</li>
       <li>This page is for anyone who wants to read their data without the app, or check what the app does with it. The words it uses are in the <a href="/glossary">glossary</a>.</li>
     </ul>
@@ -223,7 +223,7 @@
   <!-- ─────────────────────────── Backup ─────────────────────────── -->
   <section aria-labelledby="backup">
   <h2 id="backup">The backup file</h2>
-  <p class="sum">A backup is an ordinary zip you can open anywhere. It holds the whole log, your photographs and three spreadsheets. Restoring it merges by the log's rule, so restoring an old file over a newer collection drops no change.</p>
+  <p class="sum">A backup is an ordinary zip you can open anywhere. It holds the whole log, your photographs and papers, and four spreadsheets. Restoring it merges by the log's rule, so restoring an old file over a newer collection drops no change.</p>
   <details class="full in-full"><summary>The format in full<span class="sr">: the backup file</span></summary>
   <p><code>cultifolio-YYYY-MM-DD.cultifolio.zip</code>, an ordinary zip:</p>
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -236,10 +236,12 @@ changes.json         a JSON array of changes, the whole log, as above
 unreadable.json      the changes in the log this version cannot fold (a kind it does not know, a broken stamp, a field the record owns), as they are; absent when none
 photos/<id>.jpg      full-size JPEG, long edge 1600 px
 photos/<id>.t.jpg    320 px thumbnail
+papers/<number> <name> <file name>   each paper kept with a plant, as the file it was added as; its stored form is in photos/ too, which a restore reads. Absent when they would take the file past 300 MB
 plants.csv           one row per plant, for a spreadsheet, with its record id in the last column; the import reads it back (the id and sowing columns are listed apart, and a line whose id names a plant here is that plant, left out)
 batches.csv          one row per batch, with its record id, its latest count, potted and lost figures (not for import)
 events.csv           one row per timeline entry, oldest first, with the plant's or batch's record id, number and species (not for import)
-device.json          the exporting device's settings { site: { lat, lon, name? } (as entered, not rounded), units, labels, prefs }; a restore applies each only where the device has none`}</code></pre>
+photos.csv           one row per photograph in the file: its entry, the number and species of its plant or batch, and its date; absent when none (not for import)
+device.json          the exporting device's settings { site: { lat, lon, name? } (as entered, not rounded), units, labels, prefs, hemisphere, appearance }; a restore applies each only where the device has none`}</code></pre>
   <ul class="rules">
     <li>The manifest's <code>v</code> is 3 when any change carries its recorded time (<code>w</code>), 2 when none does and the log holds a marked stamp, and 1 otherwise.</li>
     <li>A version that reads 1 and 2 would restore a version-3 file without those times, and one that reads only 1 would park what every later version shows. So each refuses a newer file with a sentence ("This backup was written by a newer Cultifolio") rather than restore it. This version reads all three.</li>
@@ -261,6 +263,8 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>A file names the app that wrote it. This version writes <code>cultifolio 3 (stored parks)</code> and lists only the parks its device stored.</li>
     <li>A version-1 file naming <code>cultifolio 3</code>, or no app, came from an older version, which also listed parks of its clock alone. Its list is read as parks all the same: that version judged by its clock alone only changes that reached it by sync, whose clock and arrival verdicts agree. Each is offered with Apply, which undoes a wrong one.</li>
     <li>In <code>device.json</code>, a location's name is read as Settings keeps one: control characters and runs of spaces become one space, and a name over 120 characters is cut at a word and marked.</li>
+    <li><code>hemisphere</code> is the one chosen with no location, and <code>appearance</code> is light or dark, each absent when not chosen. Today's "Kept on this device" line, once hidden, is not carried: it is about the device.</li>
+    <li>A merge keeps a removal made here after the file was written. The page names each plant the file holds that was removed here, and offers to bring it back.</li>
     <li>Only the zip is read.</li>
   </ul>
   </details>
@@ -667,7 +671,9 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
   <details class="full in-full"><summary>The format in full<span class="sr">: import, the watering calendar and the label code</span></summary>
   <h3 id="import-read">Reading a sheet</h3>
   <ul class="rules">
-    <li><b>Import</b> (My plants, Import) reads a list pasted one plant per line (name; cultivar; number; where it came from; notes, separated by semicolons or tabs). Or it reads a CSV sheet with a comma, semicolon or tab separator, quoted cells and an optional byte order mark.</li>
+    <li><b>Import</b> (My plants, Import) reads a list pasted one plant per line (name; cultivar; number; where it came from; notes, separated by semicolons). Or it reads a CSV sheet with a comma, semicolon or tab separator, quoted cells and an optional byte order mark.</li>
+    <li>A pasted list with a tab between two parts of a line, or a heading row, is a sheet's columns, and is read as a sheet. The space, date and source given for the whole list are used where its columns give none.</li>
+    <li>A file is read as UTF-8 when its bytes are UTF-8, as UTF-16 when its byte order mark or its bytes say so, and else as Windows-1252, which Excel's plain CSV uses on Windows. The page says which.</li>
     <li>It is read on the device, and nothing in the sheet is dropped unseen. Cells are kept as text and never evaluated. A cell written <code>="0012"</code>, as the backup's sheets write the shapes of text listed below, is read as <code>0012</code>, and a note keeps its own spaces and line breaks.</li>
     <li>A column no field takes is listed before the names are checked and, unless you untick it, added to each plant's notes as "Column: value".</li>
     <li>Genus and Species in two columns make one name.</li>
@@ -681,12 +687,14 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>A name the reference holds as an older name of one species is said as that ("an older name: the reference has this species as …"). Its name can be taken on one line, on every line of the same name, or on every such line at once. A near spelling is offered line by line.</li>
     <li>A Status or Kind the import cannot read is said on its line and kept in the notes, as Provenance is.</li>
     <li>"Taken from" names a plant by its number, and "taken as" how (offset, cutting, division, leaf or bulbil). Once the plants are in, the number is read as the one plant of the import under it, else the one plant here under it, and linked. A number that names no single plant is kept in the plant's notes and said.</li>
-    <li>A word for how that is not one of the five is said on its line and kept in the notes.</li>
+    <li>A word for how that is not one of the five is said on its line and kept in the notes, as is one given with no plant it was taken from.</li>
+    <li>Parents given for a plant not marked as a hybrid are kept in its notes as "Parentage: …", and its line says so.</li>
     <li>A space path is split on " › ", after a space whose whole name is the cell. A space the sheet names and this device lacks is made unless you untick it in the review, which lists each; a plant whose space is not made keeps its name in the notes.</li>
     <li>When the sheet's space cells have a "&gt;" between words (Greenhouse &gt; Bench 2), a "/" with a space on each side (Greenhouse / Bench 2), or a "/" with no spaces between two words of three letters or more after a space here (Greenhouse/Bench 2), the review asks once whether to read those as paths too. The answer is yes by default when the first part names a space here or begins another such cell.</li>
     <li>Nothing in brackets is a step, so Cold frame (N/S), S/W window and Shelf 1/2 are each one space.</li>
     <li>A sheet with a quote that is opened and never closed is not read, and the page says on which row.</li>
-    <li>A row repeating the header is left out and counted, as is a line with no name.</li>
+    <li>A row repeating the header is left out and counted. A line with no name is left out and named, by its line and what it holds.</li>
+    <li>The review counts the filled and blank cells of every column it read, and says which lines are the same as an earlier line in every column. Each such line is a plant unless you drop it.</li>
     <li>A new space named in the paste's space box and not yet added is made when Check names is pressed, so every line gets it.</li>
     <li>Names are checked against the reference: by hash group first, then by the catalogue's search for those the groups do not settle; never by GBIF's name service, which the Add form's picker asks.</li>
   </ul>
@@ -722,13 +730,13 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>While the plant's own line, those columns and all, is still in the sheet, that key finds it for no other line. So a line beside it with those columns empty is a new plant.</li>
     <li>A plant an earlier version's import filed is found by that version's key only when its own date acquired and notes agree with the line.</li>
     <li>A line whose number a plant here holds (compared without its leading zeros) looks already imported when the name is the same, or under any name when an import filed that plant (a name corrected since). The line names that plant when its name differs, and is skipped unless you add it anyway.</li>
-    <li>A line with no number whose name, date acquired and source match a plant an earlier import added from a line this sheet no longer has looks already imported, changed. It is said, and added unless you drop it.</li>
+    <li>A line with no number whose name, date acquired and source match a plant an earlier import added from a line this sheet no longer has looks already imported, changed. A date or source the plant lacks and the line gives matches too. The line is said, and left out unless you add it.</li>
     <li>The review before anything is saved says each.</li>
     <li>My plants' Newest first orders numbers with their digits read as numbers (A95, A94, A77, A9). A search that is a plant's whole number lists that plant first.</li>
     <li>The numbers shown in the review are the numbers given. The import gives each plant its number, and a number another tab takes meanwhile is replaced by the next free one, said.</li>
     <li>One import is written at a time in this browser. Before writing, it reads what other tabs wrote, leaves out every plant whose import key is already here, and names the lines imported elsewhere. So a sheet imported in two tabs adds each plant once.</li>
     <li>2,000 lines are read at a time, the lines already here not counted. The page then offers the next lines of the same file, and a line you dropped in an earlier pass stays dropped, left out and counted.</li>
-    <li>Lines are written in groups of up to 50 plants, each group one write, so an import cut off partway keeps the groups before it. A group that cannot be written is tried again a line at a time, so the stop names its line. The done page, and My plants for a day, offer to undo the import: its plants are removed, listed under No longer held with Restore, and each space it made goes unless something else is in it.</li>
+    <li>Lines are written in groups of up to 50 plants, each group one write, so an import cut off partway keeps the groups before it. A group that cannot be written is tried again a line at a time, so the stop names its line. The done page, and My plants for a day, offer to undo the import: its plants are removed, listed under No longer held with Restore, and each space it made goes unless something else is in it. Plants with entries, photographs or changes made since are counted first on the done page, which offers to keep them.</li>
     <li>A change to the date order, the notes box, a column, the header or the path question after the names are checked reads the sheet again at once, and says so.</li>
     <li>A line of several plants bought at one price keeps the price on its first plant, and the others note "Bought with &lt;number&gt;, whose record holds the price.". A failure before the first plant says which spaces were made.</li>
     <li>A last watering given for the whole list is one watering line per plant. A Last watered or Last repotted column gives its plant its own dated line instead, "as given in the imported sheet", and a Pot column the plant's pot.</li>
@@ -739,8 +747,8 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>Its columns, in order: number, species, cultivar, kind, parentage, name as received, field number, provenance, status, location, acquired, from, lot or reference, form, price, sowing and notes.</li>
     <li>Then GBIF key, water every (days) and older name of. Then the identity and provenance, under ITF2's names where it has a field: item of, accsta, no longer held, no longer held on, no longer held note, prot, prohis, cnam, cid, field code, cdat, idql, rkql, vlev, vnam, vdat, checked against, vhist, ex and clone. Then taken from and taken as.</li>
     <li>A plant's name checked by you is level 1 in vlev, with its day in vdat and what it was checked against in "checked against" (field <code>idAgainst</code>), which ITF2 has no field for; one verified by someone is level 2, with their name in vnam. The import reads "checked against" back.</li>
-    <li>Then growing season, rest months (as Jun Jul Aug), season from, photographs (a count) and papers (each as its kind and file name, joined by semicolons). Then the medium it is in now (mineral share, medium parts, pot, why this medium) and the coldest night it came through, in °C ("coldest night come through C"), which the import does not read back. Then locality, latitude, longitude and altitude m (where it was collected, read back by the import). Then each of your own fields, under the name you gave it, which the import reads back into the field of that name. The id is last.</li>
-    <li>The import reads back by their heads the columns before GBIF key, but for sowing, and the identity and provenance columns, taken from and taken as. It lists item of, accsta, cid beside a field number, field code, idql and rkql apart, as restating other columns. It names the others apart. None is added to a plant's notes.</li>
+    <li>Then growing season, rest months (as Jun Jul Aug), season from, photographs (a count) and papers (each as its kind and file name, joined by semicolons). Then the medium it is in now (mineral share, medium parts, pot, why this medium), of which the import reads back the pot, and the coldest night it came through, in °C ("coldest night come through C"), which the import does not read back. Then locality, latitude, longitude and altitude m (where it was collected, read back by the import). Then each of your own fields, under the name you gave it, which the import reads back into the field of that name. The id is last.</li>
+    <li>The import reads back by their heads the columns before GBIF key, but for sowing, and the identity and provenance columns, taken from, taken as and pot. It lists item of, accsta, cid beside a field number, field code, idql and rkql apart, as restating other columns. It names the others apart. None is added to a plant's notes.</li>
     <li>The backup's sheets write <code>="…"</code> around the shapes of text a spreadsheet would change into a number or a date. These are a leading zero (0012), an exponent (1E5), a day and month (3-12, 1/2), a year and month (2026-01), a day, month and year (3-12-2024, 1/2/24), and a run of twelve digits or more.</li>
     <li>A text a spreadsheet would read as a formula gets a leading apostrophe, and one that already begins with an apostrophe and a formula sign gets a second.</li>
     <li>Only those shapes: text such as 3.12, 2026/01, Aug 2017, 1:30 or 50%, which some spreadsheets read as a date, a time or a number, is written as it is.</li>

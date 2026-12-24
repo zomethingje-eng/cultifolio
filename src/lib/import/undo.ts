@@ -16,6 +16,14 @@ export interface ImportMark {
   plants: string[];
   /** The spaces it made, by record id, parents first. */
   places: string[];
+  /** The newest stamp on those plants as the import ended (round 393): what is stamped after it was done since (`collection.touchedSince`). */
+  until?: string;
+}
+
+/** "3 of these plants have entries, photographs or changes made since the import (2024-0003, 2024-0007, 2024-0009)." */
+export function touchedWords(numbers: string[]): string {
+  const n = numbers.length;
+  return `${n === 1 ? 'One of these plants has' : `${n} of these plants have`} entries, photographs or changes made since the import (${numbers.slice(0, 6).join(', ')}${n > 6 ? ', …' : ''}).`;
 }
 
 export function keepImport(m: ImportMark): void {

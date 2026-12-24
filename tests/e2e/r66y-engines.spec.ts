@@ -59,7 +59,7 @@ test('r66y 2: My plants says no count, and its menu no "no plants yet", while th
   await expect(page.locator('#plants-sheet')).toContainText('your collection is still opening'); // base: "no plants yet"
   await expect(page.locator('#plants-sheet')).not.toContainText('no plants yet');
   await expect(page.locator('.phead .fullcount')).toHaveText(/^2 growing( · |$)/ /* round 274: spaces and batches follow */, { timeout: 10_000 });
-  await expect(page.locator('#plants-sheet')).toHaveText('Download as a spreadsheet');
+  await expect(page.locator('#plants-sheet')).toHaveText('Download as a spreadsheet, plants only'); // round 393: "plants only"
   const dl = page.waitForEvent('download');
   await page.locator('#plants-sheet').click();
   expect((await dl).suggestedFilename()).toMatch(/plants.*\.csv$/);

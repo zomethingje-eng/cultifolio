@@ -53,14 +53,14 @@ describe('numbered lines that look already imported start dropped (R3)', () => {
 });
 
 describe('unnumbered lines changed since are said (R3)', () => {
-  it('base: an edited note: the line is said as "looks already imported, changed", and kept', () => {
+  it('base: an edited note: the line is said as "looks already imported, changed", and left out until added (round 393; kept until then)', () => {
     const first = read('species,acquired,source,notes\nCopiapoa cinerea,2024-05-01,Uhlig,one\nLithops lesliei,2023-03-02,Mesa,\n');
     const plants = first.map((r) => ({ taxonName: r.name, cultivar: null, acquired: r.acquired, sourceFrom: r.source, importKey: r.importKeys![0] }));
     const edited = read('species,acquired,source,notes\nCopiapoa cinerea,2024-05-01,Uhlig,one now two heads\nLithops lesliei,2023-03-02,Mesa,\nAloe vera,2023-03-02,Mesa,\n');
     const here = new Set(plants.map((p) => p.importKey));
     const marked = markChanged(markImported(edited, (k) => here.has(k)), plants, new Set(edited.flatMap((r) => r.importKeys ?? [])));
     expect(marked.map((r) => [r.name, !!r.done, !!r.changed, r.drop])).toEqual([
-      ['Copiapoa cinerea', false, true, false],
+      ['Copiapoa cinerea', false, true, true],
       ['Lithops lesliei', true, false, true],
       ['Aloe vera', false, false, false]
     ]);

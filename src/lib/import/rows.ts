@@ -181,6 +181,12 @@ function keptNumber(r: ImportRow, no: string | null): string | null {
   return null;
 }
 const addNote = (r: ImportRow, line: string) => { r.notes = r.notes ? `${r.notes}${/\n$/.test(r.notes) ? '' : '\n'}${line}` : line; };
+/** A row left out for want of a name: its line, and what it does hold, so it can be found (round 393). */
+export interface Nameless { line: number; text: string }
+/** What a row holds, on one line: its filled cells, cut to a length a list can carry. */
+const rowText = (cells: string[]): string => { const t = cells.map((c) => cellText(c).replace(/\s+/g, ' ')).filter(Boolean).join(', '); return t.length > 120 ? `${t.slice(0, 119)}…` : t; };
+/** A row as compared whole: each cell as text, the empty cells at its end left off. */
+const rowKey = (cells: string[]): string => { const t = cells.map((c) => cellText(c, true)); while (t.length && !t[t.length - 1]) t.pop(); return JSON.stringify(t); };
 /** A whole number of plants, one to two hundred, as the add form takes. */
 const QTY_MAX = 200;
 
@@ -191,9 +197,11 @@ const QTY_MAX = 200;
  * review, 10). Genus and Species in two columns make one name; "(white flower)" in a name is kept with the name as
  * received (`recordOf`); a Qty of 3 is three plants.
  */
-export function rowsFromSheet(rows: string[][], m: Mapping, header: boolean, today: string, opts: SheetOpts = {}): { rows: ImportRow[]; noName: number; repeatedHeader: number } {
+export function rowsFromSheet(rows: string[][], m: Mapping, header: boolean, today: string, opts: SheetOpts = {}): { rows: ImportRow[]; noName: number; nameless: Nameless[]; repeatedHeader: number } {
   const out: ImportRow[] = [];
-  let noName = 0;
+  const nameless: Nameless[] = [];
+  /** The first line with each whole row: a later line the same in every cell is said (round 393), never by its import key, which leaves the pot and the last watering out. */
+  const firstWith = new Map<string, number>();
   let repeatedHeader = 0;
   const head = header ? (rows[0] ?? []).map((c) => cellText(c).toLowerCase()) : null;
   const potUnit = header && m.pot !== undefined && m.pot >= 0 ? (/(?:\(|,|\bin\b|\s)\s*(cm|mm|inch(?:es)?|in|ltr|litres?|liters?|l)\.?\s*\)?$/i.exec(cellText(rows[0]?.[m.pot]))?.[1].toLowerCase() ?? null) : null;
@@ -217,8 +225,11 @@ export function rowsFromSheet(rows: string[][], m: Mapping, header: boolean, tod
     let name = orNull(v.name);
     // "Copiapoa" and "cinerea" in two columns are "Copiapoa cinerea"; a Species cell that already starts with its genus is kept as it is.
     if (genus) name = !name ? genus : name.toLowerCase().startsWith(`${genus.toLowerCase()} `) || name.toLowerCase() === genus.toLowerCase() ? name : `${genus} ${name}`;
-    if (!name || !cleanName(name)) { noName++; return; }
+    if (!name || !cleanName(name)) { nameless.push({ line: i + 1, text: rowText(cells) }); return; }
     const r = named(`s${i + 1}`, i + 1, name);
+    const whole = rowKey(cells);
+    const before = firstWith.get(whole);
+    if (before === undefined) firstWith.set(whole, i + 1); else r.sameAs = before;
     r.cultivar = orNull(v.cultivar);
     r.fieldNumber = orNull(v.fieldNumber);
     r.number = keptNumber(r, orNull(v.number));
@@ -234,7 +245,8 @@ export function rowsFromSheet(rows: string[][], m: Mapping, header: boolean, tod
     r.mother = orNull(v.mother);
     const how = orNull(v.motherHow)?.toLowerCase();
     if (how) { if ((MOTHER_HOW as readonly string[]).includes(how)) r.motherHow = how; else { r.problems.push(`"taken as" ${v.motherHow} is not ${MOTHER_HOW.join(', ').replace(/, (\w+)$/, ' or $1')}; kept in the notes`); addNote(r, `Taken as: ${v.motherHow}`); } }
-    if (r.motherHow && !r.mother) r.problems.push('"taken as" is given with no plant it was taken from; not linked');
+    // Given with no plant to link to, the word goes in the notes too (round 393: "not linked" was all that was left of it).
+    if (r.motherHow && !r.mother) { r.problems.push(`"taken as" ${r.motherHow} is given with no plant it was taken from: not linked, and kept in the notes`); addNote(r, `Taken as: ${r.motherHow}`); r.motherHow = null; }
     // The last watering and repotting, each one dated line on the plant, and the pot (round 181; the review hand-off's
     // 75.9). Not in the import key: the sheet's last watering changes as the grower keeps it, and the plant is the same plant.
     // A date that is not read is said and kept in the notes, as an unread date acquired is.
@@ -305,7 +317,7 @@ export function rowsFromSheet(rows: string[][], m: Mapping, header: boolean, tod
   // round sixty-seven, triage-66 R3; round sixty-nine, triage-68 R1).
   const keys = keySheet(out.map((r, i) => ({ ...cellsOf[i], qty: r.qty })));
   out.forEach((r, i) => { r.importKeys = keys[i].keys; if (keys[i].alts.length) r.keyAlts = keys[i].alts; if (keys[i].bare) r.importKeysBare = keys[i].bare; });
-  return { rows: out, noName, repeatedHeader };
+  return { rows: out, noName: nameless.length, nameless, repeatedHeader };
 }
 
 /**

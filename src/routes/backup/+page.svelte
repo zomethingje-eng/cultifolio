@@ -1,15 +1,15 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import { collection } from '$lib/db/open';
   import { getMeta, setMeta, photoBlobIds, storageErrorText } from '$lib/db/vault';
-  import { prepareBackup, downloadBackup, openBackup, restoreBackup, BACKUP_FROM, type Opened, type PreparedBackup } from '$lib/backup/io';
+  import { prepareBackup, downloadBackup, openBackup, sizeUp, restoreBackup, BACKUP_FROM, type Opened, type PreparedBackup } from '$lib/backup/io';
   import { ReplaceBegunError } from '$lib/backup/replace';
   import { KEPT_NUMBERS } from '$lib/db/types';
   import { PIN_PREFIX } from '$lib/browse/pins';
   import { PAPERS_MAX_BYTES, PAPERS_WARN, sizeWords } from '$lib/attach/attach'; // the papers' room in all (round eighty-seven, the stage 3 fixes; S2)
   import { sync } from '$lib/db/open';
-  import { heldWords } from '$lib/ui/held-words';
+  import { heldWords, restoredWords } from '$lib/ui/held-words';
   import { listWords, plural, some } from '$lib/ui/words';
   import { example, keepWorking } from '$lib/ui/grow/example.svelte';
   import { KEEP_LOCAL, KEEP_SYNC } from '$lib/ui/keep-words';
@@ -82,6 +82,12 @@
     built = p;
     shortfall = null;
     asking = true;
+    // Seen and heard (round 393): the question arrived below a phone's screen (at 875 px of 844), and unanswered the
+    // backup is not counted.
+    await tick();
+    const q = document.getElementById('bk-saved-q');
+    q?.scrollIntoView({ block: 'center' });
+    q?.focus({ preventScroll: true });
   }
   async function stamp() {
     const now = new Date().toISOString();
@@ -137,6 +143,7 @@
     if (!f) return;
     opened = null;
     openErr = '';
+    backMsg = '';
     done = null;
     confirmReplace = false;
     fileName = f.name;
@@ -197,6 +204,25 @@
       busy = null;
     }
   }
+  /** Plants the file holds that were removed here, brought back before the merge (round 393): a merge keeps the removal, and said nothing. */
+  let backMsg = $state('');
+  async function bringBack() {
+    if (!opened || busy) return;
+    const o = opened;
+    busy = 'Bringing back…';
+    try {
+      const moved: string[] = [];
+      for (const p of o.removedHere) { const m = await collection.restore('accession', p.id); if (m) moved.push(restoredWords(m, 'plant')); }
+      backMsg = [`Brought back: ${o.removedHere.length > 6 ? `${o.removedHere.length} plants` : o.removedHere.map((p) => p.no).join(', ')}.`, ...moved].join(' ');
+      opened = await sizeUp(o.file);
+    } catch (e) {
+      openErr = (await storageErrorText(e)) ?? (e instanceof Error ? e.message : String(e));
+    } finally {
+      busy = null;
+    }
+    await tick();
+    document.getElementById('bk-brought')?.focus();
+  }
   /** A restore or merge is storing: a reload or a closed tab would cut it off, so the browser asks first. */
   let restoring = false;
   function guardUnload(e: BeforeUnloadEvent) {
@@ -243,7 +269,7 @@
 <svelte:window onbeforeunload={guardUnload} />
 
 <!-- The count's line is there from the first paint, said as not yet read until the collection opens: arriving with it, it moved the page's buttons down 26 px under a press (round 220; merge8's gate). -->
-<PageHead title="Backup" kick="My plants" places={false} sub="One file holds every record, every change and every photograph, and this device's settings (site, units, label choices), which a restore applies on a device that has none." count={collection.ready ? `${plural(collection.accessions.length, 'plant')} · ${photoCount == null ? '… photos' : plural(photoCount, 'photo')}` : collection.failed ? undefined : '… plants · … photos'} />
+<PageHead title="Backup" kick="My plants" places={false} sub="One file holds every record, every change and every photograph, and this device's settings (location, hemisphere, units, appearance, label choices, preferences), which a restore applies on a device that has none." count={collection.ready ? `${plural(collection.accessions.length, 'plant')} · ${photoCount == null ? '… photos' : plural(photoCount, 'photo')}` : collection.failed ? undefined : '… plants · … photos'} />
 
 {#if collection.failed}
   <div class="notice err" role="alert" id="bk-failed">{collection.failed}</div>
@@ -265,7 +291,7 @@
 <div class="secrule"><h2>Take a backup</h2><div class="line"></div><span class="n">{lastBackup ? `last ${ago(lastBackup)}${lastFrom === 'restore' ? ', restored from a file' : ''}` : 'never'}</span></div>
 <div class="cult">
   <div class="body">
-    <p>One zip file: <code>changes.json</code> (the collection itself, every change ever made), a folder of photographs, and <code>plants.csv</code>, <code>batches.csv</code> and <code>events.csv</code> for a spreadsheet. Restoring it on another device merges by the same rule sync uses, so nothing is lost by restoring an old file over a newer collection, and restoring twice changes nothing.</p>
+    <p>One zip file: <code>changes.json</code> (the collection itself, every change ever made), a folder of photographs, the papers kept with your plants under their own names (unless that would take the file past 300 MB), and <code>plants.csv</code>, <code>batches.csv</code>, <code>events.csv</code> and <code>photos.csv</code> for a spreadsheet. Restoring it on another device merges by the same rule sync uses, so nothing is lost by restoring an old file over a newer collection, and restoring twice changes nothing.</p>
     <div class="row">
       <button id="bk-export" class="btn pri" onclick={doExport} disabled={!collection.ready || !!exporting}>{exporting ?? 'Download backup'}</button>
       {#if exported}<span class="ok" id="bk-started">Download started: <span class="mono">{exported.name}</span>, {mb(exported.bytes)}. Put it somewhere that is not this device.</span>{/if}
@@ -273,7 +299,7 @@
       {#if exportErr}<span class="bad">{exportErr}</span>{/if}
     </div>
     {#if asking}
-      <p class="row" id="bk-saved-q">Did the file save? <button class="btn small" type="button" id="bk-saved-yes" onclick={stamp}>Yes</button> <button class="btn small" type="button" id="bk-saved-no" onclick={again}>No, try again</button></p>
+      <p class="row" id="bk-saved-q" tabindex="-1">Did the file save? <button class="btn small" type="button" id="bk-saved-yes" onclick={stamp}>Yes</button> <button class="btn small" type="button" id="bk-saved-no" onclick={again}>No, try again</button></p>
     {/if}
     {#if shareMsg}<p class="small" role="status">{shareMsg}</p>{/if}
     <!-- Round 280 (the layout-shift audit, 2): the line read after the collection opens holds its room from the first
@@ -314,6 +340,12 @@
         <!-- The outcome first, in a grower's words: "40 plants, 6 places and 1 photo will be added. Nothing here is removed."; the rest one tap away (round sixty; the grower review, §3). -->
         <div id="bk-preview"><b>Merging</b>{#if opened.merge.fresh.length === 0 && !opened.settings.length}Nothing changes: everything in the file is already here.{:else if opened.merge.fresh.length === 0}No records are added (everything in the file is already here); the file's {listWords(opened.settings)} {opened.settings.length === 1 ? 'is' : 'are'} applied, since this device has none.{:else}{@const what = addedWords(opened.merge)}{what[0].toUpperCase() + what.slice(1)} will be added{#if opened.merge.changed}, and {plural(opened.merge.changed, 'record')} here updated from the file{/if}{#if opened.newPhotos - (opened.merge.addedByKind.photo ?? 0) - (opened.merge.addedOnRemovedByKind.photo ?? 0) > 0}, with the pixels of {plural(opened.newPhotos - (opened.merge.addedByKind.photo ?? 0) - (opened.merge.addedOnRemovedByKind.photo ?? 0), 'photograph')} already listed here{/if}. Nothing here is removed.{#if opened.settings.length}{' '}The file's {listWords(opened.settings)} {opened.settings.length === 1 ? 'is' : 'are'} applied, since this device has none.{/if}{/if}{#if opened.missingPixels.length}{' '}{plural(opened.missingPixels.length, 'photo record')} in the file {opened.missingPixels.length === 1 ? 'has' : 'have'} no photograph in it or on this device.{/if}{#if opened.file.skipped.length}{' '}{plural(opened.file.skipped.length, 'change')} in the file cannot be read by this version and {opened.file.skipped.length === 1 ? 'is' : 'are'} kept as {opened.file.skipped.length === 1 ? 'it is' : 'they are'}, for a version that reads {opened.file.skipped.length === 1 ? 'it' : 'them'}.{/if}{#if opened.file.leftOut.length}{' '}{plural(opened.file.leftOut.length, 'change')} in the file cannot be read and {opened.file.leftOut.length === 1 ? 'is' : 'are'} left out ({opened.file.leftOut[0]}).{/if}</div>
       </div>
+      {#if opened.removedHere.length}
+        {@const gone = opened.removedHere}
+        <!-- A merge keeps a removal made after the file, and said nothing of it (round 393; the outside reviews of 24 December 2026). -->
+        <p class="notice" id="bk-removed-here">{gone.length === 1 ? '1 plant in this file was' : `${gone.length} plants in this file were`} removed here ({gone.slice(0, 6).map((p) => `${p.no} ${p.name}`).join(', ')}{gone.length > 6 ? ` and ${gone.length - 6} more` : ''}), and a merge leaves {gone.length === 1 ? 'it' : 'them'} removed. Bring {gone.length === 1 ? 'it' : 'them'} back? <button class="btn small" type="button" id="bk-bring-back" onclick={bringBack} disabled={!!busy}>Bring {gone.length === 1 ? 'it' : 'them'} back</button></p>
+      {/if}
+      {#if backMsg}<p class="ok" id="bk-brought" tabindex="-1">{backMsg}</p>{/if}
       {#if opened.merge.sharedNumbers.length}
         {@const lines = sharedLines(opened.merge.sharedNumbers)}
         <!-- A merge never renumbers on its own: the number stays on both plants until the grower presses Renumber on one (round sixty; the lead's preview). -->

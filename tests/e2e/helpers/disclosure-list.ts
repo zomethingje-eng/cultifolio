@@ -76,6 +76,9 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/routes/plants/new/+page.svelte', cls: 'ownmother', at: 'add', sel: 'details.ownmother' }, // "Taken from one of my plants" (round eighty-seven, t2)
   { file: 'src/routes/plants/new/+page.svelte', cls: 'own', at: 'add', sel: 'details.own' },
   { file: 'src/routes/plants/import/+page.svelte', cls: 'full', at: 'import', sel: '#imp-csv-paste-box' },
+  // Round 393: the fields a sheet gave no column to, and the review's columns with their filled and blank cells.
+  { file: 'src/routes/plants/import/+page.svelte', cls: 'full', at: 'import-sheet', sel: '#imp-more-fields' },
+  { file: 'src/routes/plants/import/+page.svelte', cls: '', at: 'import-sheet', sel: '#imp-columns' },
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab', at: 'plant', sel: '#habitat' },
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'why', at: 'plant-habitat', sel: '#habitat details.why' },
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'wide recfold', at: 'plant-edit', sel: 'details#ed-collector-rec' }, // round 181 (75.12)

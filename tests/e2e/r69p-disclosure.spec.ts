@@ -49,6 +49,12 @@ const setups: Record<string, (page: Page) => Promise<Page>> = {
   add: async (page) => { await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page); return page; },
   'batch-new': async (page) => { await page.goto('/propagation/new'); await ready(page); return page; },
   import: async (page) => { await page.goto('/plants/import'); await ready(page); await page.click('#imp-mode-csv'); return page; },
+  'import-sheet': async (page) => { // round 393: a sheet read, and reviewed
+    await page.goto('/plants/import'); await ready(page); await page.click('#imp-mode-csv');
+    await page.locator('#imp-file').setInputFiles({ name: 'p.csv', mimeType: 'text/csv', buffer: Buffer.from('Name,Pot\nCopiapoa cinerea,9 cm\nCopiapoa humilis,\n') });
+    await page.click('#imp-check'); await expect(page.locator('#imp-columns')).toBeVisible();
+    return page;
+  },
   // Round 204: a genus page's lens, for a collection with a plant growing.
   lens: async (page) => {
     await page.goto('/plants'); await ready(page);

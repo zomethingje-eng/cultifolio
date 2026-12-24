@@ -4,6 +4,7 @@
    * overflow): bring plants in from a list or a sheet, and take them out as the backup's own plants.csv, made on the
    * device and downloaded directly.
    */
+  import { goto } from '$app/navigation';
   import { toast } from '$lib/ui/toast.svelte';
   import { collection } from '$lib/db/open';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
@@ -32,7 +33,7 @@
     close(true);
     busy = true;
     // Loaded when asked for: a static import carried the backup module, 9% of the page's script, into every visit to My plants (round sixty-two; the accessibility review, 9).
-    try { const { downloadPlantsSheet } = await import('$lib/export/sheet'); await downloadPlantsSheet(); toast.show('plants.csv made on this device and downloaded.'); }
+    try { const { downloadPlantsSheet } = await import('$lib/export/sheet'); await downloadPlantsSheet(); toast.show('plants.csv downloaded: your plants, one row each. Their log and photographs are not in it; a backup holds them.', 8000, { label: 'Backup', run: () => void goto('/backup') }); }
     catch (e) { toast.show(`The sheet was not made: ${e instanceof Error ? e.message : String(e)}`); }
     finally { busy = false; }
   }
@@ -51,7 +52,7 @@
       <!-- Round eighty-seven: a room of plants one photograph at a time (C12), which leads out of the example as every add does; and the flowering calendar (F8). -->
       <a role="menuitem" href="/plants/walk" id="plants-walk" onclick={(e) => { close(); addLeavesExample(e, '/plants/walk'); }}>{PAGE_IN_DEMO ? 'Photo walk: add your own room of plants (leaves the example)' : 'Photo walk: add a room of plants'}</a>
       <a role="menuitem" href="/plants/flowering" id="plants-flowering" onclick={() => close()}>Flowering calendar</a>
-      {#if !PAGE_IN_DEMO}<button role="menuitem" type="button" id="plants-sheet" onclick={sheet} aria-disabled={empty}>Download as a spreadsheet{#if empty}<span class="why">{collection.ready ? ': no plants yet' : ': your collection is still opening'}</span>{/if}</button>{/if}
+      {#if !PAGE_IN_DEMO}<button role="menuitem" type="button" id="plants-sheet" onclick={sheet} aria-disabled={empty}>Download as a spreadsheet, plants only{#if empty}<span class="why">{collection.ready ? ': no plants yet' : ': your collection is still opening'}</span>{/if}</button>{/if}
       <!-- A printable report of the plants with their photographs (round eighty-seven, t3; plan F11). -->
       <a role="menuitem" href="/plants/report" id="plants-report" onclick={() => close()}>Print a collection report</a>
     </div>

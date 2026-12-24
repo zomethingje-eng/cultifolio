@@ -5,8 +5,10 @@
  *   changes.json         the whole change log (the collection IS this)
  *   photos/<id>.jpg      full-size pixels for each photo record
  *   photos/<id>.t.jpg    its thumbnail
+ *   papers/<number> <name> <file name>  each paper kept with a plant, again, under its own name and type, unless that would take the file past 300 MB (round 393)
+ *   photos.csv           which photograph is whose: file, number, species, date (round 393)
  *   plants.csv           the plants as a spreadsheet, for people, not for import
- *   device.json          the exporting device's settings { site, units, labels, prefs }, applied on restore only where the device has none
+ *   device.json          the exporting device's settings { site, units, labels, prefs, hemisphere, appearance }, applied on restore only where the device has none
  *
  * The manifest also lists the stamps of the changes the exporting device had parked (`parked`), so a restore parks them too.
  *

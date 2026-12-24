@@ -56,14 +56,29 @@ export interface ImportResult {
   ms: number;
 }
 
+/** The kind of name a row files, from its sheet's own word or the name itself. */
+function kindOfRow(row: ImportRow, p = parseName(row.name)) {
+  // A cultivar under a genus alone is a cultivar, its species not stated, never a hybrid the sheet did not say (round
+  // eighty-four; review-w W5: "Philodendron 'Pink Princess'" was counted among the crosses). A cross, a nothogenus, or a
+  // kind the sheet states are kept.
+  return row.nameKind ?? (p.kind === 'hybrid' ? 'hybrid' : row.cultivar ?? p.cultivar ? 'cultivar' : 'species');
+}
+/**
+ * The parents a sheet gives for a plant it does not file as a hybrid, or null: the record holds parents for a hybrid
+ * alone, so they go in the notes and the review says so (round 393: they were dropped with no word). The kind is not
+ * changed for them: a cultivar of a species has parents too, and only the grower knows which this is.
+ */
+export const parentsForNotes = (row: ImportRow): string | null => (row.parentage?.trim() && kindOfRow(row) !== 'hybrid' ? row.parentage.trim() : null);
+/** A line put after what the notes hold. */
+const noted = (notes: string | null, line: string): string => (notes ? `${notes}${/\n$/.test(notes) ? '' : '\n'}${line}` : line);
+
 /** The fields one row files, as the add form files them. */
 export function recordOf(row: ImportRow, check: NameCheck | undefined, placeId: string | null) {
   const p = parseName(row.name);
   const cultivar = row.cultivar ?? p.cultivar ?? null;
-  // A cultivar under a genus alone is a cultivar, its species not stated, never a hybrid the sheet did not say (round
-  // eighty-four; review-w W5: "Philodendron 'Pink Princess'" was counted among the crosses). A cross, a nothogenus, or a
-  // kind the sheet states are kept.
-  const nameKind = row.nameKind ?? (p.kind === 'hybrid' ? 'hybrid' : cultivar ? 'cultivar' : 'species');
+  const nameKind = kindOfRow(row, p);
+  const parents = parentsForNotes(row);
+  const notes = parents ? noted(row.notes, `Parentage: ${parents}`) : row.notes;
   const taxonKey = check?.s === 'found' && !p.qualifier ? check.key : null; // a key would say the plant is that species, which "cf." or "nr." says it may not be
   return {
     taxonName: p.scientific,
@@ -86,7 +101,7 @@ export function recordOf(row: ImportRow, check: NameCheck | undefined, placeId: 
     price: row.price,
     locationId: placeId,
     // A space the sheet names that is not made: its name kept in the notes, as the other unmatched columns are (round 181; the review hand-off's 75.1).
-    notes: row.placePath && !placeId ? `${row.notes ? `${row.notes}${/\n$/.test(row.notes) ? '' : '\n'}` : ''}Space in the sheet: ${row.placePath}` : row.notes,
+    notes: row.placePath && !placeId ? noted(notes, `Space in the sheet: ${row.placePath}`) : notes,
     ...(row.pot ? { medPot: row.pot } : {}),
     // The identity and provenance the sheet gave (round eighty-seven, t1): ITF2's codes, the collector, the identification,
     // earlier holders and names, a clone, and a deaccession, each read by $core/identity before it is here.

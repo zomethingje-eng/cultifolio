@@ -3,7 +3,7 @@ import { markRestore } from '$lib/growers/moments';
 import { PAGE_IN_DEMO } from '$lib/db/demo';
 import { collection } from '$lib/db/open';
 import { getPhotoBlobs, putPhotoBlobs, deletePhotoBlobs, photoBlobIds, getMeta, setMeta, changeKeys, openStaging, underReplaceLock } from '$lib/db/vault';
-import { accNo, sowNo } from '$lib/db/types';
+import { accNo, sowNo, type Accession } from '$lib/db/types';
 import { sync } from '$lib/db/open';
 import { buildBackup, readBackup, previewMerge, summarise, photosWithoutPixels, type ReadBackup } from './backup';
 import { replaceThroughStaging } from './replace';
@@ -73,11 +73,13 @@ export interface Opened {
   file: ReadBackup;
   counts: ReturnType<typeof summarise>;
   merge: ReturnType<typeof previewMerge>;
+  /** Plants the file holds live that were removed on this device, and that a merge leaves removed (round 393). */
+  removedHere: Array<{ id: string; no: string; name: string }>;
   /** Photos in the file whose pixels this device does not have. */
   newPhotos: number;
   /** Photo records in the file that have no pixels in the file and none on this device: they restore as records without a photograph. */
   missingPixels: string[];
-  /** Device settings in the file that this device lacks and a restore would apply ('location', 'units', 'label settings', 'preferences'). */
+  /** Device settings in the file that this device lacks and a restore would apply ('location', 'hemisphere', 'units', 'appearance', 'label settings', 'preferences'). */
   settings: string[];
   /** Plants and batches here that the file does not hold, by number: what Replace loses (round fifty-one, 4). */
   onlyHere: string[];
@@ -93,7 +95,10 @@ export interface Opened {
 
 /** Read and size up a backup without changing anything. */
 export async function openBackup(f: File): Promise<Opened> {
-  const file = await readBackup(new Uint8Array(await f.arrayBuffer()));
+  return sizeUp(await readBackup(new Uint8Array(await f.arrayBuffer())));
+}
+/** An open file against the device as it now is: at the opening, and again once a removed plant is brought back. */
+export async function sizeUp(file: ReadBackup): Promise<Opened> {
   const counts = summarise(file.changes);
   const { changes: current, unreadable } = await collection.exportLog();
   const merge = previewMerge(current, file.changes);
@@ -106,7 +111,11 @@ export async function openBackup(f: File): Promise<Opened> {
   const stamps = new Set(file.changes.map((c) => c.t));
   const changedHere = new Set<string>();
   for (const c of current) if (!stamps.has(c.t) && inFile.has(`${c.kind}:${c.id}`)) changedHere.add(`${c.kind}:${c.id}`);
-  return { file, counts, merge, newPhotos, missingPixels, settings: previewDeviceSettings(file.settings), onlyHere, changedHere: changedHere.size, unreadableHere: unreadableNamed(notInFile(unreadable, file)) };
+  const removedHere = merge.removedPlants.flatMap((id) => {
+    const r = counts.state.get(`accession:${id}`);
+    return r && !r._deleted ? [{ id, no: accNo(r as unknown as Accession), name: String(r.taxonName ?? '') }] : [];
+  });
+  return { file, counts, merge, removedHere, newPhotos, missingPixels, settings: previewDeviceSettings(file.settings), onlyHere, changedHere: changedHere.size, unreadableHere: unreadableNamed(notInFile(unreadable, file)) };
 }
 
 /**
@@ -140,7 +149,7 @@ export interface RestoreReport {
   photos: number;
   /** Photo records restored without pixels, because neither the file nor this device holds them. Said once, here; the record is kept. */
   photosMissing: number;
-  /** Device settings taken from the file because this device had none: 'location', 'units', 'label settings', 'preferences'. */
+  /** Device settings taken from the file because this device had none, named as in `Opened.settings`. */
   settingsRestored: string[];
   /** The restore left the device exactly the file and was noted as a backup made now (`countedAsBackup`): the page reads the last backup again (round eighty-four; W8). */
   countedAsBackup: boolean;
