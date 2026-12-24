@@ -123,6 +123,8 @@ export interface NotesTally {
   read: number;
   /** Records whose notes were not checked. */
   unread: number;
+  /** Round 382: those of them from a GBIF download the notes file was not read over, not from GBIF's search. */
+  unreadFile?: number;
   /** Reply 64: whether the records were tested against a native range. */
   tested: boolean;
   /** Reply 64: the records left out inside the range, each counted, by word (before records at one spot are merged). */
@@ -168,7 +170,11 @@ export function notesWords(t: NotesTally | undefined, list?: string): string {
       ? `in range, ${num(t.outRec)} record${s(t.outRec)} left out by their notes (${byWords(t.byRec)}), ${MERGED_BEFORE}, ${num(t.mixed)} of their spots also holding a kept record`
       : t.outIn ? `in range, ${num(t.outIn)} left out by their notes (${byWords(t.byIn)}) and ${num(t.kept)} kept` : `in range, none left out by their notes and ${num(t.kept)} kept`);
   } else if (t.read) parts.push(`no record's notes say the plant was planted or tended (the habitat notes, remarks and field notes of ${num(t.read)} record${s(t.read)}, read by word list ${list})`);
-  if (t.unread) parts.push(`${num(t.unread)} record${s(t.unread)} from GBIF's search not checked for such notes`);
+  const file = t.unreadFile ?? 0, search = t.unread - file;
+  // Every record of a page read from a download the file was not read over: the clause a page not derived takes.
+  if (file && !search && !t.out && !t.read) parts.push(NOT_CHECKED_ALL);
+  else if (file) parts.push(`${num(file)} record${s(file)} not checked for such notes`);
+  if (search) parts.push(`${num(search)} record${s(search)} from GBIF's search not checked for such notes`);
   return parts.join('; ');
 }
 

@@ -46,7 +46,7 @@ import { viaSource, type RangeVia } from './range-via';
 import { ownNames, isOwnName, canonicalOf, type OwnNames } from './own-names';
 import { canonicalOfKew, sameTypeLabel, type SameTypeName } from './kew-rows';
 import { kewItemUrl, kewAskable, kewItemsOf, entityUrl } from './batch';
-import { regionsOf, readRecords, funnelOf, rangeTest, admissionRecord, apiDatasetsOf, ownShown, COMMONS_BELOW, commonsNotAsked, commonsNameCheck, kewIdOfPageKey, wideRangeWords, drawnLandOf, extremesUpstream, withPlace, withCoarse, defaultWords, noPlacedWords, extraOccurrences, extraKeyWords, noClimate, INAT_LEFT_TO_FILL, INAT_SETS_LEFT, type BuildResult, type BuildOptions, type EnvelopeOptions, type SkippableSource, type ClimateProvider } from './build';
+import { regionsOf, readRecords, funnelOf, rangeTest, admissionRecord, apiDatasetsOf, ownShown, COMMONS_BELOW, commonsNotAsked, commonsNameCheck, kewIdOfPageKey, wideRangeWords, drawnLandOf, extremesUpstream, withPlace, withCoarse, defaultWords, noPlacedWords, extraOccurrences, extraKeyWords, READ_WORDS, noClimate, INAT_LEFT_TO_FILL, INAT_SETS_LEFT, type BuildResult, type BuildOptions, type EnvelopeOptions, type SkippableSource, type ClimateProvider } from './build';
 import { institutionWords, type PlaceIndex } from './clean';
 import type { ExtraKey, NoKeyLine } from './extra-keys';
 import type { Climate } from './schema';
@@ -58,6 +58,7 @@ import { statementsOfEntity, wikidataNames, wdNamesRecord, wdNamesNoItem, WD_NAM
 import { answeredWords } from './api-answers';
 import { sampleOf } from './sample';
 import { leaveOutNames } from './names-left-out';
+import { unevenWords } from './uneven';
 import { notesRuleFor, notesWords, notesClimateWords, type NotesFile } from './notes-left-out';
 
 /** One species of Kew's file as this route reads it (`scripts/kew-species-load.ts` gives it). */
@@ -316,18 +317,20 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
   const verified = native.length > 0;
   let occurrences: Dossier['occurrences'] = { open: [], nOpenInRange: 0, nRestrictedInRange: 0, nOutsideRange: 0, nVague: 0, rangeTested: false, restrictedShiftKm: null, thin: true, datasets: [] };
   let centroid: Dossier['centroid'] | undefined;
+  let boxesRead: Parameters<typeof unevenWords>[0] = [];
   let climate: Climate = { status: 'pending', detail: unread ? uncheckedClimate(whyNot) : NO_GBIF_CLIMATE };
   if (unread) occurrences.unread = unread;
   if (!keyList.length) upstream.climate = { status: 'skipped', at: now(), detail: climate.detail };
   else {
     const extra = await extraOccurrences(f, { status: 'none' }, keyList, boxes);
     const occ = extra.occ;
+    boxesRead = extra.boxes;
     mark('gbif.occurrences', occ);
     if (occ.status === 'ok' || occ.status === 'none') {
       const rows = occ.status === 'ok' ? occ.data : [];
       const doi = rows.find((r) => r.downloadDoi)?.downloadDoi;
       const day = rows.find((r) => r.downloadDay)?.downloadDay;
-      upstream['gbif.occurrences'].detail = [kewKeysWords(extra.keys), ...(doi ? [`GBIF occurrence download https://doi.org/${doi}${day ? `, of ${day}` : ''}`] : []), ...extra.keys.map(extraKeyWords)].join('; ');
+      upstream['gbif.occurrences'].detail = [kewKeysWords(extra.keys), ...(doi ? [`GBIF occurrence download https://doi.org/${doi}${day ? `, of ${day}` : ''}`] : []), ...(extra.part ? [READ_WORDS[extra.part]] : []), ...extra.keys.map((x) => extraKeyWords(x, doi))].join('; ');
       if (doi && day && extra.keys.every((x) => x.from === 'download')) upstream['gbif.occurrences'].asOf = day;
       // The day GBIF's search gave the records read from it, where its answers were kept (round eighty-nine).
       const answered = answeredWords(rows);
@@ -364,6 +367,7 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
       // The in-range records GBIF's search API gave, by dataset (round eighty-seven), where this build read the records.
       ...(occ.status === 'ok' || occ.status === 'none' ? { api: apiDatasetsOf(r.apiDatasets) } : {}),
       ...(extra.keys.length ? { keys: extra.keys } : {}),
+      ...(extra.part ? { part: extra.part } : {}), // round 382
       // Round 344 (`sample.ts`): the keys whose records in the download exceed what the page reads of one key.
       ...(occ.status === 'ok' && sampleOf(extra.held) ? { sample: sampleOf(extra.held) } : {})
     };
@@ -525,7 +529,8 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
   };
   // Round 308: the names rule over the page's names, as `buildDossier` runs it (`$dossier/names-left-out`).
   leaveOutNames(dossier, now());
-  return { ok: true, dossier: parseDossier(dossier, o.held) };
+  const uneven = unevenWords(boxesRead, occurrences.restrictedShiftKm);
+  return { ok: true, dossier: parseDossier(dossier, o.held), ...(uneven ? { uneven } : {}) };
 }
 
 /**

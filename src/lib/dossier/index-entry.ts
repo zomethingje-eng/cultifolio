@@ -96,6 +96,8 @@ export interface IndexEntry {
   low?: number;
   /** Round 376 (the reviewer's reply 92): 1 where `low` was read in a weather cell part sea (`isPartSea`), which browse counts at the foot of its record-low filter. */
   sea?: 1;
+  /** Round 382: 1 where the page's records are from a download of their own (`occurrences.part`): one of the most recorded species, read again and no longer in part. */
+  part?: 1;
   /**
    * The day the page was first seen, as whole days since 1970-01-01 like `changed` (round eighty-seven, derived agent; the
    * plan's C5; `firstSeen`): the earliest day the dossier records (its build, a source's reading, a carried row's build, a

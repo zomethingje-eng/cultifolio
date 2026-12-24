@@ -19,7 +19,7 @@
  */
 import { BY_ID, type JsonFetcher, type FetchResult, type FetchOptions } from './fetch';
 import { licenceTag, isOpen } from '$core/licence';
-import type { GbifDistribution, GbifOccurrence, OccPage, GbifSpecies, KewDescription, SynonymOf } from './sources/gbif';
+import type { GbifDistribution, GbifOccurrence, OccPage, ReadPart, GbifSpecies, KewDescription, SynonymOf } from './sources/gbif';
 import { synonyms as readSynonyms, isWcvpRow } from './sources/gbif';
 import { authorKey, authorsAgree, ownByAuthor, inFamily, plainlyAnother, parentheticalAuthor, sameNameAuthor } from './authors';
 import { spellingKey } from './epithet';
@@ -724,6 +724,9 @@ export function recordKeys(o: { speciesKey?: number; taxonKey?: number; accepted
 /** The most records a build reads of one GBIF key from a download (round eighty-five's sample; round 344 says it on the page). */
 export const OCC_SAMPLE_CAP = 2000;
 
+/** Round 382: keys of which one record in `oneIn` is taken, by GBIF's own record number, as the sample's download was asked. */
+export type Thin = { oneIn: number; keys: ReadonlySet<number> };
+
 export class OccIndex {
   private by = new Map<number, Rows>();
   private worst = new Map<number, number>(); // per species, the largest hash still inside the cap (Infinity until full)
@@ -774,7 +777,7 @@ export class OccIndex {
    * variety's page, which the API path gives it (Salix lucida subsp. lasiandra's 7225949, about 2,306 records, for
    * Salix lasiandra's page k2918186). Read only where the other key is wanted, as every key is.
    */
-  constructor(private cap = 2000, private wanted?: Set<number>, private under?: ReadonlyMap<number, readonly number[]>) {}
+  constructor(private cap = 2000, private wanted?: Set<number>, private under?: ReadonlyMap<number, readonly number[]>, private thin?: Thin) {}
   private isWanted(k: number): boolean {
     return !this.wanted || this.wanted.has(k);
   }
@@ -808,6 +811,7 @@ export class OccIndex {
     for (const k of recordKeys(o, this.under)) {
       if (!this.isWanted(k)) continue;
       this.held.set(k, (this.held.get(k) ?? 0) + 1);
+      if (this.thin?.keys.has(k) && o.key % this.thin.oneIn) continue;
       if (h >= (this.worst.get(k) ?? Infinity)) continue;
       let rows = this.by.get(k);
       if (!rows) this.by.set(k, (rows = new Rows(8)));
@@ -1287,11 +1291,12 @@ export function bulkFetcher(base: JsonFetcher, src: BulkSources, stats: BulkStat
       // Round 362, part 5: never for a species left to the API path. A file that names a subspecies' key holds that
       // subspecies' records under its species' key too: 591 of ivy's 1,290,262, read as all of them, left 47 pages bare.
       const key = Number(m[1]);
-      const rows = src.occ.get(key);
+      // Round 344: how many records the download holds under the key, where that is known, and the cap the sample keeps.
+      const held = src.occ.heldOf(key);
+      // A key held of which the sample's share took none (`Thin`, round 382) has given its answer: no record.
+      const rows = src.occ.get(key) ?? (held ? [] : undefined);
       if (rows) {
         stats.occ++;
-        // Round 344: how many records the download holds under the key, where that is known, and the cap the sample keeps.
-        const held = src.occ.heldOf(key);
         const page: OccPage = { results: rows, endOfRecords: true, count: rows.length, ...(held != null ? { downloadHeld: held, downloadCap: src.occ.capOf } : {}) };
         return { status: 'ok', data: page as unknown as T };
       }
@@ -1304,4 +1309,27 @@ export function bulkFetcher(base: JsonFetcher, src: BulkSources, stats: BulkStat
     return r;
   };
   return Object.assign(f, { stats });
+}
+
+/** Round 382: one of the most recorded species' keys, and the download of their own it is read from; no `occ` where that is not in the folder. */
+export interface MostRead { part: ReadPart; folder: string; occ?: OccIndex }
+
+/**
+ * Round 382 (`scripts/most-recorded.ts`): the records of the most recorded species, each key from its own download and
+ * never from GBIF's search in its place. A page whose download is not here, or whose sample holds nothing of a species with
+ * a hundred thousand records, was not read, and keeps what it had (`carriesCore`), saying so. The native countries can hold
+ * none of one (Salix × fragilis has none in its own): that is an answer. Every other request goes to `base`.
+ */
+export function mostFetcher(base: JsonFetcher, most: ReadonlyMap<number, MostRead>, stats?: BulkStats): JsonFetcher {
+  const f = async <T = unknown>(url: string, opts?: FetchOptions): Promise<FetchResult<T>> => {
+    const m = RE_OCC.exec(url), key = Number(m?.[1]), from = m ? most.get(key) : undefined;
+    if (!from) return base<T>(url, opts);
+    if (!from.occ) return { status: 'skipped', detail: `not read: the GBIF download this species is read from (${from.folder}) was not in the build's folder` };
+    const rows = from.occ.get(key) ?? (from.part === 'native' ? [] : undefined), held = from.occ.heldOf(key);
+    if (!rows) return { status: 'error', detail: `the GBIF download this species is read from (${from.folder}) holds no record under its key ${key}` };
+    if (stats) stats.occ++;
+    const page: OccPage = { results: rows, endOfRecords: true, count: rows.length, part: from.part, downloadDoi: from.occ.doi, downloadDay: from.occ.day, ...(held != null ? { downloadHeld: held, downloadCap: from.occ.capOf } : {}) };
+    return { status: 'ok', data: page as unknown as T };
+  };
+  return f as JsonFetcher;
 }

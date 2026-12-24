@@ -42,7 +42,8 @@ describe('round 376', () => {
     const months = Array(12).fill({}), page = (key: string, m = months) => ({ key, climate: { status: 'ok', months: m } });
     expect([forNearest(page(IN)), forNearest(page('k0')), forNearest(page('k0', []))]).toEqual([false, true, false]);
     expect([LIST.keys.length, new Set(LIST.keys).size]).toEqual([866, 866]);
-    expect(readFileSync('src/routes/about/how/+page.svelte', 'utf8')).toContain('On the 866 most recorded species');
+    // Round 382 (the reviewer's reply 96): how these species are read now is said beside it (`#most-recorded`), and what is said of a page not yet read again stays.
+    expect(readFileSync('src/routes/about/how/+page.svelte', 'utf8')).toContain("A page not yet read again from its download says so, no other species' closest climates name it");
   });
   it('4: the frost words on a weather cell part sea', () => {
     const none = { frostDaysPerYear: 0, frostNights: 0, years: 44 };

@@ -10,7 +10,7 @@ import { createInterface } from 'node:readline';
 import { unzipSync, strFromU8 } from 'fflate';
 import { wcvpLicenceProblem } from '../src/lib/dossier/wcvp-licence';
 import { kewAreaCheck } from '../src/lib/dossier/tdwg';
-import { WcvpIndex, OccIndex, MediaIndex, parseWcvpName, parseWcvpDist, occHeader, parseOccRow, parseMediaRow, wcvpExtractedDay, downloadDay, ownText } from '../src/lib/dossier/bulk';
+import { WcvpIndex, OccIndex, type Thin, MediaIndex, parseWcvpName, parseWcvpDist, occHeader, parseOccRow, parseMediaRow, wcvpExtractedDay, downloadDay, ownText } from '../src/lib/dossier/bulk';
 import { USER_AGENT } from '../src/lib/dossier/fetch';
 import { parseFloweringRows, type FloweringTable, type FloweringDownload } from '../src/lib/dossier/flowering-gbif';
 
@@ -153,8 +153,10 @@ export function mediaDownloadOf(dir: string): { doi?: string; day?: string; file
 }
 
 export function downloadParts(dir: string): DownloadPart[] | null {
-  const csv = `${dir}/occurrence.csv`, zip = `${dir}/occurrence.zip`, meta = `${dir}/download.json`;
-  if (existsSync(csv)) return [{ file: csv, records: csv, plain: true }];
+  // Round 382: a download fetched beside the main one has GBIF's own answer for it (status.json: key, doi, created) in place of download.json.
+  const own = `${dir}/download.json`, gbifs = `${dir}/status.json`, said = !existsSync(own) && existsSync(gbifs) ? (JSON.parse(readFileSync(gbifs, 'utf8')) as { key?: string; doi?: string; created?: string }) : null;
+  const csv = `${dir}/occurrence.csv`, zip = `${dir}/occurrence.zip`, meta = own;
+  if (existsSync(csv)) return [{ file: csv, records: csv, plain: true, ...(said ? { doi: said.doi, key: said.key, created: said.created } : {}) }];
   const m = existsSync(meta) ? (JSON.parse(readFileSync(meta, 'utf8')) as { parts?: Array<{ file?: string; csv?: string; media?: string; doi?: string; key?: string; created?: string; fetched?: string }>; doi?: string; key?: string; created?: string; fetched?: string }) : null;
   if (m?.parts?.length) {
     const parts = m.parts.map((p) => ({ file: `${dir}/${p.file}`, records: p.csv ?? '', media: p.media, doi: p.doi, key: p.key, created: p.created, fetched: p.fetched }));
@@ -168,7 +170,8 @@ export function downloadParts(dir: string): DownloadPart[] | null {
   if (m?.key && !(m as { csv?: string }).csv && !m.fetched) throw new Error(`download.json names download ${m.key}, asked for and not fetched yet, so ${zip} is an older one: run npm run bulk -- gbif-status --wait first`);
   const mm = members(zip, meta);
   if (!mm) return null;
-  return [{ file: zip, records: mm.records, media: mm.media, doi: m?.doi, key: m?.key, created: m?.created, fetched: m?.fetched }];
+  const by = m ?? said;
+  return [{ file: zip, records: mm.records, media: mm.media, doi: by?.doi, key: by?.key, created: by?.created, fetched: m?.fetched }];
 }
 
 /**
@@ -245,7 +248,7 @@ const notBackboneKey = (raw: string | undefined) => !!raw && !/^\d+$/.test(raw.t
  * occurrence.csv is read too, for the small case. The same records give the same sample and the same photographs by
  * either form: the reader reads each column by its name, in any order and either case.
  */
-export async function loadOccurrences(dir: string, cap = 2000, wanted?: Set<number>, under?: ReadonlyMap<number, readonly number[]>, opts: { cache?: 'off' | 'read' | 'readwrite' } = {}): Promise<{ occ: OccIndex; media: MediaIndex | null; format: 'dwca' | 'sql' | 'csv'; photos: string; mediaDoi?: string; mediaDay?: string; mediaInat?: boolean } | null> {
+export async function loadOccurrences(dir: string, cap = 2000, wanted?: Set<number>, under?: ReadonlyMap<number, readonly number[]>, opts: { cache?: 'off' | 'read' | 'readwrite'; thin?: Thin } = {}): Promise<{ occ: OccIndex; media: MediaIndex | null; format: 'dwca' | 'sql' | 'csv'; photos: string; mediaDoi?: string; mediaDay?: string; mediaInat?: boolean } | null> {
   // A names file with nothing in the download (a handful of extras) should not cost a pass over 28 M rows.
   if (wanted && wanted.size === 0) {
     console.log('  none of these species are in the occurrence download: occurrences will come from the API');
@@ -259,7 +262,7 @@ export async function loadOccurrences(dir: string, cap = 2000, wanted?: Set<numb
   if (mode !== 'off') {
     const files = [...new Set(parts.map((p) => p.file))];
     if (!parts.some((p) => p.media) && existsSync(`${dir}/media.zip`)) files.push(`${dir}/media.zip`);
-    key = cacheKey({ files, records: [`${dir}/download.json`, `${dir}/media-download.json`], cap, wanted, under });
+    key = cacheKey({ files, records: [`${dir}/download.json`, `${dir}/media-download.json`], cap, wanted, under, thin: opts.thin });
     const hit = readCache(dir, key, wanted, under);
     if (hit) {
       const { loaded, note } = hit;
@@ -270,7 +273,7 @@ export async function loadOccurrences(dir: string, cap = 2000, wanted?: Set<numb
     }
   }
   // A key's records under the key GBIF files it under too, where the build says (round eighty-six, final review M1).
-  const idx = new OccIndex(cap, wanted, under);
+  const idx = new OccIndex(cap, wanted, under, opts.thin);
   idx.doi = parts[0].doi;
   idx.day = downloadDay(parts[0]);
   let format: 'dwca' | 'sql' | 'csv' = 'csv';

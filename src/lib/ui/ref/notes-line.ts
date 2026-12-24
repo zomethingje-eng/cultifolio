@@ -23,6 +23,7 @@ const OUT = new RegExp(`(?:^|; )${N} records? left out whose own notes say the p
 const IN_RANGE = new RegExp(`(?:^|; )in range, (?:${N} left out by their notes \\(([^)]+)\\)|none left out by their notes) and ${N} kept`);
 const MERGED = new RegExp(`(?:^|; )in range, ${N} records? left out by their notes \\(([^)]+)\\), ${MERGED_BEFORE}`);
 const UNREAD = new RegExp(`(?:^|; )${N} records? from GBIF's search not checked for such notes`);
+const UNREAD_FILE = new RegExp(`(?:^|; )${N} records? not checked for such notes`); // round 382: of a download no notes were read over
 const n = (x: string) => +x.replace(/,/g, '');
 const num = (x: number) => x.toLocaleString('en-GB');
 
@@ -42,6 +43,11 @@ export function notesLine(detail: string | undefined): string {
   } else if (out) {
     const k = n(out[1]);
     parts.push(`${num(k)} ${k === 1 ? 'record' : 'records'} ${said(k)} own notes say the plant was planted or tended (${out[2]}; word list ${out[3]}).`);
+  }
+  const unreadFile = UNREAD_FILE.exec(d);
+  if (unreadFile) {
+    const m = n(unreadFile[1]);
+    parts.push(`${num(m)} ${m === 1 ? 'record was' : 'records were'} not checked for such notes.`);
   }
   if (unread) {
     const m = n(unread[1]);

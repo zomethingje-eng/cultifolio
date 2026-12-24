@@ -48,6 +48,7 @@ import { sampleOf } from './sample';
 import { isCoarse, coarseRegionOf } from '../core/coarse';
 import { withLeftOut } from '../core/names-rule';
 import { leaveOutNames, carriedLeftOut } from './names-left-out';
+import { unevenWords } from './uneven';
 import { notesRuleFor, notesTally, notesWords, notesClimateWords, type NotesFile, type NotesRule, type NotesTally } from './notes-left-out';
 
 /**
@@ -284,7 +285,8 @@ export const NETWORK_EXTRAS: SkippableSource[] = ['wikidata', 'wikipedia', 'inat
 export const INAT_LEFT_TO_FILL = 'not asked: this build left iNaturalist to the daily fill (--fill inat), which asks the taxon by name';
 export const INAT_SETS_LEFT = "not asked: this build left iNaturalist to the daily fill (--fill inat), which asks for the photographs once the page's taxon is known";
 
-export type BuildResult = { ok: true; dossier: Dossier } | { ok: false; reason: 'name-unresolved' | 'higher-rank-only' | 'backbone-refused'; detail?: string };
+/** `uneven`: why this reading of the records weighs some regions far more than others (`uneven.ts`, round 382); the builder holds such a page. */
+export type BuildResult = { ok: true; dossier: Dossier; uneven?: string } | { ok: false; reason: 'name-unresolved' | 'higher-rank-only' | 'backbone-refused'; detail?: string };
 
 const u = <T,>(v: T | null | undefined): T | undefined => (v == null ? undefined : v);
 
@@ -615,18 +617,21 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   const extra = await extraOccurrences(f, own, extraList, boxes);
   const occ = extra.occ;
   // Round 344 (`sample.ts`): the page's own key and its other keys, each with its records in the download where known.
+  const part = occ.status === 'ok' || occ.status === 'none' ? asked.from?.part ?? extra.part : undefined;
   const sample = occ.status === 'ok' ? sampleOf([{ key, held: asked.status === 'ok' ? asked.held : undefined }, ...extra.held]) : undefined;
   mark('gbif.occurrences', occ);
   // Records from a GBIF download are cited by its DOI; records from the search API by the API.
   if (occ.status === 'ok' || (occ.status === 'none' && extra.keys.length)) {
     const rows = own.status === 'ok' ? own.data : [];
-    const doi = rows.find((r) => r.downloadDoi)?.downloadDoi;
+    // Round 382: the download of its own a most recorded species is read from is cited where it held no record of it too.
+    const doi = rows.find((r) => r.downloadDoi)?.downloadDoi ?? (asked.status === 'none' ? asked.from?.doi : undefined);
     // The download's day, not the build's (round seventy-two, B1): the records are as GBIF held them when it made the download.
-    const day = rows.find((r) => r.downloadDay)?.downloadDay;
-    const base = own.status !== 'ok' ? `no record under GBIF's key ${key}` : doi ? `GBIF occurrence download https://doi.org/${doi}${day ? `, of ${day}` : ''}` : 'GBIF occurrence search API';
-    upstream['gbif.occurrences'].detail = [base, ...extra.keys.map(extraKeyWords), ...(given ? [`${given} record${given === 1 ? '' : 's'} ${o.givenAway!.words}`] : [])].join('; ');
+    const day = rows.find((r) => r.downloadDay)?.downloadDay ?? (asked.status === 'none' ? asked.from?.day : undefined);
+    const none = `no record under GBIF's key ${key}`, cited = doi ? citeWords(doi, day) : '';
+    const base = own.status !== 'ok' ? (cited ? `${cited}: ${none}` : none) : cited || 'GBIF occurrence search API';
+    upstream['gbif.occurrences'].detail = [base, ...(asked.from ? [READ_WORDS[asked.from.part]] : []), ...extra.keys.map((x) => extraKeyWords(x, doi, asked.from?.part === 'sample')), ...(given ? [`${given} record${given === 1 ? '' : 's'} ${o.givenAway!.words}`] : [])].join('; ');
     // A file's day only where every record set came from it.
-    if (doi && day && extra.keys.every((k) => k.from === 'download')) upstream['gbif.occurrences'].asOf = day;
+    if (doi && day && extra.keys.every((k) => k.from === 'download' && (!k.doi || k.doi === doi))) upstream['gbif.occurrences'].asOf = day;
     // The day GBIF's search gave the records read from it, where its answers were kept (round eighty-nine).
     const answered = answeredWords(occ.status === 'ok' ? occ.data : []);
     if (answered.words) upstream['gbif.occurrences'].detail = [upstream['gbif.occurrences'].detail, answered.words].filter(Boolean).join('; ');
@@ -1051,6 +1056,8 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
       // Where the records were read by this build (round eighty-seven): which of those in range came through the API.
       ...(occ.status === 'ok' || occ.status === 'none' ? { api: apiDatasetsOf(apiDatasets) } : {}),
       ...(extra.keys.length ? { keys: extra.keys } : {}),
+      // Round 382: the download of their own the most recorded species are read from.
+      ...(part ? { part } : {}),
       // Round 344: the keys whose records in the download exceed what the page reads of one key, with their counts.
       ...(sample ? { sample } : {})
     },
@@ -1070,7 +1077,8 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   // of the sources say how many were left out (`$dossier/names-left-out`).
   leaveOutNames(dossier, now());
   // Never publish something the schema will refuse to serve.
-  return { ok: true, dossier: parseDossier(dossier, o.held) };
+  const uneven = unevenWords([{ key, boxes: asked.boxes }, ...extra.boxes], restrictedShiftKm);
+  return { ok: true, dossier: parseDossier(dossier, o.held), ...(uneven ? { uneven } : {}) };
 }
 
 /**
@@ -1173,7 +1181,7 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
       // is counted once, by its notes. A record whose notes the file did not read is counted as not checked. Reply 64: a
       // record left out is tested against the range as a kept one is, each record counted, for the page's share.
       if (notesT && notes) {
-        if (!notes.read(r)) notesT.unread++;
+        if (!notes.read(r)) { notesT.unread++; if (r.downloadDoi) notesT.unreadFile = (notesT.unreadFile ?? 0) + 1; }
         else {
           notesT.read++;
           const w = notes.out.get(r.key);
@@ -1449,26 +1457,44 @@ export type ExtraKeyRead = NonNullable<Dossier['occurrences']['keys']>[number];
 export const readsUnderKey = (x: Pick<ExtraKey, 'except'>, taxonKey?: number) => !x.except?.length || (taxonKey != null && !x.except.includes(taxonKey));
 const read = readsUnderKey;
 
-/** The record's words for one other key the page's records come from. */
-export const extraKeyWords = (k: ExtraKeyRead) => `${k.n} record${k.n === 1 ? '' : 's'} of GBIF's key ${k.key}, ${k.name} (${k.kew}): ${k.from === 'download' ? 'the GBIF download' : 'GBIF occurrence search API'}${k.left ? `; ${leftWords(k.left)}` : ''}`;
+/** The citation of a GBIF download, as every page's record gives it. */
+export const citeWords = (doi: string, day?: string) => `GBIF occurrence download https://doi.org/${doi}${day ? `, of ${day}` : ''}`;
+/** Round 382: what the download of their own holds of the most recorded species, beside its citation in the page's record. */
+export const READ_WORDS: Record<gbif.ReadPart, string> = {
+  sample: "one in forty of GBIF's records of it, taken by GBIF's own record number",
+  native: "all of GBIF's records of it in its native countries"
+};
+
+/** The record's words for one other key the page's records come from; `cited`: the download the page's record names already; `fair`: the page's own is the sample, and another download's records of a key were taken at its share. */
+export const extraKeyWords = (k: ExtraKeyRead, cited?: string, fair = false) => `${k.n} record${k.n === 1 ? '' : 's'} of GBIF's key ${k.key}, ${k.name} (${k.kew}): ${k.from === 'download' ? (k.doi && k.doi !== cited ? `the ${citeWords(k.doi, k.day)}${fair ? ', one in forty of its records there' : ''}` : 'the GBIF download') : 'GBIF occurrence search API'}${k.left ? `; ${leftWords(k.left)}` : ''}`;
 
 /**
  * The records of the page's other keys (round seventy-three), joined to its own key's, one record once (a key GBIF files
  * under another the page reads gives some records twice). Any key that did not answer makes the whole answer that
  * key's refusal, failure or skip: the sample is not the one asked for.
  */
-export async function extraOccurrences(f: JsonFetcher, own: FetchResult<gbif.GbifOccurrence[]>, list: readonly ExtraKey[], boxes: ReadonlyArray<{ s: number; w: number; n: number; e: number }> = []): Promise<{ occ: FetchResult<gbif.GbifOccurrence[]>; keys: ExtraKeyRead[]; held: Array<{ key: number; held?: gbif.Held }> }> {
-  if (!list.length || (own.status !== 'ok' && own.status !== 'none')) return { occ: own, keys: [], held: [] };
+export async function extraOccurrences(f: JsonFetcher, own: FetchResult<gbif.GbifOccurrence[]> & { from?: gbif.ReadFrom }, list: readonly ExtraKey[], boxes: ReadonlyArray<{ s: number; w: number; n: number; e: number }> = []): Promise<{ occ: FetchResult<gbif.GbifOccurrence[]>; keys: ExtraKeyRead[]; held: Array<{ key: number; held?: gbif.Held }>; boxes: Array<{ key: number; boxes?: gbif.BoxRead[] }>; part?: gbif.ReadPart }> {
+  const boxesRead: Array<{ key: number; boxes?: gbif.BoxRead[] }> = [];
+  let part: gbif.ReadPart | undefined;
+  if (!list.length || (own.status !== 'ok' && own.status !== 'none')) return { occ: own, keys: [], held: [], boxes: [] };
   // Round 344: each key's records in the download, where it was read from one (`sample.ts`).
   const held: Array<{ key: number; held?: gbif.Held }> = [];
   const rows = own.status === 'ok' ? [...own.data] : [];
   const seen = new Set(rows.map((r) => r.key));
+  let cited = rows.find((r) => r.downloadDoi)?.downloadDoi ?? own.from?.doi; // the download the page's record names first
   const keys: ExtraKeyRead[] = [];
   for (const x of list) {
     // Sampled as the page's own key is (the merge, round eighty-five; decision 5): region by region where GBIF's search holds more.
     const r = await gbif.occurrences(f, x.key, 3, boxes);
-    if (r.status !== 'ok' && r.status !== 'none') return { occ: { status: r.status, detail: `GBIF's key ${x.key} (${x.label}), whose records this page reads too: ${r.detail}` }, keys: [], held: [] };
-    if (r.held) held.push({ key: x.key, held: r.held });
+    if (r.status !== 'ok' && r.status !== 'none') return { occ: { status: r.status, detail: `GBIF's key ${x.key} (${x.label}), whose records this page reads too: ${r.detail}` }, keys: [], held: [], boxes: [] };
+    if (r.boxes) boxesRead.push({ key: x.key, boxes: r.boxes });
+    part ??= r.from?.part;
+    // The download the key's records are from, kept where the page's own key is read from another (round 382).
+    const doi = r.from?.doi ?? (r.status === 'ok' ? r.data.find((g) => g.downloadDoi)?.downloadDoi : undefined), day = r.from?.day ?? (r.status === 'ok' ? r.data.find((g) => g.downloadDay)?.downloadDay : undefined);
+    const other = doi && cited && doi !== cited;
+    cited ??= doi;
+    // Not for a key taken at the sample's share from another download: its count there is not what was drawn from.
+    if (r.held && !(other && own.from?.part === 'sample')) held.push({ key: x.key, held: r.held });
     const fresh = r.status === 'ok' ? r.data.filter((g) => !seen.has(g.key)) : [];
     const got = fresh.filter((g) => read(x, g.taxonKey));
     for (const g of got) { seen.add(g.key); rows.push(g); }
@@ -1476,9 +1502,9 @@ export async function extraOccurrences(f: JsonFetcher, own: FetchResult<gbif.Gbi
     // record says which). Before, the records were dropped and no page said so.
     const out = fresh.filter((g) => !read(x, g.taxonKey)), unnamed = out.filter((g) => g.taxonKey == null).length;
     const left = x.except?.length ? { keys: [...x.except], n: out.length - unnamed, ...(unnamed ? { unnamed } : {}) } : undefined;
-    keys.push({ key: x.key, name: x.label, kew: extraWhy(x), n: got.length, from: r.status === 'ok' && r.data.some((g) => g.downloadDoi) ? 'download' : 'api', ...(x.merged ? { slug: x.merged } : {}), ...(left ? { left } : {}), ...(x.how === 'hand' ? { hand: true } : {}) });
+    keys.push({ key: x.key, name: x.label, kew: extraWhy(x), n: got.length, from: r.from || (r.status === 'ok' ? r.data.some((g) => g.downloadDoi) : r.held) ? 'download' : 'api', ...(other ? { doi, ...(day ? { day } : {}) } : {}), ...(x.merged ? { slug: x.merged } : {}), ...(left ? { left } : {}), ...(x.how === 'hand' ? { hand: true } : {}) });
   }
-  return { occ: rows.length ? { status: 'ok', data: rows } : { status: 'none' }, keys, held };
+  return { occ: rows.length ? { status: 'ok', data: rows } : { status: 'none' }, keys, held, boxes: boxesRead, ...(part ? { part } : {}) };
 }
 
 /** The photographs of the page's other keys after its own key's (round seventy-three); a key not answering is said, as the records are. */

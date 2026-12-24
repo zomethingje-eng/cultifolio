@@ -485,7 +485,11 @@ export interface OccPage {
   /** Round 344: the records the download holds under the key (`OccIndex.heldOf`), of which `downloadCap` at most are served. */
   downloadHeld?: number;
   downloadCap?: number;
+  /** Round 382: the page's species is read from a download of its own (`MostRead`), and which. */
+  part?: ReadPart;
 }
+/** Round 382: one record in forty of all GBIF holds, by GBIF's own record number; or every record in the native countries. */
+export type ReadPart = 'sample' | 'native';
 
 /**
  * The record's words for photographs read from a GBIF download's files (round eighty-six; review D's D5): which download,
@@ -499,9 +503,10 @@ export const mediaFileWords = (doi: string | undefined, day: string | undefined)
  * sample is not the one asked for, and a climate read from it would say
  * nothing about what was not fetched.
  */
-export async function occurrences(f: JsonFetcher, key: number, pages = 3, regions: ReadonlyArray<{ s: number; w: number; n: number; e: number }> = []): Promise<FetchResult<GbifOccurrence[]> & { held?: Held }> {
+export async function occurrences(f: JsonFetcher, key: number, pages = 3, regions: ReadonlyArray<{ s: number; w: number; n: number; e: number }> = []): Promise<FetchResult<GbifOccurrence[]> & { held?: Held; from?: ReadFrom; boxes?: BoxRead[] }> {
   const out: GbifOccurrence[] = [];
-  let held: Held | undefined;
+  let held: Held | undefined, from: ReadFrom | undefined;
+  const read: BoxRead[] = [];
   const base = `${GBIF}/occurrence/search?taxonKey=${key}&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=300`;
   // Round eighty-five (G; the owner's decision 5, S3): where GBIF holds more records than the pages read, and the native
   // regions are known, the first page is GBIF's first 300 from anywhere, and each of up to `MAX_REGION_PAGES` native
@@ -518,6 +523,7 @@ export async function occurrences(f: JsonFetcher, key: number, pages = 3, region
     if (k) return foreign(out.length, k);
     out.push(...r.data.results);
     if (p === 0 && r.data.downloadHeld != null && r.data.downloadCap != null) held = { n: r.data.downloadHeld, cap: r.data.downloadCap };
+    if (p === 0 && r.data.part) from = { part: r.data.part, doi: r.data.downloadDoi, day: r.data.downloadDay };
     if (r.data.endOfRecords) break;
     if (p === 0 && boxes.length && r.data.count > pages * 300) {
       const seen = new Set(out.map((o) => o.key));
@@ -527,12 +533,19 @@ export async function occurrences(f: JsonFetcher, key: number, pages = 3, region
         const qk = q.status === 'ok' ? otherTaxonomyKey(q.data.results) : undefined;
         if (qk) return foreign(out.length, qk);
         if (q.status === 'ok') for (const o of q.data.results) if (!seen.has(o.key)) { seen.add(o.key); out.push(o); }
+        read.push({ n: q.status === 'ok' ? q.data.count : 0, read: 0 });
       }
+      boxes.forEach((b, i) => { read[i].read = out.filter((o) => o.decimalLatitude! >= b.s && o.decimalLatitude! <= b.n && o.decimalLongitude! >= b.w && o.decimalLongitude! <= b.e).length; });
       break;
     }
   }
-  return out.length ? { status: 'ok', data: out, ...(held ? { held } : {}) } : { status: 'none' };
+  const by = { ...(held ? { held } : {}), ...(from ? { from } : {}), ...(read.length ? { boxes: read } : {}) };
+  return out.length ? { status: 'ok', data: out, ...by } : { status: 'none', ...by };
 }
+/** Round 382: the download of their own the most recorded species were read from. */
+export type ReadFrom = { part: ReadPart; doi?: string; day?: string };
+/** Round 382: a native region's box as GBIF's search was read in it: the records GBIF counts there, and those read there. */
+export type BoxRead = { n: number; read: number };
 /** Round 344: the records a GBIF download holds under a key, and the most of them its sample keeps (`OccIndex`). */
 export type Held = { n: number; cap: number };
 /** How many native regions' boxes a page read through GBIF's search asks for records of its own (round eighty-five). */

@@ -21,7 +21,7 @@ export interface TodayPick { slug: string; name: string; common: string }
 /** The rule over an index. */
 export function todayPool(index: readonly IndexEntry[]): TodayPick[] {
   return index
-    .filter((e) => (e.grown ?? 0) > 0 && e.climate === 'ok' && e.low != null && !!e.thumb && !!e.common && !readInPart(e.key))
+    .filter((e) => (e.grown ?? 0) > 0 && e.climate === 'ok' && e.low != null && !!e.thumb && !!e.common && !readInPart(e.key, e.part))
     .sort((a, b) => (b.grown ?? 0) - (a.grown ?? 0) || b.photos - a.photos || nameOrder(a.name, b.name))
     .slice(0, TODAY_POOL)
     .map((e) => ({ slug: e.slug, name: e.name, common: e.common! }));

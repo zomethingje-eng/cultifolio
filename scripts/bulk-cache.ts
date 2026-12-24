@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, renameSync, rmSync, statSync, writeFileSync, writeSync, fstatSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OccIndex, MediaIndex, type OccDump } from '../src/lib/dossier/bulk';
+import { OccIndex, MediaIndex, type OccDump, type Thin } from '../src/lib/dossier/bulk';
 
 export const CACHE_DIR = '.cache';
 /** The cache's own format; a change to it is a new key. */
@@ -48,7 +48,7 @@ function codeMark(): string {
 }
 
 /** The cache's key for one read of the download. */
-export function cacheKey(o: { files: string[]; records: string[]; cap: number; wanted?: Set<number>; under?: ReadonlyMap<number, readonly number[]> }): string {
+export function cacheKey(o: { files: string[]; records: string[]; cap: number; wanted?: Set<number>; under?: ReadonlyMap<number, readonly number[]>; thin?: Thin }): string {
   const h = createHash('sha1');
   h.update(`format ${FORMAT}\n`);
   h.update(`code ${codeMark()}\n`);
@@ -57,6 +57,7 @@ export function cacheKey(o: { files: string[]; records: string[]; cap: number; w
   h.update(`cap ${o.cap}\n`);
   h.update(`wanted ${o.wanted ? [...o.wanted].sort((a, b) => a - b).join(',') : 'all'}\n`);
   h.update(`under ${o.under ? [...o.under].sort((a, b) => a[0] - b[0]).map(([k, v]) => `${k}:${[...v].sort((a, b) => a - b).join('+')}`).join(',') : 'none'}\n`);
+  if (o.thin?.keys.size) h.update(`thin ${o.thin.oneIn} ${[...o.thin.keys].sort((a, b) => a - b).join(',')}\n`); // round 382
   return h.digest('hex').slice(0, 20);
 }
 

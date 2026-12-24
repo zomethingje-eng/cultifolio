@@ -291,12 +291,14 @@ import type { PowerSeries } from '../src/lib/climate/power';
 import type { ClimateProvider } from '../src/lib/dossier/build';
 import type { Climate, Dossier } from '../src/lib/dossier/schema';
 type ClimateOk = Extract<Climate, { status: 'ok' }>;
-import { bulkFetcher, bulkWords, NOT_ASKED_OFFLINE, type BulkStats } from '../src/lib/dossier/bulk';
+import { bulkFetcher, mostFetcher, bulkWords, NOT_ASKED_OFFLINE, type BulkStats } from '../src/lib/dossier/bulk';
 import { batchSources, BATCH_CHUNK } from '../src/lib/dossier/batch';
 import { kewRowsFetcher, type SameTypeName } from '../src/lib/dossier/kew-rows';
 import { loadKewRows } from './kew-rows-load';
 import { nearestByClimate } from '../src/lib/core/near';
 import { forNearest } from '../src/lib/dossier/read-in-part';
+import { heldSaid, keptEnd, keptSaid, type NotReadAgain } from '../src/lib/dossier/uneven';
+import { loadMostRecorded, mostRecorded, thinnedKeys } from './most-recorded';
 import { sampleFillOf, withSample, type SamplePage, type SampleFillWhy } from '../src/lib/dossier/sample';
 import { OCC_SAMPLE_CAP } from '../src/lib/dossier/bulk';
 import { fillAreaNames } from '../src/lib/dossier/area-names-fill';
@@ -615,7 +617,7 @@ function diskPowerCache(dir: string): PowerCache {
 }
 
 type IndexEntry = { key: PageId; gbif?: number; slug: string; name: string; family?: string; common?: string; commons?: string[]; spellings?: string[]; origin: string[]; thumb?: string; credit?: string; photos: number; open: number; climate: string; near?: PageId[]; syn?: string[]; older?: string[]; kew?: string[]; hom?: string[]; homBy?: string[][]; changed?: number; grown?: number; low?: number; first?: number };
-type Dossierish = { key: PageId; ids?: { gbif?: number }; slug: string; summary?: { title?: string; text?: string; url?: string } | null; name: { scientific: string; authorship?: string | null; family?: string; status?: string; vernacular: VernacularName[]; synonyms?: string[]; kew?: { synonyms?: string[]; elsewhere?: string[]; accepted?: { other?: string } }; gbif?: { scientific: string } | null; formerly?: string[] }; distribution: { native: Array<{ name: string }>; kew?: { lifeform?: string; climate?: string } | null }; photos: Array<{ src?: string; id: string; url: string; thumb: string; width?: number; captive?: boolean; attribution: string; licence?: string }>; occurrences: { nOpenInRange: number; nRestrictedInRange?: number; nOutsideRange?: number; keys?: Array<{ key: number; slug?: string; name?: string }> }; climate: { status: string; months?: Array<{ tmax: number; tmin: number; precipMm: number }> }; changed?: Changed };
+type Dossierish = { key: PageId; ids?: { gbif?: number }; slug: string; summary?: { title?: string; text?: string; url?: string } | null; name: { scientific: string; authorship?: string | null; family?: string; status?: string; vernacular: VernacularName[]; synonyms?: string[]; kew?: { synonyms?: string[]; elsewhere?: string[]; accepted?: { other?: string } }; gbif?: { scientific: string } | null; formerly?: string[] }; distribution: { native: Array<{ name: string }>; kew?: { lifeform?: string; climate?: string } | null }; photos: Array<{ src?: string; id: string; url: string; thumb: string; width?: number; captive?: boolean; attribution: string; licence?: string }>; occurrences: { nOpenInRange: number; nRestrictedInRange?: number; nOutsideRange?: number; part?: string; keys?: Array<{ key: number; slug?: string; name?: string }> }; climate: { status: string; months?: Array<{ tmax: number; tmin: number; precipMm: number }> }; changed?: Changed };
 /**
  * Each species' English vernacular names, kept from its dossier while the index is made: the common name is chosen by
  * `englishNames`'s rule, which sets back a name naming another genus of the corpus, and the corpus's genera are known
@@ -847,7 +849,7 @@ function indexEntry(d: Dossierish, held?: HeldNames | null): IndexEntry & { stat
   if (low !== undefined) c5.low++;
   if (first) { if (was !== undefined && first === was) c5.carried++; else c5.fromDossier++; }
   // The names with the other spellings the search alone reads (`indexNames`; round sixty-nine; triage-68 N2, S-F2).
-  return { status: d.name.status, key: d.key, ...(d.ids?.gbif != null ? { gbif: d.ids.gbif } : {}), slug: d.slug, name: d.name.scientific, family: d.name.family, ...indexNames(d.name.vernacular, { genus, older: olderOf.get(d.key) }), origin: d.distribution.native.map((n) => n.name), thumb, ...(credit ? { credit } : {}), photos, open: d.occurrences.nOpenInRange, climate: d.climate.status, ...(syn.length ? { syn } : {}), ...(older.length ? { older } : {}), ...(kew.length ? { kew } : {}), ...(merged.length ? { merged } : {}), ...(gname ? { gname } : {}), ...(changed ? { changed } : {}), ...(rd !== undefined ? { rd } : {}), ...(low !== undefined ? { low, ...(isPartSea((d.climate as { landFraction?: number }).landFraction) ? { sea: 1 as const } : {}) } : {}), ...(recordsOf(d.climate) !== undefined ? { rec: recordsOf(d.climate) } : {}), ...hy, ...kind, ...(first ? { first } : {}) };
+  return { status: d.name.status, key: d.key, ...(d.ids?.gbif != null ? { gbif: d.ids.gbif } : {}), slug: d.slug, name: d.name.scientific, family: d.name.family, ...indexNames(d.name.vernacular, { genus, older: olderOf.get(d.key) }), origin: d.distribution.native.map((n) => n.name), thumb, ...(credit ? { credit } : {}), photos, open: d.occurrences.nOpenInRange, climate: d.climate.status, ...(syn.length ? { syn } : {}), ...(older.length ? { older } : {}), ...(kew.length ? { kew } : {}), ...(merged.length ? { merged } : {}), ...(gname ? { gname } : {}), ...(changed ? { changed } : {}), ...(rd !== undefined ? { rd } : {}), ...(low !== undefined ? { low, ...(isPartSea((d.climate as { landFraction?: number }).landFraction) ? { sea: 1 as const } : {}) } : {}), ...(d.occurrences.part ? { part: 1 as const } : {}), ...(recordsOf(d.climate) !== undefined ? { rec: recordsOf(d.climate) } : {}), ...hy, ...kind, ...(first ? { first } : {}) };
 }
 
 /**
@@ -3783,8 +3785,13 @@ async function main() {
       // by it answers with them (round eighty-six, final review M1: a DOUBTFUL one is its own taxon and accepted key, and
       // the download held its records under neither the variety's key nor any key the receiving page reads).
       const withUnder = withKeysUnder(infraKeys);
+      // Round 382: the most recorded species, each read from a download of its own (`most-recorded.ts`), and the other keys
+      // the sample's pages read from this one, taken at the sample's share.
+      const listedMost = mostRecorded(), thin = { oneIn: listedMost.sample.oneIn, keys: thinnedKeys(listedMost, (k) => extraKeys.get(k) ?? []) };
+      const pageKeys = new Set<number>([...(wanted ?? []), ...whole.flatMap((p) => (p.key ? [p.key, ...(extraKeys.get(p.key) ?? []).map((x) => x.key)] : [])), ...[...kewWanted.keys(), ...before.kew].flatMap((id) => (kewExtra.get(`k${id}`) ?? []).map((x) => x.key))]);
+      const most = await loadMostRecorded(bulkDir, listedMost, pageKeys, withUnder);
       // 2000: the cap --fill sample counts against, OCC_SAMPLE_CAP (round 344); r70b2 reads this line as written.
-      const [wcvp, loaded] = await Promise.all([loadWcvp(bulkDir, [...names, ...olderGenera], fixtures ? undefined : scanDossiers().map((e) => e.name)), loadOccurrences(bulkDir, 2000, wanted, withUnder, { cache: args.includes('--no-bulk-cache') ? 'off' : dryRun ? 'read' : 'readwrite' })]);
+      const [wcvp, loaded] = await Promise.all([loadWcvp(bulkDir, [...names, ...olderGenera], fixtures ? undefined : scanDossiers().map((e) => e.name)), loadOccurrences(bulkDir, 2000, wanted, withUnder, { cache: args.includes('--no-bulk-cache') ? 'off' : dryRun ? 'read' : 'readwrite', thin })]);
       if (renew) {
         renewBefore = loaded?.occ.day;
         console.log(renewBefore ? `  --renew: every page built before ${renewBefore}, the day GBIF made the download, is built again; a page built since is kept` : '  --renew: no download read, or none whose day is known, so no page is built again for it');
@@ -3820,7 +3827,7 @@ async function main() {
       // The download's photographs are files, not a network extra: a re-derivation reads them and merges them in.
       if (mediaFromFiles) skip.splice(0, skip.length, ...skip.filter((x) => x !== 'gbif.media'));
       bulkStats = bf.stats;
-      f = bf;
+      f = most.size ? mostFetcher(bf, most, bf.stats) : bf;
     }
     for (const p of unique) jobs.push({ name: p.name, key: p.key, fetcher: f });
     // The species without a GBIF key (round seventy-nine): Kew's file is what they are built from, so `--bulk` is needed.
@@ -3880,6 +3887,8 @@ async function main() {
   // The pages this offline run left with a range source not asked, carried or not (round eighty-seven; the review's S3):
   // counted for the end's line, which points to --list-offline (the list itself is read from the dossiers on disk).
   let offlineLeft = 0;
+  // Round 382: the pages whose range, records and climate this build did not read again, and those it held (`uneven.ts`).
+  const notReadAgain: NotReadAgain[] = [], heldPages: NotReadAgain[] = [], ownRead = { sample: 0, native: 0 };
   // What the institution rule left out across this build, and the climate beside the build before (round seventy-nine, Q).
   const instEffect = new InstitutionEffect();
   // A species kept clean is not built, so the batches are not asked for it.
@@ -4080,6 +4089,14 @@ async function main() {
     // across a schema bump (photographs, summary, identifiers and literature keep their shape; the derivation does not).
     const legacyPath = d.ids.gbif != null ? `${outDir}/s/v${DOSSIER_V - 1}/${d.ids.gbif}.json` : null;
     const prevPath = existsSync(path) ? path : legacyPath && existsSync(legacyPath) ? legacyPath : null;
+    // Round 382: a reading that weighs some regions far more than others is not written (a fill writes no climate, and goes on).
+    if (r.uneven && !ground && !notesFill && !ecoFill) {
+      const p = { name: d.name.scientific, key: String(d.key), why: r.uneven };
+      heldPages.push(p);
+      say(heldSaid(p));
+      continue;
+    }
+    let notAgain = '';
     let prevFile: typeof d | null = null;
     if (prevPath) {
       const prev = JSON.parse(readFileSync(prevPath, 'utf8')) as typeof d;
@@ -4149,7 +4166,11 @@ async function main() {
       const coreRefused = ['gbif.occurrences', 'wcvp.distribution'].filter((k) => ['refused', 'error'].includes(d.upstream[k]?.status ?? '') || d.upstream[k]?.status === 'skipped');
       // Never the records of another key, nor records for a page with no key to read them under (round eighty-four, D4:
       // Xanthoceras sorbifolium carried the records of GBIF's 9479204, a grass, after it lost that key): `carry-core.ts`.
-      if (carriesCore(prev, d, rederive)) {
+      const carried = carriesCore(prev, d, rederive);
+      const unasked = coreRefused.map((k) => `${k} ${d.upstream[k]?.status}${d.upstream[k]?.detail ? `: ${d.upstream[k]!.detail}` : ''}`).join('; ');
+      // A page with no key to read records under was read as far as it can be (`noKeyToAsk`, offline-list.ts).
+      if (coreRefused.length && !(d.ids.gbif == null && d.occurrences.unread)) { notReadAgain.push({ name: d.name.scientific, key: String(d.key), why: unasked }); notAgain = keptSaid(unasked, carried); }
+      if (carried) {
         d.distribution = prev.distribution;
         d.occurrences = prev.occurrences;
         d.centroid = prev.centroid;
@@ -4277,6 +4298,7 @@ async function main() {
     figuresTally.add(d);
     d.changed = stampOnBuild(d, prevFile, sha1);
     if (offline && offlineWhy(d, RANGE_RULE)) offlineLeft++;
+    if (d.occurrences.part && !notAgain) ownRead[d.occurrences.part]++;
     mkdirSync(path.slice(0, path.lastIndexOf('/')), { recursive: true });
     writeAtomic(path, JSON.stringify(d));
     if (!fixtures && d.ids.gbif != null) diskIds().set(d.ids.gbif, d.key);
@@ -4287,7 +4309,7 @@ async function main() {
     const inRange = d.occurrences.nOpenInRange + d.occurrences.nRestrictedInRange;
     // Every record outside it, one or more, as the page says it (round seventy-two, B10: 49 of 64 such pages never reached the log).
     const disagree = !inRange && d.occurrences.rangeTested && d.occurrences.nOutsideRange ? outsideLog(d.occurrences.nOutsideRange) : '';
-    say(`✓ ${d.name.scientific} [${d.key}] ${d.photos.length} photos, ${d.occurrences.nOpenInRange} open/${d.occurrences.nRestrictedInRange} restricted in range, climate ${d.climate.status}${disagree}${refusedSrcs.length ? ' — refused: ' + refusedSrcs.join(', ') : ''} (${got.ms} ms)`);
+    say(`✓ ${d.name.scientific} [${d.key}] ${d.photos.length} photos, ${d.occurrences.nOpenInRange} open/${d.occurrences.nRestrictedInRange} restricted in range, climate ${d.climate.status}${disagree}${refusedSrcs.length ? ' — refused: ' + refusedSrcs.join(', ') : ''}${notAgain} (${got.ms} ms)`);
     thisRun.set(d.key, indexEntry(d, held));
     built++;
     if (skip.includes('inat') && !d.ids.inat) inatLeft++;
@@ -4357,7 +4379,9 @@ async function main() {
   if (!fixtures && built && rekeyDisk()) thisRun.clear();
   // The losses, on each page as it is now written: after Kew's names and the page's id (round eighty-seven).
   if (pendingDrops.length && !fixtures) onDiskIds = null;
+  // A page held is read by the owner before any upload, as a loss is.
   const drops = dropsAsWritten(pendingDrops, (p) => readWritten(p.key, p.gbif), held);
+  drops.push(...heldPages.map((p) => `${p.name} [${p.key}]: held, not written: ${p.why}`));
   if (fixtures && built) fixtureIds(thisRun);
   // The index is every dossier on disk, this run's entries fresh, then sorted.
   const index: IndexEntry[] = fixtures ? [...thisRun.values()] : scanDossiers(true).map((e) => thisRun.get(e.key) ?? e);
@@ -4387,10 +4411,12 @@ async function main() {
   // or none to carry. The list is --list-offline's, from the dossiers on disk (the review's S2: a walk that stopped and was
   // resumed lost its first part's pages when the run wrote it at its end).
   if (offlineLeft) console.log(`  ${offlineLeft} page${offlineLeft === 1 ? '' : 's'} built in this run had a source of the range not asked offline (the rows say which; the range, records and climate of the build before kept where it had them): list every such page on disk with --list-offline (→ ${OFFLINE_LIST}), then build them online with --keys ${OFFLINE_LIST} --grid climate --bulk bulk`);
+  if (ownRead.sample || ownRead.native) console.log(`  the most recorded species: ${ownRead.sample} pages read from one in forty of GBIF's records, ${ownRead.native} from all of them in their native countries`);
+  for (const l of keptEnd(notReadAgain, heldPages)) console.log(`  ${l}`);
   if (drops.length) {
     writeFileSync('drops.txt', drops.join('\n') + '\n');
     const species = new Set(drops.map((x) => x.replace(/\]:.*$/, ''))).size;
-    console.error(`\n${species} species lost what the build before had (photographs, an identifier, the summary or the range lost, a source turned refused, failed or nothing, identifiers kept twice) → drops.txt. Read it before any upload:\n${drops.slice(0, 20).map((x) => `  ${x}`).join('\n')}${drops.length > 20 ? '\n  …' : ''}`);
+    console.error(`\n${species} species lost what the build before had (photographs, an identifier, the summary or the range lost, a source turned refused, failed or nothing, identifiers kept twice, or a reading held) → drops.txt. Read it before any upload:\n${drops.slice(0, 20).map((x) => `  ${x}`).join('\n')}${drops.length > 20 ? '\n  …' : ''}`);
     process.exitCode = 1;
   } else if (existsSync('drops.txt')) unlinkSync('drops.txt');
 }
