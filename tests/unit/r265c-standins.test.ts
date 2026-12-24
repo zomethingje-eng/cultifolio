@@ -47,17 +47,19 @@ describe('r265c 2: what it does', () => {
     let watcher: ((ms: unknown[], o: { disconnect: () => void }) => void) | null = null;
     let disconnected = false;
     let tick: (() => void) | null = null;
+    let relaid = 0;
     const links: { cfK?: number; addEventListener: (t: string, f: () => void) => void; fire?: () => void }[] = [];
     const doc = {
       body: null as unknown,
       documentElement: {},
-      fonts: { forEach: (fn: (f: Face) => void) => faces.forEach(fn) },
+      fonts: { forEach: (fn: (f: Face) => void) => faces.forEach(fn), add: () => { relaid++; } },
       querySelectorAll: () => links
     };
     runInNewContext(line, {
       window: { CSS: {} },
       CSS: { supports: (p: string) => gecko && p === '-moz-appearance' },
       document: doc,
+      FontFace: class {},
       setInterval: (f: () => void, ms: number) => { expect(ms).toBe(100); tick = f; return 1; },
       clearInterval: () => { tick = null; },
       MutationObserver: class { constructor(cb: typeof watcher) { watcher = cb; } observe() {} }
@@ -66,6 +68,7 @@ describe('r265c 2: what it does', () => {
       asked, faces, face, links, doc,
       grow: () => watcher?.([], { disconnect: () => (disconnected = true) }),
       watching: () => !!watcher && !disconnected,
+      relaid: () => relaid,
       looks: (n: number) => { for (let i = 0; i < n; i++) tick?.(); return tick !== null; }
     };
   }
@@ -87,6 +90,18 @@ describe('r265c 2: what it does', () => {
   });
   // Round 387. As a further sheet arrives Firefox may drop every face it had opened and list them anew, unopened; nothing asked again, and the
   // stand-ins came only when the web faces landed or gave up: the front page grew 2 to 20 px shorter then (r387a FAILED in Firefox).
+  // Opened again, Firefox left a block or two in lines it had measured before (888.8 px where the page ends at 887.3; a line and more on
+  // GitHub's Linux); a face added has the whole page laid out anew. Only when something was opened: never on an idle look.
+  it('in Gecko: once the reopened faces are in, one face is added, and none when nothing was asked for', async () => {
+    const w = world(true);
+    w.faces.push(w.face('Source Serif 4 Fallback Georgia'), w.face('Source Sans 3 Fallback Roboto', 'unloaded', true));
+    w.looks(1); expect(w.relaid()).toBe(0);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(w.relaid()).toBe(1);
+    w.faces.forEach((f) => { f.status = 'loaded'; }); w.looks(3);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(w.relaid()).toBe(1);
+  });
   it('in Gecko: faces dropped after the last sheet has loaded are asked for again, for ten seconds', () => {
     const w = world(true);
     w.faces.push(w.face('Source Serif 4 Fallback Georgia'), w.face('Source Serif 4'));

@@ -2,7 +2,7 @@
  * Round 387 (Design's reply 16): a page keeps the letters it was first drawn in, and the site's come with the next page.
  *
  * 1. With the site's fonts held back, the front page and a species page are drawn in the stand-ins, and nothing on them moves
- *    when the fonts are let through: every block stands where it stood (in Firefox within 4 px, a quarter of a line).
+ *    when the fonts are let through: every block stands where it stood (to a pixel).
  *    r387a 2, Chromium's: the browser's own layout-shift reading below the bar is 0 over that whole first load, before the fonts and after.
  * 2. The next page, reached by a link and with no reload, is drawn in the site's faces.
  *
@@ -26,9 +26,13 @@ const blocks = (page: Page) => page.evaluate(() => [...document.querySelectorAll
 const twoFrames = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 for (const [path, next] of [['/', '/about'], ['/species/copiapoa-cinerea', '/']] as const) for (const width of [390, 1280]) {
-  test(`r387a: ${path} at ${width} px stands still when the fonts land, and the next page is in the site's faces`, async ({ browser, baseURL, browserName }) => {
+  test(`r387a: ${path} at ${width} px stands still when the fonts land, and the next page is in the site's faces`, async ({ browser, baseURL }) => {
     test.setTimeout(60_000);
     const ctx = await browser.newContext({ baseURL, viewport: { width, height: 844 }, locale: 'en-GB', serviceWorkers: 'block' });
+    await ctx.addInitScript(() => {
+      const w = window as unknown as { __taken: number }, load = FontFace.prototype.load; w.__taken = 0;
+      FontFace.prototype.load = function () { return load.call(this).then((f) => { if (/^"?Source /.test(f.family) && !f.family.includes(' Fallback ')) w.__taken++; return f; }); };
+    });
     let release!: () => void;
     const held = new Promise<void>((r) => { release = r; });
     let landed = 0;
@@ -49,13 +53,13 @@ for (const [path, next] of [['/', '/about'], ['/species/copiapoa-cinerea', '/']]
       await twoFrames(page); await twoFrames(page);
       expect(landed).toBeGreaterThan(1);
       const after = await blocks(page);
-      // Firefox drops its opened stand-ins once as the last sheet arrives; reopened at once, it leaves a block or two 1 px taller until the
-      // next layout, 3 px by the foot of the page. A line wrapped anew is 16 px and more. The other engines stand exactly still.
-      if (browserName === 'firefox') {
-        const n = (b: string) => b.split(' ').slice(1).map(Number);
-        expect(after.map((b) => b.split(' ')[0])).toEqual(before.map((b) => b.split(' ')[0]));
-        expect(after.filter((b, i) => n(b).some((v, j) => Math.abs(v - n(before[i])[j]) > 4)), 'no block moved by a line').toEqual([]);
-      } else expect(after, 'no block moved or changed its height').toEqual(before);
+      // Said as pairs, so a run elsewhere says what moved. A pixel is a rounding; a line wrapped anew is 16 px and more.
+      const n = (b: string) => b.split(' ').slice(1).map(Number);
+      expect(after.length).toBe(before.length);
+      expect(before.flatMap((b, i) => (n(b).some((v, j) => Math.abs(v - n(after[i])[j]) > 1) ? [`${b} -> ${after[i]}`] : [])), 'no block moved or changed its height').toEqual([]);
+      // The faces are taken again once the page's fonts are in, and wait for the next page (counted by the init script).
+      await page.waitForFunction(() => (window as unknown as { __taken: number }).__taken >= 3, undefined, { polling: 50 });
+      expect(await drawnIn(page), 'still the stand-ins on this page').toEqual([]);
       // The next page, by the site's own link: no new document.
       await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; });
       await page.evaluate((to) => { const a = document.createElement('a'); a.href = to; a.textContent = 'on'; document.querySelector('main')!.appendChild(a); a.click(); }, next);

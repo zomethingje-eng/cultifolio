@@ -14,7 +14,7 @@
   import { vault } from '$lib/db/open';
   import { onTakeOver, onArrival } from '$lib/ui/take-over';
   import { afterNavigate, goto, onNavigate } from '$app/navigation';
-  import { bringFaces } from '$lib/ui/faces';
+  import { addFaces, takeFaces } from '$lib/ui/faces';
   import { browser, version } from '$app/environment';
   import CompareBar from '$lib/ui/CompareBar.svelte';
   import InstallBar from '$lib/ui/InstallBar.svelte';
@@ -407,7 +407,8 @@
   /** Pages this session has viewed: the first load and each move to another address. */
   let sessionViews = 0;
   // A face that missed the page before is drawn from the next one on (round 387).
-  onNavigate(() => bringFaces());
+  onNavigate(() => addFaces()); // at once: no page change waits for a face
+  afterNavigate(() => { void takeFaces(); });
   let viewedPath: string | null = null;
   /** The worker registered when `registerNow` says so for this page and this device. */
   function considerWorker(path: string) {
