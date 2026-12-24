@@ -9,6 +9,7 @@ import { cloudListKey, cloudListRefusal } from '$lib/server/crawl-limit';
 import { placeDrawn } from '$lib/server/drawn';
 import { withShellTitle } from '$lib/server/shell-title';
 import { fontPreloads, withFontLink, withFontPreload } from '$lib/server/font-preload';
+import { LateScripts } from '$lib/server/script-preload';
 
 /**
  * A species page is public content rendered in the reader's units and hemisphere, which is why its own header is
@@ -243,10 +244,12 @@ export const handle: Handle = async ({ event, resolve }) => {
   // A page's markup drawn for its HTML alone goes into its marks' places as the HTML is sent (round eighty-three; the
   // species page's weight, $lib/server/drawn).
   let drawn = false; // whether the server drew the page, so that it sets text in the faces at once
-  const res = await resolve(event, { transformPageChunk: ({ html }) => { const out = withFontPreload(withShellTitle(placeDrawn(html, event.locals?.drawn), event.url.pathname), fontPreloads(event.url.pathname)); drawn ||= out.includes('rel="preload" as="font"'); return out; } });
+  const scripts = new LateScripts(); // round 390: a drawn page's scripts are asked for after its text, sheets and faces
+  const res = await resolve(event, { preload: scripts.preload, transformPageChunk: ({ html }) => { const out = withFontPreload(withShellTitle(placeDrawn(html, event.locals?.drawn), event.url.pathname), fontPreloads(event.url.pathname)); drawn ||= out.includes('rel="preload" as="font"'); return scripts.inPage(out); } });
   // A response taken from the edge cache (the names route returns its hit as it is) has immutable headers in Workers, and
   // setting one throws, which SvelteKit turned into a 500 on every repeated lookup (round seventeen, 1). A copy is mutable.
   const r = policy(new Response(res.body, res));
+  scripts.inHeader(r.headers);
   if (drawn) withFontLink(r.headers, event.url.pathname);
   // The sync answers carry the server's clock: the device's clock correction reads it, and a dev server sends none, so
   // the correction could not be tested end to end before (round fifty-two, 1). The edge sets it anyway; this is the same clock.

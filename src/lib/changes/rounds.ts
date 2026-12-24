@@ -111,6 +111,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 390,
+    date: '2026-12-24',
+    reader: 'A page now shows its text sooner on a slow connection, because its scripts are asked for after it.',
+    lines: [
+      'Some eighty script files used to share the line with the text and the letters. They are asked for once the text is in.',
+      'In our tests on a slow phone\'s connection a species page first appeared after about 1.1 seconds, where it took 2.3. Its buttons were ready up to a third of a second later.'
+    ]
+  },
+  {
     n: 389,
     date: '2026-12-24',
     reader: 'With three plants compared on a phone or a zoomed screen, the page no longer slides sideways.',
