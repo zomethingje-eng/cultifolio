@@ -74,7 +74,6 @@
   import { citedNote, rangeNote, olderNames, summaryOlderName, alsoCalledOrder } from '$lib/ui/ref/notes';
   import { wasLine, gbifNameLine, plainWords } from '$lib/ui/ref/was-words';
   import { firstSentences, clip, debrisWords } from '$core/text';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { cultivationSheet, CARD_ORDER } from '$core/sheet';
   import { lapseSetAside } from '$core/lapse';
   import { collection } from '$lib/db/open';
@@ -406,11 +405,6 @@
     else if (climateOk && climRecs < 12) t += ` Under a dozen records behind the climate.`;
     if (!climateOk) t += d.climate.status === 'pending' ? ' No climate across the range yet: the habitat climate is pending.' : d.climate.status === 'refused' ? ` No climate across the range: ${climDetail ? detailSentence(climDetail, '').replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase()) : 'the climate source did not answer'}.` : ' No climate across the range is derived for this species.';
     return { tone: 'ok', text: t };
-  });
-  $effect(() => {
-    // Round 184 (68.18): the trail is the page's family and genus, each its browse page, not the front page.
-    setCrumb([...(d.name.family ? [{ label: d.name.family, href: `/family/${slugify(d.name.family)}` }] : []), { label: genusName, href: `/genus/${genusSlug}` }, { label: d.name.scientific }]);
-    return () => setCrumb([]);
   });
   // The collection lives in the browser; the page renders on the server. This island lights up after load.
   onMount(() => {

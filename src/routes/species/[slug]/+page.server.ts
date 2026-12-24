@@ -414,6 +414,9 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   };
   const rlv = redListView(redList, { prediction: d.risk?.status === 'ok', cites: !!d.cites && ['ok', 'none', 'undecided'].includes(d.cites.status) });
   return {
+    /** Round 388: the top bar's trail, the page's family and genus, each its browse page (round 184), and its name. Named here, so
+     *  the server draws the bar as it stays; set by the page as it started, it pushed the search field aside. */
+    trail: [...(d.name.family ? [{ label: d.name.family, href: `/family/${slugify(d.name.family)}` }] : []), { label: genus, href: `/genus/${slugify(genus)}` }, { label: d.name.scientific }],
     places,
     ...spots,
     regionSlugs,

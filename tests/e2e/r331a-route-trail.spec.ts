@@ -42,7 +42,8 @@ const FIXTURE: Row[] = [
   ['sowing', 's1', 'no', 'S2026-001'], ['sowing', 's1', 'taxonName', 'Copiapoa cinerea'], ['sowing', 's1', 'method', 'seed'], ['sowing', 's1', 'sown', '2026-11-01'], ['sowing', 's1', 'count', 12], ['sowing', 's1', 'status', 'active'],
 ];
 const FIXED = ['/about/corrections', '/about/data', '/about/formats', '/about/how', '/about/posting', '/about/privacy', '/about/questions', '/changes', '/backup', '/labels', '/sync',
-  '/plants/flowering', '/plants/gone', '/plants/import', '/plants/new', '/plants/report', '/plants/walk', '/propagation/new', '/propagation/offer', '/compare', '/desk'];
+  '/plants/flowering', '/plants/gone', '/plants/import', '/plants/new', '/plants/report', '/plants/walk', '/propagation/new', '/propagation/offer', '/compare', '/desk',
+  '/species/copiapoa-cinerea']; // round 388: its trail comes with the page's data; before, 1 to 3 FAILED on it (no trail at the first frame) and 4 at 1280 (the search field, 0.002)
 /** The held pages, and what their trail says at rest. */
 const HELD: Array<[string, RegExp]> = [
   ['/plants/p1', /2026-0001 · Copiapoa cinerea/], ['/plants/p1/report', /Report/], ['/propagation/s1', /S2026-001 · Copiapoa cinerea/],

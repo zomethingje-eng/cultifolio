@@ -29,7 +29,7 @@ r265e and r63u measure in the site's faces taken by the test
 (`tests/e2e/helpers/faces.ts`). r331a 4b asks that held fonts move nothing in the bar, and proves its watcher with the old `swap` put back.
 
 **Found, not of this round:** a species page's bar is drawn by the server without its trail and back link, which appear as the page starts, and the search field makes room for them: a layout shift of 0.002 at 1,280 px, with
-the fonts held or not. Live before this round, on genus pages too. Round 331 gave the server only the trails an address fixes. For the next round.
+the fonts held or not. Live before this round. Round 331 gave the server only the trails an address fixes. For the next round.
 
 **Design's reply 17:** the stand-ins need no change; a species page with the serif in the site's face and the sans in the device's own is acceptable for one page; Firefox's 1 to 3 px accepted; the round may go live. Not
 seen by anyone: an Android phone's own serif.

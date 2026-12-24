@@ -4,7 +4,7 @@
   import { app } from '$lib/ui/started';
   import '$lib/ui/theme.css';
   import { page, updated, navigating } from '$app/state';
-  import { crumb, routeCrumb } from '$lib/ui/crumb.svelte';
+  import { crumb, routeCrumb, type CrumbPart } from '$lib/ui/crumb.svelte';
   import { onMount, tick } from 'svelte';
   import SiteSearch from '$lib/browse/SiteSearch.svelte';
   import { sync } from '$lib/db/open';
@@ -676,7 +676,8 @@
   // Round 331: until (or unless) the page sets its trail, the route's own, which the server draws too (crumb.svelte.ts); a
   // held one (a plant's, a batch's, a space's, whose name only the device has) keeps a fixed width, so the name moves nothing.
   const fromRoute = $derived(routeCrumb(page.route.id, page.params as Record<string, string>, page.url));
-  const parts = $derived(crumb.parts.length ? crumb.parts : fromRoute.parts);
+  // Round 388: a species page's, whose names are the reference's, comes with the page's own data (its +page.server.ts).
+  const parts = $derived(crumb.parts.length ? crumb.parts : ((page.data as { trail?: CrumbPart[] }).trail ?? fromRoute.parts));
   const held = $derived(fromRoute.held);
   const isDetail = $derived(parts.length > 1);
   const back = $derived(isDetail ? (parts[parts.length - 2]?.href ?? '/') : null);

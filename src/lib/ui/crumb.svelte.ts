@@ -39,8 +39,7 @@ export const FIXED_TRAIL_ROUTES = Object.keys(TRAILS);
  * The trail as far as the route says it, and whether it is held: a trail whose last label is the grower's record, which only
  * the device has (a plant, a batch, a space). The server draws a held trail's first part, the back link and an empty last
  * label, and the bar gives a held trail a fixed width (+layout.svelte), so the name's arrival at start moves nothing beside it;
- * the page's own setCrumb then fills it in. Any other route has no trail here (the species page sets its own, round 331's
- * record).
+ * the page's own setCrumb then fills it in. Any other route has no trail here (a species page's comes with its data, round 388).
  */
 export function routeCrumb(id: string | null, params: Record<string, string>, url: URL): { parts: CrumbPart[]; held: boolean } {
   if (id && TRAILS[id]) return { parts: TRAILS[id], held: false };

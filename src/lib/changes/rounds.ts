@@ -111,6 +111,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 388,
+    date: '2026-12-24',
+    reader: 'A species page\'s top bar arrives whole, so the search box no longer moves as the page starts.',
+    lines: [
+      'The family, the genus, the plant\'s name and the back arrow in the top bar used to appear a moment after the page, and pushed the search box aside.',
+      'They now come with the page itself.'
+    ]
+  },
+  {
     n: 387,
     date: '2026-12-24',
     reader: 'The first page you open stays still while the site\'s letters arrive, and they are asked for sooner.',

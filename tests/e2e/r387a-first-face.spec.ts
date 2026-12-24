@@ -3,7 +3,7 @@
  *
  * 1. With the site's fonts held back, the front page and a species page are drawn in the stand-ins, and nothing on them moves
  *    when the fonts are let through: every block stands where it stood (to a pixel).
- *    r387a 2, Chromium's: the browser's own layout-shift reading below the bar is 0 over that whole first load, before the fonts and after.
+ *    r387a 2, Chromium's: the browser's own layout-shift reading is 0 over that whole first load, before the fonts and after.
  * 2. The next page, reached by a link and with no reload, is drawn in the site's faces.
  *
  * On f94b6f86 1 FAILED (the faces were swapped in), and with `font-display: optional` alone 2 FAILED in Chromium, WebKit and
@@ -71,15 +71,14 @@ for (const [path, next] of [['/', '/about'], ['/species/copiapoa-cinerea', '/']]
 }
 
 for (const path of ['/', '/species/copiapoa-cinerea']) {
-  test(`r387a 2: ${path}, the fonts held, reads no layout shift below the bar over its first load, nor when they land`, chromiumOnly('the layout-shift reading is Chromium\'s alone; r387a asks every engine that no block moves'), async ({ browser, baseURL }) => {
+  test(`r387a 2: ${path}, the fonts held, reads no layout shift over its first load, nor when they land`, chromiumOnly('the layout-shift reading is Chromium\'s alone; r387a asks every engine that no block moves'), async ({ browser, baseURL }) => {
     test.setTimeout(60_000);
     for (const width of [390, 1280]) {
       const ctx = await browser.newContext({ baseURL, viewport: { width, height: 844 }, locale: 'en-GB', serviceWorkers: 'block' });
       await ctx.addInitScript(() => {
         const w = window as unknown as { __shifts: string[] }; w.__shifts = [];
-        // Not counted: the bar's own. A species page's trail is set as the page starts, not by the server (round 331 drew only the trails an
-        // address fixes), and the search field makes room for it: 0.002 at 1280 px, the same with the fonts let through. Under 0.0005 reads as 0.
-        new PerformanceObserver((l) => { for (const e of l.getEntries() as Array<PerformanceEntry & { value: number; sources?: Array<{ node?: Node | null }> }>) if (e.value >= 0.0005 && !(e.sources?.length && e.sources.every((s) => s.node instanceof Element && s.node.closest('#topbar')))) w.__shifts.push(`${Math.round(e.startTime)} ms ${e.value.toFixed(4)} ${(e.sources ?? []).map((s) => (s.node instanceof Element ? s.node.outerHTML : s.node?.textContent ?? '').slice(0, 60)).join(' | ')}`); }).observe({ type: 'layout-shift', buffered: true });
+        // Under 0.0005 reads as 0 to three places. Until round 388 the species page's search field moved at 1280 px (0.002) as its trail came.
+        new PerformanceObserver((l) => { for (const e of l.getEntries() as Array<PerformanceEntry & { value: number; sources?: Array<{ node?: Node | null }> }>) if (e.value >= 0.0005) w.__shifts.push(`${Math.round(e.startTime)} ms ${e.value.toFixed(4)} ${(e.sources ?? []).map((s) => (s.node instanceof Element ? s.node.outerHTML : s.node?.textContent ?? '').slice(0, 60)).join(' | ')}`); }).observe({ type: 'layout-shift', buffered: true });
       });
       let release!: () => void;
       const held = new Promise<void>((r) => { release = r; });

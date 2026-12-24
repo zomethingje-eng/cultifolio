@@ -2,8 +2,8 @@
  * Round 331: the header's trail from the route, which the server draws (src/lib/ui/crumb.svelte.ts).
  * - Every fixed trail's route exists, and its page no longer sets a trail of its own (one place, so the server's and the
  *   started page's trails cannot differ).
- * - Every page that still sets a trail is a held route's (the device's name for its last part) or the species page (session
- *   1's, round 331's record).
+ * - Every page that still sets a trail is a held route's (the device's name for its last part). The species page did until round
+ *   388; its trail comes with its data now, from the server.
  * - A held trail has its first part, an empty last label and the back link's target; a plant's report says "Loss report"
  *   from ?kind=loss; a photo round names its space's place only when it has one.
  */
@@ -30,10 +30,10 @@ describe('r331b: the trail from the route', () => {
       for (const p of parts.slice(0, -1)) expect(p.href, id).toMatch(/^\//);
     }
   });
-  it('the pages that still set a trail are the held routes\' and the species page', () => {
+  it('the pages that still set a trail are the held routes\'', () => {
     const setting = pages('src/routes').filter((p) => /setCrumb\(/.test(readFileSync(p, 'utf8'))).map(routeOf).sort();
-    expect(setting).toEqual(['/places/[id]', '/plants/[acc]', '/plants/[acc]/report', '/plants/round', '/propagation/[id]', '/propagation/[id]/report', '/species/[slug]']);
-    for (const id of setting.filter((s) => s !== '/species/[slug]' && s !== '/plants/round')) expect(routeCrumb(id, { acc: 'x', id: 'x' }, u('/')).held, id).toBe(true);
+    expect(setting).toEqual(['/places/[id]', '/plants/[acc]', '/plants/[acc]/report', '/plants/round', '/propagation/[id]', '/propagation/[id]/report']);
+    for (const id of setting.filter((s) => s !== '/plants/round')) expect(routeCrumb(id, { acc: 'x', id: 'x' }, u('/')).held, id).toBe(true);
     expect(routeCrumb('/species/[slug]', { slug: 'x' }, u('/')).parts).toEqual([]);
   });
   it('a held trail: the first part, an empty last label, the back link\'s target', () => {
