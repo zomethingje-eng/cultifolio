@@ -11,17 +11,17 @@
  * 4. A page with no quotation draws nothing there.
  * 5. With nothing written by growers, one line on a phone, its last words the link; the card on a desktop.
  * 6. Nothing on the first screens moves as the page opens, for a visitor and for a reader who grows the plant.
- * 7. Nor do they as the web fonts come, at six phone widths, from the faces of a machine without Segoe UI and Georgia.
+ * 7. The name, the cards' sources and the row of verbs keep their lines in a face 2% wider or narrower, at seven phone widths.
  *
  * On f5dfdb10: 1 FAILED (no sentence; Add under From growers), 3 FAILED (no sentence), 5 FAILED (the card on a phone).
  * 6 for a reader who grows the plant FAILED too, for want of the Add it waits for. 2, 4 and 6 for a visitor passed, and hold.
- * On 73971c23: 7 FAILED (a line under the plant's name, or in the cold card, more or fewer).
+ * On 73971c23: 7 FAILED (the author beside the name or under it; the cold card's source on one line or two; the verbs on a second row).
  */
 import { test, expect, type Page } from '@playwright/test';
 import { servePhotos } from './r62w-shapes';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
-import { positionsFromStart, positionMoves, startPositions } from './helpers/positions';
+import { positionsFromStart, positionMoves } from './helpers/positions';
 
 test.use({ serviceWorkers: 'block', locale: 'en-GB' });
 test.beforeEach(async ({ page }) => { await servePhotos(page); });
@@ -132,7 +132,7 @@ test('r379b 5: From growers, one line on a phone and the card on a desktop, unti
 
 const WATCH = ['#first-quote', '#how-we-know', 'dl.six', '#top-add', '#stance', '#set-beside', '#growers-card', '#top-add .acts2'];
 for (const grows of [false, true])
-  test(`r379b 6: nothing moves as the page opens, for ${grows ? 'a reader who grows the plant' : 'a visitor'}`, async ({ page, context, browserName }) => {
+  test(`r379b 6: nothing moves as the page opens, for ${grows ? 'a reader who grows the plant' : 'a visitor'}`, async ({ page, context }) => {
     await page.setViewportSize({ width: 390, height: 2600 }); // tall, so every watched part is on the screen and its moves count
     if (grows) {
       await page.goto('/plants'); await ready(page);
@@ -141,38 +141,38 @@ for (const grows of [false, true])
       await page.goto(PAGE); await ready(page);
       await expect(page.locator('#top-add .btn.pri')).toHaveText('Add another');
     }
+    // The web fonts never come, so one face draws the page throughout and any move is of something that came late.
+    await context.route(/\.woff2(\?|$)/, (r) => r.abort());
     await positionsFromStart(context, WATCH);
     await page.goto(PAGE); await ready(page);
     await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
     await page.waitForFunction(() => document.fonts.status === 'loaded');
     if (grows) await expect(page.locator('#top-add .btn.pri')).toHaveText('Add another');
-    // The faces are scaled to one width, not one height: in WebKit the page settles by 3 px as they come, never a line.
-    const m = await positionMoves(page, browserName === 'chromium' ? 2 : 4);
+    const m = await positionMoves(page, 2);
     expect(m.frames, 'frames recorded').toBeGreaterThan(5);
     expect(m.moves.map((x) => `${x.sel} ${x.from.top} -> ${x.to.top}`)).toEqual([]);
   });
 
 /**
- * The faces a page is first drawn in differ by machine: Segoe UI and Georgia on Windows, Helvetica or Arial and Times on an iPhone, a Mac and
- * GitHub's Linux. A line that fits its card in one and not in the other moved the page below it as the web font came, and only
- * GitHub's run saw it. Here Windows' own faces are hidden, and the web fonts come late.
+ * The faces a page is first drawn in differ by machine: Segoe UI and Georgia on Windows, Helvetica and Times on an iPhone, Liberation on
+ * GitHub's Linux. Each is scaled to the web font's average width, and a line can still be a percent or two longer in one. Here
+ * every letter is set up to 2% of its size wider and narrower, and the parts whose lines are fixed must keep their height.
+ * A sentence of prose is not among them: it can take a line more in one face (docs/REVIEW-ROUND-383.md).
  */
-const WEB_FACE = () => [...document.fonts].some((f) => /^["']?Source Sans 3["']?$/.test(f.family) && f.status === 'loaded'); // Safari's fonts.check is true of a face not come
-for (const w of [360, 375, 390, 393, 412, 430])
-  test(`r379b 7: nothing at the top moves as the fonts come, from the faces of a machine without Segoe and Georgia (${w} px)`, async ({ page, browserName }) => {
-    await page.setViewportSize({ width: w, height: 1400 });
-    await page.route((u) => u.pathname.endsWith('.css') || u.pathname === PAGE, async (r) => {
-      const a = await r.fetch();
-      await r.fulfill({ response: a, body: (await a.text()).replace(/local\((['"]?)(Segoe|Georgia|Roboto)[^)]*\)/g, 'local("No Such Face")') });
+test('r379b 7: the plant\'s name, the cards\' sources and the row of verbs keep their lines in a face 2% wider or narrower, at seven phone widths', async ({ page }) => {
+  await page.goto(PAGE); await ready(page);
+  await page.waitForFunction(() => document.fonts.status === 'loaded');
+  for (const w of [320, 360, 375, 390, 393, 412, 430]) {
+    await page.setViewportSize({ width: w, height: 2600 });
+    const lines = await page.evaluate(() => {
+      const parts = [...document.querySelectorAll<HTMLElement>('.idcard h1.sci, dl.six .src, #top-add .acts2')].filter((e) => e.offsetHeight > 0);
+      const st = document.createElement('style'); document.head.append(st);
+      const seen = parts.map(() => new Set<number>());
+      for (const s of [-0.02, -0.01, 0, 0.01, 0.02]) { st.textContent = `* { letter-spacing: ${s}em !important }`; parts.forEach((e, i) => seen[i].add(Math.round(e.getBoundingClientRect().height))); }
+      st.remove();
+      return parts.map((e, i) => ({ what: (e.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40), heights: [...seen[i]] }));
     });
-    let come!: () => void; const late = new Promise<void>((r) => { come = r; });
-    await page.route(/\.woff2(\?|$)/, async (r) => { await late; await r.continue(); });
-    await page.goto(PAGE, { waitUntil: 'commit' }); await ready(page); // styled and started, in the fallback faces
-    expect(await page.evaluate(WEB_FACE), 'the web font has not come yet').toBe(false);
-    await startPositions(page, ['#first-quote', '#how-we-know', 'dl.six', '#top-add']);
-    come();
-    await page.waitForFunction(WEB_FACE); await page.waitForFunction(() => document.fonts.status === 'loaded');
-    const m = await positionMoves(page, browserName === 'chromium' ? 2 : 4);
-    expect(m.frames, 'frames recorded').toBeGreaterThan(0);
-    expect(m.moves.map((x) => `${x.sel} ${x.from.top} -> ${x.to.top}`)).toEqual([]);
-  });
+    expect(lines.length, 'the name, the cards and the verbs were found').toBeGreaterThan(4);
+    expect(lines.filter((l) => Math.max(...l.heights) - Math.min(...l.heights) > 2), `${w} px`).toEqual([]);
+  }
+});

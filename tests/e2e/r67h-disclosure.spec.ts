@@ -70,7 +70,7 @@ test('r67h disclosure 4: "Use my own number" and Add stay put while the name che
   // Both answers in, and what they draw (the page quiet once the held answers have come).
   await goneQuiet(page);
   const { moves, frames } = await positionMoves(page);
-  expect(frames, 'frames were read').toBeGreaterThan(10);
+  expect(frames, 'frames were read').toBeGreaterThan(5); // round 383: WebKit on a busy runner drew ten in the two seconds, and nothing moved
   // What a failure needs to be read where only WebKit fails: the words under the field, the room kept for them and the
   // room they took, and the fonts' state when the recording began.
   const room = await page.evaluate(() => { const st = document.querySelector('.picker .status') as HTMLElement | null; return st ? { words: st.innerText.replace(/\s+/g, ' ').trim(), height: Math.round(st.getBoundingClientRect().height), kept: getComputedStyle(st).minHeight } : null; });

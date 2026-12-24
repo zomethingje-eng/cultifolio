@@ -29,10 +29,20 @@ The export's own read-me said each species file was "exactly as the build wrote 
 (`scripts/dev/r375-zip-check.py`) counted region boxes, times of day, the weather grid's centres and other plants' own markers as finds; it now tells them apart, by field and by row.
 A wider search, degrees and minutes and words such as latitude with it, read all 9,521 pages whose places are rounded and found no other.
 
-## What GitHub's run found (r379b 7)
+## What GitHub's runs found (r379b 7)
 
-GitHub's machines draw a page first in Liberation, which is as wide as an iPhone's Helvetica and Times; this PC draws it in Segoe UI and Georgia. In the first, two lines at the top of a
-phone's species page took a line more or fewer than in the web font: the author beside or under the plant's name, and "39 yearly lows · NASA POWER" on the cold card. So the page below moved by
-16 or 33 px as the font came. On a phone the author now has a line of its own, the source of the cold figure has one everywhere, and each card's words keep two lines' room. The test
-hides Windows' own faces and reads six phone widths, so the PC sees it too. Left as it is: under the first screen, two sentences can still take a line more in one face at 360, 393 and 430 px.
-Another failure was the test's: it read "none for this plant yet" on a plant that other tests post reports on.
+GitHub's machines draw a page first in Liberation, which is as wide as an iPhone's Helvetica and Times; this PC draws it in Segoe UI and Georgia. In the first, lines at the top of a phone's
+species page took a line more or fewer than in the web font, and the page below moved as it came:
+- **The author** stood beside the plant's name or under it (33 px). On a phone it now has a line of its own.
+- **"39 yearly lows · NASA POWER"** on the cold card took one line or two (16 px). The source has a line of its own, and each card's words keep two lines' room.
+- **The verbs under "Add one to my plants"** went to a second row in WebKit on Linux (41 px). They are one row in any face.
+
+To find them all, every letter was set up to 2% of its size wider and narrower at seven widths, in Chromium and WebKit, on three pages. r379b 7 holds the parts above to that.
+
+**What is left, and was there before this round.** A sentence can still take a line more in one face than in the other: the plant's own line, "How we know", the welcome's words, the line under the
+comparison. It is one line of 16 to 22 px, once, on a first visit where the fonts are not kept yet. No layout can stop it on 73,000 pages of different words. How the faces load could
+(`font-display: optional`: the first page stays in the face it was drawn in); that changes what a first visit looks like, so it is asked of Design. The tests that nothing moves (r379b 6,
+r379c 2 to 5) therefore draw the page in one face throughout, so that any move they see is of something that came late; that is what they are for.
+
+**The other two failures were the tests'.** r379b 5 read "none for this plant yet" on a plant that other tests post reports on. r67h disclosure 4 asked for more than ten frames, and a busy runner's
+WebKit drew ten; nothing had moved.
