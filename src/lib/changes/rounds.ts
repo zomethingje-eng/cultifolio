@@ -130,6 +130,15 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 386,
+    date: '2026-12-24',
+    reader: 'A new fixed copy of the whole reference can be downloaded from Zenodo and cited: 73,372 species.',
+    lines: [
+      'It replaces the copy of 7 December, whose files are now restricted: some positions in them were given more finely than the site\'s own rule.',
+      'Its licence file names every source its files carry. "About the data" gives the DOI of this version, and the one that names every version.'
+    ]
+  },
+  {
     n: 385,
     date: '2026-12-24',
     reader: 'The line on a plant\'s type specimen, missing from the species pages for about a day and a half, is back.',
@@ -163,6 +172,24 @@ export const ROUNDS: readonly Round[] = [
       '121 read GBIF\'s records from their native countries, cut to the native range. 105 of them now rest on 1,168 records or more in that range. The last four read all of GBIF\'s records, cut in the same way.',
       'The average coldest night moved by over 2 °C on 713 of them, and by over 5 °C on 548. No page lost its climate or that figure.',
       'They are back in the front page\'s list and among the closest climates. Their records were not checked for notes that say the plant was planted, and each page says that.'
+    ]
+  },
+  {
+    n: 377,
+    date: '2026-12-24',
+    reader: 'Plants in CITES Appendix III, and those whose listing is not decided, now have their points rounded too.',
+    lines: [
+      'That is 1,149 more species pages. Each says which case it is, beside its map.',
+      '16 species whose genus is drawn differently by CITES and by Kew now say "Listed in Appendix II at least", where they said it was not decided.'
+    ]
+  },
+  {
+    n: 375,
+    date: '2026-12-24',
+    reader: 'For plants CITES lists, the marker and the spot the climate is read at were not rounded as the site said; they are now.',
+    lines: [
+      'Only the record points were. The marker, the spot the climate is read at and the same positions in the page\'s file and the export are rounded to 0.1° now. No climate figure changes.',
+      'No page or file gives the words iNaturalist holds for where a photograph was taken: some name a street.'
     ]
   },
   {

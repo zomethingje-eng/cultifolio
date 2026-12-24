@@ -50,7 +50,13 @@ export const GBIF_DERIVED_DOI: string | null = '10.15468/dd.fs86cd';
  * version's DOI, the DOI of every version (`conceptdoi`), version 2026.12, published 2026-12-07, licence cc-by-nc-4.0, one
  * file of that size and checksum, the creator "Cultifolio". `species` is the bundle's count, as its description says.
  */
-export const DEPOSIT = { doi: '10.5281/zenodo.24952177', every: '10.5281/zenodo.24952176', version: '2026.12', built: '2026-12-07', species: 63372 } as const;
+/**
+ * Round 386: the owner's second version, 24 December 2026 (cultifolio-corpus-2026-12-24.zip, 822,642,469 bytes, md5
+ * bc2edcd9234342d9427055be10e5001c; its pages built 22 to 24 December). The first version's files are Restricted since 23 December.
+ * Read back signed out the same day (https://zenodo.org/api/records/25601710): the version, the date, the licence, open, one file of that
+ * size and checksum; the DOI of every version leads to it.
+ */
+export const DEPOSIT = { doi: '10.5281/zenodo.25601710', every: '10.5281/zenodo.24952176', version: '2026.12.1', built: '2026-12-24', species: 73372 } as const;
 
 export const GBIF_DERIVED = { citation: 'Derived dataset GBIF.org (21 December 2026) Filtered export of GBIF occurrence data', datasets: 4871, records: 4316640, counted: '2026-12-21' } as const;
 

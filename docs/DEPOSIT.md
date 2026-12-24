@@ -45,6 +45,10 @@ written down and committed, no export states a licence for the derived figures a
 
 ## Deposited
 
+- 24 December 2026 (round 386): version 2026.12.1, https://doi.org/10.5281/zenodo.25601710, by the owner, as a new version of the same
+  record: `cultifolio-corpus-2026-12-24.zip` (822,642,469 bytes, md5 bc2edcd9234342d9427055be10e5001c, 73,372 species). It gives no
+  position of a plant CITES lists, or whose listing is not decided, more finely than a tenth of a degree
+  (`scripts/dev/r375-zip-check.py`), and its LICENSE.md names every source. The first version's files are Restricted since 23 December.
 - 7 December 2026 (round 238): version 2026.12, https://doi.org/10.5281/zenodo.24952177; every version,
   https://doi.org/10.5281/zenodo.24952176. The owner uploaded the bundle the export wrote that day,
   `cultifolio-corpus-2026-12-07.zip` (709,401,469 bytes, md5 fbe7b035cd24302bf6008a920a72063f, 63,372 species), as a

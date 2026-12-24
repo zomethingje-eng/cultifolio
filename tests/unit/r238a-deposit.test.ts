@@ -24,12 +24,12 @@ const read = (p: string) => readFileSync(p, 'utf8');
 
 describe('r238a: the Zenodo deposit', () => {
   it('1: the constant', () => {
-    expect(DEPOSIT.doi).toBe('10.5281/zenodo.24952177');
+    expect(DEPOSIT.doi).toBe('10.5281/zenodo.25601710');
     expect(DEPOSIT.every).toBe('10.5281/zenodo.24952176');
     expect(DEPOSIT.doi).not.toBe(DEPOSIT.every);
-    expect(DEPOSIT.version).toBe('2026.12');
-    expect(DEPOSIT.built).toBe('2026-12-07');
-    expect(DEPOSIT.species).toBe(63372);
+    expect(DEPOSIT.version).toBe('2026.12.1');
+    expect(DEPOSIT.built).toBe('2026-12-24');
+    expect(DEPOSIT.species).toBe(73372);
   });
   it('2: /about/data cites it from the constant, and its Dataset record says where it is archived', () => {
     const data = read('src/routes/about/data/+page.svelte');
@@ -37,8 +37,11 @@ describe('r238a: the Zenodo deposit', () => {
     expect(cite).toContain('<p id="deposit">');
     expect(cite).toContain('<a href="https://doi.org/{DEPOSIT.doi}" rel="noopener">https://doi.org/{DEPOSIT.doi}</a>');
     expect(cite).toContain('<a href="https://doi.org/{DEPOSIT.every}" rel="noopener">https://doi.org/{DEPOSIT.every}</a>');
-    expect(cite).toContain('as built on 7 December 2026 ({DEPOSIT.species.toLocaleString(\'en-GB\')} species), is deposited in Zenodo as version {DEPOSIT.version}, each part under the licence <a href="#licences">above</a>');
+    expect(cite).toContain('as built on 24 December 2026 ({DEPOSIT.species.toLocaleString(\'en-GB\')} species), is deposited in Zenodo as version {DEPOSIT.version}, each part under the licence <a href="#licences">above</a>');
     expect(data).not.toContain('No copy has been deposited yet');
+    // Round 386: the second version is up, and the first is said as restricted, with why.
+    expect(cite).not.toContain('being replaced');
+    expect(cite).toContain('The files of the first version, 2026.12, are restricted:');
     expect(data).toContain('A copy is deposited in Zenodo under those terms (<a href="#deposit">How to cite it</a>).');
     expect(data).toContain('deposit: DEPOSIT.every');
     expect(JSON.parse(datasetLd({ species: 1, built: null, derivedDoi: null, deposit: DEPOSIT.every })).archivedAt).toBe('https://doi.org/10.5281/zenodo.24952176');
