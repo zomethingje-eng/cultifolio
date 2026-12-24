@@ -464,7 +464,7 @@ group('r297a 7: EIVE', () => {
       if (!native.length) expect(r.scope!.has({ key: f.slice(0, -5) }, places(native, introduced)), f).toBe(false);
     }
     // Said, so a reader of this test knows what it could see: the fixture pages, and how many of them have no wild range.
-    expect([pages, noRange]).toEqual([6, 0]);
+    expect([pages, noRange]).toEqual([7, 0]); // seven since round 395
   });
 });
 

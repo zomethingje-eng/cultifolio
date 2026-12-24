@@ -78,7 +78,7 @@ it('r396b 4: the import offers what the search box finds, and files nothing by i
 it('r396b 5: the pairs, and the rule the about page gives', () => {
   expect(COMPARE_PAIRS[1]).toEqual({ a: 'pinus-caribaea', b: 'pinus-sibirica', group: 'Two pines', by: 'low' });
   const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
-  expect(how).toContain('a weather cell with land at all 25 points tested');
+  expect(how).toContain('a weather cell that is all land');
   expect(how).not.toContain('US units if you choose them');
   expect(readFileSync('src/routes/about/+page.svelte', 'utf8')).not.toMatch(/Not measured:[^.]*\bwind\b/);
 });
