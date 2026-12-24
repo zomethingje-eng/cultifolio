@@ -1,5 +1,6 @@
 <script lang="ts">
   /** Pick a location node from the tree, or make a new one in place. */
+  import { tick } from 'svelte';
   import { collection } from '$lib/db/open';
   import { indoorAlong } from '$lib/db/collection.svelte';
   import { LOCATION_KINDS, type LocationKind } from '$lib/db/types';
@@ -40,6 +41,13 @@
     adding = true;
   });
 
+  /** Round 394: "New…" opens a form longer than the pinned Add bar leaves room for, and "Add space" lay under it. The name takes the focus and the form's buttons are brought clear of the bar. */
+  let rowEl = $state<HTMLElement | null>(null);
+  async function showNew() {
+    await tick();
+    document.getElementById(`${id}-new-name`)?.focus({ preventScroll: true });
+    rowEl?.scrollIntoView({ block: 'nearest' });
+  }
   // The tree depth-first for a <select>, each option its full path ("Greenhouse › Bench 1 › Tray B"): a closed select shows
   // one option, and "› Tray B" alone did not say which greenhouse (round fifty-eight; the grower review).
   const flat = $derived.by(() => {
@@ -92,7 +100,7 @@
       {#each flat as f}<option value={f.id}>{f.label}</option>{/each}
     </select>
     <!-- A new place goes beside the one picked, not inside it: another bench in the same greenhouse is the usual case, and the parent is shown and changeable below. -->
-    <button class="btn small" type="button" onclick={() => { newParent = value ? (collection.location(value)?.parentId ?? null) : null; adding = true; }}>New…</button>
+    <button class="btn small" type="button" onclick={() => { newParent = value ? (collection.location(value)?.parentId ?? null) : null; adding = true; void showNew(); }}>New…</button>
     {#if lastUsed && value === lastUsed}<span class="small muted lastused" id="{id}-last">last used</span>{/if}
   {:else}
     <div class="new card">
@@ -107,7 +115,7 @@
       {#if wasInside && !newParent}<p class="small muted" id="{id}-was-inside">In the example it was inside {wasInside}, which is not one of your spaces, so it goes at the top level unless you choose one.</p>{/if}
       <p class="small muted path">{newParent ? `${collection.locationName(newParent)} › ` : ''}{newName.trim() || '…'}</p>
       {#if err}<p class="small bad" role="alert" id="{id}-err">The space was not made. {err}</p>{/if}
-      <div class="row"><button class="btn small" type="button" onclick={() => { adding = false; err = ''; }}>Cancel</button><button class="btn small pri" type="button" onclick={() => void create().catch(() => { /* create() puts the failure in the form's own line (err) before it throws */ })} disabled={!newName.trim()}>Add space</button></div>
+      <div class="row" bind:this={rowEl}><button class="btn small" type="button" onclick={() => { adding = false; err = ''; }}>Cancel</button><button class="btn small pri" type="button" onclick={() => void create().catch(() => { /* create() puts the failure in the form's own line (err) before it throws */ })} disabled={!newName.trim()}>Add space</button></div>
     </div>
   {/if}
 </div>
@@ -120,6 +128,7 @@
   .picker > select { flex: 1; min-width: 12rem; }
   .new { width: 100%; padding: 0.7rem; display: grid; gap: 0.5rem; }
   .row { display: flex; justify-content: flex-end; gap: 0.5rem; }
+  @media (max-width: 700px) { .row { scroll-margin-bottom: calc(var(--tab-h, 57px) + var(--acts-h, 0px) + 16px + env(safe-area-inset-bottom)); } } /* clear of the tab bar and a pinned Add */
   .fl { display: grid; gap: 3px; } /* round fifty-eight; the accessibility review */
   /* Under the field, on its own line (round fifty-eight; the grower review). */
   .lastused { flex-basis: 100%; margin-top: -0.25rem; font-size: var(--fs-sm); color: var(--ink3); }

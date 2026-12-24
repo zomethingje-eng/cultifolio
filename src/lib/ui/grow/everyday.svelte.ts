@@ -5,12 +5,13 @@
  */
 import { speciesSlug } from '$core/names';
 import { commonName } from '$lib/ui/plant-label';
+import { prefs } from '$lib/ui/prefs.svelte';
 import type { IndexEntry } from '$lib/server/dossiers';
 
 class Everyday {
   private entries = $state.raw<ReadonlyMap<string, IndexEntry>>(new Map());
   keep(m: ReadonlyMap<string, IndexEntry>) { this.entries = new Map([...this.entries, ...m]); }
-  /** The index's everyday name for this plant's species, or null where it gives none, or has not been read. */
-  of(a: Parameters<typeof commonName>[0]): string | null { return commonName(a, this.entries.get(speciesSlug(a.taxonName))); }
+  /** The index's everyday name for this plant's species, or null where it gives none, has not been read, or the grower reads by the botanical names (Settings, round 394). */
+  of(a: Parameters<typeof commonName>[0]): string | null { return prefs.botanicalFirst ? null : commonName(a, this.entries.get(speciesSlug(a.taxonName))); }
 }
 export const everyday = new Everyday();

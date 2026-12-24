@@ -233,7 +233,7 @@ test('r62a grower 10: a Move that empties a place-filtered list keeps select mod
   await page.locator('#sel-move').click();
   await page.locator('#sel-sheet button', { hasText: 'Bench 3' }).click();
   await expect(page.locator('.toast [role=status]')).toContainText('2 moved to Bench 3');
-  await expect(page.locator('#main')).toContainText('No plants match.');
+  await expect(page.locator('#main')).toContainText('No plants in Bench 2.');
   await expect(page.locator('#select-toggle')).toHaveText('Done selecting');
   expect(await page.evaluate(() => document.activeElement === document.body || document.activeElement === null)).toBe(false);
   await expect(page.locator('#sel-move')).toBeFocused();

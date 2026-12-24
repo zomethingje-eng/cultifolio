@@ -57,7 +57,7 @@ describe('the sheet in the reader\'s units', () => {
     const note = generatedNote({ ...input, units: 'us' });
     expect(note?.text).toContain('Cold floor (1 night in 100) 43.7\u00a0°F'); // round sixty-two: named as the glance card names it
     expect(note?.text).not.toMatch(/\d °C/);
-    expect(careLine({ ...input, units: 'us' })).toContain('43.7\u00a0°F');
+    expect(careLine({ ...input, units: 'us' })).not.toMatch(/°[CF]/); // no temperature on the label since round 394
   });
   it('is metric by default and identical to before', () => {
     const m = cultivationSheet(input);

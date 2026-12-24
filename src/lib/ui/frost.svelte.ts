@@ -15,7 +15,7 @@ type Nights = { fetched?: string; offsetH?: number; firstFrost?: string; firstCo
 /** A space's cold floor, for the bar (round eighty-two): a night forecast below it is said whenever it falls. */
 export type Floor = { name: string; floorC: number };
 /** What the front page's Today line and the bar under the top bar say. `near`: the night is within `NEAR_H` hours of now, or the line is an alert or a refusal. */
-export type FrostLine = { tone: 'warn' | 'bad'; text: string; near: boolean };
+export type FrostLine = { tone: 'warn' | 'bad'; text: string; near: boolean; /** Where the bar goes, and its words, when it is not Today (round 394). */ href?: string; go?: string };
 /** How far ahead a forecast night is said under the top bar on every page (round eighty-two; the independent review's 18: a cold night nine days out was a red bar on every page). */
 export const NEAR_H = 72;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -57,6 +57,11 @@ class FrostWatch {
    * then, read as true. A collection whose plants are all indoors has no cold-night bar: a windowsill is not out in it.
    */
   outside = $state<boolean | null>(null);
+  /**
+   * The growing plants with no space, when they alone are why the bar is shown (round 394): it gave no reason, and a grower
+   * whose every plant is on a windowsill had one, not placed. The bar says so, and one plant's leads to giving it a space.
+   */
+  unplaced = $state<{ n: number; id: string } | null>(null);
   /**
    * The night's low the bar was put away at, in °C (round 179; 74.2): the bar stays away until a colder night is forecast.
    * Kept on this device (`cultifolio.frostAway`).
@@ -149,7 +154,11 @@ class FrostWatch {
     const near = this.nearNight();
     // The near night: only where a plant is not known to be indoors, and not while it was put away at that low or colder
     // (round 179; 74.2). An alert has no night of its own and is said as before.
-    if (l?.near && !this.unchecked && this.outside !== false && !(near && this.away != null && near.tmin >= this.away)) return l;
+    if (l?.near && !this.unchecked && this.outside !== false && !(near && this.away != null && near.tmin >= this.away)) {
+      const un = this.unplaced;
+      if (!un) return l;
+      return { ...l, text: `${l.text} ${un.n === 1 ? 'Shown because one plant has no space' : `Shown because ${un.n} plants have no space`}, so may be outside.`, ...(un.n === 1 ? { href: `/plants/${encodeURIComponent(un.id)}?space=1`, go: 'Give it a space ›' } : {}) };
+    }
     const f = this.nights;
     if (this.unchecked || !f?.days?.length || !floors.length) return null;
     for (const d of f.days) {

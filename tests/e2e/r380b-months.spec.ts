@@ -134,7 +134,7 @@ test('r380b 7: a plant\'s page says its habitat\'s rain and asks before it offer
   await inject(page, one('h1', '2026-0001'), Date.now() - 86_400_000, 'r380bbbbbbbbbb1');
   await page.goto('/plants/h1'); await ready(page);
   const box = page.locator('#growing-season');
-  await expect(box.locator('#season-ask')).toContainText("At its habitat 70% of the year's rain falls in December to March (southern hemisphere)", { timeout: 20_000 });
+  await expect(box.locator('#season-ask')).toContainText("At its habitat 77% of the year's rain falls in December to March (southern hemisphere)", { timeout: 20_000 });
   await expect(box.locator('#season-suggested')).toHaveCount(0);
   await openFold(page, 'growing-season');
   await box.locator('#season-hemi').getByRole('button', { name: 'I grow in the north' }).click();
@@ -147,11 +147,12 @@ test('r380b 8: a label marks the habitat\'s months with their hemisphere and the
   await page.goto('/plants'); await ready(page);
   await inject(page, one('h1', '2026-0001'), Date.now() - 86_400_000, 'r380bbbbbbbbbb2');
   await page.goto('/labels'); await ready(page);
+  await page.getByLabel('Habitat line').check(); // off until ticked since round 394
   const care = page.locator('.page .label .care').first();
   await expect(care).toContainText('cooler six months May–Oct (hab., S)');
-  await expect(page.locator('#lb-months')).toContainText("One care line gives the habitat's own months");
+  await expect(page.locator('#lb-months')).toContainText("One habitat line gives the habitat's own months");
   await page.locator('#lb-hemi').getByRole('button', { name: 'I grow in the north' }).click();
-  await expect(care).toContainText('cooler six months Nov–Apr');
+  await expect(care).toContainText('cooler six months Nov–Apr (your months)');
   await expect(page.locator('#lb-months')).toHaveCount(0);
   await expect(page.locator('#preview-h')).toBeFocused();
 });

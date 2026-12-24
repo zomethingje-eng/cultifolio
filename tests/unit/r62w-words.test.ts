@@ -43,9 +43,9 @@ describe('the link preview and the one-line forms (A3, visitor-words 3 and 4)', 
     expect(coldFloor(cinerea, ex, null)!.short).toBe('Cold floor (1 night in 100) 6.5\u00a0°C, at a typical spot in the range (NASA POWER).');
     expect(coldFloor(cinerea, null, null)!.short).toMatch(/^Coldest month, mean nightly low 9\.0\u00a0°C/);
   });
-  it('the printed label says "floor … (1 in 100, NASA POWER)" and "open sky"', () => {
+  it('the printed label says "open sky", and no record low since round 394', () => {
     const line = careLine({ scientific: 'Copiapoa cinerea', family: 'Cactaceae', climateStatus: 'ok', months: cinerea, extremes: ex, lat: -26 } as never);
-    expect(line).toContain('floor 6.5\u00a0°C (1\u00a0in\u00a0100, NASA POWER)');
+    expect(line).not.toMatch(/floor|NASA POWER/);
     expect(line).toContain('open sky 30–41 DLI');
     expect(line).not.toMatch(/hab\. night|· sky /);
   });

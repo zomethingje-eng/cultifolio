@@ -1171,7 +1171,7 @@ test('round forty-one, as round 119 has it: the site is asked on Today, not on t
   await page.locator('#species-name').blur();
   await addPlant(page);
   const setup = page.locator('.setup');
-  await expect(setup.locator('.setuprow', { hasText: 'Placed' })).toBeVisible(); // round 119: three small steps, Placed first
+  await expect(setup.locator('.setuprow', { hasText: 'Give it a space' })).toBeVisible(); // round 119: three small steps, the space first
   await expect(setup.locator('.setuprow', { hasText: 'Set your location' })).toHaveCount(0);
 });
 

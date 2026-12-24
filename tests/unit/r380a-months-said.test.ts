@@ -55,7 +55,7 @@ describe('2. the figures, the label and the strip', () => {
     const line = (months: typeof south, lat: number, readerLat: number | null) => careLine({ scientific: 'Tylecodon pearsonii', months, lat }, { readerLat }).split(' · ')[0];
     expect(line(south, -30, null)).toBe('winter rain May–Aug (hab., S)');
     expect(line(north, 30, null)).toBe('winter rain Nov–Feb (hab., N)');
-    expect(line(south, -30, 51)).toBe('winter rain Nov–Feb');
+    expect(line(south, -30, 51)).toBe('winter rain Nov–Feb (your months)'); // marked since round 394
     expect(line(flat, 1, null)).toBe('rain Mar–May, Oct–Nov (hab.), flat T');
     expect(line(flat, 1, 51)).toBe('rain Mar–May, Oct–Nov, flat T');
   });

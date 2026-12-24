@@ -46,6 +46,8 @@
   let floor = $state('');
   let busy = $state(false);
   let msg = $state('');
+  /** Heated to the figure, or falling to it (round 394); unset until the grower says. */
+  let kind = $state<'' | 'held' | 'falls'>('');
   async function giveSpace() {
     if (busy) return;
     busy = true; msg = '';
@@ -61,9 +63,12 @@
     if (busy || !placed) return;
     const v = Number(floor.trim().replace(',', '.'));
     if (!floor.trim() || !Number.isFinite(v) || Math.abs(v) > 200) { msg = `Type the coldest the space gets, in ${tempUnit(units.current)}.`; return; }
+    // Round 394: 5 typed for a heated greenhouse was filed as an unheated one's coldest night. Which it is, is asked, never assumed, and kept as the space's own form keeps it.
+    if (!kind) { msg = 'Choose which it is: heated to this, or falls to this.'; document.querySelector<HTMLElement>('#payoff-kind input')?.focus(); return; }
     busy = true; msg = '';
     try {
-      await collection.put('location', placed, { floorC: units.current === 'us' ? +fToC(v).toFixed(2) : v, ...(collection.location(placed)?.floorRoom ? { floorRoom: false } : {}) });
+      const held = kind === 'held';
+      await collection.put('location', placed, { ...(held ? { floorHeld: true } : collection.location(placed)?.floorHeld ? { floorHeld: false } : {}), floorC: units.current === 'us' ? +fToC(v).toFixed(2) : v, ...(collection.location(placed)?.floorRoom ? { floorRoom: false } : {}) });
     } catch {
       msg = `Not saved: ${(collection.lastWriteError ?? 'the browser refused the write').replace(/\.$/, '')}.`;
     } finally { busy = false; }
@@ -93,7 +98,9 @@
     <p class="small muted" id="payoff-fixed">{BESIDE_CLOSING}{#if slug}{' '}<a href="/species/{slug}#hardiness">{habitat?.yearLowC != null ? 'All three cold figures' : 'How cold it gets'}</a>.{/if} <a href="#habitat">The plant page's habitat figures</a> hold the rest.</p>
   {:else if line}
     <p class="small" id="payoff-line">{line.text}</p>
-    <div class="row"><label class="fl"><span>Coldest it gets ({tempUnit(units.current)})</span><input id="payoff-floor" type="text" inputmode="decimal" bind:value={floor} /></label><button class="btn pri" type="button" onclick={setFloor} aria-disabled={busy}>Use this floor</button></div>
+    <div class="row"><label class="fl"><span>Coldest it gets ({tempUnit(units.current)})</span><input id="payoff-floor" type="text" inputmode="decimal" bind:value={floor} /></label>
+      <fieldset class="kind" id="payoff-kind"><legend class="vh">Which it is</legend><label><input type="radio" name="payoff-kind" value="held" bind:group={kind} onchange={() => (msg = '')} /> Heated to this</label><label><input type="radio" name="payoff-kind" value="falls" bind:group={kind} onchange={() => (msg = '')} /> Falls to this</label></fieldset>
+      <button class="btn pri" type="button" onclick={setFloor} aria-disabled={busy}>Use this floor</button></div>
   {/if}
   {#if msg}<p class="small" role="status" id="payoff-msg">{msg}</p>{/if}
 </section>
@@ -105,6 +112,9 @@
   .row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
   .fl { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); }
   #payoff-line { margin: 0 0 6px; }
+  .kind { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; padding: 0; border: 0; font-size: var(--fs-sm); }
+  .kind label { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 2px; }
   .spacechip { min-height: var(--tap); padding: 0 14px; border: 1px solid var(--rule); border-radius: var(--r-sm); background: none; color: var(--ink); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
   .spacechip:hover { background: var(--sunk); }

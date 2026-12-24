@@ -68,7 +68,8 @@ test('r87t1 1: a plant given away is kept, listed under No longer held, and rest
 test('r87t1 2: a death recorded through No longer held…, Died, is listed under No longer held, died', async ({ page }) => {
   await seed(page, [['r-die', { acc: '2026-0032', taxonName: 'Conophytum minimum' }]], '/plants/2026-0032');
   await menu(page, 'No longer held…');
-  await expect(page.locator('#deacc-reason')).toHaveValue('died');
+  await expect(page.locator('#deacc-reason')).toHaveValue(''); // "Choose…" since round 394
+  await page.locator('#deacc-reason').selectOption('died');
   await page.locator('#deacc-cause').fill('rot');
   await page.locator('#deacc-save').click();
   await expect(page.locator('.tlrow', { hasText: 'rot' })).toContainText('Died');

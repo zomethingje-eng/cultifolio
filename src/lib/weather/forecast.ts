@@ -120,6 +120,22 @@ export function reduceMet(res: MetResponse, lon: number, fetched = new Date().to
   return { source: 'met.no', fetched, expires, days, firstFrost: days.find((d) => d.tmin <= 0)?.date, firstCold: days.find((d) => d.tmin <= 3)?.date, hoursCovered, offsetH };
 }
 
+/**
+ * The first frost and the first cold night still to come (round 394). An answer is kept up to an hour and a half, and a
+ * day's lowest is often its dawn: after it, the watch led with the night just past over the one ahead. A night whose lowest
+ * hour is over leads only when no cold night is ahead, so nothing the forecast holds goes unsaid.
+ */
+export function nightsAhead(f: Forecast, now: number): Pick<Forecast, 'firstFrost' | 'firstCold'> {
+  const ahead = (d: DayForecast) => {
+    if (!d.tminAt) return true;
+    const [from, to] = d.tminAt.split('/');
+    const end = to ? Date.parse(to) : Date.parse(from) + 3600_000;
+    return !Number.isFinite(end) || end > now;
+  };
+  const cold = f.days.find((d) => d.tmin <= 3 && ahead(d))?.date;
+  return cold ? { firstFrost: f.days.find((d) => d.tmin <= 0 && ahead(d))?.date, firstCold: cold } : { firstFrost: f.firstFrost, firstCold: f.firstCold };
+}
+
 /* ---------- NWS alerts (US only) ---------- */
 
 export interface Alert {

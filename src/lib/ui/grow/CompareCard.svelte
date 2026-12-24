@@ -14,13 +14,24 @@
   import { viewOfPath, windowsillLines, lightsLines, molADay, type SpaceLine } from '$climate/lens-spaces';
   import { coldBeside, lightBeside, BESIDE_CLOSING, type BesideHabitat } from '$core/beside';
   import { dayLengths } from '$climate/day-length';
+  import { inMyMonths } from '$climate/my-months';
+  import { atHabitat } from '$core/runs';
   type M = { tmax: number; tmin: number; dli?: number };
-  let { months, habitat, lat, space, units, speciesHref }: {
+  /**
+   * Round 394: the chart is drawn in the reader's months, as the species page's year is, and says whose they are. `shift`:
+   * 6 where the habitat's year is moved for the reader, else 0; `south`: the habitat's side of the equator while the
+   * reader's is not known, null once it is.
+   */
+  let { months, habitat, lat, space, units, speciesHref, shift = 0, south = null }: {
+    shift?: 0 | 6; south?: boolean | null;
     months: M[]; habitat: BesideHabitat; lat: number | null;
     space: { id: string; name: string; kinds: Array<string | null>; lampAt?: number; floorC: number | null; floorHeld: boolean; floorRoom: boolean; ppfd: number | null; lightHours: number | null };
     units: Units; speciesHref: string;
   } = $props();
 
+  /** The chart's months, the reader's first; the sentences read the habitat's own, beside its own day lengths. */
+  const drawn = $derived(inMyMonths(months, shift));
+  const whose = $derived(shift ? 'January to December for you · July to June at the habitat' : south != null ? `January to December ${atHabitat({ south })}` : 'January to December');
   const fmtT = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
   const fmtD = (c: number) => deltaT(c, units);
   // Round 272 (UX-5 amendment 8): the hours alone make a lamp, as on the species page (lens-bus's lampOf).
@@ -50,10 +61,10 @@
 
   // The small chart: the habitat's days and nights through its year, and the space's own temperature or light across it.
   const W = 260, H = 70, P = 4;
-  const nights = $derived(months.map((m) => m.tmin)), days = $derived(months.map((m) => m.tmax));
+  const nights = $derived(drawn.map((m) => m.tmin)), days = $derived(drawn.map((m) => m.tmax));
   const own = $derived(view === 'windowsill' || view === 'lights' ? null : space.floorC);
   const mol = $derived(space.ppfd != null && space.lightHours != null ? molADay(space.ppfd, space.lightHours) : null);
-  const dli = $derived(months.every((m) => m.dli != null) ? months.map((m) => m.dli!) : null);
+  const dli = $derived(drawn.every((m) => m.dli != null) ? drawn.map((m) => m.dli!) : null);
   const series = $derived(own != null || !dli ? { a: days, b: nights, line: own, unit: tempUnit(units) } : { a: dli, b: null as number[] | null, line: mol, unit: 'mol/m²/day' });
   const lo = $derived(Math.min(...series.a, ...(series.b ?? []), ...(series.line != null ? [series.line] : [])));
   const hi = $derived(Math.max(...series.a, ...(series.b ?? []), ...(series.line != null ? [series.line] : [])));
@@ -82,7 +93,7 @@
       <figcaption class="cmpkey" id="cmp-key">
         {#if series.b}<span><i class="k ka"></i>habitat days</span> <span><i class="k kb"></i>habitat nights</span>{:else}<span><i class="k ka light"></i>habitat light, mol/m²/day</span>{/if}
         {#if lineWord}<span><i class="k kl"></i>{lineWord}</span>{/if}
-        <span class="muted">January to December</span>
+        <span class="muted" id="cmp-months">{whose}</span>
       </figcaption>
     </figure>
     <div class="cmptext">

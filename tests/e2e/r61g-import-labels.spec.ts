@@ -24,14 +24,14 @@ test('r61g 1: the label sheet a grower picks is still picked on the next visit (
   const sheet = page.locator('#lb-sheet');
   await expect(sheet).toHaveValue('L7160'); // A4 for en-GB (round sixty)
   await sheet.selectOption('5167');
-  await page.getByLabel('Care line').uncheck();
+  await page.getByLabel('Habitat line').check();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('cultifolio.labels'))).toContain('"sheetK":"5167"');
   await page.reload();
   await ready(page);
   await page.locator('#lb-noplants').waitFor(); // the collection has opened: the old code wrote the defaults over the choice by now
   await expect(page.locator('#lb-sheet')).toHaveValue('5167');
-  await expect(page.getByLabel('Care line')).not.toBeChecked();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('cultifolio.labels') ?? '{}'))).toMatchObject({ sheetK: '5167', withCare: false });
+  await expect(page.getByLabel('Habitat line')).toBeChecked();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('cultifolio.labels') ?? '{}'))).toMatchObject({ sheetK: '5167', withCare: true });
 });
 
 test('r61g 2: the printed sheet is exactly the paper width, so nothing is shrunk to fit (the grower review, 2)', async ({ page }) => {

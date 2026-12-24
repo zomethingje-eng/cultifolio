@@ -19,15 +19,16 @@
   import { toast } from '$lib/ui/toast.svelte';
   import { focusNext } from '$lib/ui/focus';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
-  import { archivePlants, undoArchive, recordOnPlants, setOnPlants, undoSet, BULK_KINDS, type Archived, type BulkKind, type SetStore } from '$lib/ui/grow/select-actions';
+  import { archivePlants, undoArchive, recordOnPlants, setOnPlants, undoSet, holding, clearedOf, BULK_KINDS, type Archived, type BulkField, type BulkKind, type SetStore } from '$lib/ui/grow/select-actions';
   import { EVENT_LABEL, PROVENANCES, PROV_LABEL } from '$lib/db/types';
+  import { OWN_VALUE_MAX } from '$core/own-fields';
   /**
    * `start`: open in select mode, as `/plants?place=<id>&select=1` asks (round sixty-one; the grower review, 7). Read as it
    * changes, not once at mount: the page reads the address in its own onMount, after this one's, so a "Select these"
    * followed inside the app opened the list unselected (round sixty-two; the grower review, 4). `on` is bound by the page,
    * which keeps this mounted while selecting even when the list is empty.
    */
-  let { plants, start = false, on = $bindable(false) }: { plants: Accession[]; start?: boolean; on?: boolean } = $props();
+  let { plants, start = false, on = $bindable(false), back = 'select-toggle' }: { plants: Accession[]; start?: boolean; on?: boolean; back?: string } = $props();
   $effect(() => { if (start) on = true; });
   let picked = $state<Set<string>>(new Set());
   let busy = $state(false);
@@ -50,8 +51,14 @@
   let recNote = $state('');
   let recUsed = $state('');
   let setting = $state(false);
-  let setField = $state<'sourceFrom' | 'provenance'>('sourceFrom');
+  let setField = $state<BulkField>('sourceFrom');
   let setValue = $state('');
+  /** Round 394: Set with nothing in the box emptied the field on every ticked plant. It writes nothing now and says what to do; Clear is its own button, and asks. */
+  let setWhy = $state('');
+  let askClear = $state(false);
+  const setFields = $derived<Array<{ key: BulkField; name: string }>>([{ key: 'sourceFrom', name: 'Source' }, { key: 'provenance', name: 'Provenance' }, ...collection.ownFields.map((f) => ({ key: f.key, name: f.name }))]);
+  const setName = $derived(setFields.find((f) => f.key === setField)?.name ?? 'Source');
+  const inSentence = $derived(setField === 'sourceFrom' || setField === 'provenance' ? `the ${setName.toLowerCase()}` : `“${setName}”`);
   const setStore: SetStore = { accession: (id) => collection.accession(id) as unknown as Record<string, unknown> | undefined, putWith: (k, id, f, e, a = []) => { const all = [{ kind: k, id, fields: f }, ...a]; const ids = new Set(all.map((x) => x.id)); const shared = all.flatMap((x) => collection.sharedWith(x.id, x.fields)).filter((x) => !ids.has(x.id) && (ids.add(x.id), true)); return collection.putWith(k, id, f, e, [...a, ...shared]); } }; // the provenance and the source are the accession's: its other plants take them too, as Edit writes them
   async function openRecord() { if (busy || !chosen.length) return; recording = true; recDate = localDate(); await focusNext('#sel-rec-kind'); }
   async function closeRecord() { recording = false; recNote = ''; recUsed = ''; await focusNext('#sel-record'); }
@@ -68,18 +75,30 @@
       show(`Not recorded: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`);
     } finally { busy = false; }
   }
-  async function openSet() { if (busy || !chosen.length) return; setting = true; setValue = ''; await focusNext('#sel-set-field'); }
-  async function closeSet() { setting = false; await focusNext('#sel-set'); }
+  async function openSet() { if (busy || !chosen.length) return; setting = true; setValue = ''; setWhy = ''; askClear = false; if (!setFields.some((f) => f.key === setField)) setField = 'sourceFrom'; await focusNext('#sel-set-field'); }
+  async function closeSet() { setting = false; askClear = false; setWhy = ''; await focusNext('#sel-set'); }
   async function setChosen() {
     if (busy || !chosen.length) return;
-    const v = setValue.trim() ? setValue.trim().slice(0, 200) : null;
-    if (setField === 'provenance' && !v) return;
+    const v = setValue.trim().slice(0, OWN_VALUE_MAX);
+    if (!v) { setWhy = `Nothing is set. ${setField === 'provenance' ? 'Choose a provenance' : 'Type a value'} first, or press Clear to empty ${inSentence}.`; await focusNext('#sel-set-value'); return; }
+    await write(chosen.map((a) => a.id), v);
+  }
+  async function askToClear() {
+    if (busy) return;
+    if (!held.length) { setWhy = `Nothing to clear: ${chosen.length === 1 ? 'the ticked plant has' : 'none of the ticked plants has'} ${setField === 'sourceFrom' ? 'a source' : setField === 'provenance' ? 'a provenance' : `anything in ${inSentence}`}.`; return; }
+    setWhy = ''; askClear = true;
+    await focusNext('#sel-clear-keep'); // the safe answer first, as Archive's
+  }
+  async function keepValues() { askClear = false; await focusNext('#sel-clear'); }
+  /** The field set on the plants given, or cleared, in one commit, with its Undo. */
+  async function write(ids: string[], v: string | null) {
+    if (busy || !ids.length) return;
     busy = true;
     try {
-      const done = await setOnPlants(setStore, chosen.map((a) => a.id), setField, v);
+      const what = setName, cleared = v === clearedOf(setField);
+      const done = await setOnPlants(setStore, ids, setField, v);
       await closeSet();
-      const what = setField === 'sourceFrom' ? 'Source' : 'Provenance';
-      show(done.before.length ? `${what} set on ${done.before.length} ${done.before.length === 1 ? 'plant' : 'plants'}.` : `${what} was already that.`, 8000, done.before.length ? { label: 'Undo', run: () => { void undoSet(setStore, done).then((n) => show(n ? 'Undone: each is as it was.' : 'Nothing to undo: they were changed since.')); } } : null);
+      show(done.before.length ? `${what} ${cleared ? 'cleared' : 'set'} on ${done.before.length} ${done.before.length === 1 ? 'plant' : 'plants'}.` : `${what} was already that.`, 8000, done.before.length ? { label: 'Undo', run: () => { void undoSet(setStore, done).then((n) => show(n ? 'Undone: each is as it was.' : 'Nothing to undo: they were changed since.')); } } : null);
     } catch (e) {
       show(`Not set: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`);
     } finally { busy = false; }
@@ -130,10 +149,16 @@
     if (e.key !== 'Escape') return;
     if (moving) { e.preventDefault(); void closeMove(); }
     else if (confirmArchive) { e.preventDefault(); void keep(); }
+    else if (askClear) { e.preventDefault(); void keepValues(); }
+    else if (setting) { e.preventDefault(); void closeSet(); }
+    else if (recording) { e.preventDefault(); void closeRecord(); }
+    else if (confirmRemove) { e.preventDefault(); void keepRemove(); }
   }
   // What is ticked is what is listed: a plant filtered out of view is not acted on unseen.
   const chosen = $derived(plants.filter((a) => picked.has(a.id)));
   const growing = $derived(chosen.filter((a) => a.status === 'growing'));
+  /** The ticked plants that hold something in the field Set… is on: the ones Clear would empty, counted in its question (round 394). */
+  const held = $derived(setting ? holding(setStore, chosen.map((a) => a.id), setField) : []);
   /** The places as the picker lists them: the tree depth-first, each by its full path, as the plant form's picker does. */
   const places = $derived.by(() => {
     const out: Array<{ id: string; label: string }> = [];
@@ -158,10 +183,11 @@
   function all() {
     picked = allOn ? new Set() : new Set(plants.map((a) => a.id));
   }
+  /** The page's button that opened this, for the focus to go back to: the one by the sort, or the one at the foot (round 394). */
   function stop() {
     on = false; picked = new Set(); moving = false; confirmArchive = false;
     // The page's Select takes the place of Done selecting: focus goes to it, not to the page (round 183).
-    void tick().then(() => document.getElementById('select-toggle')?.focus());
+    void tick().then(() => document.getElementById(back)?.focus());
   }
   async function water() {
     if (busy) return;
@@ -325,13 +351,16 @@
         <label class="small">Note <input id="sel-rec-note" type="text" maxlength="2000" bind:value={recNote} /></label>
         <button class="btn pri" type="button" id="sel-rec-yes" onclick={recordChosen} aria-disabled={busy}>Record</button><button class="btn" type="button" onclick={closeRecord}>Cancel</button>
       </div>
+    {:else if setting && askClear}
+      <span id="sel-clear-ask">Clear {inSentence} {setField === 'sourceFrom' || setField === 'provenance' ? 'of' : 'on'} {held.length} {held.length === 1 ? 'plant' : 'plants'}?</span><button class="btn danger" type="button" id="sel-clear-yes" onclick={() => write(held, clearedOf(setField))} aria-disabled={busy}>Yes, clear</button><button class="btn" type="button" id="sel-clear-keep" onclick={keepValues}>Keep</button>
     {:else if setting}
       <div class="moveto" role="group" aria-labelledby="sel-set-h">
         <p class="movelab" id="sel-set-h">Set on {chosen.length} {chosen.length === 1 ? 'plant' : 'plants'}</p>
-        <label class="small">Field <select id="sel-set-field" bind:value={setField} onchange={() => (setValue = setField === 'provenance' ? 'unknown' : '')}><option value="sourceFrom">Source</option><option value="provenance">Provenance</option></select></label>
-        {#if setField === 'provenance'}<label class="small">To <select id="sel-set-value" bind:value={setValue}>{#each PROVENANCES as p (p)}<option value={p}>{PROV_LABEL[p]}</option>{/each}</select></label>
-        {:else}<label class="small">To <input id="sel-set-value" type="text" maxlength="200" bind:value={setValue} placeholder="empty clears it" /></label>{/if}
-        <button class="btn pri" type="button" id="sel-set-yes" onclick={setChosen} aria-disabled={busy}>Set</button><button class="btn" type="button" onclick={closeSet}>Cancel</button>
+        <label class="small">Field <select id="sel-set-field" bind:value={setField} onchange={() => { setValue = ''; setWhy = ''; }}>{#each setFields as f (f.key)}<option value={f.key}>{f.name}</option>{/each}</select></label>
+        {#if setField === 'provenance'}<label class="small">To <select id="sel-set-value" bind:value={setValue} onchange={() => (setWhy = '')}><option value="">Choose…</option>{#each PROVENANCES.filter((p) => p !== 'unknown') as p (p)}<option value={p}>{PROV_LABEL[p]}</option>{/each}</select></label>
+        {:else}<label class="small">To <input id="sel-set-value" type="text" maxlength={OWN_VALUE_MAX} bind:value={setValue} oninput={() => (setWhy = '')} /></label>{/if}
+        <button class="btn pri" type="button" id="sel-set-yes" onclick={setChosen} aria-disabled={busy}>Set</button><button class="btn" type="button" id="sel-clear" onclick={askToClear} aria-disabled={busy}>Clear…</button><button class="btn" type="button" onclick={closeSet}>Cancel</button>
+        {#if setWhy}<span class="small why" id="sel-set-why" role="alert">{setWhy}</span>{/if}
       </div>
     {:else if confirmRemove}
       <span>Remove {chosen.length} {chosen.length === 1 ? 'plant' : 'plants'}? {chosen.length === 1 ? 'It goes' : 'They go'} to No longer held, Removed, and can be brought back from there.</span><button class="btn danger" type="button" id="sel-remove-yes" onclick={removeChosen} aria-disabled={busy}>Yes, remove {chosen.length}</button><button class="btn" type="button" id="sel-remove-keep" onclick={keepRemove}>Keep</button>

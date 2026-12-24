@@ -116,7 +116,7 @@ test('r62bg 3: the import\'s words agree with what it files (the verification gr
   expect(got.find((a) => a.taxonName === 'Copiapoa cinerea')).toMatchObject({ nameAsReceived: 'Copia­poa cinerea' });
 });
 
-test('r62bg 4: a cf. plant\'s label says whose care it borrows (A21, which had no test)', async ({ page }) => {
+test('r62bg 4: a cf. plant\'s label says whose habitat it borrows (A21, which had no test)', async ({ page }) => {
   await page.goto('/plants/import'); await ready(page);
   await page.fill('#imp-text', 'Copiapoa cf. cinerea\nCopiapoa cinerea');
   await page.click('#imp-check');
@@ -124,14 +124,15 @@ test('r62bg 4: a cf. plant\'s label says whose care it borrows (A21, which had n
   await expect(page.locator('#imp-done')).toContainText('2 plants added');
   await page.getByRole('link', { name: 'Labels for these' }).click();
   await ready(page);
+  await page.getByLabel('Habitat line').check(); // off until ticked since round 394
   // Each care line's room is held, empty, while it is asked (`.care.held`, round eighty-seven): counted with them, the two
   // empty rooms were read as the lines in WebKit (the owner's second predeploy).
   const cares = page.locator('.sheets .label .care:not(.held)');
   await expect(cares).toHaveCount(2, { timeout: 20_000 });
   const lines = await cares.allTextContents();
-  const cf = lines.filter((l) => l.startsWith('care as for C. cinerea: '));
-  expect(cf).toHaveLength(1); // reverted: no "care as for", the cf. plant's label read as the species' own
-  expect(cf[0].slice('care as for C. cinerea: '.length)).toBe(lines.find((l) => !l.startsWith('care as for'))); // the compared species' line, borrowed whole
+  const cf = lines.filter((l) => l.startsWith('as for C. cinerea: '));
+  expect(cf).toHaveLength(1); // reverted: no "as for", the cf. plant's label read as the species' own
+  expect(cf[0].slice('as for C. cinerea: '.length)).toBe(lines.find((l) => !l.startsWith('as for'))); // the compared species' line, borrowed whole
 });
 
 test('r62bg 5: "already used by" names every plant with the number, and a removed one by its own page, never /plants/undefined (A35, which had no test)', async ({ page }) => {

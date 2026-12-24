@@ -2,7 +2,7 @@ import { parseUnits } from '$core/units';
 import { forBuild } from '$lib/server/build';
 import { workerKey } from '$lib/server/worker-cache';
 import { json, error } from '@sveltejs/kit';
-import { metUrl, reduceMet, nwsAlertsUrl, reduceNws, isUS, nwsOutOfBounds, frostRisk, type MetResponse } from '$lib/weather/forecast';
+import { metUrl, reduceMet, nwsAlertsUrl, reduceNws, isUS, nwsOutOfBounds, frostRisk, nightsAhead, type MetResponse } from '$lib/weather/forecast';
 import { USER_AGENT } from '$dossier/fetch';
 import { limited, upstreamCall, heldBack, clientIp } from '$lib/server/sync';
 import type { RequestHandler } from './$types';
@@ -69,7 +69,8 @@ export const GET: RequestHandler = async ({ url, platform, fetch, getClientAddre
   type Cached = { lat: number; lon: number; forecast: ReturnType<typeof reduceMet>; alerts: ReturnType<typeof reduceNws>; alertsStatus: 'ok' | 'none' | 'refused' | 'unanswered' | 'n/a'; attribution: string[] };
   // Kept by the adapter's cache and the browser only under the build the request names (round sixty-seven; triage-66 S7):
   // the verdict's words are this build's.
-  const withRisk = (c: Cached, cc: string) => json({ ...c, risk: frostRisk(c.forecast, c.alerts, units) }, { headers: { 'cache-control': forBuild(url, cc) } });
+  // The night the verdict leads with is one still to come (round 394), read at each answer: a cached forecast ages.
+  const withRisk = (c: Cached, cc: string) => { const forecast = { ...c.forecast, ...nightsAhead(c.forecast, Date.now()) }; return json({ ...c, forecast, risk: frostRisk(forecast, c.alerts, units) }, { headers: { 'cache-control': forBuild(url, cc) } }); };
   // A cache that fails to answer is a forecast asked for, not a 500 (round sixty; the server review, 12).
   const hit = cache ? await cache.match(cacheKey).catch(() => undefined) : undefined;
   if (hit) {

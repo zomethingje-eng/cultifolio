@@ -87,9 +87,9 @@ describe('r81a W6: the label line as whole clauses', () => {
     const m = Array.from({ length: 12 }, (_, i) => ({ tmax: 26 - Math.abs(6 - i), tmin: 14 - Math.abs(6 - i), tmean: 20 - Math.abs(6 - i), precipMm: i >= 4 && i <= 7 ? 40 : 3, dli: 20 + 3 * i, rh: 55 }));
     const input = { scientific: 'Tylecodon pearsonii', family: 'Crassulaceae', months: m, lat: -30, extremes: { minAbs: 1.2, minP01: 4.1, maxP99: 38, frostDaysPerYear: 0, years: 44 } };
     const parts = careParts(input);
-    expect(parts.length).toBe(3);
+    expect(parts.length).toBe(2); // three until round 394, the record low between them
     expect(parts.join(' · ')).toBe(careLine(input));
-    expect(parts[1]).toBe('floor 4.1\u00a0°C (1\u00a0in\u00a0100, NASA POWER)');
+    expect(parts[1]).toMatch(/^open sky \d+–\d+ DLI \(CHELSA\)$/);
     for (const p of parts) expect(p).not.toContain(' · ');
   });
   it('the labels page shows them as clauses fitted whole, not a line clamped to an ellipsis', () => {

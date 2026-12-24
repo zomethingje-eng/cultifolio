@@ -333,6 +333,17 @@
   </div>
 </div>
 
+<!-- Round 394: the everyday name leads since round 378; a grower who reads by the botanical name says so here. -->
+<h2 class="sec" id="names">Plant names</h2>
+<div class="cult">
+  <div class="body">
+    <div class="opt">
+      <label class="check"><input id="pref-botanical" type="checkbox" aria-describedby="pref-botanical-hint" checked={prefs.botanicalFirst} onchange={(e) => prefs.set({ botanicalFirst: e.currentTarget.checked })} /><span>Botanical names first</span></label>
+      <p class="hint indent" id="pref-botanical-hint">On My plants and Today, each plant leads with its botanical name in place of the everyday one. A name you gave a plant yourself still leads. Kept on this device.</p>
+    </div>
+  </div>
+</div>
+
 <!-- Round 219 (the review hand-off's 84.25): a single-key shortcut a reader can turn off (WCAG 2.1.4). -->
 <h2 class="sec" id="keys">Keyboard</h2>
 <div class="cult">

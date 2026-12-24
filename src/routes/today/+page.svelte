@@ -159,7 +159,7 @@
   $effect(() => {
     if (namesAsked || !collection.ready || !growing.length || !prefs.loaded) return;
     namesAsked = true;
-    const slugs = PAGE_IN_DEMO || prefs.numberFirst ? [] : [...new Set(growing.filter((a) => !knownName(a)).map((a) => speciesSlug(a.taxonName)))];
+    const slugs = PAGE_IN_DEMO || prefs.numberFirst || prefs.botanicalFirst ? [] : [...new Set(growing.filter((a) => !knownName(a)).map((a) => speciesSlug(a.taxonName)))];
     if (!slugs.length) { namesIn = true; return; }
     void entriesFor(slugs).then((m) => { if (m && !namesIn) everyday.keep(m); }, () => undefined).finally(() => { namesIn = true; });
   });

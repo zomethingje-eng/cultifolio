@@ -26,6 +26,8 @@ interface Prefs {
   logOnly?: boolean;
   /** My plants' rows and Today lead with the plant's number, for a grower who reads by it (round 378); off, the name leads and the number stands at the row's end. */
   numberFirst?: boolean;
+  /** Your plants' rows and Today by their botanical names, not the index's everyday ones (round 394); the grower's own name for a plant still leads. Off: the everyday name first, as round 378 set. */
+  botanicalFirst?: boolean;
 }
 export type LengthUnits = 'mm' | 'in';
 const DEFAULTS: Prefs = { referencePhotos: false };
@@ -41,7 +43,7 @@ class PrefStore {
       const s = readSetting(KEY, 'device');
       const v = s ? (JSON.parse(s) as Partial<Prefs>) : null;
       const lu = v?.lengthUnits;
-      this.current = { ...DEFAULTS, referencePhotos: v?.referencePhotos === true, hideKeeping: v?.hideKeeping === true, noSlash: v?.noSlash === true, logOnly: v?.logOnly === true, numberFirst: v?.numberFirst === true, lengthUnits: lu === 'mm' || lu === 'in' ? lu : null };
+      this.current = { ...DEFAULTS, referencePhotos: v?.referencePhotos === true, hideKeeping: v?.hideKeeping === true, noSlash: v?.noSlash === true, logOnly: v?.logOnly === true, numberFirst: v?.numberFirst === true, botanicalFirst: v?.botanicalFirst === true, lengthUnits: lu === 'mm' || lu === 'in' ? lu : null };
       this.stored = !!s;
     } catch {
       this.current = { ...DEFAULTS };
@@ -70,6 +72,9 @@ class PrefStore {
   }
   set numberFirst(v: boolean) {
     this.set({ numberFirst: v });
+  }
+  get botanicalFirst(): boolean {
+    return this.loaded && !!this.current.botanicalFirst;
   }
   get hideKeeping(): boolean {
     return this.loaded && !!this.current.hideKeeping;

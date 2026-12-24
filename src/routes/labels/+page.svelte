@@ -34,7 +34,7 @@
   import { slugify, speciesSlug, speciesOf, parseName } from '$core/names';
   import { numberOrNull } from '$core/units';
   import { careLine } from '$core/note';
-  import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
+  import { listReadLine } from '$lib/ui/ref/source-line';
   import { spanOf, sheetReadRow } from '$dossier/read-day';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
   import PlantName from '$lib/ui/PlantName.svelte';
@@ -73,13 +73,27 @@
   // with the defaults and wrote them over the grower's choice on every load (round sixty-one; the grower review, 1). It is
   // this device's (the stock in the printer); in the sample collection a change is kept for the tab only (`stored.ts`).
   const LABELS_KEY = 'cultifolio.labels';
+  /** The habitat line's own source: the record low went from it in round 394, and NASA POWER with it. */
+  const LINE_SOURCES = ['CHELSA'] as const;
   const stored = (() => { try { const s = readSetting(LABELS_KEY, 'device'); const o = s ? JSON.parse(s) : null; return o && typeof o === 'object' ? (o as { sheetK?: unknown; withQr?: unknown; withCare?: unknown; withSource?: unknown; withLocality?: unknown; bigNo?: unknown; backup?: unknown }) : null; } catch { return null; } })();
   let sheetK = $state<Sheet['k']>(SHEETS.find((x) => x.k === stored?.sheetK)?.k ?? defaultSheet(typeof navigator !== 'undefined' ? navigator.language : undefined));
   const sheet = $derived(SHEETS.find((s) => s.k === sheetK)!);
   let skip = $state<number | null>(0); // cells already used on a part-used sheet; null once cleared (Svelte binds an emptied number input to null)
   /** The skip as a whole number inside the sheet: a cleared box is 0, 2.5 is 2, 99 on a 30-cell sheet is 29 (round thirteen, 10). */
+  /** Round 394: the enlarged label's scale: two and a half times, less where the label or the screen is wide or narrow. */
+  let enlEl = $state<HTMLElement | null>(null);
+  let enlW = $state(0);
+  $effect(() => {
+    const el = enlEl;
+    if (!el) return;
+    const read = () => (enlW = el.clientWidth);
+    read();
+    addEventListener('resize', read);
+    return () => removeEventListener('resize', read);
+  });
+  const enlK = $derived(Math.round(100 * Math.min(2.5, Math.min(enlW || 340, 480) / (sheet.w * 96 / 25.4))) / 100);
   let withQr = $state(typeof stored?.withQr === 'boolean' ? stored.withQr : true);
-  let withCare = $state(typeof stored?.withCare === 'boolean' ? stored.withCare : true);
+  let withCare = $state(typeof stored?.withCare === 'boolean' ? stored.withCare : false); // round 394: off until ticked, for a grower who has chosen nothing here; a choice kept on this device stands
   let withSource = $state(typeof stored?.withSource === 'boolean' ? stored.withSource : false);
   /** Round 205 (85.3): where the plant or its seed was collected, as written, on its own line. */
   let withLocality = $state(typeof stored?.withLocality === 'boolean' ? stored.withLocality : false);
@@ -193,13 +207,13 @@
   const picked = $derived(all.filter((a) => chosen.has(a.id)));
   /** Round 311: each picked plant's species sheet as the read line's row, kept as its care line is. */
   const careRead = $state<Record<string, ReturnType<typeof sheetReadRow>>>({});
-  const careReadLine = $derived(listReadLine(LIST_SOURCES, spanOf(picked.flatMap((a) => (careRead[a.id] ? [careRead[a.id]] : [])))));
+  const careReadLine = $derived(listReadLine(LINE_SOURCES, spanOf(picked.flatMap((a) => (careRead[a.id] ? [careRead[a.id]] : [])))));
   /** Round 332 (found by round 318's audit): while a picked plant's sheet is still to be read, the line's room is held, in the
    *  words of a span of days, so the preview under it does not drop when the line arrives (62 px on a phone). */
   const careReadHeld = $derived(withCare && !careReadLine && picked.some((a) => kindOf(a.rec) !== 'hybrid' && (care[a.id] === undefined || asking.has(a.id))));
   /** In the form the line will most likely take: one day for one species, a span of days for several (the reference's
    *  pages were read over weeks). The words' length is what holds the room. */
-  const heldReadLine = $derived(listReadLine(LIST_SOURCES, { any: true, held: true, span: new Set(picked.map((a) => a.taxonName)).size > 1 ? { from: '2026-09-20', to: '2026-11-30' } : { from: '2026-11-30', to: '2026-11-30' } }));
+  const heldReadLine = $derived(listReadLine(LINE_SOURCES, { any: true, held: true, span: new Set(picked.map((a) => a.taxonName)).size > 1 ? { from: '2026-09-20', to: '2026-11-30' } : { from: '2026-11-30', to: '2026-11-30' } }));
   // A stable split, not a re-sort: within each part the list keeps its own order (round fifty-eight; the grower review).
   const arrivedFirst = (xs: Item[]) => (arrived.size ? [...xs.filter((x) => arrived.has(x.id)), ...xs.filter((x) => !arrived.has(x.id))] : xs);
   const plantsShown = $derived(arrivedFirst(filtered.filter((x) => !x.batch)));
@@ -241,10 +255,7 @@
   const refused = $derived(picked.filter((a) => care[a.id] === 'climate not checked'));
   /** And those whose climate is still to be built: said apart from a refusal (round fifty-two, 6). */
   const stillPending = $derived(picked.filter((a) => care[a.id] === 'climate pending'));
-  /** Plants whose species has a climate but whose daily extremes source refused: the care line prints without the habitat night rather than with a warmer, different figure (round seventeen, 7). */
   // Reactive sets mutated in place: a copy of the set per answer was quadratic over a thousand plants (round fifty-two, 5).
-  const nightOff = new SvelteSet<string>();
-  const nightOffCount = $derived(picked.filter((a) => nightOff.has(a.id)).length);
   /** Plants whose sheet has been asked for and not yet answered: its own set, since an answer can be an empty line (a species with no climate) and must count as answered (round fourteen, 3). */
   const asking = new SvelteSet<string>();
   const pending = $derived(withCare && picked.some((a) => asking.has(a.id)));
@@ -297,10 +308,9 @@
           const line = careLine({ scientific: a.taxonName, climateStatus: d && recordsUnchecked(d) ? 'unchecked' : d?.climate.status, family: d?.name.family, months: d?.climate.status === 'ok' ? d.climate.months : null, extremes: d?.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, extremesStatus: d?.climate.status === 'ok' ? d.climate.extremesStatus : null, lat: d?.habitatLat ?? null, units: units.current }, { readerLat: lat });
           // A cf. or aff. plant is not that species: its care line says whose care it borrows (round sixty-two; A21).
           const p = parseName(a.taxonName);
-          const asFor = line && line !== 'climate not checked' && line !== 'climate not asked' && line !== 'climate pending' && p.qualifier && p.epithet ? `care as for ${p.genus.charAt(0)}. ${p.epithet}: ` : '';
+          const asFor = line && line !== 'climate not checked' && line !== 'climate not asked' && line !== 'climate pending' && p.qualifier && p.epithet ? `as for ${p.genus.charAt(0)}. ${p.epithet}: ` : '';
           care[a.id] = asFor + line; // one key, not a copy of the map per answer (round fifty-one, 5)
           careRead[a.id] = sheetReadRow(d); // round 311: its species' day read, for the care lines' line
-          if (d && d.climate.status === 'ok' && !d.climate.extremes) nightOff.add(a.id); // the night is left off this label; counted below (round seventeen, 7)
         }).catch(() => { done(); care[a.id] = null; });
       }
     }
@@ -343,7 +353,7 @@
 </svelte:head>
 
 <div class="ui">
-  <PageHead title="Labels" kick="My plants" places={false} sub="Pick plants or batches and a sheet, then print at 100%; each label carries the number, the name and a code that opens the record." />
+  <PageHead title="Labels" kick="My plants" places={false} sub="Pick plants or batches and a sheet, then print at 100%; each label carries the number, the name and a code that opens the record on a device that holds your collection." />
   {#if ambiguous.length}<p class="notice" id="lb-ambiguous" role="status">{ambiguous.join(', ')} {ambiguous.length === 1 ? 'is the number of more than one plant' : 'are each the number of more than one plant'}, so {ambiguous.length === 1 ? 'it was' : 'they were'} not picked: tick the one you mean below, or renumber one from its page.</p>{/if}
 
   <div class="cult opts">
@@ -353,7 +363,7 @@
         {#if !isTape(sheet)}<label class="field"><span>Skip used cells</span><input id="lb-skip" type="number" inputmode="numeric" min="0" max={perPage - 1} bind:value={skip} onchange={() => (skip = skipN)} /></label>{/if}
         <!-- A stock that cannot carry a code shows the box empty, not ticked and greyed: a ticked box read as "the code will print" on 5167. The choice is kept for the next sheet that can (round fifty-eight; the grower review). -->
         <label class="check"><input id="lb-qr" type="checkbox" checked={withQr && sheet.qr} onchange={(e) => (withQr = e.currentTarget.checked)} disabled={!sheet.qr} aria-describedby={sheet.qr ? undefined : 'lb-qr-why'} /> QR code{#if !sheet.qr}{' '}<span class="faint small" id="lb-qr-why">(not on this stock: at {sheet.h}&nbsp;mm tall the label has no room for a code)</span>{/if}</label>
-        <label class="check"><input type="checkbox" bind:checked={withCare} /> Care line</label>
+        <label class="check"><input type="checkbox" bind:checked={withCare} /> Habitat line</label>
         <label class="check"><input type="checkbox" bind:checked={withSource} /> Source and date</label>
         <label class="check"><input type="checkbox" id="labels-locality" bind:checked={withLocality} /> Locality</label>
         <label class="check"><input id="lb-big" type="checkbox" bind:checked={bigNo} /> Large number</label>
@@ -418,28 +428,43 @@
         <!-- Round 311 (the owner's D52): the care lines' habitat figures, their sources and the span of days read. -->
         {#if withCare && careReadLine}<p class="small muted" id="read-line">{careReadLine}</p>{:else if careReadHeld}<p class="small muted heldline" aria-hidden="true">{heldReadLine}</p>{/if}
         {#if habMonths}
-          <p class="small" id="lb-months">{habMonths === 1 ? 'One care line gives' : `${habMonths} care lines give`} the habitat's own months, marked (hab., S) or (hab., N) for its hemisphere. <HemiChoice id="lb-hemi" onpick={hemiSaid} /></p>
+          <p class="small" id="lb-months">{habMonths === 1 ? 'One habitat line gives' : `${habMonths} habitat lines give`} the habitat's own months, marked (hab., S) or (hab., N) for its hemisphere. <HemiChoice id="lb-hemi" onpick={hemiSaid} /></p>
         {/if}
         {#if withCare && stillPending.length}
-          <p class="small muted" role="status">{stillPending.length === 1 ? 'One care line' : `${stillPending.length} care lines`} {stillPending.length === 1 ? 'says' : 'say'} "climate pending": the reference has not built that species' climate yet.</p>
+          <p class="small muted" role="status">{stillPending.length === 1 ? 'One habitat line' : `${stillPending.length} habitat lines`} {stillPending.length === 1 ? 'says' : 'say'} "climate pending": the reference has not built that species' climate yet.</p>
         {/if}
         {#if withCare && refused.length}
-          <p class="small muted" role="status">{refused.length === 1 ? 'One care line' : `${refused.length} care lines`} <NotChecked inline why="The climate source did not answer when the species page was built." />: the preview marks {refused.length === 1 ? 'it' : 'them'}; the printed labels leave {refused.length === 1 ? 'it' : 'them'} blank.</p>
-        {/if}
-        {#if withCare && nightOffCount}
-          <!-- "so not used", not "set aside": what it means (round fifty-eight; the accessibility review). -->
-          <p class="small muted" role="status">{nightOffCount === 1 ? 'One label prints' : `${nightOffCount} labels print`} no habitat night: the species has no daily extremes series on file (none read, the source did not answer or was not asked, or it was read at a weather cell that is mostly sea and so not used); the coldest month's mean nightly low is a different, warmer figure, so it is left off rather than printed in its place.</p>
+          <p class="small muted" role="status">{refused.length === 1 ? 'One habitat line' : `${refused.length} habitat lines`} <NotChecked inline why="The climate source did not answer when the species page was built." />: the preview marks {refused.length === 1 ? 'it' : 'them'}; the printed labels leave {refused.length === 1 ? 'it' : 'them'} blank.</p>
         {/if}
         {#if withCare && unchecked.length}
-          <div class="notice" id="lb-unchecked" role="status">{unchecked.length === 1 ? 'One care line' : `${unchecked.length} care lines`} <NotChecked inline why={`${careClause[0].toUpperCase()}${careClause.slice(1)}.`} />: the preview marks {unchecked.length === 1 ? 'it' : 'them'}; the printed labels leave {unchecked.length === 1 ? 'it' : 'them'} blank. <button type="button" class="linkish" onclick={retryCare} aria-disabled={careWait > 0}>{againWords(careWhy, nowMs).replace('Check again', 'Try again')}</button> before printing.</div>
+          <div class="notice" id="lb-unchecked" role="status">{unchecked.length === 1 ? 'One habitat line' : `${unchecked.length} habitat lines`} <NotChecked inline why={`${careClause[0].toUpperCase()}${careClause.slice(1)}.`} />: the preview marks {unchecked.length === 1 ? 'it' : 'them'}; the printed labels leave {unchecked.length === 1 ? 'it' : 'them'} blank. <button type="button" class="linkish" onclick={retryCare} aria-disabled={careWait > 0}>{againWords(careWhy, nowMs).replace('Check again', 'Try again')}</button> before printing.</div>
         {/if}
   </div>
   {/if}
 </div>
 
+{#snippet front(a: Item)}
+  <!-- The code's box is drawn with the label, empty until the code is made, so a code arriving after the label does not move the text beside it (round eighty-seven, t3; W12). -->
+  {#if withQr && sheet.qr}<div class="qr" aria-hidden="true">{#if qrs[a.id]}{@html qrs[a.id]}{/if}</div>{/if}<!-- the code is for a phone's camera, and a screen reader said "image", unnamed, before each label; the number beside it is its text (round sixty-three; U4) -->
+  <div class="txt">
+    <div class="no">{a.no}{#if a.fieldNumber}{' '}<span class="fn">{a.fieldNumber}</span>{/if}</div>
+    <div class="sci"><SpeciesName name={a.taxonName} />{#if a.cultivar}{' '}<span class="cv">‘{a.cultivar}’</span>{/if}{#if kindOf(a.rec) === 'hybrid' && a.parentage}{' '}<span class="cv">({a.parentage})</span>{/if}</div>
+    {#if a.batch && batchLine(a)}<div class="src">{batchLine(a)}</div>{/if}
+    {#if withCare && care[a.id]}{@const cls = care[a.id]!.split(' · ')}<!-- careLine's clauses, joined by " · " (careParts): shown whole or dropped whole, never cut mid-figure (round eighty-one; review W6) --><div class="care" class:unchecked={care[a.id] === 'climate not checked' || care[a.id] === 'climate pending'} use:fitClauses={`${sheetK} ${care[a.id]}`}>{#each cls as cl, ci}{#if ci}{' '}{/if}<span class="cl">{cl}{#if ci < cls.length - 1}<span class="sep">{' ·'}</span>{/if}</span>{/each}</div>{:else if withCare && care[a.id] === null}<div class="care unchecked">habitat line not checked: {careCell}</div>{:else if withCare && kindOf(a.rec) !== 'hybrid' && !tiny}<div class="care held" aria-hidden="true"></div>{/if}<!-- the care line's room, held while it is asked and kept when there is none, so the number and the name above it never move (round eighty-seven, t3; W12) -->
+    {#if withSource && sourceLine(a)}<div class="src">{sourceLine(a)}</div>{/if}
+    {#if withLocality && a.locality}<div class="src loc">{a.locality}</div>{/if}
+  </div>
+{/snippet}
 <!-- The preview scrolls sideways on a narrow screen: reachable and scrollable by keyboard, and named (round fifty-eight; the accessibility review). -->
 {#if collection.ready}
 {#if spaceLoc}<p class="small muted noprint" id="space-label-help">A label for {spaceLoc.name}: its code opens this space's page, one scan for the whole bench. On an iPhone or iPad a scanned code opens Safari, as a plant's does, so the page finds the space where the collection is in Safari, or synced into it.</p>{/if}
+{#if !spaceLoc && picked.length}
+  <!-- Round 394: the sheets are drawn at the size they print, too small to read on a screen; the first label once more, enlarged. -->
+  <div class="enl noprint" class:tape={isTape(sheet)} class:t12={sheetK === 'tape12'} class:bigno={bigNo} class:tiny bind:this={enlEl} style="--lw: {sheet.w}mm; --lh: {sheet.h}mm; --k: {enlK}{isTape(sheet) ? `; --pad: ${sheet.pad}mm` : ''}">
+    <p class="small muted">{picked.length === 1 ? 'The label' : 'The first label'}, enlarged. The sheet below is at the size it prints.</p>
+    <div class="enbox" aria-hidden="true"><div class="enlab">{@render front(picked[0])}</div></div>
+  </div>
+{/if}
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div class="sheets" class:tape={isTape(sheet)} class:t12={sheetK === 'tape12'} class:bigno={bigNo} tabindex="0" role="region" aria-label="Label sheets as they will print" style="--pw: {sheet.page[0]}mm; --ph: {sheet.page[1]}mm; --lw: {sheet.w}mm; --lh: {sheet.h}mm; --left: {sheet.left}mm; --top: {sheet.top}mm; --gx: {sheet.gapX}mm; --gy: {sheet.gapY}mm; --cols: {sheet.cols}{isTape(sheet) ? `; --pad: ${sheet.pad}mm; --bw: ${sheet.bw}mm` : ''}">
   {#if spaceLoc}
@@ -462,16 +487,7 @@
             <!-- The backup label: the number alone, as large as the label holds (round eighty-seven, t3; plan F10). -->
             <div class="bkno">{a.no}</div>
           {:else if a}
-            <!-- The code's box is drawn with the label, empty until the code is made, so a code arriving after the label does not move the text beside it (round eighty-seven, t3; W12). -->
-            {#if withQr && sheet.qr}<div class="qr" aria-hidden="true">{#if qrs[a.id]}{@html qrs[a.id]}{/if}</div>{/if}<!-- the code is for a phone's camera, and a screen reader said "image", unnamed, before each label; the number beside it is its text (round sixty-three; U4) -->
-            <div class="txt">
-              <div class="no">{a.no}{#if a.fieldNumber}{' '}<span class="fn">{a.fieldNumber}</span>{/if}</div>
-              <div class="sci"><SpeciesName name={a.taxonName} />{#if a.cultivar}{' '}<span class="cv">‘{a.cultivar}’</span>{/if}{#if kindOf(a.rec) === 'hybrid' && a.parentage}{' '}<span class="cv">({a.parentage})</span>{/if}</div>
-              {#if a.batch && batchLine(a)}<div class="src">{batchLine(a)}</div>{/if}
-              {#if withCare && care[a.id]}{@const cls = care[a.id]!.split(' · ')}<!-- careLine's clauses, joined by " · " (careParts): shown whole or dropped whole, never cut mid-figure (round eighty-one; review W6) --><div class="care" class:unchecked={care[a.id] === 'climate not checked' || care[a.id] === 'climate pending'} use:fitClauses={`${sheetK} ${care[a.id]}`}>{#each cls as cl, ci}{#if ci}{' '}{/if}<span class="cl">{cl}{#if ci < cls.length - 1}<span class="sep">{' ·'}</span>{/if}</span>{/each}</div>{:else if withCare && care[a.id] === null}<div class="care unchecked">care line not checked: {careCell}</div>{:else if withCare && kindOf(a.rec) !== 'hybrid' && !tiny}<div class="care held" aria-hidden="true"></div>{/if}<!-- the care line's room, held while it is asked and kept when there is none, so the number and the name above it never move (round eighty-seven, t3; W12) -->
-              {#if withSource && sourceLine(a)}<div class="src">{sourceLine(a)}</div>{/if}
-              {#if withLocality && a.locality}<div class="src loc">{a.locality}</div>{/if}
-            </div>
+            {@render front(a)}
           {/if}
         </div>
       {/each}
@@ -509,10 +525,17 @@
 
   /* The sheet, at true size on screen and on paper. */
   .sheets { margin: 12px 0 40px; display: grid; gap: 16px; overflow-x: auto; }
-  .page { position: relative; width: var(--pw); height: var(--ph); background: #fff; box-shadow: none; outline: 1px solid var(--rule); color: #000; } /* a sheet's edge as a thin rule, no shadow (DESIGN-87) */
+  .page, .enbox { background: #fff; color: #000; }
+  .page { position: relative; width: var(--pw); height: var(--ph); box-shadow: none; outline: 1px solid var(--rule); } /* a sheet's edge as a thin rule, no shadow (DESIGN-87) */
   /* A page off screen is not laid out until it scrolls near: fifty preview pages were twenty-six thousand nodes laid out at once (round fifty-one, 5). Print lays out every page. */
   @media screen { .page { content-visibility: auto; contain-intrinsic-size: auto var(--pw) auto var(--ph); } }
-  .label { position: absolute; width: var(--lw); height: var(--lh); display: flex; gap: 1.5mm; padding: 1.6mm 2mm; box-sizing: border-box; overflow: hidden; outline: 0.2mm dashed #bbb; outline-offset: -0.2mm; }
+  .label { position: absolute; }
+  /* The enlarged one is laid out as the label is, then scaled, so its lines break where the print's do. */
+  .enl { margin: 12px 0 0; }
+  .enl p { margin: 0 0 6px; }
+  .enbox { width: calc(var(--lw) * var(--k)); height: calc(var(--lh) * var(--k)); overflow: hidden; }
+  .enlab { transform: scale(var(--k)); transform-origin: 0 0; }
+  .label, .enlab { width: var(--lw); height: var(--lh); display: flex; gap: 1.5mm; padding: 1.6mm 2mm; box-sizing: border-box; overflow: hidden; outline: 0.2mm dashed #bbb; outline-offset: -0.2mm; }
   /* The code never takes more than 22 mm: on a tall label (4 × 2 in) the name, not the code, gets the room. */
   .qr { flex: none; height: 100%; max-height: 22mm; aspect-ratio: 1; align-self: center; }
   .qr :global(svg) { width: 100%; height: 100%; display: block; }
@@ -530,34 +553,34 @@
   .care { font-family: var(--ui); font-size: 6.2pt; color: #222; margin-top: 0.6mm; overflow: hidden; line-height: 1.2; max-height: 2.4em; }
   /* Two lines' room whether the line holds one or two, or is still asked: its arrival never moves the number and the name (round eighty-seven, t3; W12). */
   .care { height: 2.4em; }
-  .sheets.t12 .care.held { display: none; }
+  :is(.sheets, .enl).t12 .care.held { display: none; }
   .heldline { visibility: hidden; } /* round 332: the read line's room while the sheets are read */
   /* Two lines of whole clauses: a clause that does not end within them is dropped whole by fitClauses, with the
      separator before it, never cut to "…" mid-figure (round eighty-one; review W6). */
   .care :global([hidden]) { display: none; } /* set by fitClauses, after the markup: :global so the compiler keeps it */
   .src { font-family: var(--ui); font-size: 6pt; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .page.tiny .label { padding: 0.8mm 1.5mm; }
-  .page.tiny .no { font-size: 6pt; }
-  .page.tiny .sci { font-size: 7pt; -webkit-line-clamp: 1; line-clamp: 1; }
-  .page.tiny .care, .page.tiny .src { display: none; }
+  :is(.page, .enl).tiny :is(.label, .enlab) { padding: 0.8mm 1.5mm; }
+  :is(.page, .enl).tiny .no { font-size: 6pt; }
+  :is(.page, .enl).tiny .sci { font-size: 7pt; -webkit-line-clamp: 1; line-clamp: 1; }
+  :is(.page, .enl).tiny .care, :is(.page, .enl).tiny .src { display: none; }
 
   /* The large number (round eighty-seven, t3; plan F10): read from a step away; the name gives way to one line. */
   .bigno .no { font-size: 14pt; letter-spacing: 0.01em; }
-  .bigno .page.tiny .no { font-size: 9pt; }
+  .bigno .page.tiny .no, .enl.bigno.tiny .no { font-size: 9pt; }
   .bigno .sci { -webkit-line-clamp: 1; line-clamp: 1; }
   /* The backup label: the number alone, as large as the label holds, centred (round eighty-seven, t3). */
   .label.backup { align-items: center; justify-content: center; }
   .bkno { font-family: var(--mono); font-weight: 700; font-size: min(calc(var(--lh) * 0.42), 20pt); line-height: 1; white-space: nowrap; letter-spacing: 0.02em; }
   /* Tape: one label a page, its height the tape's; the code and the text inside the tape's middle (round eighty-seven, t3). */
-  .sheets.tape .label { padding: var(--pad) 2mm; align-items: center; gap: 2mm; }
+  .sheets.tape .label, .enl.tape .enlab { padding: var(--pad) 2mm; align-items: center; gap: 2mm; }
   .sheets.tape .page.bk, .sheets.tape .page.bk .label { width: var(--bw); }
-  .sheets.tape .qr { max-height: none; height: 100%; }
-  .sheets.tape .no { font-size: calc(var(--lh) * 0.2); }
-  .sheets.tape .sci { font-size: calc(var(--lh) * 0.2); }
-  .sheets.tape.bigno .no { font-size: calc(var(--lh) * 0.36); }
+  :is(.sheets, .enl).tape .qr { max-height: none; height: 100%; }
+  :is(.sheets, .enl).tape .no { font-size: calc(var(--lh) * 0.2); }
+  :is(.sheets, .enl).tape .sci { font-size: calc(var(--lh) * 0.2); }
+  :is(.sheets, .enl).tape.bigno .no { font-size: calc(var(--lh) * 0.36); }
   .sheets.tape .bkno { font-size: calc(var(--lh) * 0.42); }
-  .sheets.t12 .sci { -webkit-line-clamp: 1; line-clamp: 1; }
-  .sheets.t12 .care, .sheets.t12 .src { display: none; }
+  :is(.sheets, .enl).t12 .sci { -webkit-line-clamp: 1; line-clamp: 1; }
+  :is(.sheets, .enl).t12 .care, :is(.sheets, .enl).t12 .src { display: none; }
 
   @media print {
     .sheets.tape .page.bk { page: tapebk; }

@@ -6,8 +6,8 @@
  * 2. A cultivar and a cross are shown in full on a space's page, in its audit, and in a plant picker (75.4).
  * 3. With 250 plants in one space, the table's heading for it says 250, not the 200 drawn (75.8; shipped in 18d6742, its
  *    test here).
- * 4. One way to end a record: No longer held… opens on Died, asks the cause and writes the Died line; the menu has no
- *    "Died…" of its own, and Remove reads "Delete: added by mistake…" (75.13).
+ * 4. One way to end a record: No longer held… asks why first; Died asks the cause and writes the Died line; the menu has no
+ *    "Died…" of its own, and Remove reads "Remove: added by mistake…" (75.13).
  * 5. A plant's rest months are set beside its space's dry months on its page, and the space's page lists the plant
  *    growing in the months it keeps dry (75.5).
  *
@@ -87,15 +87,16 @@ test('r181b 3: 250 plants in one space: the table heading says 250', async ({ pa
   await expect(page.locator('.ptable .grp', { hasText: 'Long bench' }).locator('th > span.muted')).toHaveText('250');
 });
 
-test('r181b 4: No longer held… opens on Died, writes the Died line with its cause; Remove is for a mistake', async ({ page }) => {
+test('r181b 4: No longer held… asks why first; Died writes the Died line with its cause; Remove is for a mistake', async ({ page }) => {
   await open(page, rows('d1', { acc: '2026-0041', taxonName: 'Conophytum minimum' }));
   await page.goto('/plants/2026-0041'); await ready(page);
   await page.locator('.idcard .cardmenu > button').click();
   const menu = page.locator('#card-menu');
   await expect(menu.getByRole('menuitem', { name: 'Died…', exact: true })).toHaveCount(0);
-  await expect(menu.getByRole('menuitem', { name: 'Delete: added by mistake…', exact: true })).toBeVisible();
+  await expect(menu.getByRole('menuitem', { name: 'Remove: added by mistake…', exact: true })).toBeVisible();
   await menu.getByRole('menuitem', { name: 'No longer held…', exact: true }).click();
-  await expect(page.locator('#deacc-reason')).toHaveValue('died');
+  await expect(page.locator('#deacc-reason')).toHaveValue(''); // "Choose…" since round 394
+  await page.locator('#deacc-reason').selectOption('died');
   await page.fill('#deacc-cause', 'rot at the base');
   await page.locator('#deacc-save').click();
   await expect(page.locator('.toast')).toContainText('Death recorded');

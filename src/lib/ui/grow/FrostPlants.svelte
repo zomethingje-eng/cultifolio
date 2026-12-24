@@ -20,6 +20,8 @@
   let { low, date }: { low: number; date: string } = $props();
 
   const outdoors = $derived(collection.ready ? collection.accessions.filter((a) => a.status === 'growing' && !a.deacc && kindOf(a) !== 'hybrid' && (!a.locationId || collection.conditions(a.locationId).indoor !== true)) : []);
+  /** Round 394: plants with no space are counted among those that may be outside; said, with the way to give each one. */
+  const unplaced = $derived(collection.ready ? collection.accessions.filter((a) => a.status === 'growing' && !a.deacc && (!a.locationId || !collection.location(a.locationId))) : []);
   let sheets = $state<Map<string, Sheet> | null>(null);
   let failed = $state(false);
   let asked = '';
@@ -47,6 +49,9 @@
   const where = (a: Accession) => (a.locationId ? collection.location(a.locationId)?.name ?? 'its space' : 'no space');
 </script>
 
+{#if unplaced.length}
+  <p class="small" id="frost-unplaced">{unplaced.length === 1 ? 'One plant has no space, so it is read as one that may be outside.' : `${unplaced.length} plants have no space, so they are read as plants that may be outside.`} Give it a space: {#each unplaced.slice(0, 5) as a, i (a.id)}{i ? ', ' : ''}<a href="{plantHref(a)}?space=1"><PlantWho plant={a} /></a>{/each}{#if unplaced.length > 5}, <a href="/plants">{unplaced.length - 5} more on My plants</a>{/if}.</p>
+{/if}
 {#if outdoors.length}
   <div class="fp" id="frost-plants">
     {#if rows.length}

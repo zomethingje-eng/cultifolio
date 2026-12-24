@@ -98,7 +98,10 @@
   // space that is not indoors, or in none. The example's collection says nothing about the grower's.
   $effect(() => {
     if (!collection.ready) return;
-    frost.outside = PAGE_IN_DEMO ? null : collection.accessions.some((a) => a.status === 'growing' && !a.deacc && (!a.locationId || collection.conditions(a.locationId).indoor !== true));
+    const out = collection.accessions.filter((a) => a.status === 'growing' && !a.deacc && (!a.locationId || collection.conditions(a.locationId).indoor !== true));
+    const none = out.filter((a) => !a.locationId || !collection.location(a.locationId));
+    frost.outside = PAGE_IN_DEMO ? null : out.length > 0;
+    frost.unplaced = !PAGE_IN_DEMO && none.length && none.length === out.length ? { n: none.length, id: none[0].id } : null; // round 394: why the bar is there, when that is all
   });
   const where = $derived(page.url.pathname === '/plants');
   const since = $derived(backupReminder.since);

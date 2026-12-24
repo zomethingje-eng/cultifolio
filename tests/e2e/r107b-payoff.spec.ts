@@ -71,6 +71,9 @@ test('r107b 2: with no space, the card asks for one, then for its floor, and the
   await expect(page.locator('#payoff-line')).toContainText('Your Bench 2 has no "coldest it gets" set') // round 178: a space's floor is "Coldest it gets";
   await page.fill('#payoff-floor', '10');
   await card.getByRole('button', { name: 'Use this floor' }).click();
+  await expect(page.locator('#payoff-msg')).toHaveText('Choose which it is: heated to this, or falls to this.'); // round 394: asked, never assumed
+  await card.getByLabel('Falls to this').check();
+  await card.getByRole('button', { name: 'Use this floor' }).click();
   await expect(page.locator('#payoff-line')).toHaveText("Your Bench 2's coldest night, 10 °C, is 3.8 °C warmer than the average coldest night of the year where it grows wild (6.2 °C).");
   await card.getByRole('button', { name: 'Close' }).click();
   await expect(page.locator('#payoff')).toHaveCount(0);

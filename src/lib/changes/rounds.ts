@@ -111,6 +111,21 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 394,
+    date: '2026-12-24',
+    reader: "A line removed from a plant's log takes back what it set, and changing many plants at once asks first.",
+    lines: [
+      "Removing a Repotted or a Died line puts the plant back as it was before the line. Lines written before today have nothing to put back, and the page says what stays.",
+      "“Medium and pot” shows the newest pot recorded, with its day, whether from a repot or the plant's own page.",
+      "Set… on several plants writes nothing while its box is empty. Clear is its own button, asks first, and can be undone.",
+      "“No longer held…” asks why before it records anything, and Record has a line that leads to it.",
+      "A list with no match says where it looked and what is elsewhere, and offers a search of the reference.",
+      "Labels: the habitat line is off until you tick it, no longer prints a record low, and one label is shown enlarged.",
+      "A plant's page says whose months it gives, and the months' real share of the year's rain.",
+      "The cold-night bar says when a plant with no space is why it shows. Settings has a switch for botanical names first."
+    ]
+  },
+  {
     n: 392,
     date: '2026-12-24',
     reader: 'A spreadsheet import now leaves an empty cell empty; it could give a plant the first plant\'s pot, collector or clone.',

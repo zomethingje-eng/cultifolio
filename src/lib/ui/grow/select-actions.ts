@@ -4,6 +4,7 @@
  * harness review, 6, the outside review's A25).
  */
 import type { Kind } from '$core/log';
+import type { OwnKey } from '$core/own-fields';
 import type { PlantEvent } from '$lib/db/types';
 
 /** What these functions ask of the collection: its records, their lines, and its one-commit write. */
@@ -65,11 +66,16 @@ export async function recordOnPlants(store: RecordStore, ids: string[], line: { 
 }
 
 /**
- * A field set on every ticked plant, one commit (round 209): the source or the provenance. Returns each plant's value
- * before, for the Undo, which puts back only the plants whose value is still the one this set wrote.
+ * A field set on every ticked plant, one commit (round 209): the source, the provenance or one of the grower's own fields
+ * (round 394). Returns each plant's value before, for the Undo, which puts back only the plants whose value is still the
+ * one this set wrote.
  */
 export const BULK_FIELDS = ['sourceFrom', 'provenance'] as const;
-export type BulkField = (typeof BULK_FIELDS)[number];
+export type BulkField = (typeof BULK_FIELDS)[number] | OwnKey;
+/** What a cleared field holds: no provenance is "unknown", as Add writes it; any other is empty. */
+export const clearedOf = (field: BulkField): string | null => (field === 'provenance' ? 'unknown' : null);
+/** The ticked plants that hold something in the field, the ones a clear would empty (round 394). */
+export const holding = (store: Pick<SetStore, 'accession'>, ids: string[], field: BulkField): string[] => ids.filter((id) => { const v = store.accession(id)?.[field]; return v != null && v !== '' && v !== clearedOf(field); });
 export interface SetStore {
   accession(id: string): Record<string, unknown> | null | undefined;
   putWith(kind: Kind, id: string, fields: Record<string, unknown>, events?: Array<Omit<PlantEvent, 'id'>>, also?: Array<{ kind: Kind; id: string; fields: Record<string, unknown> }>): Promise<void>;

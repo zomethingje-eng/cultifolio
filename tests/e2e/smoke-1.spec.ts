@@ -572,6 +572,7 @@ test('labels: pick plants, choose a sheet, print at true size with a code that o
   page.on('request', (r) => { if (r.url().includes('/api/')) asked.push(new URL(r.url()).pathname + new URL(r.url()).search); });
   await page.goto('/labels'); await ready(page);
   await expect(page.locator('.pick input:checked')).toHaveCount(2);
+  await page.getByLabel('Habitat line').check(); // off until ticked since round 394
   await page.selectOption('#lb-sheet', '5160');
   await page.fill('#lb-skip', '3');
   const labels = page.locator('.page .label');
@@ -585,7 +586,7 @@ test('labels: pick plants, choose a sheet, print at true size with a code that o
   expect(box!.height).toBeGreaterThan(90); // 25.4 mm ≈ 96 px
   expect(box!.height).toBeLessThan(102);
   // the care line arrives from the dossier for the species with climate
-  await expect(page.locator('.page .label .care', { hasText: 'cooler six months May–Oct (hab., S) · floor 6.5 °C (1 in 100, NASA POWER) · open sky 30–65 DLI' })).toHaveCount(1); // "Nov–Apr", as the north's, until round 380 (the reviewer's reply 91); the same rules and the same month formatter as the sheet
+  await expect(page.locator('.page .label .care', { hasText: 'cooler six months May–Oct (hab., S) · open sky 30–65 DLI' })).toHaveCount(1); // "Nov–Apr", as the north's, until round 380 (the reviewer's reply 91); the same rules and the same month formatter as the sheet
   // and it was asked for by hash bucket only: no key, no slug, no species name left the browser (round ten, 1)
   // Each also names the build (`v=`, round sixty-seven; triage-66 S7): a version, never a name, so it is left out here.
   const noBuild = (u: string) => u.replace(/&v=[^&]*$/, '');

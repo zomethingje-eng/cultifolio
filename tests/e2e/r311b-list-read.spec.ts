@@ -91,7 +91,8 @@ test('r311b 4: the frost list says the sources and the day of the record lows it
 test('r311b 5: the labels page, with its care notes, says the sources and the day of the picked plant\'s habitat figures', async ({ page }) => {
   await withCinerea(page, 'r311baaaaaaaaa05');
   await page.goto('/labels'); await ready(page);
+  await page.getByLabel('Habitat line').check(); // off until ticked since round 394
   const line = page.locator('.carenotes #read-line');
   await expect(line).toHaveCount(1, { timeout: 20_000 });
-  expect((await line.textContent())!.replace(/\s+/g, ' ').trim()).toBe(LINE);
+  expect((await line.textContent())!.replace(/\s+/g, ' ').trim()).toBe(LINE.replace(' · NASA POWER', ''));
 });

@@ -20,12 +20,15 @@
   import { temp, tempN, rain, deltaT, numberOrNull, fixed, mmToIn, inToMm, fToC, cToF, tempUnit } from '$core/units';
   import MediumFields from '$lib/ui/grow/MediumFields.svelte';
   import { emptyMedium, fromFlat, toFlat, isSet as mediumSet, hasMix, sameMedium, problem as mediumProblem, mediumLine, stepWords, shareOf, partLabel, type Medium } from '$core/medium';
+  import { MON } from '$core/runs';
+  import { potNow, potWords } from '$core/pot-now';
+  import { removalOf, wasOf, type LogLine } from '$core/line-undo';
   import { ROOTS, OUTCOMES, LOW_RANGE, cameThrough, coldWords } from '$core/cold';
   import { rememberMedium } from '$lib/ui/grow/last-medium';
   import { plural } from '$core/words';
   import { page } from '$app/state';
   import { accNo, sowNo } from '$lib/db/types';
-  import { goto, beforeNavigate } from '$app/navigation';
+  import { goto, afterNavigate, beforeNavigate } from '$app/navigation';
   import { onMount, untrack } from 'svelte';
   import { prefs } from '$lib/ui/prefs.svelte';
   import { collection } from '$lib/db/open';
@@ -462,6 +465,8 @@
     };
   });
   /** This month at the habitat (round 179; the review hand-off's 74.4): the reader's month at the same point in the habitat's year. */
+  /** The habitat's side of the equator where its months are drawn unmoved for a reader on the other side, or on a side not said (round 394: the small chart said "January to December" of a year that was not the reader's). */
+  const habitatOwnSide = $derived.by((): boolean | null => { const at = readerLat(collection.locations), s = thisMonth?.south; return !thisMonth || thisMonth.moved || s == null || (at != null && at < 0 === s) ? null : s; });
   const thisMonth = $derived(dossier && kind !== 'hybrid' ? habitatMonth(dossier, Number(localDate().slice(5, 7)), readerLat(collection.locations)) : null);
   const cond = $derived(a?.locationId ? collection.conditions(a.locationId) : null);
   /** Provenance holds nothing stated (round 136: its line says "none yet"). */
@@ -562,6 +567,18 @@
       moveBusy = false;
     }
   }
+  // Round 394: Today's frost lines link a plant with no space here with ?space=1, and its Move box is open.
+  let spaceAsked = '';
+  $effect(() => {
+    const at = page.url.pathname + page.url.search;
+    if (!a || spaceAsked === at || page.url.searchParams.get('space') !== '1') return;
+    spaceAsked = at;
+    if (collection.placeOf(a.locationId)) return;
+    moveTo = null; moving = true;
+    void focusNext('#mv-loc');
+  });
+  // Come to from another page, the layout puts the focus on the page's content once the move is over: the box takes it after that.
+  afterNavigate(() => { if (moving && page.url.searchParams.get('space') === '1') void focusNext('#mv-loc'); });
   const daysAgo = (d: string | null | undefined) => (d ? daysBetween(d) : null);
   const lastOf = (t: string) => events.find((e) => e.t === t)?.d ?? null;
   const sinceWater = $derived(daysAgo(collection.lastWatered(id))); // the collection's figure: a future-dated line is not a watering (round twenty-five, 1)
@@ -622,7 +639,7 @@
   const setup = $derived.by(() => {
     if (!a || a.status !== 'growing') return [];
     const rows: { k: string; t: string; done: boolean; go: () => void }[] = [
-      { k: 'place', t: 'Placed', done: !!collection.placeOf(a.locationId), go: () => { moveTo = null; moving = true; } },
+      { k: 'place', t: collection.placeOf(a.locationId) ? 'Placed' : 'Give it a space', done: !!collection.placeOf(a.locationId), go: () => { moveTo = null; moving = true; } },
       { k: 'photo', t: 'Photograph', done: photos.length > 0, go: addOwnPhoto },
       { k: 'measure', t: 'First measurement', done: !!lastMeasure, go: () => quick('measure') }
     ];
@@ -682,7 +699,7 @@
     setTimeout(() => document.querySelector<HTMLElement>('.quickbar button')?.focus(), 0);
   }
   // Back closes the Record form and stays on the plant (round eighty-one; the phone review's 8), keeping what was typed (round eighty-four; P6).
-  backLayer('record', () => logOpen, () => closeLog(undefined, 'back'));
+  const recordLayer = backLayer('record', () => logOpen, () => closeLog(undefined, 'back'));
   /** The kind and date of a draft Back kept, for the next "Record…". */
   let kept: { et: EventType; ed: string } | null = null;
   const draftTyped = () => !!(enote.trim() || eused.trim() || ecause.trim() || (!esame && mediumSet(emed)) || numberOrNull(elow) != null || numberOrNull(epot) != null || Object.values(measures).some((v) => numberOrNull(v) != null) || epollen || escion || estock);
@@ -713,24 +730,30 @@
   let eoutcome = $state('');
   /** The medium the plant is in now, and the coldest night it came through (round 138). */
   const medHere = $derived(fromFlat(a));
+  /** Round 394: the pot it is in now, the newest of what the Repotted lines and the plant's own Pot say, with its day; the one before it is said beside it. */
+  const pots = $derived(potNow({ pot: a?.medPot, on: a ? collection.setOn('accession', id, 'medPot') : null, at: collection.stampOf('accession', id, 'medPot') }, events, (mm) => `${lenN(mm)} ${lu}`, (e) => collection.stampOf('event', e, 'd')));
+  /** The medium as shown: its mix, and the pot now. */
+  const medShown = $derived({ ...medHere, pot: pots.now?.text ?? '' });
   const medHistory = $derived(events.filter((e) => e.t === 'repot' && mediumSet(fromFlat(e))).sort((x, y) => (x.d < y.d ? 1 : -1)));
   const coldLines = $derived(events.filter((e) => e.t === 'cold'));
   const coldest = $derived(cameThrough(coldLines));
   let medEditing = $state(false);
   let medDraft = $state<Medium>(emptyMedium());
   let medMsg = $state('');
-  function startMedium() { medDraft = fromFlat(a); medMsg = ''; medEditing = true; void focusNext('#pm input'); }
+  function startMedium() { medDraft = { ...medShown }; medMsg = ''; medEditing = true; void focusNext('#pm input'); }
   async function saveMedium(e: SubmitEvent) {
     e.preventDefault();
     const q = mediumProblem(medDraft);
     if (q) { medMsg = q.text; return; }
-    await collection.put('accession', id, toFlat(medDraft));
+    // The Pot box opens on the pot now, which may be a Repotted line's; left as it was, it is not written as the plant's own (round 394).
+    const { medPot, ...mix } = toFlat(medDraft);
+    await collection.put('accession', id, medDraft.pot === medShown.pot ? mix : { ...mix, medPot });
     if (a && mediumSet(medDraft)) rememberMedium(accNo(a), medDraft);
     medEditing = false;
     toast.show(mediumSet(medDraft) ? 'Medium saved.' : 'Medium cleared: not recorded.');
   }
   // The repot's medium starts as the plant's own each time the kind is chosen.
-  $effect(() => { if (et === 'repot') untrack(() => { emed = fromFlat(a); esame = true; emedKey++; }); });
+  $effect(() => { if (et === 'repot') untrack(() => { emed = { ...fromFlat(a), pot: '' }; esame = true; emedKey++; }); });
   /** A pollinate line's pollen parent, which makes it a cross; a graft line's scion and stock plants (round eighty-seven, F4). Each one of the grower's plants, or none. */
   let epollen = $state<string | null>(null);
   let escion = $state<string | null>(null);
@@ -967,7 +990,7 @@
     if (lowC != null && (lowC < LOW_RANGE.min || lowC > LOW_RANGE.max)) { evmsg = `${lowN}\u00a0${tempUnit(u)} is outside ${temp(LOW_RANGE.min, u)} to ${temp(LOW_RANGE.max, u)}; check the figure.`; document.getElementById('ev-low')?.focus(); throw new Error(evmsg); }
     // A repot into a new medium: what the group asks is answered first, never fixed (round 138).
     const medNow = fromFlat(a);
-    const medNew = et === 'repot' && (!esame || !hasMix(medNow)) && mediumSet(emed) && !sameMedium(emed, medNow) ? emed : null;
+    const medNew = et === 'repot' && (!esame || !hasMix(medNow)) && mediumSet(emed) && !sameMedium({ ...emed, pot: emed.pot.trim() || medNow.pot }, medNow) ? emed : null;
     if (medNew && mediumProblem(medNew)) { evmsg = mediumProblem(medNew)!.text; document.getElementById('ev-med-ask')?.scrollIntoView({ block: 'center' }); throw new Error(evmsg); }
     if (potN != null && potN <= 0) { evmsg = `A pot of ${potN} ${lu} is no pot; leave the size blank if it was not measured.`; document.getElementById('ev-pot')?.focus(); throw new Error(evmsg); }
     const m: Record<string, number> = {};
@@ -1002,9 +1025,10 @@
     if (et === 'death') {
       // The death and the status in one commit, and one tap back: the toast's Undo removes the line and gives the plant
       // the status it had (round sixty; the grower review, 12: three steps to discover before).
-      const was = a?.status ?? 'growing';
+      // The line keeps what it set over (`was`), so removing it later puts the plant back (round 394).
+      const set = { status: 'dead', deacc: 'died', deaccOn: ed }, before = wasOf(a, set), was = before.status ?? 'growing';
       // A death is the plant's deaccession too, with the death's day (round eighty-seven, t1).
-      const line = await collection.addEventWith(ev, 'accession', id, { status: 'dead', deacc: 'died', deaccOn: ed });
+      const line = await collection.addEventWith({ ...ev, was: before }, 'accession', id, set);
       lossFocus = true;
       // One commit, as Archive's Undo is: the status back and the line removed together, and only while the plant is still
       // dead (round sixty-seven; triage-66 R7, the self-review's C6). A failure is said.
@@ -1015,7 +1039,9 @@
       } };
     } else if (medNew) {
       // The line and the plant's medium in one commit: the plant's own is the latest (round 138, GROWERS 32 a).
-      await collection.addEventWith(ev, 'accession', id, toFlat(medNew));
+      // The line keeps the medium before it; a pot left blank is not written over the plant's own words (round 394).
+      const { medPot, ...mix } = toFlat(medNew), set = medPot ? { ...mix, medPot } : mix;
+      await collection.addEventWith({ ...ev, was: wasOf(a, set) }, 'accession', id, set);
       if (a) rememberMedium(accNo(a), medNew);
     } else await collection.addEvent(ev);
     enote = '';
@@ -1033,9 +1059,26 @@
   const crossNamedBy = (eid: string) => collection.batchesOfCross(eid).map((s) => sowNo(s));
   async function removeEntry(eid: string) {
     confirmEvent = null;
+    // Round 394: a Repotted or a Died line set the plant too. What it set goes back with it, in one commit, while the plant
+    // still holds it; a line of before round 394 kept nothing to put back, and the toast says what stays.
+    const line = events.find((e) => e.id === eid) as LogLine | undefined;
+    const r = line ? removalOf(line, a, events as unknown as LogLine[]) : null;
+    if (r && (r.back || r.relink)) {
+      const { set, back, relink } = r, died = line!.t === 'death';
+      const held = { ...(back ?? {}) } as Record<string, unknown>;
+      await collection.putWith('accession', id, held, [], [{ kind: 'event', id: eid, fields: { _deleted: true } }, ...(relink ? [{ kind: 'event' as const, id: relink.id, fields: { was: relink.was } }] : [])]);
+      const said = !back ? 'Entry removed.' : died ? `Entry removed: ${held.status === 'archived' ? 'archived' : held.status === 'growing' ? 'growing' : 'held'} again.` : 'Entry removed: the medium is as it was before it.';
+      toast.show(said, 8000, { label: 'Undo', run: () => {
+        // The line comes back either way; what it set comes back with it only while the plant is as the removal left it.
+        const now = collection.accession(id) as unknown as Record<string, unknown> | undefined;
+        const same = !!back && Object.entries(back).every(([k, v]) => JSON.stringify(now?.[k] ?? null) === JSON.stringify(v ?? null));
+        void collection.putWith('accession', id, same ? set! : {}, [], [{ kind: 'event', id: eid, fields: { _deleted: false } }, ...(relink ? [{ kind: 'event' as const, id: relink.id, fields: { was: relink.had } }] : [])]).then(() => toast.show('Entry restored.'), () => toast.show('The Undo was not saved.'));
+      } });
+      return;
+    }
     const named = crossNamedBy(eid);
     await collection.remove('event', eid);
-    toast.show(named.length ? `Cross removed: ${named.join(', ')} no longer ${named.length === 1 ? 'names' : 'name'} its parents.` : 'Entry removed.', 8000, { label: 'Undo', run: () => { void collection.restore('event', eid).then(() => toast.show('Entry restored.')); } });
+    toast.show(named.length ? `Cross removed: ${named.join(', ')} no longer ${named.length === 1 ? 'names' : 'name'} its parents.` : r?.stays === 'mix' ? 'Entry removed. The mix it set stays: correct it under Medium and pot.' : r?.stays === 'dead' ? 'Entry removed. The plant is still marked dead: Mark growing again brings it back.' : 'Entry removed.', 8000, { label: 'Undo', run: () => { void collection.restore('event', eid).then(() => toast.show('Entry restored.')); } });
   }
   async function setStatus(s: 'growing' | 'archived' | 'dead') {
     // A status change is a line in the log too, so the timeline says when the plant was archived or grown again; a death is recorded through "Died…", with its date and cause (round twenty-two, 16). Status and line are one commit (round forty-nine, 1).
@@ -1076,17 +1119,21 @@
   }
   /* ---- no longer held, and items (round eighty-seven, t1) ---- */
   let deaccOpen = $state(false);
-  let dReason = $state<DeaccReason>('given');
+  let dReason = $state<DeaccReason | ''>('');
   let dOn = $state(localDate());
   let dNote = $state('');
   let dMsg = $state('');
   let dBusy = $state(false);
   let dCause = $state('');
-  // Died first (round 181, 75.13): a death recorded here is the Died line with its cause, as the Record form's Died writes it.
-  function openDeacc() { dReason = 'died'; dCause = ''; dOn = localDate(); dNote = ''; dMsg = ''; deaccOpen = true; confirmRemove = false; void focusNext('#deacc-reason'); }
+  // A death recorded here is the Died line with its cause, as the Record form's Died writes it (round 181, 75.13). It opened
+  // on Died, and a plant given away was one press from dead: it opens on "Choose…", and records nothing until one is (round 394).
+  function openDeacc() { dReason = ''; dCause = ''; dOn = localDate(); dNote = ''; dMsg = ''; deaccOpen = true; confirmRemove = false; void focusNext('#deacc-reason'); }
+  /** From the Record form: its history entry is taken back first, then the box has the focus. */
+  async function goneFromRecord() { logOpen = false; openDeacc(); await recordLayer.settle(); await focusNext('#deacc-reason'); }
   /** The record stays, listed under "No longer held", with one tap back (the toast's Undo, and Restore on its page). */
   async function saveDeacc() {
     if (!a || dBusy) return;
+    if (!dReason) { dMsg = 'Choose why it is no longer held.'; document.getElementById('deacc-reason')?.focus(); return; }
     dMsg = !dOn ? 'Give the day it stopped being held.' : dOn > localDate() ? `${dOn} is in the future.` : '';
     if (dMsg) { document.getElementById('deacc-on')?.focus(); return; }
     dBusy = true;
@@ -1096,7 +1143,8 @@
         // The Died line, its cause and the deaccession in one commit, as the Record form's Died (round 181, 75.13): before, this
         // sheet wrote a note "No longer held: died" with no Died line and no cause.
         const note = dNote.trim() || null, cause = dCause.trim() || null;
-        const line = await collection.addEventWith({ acc: id, d: dOn, t: 'death', note, cause }, 'accession', id, { status: 'dead', deacc: 'died', deaccOn: dOn, deaccNote: note });
+        const set = { status: 'dead', deacc: 'died', deaccOn: dOn, deaccNote: note };
+        const line = await collection.addEventWith({ acc: id, d: dOn, t: 'death', note, cause, was: wasOf(a, set) }, 'accession', id, set);
         deaccOpen = false;
         lossFocus = true;
         toast.show(`Death recorded: ${no}, ${dOn}; its record is kept.`, 8000, { label: 'Undo', run: () => { void collection.putWith('accession', id, { deacc: null, deaccOn: null, deaccNote: null, status: was }, [], [{ kind: 'event', id: line.id, fields: { _deleted: true } }]).then(() => toast.show(`Undone: ${was === 'archived' ? 'archived' : 'growing'} again, the Died line removed.`), () => toast.show('The Undo was not saved: the plant is still marked dead.')); } });
@@ -1351,7 +1399,7 @@
             {#if a.status === 'growing'}<button role="menuitem" type="button" id="menu-archive" title="Takes the plant off the growing list; it can be marked growing again" onclick={() => { closeCardMenu(); confirmArchive = true; void focusNext('#status-toggle'); }}>Archive…</button>{/if}
             <!-- Round 131 (MYPLANTS 31, item 8): No longer held and Remove are in the menu; the foot keeps a quiet link. Round 181 (the review hand-off's 75.13): one way to end a record, "No longer held…", whose first choice is Died and writes the Died line with its cause; the menu's own "Died…" is gone, and Remove says it is for a mistake. -->
             {#if !ident?.deacc}<button role="menuitem" type="button" id="menu-deacc" onclick={() => { closeCardMenu(); openDeacc(); }}>No longer held…</button>{/if}
-            <button role="menuitem" type="button" class="bad" id="menu-remove" onclick={() => { closeCardMenu(); confirmRemove = true; void focusNext('.dangerrow .btn.danger'); }}>Delete: added by mistake…</button>
+            <button role="menuitem" type="button" class="bad" id="menu-remove" onclick={() => { closeCardMenu(); confirmRemove = true; void focusNext('.dangerrow .btn.danger'); }}>Remove: added by mistake…</button>
           </div>
         {/if}
       </div>
@@ -1461,6 +1509,7 @@
           <fieldset class="evkinds" id="ev-kinds" disabled={!!correcting}><legend class="eyebrow">{correcting ? 'What it records (the kind stays)' : 'What to record'}</legend>
             {#each Object.entries(EVENT_LABEL).filter(([k]) => !['audit', 'germinate', 'potup', 'loss', 'propagate', 'acquire'].includes(k)) as [k, label] (k)}<label class="evk" class:on={et === k}><input type="radio" name="evkind" value={k} bind:group={et} />{label}</label>{/each}
           </fieldset>
+          {#if !correcting && a.status === 'growing'}<p class="small muted evgone">Given away, sold or lost? <button class="linkish" type="button" id="ev-gone" onclick={goneFromRecord}>No longer held…</button></p>{/if}<!-- round 394: not a kind of entry, and looked for here -->
           <label class="fl"><span class="eyebrow">Date</span><input id="ev-date" type="date" bind:value={ed} oninput={() => (evmsg = '')} aria-invalid={!!evmsg} aria-describedby={evmsg ? 'ev-bad' : undefined} /></label>
         </div>
         {#if evmsg}<p class="refuse" role="alert" id="ev-bad">{evmsg}</p>{/if}
@@ -1484,7 +1533,7 @@
           </div>
           <!-- Round 138 (GROWERS 32 a): "Same medium" by default; a change goes on this line with its day and becomes the plant's. -->
           {#if correcting}<p class="small muted" id="ev-med-kept">The medium this line moved to is kept as recorded; the plant's own medium is set on its Edit page.</p>{:else}
-          {#if hasMix(medHere)}<label class="samemed"><input id="ev-same-medium" type="checkbox" bind:checked={esame} /> Same medium <span class="faint">({mediumLine(medHere)})</span></label>{/if}
+          {#if hasMix(medHere)}<label class="samemed"><input id="ev-same-medium" type="checkbox" bind:checked={esame} /> Same medium <span class="faint">({mediumLine({ ...medHere, pot: '' })})</span></label>{/if}
           {#if !hasMix(medHere) || !esame}{#key emedKey}<MediumFields bind:value={emed} id="ev-med" potLabel="Pot, in words" />{/key}{/if}
           {/if}
         {/if}
@@ -1556,14 +1605,14 @@
   <!-- "On <space>, against its habitat" (round 130; MYPLANTS 31, item 5): the lens for this plant's space, open, under its
        figures; the fold of rounds fifty-eight to 129 is its "how", with every figure and source it held. -->
   {#if a.locationId && collection.placeOf(a.locationId) && cond && dossier?.climate.status === 'ok'}
-    <CompareCard months={dossier.climate.months} habitat={beside!} lat={dossier.climate.at?.lat ?? null} space={{ id: collection.placeOf(a.locationId)!, name: collection.location(collection.placeOf(a.locationId)!)?.name ?? collection.locationName(a.locationId), kinds: spaceKinds, lampAt: spaceLampAt, floorC: cond.floorC, floorHeld: cond.floorHeld, floorRoom: cond.floorRoom, ppfd: cond.ppfd, lightHours: cond.lightHours }} units={u} speciesHref={speciesHref} />
+    <CompareCard months={dossier.climate.months} shift={thisMonth?.moved ? 6 : 0} south={habitatOwnSide} habitat={beside!} lat={dossier.climate.at?.lat ?? null} space={{ id: collection.placeOf(a.locationId)!, name: collection.location(collection.placeOf(a.locationId)!)?.name ?? collection.locationName(a.locationId), kinds: spaceKinds, lampAt: spaceLampAt, floorC: cond.floorC, floorHeld: cond.floorHeld, floorRoom: cond.floorRoom, ppfd: cond.ppfd, lightHours: cond.lightHours }} units={u} speciesHref={speciesHref} />
   {/if}
   {#if thisMonth}
     <!-- Round 274b (UX-5 6.2, board 29): a card, the month and its turn, three tiles in their measures' colours, the source
          line and its link; the same words as the one-line sentence it was. -->
     <section class="monthcard" id="habitat-month" aria-labelledby="habitat-month-h">
       <h2 id="habitat-month-h">This month at the habitat</h2>
-      <p class="small mline">{thisMonth.atName} there.{#if thisMonth.turn}{' '}{thisMonth.turn}{/if}</p>
+      <p class="small mline">{#if thisMonth.moved}<b>{MON[Number(localDate().slice(5, 7)) - 1]}</b> for you · {thisMonth.atName} at the habitat.{:else}{thisMonth.atName} there.{/if}{#if thisMonth.turn}{' '}{thisMonth.turn}{/if}</p>
       <div class="mtiles">
         <div class="mt heat"><span>Days</span><b>{temp(thisMonth.m.tmax, u, 1)}</b></div>
         <div class="mt cold"><span>Nights</span><b>{temp(thisMonth.m.tmin, u, 1)}</b></div>
@@ -1691,7 +1740,7 @@
   <MomentOffer id={a.id} href="/plants/{encodeURIComponent(a.id)}/report" {moments} />
   <!-- Round 138 (GROWERS 32 a): the medium it is in now as one line, or "not recorded"; its history is the repot lines. -->
   <details class="hab fold1" id="medium">
-  <summary class="secrule"><h2>Medium and pot</h2><div class="line"></div><span class="n" id="medium-state">{mediumLine(medHere) ?? 'not recorded'}</span></summary>
+  <summary class="secrule"><h2>Medium and pot</h2><div class="line"></div><span class="n" id="medium-state">{mediumLine(medShown) ?? 'not recorded'}</span></summary>
   {#if medEditing}
     <form class="medform" onsubmit={saveMedium}>
       <MediumFields bind:value={medDraft} id="pm" />
@@ -1699,13 +1748,13 @@
       <p class="faint small">A correction of what it is in now. A repot into a new medium goes in the Log instead: Record, Repotted.</p>
       <div class="actions"><button class="btn" type="button" onclick={() => (medEditing = false)}>Cancel</button><button class="btn pri" type="submit" id="pm-save">Save the medium</button></div>
     </form>
-  {:else if !mediumSet(medHere)}
+  {:else if !mediumSet(medShown)}
     <p class="empty">Not recorded. <button class="linkish" type="button" id="medium-add" onclick={startMedium}>Record what it grows in</button></p>
   {:else}
     <div class="factgrid">
       <div><b>Mineral share</b>{#if shareOf(medHere) != null}<span class="medbar" aria-hidden="true"><i style="width: {shareOf(medHere)}%"></i></span> {stepWords(medHere)}{:else}not recorded{/if}</div>
       <div><b>What is in it</b>{[...medHere.parts.map(partLabel), ...(medHere.other ? [medHere.other] : [])].join(', ') || 'not recorded'}</div>
-      <div><b>Pot</b>{medHere.pot || 'not recorded'}</div>
+      <div id="pot-now"><b>Pot</b>{#if pots.now}{potWords(pots.now)}{#if pots.before}{' '}<span class="faint">(before: {potWords(pots.before)})</span>{/if}{:else}not recorded{/if}</div>
       {#if medHere.why}<div><b>Why</b>{medHere.why}</div>{/if}
       {#if medHistory.length}<div id="medium-history"><b>Repotted into</b>{#each medHistory as h, i (h.id)}{i ? '; ' : ''}{h.d}: {mediumLine(fromFlat(h))}{/each}</div>{/if}
     </div>
@@ -1816,15 +1865,15 @@
       <div class="sum">No longer held <span class="hint">the record, log and photographs are kept</span></div>
       <div class="fields">
         <div class="row">
-          <label class="fl"><span class="eyebrow">Why</span><select id="deacc-reason" bind:value={dReason}>{#each DEACC_REASONS as r}<option value={r}>{DEACC_LABEL[r]}</option>{/each}</select></label>
-          <label class="fl"><span class="eyebrow">Since</span><input id="deacc-on" type="date" bind:value={dOn} oninput={() => (dMsg = '')} aria-invalid={!!dMsg} aria-describedby={dMsg ? 'deacc-bad' : undefined} /></label>
+          <label class="fl"><span class="eyebrow">Why</span><select id="deacc-reason" bind:value={dReason} onchange={() => (dMsg = '')}><option value="">Choose…</option>{#each DEACC_REASONS as r}<option value={r}>{DEACC_LABEL[r]}</option>{/each}</select></label>
+          <label class="fl"><span class="eyebrow">Since</span><input id="deacc-on" type="date" bind:value={dOn} oninput={() => (dMsg = '')} aria-invalid={!!dMsg && !!dReason} aria-describedby={dMsg ? 'deacc-bad' : undefined} /></label>
         </div>
         {#if dReason === 'died'}<label class="fl"><span class="eyebrow">Cause, if known</span><input id="deacc-cause" type="text" list="death-causes" maxlength={NOTE_MAX} bind:value={dCause} /></label>{/if}
         <!-- Round 189 (65.23): the report's causes offered on the death line, so the loss report opens on the one chosen; other words are still taken. -->
         <datalist id="death-causes">{#each CAUSES as c (c.k)}<option value={c.label}></option>{/each}</datalist>
         <label class="fl"><span class="eyebrow">Note (optional)</span><input id="deacc-note" type="text" maxlength={NOTE_MAX} bind:value={dNote} placeholder={dReason === 'given' ? 'e.g. to the society plant sale' : dReason === 'reaccessioned' ? 'e.g. now 2026-0031' : ''} /></label>
         {#if dMsg}<p class="refuse" role="alert" id="deacc-bad">{dMsg}</p>{/if}
-        <div class="actions"><button class="btn" type="button" onclick={() => (deaccOpen = false)}>Cancel</button><button class="btn pri" type="submit" id="deacc-save" aria-disabled={dBusy}>Record it</button></div>
+        <div class="actions"><button class="btn" type="button" onclick={() => (deaccOpen = false)}>Cancel</button><button class="btn pri" type="submit" id="deacc-save" aria-disabled={dBusy || !dReason}>Record it</button></div>
       </div>
     </form>
   {/if}
@@ -2051,6 +2100,7 @@
   /* Round 170: one column, the date under the kinds at its own height (it stretched beside them to the row's). */
   .evrow { grid-template-columns: 1fr; align-items: start; gap: 12px; }
   .evrow > .fl { max-width: 16rem; }
+  .evgone { margin: 0; }
   .evkinds { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
   .evkinds legend { margin-bottom: 6px; padding: 0; }
   /* The kinds as the site's round chips (.chipbtn's look), ink when chosen; the radio hidden from sight, kept for keys. */

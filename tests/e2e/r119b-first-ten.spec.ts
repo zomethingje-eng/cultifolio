@@ -75,7 +75,7 @@ test('r119b 3: a plant added says "Added as" with Undo; one tap on a space chip 
   await expect(toast).toContainText(`Added as ${no}`);
   await expect(toast.getByRole('button', { name: 'Undo' })).toBeVisible();
   const steps = page.locator('#setup-steps .setuprow');
-  await expect(steps.locator('.t')).toHaveText(['Placed', 'Photograph', 'First measurement']);
+  await expect(steps.locator('.t')).toHaveText(['Give it a space', 'Photograph', 'First measurement']);
   const card = page.locator('#payoff');
   await card.locator('#payoff-chips').getByRole('button', { name: 'Bench 2', exact: true }).click();
   await expect(page.locator('#payoff-line')).toContainText('Your Bench 2');

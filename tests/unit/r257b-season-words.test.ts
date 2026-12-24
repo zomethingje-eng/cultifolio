@@ -58,7 +58,7 @@ describe('r257b 2: months are offered only for wet summers or winters', () => {
     expect(o.season).toBe('summer');
     expect(o.grow).toEqual([6, 7, 8, 9]);
     expect(o.rest).toEqual([1, 2, 3, 4, 5, 10, 11, 12]);
-    expect(ruleWords(o)).toBe("At its habitat 70% of the year's rain falls in June to September, here: wet summers, by the rain rule of its page.");
+    expect(ruleWords(o)).toBe("At its habitat 77% of the year's rain falls in June to September, here: wet summers, by the rain rule of its page.");
   });
   it('nothing under 120 mm, for spread rain, a flat curve, frozen wet months or an even year; and why, in the habitat\'s terms', () => {
     const dry = growingYear(mk([14, 15, 16, 17, 18, 19, 20, 20, 19, 17, 16, 15], [8, 6, 5, 8, 6, 5, 4, 4, 5, 6, 7, 8]) as never, -24)!;

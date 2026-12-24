@@ -38,10 +38,11 @@ test('r81a W6: a label\'s care line is whole clauses, the last ones left off, ne
   await page.locator('#species-name').blur();
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.goto('/labels'); await ready(page);
+  await page.getByLabel('Habitat line').check(); // off until ticked since round 394
   await page.selectOption('#lb-sheet', '5160');
   const care = page.locator('.page .label .care').first();
-  await expect(care.locator('.cl')).toHaveCount(3); // careLine's three clauses, each its own element
-  const all = ['cooler six months Nov–Apr', 'floor 6.5 °C (1 in 100, NASA POWER)', 'open sky 30–65 DLI (CHELSA)'];
+  await expect(care.locator('.cl')).toHaveCount(2); // careLine's clauses, each its own element: three until round 394, the record low between them
+  const all = ['cooler six months Nov–Apr (your months)', 'open sky 30–65 DLI (CHELSA)'];
   // Fitted after layout: wait until what shows is whole clauses that end inside the box. A clause's line is measured, not
   // its rectangle: an inline's rectangle is its font's ascent and descent, which for Source Sans 3 (1.424 em, round
   // eighty-seven) is taller than the care line's 1.2, and Safari's and Firefox's engines keep it to the fraction, so the
@@ -61,10 +62,8 @@ test('r81a W6: a label\'s care line is whole clauses, the last ones left off, ne
     const off = first.top - box.top; // where a rectangle starts against its line, the same on every line of one font and size
     const inside = shown.every((c) => [...c.getClientRects()].every((r) => r.top - off + lh <= box.bottom + 0.5 && r.right <= box.right + 0.5));
     return inside && el.scrollHeight <= el.clientHeight + 1 ? (el as HTMLElement).innerText.replace(/\s+/g, ' ').trim() : 'overflowing';
-  })).toMatch(new RegExp(`^(${[1, 2, 3].map((n) => all.slice(0, n).join(' · ').replace(/[()]/g, '\\$&')).join('|')})$`));
-  // On this stock the three do not fit in two lines: the light is left off whole, the floor kept whole.
-  expect(await shownText(care)).toBe('cooler six months Nov–Apr · floor 6.5 °C (1 in 100, NASA POWER)');
-  // A wider stock (4 × 2 in) holds all three: the line is fitted again for the new label.
+  })).toMatch(new RegExp(`^(${[1, 2].map((n) => all.slice(0, n).join(' · ').replace(/[()]/g, '\\$&')).join('|')})$`));
+  // A wider stock (4 × 2 in) holds both: the line is fitted again for the new label.
   await page.selectOption('#lb-sheet', '5163');
   await expect.poll(async () => shownText(page.locator('.page .label .care').first())).toBe(all.join(' · '));
 });

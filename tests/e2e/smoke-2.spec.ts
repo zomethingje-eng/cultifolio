@@ -686,15 +686,16 @@ test('a label whose species could not be reached says so, and the sheet is not p
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.context().route('**/api/sheets**', (r) => r.fulfill({ status: 429, contentType: 'application/json', body: '{"error":"wait"}' }));
   await page.goto('/labels'); await ready(page);
-  await expect(page.locator('#lb-unchecked')).toContainText('One care line not checked');
+  await page.getByLabel('Habitat line').check(); // off until ticked since round 394; the choice is kept for the visit below
+  await expect(page.locator('#lb-unchecked')).toContainText('One habitat line not checked');
   await expect(page.locator('#lb-unchecked .nc .tok')).toBeVisible();
   await expect(page.locator('#lb-print')).toHaveText('Print 1 label');
   // A 429 is the server refusing for now, said as that (round sixty-seven; triage-66 S8, R45-11).
-  await expect(page.locator('.page .label .care.unchecked')).toHaveText('care line not checked: the server refused the sheets for now');
+  await expect(page.locator('.page .label .care.unchecked')).toHaveText('habitat line not checked: the server refused the sheets for now');
   await expect(page.locator('#lb-print')).toBeEnabled();
   await page.context().unroute('**/api/sheets**');
   await page.locator('#lb-unchecked').getByRole('button', { name: 'Try again' }).click();
-  await expect(page.locator('.page .label .care', { hasText: '(1 in 100, NASA POWER)' })).toHaveCount(1);
+  await expect(page.locator('.page .label .care', { hasText: 'DLI (CHELSA)' })).toHaveCount(1);
   await expect(page.locator('#lb-unchecked')).toHaveCount(0);
   // the skip box: cleared, 2.5 and 99 on a 30-cell sheet are 0, 2 and 29 blanks, never an error
   await page.selectOption('#lb-sheet', '5160');
@@ -715,7 +716,7 @@ test('a label whose species could not be reached says so, and the sheet is not p
   await page.goto('/labels');
   await expect(page.locator('#lb-print')).toHaveText('Print 2 labels', { timeout: 10000 });
   await expect(page.locator('#lb-print')).toBeEnabled();
-  await expect(page.locator('.page .label .care', { hasText: '(1 in 100, NASA POWER)' })).toHaveCount(1);
+  await expect(page.locator('.page .label .care', { hasText: 'DLI (CHELSA)' })).toHaveCount(1);
   await expect(page.locator('#lb-unchecked')).toHaveCount(0);
 });
 });

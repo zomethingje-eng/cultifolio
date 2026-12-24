@@ -254,6 +254,8 @@ export interface PlantEvent {
   lowC?: number | null;
   roots?: string | null;
   outcome?: string | null;
+  /** Round 394: on a repot line that set the plant's medium and on a death line, the plant's values before it of the fields it set, null where unset ($core/line-undo): removing the line puts them back. */
+  was?: Record<string, unknown> | null;
 }
 
 export interface Taxon {

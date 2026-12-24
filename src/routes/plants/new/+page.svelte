@@ -7,7 +7,9 @@
   import { accNo } from '$lib/db/types';
   import { onMount } from 'svelte';
   import { page } from '$app/state';
-  import { collection } from '$lib/db/open';
+  import { collection, sync } from '$lib/db/open';
+  import { keepWords } from '$lib/ui/keep-words';
+  import { OWN_KEYS, OWN_VALUE_MAX } from '$core/own-fields';
   import { today as day } from '$lib/ui/day.svelte';
   import SpeciesPicker from '$lib/ui/SpeciesPicker.svelte';
   import { settlePlaces } from '$lib/ui/places-pending';
@@ -119,7 +121,7 @@
   function draftOf(): Omit<Draft, 'form'> {
     // With the place it sits inside, by name and kind (round seventy; triage-69 X2; S-D7a, IND-7).
     const place = carriedPlace(placeTyped ?? (locationId ? collection.location(locationId) : undefined), (id) => collection.location(id));
-    return { place, fields: { name, known, taxonKey, cultivar, kind, parentage, nameAsReceived, pickReceived, fieldNumber, collector, collected, locality, collLatT, collLonT, collAltT, exChain, clone, provenance, acquired, sourceFrom, price, sourceForm, notes, lastWatered, count, useOwnNumber, ownNumber, moreOpen, motherHow, motherOpen, medium: toFlat(medium), mediumOpen } }; // not the plant it was taken from, which is the example's (round eighty-seven, F4)
+    return { place, fields: { name, known, taxonKey, cultivar, kind, parentage, nameAsReceived, pickReceived, fieldNumber, collector, collected, locality, collLatT, collLonT, collAltT, exChain, clone, provenance, acquired, sourceFrom, price, sourceForm, notes, lastWatered, count, useOwnNumber, ownNumber, moreOpen, motherHow, motherOpen, medium: toFlat(medium), mediumOpen, own: { ...ownF } } }; // not the plant it was taken from, which is the example's (round eighty-seven, F4)
   }
   /** A draft carried from the example, field by field, each only as the type it holds; its place is the grower's own of that name, or a new one to make. */
   function applyDraft(d: Draft) {
@@ -130,6 +132,8 @@
     sourceFrom = str(f.sourceFrom, ''); price = str(f.price, ''); sourceForm = oneOf(f.sourceForm, FORMS, 'plant'); notes = str(f.notes, '');
     lastWatered = str(f.lastWatered, ''); count = num(f.count, 1); useOwnNumber = bool(f.useOwnNumber, false); ownNumber = str(f.ownNumber, ''); moreOpen = bool(f.moreOpen, false); motherHow = oneOf(f.motherHow, MOTHER_HOW, 'offset'); motherOpen = bool(f.motherOpen, false);
     medium = fromFlat(f.medium && typeof f.medium === 'object' ? (f.medium as MediumFlat) : null); mediumOpen = bool(f.mediumOpen, false); mediumKey++;
+    const typedOwn = f.own && typeof f.own === 'object' ? (f.own as Record<string, unknown>) : {};
+    ownF = Object.fromEntries(OWN_KEYS.map((k) => [k, str(typedOwn[k], '')]));
     const own = ownPlaceNamed(d.place, collection.locations);
     if (own) locationId = own; else startPlace = startFrom(d.place, collection.locations);
     setTimeout(() => { try { replaceState(withoutKept(location.href), page.state); } catch { /* the router not up yet: the address keeps it, and the draft is gone */ } }, 0);
@@ -145,6 +149,8 @@
   let medium = $state<Medium>(emptyMedium());
   let mediumOpen = $state(false);
   const prevMedium = lastMedium();
+  /** Round 394: the grower's own fields, which only Edit offered: each named field a box under More. */
+  let ownF = $state<Record<string, string>>({});
   let mediumKey = $state(0);
   function useLastMedium() { if (prevMedium) { medium = structuredClone($state.snapshot(prevMedium.m)); mediumKey++; } }
   let name = $state('');
@@ -206,7 +212,7 @@
   /** "Save and add another" keeps the form open with the place, the date, the source and the provenance; the name and what belongs to the one plant are cleared (round forty-nine, 3). */
   let addAnother = $state(false);
   /** Whether the form has anything typed that leaving would lose; a save clears it before the page moves on. */
-  const dirty = $derived(!!(name.trim() || nameAsReceived.trim() || fieldNumber.trim() || collector.trim() || collected.trim() || locality.trim() || collLatT.trim() || collLonT.trim() || collAltT.trim() || exChain.trim() || clone.trim() || notes.trim() || sourceFrom.trim() || price.trim() || (count ?? 1) !== 1 || provenance !== 'unknown' || !!acquired || !!lastWatered || placeTyped || mediumSet(medium)));
+  const dirty = $derived(!!(name.trim() || nameAsReceived.trim() || fieldNumber.trim() || collector.trim() || collected.trim() || locality.trim() || collLatT.trim() || collLonT.trim() || collAltT.trim() || exChain.trim() || clone.trim() || notes.trim() || sourceFrom.trim() || price.trim() || (count ?? 1) !== 1 || provenance !== 'unknown' || !!acquired || !!lastWatered || placeTyped || mediumSet(medium) || Object.values(ownF).some((v) => v.trim())));
   let saved = $state(false);
   beforeNavigate((nav) => {
     // An in-app move away from a half-filled form asks first (a tab-bar tap, the back button); a full unload is asked about below (round forty-nine, 3; round fifty-one, 4).
@@ -350,7 +356,8 @@
         // Taken from one of the grower's plants: the link, and a provenance left unstated read as what it is, vegetative (round eighty-seven, F4).
         ...(motherAcc ? { motherAcc, motherHow, ...(provenance === 'unknown' ? { provenance: 'veg' as Provenance } : {}) } : {}),
         ...(olderOf && olderKindFor(taxonName, olderOf) ? { olderKind: olderKindFor(taxonName, olderOf) } : {}),
-        ...(mediumSet(medium) ? toFlat(medium) : {})
+        ...(mediumSet(medium) ? toFlat(medium) : {}),
+        ...Object.fromEntries(collection.ownFields.filter((o) => ownF[o.key]?.trim()).map((o) => [o.key, ownF[o.key].trim().slice(0, OWN_VALUE_MAX)]))
       });
       if (mediumSet(medium)) rememberMedium(accNo(recs[0]), medium);
       // The last watering, one line per plant, as Water writes it; a second commit, after the plants exist.
@@ -367,7 +374,7 @@
         // Mid-batch the toast offers Undo, not Open: a tap on "Open" left the form and its typed plant behind (round sixty; the grower review, 3).
         const undo = { label: 'Undo', run: () => { void Promise.all(recs.map((r) => collection.remove('accession', r.id))).then(() => toast.show(wanted > 1 ? `Undone: the ${wanted} plants removed; their numbers stay reserved.` : `Undone: ${firstId} removed; its number stays reserved.`)); } };
         toast.show(addedWords({ count: wanted, firstId, waterFailed }), waterFailed ? 12000 : 8000, undo);
-        name = ''; known = null; taxonKey = null; cultivar = null; kind = 'species'; parentage = null; nameAsReceived = ''; fieldNumber = ''; collector = ''; collected = ''; locality = ''; collLatT = ''; collLonT = ''; collAltT = ''; clone = ''; notes = ''; price = ''; count = 1; useOwnNumber = false; ownNumber = ''; nameArmed = false;
+        name = ''; known = null; taxonKey = null; cultivar = null; kind = 'species'; parentage = null; nameAsReceived = ''; fieldNumber = ''; collector = ''; collected = ''; locality = ''; collLatT = ''; collLonT = ''; collAltT = ''; clone = ''; notes = ''; price = ''; ownF = {}; count = 1; useOwnNumber = false; ownNumber = ''; nameArmed = false;
         setTimeout(() => document.querySelector<HTMLElement>('.picker input')?.focus(), 0);
         return;
       }
@@ -423,7 +430,7 @@
 
   <!-- The short form is the name and the place (the day it came is not recorded until said; round 380). The rest is one tap away, and stays open once opened (round forty-nine, 3; U3). -->
   <details class="moredetails" bind:open={moreOpen}>
-  <summary class="faint">More: day acquired, name as received, field number, collector, provenance, source, price, last watered, how many, notes</summary>
+  <summary class="faint">More: day acquired, name as received, field number, collector, provenance, source, price, last watered, how many{#if collection.ready && collection.ownFields.length}, {collection.ownFields.map((o) => o.name).join(', ')}{/if}, notes</summary>
   <div class="field"><label class="flab" for="f-date">Acquired</label><span class="acqrow"><input id="f-date" type="date" bind:value={acquired} oninput={() => (dateMsg = '')} aria-invalid={!!dateMsg} aria-describedby={dateMsg ? 'f-date-bad' : 'f-date-hint'} /><button class="btn" type="button" id="f-today" onclick={() => { acquired = day.current; dateMsg = ''; }} aria-label="Acquired today">Today</button></span><span class="faint small" id="f-date-hint">Left empty, it is kept as not recorded.</span>{#if dateMsg}<span class="bad small" id="f-date-bad">{dateMsg}</span>{/if}</div>
   <div class="two">
     <label class="field"><span>Name as received <span class="faint">(if different)</span></span><input id="f-received" type="text" bind:value={nameAsReceived} placeholder="e.g. Copiapoa cinerea v. albispina" /></label>
@@ -475,6 +482,7 @@
     <label class="field"><span>How many</span><input id="f-count" type="number" inputmode="numeric" min="1" max="200" step="1" bind:value={count} /><span class="faint small">Each gets its own number.{#if numberOrNull(count) != null && numberOrNull(count) !== countN} {countN === 1 ? 'One plant' : `${countN} plants`} will be added.{/if}</span></label>
   </div>
 
+  {#each collection.ready ? collection.ownFields : [] as o (o.key)}<label class="field"><span>{o.name} <span class="faint">(your own field)</span></span><input id="f-{o.key}" type="text" maxlength={OWN_VALUE_MAX} value={ownF[o.key] ?? ''} oninput={(e) => (ownF[o.key] = e.currentTarget.value)} /></label>{/each}
   <label class="field"><span>Notes</span><textarea id="f-notes" rows="3" bind:value={notes}></textarea></label>
   </details>
 
@@ -508,7 +516,7 @@
   <!-- data-cover: a bar pinned over the page's foot, which the species list stops above (round eighty-five; outside review A16b). -->
   <!-- Round 181 (75.10): where the plant is kept, said above the form's buttons: under the heading it pushed the name
        field down a line, and on a short phone screen with the keyboard up the list of names had no room left (r85k 6). -->
-  <p class="small muted" id="add-device">Your plants are kept on this device. No account is needed (<a href="/about/privacy">what the site knows</a>).</p>
+  <p class="small muted" id="add-device">{keepWords(sync.configured)}{#if !sync.configured}{' '}<a href="/backup">Open Backup</a>.{/if} No account is needed (<a href="/about/privacy">what the site knows</a>).</p>
   <div class="actions sticky" class:loose={actsLoose} bind:this={actsEl} data-cover="bottom">
     <span class="sr" role="status">{addStatus}</span>
     <button class="btn pri add" type="submit" onclick={() => (addAnother = false)} disabled={!formReady || busy || checking || saved || ownTaken || !!ownBad}>{checking ? 'Checking the name…' : busy ? 'Adding…' : nameArmed ? `Add${countN > 1 ? ` ${countN}` : ''} as typed` : `Add${countN > 1 ? ` ${countN} plants` : ''}`}</button>

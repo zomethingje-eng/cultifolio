@@ -1182,6 +1182,11 @@ class Collection {
     const t = this.seen.get(recKey(kind, id) + '\0' + field);
     return t && !isPastStamp(t) ? localDate(new Date(hlcWall(t))) : null;
   }
+  /** The stamp of a field's last change, to order two statements of one day (round 394: the pot on a line, the pot on the plant). */
+  stampOf(kind: Kind, id: string, field: string): string | null {
+    void this.state.get(recKey(kind, id));
+    return this.seen.get(recKey(kind, id) + '\0' + field) ?? null;
+  }
   private noteParents(changes: Iterable<Change>): void {
     for (const c of changes) {
       const k = recKey(c.kind, c.id);
@@ -2178,6 +2183,11 @@ class Collection {
       // `{ _deleted: true }` is written here (round sixty-two; Archive's Undo in one commit, outside review A25).
       if (o.fields._deleted === true && Object.keys(o.fields).length === 1) {
         if (this.state.get(recKey(o.kind, o.id))?._deleted !== true) changes.push({ t: this.tick(), kind: o.kind, id: o.id, field: '_deleted', value: true });
+        continue;
+      }
+      // A line brought back in the same commit as what it set (round 394: the Undo of a removed Repotted or Died line). A plant or a batch comes back through `restore`, which minds its number.
+      if (o.kind === 'event' && o.fields._deleted === false && Object.keys(o.fields).length === 1) {
+        if (this.state.get(recKey(o.kind, o.id))?._deleted === true) changes.push({ t: this.tick(), kind: o.kind, id: o.id, field: '_deleted', value: false });
         continue;
       }
       changes.push(...this.putChanges(o.kind, o.id, o.fields));

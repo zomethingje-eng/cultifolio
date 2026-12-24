@@ -1011,7 +1011,7 @@
   <ul class="rules">
     <li>The floor is the 1st-percentile night at a typical spot in the range, from NASA POWER.</li>
     <li>When no extremes are on file, no floor is read. That is when none were read, the source refused or was not asked, the weather cell is mostly sea, or they were set aside (<a href="#set-aside">above</a>).</li>
-    <li>The coldest month's mean nightly low in the median year, from CHELSA, is shown in its place, named so. A line says it is not a floor, since a month's mean of its lows is warmer than the nights a floor is read from. A label prints no habitat night then.</li>
+    <li>The coldest month's mean nightly low in the median year, from CHELSA, is shown in its place, named so. A line says it is not a floor, since a month's mean of its lows is warmer than the nights a floor is read from. A label prints neither.</li>
     <li>Nothing stands in for a floor: the care groups carry no figure.</li>
   </ul>
   </details>
@@ -1076,8 +1076,8 @@
     <li>The sheet's Rain line and the season reading give the median year's total, named "in the median year". Where the page has the cells' median too, the Rain line gives both and says which is which.</li>
     <li>Where two or more months tie for a figure as printed, every one of them is named.</li>
     <li>Under the chart, the season's reading in words and whose months are drawn. The cultivation cards hold the full sentences and rules, each closed until opened but the first; printing the page opens them all.</li>
-    <li>A plant's printed label carries three of these in one line: the season, the cold floor ("floor 6.5&nbsp;°C (1 in 100, NASA POWER)", only when the extremes are on file) and the open-sky light ("open sky 30–65 DLI (CHELSA)").</li>
-    <li>Each is printed whole or not at all. On a label too small for all three, the last are left off, never cut mid-figure.</li>
+    <li>A plant's printed label carries two of these in one line, the habitat line, when it is ticked: the season, its months marked "(your months)" where they are moved to yours, and the open-sky light ("open sky 30–65 DLI (CHELSA)"). It carried the cold floor until 24 December 2026.</li>
+    <li>Each is printed whole or not at all. On a label too small for both, the last is left off, never cut mid-figure.</li>
     <li>A plant's own page shows, for each compared figure, the habitat median with its 10th–90th span beside the space's setting. It says where your figure sits in the recorded range, and gives no verdict on the plant: the sky over a habitat and a climate percentile are facts about places, not tolerances of a plant in a pot.</li>
     <li id="lens-range">Under the lens, each measure it compares gets one fixed line, except a space's coldest night or the temperature it is held at: that is an extreme, and the range is of average nights. It says where your figure falls against the habitat's 10th to 90th percentile across its cells, month by month in the same season: "inside the range it is recorded in", or below it ("colder than nine in ten of the cells it is recorded in"; drier, dimmer, cooler), or above it (warmer, wetter, brighter), each with its months. A figure on an edge is inside. It states a position and never says "too", "will", "needs", "safe" or "risk": the range is where its records are, not the limit of where it can grow.</li>
   </ul>
@@ -1241,7 +1241,7 @@
     <li>On 12&nbsp;mm tape the code is 9&nbsp;mm across, and is drawn with error correction L, which reads with up to 7% of it damaged: that keeps it 29 squares a side with the tag, each about 0.31&nbsp;mm. The other stocks' codes use M, which reads with up to 15% damaged.</li>
     <li>A backup label is a second label for each plant with the number alone, as large as the label holds, for the back or the bottom of the pot.</li>
     <li>The large number prints the number at 14 points on a sheet label (9 on the pot-rim stock), or over a third of the tape's width, with the name on one line.</li>
-    <li>A label's code and its care line have their room from the start, so nothing on the sheet moves as they arrive.</li>
+    <li>A label's code and its habitat line have their room from the start, so nothing on the sheet moves as they arrive.</li>
   </ul>
   </details>
 

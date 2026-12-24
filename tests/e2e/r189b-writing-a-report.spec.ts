@@ -97,7 +97,8 @@ test('r189b 3: a death recorded brings the loss offer into view, and its note in
   await inject(page, plant('dk3', { acc: '2025-0190', acquired: '2025-01-05' }), Date.now() - 60 * DAY, 'r189bbbbbbbbb003');
   await page.goto('/plants/dk3'); await ready(page);
   await page.locator('#deacc-open').click();
-  await expect(page.locator('#deacc-reason')).toHaveValue('died');
+  await expect(page.locator('#deacc-reason')).toHaveValue(''); // "Choose…" since round 394
+  await page.locator('#deacc-reason').selectOption('died');
   await expect(page.locator('#deacc-cause')).toHaveAttribute('list', 'death-causes');
   await page.locator('#deacc-cause').fill('Rot');
   await page.locator('#deacc-note').fill('Soft at the base after a cold wet week.');

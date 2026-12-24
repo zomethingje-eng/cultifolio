@@ -32,6 +32,7 @@
   import HeldNote from '$lib/ui/HeldNote.svelte';
   import { placeTail, plantName, leadName } from '$lib/ui/plant-label';
   import { everyday } from '$lib/ui/grow/everyday.svelte'; // round 378: the index's everyday names
+  import { elsewhere, lookedWords, type Held } from '$lib/ui/grow/none-match'; // round 394
   // Each by its own path, not the barrel: a barrel import carries every grower component into this page's chunk (round sixty-one; the accessibility review, 3).
   import PlantsMenu from '$lib/ui/grow/PlantsMenu.svelte'; // round sixty, agent F: import, the sample, selection, Wanted and spending
   import WayRows from '$lib/ui/grow/WayRows.svelte';
@@ -137,7 +138,9 @@
   // "Select several" is at the list's foot; the selection's head ("Done selecting") is above the list. WebKit does not
   // scroll to an element given focus from below it, which left the page at the foot, past the list the select bar
   // sticks within (r62a P3, 425 px above the window's foot): the head is brought into view, then focused.
-  async function selectSeveral() {
+  let selectFrom = $state('select-toggle');
+  async function selectSeveral(e: MouseEvent) {
+    selectFrom = (e.currentTarget as HTMLElement).id; // Done selecting gives the focus back to the button pressed (round 394: there are two)
     selecting = true;
     await tick();
     const head = document.getElementById('select-toggle');
@@ -185,8 +188,9 @@
   };
   /**
    * Round 378: the everyday name a plant shows for want of its grower's own, and the names the list is put in order by. The
-   * second is read as the list is drawn and again when the grower sorts, searches or changes the view, so names that
-   * arrive late fill their rows and no row changes place under a finger. A list led by the number keeps the record's name.
+   * second is read as the list is drawn, once more when the index's names arrive, and again when the grower sorts,
+   * searches or changes the view. A list drawn before the names came kept the order of the names it no longer showed until
+   * the first press, which then moved the rows under the finger (round 394). A list led by the number keeps the record's name.
    */
   let orderNames = $state.raw(new Map<string, string | null>());
   const everydayOf = (a: Accession) => (prefs.numberFirst ? null : everyday.of(a));
@@ -259,7 +263,7 @@
     entriesFor(slugs).then((m) => { if (m) { refs = m; everyday.keep(m); } }).finally(() => { namesIn = true; });
   });
   $effect(() => {
-    void sort; void q; void place; void view; void prefs.numberFirst; void opened;
+    void sort; void q; void place; void view; void prefs.numberFirst; void prefs.botanicalFirst; void opened; void namesIn;
     untrack(() => { orderNames = new Map(collection.accessions.map((a) => [a.id, everydayOf(a)])); });
   });
   // Thumbnails for the species grown here, from the same entries (round eight, 9): only when the grower has switched the
@@ -458,6 +462,21 @@
     const found = collection.accessions.filter((a) => (show === 'all' || a.status === 'growing') && (show !== 'due' || collection.isDue(a)) && (show !== 'nophoto' || noPhoto(a)) && (show !== 'noflower' || noFlower(a)) && placeOk(a) && filterOk(a, filters, tableCtx) && matches(a, searchWords)).sort(sorterOf(sort));
     return searchWords.length ? numberFirst(found, q, accNo) : found;
   });
+  /** Round 394: an empty list says where it looked, and what matches the same words elsewhere. */
+  const none = $derived.by(() => {
+    if (list.length || !collection.accessions.length) return null;
+    const ws = searchWords, gone = collection.noLongerHeld(), goneIds = new Set([...gone.deaccessioned, ...gone.dead].map((a) => a.id));
+    const held = (a: Accession, state?: Held['state']): Held => ({ id: a.id, space: a.locationId && collection.location(a.locationId) ? (collection.placeOf(a.locationId) ?? null) : null, state: state ?? (goneIds.has(a.id) ? 'gone' : a.status === 'growing' ? 'growing' : 'archived') });
+    const match = ws.length ? [...collection.accessions.filter((a) => matches(a, ws)).map((a) => held(a)), ...gone.removed.filter((a) => matches(a, ws)).map((a) => held(a, 'gone'))] : collection.accessions.filter(placeOk).map((a) => held(a));
+    const narrowed = [show === 'due' ? 'among those due a look' : show === 'nophoto' ? 'among those with no photograph' : show === 'noflower' ? 'among those with no flowering recorded' : '', filtersOn ? 'with the filters set' : ''].filter(Boolean).join(', ');
+    return { text: lookedWords({ words: ws.length ? q.trim() : '', spaces: byPlace.map((id) => collection.locationName(id)), states: show === 'all' ? 'all' : 'growing', narrowed }), at: elsewhere(match, byPlace.length ? (s) => !!s && within.has(s) : null) };
+  });
+  /** One press to what the empty list named: the words are kept, the view and the filters are let go. */
+  async function lookIn(to: string, all = false) {
+    place = to; show = all ? 'all' : 'growing'; filters = { ...NO_FILTERS };
+    await tick();
+    document.querySelector<HTMLElement>('.rows a, .pgrid a, .ptable tbody a')?.focus();
+  }
   // The list is drawn in pages of two hundred as the reader scrolls: fifteen hundred rows at once was five seconds to paint (round fifty-one, 5).
   const PAGE = 200;
   let limit = $state(PAGE);
@@ -554,6 +573,8 @@
   </div>
   <p class="small muted">The family is the reference entry's for the species each plant is filed under{refs.size ? '' : ', not read yet: no plant is listed by family until it is'}.</p>
 </details>
+  <!-- Round 394: at the foot alone it was found only past the last row. Beside the filters, and like them a mark on a phone, where the row of controls has no room. -->
+  {#if !selecting && list.length}<button class="linkish selectop" type="button" id="select-several" title="Select several" onclick={selectSeveral}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 5.5l1.5 1.5 3-3M2.5 13.5l1.5 1.5 3-3M10 6h7.5M10 14h7.5" /></svg><span class="seltxt">Select several</span></button>{/if}
 {/if}
   <!-- One place and what is inside it; the address carries it, so a place page can link here (round sixty-one; the grower
        review, 7). Offered with the "By space" order, or while a space is chosen, so the phone's first screen keeps its one row. -->
@@ -645,9 +666,22 @@
     <div style="margin: 0 0 8px"><RefPhotoOffer link buckets what="the reference’s photographs for plants without their own" /></div>
   {/if}
   <!-- Drawn while selecting even when the list is empty: a Move that emptied a place's list unmounted it, and focus fell to the page (round sixty-two; the grower review, 10). -->
-  {#if list.length || selecting}<SelectMode plants={list} start={selectStart} bind:on={selecting} />{/if}
+  {#if list.length || selecting}<SelectMode plants={list} start={selectStart} bind:on={selecting} back={selectFrom} />{/if}
   {#if !list.length}
-  <div class="emptybox"><p class="muted">No plants match.</p></div>
+  <div class="emptybox" id="none-match"><p class="muted">{none?.text ?? 'No plants match.'}</p>
+    {#if none}{@const at = none.at}
+    {#if at.spaces.length || at.hidden || at.archived || at.gone}
+    <ul class="else" id="none-elsewhere" aria-label="Elsewhere">
+      {#if at.hidden}<li><button class="linkish" type="button" onclick={() => lookIn(place)}>{at.hidden} left out by the view or the filters</button></li>{/if}
+      {#each at.spaces as s (s.id)}<li><button class="linkish" type="button" onclick={() => lookIn(s.id)}>{s.n} {s.id ? `in ${collection.locationName(s.id)}` : 'with no space'}</button></li>{/each}
+      {#if at.more}<li><button class="linkish" type="button" onclick={() => lookIn('')}>{at.more} in other spaces</button></li>{/if}
+      {#if at.archived}<li><button class="linkish" type="button" onclick={() => lookIn('', true)}>{at.archived} archived</button></li>{/if}
+      {#if at.gone}<li><a href="/plants/gone">{at.gone} no longer held</a></li>{/if}
+    </ul>
+    {/if}
+    {#if q.trim()}<p class="small"><a id="none-reference" href="/search?q={encodeURIComponent(q.trim())}">Search the reference for “{q.trim()}”</a></p>{/if}
+    {/if}
+  </div>
   {:else}
   {#if view === 'grid'}
   <!-- Round 121: the photographs, each tile its plant's own, else the reference's marked "ref", else its initials. -->
@@ -763,6 +797,10 @@
   .im.own { box-shadow: none; outline: 2px solid var(--accent); outline-offset: -2px; } /* a ring, not a shadow (DESIGN-87; round eighty-seven's stage-3 integration) */
   /* The rows are a list, so a screen reader says how many and where it is (round 219). */
   ul.rows { list-style: none; padding: 0; }
+  .else { list-style: none; display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 0; }
+  .else li > * { display: inline-flex; align-items: center; min-height: var(--tap); }
+  .selectop { order: 1; flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); white-space: nowrap; }
+  .selectop svg { display: none; }
   .accline { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; }
   .wbtn { min-height: var(--tap); min-width: var(--tap); } /* the tap token: 44 px under a finger (round fifty-nine) */
   /* Rows of two lines, about 56px; a name wraps between words, never inside one ("Astrophytu m"): the theme's anywhere is for the catalogue's tiles (round fifty-eight; the grower review). */
@@ -874,6 +912,8 @@
     .listbar .sortsel, .listbar .spacesel { flex: 1 1 0; min-width: min(7.5em, 100%); max-width: none; font-size: var(--fs-sm); }
     .listbar .spacesel { min-width: 0; }
     .listbar .viewsw button { width: 40px; }
+    .selectop svg { display: block; }
+    .seltxt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
   @media (min-width: 641px) { .plantfilters:not([open]) .ftxt { position: static; width: auto; height: auto; clip-path: none; } }
   @media (min-width: 900px) {
