@@ -363,7 +363,7 @@
       {:else}{#each KEYS as k (k)}
         <div class="card m-{k}">
           <dt>{#if live}<button type="button" class="open" id="six-btn-{k}" aria-haspopup="dialog" onclick={() => toggle(k)}>{LABEL[k]}<span class="vh">: where this figure comes from</span></button>{:else}<a class="open" id="six-btn-{k}" href="#six-{k}">{LABEL[k]}</a>{/if}</dt>
-          <dd>{@render body(k)}<span class="what">{WHAT[k]}</span>{#if k === 'cold' && alikeLine}<span class="alk" id="cold-alike">{alikeLine}</span>{/if}{@render bar(k)}{#if nm[k]}<span class="nm">{nm[k]}</span>{/if}<i class="src">{FROM[k]}</i></dd>
+          <dd>{@render body(k)}<span class="what">{WHAT[k]}</span>{#if k === 'cold' && alikeLine}<span class="alk" id="cold-alike">{alikeLine}</span>{/if}{@render bar(k)}{#if nm[k]}<span class="nm">{nm[k]}</span>{/if}<i class="src">{#if k === 'cold' && yl}{yl.n} yearly lows · <span class="srcn">NASA POWER</span>{:else}{FROM[k]}{/if}</i></dd>
         </div>
       {/each}{/if}
     </dl>
@@ -441,6 +441,9 @@
   .alk { margin-top: 4px; font-size: var(--fs-xs); color: var(--ink3); }
   .nm { margin-top: 4px; font-size: var(--fs-xs); color: var(--ink3); }
   .src { margin-top: auto; padding-top: 10px; font-style: normal; font-size: var(--fs-xs); color: var(--ink3); }
+  /* Round 383: the count and its source are a line each. As one line they fitted a card in one face and not in another, and the page below
+     moved by a line as the web font came (r379b 6 on GitHub). */
+  .srcn { display: block; }
   .short { display: none; }
   .panels { margin: 0; } /* round 358: none of its own, so nothing moves when the script takes the panels' place */
   .know { margin: 0 0 12px; }
@@ -498,6 +501,7 @@
     .fig { font-size: var(--fs-figure); margin: 4px 0 2px; }
     .fig small { font-size: var(--fs-xs); }
     .what { font-size: var(--fs-xs); }
+    dd > .what { min-height: 2.7em; } /* round 383: two lines' room, whatever the face makes of them */
     .long { display: none; }
     .short { display: inline; }
     .nm { display: none; }
