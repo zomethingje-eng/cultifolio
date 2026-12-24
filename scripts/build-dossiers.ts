@@ -286,6 +286,7 @@ import { browseWords, BROWSE_FILE, BROWSE_COUNTS_FILE } from '../src/lib/browse/
 import { productPath, isFileHash, isManifest, corpusHashes, type Manifest } from '../src/lib/dossier/manifest';
 import { welwitschia, copiapoa, refused, kewRows, KEW_FILE_DAY } from '../fixtures/upstream';
 import { makeClimateProvider, type PowerCache } from '../src/lib/climate/provider';
+import { landShareOfFile } from './power-land-file';
 import { fileGridSource } from './file-grid';
 import type { PowerSeries } from '../src/lib/climate/power';
 import type { ClimateProvider } from '../src/lib/dossier/build';
@@ -1704,6 +1705,8 @@ async function listExtraKeysStep(): Promise<void> {
   const onDisk: P[] = [];
   for (const d of readEach<P & { ids?: { gbif?: number } }>(store)) if (d.ids?.gbif != null) onDisk.push(slim(d));
   refuseUnread(store, 'rebuild-extra.txt');
+  // Round 391: a folder that is not there read as no pages, and an empty list was written over the real one.
+  if (!onDisk.length) { console.error(`--list-extra-keys: no page with a GBIF key was read from ${dir}; nothing written`); process.exit(1); }
   // The species list's pages not on disk yet, and the whole list as the reference (round eighty, X).
   const pages: P[] = [...onDisk];
   let reference: Set<number> | undefined;
@@ -3579,7 +3582,7 @@ async function main() {
     const ecoregions = ecoDir ? fileEcoregionSource(ecoDir) : null;
     climateEcoMap = ecoregions?.label ?? null;
     console.log(ecoregions ? `  ecoregions: ${ecoDir}/ecoregions-005.u16 (${ecoregions.label}): each climate's cells tallied by ecoregion` : `  ecoregions: no ${bulkDir ?? '<bulk>'}/ecoregions/ecoregions-005.u16; climates hold no ecoregion tally`);
-    climate = makeClimateProvider({ grid: fileGridSource(`${gridDir}/climate.grid`, `${gridDir}/climate.json`), fetcher: makeFetcher(), powerCache: diskPowerCache(`${gridDir}/power-cache`), noExtremes: quick, ...(ecoregions ? { ecoregions } : {}) });
+    climate = makeClimateProvider({ grid: fileGridSource(`${gridDir}/climate.grid`, `${gridDir}/climate.json`), fetcher: makeFetcher(), powerCache: diskPowerCache(`${gridDir}/power-cache`), noExtremes: quick, landShare: landShareOfFile(), ...(ecoregions ? { ecoregions } : {}) });
   }
   const jobs: Array<{ name: string; key?: number; kew?: string; fetcher: ReturnType<typeof makeFetcher> }> = [];
   if (fixtures) {

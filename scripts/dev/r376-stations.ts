@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { fileGridSource } from '../file-grid';
+import { landShareOfFile } from '../power-land-file';
 import { decodeCell } from '../../src/lib/climate/grid';
 import { powerCell, fetchPowerSeries, type PowerSeries } from '../../src/lib/climate/power';
 import { makeFetcher } from '../../src/lib/dossier/fetch';
@@ -27,7 +28,8 @@ async function cold(lat: number, lon: number): Promise<number | null> {
   return seen.get(c.id)!;
 }
 const pointsOf = (la0: number, lo0: number) => Array.from({ length: 25 }, (_, k) => [la0 - 0.25 + (Math.floor(k / 5) + 0.5) * 0.1, lo0 - 0.3125 + ((k % 5) + 0.5) * 0.125] as const);
-async function landOf(la: number, lo: number) { const id = powerCell(la, lo).id; if (!lands.has(id)) { let n = 0; for (const [a, b] of pointsOf(la, lo)) if ((await cold(a, b)) != null) n++; lands.set(id, n / 25); } return lands.get(id)!; }
+const share = landShareOfFile(); // round 391: the share of the cell itself, where round 376 had a sample's
+async function landOf(la: number, lo: number) { return share(la, lo); }
 const file = (id: string) => `${clim}/power-cache/${id}.json`, chosen = () => JSON.parse(readFileSync(`${dir}/chosen.json`, 'utf8')) as Row[];
 
 if (cmd === 'select') {
@@ -36,6 +38,7 @@ if (cmd === 'select') {
   const by = new Map<string, Row[]>();
   for (const l of readFileSync(`${dir}/lists/ghcnd-stations.txt`, 'latin1').split('\n')) {
     const id = l.slice(0, 11), span = years.get(id) ?? 0; if (span < 20) continue;
+    if (process.argv.includes('--held') && !existsSync(`${dir}/stations/${id}.csv.gz`)) continue; // only stations fetched before
     const lat = +l.slice(12, 20), lon = +l.slice(21, 30), el = +l.slice(31, 37), coast = Object.keys(COASTS).find((k) => { const [s, n, w, e] = COASTS[k]; return lat >= s && lat <= n && lon >= w && lon <= e; });
     if (!coast || el < -50) continue;
     by.set(coast, [...(by.get(coast) ?? []), { id, name: l.slice(41, 71).trim(), coast, lat, lon, el, span, own: powerCell(lat, lon).id, ownLand: 0 }]);

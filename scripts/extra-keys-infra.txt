@@ -1,11 +1,12 @@
 # Round eighty-six (review D's D6) and round ninety-three: the keys of varieties and subspecies, and of species GBIF holds as synonyms, that GBIF files under another page's key and Kew's synonymy places, same type, in a page without a GBIF key (scripts/kew-extra-keys.ts --infra-from-holder). Read by the build by default (another file with --infra-keys <file>); the page named in the last but one column leaves their records and photographs out.
-# Made 2026-12-21 from scripts/species-list.txt, scripts/species-added.txt, scripts/species-queue.txt and scripts/species-queue-second.txt and GBIF's backbone export (simple.txt.gz): 2532 keys on 1381 pages.
+# Made 2026-12-24 from scripts/species-list.txt, scripts/species-added.txt, scripts/species-queue.txt and scripts/species-queue-second.txt and GBIF's backbone export (simple.txt.gz): 2596 keys on 1384 pages.
 # page id, key, GBIF's name, GBIF's status, Kew's row, Kew's reading, how, -, the keys under it not read (or -), the page key GBIF files it under, the keys under it read with it (or -)
 k2609490	11147822	Abelia macrotera var. parvifolia (Hemsl.) Landrein	ACCEPTED	3255773	Abelia macrotera var. parvifolia (Hemsl.) Landrein (synonym under Abelia parvifolia Hemsl.)	filed	-	-	5599124	5598984,5599083
 k381877	2685472	Abies pinsapo var. marocana (Trab.) Ceballos & Bolaño	ACCEPTED	381967	Abies pinsapo var. marocana (Trab.) Ceballos & Bolaño (synonym under Abies marocana Trab.)	filed	-	2685474,2685475,6545253,11287744,12270329	2685464	2685473,5686572,7499644,7689703,8534286,11094996
 k2613882	2979656	Acacia longifolia subsp. sophorae (Labill.) Court	ACCEPTED	2612843	Acacia longifolia subsp. sophorae (Labill.) Court (synonym under Acacia sophorae (Labill.) R.Br.)	filed	-	-	2978730	2979657,2979658,2979659,2979660,2979661,2979663,3795693,5360317,6309218,6362553,7919738,10969995,11237859,11367249
 k2614587	4088732	Statice androsacea Jaub. & Spach	SYNONYM	2599641	Statice androsacea Jaub. & Spach (synonym under Acantholimon androsaceum (Jaub. & Spach) Boiss.)	filed	-	-	7298136	-
 k2614587	7298045	Acantholimon androsaceum (Jaub. & Spach) Boiss.	SYNONYM	2614587	Acantholimon androsaceum (Jaub. & Spach) Boiss. (accepted)	entry	-	-	7298136	-
+k2614587	7298046	Acantholimon androsaceum var. androsaceum	DOUBTFUL	2614587	Acantholimon androsaceum (Jaub. & Spach) Boiss. (accepted)	autonym	-	-	7298136	-
 k2615220	5574019	Acanthus caroli-alexandri Hausskn.	SYNONYM	2615220	Acanthus caroli-alexandri Hausskn. (accepted)	entry	-	-	5415453	-
 k2615363	3768010	Acer albopurpurascens Hayata	SYNONYM	2615363	Acer albopurpurascens Hayata (accepted)	entry	-	-	7262960	-
 k2615363	7690134	Acer oblongum var. albopurpurascens (Hayata) S.S.Ying	SYNONYM	2994250	Acer oblongum var. albopurpurascens (Hayata) S.S.Ying (synonym under Acer albopurpurascens Hayata)	filed	-	-	7262960	-
@@ -37,7 +38,8 @@ k2621506	11323181	Adenia letouzeyi W.J.deWilde	SYNONYM	2621506	Adenia letouzeyi 
 k2621561	5527648	Adenia pierrei Gagnep.	SYNONYM	2621561	Adenia pierrei Gagnep. (accepted)	entry	-	-	7313459	-
 k2621580	5527661	Ophiocaulon reticulatum De Wild. & T.Durand	SYNONYM	2394108	Ophiocaulon reticulatum De Wild. & T.Durand (synonym under Adenia reticulata (De Wild. & T.Durand) Engl.)	filed	-	-	5527841	-
 k2621580	7313346	Adenia reticulata (De Wild. & T.Durand) Engl.	SYNONYM	2621580	Adenia reticulata (De Wild. & T.Durand) Engl. (accepted)	entry	-	-	5527841	-
-k2621584	5527728	Adenia lobata subsp. rumicifolia (Engl.) Lye	ACCEPTED	2621515	Adenia lobata subsp. rumicifolia (Engl. & Harms) Lye (synonym under Adenia rumicifolia Engl. & Harms)	filed	-	5527697,7680976,7817764,7895010	7693710	5527628,10912718
+k2621580	7313347	Adenia reticulata var. reticulata	DOUBTFUL	2621580	Adenia reticulata (De Wild. & T.Durand) Engl. (accepted)	autonym	-	-	5527841	-
+k2621584	5527728	Adenia lobata subsp. rumicifolia (Engl.) Lye	ACCEPTED	2621515	Adenia lobata subsp. rumicifolia (Engl. & Harms) Lye (synonym under Adenia rumicifolia Engl. & Harms)	filed	-	5527697,5527810,7680976,7817764,7895010	7693710	5527628,10912718
 k2621590	5527725	Adenia lobata subsp. schweinfurthii (Engl.) Lye	ACCEPTED	2621516	Adenia lobata subsp. schweinfurthii (Engl.) Lye (synonym under Adenia schweinfurthii Engl.)	filed	-	3588164,7419573,12301363	7693710	5527617,5527653
 k3021	3619275	Adenium obesum subsp. boehmianum (Schinz) G.D.Rowley	ACCEPTED	3031	Adenium obesum subsp. boehmianum (Schinz) G.D.Rowley (synonym under Adenium boehmianum Schinz)	filed	-	-	7155887	7317116
 k3027	6712876	Adenium obesum subsp. multiflorum (Klotzsch) G.D.Rowley	ACCEPTED	3032	Adenium obesum subsp. multiflorum (Klotzsch) G.D.Rowley (invalid under Adenium multiflorum Klotzsch)	filed	-	-	7155887	3619335,6712877
@@ -111,6 +113,8 @@ k2941923	5370266	Argentina pacifica Rydb.	SYNONYM	2941923	Argentina pacifica (Ho
 k2941923	9356328	Potentilla egedii subsp. pacifica (Howell) L.A.Sergienko	SYNONYM	2954563	Potentilla egedii subsp. pacifica (Howell) L.A.Sergienko (synonym under Argentina pacifica (Howell) Rydb.)	filed	-	-	5367246	-
 k2941923	11070831	Argentina anserina subsp. pacifica (Howell)	SYNONYM	3311823	Argentina anserina subsp. pacifica (Howell) Ertter & N.M.House (synonym under Argentina pacifica (Howell) Rydb.)	filed	-	-	5367246	-
 k3107822	4230861	Artemisia campestris subsp. caudata (Michx.) H.M.Hall & Clem.	ACCEPTED	3107827	Artemisia campestris subsp. caudata (Michx.) H.M.Hall & Clem. (synonym under Artemisia caudata Michx.)	filed	-	4229393,4230499,4230519,4230534,6064268	3121461	3121516,4207314,4230144,4230485,4230510,4230514,6064304,7580649,8117823,11700099
+k3107822	7175558	Artemisia caudata f. caudata	SYNONYM	3107822	Artemisia caudata Michx. (accepted)	autonym	-	-	3121461	-
+k3107822	7337390	Artemisia caudata var. caudata	SYNONYM	3107822	Artemisia caudata Michx. (accepted)	autonym	-	-	3121461	-
 k2653933	3765152	Artocarpus blancoi (Elmer) Merr.	SYNONYM	2653933	Artocarpus blancoi (Elmer) Merr. (accepted)	entry	-	-	2984573	-
 k2653933	6712660	Artocarpus communis var. blancoi Elmer	SYNONYM	2653951	Artocarpus communis var. blancoi Elmer (synonym under Artocarpus blancoi (Elmer) Merr.)	filed	-	-	2984573	-
 k2653942	3765081	Artocarpus camansi Blanco	SYNONYM	2653942	Artocarpus camansi Blanco (accepted)	entry	-	-	2984573	-
@@ -144,6 +148,7 @@ k2666982	3950601	Aylostera muscula (F.Ritter & P.Thiele) Backeb.	SYNONYM	2666982
 k2666982	7281990	Rebutia muscula F.Ritter & P.Thiele	SYNONYM	2417766	Rebutia muscula F.Ritter & P.Thiele (synonym under Aylostera muscula (F.Ritter & P.Thiele) Backeb.)	filed	-	-	7282066	-
 k2666990	3950526	Aylostera pulvinosa (F.Ritter & Buining) Backeb.	SYNONYM	2666990	Aylostera pulvinosa (F.Ritter & Buining) Backeb. (accepted)	entry	-	-	7282066	-
 k2666990	7281793	Rebutia pulvinosa F.Ritter & Buining	SYNONYM	2421698	Rebutia pulvinosa F.Ritter & Buining (synonym under Aylostera pulvinosa (F.Ritter & Buining) Backeb.)	filed	-	-	7282066	-
+k2666990	7281794	Rebutia pulvinosa subsp. pulvinosa	DOUBTFUL	2421698	Rebutia pulvinosa F.Ritter & Buining (synonym under Aylostera pulvinosa (F.Ritter & Buining) Backeb.)	autonym	-	-	7282066	-
 k2666994	3947679	Mediolobivia steinmannii (Solms) Krainz	SYNONYM	2360087	Mediolobivia steinmannii (Solms) Krainz (synonym under Aylostera steinmannii (Solms) Backeb.)	filed	-	-	10783168	-
 k2666994	3947914	Mediolobivia pectinata var. steinmannii (Buin) Y.Itô	SYNONYM	2360078	Mediolobivia pectinata var. steinmannii (Solms) Y.Itô (invalid under Aylostera steinmannii (Solms) Backeb.)	filed	-	-	10783168	-
 k2666994	3950474	Aylostera steinmannii (Solms) Backeb.	SYNONYM	2666994	Aylostera steinmannii (Solms) Backeb. (accepted)	entry	-	-	10783168	-
@@ -238,6 +243,7 @@ k3269765	12374880	Chelone speciosa Lodd. ex Bosse	SYNONYM	3269765	Chelone specio
 k382905	3915883	Chimonanthus nitens var. salicifolius (S.Y.Hu) H.D.Zhang	ACCEPTED	382899	Chimonanthus nitens var. salicifolius (S.Y.Hu) H.D.Zhang (synonym under Chimonanthus salicifolius S.Y.Hu)	filed	-	-	7275861	3915930
 k3094994	3117367	Erigeron coma-aurea (L.) Sch.Bip.	SYNONYM	3094997	Erigeron coma-aurea (L.) Sch.Bip. (synonym under Chrysocoma coma-aurea L.)	filed	-	-	7945325	-
 k3094994	5394918	Chrysocoma coma-aurea L.	SYNONYM	3094994	Chrysocoma coma-aurea L. (accepted)	entry	-	-	7945325	-
+k3094994	6301248	Chrysocoma coma-aurea var. coma-aurea	SYNONYM	3094994	Chrysocoma coma-aurea L. (accepted)	autonym	-	-	7945325	-
 k3094994	7702225	Chrysocoma aurea Salisb.	HETEROTYPIC_SYNONYM	3094995	Chrysocoma aurea Salisb. (illegitimate under Chrysocoma coma-aurea L.)	filed	-	-	7945325	-
 k2721349	7624817	Cinnamomum insularimontanum Hayata	SYNONYM	2721349	Cinnamomum insularimontanum Hayata (accepted)	entry	-	-	4176844	-
 k2603991	3941628	Cleistocactus colademononis (Diers & Krahn) Mottram	SYNONYM	2603991	Cleistocactus colademononis (Diers & Krahn) Mottram (accepted)	entry	-	-	7281482	-
@@ -281,11 +287,11 @@ k2735971	7284280	Copiapoa desertorum F.Ritter	SYNONYM	2735971	Copiapoa desertoru
 k2735980	3958642	Copiapoa humilis var. esmeraldana (F.Ritter) A.E.Hoffm.	ACCEPTED	2735992	Copiapoa humilis var. esmeraldana (F.Ritter) A.E.Hoffm. (synonym under Copiapoa esmeraldana F.Ritter)	filed	-	-	7284225	3958672,3958758
 k2736017	3958636	Copiapoa humilis var. longispina (F.Ritter) A.E.Hoffm.	ACCEPTED	2735993	Copiapoa humilis var. longispina (F.Ritter) A.E.Hoffm. (synonym under Copiapoa longispina F.Ritter)	filed	-	-	7284225	3958436,6383093
 k2736031	3958318	Copiapoa mollicula F.Ritter	SYNONYM	2736031	Copiapoa mollicula F.Ritter (accepted)	entry	-	-	7284202	-
-k2736032	3958520	Copiapoa hypogaea var. montana (F.Ritter) G.J.Charles	ACCEPTED	2736009	Copiapoa hypogaea var. montana (F.Ritter) G.J.Charles (synonym under Copiapoa montana F.Ritter)	filed	-	3958182,3958274,3958294	7284202	7284139,7284140,7968760
+k2736032	3958520	Copiapoa hypogaea var. montana (F.Ritter) G.J.Charles	ACCEPTED	2736009	Copiapoa hypogaea var. montana (F.Ritter) G.J.Charles (synonym under Copiapoa montana F.Ritter)	filed	-	3958182,3958274,3958294,3958318	7284202	7284139,7284140,7968760
 k2736040	3958251	Copiapoa pendulina F.Ritter	SYNONYM	2736040	Copiapoa pendulina F.Ritter (accepted)	entry	-	-	7871987	-
 k2736040	3958929	Copiapoa coquimbana var. pendulina (F.Ritter) A.E.Hoffm.	SYNONYM	2735958	Copiapoa coquimbana var. pendulina (F.Ritter) A.E.Hoffm. (synonym under Copiapoa pendulina F.Ritter)	filed	-	-	7871987	-
 k2736040	6383199	Copiapoa coquimbana subsp. pendulina (F.Ritter) Doweld	SYNONYM	2735959	Copiapoa coquimbana subsp. pendulina (F.Ritter) Doweld (synonym under Copiapoa pendulina F.Ritter)	filed	-	-	7871987	-
-k2736059	3958625	Copiapoa humilis var. taltalensis (Werderm.) A.E.Hoffm.	ACCEPTED	2735996	Copiapoa humilis var. taltalensis (Werderm.) A.E.Hoffm. (synonym under Copiapoa taltalensis (Werderm.) Looser)	filed	-	3959221	7284225	3959248,6383092,7284072
+k2736059	3958625	Copiapoa humilis var. taltalensis (Werderm.) A.E.Hoffm.	ACCEPTED	2735996	Copiapoa humilis var. taltalensis (Werderm.) A.E.Hoffm. (synonym under Copiapoa taltalensis (Werderm.) Looser)	filed	-	3959221,3959337	7284225	3959248,6383092,7284072
 k46766	2911376	Coprosma acerosa var. brunnea Kirk	SYNONYM	46741	Coprosma acerosa var. brunnea Kirk (synonym under Coprosma brunnea (Kirk) Cockayne)	filed	-	-	2911375	-
 k46766	2911377	Coprosma brunnea (Kirk) Cockayne	SYNONYM	46766	Coprosma brunnea (Kirk) Cockayne (accepted)	entry	-	-	2911375	-
 k46817	2911563	Coprosma grandifolia Hook.f.	SYNONYM	46817	Coprosma grandifolia Hook.f. (accepted)	entry	-	-	7679994	-
@@ -345,6 +351,9 @@ k2947616	3013503	Crataegus wattiana Hemsl. & Lace	SYNONYM	2947616	Crataegus watt
 k383057	2684093	Cupressus dupreziana var. atlantica (Gaussen) Silba	ACCEPTED	383096	Cupressus dupreziana var. atlantica (Gaussen) Silba (synonym under Cupressus atlantica Gaussen)	filed	-	-	2684087	2684094,2684095,6433417
 k383060	2683963	Cupressus austrotibetica Silba	SYNONYM	383060	Cupressus austrotibetica Silba (accepted)	entry	-	-	2683955	-
 k383060	3611111	Cupressus duclouxiana subsp. austrotibetica (Silba) Silba	SYNONYM	383094	Cupressus duclouxiana subsp. austrotibetica (Silba) Silba (synonym under Cupressus austrotibetica Silba)	filed	-	-	2683955	-
+k2750365	5384078	Opuntia bigelovii var. bigelovii	SYNONYM	2393145	Opuntia bigelovii Engelm. (synonym under Cylindropuntia bigelovii (Engelm.) F.M.Knuth)	autonym	-	-	3952931	-
+k2750365	7282822	Cylindropuntia bigelovii subsp. bigelovii	SYNONYM	2750365	Cylindropuntia bigelovii (Engelm.) F.M.Knuth (accepted)	autonym	-	-	3952931	-
+k2750365	7282825	Cylindropuntia bigelovii var. bigelovii	SYNONYM	2750365	Cylindropuntia bigelovii (Engelm.) F.M.Knuth (accepted)	autonym	-	-	3952931	-
 k2750434	3952332	Cylindropuntia pallida (Rose) F.M.Knuth	SYNONYM	2750434	Cylindropuntia pallida (Rose) F.M.Knuth (accepted)	entry	-	-	6381277	-
 k2750434	5625646	Opuntia pallida Rose	SYNONYM	2391815	Opuntia pallida Rose (synonym under Cylindropuntia pallida (Rose) F.M.Knuth)	filed	-	-	6381277	-
 k504261	3575771	Cynanchum racemosum var. unifarium (Scheele) Sundell	ACCEPTED	504078	Cynanchum racemosum var. unifarium (Scheele) Sundell (synonym under Cynanchum unifarium (Scheele) Woods)	filed	-	3571781,3573379,3573670,3575261,5525337,8371018,8573195,12336579,12389943	3170397	3170466,3573678,3573869,3580555
@@ -374,6 +383,7 @@ k517440	5686497	Decaisnea fargesii Franch.	SYNONYM	517440	Decaisnea fargesii Fra
 k2759202	3705664	Mesembryanthemum ecklonis Salm-Dyck	SYNONYM	2361638	Mesembryanthemum ecklonis Salm-Dyck (synonym under Delosperma ecklonis (Salm-Dyck) Schwantes)	filed	-	-	3707064	-
 k2759202	3707297	Delosperma ecklonis (Salm-Dyck) Schwantes	SYNONYM	2759202	Delosperma ecklonis (Salm-Dyck) Schwantes (accepted)	entry	-	-	3707064	-
 k2759202	7503028	Delosperma incomptum var. ecklonis (Salm-Dyck) H.Jacobsen	SYNONYM	2759233	Delosperma incomptum var. ecklonis (Salm-Dyck) H.Jacobsen (synonym under Delosperma ecklonis (Salm-Dyck) Schwantes)	filed	-	-	3707064	-
+k2759202	7660481	Delosperma ecklonis var. ecklonis	SYNONYM	2759202	Delosperma ecklonis (Salm-Dyck) Schwantes (accepted)	autonym	-	-	3707064	-
 k2759989	3924284	Delphinastrum leucophaeum (Greene) Nieuwl.	SYNONYM	2759359	Delphinastrum leucophaeum (Greene) Nieuwl. (synonym under Delphinium leucophaeum Greene)	filed	-	-	3033751	-
 k2759989	3929386	Delphinium nuttallii var. leucophaeum (Greene) K.C.Davis	SYNONYM	2760135	Delphinium nuttallii var. leucophaeum (Greene) K.C.Davis (synonym under Delphinium leucophaeum Greene)	filed	-	-	3033751	-
 k2759989	3930366	Delphinium leucophaeum Greene	SYNONYM	2759989	Delphinium leucophaeum Greene (accepted)	entry	-	-	3033751	-
@@ -475,6 +485,7 @@ k64596	3190819	Drosera paleacea subsp. stelliflora (Lowrie & Carlquist) Schlauer
 k64618	3191088	Drosera menziesii subsp. thysanosepala (Diels) N.Marchant	ACCEPTED	64446	Drosera menziesii subsp. thysanosepala (Diels) N.G.Marchant (synonym under Drosera thysanosepala Diels)	filed	-	-	3191086	3191089,4087019
 k64619	3191234	Drosera spatulata subsp. tokaiensis Komiya & Shibata	SYNONYM	64591	Drosera spatulata subsp. tokaiensis Komiya & Shibata (synonym under Drosera tokaiensis (Komiya & Shibata) T.Nakam. & K.Ueda)	filed	-	-	3191227	-
 k64619	7297793	Drosera tokaiensis (Komiya & Shibata) T.Nakam. & K.Ueda	SYNONYM	64619	Drosera tokaiensis (Komiya & Shibata) T.Nakam. & K.Ueda (accepted)	entry	-	-	3191227	-
+k64619	7297794	Drosera tokaiensis subsp. tokaiensis	SYNONYM	64619	Drosera tokaiensis (Komiya & Shibata) T.Nakam. & K.Ueda (accepted)	autonym	-	-	3191227	-
 k64620	3191224	Drosera montana var. tomentosa (St.Hil.) Diels	ACCEPTED	64465	Drosera montana var. tomentosa (A.St.-Hil.) Diels (synonym under Drosera tomentosa A.St.-Hil.)	filed	-	-	3191221	3191225,3191226
 k64622	3191187	Drosera filiformis var. tracyi (Macf. ex Diels) Diels	ACCEPTED	64348	Drosera filiformis var. tracyi (Macfarl.) Diels (synonym under Drosera tracyi Macfarl.)	filed	-	-	3191183	3191188,7715032,7976613
 k490133	3190821	Drosera paleacea subsp. trichocaulis (Diels) N.Marchant & Lowrie	ACCEPTED	64502	Drosera paleacea subsp. trichocaulis (Diels) N.G.Marchant & Lowrie (synonym under Drosera trichocaulis (Diels) Lowrie & Conran)	filed	-	-	3190812	3190822,6285873,8914283,10686084
@@ -521,7 +532,7 @@ k2782501	10895200	Echinocereus bonkerae subsp. apachensis (W.Blum & Rutow) A.D.Z
 k2995683	10775675	Echinocereus blumii D.Felix & H.Bauer	SYNONYM	2995683	Echinocereus blumii D.Felix & H.Bauer (accepted)	entry	-	-	3084127	-
 k2995662	11071043	Echinocereus canus (A.M.Powell & Weedin) D.Felix & H.Bauer	SYNONYM	2995662	Echinocereus canus D.Felix & H.Bauer (accepted)	entry	-	-	3084127	-
 k2782531	3957972	Echinocereus carmenensis W.Blum, Mich.Lange & Scherer	SYNONYM	2782531	Echinocereus carmenensis W.Blum, Mich.Lange & Scherer (accepted)	entry	-	-	3084127	-
-k2782539	3953541	Echinocereus viridiflorus subsp. chloranthus (Engelm.) N.P.Taylor	ACCEPTED	2782918	Echinocereus viridiflorus subsp. chloranthus (Engelm.) N.P.Taylor (synonym under Echinocereus chloranthus (Engelm.) Haage)	filed	-	3957859,10933599,11012356,12389232,12389233	3084127	3084101,5624553,6381545,6382849,10920550
+k2782539	3953541	Echinocereus viridiflorus subsp. chloranthus (Engelm.) N.P.Taylor	ACCEPTED	2782918	Echinocereus viridiflorus subsp. chloranthus (Engelm.) N.P.Taylor (synonym under Echinocereus chloranthus (Engelm.) Haage)	filed	-	3953480,3956168,3956273,3957859,3957866,3957972,10775675,10933599,11012356,12371751,12389232,12389233	3084127	3084101,5624553,6381545,6382849,10920550
 k2782582	3953494	Echinocereus viridiflorus subsp. davisii (Houghton) N.P.Taylor	ACCEPTED	2782924	Echinocereus viridiflorus subsp. davisii (Houghton) N.P.Taylor (synonym under Echinocereus davisii Houghton)	filed	-	-	3084127	3954126,3957461,6381523,7408232
 k2782638	11001884	Echinocereus longisetus subsp. freudenbergeri (G.Frank) W.Blum	ACCEPTED	2782677	Echinocereus longisetus subsp. freudenbergeri (G.Frank) W.Blum (synonym under Echinocereus freudenbergeri G.Frank)	filed	-	-	7283702	3956963,3957436
 k3002142	10930383	Echinocereus coccineus subsp. gurneyi (L.D.Benson) D.Felix & H.Bauer	ACCEPTED	3000051	Echinocereus coccineus subsp. gurneyi (L.D.Benson) D.Felix & H.Bauer (synonym under Echinocereus gurneyi (L.D.Benson) W.Blum, Oldach & J.Oldach)	filed	-	-	3084119	3953895,7667066,10909419
@@ -533,7 +544,7 @@ k2782702	3957866	Echinocereus chloranthus var. neocapillus Weniger	SYNONYM	27825
 k2782702	12371751	Echinocereus viridiflorus subsp. neocapillus (D.Weniger) M.H.J.van der Meer	SYNONYM	3290899	Echinocereus viridiflorus subsp. neocapillus (D.Weniger) M.H.J.van der Meer (synonym under Echinocereus neocapillus (Weniger) W.Blum & Mich.Lange)	filed	-	-	3084127	-
 k2782792	10670948	Echinocereus parkeri subsp. rayonesensis (N.P.Taylor) D.Felix & W.Blum	ACCEPTED	2913812	Echinocereus parkeri subsp. rayonesensis (N.P.Taylor) D.Felix & W.Blum (synonym under Echinocereus rayonesensis N.P.Taylor)	filed	-	-	7283578	3955124
 k2782838	10801927	Echinocereus coccineus subsp. santaritensis (W.Blum & Rutow) M.A.Baker	ACCEPTED	2995812	Echinocereus coccineus subsp. santaritensis (W.Blum & Rutow) M.A.Baker (synonym under Echinocereus santaritensis W.Blum & Rutow)	filed	-	5623106	3084119	7283198
-k2783547	11093098	Trichocereus macrogonus var. pachanoi (Britton & Rose) Albesiano & R.Kiesling	ACCEPTED	2999002	Trichocereus macrogonus var. pachanoi (Britton & Rose) Albesiano & R.Kiesling (synonym under Echinopsis pachanoi (Britton & Rose) H.Friedrich & G.D.Rowley)	filed	-	3951315,3951733,3951775,5622008,5622041	3952140	5622352,5622543,7282455
+k2783547	11093098	Trichocereus macrogonus var. pachanoi (Britton & Rose) Albesiano & R.Kiesling	ACCEPTED	2999002	Trichocereus macrogonus var. pachanoi (Britton & Rose) Albesiano & R.Kiesling (synonym under Echinopsis pachanoi (Britton & Rose) H.Friedrich & G.D.Rowley)	filed	-	3951315,3951733,3951775,3952807,5622008,5622041,5623118	3952140	5622352,5622543,7282455
 k2783547	12331777	Trichocereus macrogonus subsp. sanpedro M.H.J.van der Meer	SYNONYM	3296443	Trichocereus macrogonus subsp. sanpedro M.H.J.van der Meer (synonym under Echinopsis pachanoi (Britton & Rose) H.Friedrich & G.D.Rowley)	filed	-	-	3952140	-
 k2785591	4030980	Elaeocarpus grandis F.Muell.	SYNONYM	2785591	Elaeocarpus grandis F.Muell. (accepted)	entry	-	-	7426040	-
 k66847	3618571	Echites chilensis A.DC.	SYNONYM	65845	Echites chilensis A.DC. (synonym under Elytropus chilensis (A.DC.) Müll.Arg.)	filed	-	-	7370283	-
@@ -588,6 +599,7 @@ k72531	3176331	Eucalyptus binacag (Elmer) Elmer	SYNONYM	72531	Eucalyptus binacag
 k72531	5416189	Eugenia binacag Elmer	SYNONYM	74511	Eugenia binacag Elmer (synonym under Eucalyptus binacag (Elmer) Elmer)	filed	-	-	3176325	-
 k73233	3176183	Eucalyptus leptophylla F.Muell. ex Miq.	SYNONYM	73233	Eucalyptus leptophylla F.Muell. ex Miq. (accepted)	entry	-	-	3177099	-
 k73324	3176459	Eucalyptus globulus subsp. maidenii (F.Muell.) J.B.Kirkp.	ACCEPTED	73013	Eucalyptus globulus subsp. maidenii (F.Muell.) J.B.Kirkp. (synonym under Eucalyptus maidenii F.Muell.)	filed	-	-	3176787	3176458
+k73324	7330537	Eucalyptus maidenii var. maidenii	ACCEPTED	73324	Eucalyptus maidenii F.Muell. (accepted)	autonym	-	-	3176787	-
 k73664	3177078	Eucalyptus pleurocarpa Schauer	SYNONYM	73664	Eucalyptus pleurocarpa Schauer (accepted)	entry	-	-	3176512	-
 k73714	3177009	Eucalyptus globulus subsp. pseudoglobulus (Naudin ex Maiden) J.B.Kirkp.	ACCEPTED	73014	Eucalyptus globulus subsp. pseudoglobulus (Naudin ex Maiden) J.B.Kirkp. (synonym under Eucalyptus pseudoglobulus Naudin ex Maiden)	filed	-	3176451	3176787	6711244,6711245,8031377,8600821,9956419,10470587,11060477
 k73819	3715714	Eucalyptus racemosa subsp. rossii (R.T.Baker & H.G.Sm.) B.E.Pfeil & Henwood	ACCEPTED	333351	Eucalyptus racemosa subsp. rossii (R.T.Baker & H.G.Sm.) B.E.Pfeil & Henwood (synonym under Eucalyptus rossii R.T.Baker & H.G.Sm.)	filed	-	-	3177321	3176487
@@ -609,6 +621,8 @@ k2808108	6383572	Ferocactus acanthodes (Lem.) Britton & Rose	SYNONYM	2808108	Fer
 k2808164	3084155	Ferocactus hamatacanthus (Muehlenpf.) Britton & Rose	SYNONYM	2808164	Ferocactus hamatacanthus (Muehlenpf.) Britton & Rose (accepted)	entry	-	-	7281739	-
 k2808164	3944538	Echinocactus hamatacanthus Muehlenpf.	SYNONYM	2781860	Echinocactus hamatacanthus Muehlenpf. (synonym under Ferocactus hamatacanthus (Muehlenpf.) Britton & Rose)	filed	-	-	7281739	-
 k2808164	3948874	Hamatocactus hamatacanthus (Muehlenpf.) F.M.Knuth	SYNONYM	2839003	Hamatocactus hamatacanthus (Muehlenpf.) F.M.Knuth (synonym under Ferocactus hamatacanthus (Muehlenpf.) Britton & Rose)	filed	-	-	7281739	-
+k2808164	7095644	Ferocactus hamatacanthus var. hamatacanthus	SYNONYM	2808164	Ferocactus hamatacanthus (Muehlenpf.) Britton & Rose (accepted)	autonym	-	-	7281739	-
+k2808164	7284477	Ferocactus hamatacanthus subsp. hamatacanthus	SYNONYM	2808164	Ferocactus hamatacanthus (Muehlenpf.) Britton & Rose (accepted)	autonym	-	-	7281739	-
 k2808169	3958741	Ferocactus wislizeni subsp. herrerae (J.G.Ortega) Pilbeam & Bowdery	ACCEPTED	2808256	Ferocactus wislizeni subsp. herrerae (J.G.Ortega) Pilbeam & Bowdery (synonym under Ferocactus herrerae J.G.Ortega)	filed	-	-	3084153	3959557,6383121
 k2808236	3958718	Ferocactus wislizeni subsp. tiburonensis (G.E.Linds.) Pilbeam & Bowdery	ACCEPTED	2808259	Ferocactus wislizeni subsp. tiburonensis (G.E.Linds.) Pilbeam & Bowdery (synonym under Ferocactus tiburonensis (G.E.Linds.) Backeb.)	filed	-	-	3084153	3958549,3958908,6383117
 k416494	2704918	Festuca idahoensis subsp. roemeri (Pavlick) S.G.Aiken	ACCEPTED	415408	Festuca idahoensis subsp. roemeri (Pavlick) S.G.Aiken (synonym under Festuca roemeri (Pavlick) E.B.Alexeev)	filed	-	4115800	2704957	2704917,6312956
@@ -626,8 +640,16 @@ k2826381	8004829	Glaucium corniculatum var. leiocarpum (Boiss.) Kuntze	SYNONYM	2
 k2995889	4202795	Graptopetalum paraguayense subsp. bernalense Kimnach & Moran	ACCEPTED	2831757	Graptopetalum paraguayense subsp. bernalense Kimnach & R.C.Moran (synonym under Graptopetalum bernalense (Kimnach & R.C.Moran) V.V.Byalt)	filed	-	-	7334731	4200306,7593547
 k2831828	3729743	Gratiola concinna Colenso	SYNONYM	2831828	Gratiola concinna Colenso (accepted)	entry	-	-	3729306	-
 k2926834	3146272	Grindelia camporum Greene	SYNONYM	2926834	Grindelia camporum Greene (accepted)	entry	-	-	3146233	-
+k2926834	7174773	Grindelia camporum var. camporum	ACCEPTED	2926834	Grindelia camporum Greene (accepted)	autonym	-	-	3146233	-
+k2926834	7336604	Grindelia camporum f. camporum	SYNONYM	2926834	Grindelia camporum Greene (accepted)	autonym	-	-	3146233	-
 k2926871	3146262	Grindelia nana Nutt.	SYNONYM	2926871	Grindelia nana Nutt. (accepted)	entry	-	-	3146233	-
+k2926871	4273471	Grindelia nana var. nana	ACCEPTED	2926871	Grindelia nana Nutt. (accepted)	autonym	-	-	3146233	-
+k2926871	6296504	Grindelia nana subsp. nana	SYNONYM	2926871	Grindelia nana Nutt. (accepted)	autonym	-	-	3146233	-
+k2926871	6296513	Grindelia nana f. nana	SYNONYM	2926871	Grindelia nana Nutt. (accepted)	autonym	-	-	3146233	-
 k2926889	3146260	Grindelia stricta DC.	SYNONYM	2926889	Grindelia stricta DC. (accepted)	entry	-	-	3146233	-
+k2926889	6296508	Grindelia stricta subsp. stricta	SYNONYM	2926889	Grindelia stricta DC. (accepted)	autonym	-	-	3146233	-
+k2926889	6296516	Grindelia stricta f. stricta	SYNONYM	2926889	Grindelia stricta DC. (accepted)	autonym	-	-	3146233	-
+k2926889	7174685	Grindelia stricta var. stricta	ACCEPTED	2926889	Grindelia stricta DC. (accepted)	autonym	-	-	3146233	-
 k370398	7672647	Gunnera flavida Colenso	SYNONYM	370398	Gunnera flavida Colenso (accepted)	entry	-	-	3723648	-
 k2835528	3954686	Gymnocalycium denudatum subsp. angelae (Mereg.) Prestlé	SYNONYM	2835607	Gymnocalycium denudatum subsp. angelae (Mereg.) Prestlé (synonym under Gymnocalycium angelae Mereg.)	filed	-	-	7283196	-
 k2835528	3955702	Gymnocalycium angelae Mereg.	SYNONYM	2835528	Gymnocalycium angelae Mereg. (accepted)	entry	-	-	7283196	-
@@ -651,6 +673,7 @@ k3162216	4257000	Asplenium arifolium Burm.fil.	SYNONYM	3162205	Asplenium arifoli
 k3162216	6034952	Gymnogramma arifolia (Burm.fil.) Kuhn	SYNONYM	3162215	Gymnogramma arifolia (Burm.f.) Kuhn (synonym under Hemionitis arifolia (Burm.f.) T.Moore)	filed	-	-	2651706	-
 k3321293	3748120	Allosorus gracilis (Michx.) Farw.	SYNONYM	3321292	Allosorus gracilis (Fée) Farw. (illegitimate under Hemionitis gracilis (Fée) ined.)	filed	-	-	5275450	-
 k2846150	4271356	Heracleum sphondylium subsp. sibiricum (L.) Simonk.	ACCEPTED	2898306	Heracleum sphondylium subsp. sibiricum (L.) Simonk. (synonym under Heracleum sibiricum L.)	filed	-	3629795,3630407,3637904,3642192,3642640,3642726,3642745,3643005,5538559,6026387,7537932,7546171,7670590,7734949,7808983,8165716,8203472,8355391,9328771,11935497,12269336,12285906,12304080,12320634,12325664,12338938,12389174,12389175,12389176	3034830	3629371,3629378,3630464,4271357,5538575,6027427,7383629,7461642,8148272,8280359,8522068,9438817,11945257,11955698,11961208,11977069,11987513,12003142,12013049,12019200,12023526,12055619,12066358,12082101,12098759,12136487,12142257,12153158,12158988,12344394,12360740
+k2846150	10831976	Heracleum lecoquii var. lecoquii	ACCEPTED	2846042	Heracleum lecoquii Martrin-Donos (orthographic under Heracleum sibiricum L.)	autonym	-	-	3034830	-
 k3054321	5397365	Webbia elaeagnoides DC.	SYNONYM	3054320	Webbia elaeagnoides DC. (synonym under Hilliardiella elaeagnoides (DC.) Swelank. & J.C.Manning)	filed	-	-	3124745	-
 k3054321	9510534	Hilliardiella elaeagnoides (DC.) Swelank. & J.C.Manning	SYNONYM	3054321	Hilliardiella elaeagnoides (DC.) Swelank. & J.C.Manning (accepted)	entry	-	-	3124745	-
 k3054321	11366166	Cacalia elaeagnoides (DC.) Kuntze	SYNONYM	3285044	Cacalia elaeagnoides (DC.) Kuntze (illegitimate under Hilliardiella elaeagnoides (DC.) Swelank. & J.C.Manning)	filed	-	-	3124745	-
@@ -701,7 +724,7 @@ k377546	2684707	Juniperus morrisonicola Hayata	SYNONYM	377546	Juniperus morrison
 k377546	7572901	Sabinella morrisonicola (Hayata) Nakai	SYNONYM	381335	Sabinella morrisonicola (Hayata) Nakai (synonym under Juniperus morrisonicola Hayata)	filed	-	-	2684690	-
 k377546	7690688	Juniperus squamata var. morrisonicola (Hayata) H.L.Li & H.Keng	SYNONYM	385697	Juniperus squamata var. morrisonicola (Hayata) H.L.Li & H.Keng (synonym under Juniperus morrisonicola Hayata)	filed	-	-	2684690	-
 k377575	2684453	Juniperus navicularis Gand.	SYNONYM	377575	Juniperus navicularis Gand. (accepted)	entry	-	-	2684451	-
-k377662	2684788	Juniperus excelsa subsp. polycarpos (K.Koch) Takht.	ACCEPTED	377401	Juniperus excelsa subsp. polycarpos (K.Koch) Takht. (synonym under Juniperus polycarpos K.Koch)	filed	-	2684790,2684792,2684793,2684795,2684798,3611133,3611556,5284363,6433390,7706470,10911779	2684626	2684791,2684796,5284364,6319338,7898785
+k377662	2684788	Juniperus excelsa subsp. polycarpos (K.Koch) Takht.	ACCEPTED	377401	Juniperus excelsa subsp. polycarpos (K.Koch) Takht. (synonym under Juniperus polycarpos K.Koch)	filed	-	2684790,2684792,2684793,2684794,2684795,2684798,2684801,3611132,3611133,3611556,5284363,5284365,6433390,7706470,8255681,10911779,10954338	2684626	2684791,2684796,5284364,6319338,7898785
 k377336	2684794	Juniperus seravschanica Kom.	SYNONYM	377336	Juniperus seravschanica Kom. (accepted)	entry	-	-	2684626	-
 k377336	2684801	Juniperus polycarpos var. seravschanica (Kom.) Kitam.	SYNONYM	385715	Juniperus polycarpos var. seravschanica (Kom.) Kitam. (synonym under Juniperus seravschanica Kom.)	filed	-	-	2684626	-
 k377336	3611132	Juniperus turcomanica var. seravschanica (Kom.) R.P.Adams	SYNONYM	377241	Juniperus turcomanica var. seravschanica (Kom.) R.P.Adams (invalid under Juniperus seravschanica Kom.)	filed	-	-	2684626	-
@@ -768,7 +791,7 @@ k2504616	3939142	Malvastrum fremontii var. orbiculatum (Greene) I.M.Johnst.	SYNO
 k2504616	7279292	Sphaeralcea orbiculata (Greene) Jeps.	HETEROTYPIC_SYNONYM	2602026	Sphaeralcea orbiculata (Greene) Jeps. (synonym under Malacothamnus orbiculatus (Greene) Greene)	filed	-	-	3152325	-
 k2360627	5619468	Mammillaria karwinskiana subsp. beiselii (Diers) D.R.Hunt	ACCEPTED	2359671	Mammillaria karwinskiana subsp. beiselii (Diers) D.R.Hunt (synonym under Mammillaria beiselii Diers)	filed	-	-	7279748	5622586,11286008
 k2361226	5620358	Mammillaria formosa subsp. chionocephala (J.A.Purpus) D.R.Hunt	ACCEPTED	2360878	Mammillaria formosa subsp. chionocephala (J.A.Purpus) D.R.Hunt (synonym under Mammillaria chionocephala J.A.Purpus)	filed	-	3956258,5622295,5624526,7283256,7283668	7280355	5621936,7673169,8606996,11086130
-k2359647	5620435	Mammillaria fittkaui subsp. limonensis (Repp.) Lüthy	ACCEPTED	2360892	Mammillaria fittkaui subsp. limonensis (Repp.) Lüthy (synonym under Mammillaria limonensis Repp.)	filed	-	-	7280408	3942079,5626297
+k2359647	5620435	Mammillaria fittkaui subsp. limonensis (Repp.) Lüthy	ACCEPTED	2360892	Mammillaria fittkaui subsp. limonensis (Repp.) Lüthy (synonym under Mammillaria limonensis Repp.)	filed	-	5626103	7280408	3942079,5626297
 k2359648	5626021	Mammillaria melanocentra subsp. linaresensis (R.Wolf & F.Wolf) D.R.Hunt	ACCEPTED	2359843	Mammillaria melanocentra subsp. linaresensis (R.Wolf & F.Wolf) D.R.Hunt (synonym under Mammillaria linaresensis R.Wolf & F.Wolf)	filed	-	-	7284446	5626295
 k2604867	5626103	Mammillaria manana W.A.Fitz Maur. & B.Fitz Maur.	SYNONYM	2604867	Mammillaria manana W.A.Fitz Maur. & B.Fitz Maur. (accepted)	entry	-	-	7280408	-
 k2359838	7729305	Mammillaria heyderi subsp. meiacantha (Engelm.) D.R.Hunt	ACCEPTED	2361059	Mammillaria heyderi subsp. meiacantha (Engelm.) D.R.Hunt (synonym under Mammillaria meiacantha Engelm.)	filed	-	3956225,5626014,8112542	5384021	3957210,3957224,5619680,5619909,5626019,5626039,7670210
@@ -803,6 +826,7 @@ k2362150	3707788	Opophytum theurkauffii (Maire) Maire	SYNONYM	2390915	Opophytum 
 k2362150	5554947	Aizoon theurkauffii Maire	SYNONYM	2627065	Aizoon theurkauffii Maire (synonym under Mesembryanthemum theurkauffii (Maire) Maire)	filed	-	-	4935863	-
 k3063510	5693799	Microseris walteri Gand.	HETEROTYPIC_SYNONYM	3063510	Microseris walteri Gand. (accepted)	entry	-	-	5399445	-
 k2374903	2969702	Leptoglottis microphylla (Dryand. ex Sm.) Britton & Rose	SYNONYM	2345989	Leptoglottis microphylla (Dryand.) Britton & Rose (synonym under Mimosa microphylla Dryand.)	filed	-	-	2969669	-
+k2374903	5358381	Schrankia microphylla var. microphylla	SYNONYM	2591812	Schrankia microphylla (Dryand.) J.F.Macbr. (synonym under Mimosa microphylla Dryand.)	autonym	-	-	2969669	-
 k2374903	5358382	Schrankia microphylla (Dryand. ex Sm.) J.F.Macbr.	SYNONYM	2591812	Schrankia microphylla (Dryand.) J.F.Macbr. (synonym under Mimosa microphylla Dryand.)	filed	-	-	2969669	-
 k2374903	7568725	Schrankia microphylla (Dryand. ex Sm.) Standl.	HETEROTYPIC_SYNONYM	2591812	Schrankia microphylla (Dryand.) J.F.Macbr. (synonym under Mimosa microphylla Dryand.)	filed	-	-	2969669	-
 k2374903	8179500	Mimosa microphylla Dryand.	SYNONYM	2374903	Mimosa microphylla Dryand. (accepted)	entry	-	-	2969669	-
@@ -931,10 +955,12 @@ k2566132	2927714	Phlox stansburyi (Torr.) A.Heller	SYNONYM	2566132	Phlox stansbu
 k2566132	4056075	Phlox speciosa var. stansburyi Torr.	SYNONYM	2575291	Phlox speciosa var. stansburyi Torr. (synonym under Phlox stansburyi (Torr.) A.Heller)	filed	-	-	2927725	-
 k2566132	4057327	Phlox longifolia var. stansburyi (Torr.) A.Gray	SYNONYM	2575579	Phlox longifolia var. stansburyi (Torr.) A.Gray (synonym under Phlox stansburyi (Torr.) A.Heller)	filed	-	-	2927725	-
 k2566132	4274757	Phlox stansburyi subsp. eustansburyi Brand	SYNONYM	2575285	Phlox stansburyi subsp. eustansburyi Brand (invalid under Phlox stansburyi (Torr.) A.Heller)	filed	-	-	2927725	-
+k2566132	7293962	Phlox stansburyi var. stansburyi	SYNONYM	2566132	Phlox stansburyi (Torr.) A.Heller (accepted)	autonym	-	-	2927725	-
 k2548297	7692090	Phoradendron leucarpum subsp. macrophyllum (Engelm.) J.R.Abbott & R.L.Thomps.	ACCEPTED	2902535	Phoradendron leucarpum subsp. macrophyllum (Engelm.) J.R.Abbott & R.L.Thomps. (synonym under Phoradendron macrophyllum (Engelm.) Cockerell)	filed	-	4068528,4068541,4068646,4068680,4068692,6396431,8408593	2889887	2889914,4068439,4068874,4069078,4272106,4272107,6396400,6396457,6396483
 k2547964	2889877	Phoradendron villosum (Nutt.) Nutt. ex Engelm.	SYNONYM	2547964	Phoradendron villosum (Nutt.) Nutt. ex Engelm. (accepted)	entry	-	-	2889887	-
 k2547964	2889879	Phoradendron flavescens var. villosum (Nutt.) Engelm.	SYNONYM	2553872	Phoradendron flavescens var. villosum (Nutt.) Engelm. (synonym under Phoradendron villosum (Nutt.) Nutt. ex Engelm.)	filed	-	-	2889887	-
 k2547964	4068801	Viscum villosum Nutt.	SYNONYM	2460829	Viscum villosum Nutt. (synonym under Phoradendron villosum (Nutt.) Nutt. ex Engelm.)	filed	-	-	2889887	-
+k2547964	6396517	Phoradendron villosum subsp. villosum	SYNONYM	2547964	Phoradendron villosum (Nutt.) Nutt. ex Engelm. (accepted)	autonym	-	-	2889887	-
 k2547964	7597181	Phoradendron villosum (Nutt.) Nutt.	SYNONYM	2547964	Phoradendron villosum (Nutt.) Nutt. ex Engelm. (accepted)	entry	-	-	2889887	-
 k2549434	5581168	Physalis philadelphica subsp. ixocarpa (Brot. ex Hornem.) Sobr.-Vesp. & Sanz-Elorza	ACCEPTED	2608183	Physalis philadelphica subsp. ixocarpa (Brot. ex Hornem.) Sobr.-Vesp. & Sanz-Elorza (synonym under Physalis ixocarpa Brot. ex Hornem.)	filed	-	5580895,5580920,5581170,5581307,5581308,12367428	8969026	6402873,7729563,8495027,8518859
 k2562609	3084021	Phytolacca octandra L.	SYNONYM	2562609	Phytolacca octandra L. (accepted)	entry	-	-	3084023	-
@@ -969,7 +995,7 @@ k380524	11084417	Pinus ponderosa subsp. brachyptera (Engelm.) Callaham, 2013	SYN
 k380468	9487802	Pinus strobus var. chiapensis Martínez	ACCEPTED	381185	Pinus strobus var. chiapensis Martínez (synonym under Pinus chiapensis (Martínez) Andresen)	filed	-	-	5284982	5284987,8282954
 k379846	5285099	Pinus arizonica var. cooperi (C.E.Blanco) Farjon	ACCEPTED	380504	Pinus arizonica var. cooperi (C.E.Blanco) Farjon (synonym under Pinus cooperi C.E.Blanco)	filed	-	7837236,7979222	5285094	5285101,5285102,7524032,8015078,8206098,11049519
 k379883	7971701	Pinus montezumae var. gordoniana (Hartw. ex Gordon) Silba	ACCEPTED	380244	Pinus montezumae var. gordoniana (Hartw. ex Gordon) Silba (synonym under Pinus gordoniana Hartw. ex Gordon)	filed	-	-	5285261	5285262,5285263,8516117
-k379995	5285070	Pinus ponderosa var. scopulorum Engelm.	ACCEPTED	381144	Pinus ponderosa var. scopulorum Engelm. (synonym under Pinus scopulorum (Engelm.) Lemmon)	filed	-	7479759	5285053	5285071,7983588,8570869
+k379995	5285070	Pinus ponderosa var. scopulorum Engelm.	ACCEPTED	381144	Pinus ponderosa var. scopulorum Engelm. (synonym under Pinus scopulorum (Engelm.) Lemmon)	filed	-	5285072,5285073,7479759,7710154,11084417	5285053	5285071,7983588,8570869
 k381575	5285556	Pinus stylesii Frankis ex Businsky	SYNONYM	381575	Pinus stylesii Frankis ex Businský (accepted)	entry	-	-	5285551	-
 k380055	5285842	Pinus ayacahuite var. veitchii (Roezl) Shaw	ACCEPTED	381054	Pinus ayacahuite var. veitchii (Roezl) Shaw (synonym under Pinus veitchii Roezl)	filed	-	5285845,5285846,5686791,5686958,7524787,8210318	5285836	5284610,5285844,7696187,7978421,8010276
 k2568078	6408056	Macropiper excelsum subsp. psittacorum (Endl.) Sykes	ACCEPTED	2509379	Macropiper excelsum subsp. psittacorum (Endl.) Sykes (synonym under Piper psittacorum Endl.)	filed	-	6709388,6709389	7305062	4185431,4186446,4188587,8063869,8159181,11079619,11102098,11244005
@@ -986,7 +1012,9 @@ k2962184	3023671	Prunus domestica subsp. syriaca (Borkh.) Janch.	ACCEPTED	295961
 k2960005	7409013	Prunus domestica subsp. insititia (L.) Bonnier & Layens	ACCEPTED	2959566	Prunus domestica subsp. insititia (L.) Bonnier & Layens (synonym under Prunus insititia L.)	filed	-	3020592,3021191,3021322,3021356,3021486,3021904,3022442,3023041,3023474,3023484,3023639,3023642,3023669,3023767,5369589,7359329,7383379,7459062,7519462,7634125,7780767,7828735,7909700,7963610,7978122,8025342,8109408,8203170,8307663,8333911,9289951,9360971,9600592,12009112,12035348,12120028,12121490,12269805,12285445,12288213,12293243,12298679,12304516,12309986,12312695,12320163,12322944,12336262,12349735,12353693,12361207,12371500,12374711,12376367,12385271	7931731	3020902,3022289,3023655,3854548,3854671,6449311,7474440,7480053,7525091,7663790,7709832,8024521,8031162,8306833,8328567,10601080,10950915,10979801,11241155,11311924,11941231,12033883,12078072,12104905,12146966,12163744,12271484,12283763,12284728,12311885,12318486,12327228,12340100,12341071,12362898,12375405
 k510684	3574443	Pseudolithos harardheranus Dioli	SYNONYM	510684	Pseudolithos harardheranus Dioli (accepted)	entry	-	-	9433896	-
 k168466	2923648	Psychotria kirkii Hiern	SYNONYM	168466	Psychotria kirkii Hiern (accepted)	entry	-	-	2922220	-
+k168466	7545196	Psychotria kirkii var. kirkii	SYNONYM	168466	Psychotria kirkii Hiern (accepted)	autonym	-	-	2922220	-
 k3143758	7822497	Pteridium esculentum subsp. arachnoideum (Kaulf.) J.A.Thomson	ACCEPTED	2997849	Pteridium esculentum subsp. arachnoideum (Kaulf.) J.A.Thomson (synonym under Pteridium arachnoideum (Kaulf.) Maxon)	filed	-	3605623,3747326,4015162,5532306,5532331,5532386,5613739,5614139,7437639,7522039	5532455	3748959,3914153,5275016,5275017,5532481,5532593,7369395,7925290,9794711,11280378
+k3143758	7823812	Pteridium arachnoideum subsp. arachnoideum	SYNONYM	3143758	Pteridium arachnoideum (Kaulf.) Maxon (accepted)	autonym	-	-	5532455	-
 k3143766	5532569	Pteridium aquilinum subsp. feei (W.Schaffn. ex Fée) J.A.Thomson, Mickel & Mehltr.	ACCEPTED	3161776	Pteridium aquilinum subsp. feei (W.Schaffn. ex Fée) J.A.Thomson, Mickel & Mehltr. (synonym under Pteridium feei (W.Schaffn. ex Fée) Maxon ex Faull)	filed	-	-	5275012	5532441,7683794,8373349,8551563,9003231,9366141
 k3143767	7667554	Pteridium aquilinum subsp. latiusculum (Desv.) Hultén	ACCEPTED	3255101	Pteridium aquilinum subsp. latiusculum (Desv.) Hultén (synonym under Pteridium latiusculum (Desv.) Hieron.)	filed	-	5275013,5532406,5532418	5275012	5532541,6362198,7265890,7310123,7601986,7989337,8220882,8390091,8421675,8647962,10594836,10654066,10914198,11053743
 k3161795	5532536	Pteridium aquilinum subsp. pinetorum (C.N.Page & R.R.Mill) J.A.Thomson	ACCEPTED	3161796	Pteridium aquilinum subsp. pinetorum (C.N.Page & R.R.Mill) J.A.Thomson (synonym under Pteridium pinetorum C.N.Page & R.R.Mill)	filed	-	5532395,7978670,10565959	5275012	5532415,7265880,7831328,10370168
@@ -998,6 +1026,7 @@ k174696	2881601	Quercus repandifolia J.C.Liao	SYNONYM	174696	Quercus repandifoli
 k174696	2881611	Cyclobalanopsis repandifolia (J.C.Liao) J.C.Liao	SYNONYM	332047	Cyclobalanopsis repandifolia (J.C.Liao) J.C.Liao (synonym under Quercus repandifolia J.C.Liao)	filed	-	-	2876873	-
 k2524734	3929630	Ranunculus peltatus subsp. baudotii (Godr.) Meikle ex C.D.K.Cook	ACCEPTED	2526902	Ranunculus peltatus subsp. baudotii (Godr.) Meikle ex C.D.K.Cook (synonym under Ranunculus baudotii Godr.)	filed	-	3921525,3922631,3924199,3928548,3930311,5616314,5616322,5616335,5616355,5616438,7368199,7509242,7515171,7737428,8184526,11350591,11947158,11988799,12270141,12341418,12361539	8365713	3921996,3922843,3923698,7277811,7490130,7673788,7825064,7864611,7994501,8186948,8317862,8644983,10217719,11279776,11959967,11969805,11985677,12004996,12014934,12073897,12100688,12108919,12124282,12140945,12151162,12154473
 k2417024	7282314	Rebutia fabrisii Rausch	SYNONYM	2417024	Rebutia fabrisii Rausch (accepted)	entry	-	-	12221398	-
+k2527990	12224968	Rhinanthus major subsp. major	ACCEPTED	2527990	Rhinanthus major L. (accepted)	autonym	-	-	3172045	-
 k2417634	3947731	Rhipsalis baccifera subsp. shaferi (Britton & Rose) Barthlott & N.P.Taylor	ACCEPTED	2417818	Rhipsalis baccifera subsp. shaferi (Britton & Rose) Barthlott & N.P.Taylor (synonym under Rhipsalis shaferi Britton & Rose)	filed	-	-	3084036	3945120,8802876,11190808
 k2421993	4073503	Rhodognaphalon mossambicense (A.Robyns) A.Robyns	SYNONYM	2421993	Rhodognaphalon mossambicense (A.Robyns) A.Robyns (accepted)	entry	-	-	4073494	-
 k2421993	4073830	Bombax mossambicense A.Robyns	SYNONYM	2679193	Bombax mossambicense A.Robyns (synonym under Rhodognaphalon mossambicense (A.Robyns) A.Robyns)	filed	-	-	4073494	-
@@ -1019,6 +1048,7 @@ k2975950	3006137	Rosa virginiana Mill.	HETEROTYPIC_SYNONYM	2975950	Rosa virginia
 k2980687	12355889	Rubus fruticosus subsp. glandulosus (Bellardi) Syme	DOUBTFUL	2980347	Rubus fruticosus subsp. glandulosus (Bellardi) Syme (illegitimate under Rubus glandulosus Bellardi)	filed	-	-	8436459	-
 k3123586	4255079	Rudbeckia grandiflora var. alismifolia (Torr. & A.Gray) Cronquist	ACCEPTED	3123587	Rudbeckia grandiflora var. alismifolia (Torr. & A.Gray) Cronquist (synonym under Rudbeckia alismifolia Torr. & A.Gray)	filed	-	-	3114251	4255506
 k2921746	5927965	Salix euxina I.V.Belyaeva	SYNONYM	2921746	Salix euxina I.V.Belyaeva (accepted)	entry	-	-	5372513	-
+k2921746	11035726	Salix euxina var. euxina	DOUBTFUL	2921746	Salix euxina I.V.Belyaeva (accepted)	autonym	-	-	5372513	-
 k2918186	7999354	Salix lucida subsp. lasiandra (Benth.) E.Murray	ACCEPTED	2919784	Salix lucida subsp. lasiandra (Benth.) E.Murray (synonym under Salix lasiandra Benth.)	filed	-	5581796,5581975,5582260,5582403,5582688,5582750,5582935,5582943,5582949,5582960,5582974,5583813,5708848,6363012,7694714,7803873,8285682,10668078	5372604	3803620,5582731,5927967,5927968,6362957,6362958,7225949,7359166,7486284,7974387,8245514,8549994
 k2582350	5576764	Sapindus marginatus Willd.	SYNONYM	2582350	Sapindus marginatus Willd. (accepted)	entry	-	-	8017915	-
 k2582257	5576631	Sapindus thurstonii Rock	SYNONYM	2582257	Sapindus thurstonii Rock (accepted)	entry	-	-	8017915	-
@@ -1120,6 +1150,7 @@ k2456166	4930156	Viburnum odoratissimum var. awabuki (K.Koch) Zabel	ACCEPTED	287
 k3123447	5389894	Viguiera pazensis Rusby	SYNONYM	3123447	Viguiera pazensis Rusby (accepted)	entry	-	-	9392518	-
 k3007728	5663691	Viola chaerophylloides (Regel) Makino	SYNONYM	3007728	Viola chaerophylloides (Regel) W.Becker (accepted)	entry	-	-	7296392	-
 k3007728	6711824	Viola pinnata var. chaerophylloides Regel	SYNONYM	2894893	Viola pinnata var. chaerophylloides Regel (synonym under Viola chaerophylloides (Regel) W.Becker)	filed	-	-	7296392	-
+k3007728	7344871	Viola chaerophylloides var. chaerophylloides	DOUBTFUL	3007728	Viola chaerophylloides (Regel) W.Becker (accepted)	autonym	-	7698370,12309536	7296392	-
 k3007728	7491224	Viola sieboldiana var. chaerophylloides (Regel) Nakai	SYNONYM	2894948	Viola sieboldiana var. chaerophylloides (Regel) Nakai (synonym under Viola chaerophylloides (Regel) W.Becker)	filed	-	-	7296392	-
 k3007728	8060910	Viola albida var. chaerophylloides (Regel) F.Maek.	SYNONYM	2894701	Viola albida var. chaerophylloides (Regel) F.Maek. (synonym under Viola chaerophylloides (Regel) W.Becker)	filed	-	-	7296392	-
 k3007728	8136255	Viola albida var. chaerophylloides (Regel) F.Maek. ex Hara	SYNONYM	2894701	Viola albida var. chaerophylloides (Regel) F.Maek. (synonym under Viola chaerophylloides (Regel) W.Becker)	filed	-	-	7296392	-
@@ -1208,11 +1239,12 @@ k2609497	5598971	Linnaea schumannii Graebn.	SYNONYM	2337411	Linnaea schumannii G
 k2609497	5599055	Abelia schumannii (Graebn.) Rehder	SYNONYM	2609497	Abelia schumannii (Graebn.) Rehder (accepted)	entry	-	-	5599124	-
 k3307433	5391533	Gnaphalium lanatum G.Forst.	SYNONYM	3093195	Gnaphalium lanatum G.Forst. (synonym under Pseudognaphalium lanatum (G.Forst.) Smissen, Breitw. & de Lange)	filed	-	-	7951429	-
 k2616301	3768280	Acer pubipetiolatum Hu & W.C.Cheng	SYNONYM	2616301	Acer pubipetiolatum Hu & W.C.Cheng (accepted)	entry	-	-	7262996	-
+k297103	7069935	Aloe ballii var. ballii	ACCEPTED	297103	Aloe ballii Reynolds (accepted)	autonym	-	-	2778017	-
 k2635961	2952816	Anadenanthera peregrina var. falcata (Benth.) Altschul	SYNONYM	2635964	Anadenanthera peregrina var. falcata (Benth.) Altschul (synonym under Anadenanthera falcata (Benth.) Speg.)	filed	-	-	2952808	-
 k2635961	2952817	Piptadenia falcata Benth.	SYNONYM	2539766	Piptadenia falcata Benth. (synonym under Anadenanthera falcata (Benth.) Speg.)	filed	-	-	2952808	-
 k2635961	2952818	Anadenanthera falcata (Benth.) Speg.	SYNONYM	2635961	Anadenanthera falcata (Benth.) Speg. (accepted)	entry	-	-	2952808	-
 k2635961	2952819	Piptadenia peregrina var. falcata (Benth.) Chodat & Hassl.	SYNONYM	2554807	Piptadenia peregrina var. falcata (Benth.) Chodat & Hassl. (synonym under Anadenanthera falcata (Benth.) Speg.)	filed	-	-	2952808	-
-k2637959	8348863	Anemonastrum narcissiflorum subsp. crinitum (Juz.) Raus	ACCEPTED	2905406	Anemonastrum narcissiflorum subsp. crinitum (Juz.) Raus (synonym under Anemonastrum crinitum (Juz.) Holub)	filed	-	3922822,3924889,3926960,3927317,3927415,3928011,3928106,3928192,3928210,7523519,7940794,7979726,8276332,8353913,12379069	8870733	3928173,7277566,7451698,7561013,7863231,8291844,8703853
+k2637959	8348863	Anemonastrum narcissiflorum subsp. crinitum (Juz.) Raus	ACCEPTED	2905406	Anemonastrum narcissiflorum subsp. crinitum (Juz.) Raus (synonym under Anemonastrum crinitum (Juz.) Holub)	filed	-	3033236,3922822,3923115,3924889,3926960,3927317,3927415,3928011,3928022,3928086,3928106,3928192,3928210,7523519,7940794,7979726,8276332,8353913,9095155,12379069	8870733	3928173,7277566,7451698,7561013,7863231,8291844,8703853
 k3303516	3921950	Anemonoides glabrata (Maxim.) Holub	SYNONYM	2638869	Anemonoides glabrata (Maxim.) Holub (synonym under Anemonastrum glabratum (Maxim.) Chepinoga)	filed	-	-	10316373	-
 k3303516	3926268	Anemone glabrata (Maxim.) Juz.	SYNONYM	2638245	Anemone glabrata (Maxim.) Juz. (synonym under Anemonastrum glabratum (Maxim.) Chepinoga)	filed	-	-	10316373	-
 k3303516	3929236	Arsenjevia glabrata (Maxim.) Starod.	SYNONYM	2653233	Arsenjevia glabrata (Maxim.) Starod. (synonym under Anemonastrum glabratum (Maxim.) Chepinoga)	filed	-	-	10316373	-
@@ -1259,6 +1291,7 @@ k21272	5332210	Betula divaricata Ledeb.	SYNONYM	21272	Betula divaricata Ledeb. (
 k400081	4109713	Bromus rupestris Host	SYNONYM	401826	Bromus rupestris Host (synonym under Brachypodium rupestre (Host) Roem. & Schult.)	filed	-	-	5290142	-
 k400081	4115024	Festuca rupestris (Host) Roth	SYNONYM	416661	Festuca rupestris (Host) Roth (synonym under Brachypodium rupestre (Host) Roem. & Schult.)	filed	-	-	5290142	-
 k400081	4133642	Brachypodium rupestre (Host) Roem. & Schult.	SYNONYM	400081	Brachypodium rupestre (Host) Roem. & Schult. (accepted)	entry	-	-	5290142	-
+k400081	5929104	Brachypodium rupestre subsp. rupestre	DOUBTFUL	400081	Brachypodium rupestre (Host) Roem. & Schult. (accepted)	autonym	-	-	5290142	6710661
 k400081	5929106	Brachypodium pinnatum subsp. rupestre (Host) Schübl. & G.Martens	SYNONYM	400011	Brachypodium pinnatum subsp. rupestre (Host) Schübl. & G.Martens (synonym under Brachypodium rupestre (Host) Roem. & Schult.)	filed	-	-	5290142	-
 k400081	7373972	Brachypodium pinnatum var. rupestre (Host) Rchb.	SYNONYM	400039	Brachypodium pinnatum var. rupestre (Host) Rchb. (synonym under Brachypodium rupestre (Host) Roem. & Schult.)	filed	-	-	5290142	-
 k400081	7393717	Brachypodium pinnatum var. rupestre (Host) Posp.	SYNONYM	400039	Brachypodium pinnatum var. rupestre (Host) Rchb. (synonym under Brachypodium rupestre (Host) Roem. & Schult.)	filed	-	-	5290142	-
@@ -1285,6 +1318,7 @@ k57619	5316436	Callista dicupha (F.Muell.) Kuntze	SYNONYM	31165	Callista dicupha
 k3150294	7433838	Dryopteris coreanomontana Nakai	SYNONYM	3150294	Dryopteris coreanomontana Nakai (accepted)	entry	-	-	7319442	-
 k411731	5290311	Elymus wiegandii Fernald	SYNONYM	411731	Elymus wiegandii Fernald (accepted)	entry	-	-	5290282	-
 k411731	5290312	Elymus canadensis f. wiegandii (Fernald) Scoggan	SYNONYM	410977	Elymus canadensis f. wiegandii (Fernald) Scoggan (synonym under Elymus wiegandii Fernald)	filed	-	-	5290282	-
+k411731	6067973	Elymus wiegandii f. wiegandii	SYNONYM	411731	Elymus wiegandii Fernald (accepted)	autonym	-	-	5290282	-
 k411731	6313216	Elymus canadensis var. wiegandii (Fernald) Bowden	SYNONYM	410992	Elymus canadensis var. wiegandii (Fernald) Bowden (synonym under Elymus wiegandii Fernald)	filed	-	-	5290282	-
 k411731	6313217	Elymus canadensis subsp. wiegandii (Fernald) Á.Löve	SYNONYM	410978	Elymus canadensis subsp. wiegandii (Fernald) Á.Löve (synonym under Elymus wiegandii Fernald)	filed	-	-	5290282	-
 k2792354	3746228	Bondtia strongylophylla (F.Muell.) Kuntze	SYNONYM	2679356	Bondtia strongylophylla (F.Muell.) Kuntze (synonym under Eremophila strongylophylla F.Muell.)	filed	-	-	7908282	-
@@ -1345,6 +1379,7 @@ k379534	5285939	Podocarpus forrestii Craib & W.W.Sm.	SYNONYM	379534	Podocarpus f
 k379534	7826012	Podocarpus macrophyllus subsp. forrestii (Craib & W.W.Sm.) Silba	SYNONYM	467780	Podocarpus macrophyllus subsp. forrestii (Craib & W.W.Sm.) Silba (synonym under Podocarpus forrestii Craib & W.W.Sm.)	filed	-	-	5285930	-
 k3143771	5613985	Pteris revoluta Blume	SYNONYM	3161810	Pteris revoluta Blume (synonym under Pteridium revolutum (Blume) Nakai)	filed	-	-	5275012	-
 k3143771	7265867	Pteridium revolutum (Blume) Nakai	SYNONYM	3143771	Pteridium revolutum (Blume) Nakai (accepted)	entry	-	-	5275012	-
+k3143771	7265868	Pteridium revolutum var. revolutum	SYNONYM	3143771	Pteridium revolutum (Blume) Nakai (accepted)	autonym	-	-	5275012	-
 k3143771	7991179	Pteridium aquilinum subsp. revolutum (Blume) Xiao Q.Chen & X.C.Zhang	SYNONYM	2997465	Pteridium aquilinum subsp. revolutum (Blume) Xiao Q.Chen & X.C.Zhang (synonym under Pteridium revolutum (Blume) Nakai)	filed	-	-	5275012	-
 k2522585	3926733	Ranunculus hispidus var. caricetorum (Greene) T.Duncan	ACCEPTED	2524032	Ranunculus hispidus var. caricetorum (Greene) T.Duncan (synonym under Ranunculus caricetorum Greene)	filed	-	7942432	3033479	3922005,3925284,4275108
 k2419054	4167507	Rhododendron bureavioides Balf.fil.	SYNONYM	2419054	Rhododendron bureavioides Balf.f. (accepted)	entry	-	-	4167516	-
@@ -1371,7 +1406,7 @@ k2446628	5689419	Umbilicus horizontalis var. intermedius (Boiss.) Chamb.	ACCEPTE
 k2446628	8318352	Cotyledon intermedia (Boiss.) Pamp.	SYNONYM	2740178	Cotyledon intermedia (Boiss.) Bornm. (synonym under Umbilicus intermedius Boiss.)	filed	-	-	7334434	-
 k361805	4157283	Begonia hederacea A.DC.	SYNONYM	361805	Begonia hederacea A.DC. (accepted)	entry	-	-	4158468	-
 k322454	5298405	Iris suworowii Regel	SYNONYM	322454	Iris suworowii Regel (accepted)	entry	-	-	5298404	-
-k487922	2685508	Abies guatemalensis var. jaliscana Martínez	ACCEPTED	381812	Abies guatemalensis var. jaliscana Martínez (synonym under Abies jaliscana (Martínez) Mantilla, Shalisko & A.Vázquez)	filed	-	-	2685507	2685509,6409307,8441492,10937272
+k487922	2685508	Abies guatemalensis var. jaliscana Martínez	ACCEPTED	381812	Abies guatemalensis var. jaliscana Martínez (synonym under Abies jaliscana (Martínez) Mantilla, Shalisko & A.Vázquez)	filed	-	2685510	2685507	2685509,6409307,8441492,10937272
 k2614153	3796310	Acacia armata f. tristis (Graham) Siebert & Voss	SYNONYM	2611312	Acacia armata f. tristis (Graham) Voss (synonym under Acacia × tristis Graham)	filed	-	-	2981159	-
 k2614153	7486513	Acacia tristis Graham	HETEROTYPIC_SYNONYM	2614153	Acacia × tristis Graham (accepted)	entry	-	-	2981159	-
 k2614153	7913061	Acacia armata var. bartheriana hort. ex Chopinet	SYNONYM	2611298	Acacia armata var. bartheriana Chopinet (synonym under Acacia × tristis Graham)	filed	-	-	2981159	-
@@ -1473,6 +1508,7 @@ k2741317	7865655	Crambe maritima subsp. pinnatifida (R.Br.) Schmalh.	SYNONYM	258
 k2741317	12321971	Crambe maritima var. pinnatifida (R.Br.) Alef.	SYNONYM	2911256	Crambe maritima var. pinnatifida (R.Br.) Alef. (synonym under Crambe pinnatifida W.T.Aiton)	filed	-	-	5373485	-
 k2945046	2988244	Oxyacantha brainerdii (Sarg.) Nieuwl.	SYNONYM	2951945	Oxyacantha brainerdii (Sarg.) Nieuwl. (synonym under Crataegus brainerdii Sarg.)	filed	-	-	3014505	-
 k2945046	3014175	Crataegus brainerdii Sarg.	SYNONYM	2945046	Crataegus brainerdii Sarg. (accepted)	entry	-	-	3014505	-
+k2945046	7219973	Crataegus brainerdii var. brainerdii	SYNONYM	2945046	Crataegus brainerdii Sarg. (accepted)	autonym	-	-	3014505	-
 k2945968	3015072	Crataegus laurentiana Sarg.	SYNONYM	2945968	Crataegus laurentiana Sarg. (accepted)	entry	-	-	4272199	-
 k383104	2684082	Cupressus fallax Franco	SYNONYM	383104	Cupressus fallax Franco (accepted)	entry	-	-	2684080	-
 k2750379	3953265	Cylindropuntia calmalliana (J.M.Coult.) F.M.Knuth	SYNONYM	2750379	Cylindropuntia calmalliana (J.M.Coult.) F.M.Knuth (accepted)	entry	-	-	7282568	-
@@ -1575,6 +1611,7 @@ k2392029	5626339	Opuntia jamaicensis Britton & Harris	SYNONYM	2392029	Opuntia ja
 k2391727	6383430	Opuntia mackensenii Rose	SYNONYM	2391727	Opuntia mackensenii Rose (accepted)	entry	-	-	5384048	-
 k2391831	7523148	Opuntia ochrocentra Small ex Britton & Rose	SYNONYM	2391831	Opuntia ochrocentra Small ex Britton & Rose (accepted)	entry	-	-	5384138	-
 k519054	7316526	Paeonia decomposita Hand.-Mazz.	SYNONYM	519054	Paeonia decomposita Hand.-Mazz. (accepted)	entry	-	-	7155259	-
+k519054	7316527	Paeonia decomposita subsp. decomposita	SYNONYM	519054	Paeonia decomposita Hand.-Mazz. (accepted)	autonym	-	-	7155259	-
 k2552222	3722255	Parathesis oerstediana Mez	SYNONYM	2552222	Parathesis oerstediana Mez (accepted)	entry	-	-	3169400	-
 k2559727	3588080	Passiflora dispar Killip	SYNONYM	2559727	Passiflora dispar Killip (accepted)	entry	-	-	7313512	-
 k2557230	4186403	Piper dissimile (Kunth) Poir.	SYNONYM	2558308	Piper dissimile (Kunth) Poir. (synonym under Peperomia dissimilis Kunth)	filed	-	-	4184947	-
@@ -1586,6 +1623,7 @@ k3212779	3130672	Amauria rotundifolia Benth.	SYNONYM	3126656	Amauria rotundifoli
 k3212779	4239730	Perityle rotundifolia (Benth.) Brandegee	SYNONYM	3212779	Perityle rotundifolia (Benth.) Brandegee (accepted)	entry	-	-	4240240	-
 k2571925	4928613	Persicaria cespitosa (Blume) Nakai	SYNONYM	2571925	Persicaria cespitosa (Blume) Nakai (accepted)	entry	-	-	6391007	-
 k2571925	5334463	Polygonum cespitosum Blume	SYNONYM	2574779	Polygonum cespitosum Blume (synonym under Persicaria cespitosa (Blume) Nakai)	filed	-	-	6391007	-
+k2571925	5708409	Polygonum cespitosum var. cespitosum	SYNONYM	2574779	Polygonum cespitosum Blume (synonym under Persicaria cespitosa (Blume) Nakai)	autonym	-	-	6391007	-
 k2565312	4034663	Persicaria lapathifolia var. tomentosa (Schrank) Tzvelev	HETEROTYPIC_SYNONYM	2572485	Persicaria lapathifolia var. tomentosa (Schrank) H.Gross (synonym under Persicaria tomentosa (Schrank) E.P.Bicknell)	filed	-	-	2889262	-
 k2565312	4037870	Pogalis tomentosa (Schrank) Raf.	SYNONYM	2572419	Pogalis tomentosa (Schrank) Raf. (synonym under Persicaria tomentosa (Schrank) E.P.Bicknell)	filed	-	-	2889262	-
 k2565312	5334411	Polygonum tomentosum Schrank	HETEROTYPIC_SYNONYM	2573607	Polygonum tomentosum Schrank (synonym under Persicaria tomentosa (Schrank) E.P.Bicknell)	filed	-	-	2889262	-
@@ -1624,6 +1662,7 @@ k3092306	7714135	Pseudognaphalium elegans Kartesz	SYNONYM	3092306	Pseudognaphali
 k3092306	8306140	Gnaphalium elegans Kunth	HETEROTYPIC_SYNONYM	3092197	Gnaphalium elegans Kunth (illegitimate under Pseudognaphalium elegans Kartesz)	filed	-	-	3103314	-
 k3085130	3150269	Pseudogynoxys cordifolia (Cass.) Cabrera	SYNONYM	3085130	Pseudogynoxys cordifolia (Cass.) Cabrera (accepted)	entry	-	-	3150256	-
 k3085130	3150270	Gynoxys cordifolia Cass.	SYNONYM	3085127	Gynoxys cordifolia Cass. (synonym under Pseudogynoxys cordifolia (Cass.) Cabrera)	filed	-	-	3150256	-
+k3085130	7174423	Gynoxys cordifolia var. cordifolia	SYNONYM	3085127	Gynoxys cordifolia Cass. (synonym under Pseudogynoxys cordifolia (Cass.) Cabrera)	autonym	-	-	3150256	-
 k170664	2847512	Pterostylis striata Fitzg.	SYNONYM	170664	Pterostylis striata Fitzg. (accepted)	entry	-	-	2847510	-
 k170664	2847519	Diplodium striatum (Fitzg.) D.L.Jones & M.A.Clem.	SYNONYM	241231	Diplodium striatum (Fitzg.) D.L.Jones & M.A.Clem. (synonym under Pterostylis striata Fitzg.)	filed	-	-	2847510	-
 k259966	2696296	Puya asplundii L.B.Sm.	SYNONYM	259966	Puya asplundii L.B.Sm. (accepted)	entry	-	-	2696295	-
@@ -1642,6 +1681,8 @@ k2525104	3922138	Ranunculus tuberosus Lapeyr.	HETEROTYPIC_SYNONYM	2525104	Ranunc
 k2418587	2882978	Ledum glandulosum Nutt.	SYNONYM	2349913	Ledum glandulosum Nutt. (synonym under Rhododendron neoglandulosum Harmaja)	filed	-	-	4165978	-
 k2418587	2882981	Ledum groenlandicum subsp. glandulosum (Nutt.) Á.Löve & D.Löve	SYNONYM	2355740	Ledum groenlandicum subsp. glandulosum (Nutt.) Á.Löve & D.Löve (synonym under Rhododendron neoglandulosum Harmaja)	filed	-	-	4165978	-
 k2418587	4169545	Rhododendron neoglandulosum Harmaja	SYNONYM	2418587	Rhododendron neoglandulosum Harmaja (accepted)	entry	-	-	4165978	-
+k2418587	7329006	Ledum glandulosum var. glandulosum	SYNONYM	2349913	Ledum glandulosum Nutt. (synonym under Rhododendron neoglandulosum Harmaja)	autonym	-	-	4165978	-
+k2418587	7368566	Ledum glandulosum subsp. glandulosum	SYNONYM	2349913	Ledum glandulosum Nutt. (synonym under Rhododendron neoglandulosum Harmaja)	autonym	-	-	4165978	-
 k3078581	4255889	Roldana petasitis var. sartorii (Sch.Bip. ex Hemsl.) Funston	ACCEPTED	3078583	Roldana petasitis var. sartorii (Sch.Bip. ex Hemsl.) Funston (synonym under Roldana sartorii (Sch.Bip. ex Hemsl.) H.Rob. & Brettell)	filed	-	-	3141665	3141710,3141711,8439784
 k2417241	3693270	Brachiolobos ×armoracioides (Tausch) Schur	SYNONYM	2681092	Brachiolobos × armoracioides (Tausch) Schur (synonym under Rorippa × armoracioides (Tausch) Fuss)	filed	-	-	3693336	-
 k2417241	3693306	Rorippa armoracioides (Tausch) Fuss	SYNONYM	2417241	Rorippa × armoracioides (Tausch) Fuss (accepted)	entry	-	-	3693336	-
@@ -1690,6 +1731,7 @@ k2489085	5687902	Sedum taiwanianum S.S.Ying	SYNONYM	2489085	Sedum taiwanianum S.
 k3141024	3709977	Selaginella densa var. scopulorum (Maxon) R.M.Tryon	ACCEPTED	3138583	Selaginella densa var. scopulorum (Maxon) R.M.Tryon (synonym under Selaginella scopulorum Maxon)	filed	-	7612343,11027720	2688186	3710107,3710331,3710578,8632687
 k2489499	4200303	Sempervivum guillemotii Lamotte	SYNONYM	2489499	Sempervivum guillemotii Lamotte (accepted)	entry	-	-	2985949	-
 k3080533	3108166	Senecio colensoi Hook.fil.	SYNONYM	3080533	Senecio colensoi Hook.f. (accepted)	entry	-	-	3108165	-
+k3080533	6300232	Senecio colensoi var. colensoi	SYNONYM	3080533	Senecio colensoi Hook.f. (accepted)	autonym	-	-	3108165	-
 k2998811	7639564	Senegalia pennata subsp. insuavis (Lace) Maslin, Seigler & Ebinger	ACCEPTED	2998405	Senegalia pennata subsp. insuavis (Lace) Maslin, Seigler & Ebinger (synonym under Senegalia insuavis (Lace) Pedley)	filed	-	-	8381471	2980195,2980196,9748384
 k381594	5284542	Taxus florinii Spjut	SYNONYM	381594	Taxus florinii Spjut (accepted)	entry	-	-	5284540	-
 k2431539	3699000	Myrobalanus bialata (Roxb.) Kuntze	SYNONYM	2372518	Myrobalanus bialata (Roxb.) Kuntze (synonym under Terminalia bialata (Roxb.) Steud.)	filed	-	-	4934232	-
@@ -1712,6 +1754,7 @@ k2343973	3632902	Lophosciadium meoides (L.) Calest.	SYNONYM	2343973	Lophosciadiu
 k2951687	6712302	Hahnia aria var. majestica Lavallée ex Dippel	SYNONYM	2949687	Hahnia aria var. majestica Dippel (synonym under Micromeles decaisneana (Lavallée) C.K.Schneid.)	filed	-	-	8411755	-
 k2951687	9419684	Pyrus aria var. majestica (Lavallée ex Dippel) Prain	HETEROTYPIC_SYNONYM	2962894	Pyrus aria var. majestica (Dippel) Asch. & Graebn. (synonym under Micromeles decaisneana (Lavallée) C.K.Schneid.)	filed	-	-	8411755	-
 k2569963	4155963	Plantago barbata subsp. monanthos (d'Urv.) Rahn	ACCEPTED	2571321	Plantago barbata subsp. monanthos (d'Urv.) Rahn (synonym under Plantago monanthos d'Urv.)	filed	-	4155651,4155745,4155839,4156249,4156266,4156359,4156434,7396318,7463773	7302980	4156372,6405768,7303069,8013432,8505786,10907627
+k2569963	7303070	Plantago monanthos var. monanthos	DOUBTFUL	2569963	Plantago monanthos d'Urv. (accepted)	autonym	-	4155831	7302980	-
 k2957888	6286478	Potentilla cinerea subsp. tommasiniana (F.W.Schultz) Velen.	ACCEPTED	2954173	Potentilla cinerea subsp. tommasiniana (F.W.Schultz) Velen. (synonym under Potentilla tommasiniana F.W.Schultz)	filed	-	5365328,5368140,5368344,5368346,7906255,12268581,12299899,12324942,12342624,12356531	5365379	5368134,5368340,5368341,5368342,5368343,5368345,7405703,7594411,12338563
 k2957888	12309977	Potentilla arenaria var. tommasiniana (F.W.Schultz) Th.Wolf	SYNONYM	3281492	Potentilla arenaria var. tommasiniana (F.W.Schultz) Th.Wolf (synonym under Potentilla tommasiniana F.W.Schultz)	filed	-	-	5365379	-
 k2485345	3808795	Sagina filicaulis Jord.	SYNONYM	2485345	Sagina filicaulis Jord. (accepted)	entry	-	-	8941837	-
@@ -1782,6 +1825,8 @@ k2905535	11162317	Eulychnia iquiquensis subsp. taltalensis (F.Ritter) Guiggi	ACC
 k3308127	3587226	Passiflora foetida var. oaxacana Killip	ACCEPTED	2576422	Passiflora foetida var. oaxacana Killip (synonym under Passiflora oaxacana (Killip) H.T.Svoboda)	filed	-	-	2874211	-
 k3117303	3133926	Coreopsis nuecensoides E.B.Sm.	SYNONYM	3117303	Coreopsis nuecensoides E.B.Sm. (accepted)	entry	-	-	3133925	-
 k2381453	2927666	Navarretia mitracarpa Greene	SYNONYM	2381453	Navarretia mitracarpa Greene (accepted)	entry	-	-	2927694	-
+k2381453	4274828	Navarretia mitracarpa var. mitracarpa	SYNONYM	2381453	Navarretia mitracarpa Greene (accepted)	autonym	-	-	2927694	-
+k2381453	7571038	Navarretia mitracarpa subsp. mitracarpa	SYNONYM	2381453	Navarretia mitracarpa Greene (accepted)	autonym	-	-	2927694	-
 k3115157	3132614	Pluchea parvifolia (A.Gray) R.K.Godfrey	SYNONYM	3115157	Pluchea parvifolia (A.Gray) R.K.Godfrey (accepted)	entry	-	-	3132604	-
 k3115157	4225439	Pluchea subdecurrens var. parvifolia A.Gray	SYNONYM	3115162	Pluchea subdecurrens var. parvifolia A.Gray (synonym under Pluchea parvifolia (A.Gray) R.K.Godfrey)	filed	-	-	3132604	-
 k3115157	4225526	Pluchea salicifolia var. parvifolia S.F.Blake	SYNONYM	3115159	Pluchea salicifolia var. parvifolia (A.Gray) S.F.Blake (synonym under Pluchea parvifolia (A.Gray) R.K.Godfrey)	filed	-	-	3132604	-
@@ -1839,8 +1884,10 @@ k2440005	5359252	Trifolium pinetorum Greene	SYNONYM	2440005	Trifolium pinetorum 
 k2440005	5613042	Trifolium triaristatum f. pinetorum (Greene) McDermott	SYNONYM	2445978	Trifolium triaristatum f. pinetorum (Greene) McDermott (synonym under Trifolium pinetorum Greene)	filed	-	-	5359148	-
 k3304262	2755068	Tamus edulis Lowe	SYNONYM	267912	Tamus edulis Lowe (synonym under Dioscorea edulis (Lowe) M.Campos, Wilkin & Viruel)	filed	-	-	2755063	-
 k3037447	5391414	Perezia coerulescens Wedd.	SYNONYM	3037447	Perezia coerulescens Wedd. (accepted)	entry	-	-	5391447	-
+k3037447	6298896	Perezia coerulescens var. coerulescens	SYNONYM	3037447	Perezia coerulescens Wedd. (accepted)	autonym	-	-	5391447	-
 k3141027	3709971	Selaginella densa var. standleyi (Maxon) R.M.Tryon	ACCEPTED	3138584	Selaginella densa var. standleyi (Maxon) R.M.Tryon (synonym under Selaginella standleyi Maxon)	filed	-	-	2688186	3710268,3710569,3710727
 k2926858	3146263	Grindelia inornata Greene	SYNONYM	2926858	Grindelia inornata Greene (accepted)	entry	-	-	3146233	-
+k2926858	4273477	Grindelia inornata var. inornata	ACCEPTED	2926858	Grindelia inornata Greene (accepted)	autonym	-	-	3146233	-
 k480671	3678038	Ipomoea batatas var. apiculata (M.Martens & Galeotti) A.Mc Donald & D.F.Austin	SYNONYM	480757	Ipomoea batatas var. apiculata (M.Martens & Galeotti) J.A.McDonald & D.F.Austin (synonym under Ipomoea × apiculata M.Martens & Galeotti)	filed	-	-	2928551	-
 k480671	3678882	Ipomoea apiculata M.Martens & Galeotti	SYNONYM	480671	Ipomoea × apiculata M.Martens & Galeotti (accepted)	entry	-	-	2928551	-
 k2936849	5659517	Gilia micrantha f. aurea (Nutt.) Voss	SYNONYM	2825715	Gilia micrantha f. aurea (Regel) Voss (synonym under Leptosiphon aureus (Regel) E.Vilm.)	filed	-	-	7627655	-
@@ -1859,6 +1906,7 @@ k2644008	6027131	Apium australe Thouars	SYNONYM	2644008	Apium australe Thouars (
 k2948014	5364144	Dryas octopetala subsp. alaskensis (A.E.Porsild) Hultén	ACCEPTED	2948077	Dryas octopetala subsp. alaskensis (Porsild) Hultén (synonym under Dryas alaskensis Porsild)	filed	-	8099634,8933279	4889932	4889929,5364120,8898405
 k3161924	7710616	Hypolepis rugosula subsp. lactea (Brownsey & Chinnock) Schwartsb.	ACCEPTED	3143846	Hypolepis rugosula subsp. lactea (Brownsey & Chinnock) Schwartsb. (synonym under Hypolepis lactea Brownsey & Chinnock)	filed	-	-	7265884	5532582
 k2859815	5551385	Iberis linifolia subsp. intermedia (Guers.) Kerguélen	ACCEPTED	2859838	Iberis linifolia subsp. intermedia (Guers.) Kerguélen (synonym under Iberis intermedia Guers.)	filed	-	5551297,8176341	5376543	3689356,5377236,7782505,9529696
+k2859815	7292385	Iberis intermedia subsp. intermedia	SYNONYM	2859815	Iberis intermedia Guers. (accepted)	autonym	-	-	5376543	-
 k3305989	7912394	Lepidosperma filiforme var. neozelandicum Kük.	DOUBTFUL	465761	Lepidosperma filiforme var. neozelandicum Kük. (synonym under Lepidosperma neozelandicum (Kük.) R.L.Barrett & K.L.Wilson)	filed	-	-	2731245	-
 k2499441	7465519	Linaria filicaulis subsp. faucicola (Levier & Leresche) Rivas Mart., T.E.Díaz, Fern.Prieto, Loidi & Penas	SYNONYM	2499559	Linaria filicaulis subsp. faucicola (Leresche & Levier) Rivas Mart., T.E.Díaz, Fern.Prieto, Loidi & Penas (synonym under Linaria faucicola Leresche & Levier)	filed	-	-	5560037	-
 k2499441	7798523	Linaria alpina subsp. faucicola (Leresche & Levier) Rivas Mart., Izco & M.J.Costa	SYNONYM	2497928	Linaria alpina subsp. faucicola (Leresche & Levier) Rivas Mart., Izco & M.J.Costa (synonym under Linaria faucicola Leresche & Levier)	filed	-	-	5560037	-
@@ -1879,6 +1927,7 @@ k3041622	4223181	Cirsium eatonii var. clokeyi (S.F.Blake) D.J.Keil	ACCEPTED	3041
 k80404	3064389	Euphorbia discolor subsp. karoi (Freyn) Bassargin	SYNONYM	79374	Euphorbia discolor subsp. karoi (Freyn) Bassargin (synonym under Euphorbia karoi Freyn)	filed	-	-	8203538	-
 k80404	3064421	Euphorbia karoi Freyn	SYNONYM	80404	Euphorbia karoi Freyn (accepted)	entry	-	-	8203538	-
 k2807796	3762457	Fatoua pilosa Gaudich.	SYNONYM	2807796	Fatoua pilosa Gaudich. (accepted)	entry	-	-	2984652	-
+k2807796	9467144	Fatoua pilosa var. pilosa	SYNONYM	2807796	Fatoua pilosa Gaudich. (accepted)	autonym	-	-	2984652	-
 k3075685	3151095	Venidium subacaule DC.	SYNONYM	3075691	Venidium subacaule DC. (synonym under Arctotis subacaulis (DC.) Beauverd)	filed	-	-	7722783	-
 k3075685	5406161	Arctotis subacaulis Beauverd	SYNONYM	3075685	Arctotis subacaulis (DC.) Beauverd (accepted)	entry	-	-	7722783	-
 k227042	2726501	Carex gracilescens Steud.	HETEROTYPIC_SYNONYM	227042	Carex gracilescens Steud. (accepted)	entry	-	-	2724466	-
@@ -1909,6 +1958,7 @@ k409405	5949242	Digitaria vestita var. scalarum (Schweinf.) Henrard	SYNONYM	4095
 k409405	5949243	Digitaria abyssinica var. scalarum (Schweinf.) Stapf	SYNONYM	408723	Digitaria abyssinica var. scalarum (Schweinf.) Stapf (synonym under Digitaria scalarum (Schweinf.) Chiov.)	filed	-	-	5289929	-
 k2776377	3049620	Draba rigida var. bryoides (DC.) Boiss.	SYNONYM	2587683	Draba rigida var. bryoides (DC.) Boiss. (synonym under Draba bryoides DC.)	filed	-	-	3049617	-
 k2776377	3049621	Draba bryoides DC.	SYNONYM	2776377	Draba bryoides DC. (accepted)	entry	-	-	3049617	-
+k2776377	12325668	Draba bryoides var. bryoides	DOUBTFUL	2776377	Draba bryoides DC. (accepted)	autonym	-	-	3049617	-
 k516763	3710812	Hypericum terrae-firmae Sprague & Riley	SYNONYM	516763	Hypericum terrae-firmae Sprague & L.Riley (accepted)	entry	-	-	3711146	-
 k2372131	2888354	Monotropa brittonii Small	SYNONYM	2372131	Monotropa brittonii Small (accepted)	entry	-	-	2888353	-
 k2529401	3085862	Anychiastrum montanum Small	SYNONYM	2643123	Anychiastrum montanum Small (synonym under Paronychia montana (Small) Pax & K.Hoffm.)	filed	-	-	5384726	-
@@ -1944,7 +1994,7 @@ k2355240	6423481	Lomatium foeniculaceum subsp. macdougalii (J.M.Coult. & Rose) W
 k508934	7927619	Metastelma californicum subsp. lanceolatum (Schltr.) Liede & Meve	ACCEPTED	508868	Metastelma californicum subsp. lanceolatum (Schltr.) Liede & Meve (synonym under Metastelma lanceolatum Schltr.)	filed	-	3579950	6021906	3579116
 k129388	3883147	Madronella rubella (Greene) Greene	SYNONYM	117366	Madronella rubella (Greene) Greene (synonym under Monardella rubella Greene)	filed	-	-	2926546	-
 k129388	3906000	Monardella rubella Greene	SYNONYM	129388	Monardella rubella Greene (accepted)	entry	-	-	2926546	-
-k380304	5285552	Pinus flexilis var. reflexa Engelm.	ACCEPTED	379615	Pinus flexilis var. reflexa Engelm. (synonym under Pinus reflexa (Engelm.) Engelm.)	filed	-	5285006,5285555,7397990	5285551	5285553,5285554,8124055,8126255,8654342
+k380304	5285552	Pinus flexilis var. reflexa Engelm.	ACCEPTED	379615	Pinus flexilis var. reflexa Engelm. (synonym under Pinus reflexa (Engelm.) Engelm.)	filed	-	5285006,5285555,5285556,7397990	5285551	5285553,5285554,8124055,8126255,8654342
 k2954573	5368601	Potentilla elegantissima Polozhij	SYNONYM	2954573	Potentilla elegantissima Polozhij (accepted)	entry	-	-	5365426	-
 k3034887	2931753	Solanum mitchellianum Domin	SYNONYM	3034887	Solanum mitchellianum Domin (accepted)	entry	-	-	2931692	-
 k381783	2685510	Abies flinckii Rushforth	SYNONYM	381783	Abies flinckii Rushforth (accepted)	entry	-	-	2685507	-
@@ -2051,6 +2101,7 @@ k360967	4158911	Begonia antioquensis (A.DC.) Warb.	SYNONYM	360967	Begonia antioq
 k3289520	2920658	Psychotria galbaoensis Steyerm.	SYNONYM	168085	Psychotria galbaoensis Steyerm. (synonym under Carapichea galbaoensis (Steyerm.) O.Lachenaud & Delprete)	filed	-	-	2920659	-
 k3289520	11835863	Carapichea galbaoensis (Steyerm.) O.Lachenaud & Delprete	SYNONYM	3289520	Carapichea galbaoensis (Steyerm.) O.Lachenaud & Delprete (accepted)	entry	-	-	2920659	-
 k522758	6432297	Panicum lancearium Trin.	SYNONYM	428925	Panicum lancearium Trin. (synonym under Dichanthelium lancearium (Trin.) Greuter & R.Rankin)	filed	-	-	4133779	-
+k522758	6432298	Panicum lancearium var. lancearium	SYNONYM	428925	Panicum lancearium Trin. (synonym under Dichanthelium lancearium (Trin.) Greuter & R.Rankin)	autonym	-	-	4133779	-
 k522758	9612435	Dichanthelium lancearium (Trin.) Greuter & R.Rankin	SYNONYM	522758	Dichanthelium lancearium (Trin.) Greuter & R.Rankin (accepted)	entry	-	-	4133779	-
 k411572	2706693	Agropyron pringlei (Scribn. & J.G.Sm.) Hitchc.	SYNONYM	388720	Agropyron pringlei (Scribn. & J.G.Sm.) Hitchc. (synonym under Elymus sierrae Gould)	filed	-	-	4104489	-
 k411572	2706694	Agropyron gmelinii var. pringlei Scribn. & J.G.Sm.	SYNONYM	388468	Agropyron gmelinii var. pringlei Scribn. & J.G.Sm. (synonym under Elymus sierrae Gould)	filed	-	-	4104489	-
@@ -2092,6 +2143,7 @@ k224530	3583162	Carex antucensis Kunze ex Kunth	SYNONYM	224530	Carex antucensis 
 k2708477	4159376	Momisia spinosissima Wedd.	SYNONYM	2507570	Momisia spinosissima Wedd. (synonym under Celtis spinosissima (Wedd.) Miq.)	filed	-	-	2984498	-
 k2708477	4159480	Celtis spinosissima (Wedd.) Miq.	SYNONYM	2708477	Celtis spinosissima (Wedd.) Miq. (accepted)	entry	-	-	2984498	-
 k233890	2764114	Commelina fasciculata Ruiz & Pav.	SYNONYM	233890	Commelina fasciculata Ruiz & Pav. (accepted)	entry	-	-	2763962	-
+k233890	7071022	Commelina fasciculata subsp. fasciculata	SYNONYM	233890	Commelina fasciculata Ruiz & Pav. (accepted)	autonym	-	-	2763962	-
 k368345	3166490	Cyphia campestris Eckl. & Zeyh. ex C.Presl	SYNONYM	368345	Cyphia campestris Eckl. & Zeyh. ex C.Presl (accepted)	entry	-	-	3166489	-
 k55290	2810581	Dactylorhiza traunsteineri subsp. francis-drucei (Wilmott) Soó	SYNONYM	465492	Dactylorhiza traunsteineri subsp. francis-drucei (Wilmott) Soó (synonym under Dactylorhiza francis-drucei (Wilmott) Aver.)	filed	-	-	2810155	-
 k55290	2810593	Dactylorhiza traunsteinerioides var. francis-drucei (Wilmott) F.M.Vázquez	SYNONYM	372540	Dactylorhiza traunsteinerioides var. francis-drucei (Wilmott) F.M.Vázquez (synonym under Dactylorhiza francis-drucei (Wilmott) Aver.)	filed	-	-	2810155	-
@@ -2131,6 +2183,7 @@ k2686903	3637649	Bupleurum mongolicum V.M.Vinogr.	SYNONYM	2686903	Bupleurum mong
 k2706642	8860401	Ceanothus divergens var. confusus (J.T.Howell) D.O.Burge	ACCEPTED	3008768	Ceanothus divergens var. confusus (J.T.Howell) D.O.Burge (synonym under Ceanothus confusus J.T.Howell)	filed	-	-	3039345	3039333,3039334,3039335
 k2710847	3808141	Cerastium schmalhausenii Pacz.	SYNONYM	2710847	Cerastium schmalhausenii Pacz. (accepted)	entry	-	-	7267109	-
 k3095541	3099029	Chiliotrichum rosmarinifolium Less.	SYNONYM	3095541	Chiliotrichum rosmarinifolium Less. (accepted)	entry	-	-	3099022	-
+k3095541	6296320	Chiliotrichum rosmarinifolium var. rosmarinifolium	SYNONYM	3095541	Chiliotrichum rosmarinifolium Less. (accepted)	autonym	-	-	3099022	-
 k3095541	7625458	Chiliotrichum amelloides var. rosmarinifolium (Less. ex Schltdl.) Nees	SYNONYM	3095538	Chiliotrichum amelloides var. rosmarinifolium (Less. ex Schlechtd) Nees (synonym under Chiliotrichum rosmarinifolium Less.)	filed	-	-	3099022	-
 k2749742	4005184	Cyclamen coum subsp. elegans (Boiss. & Buhse) Grey-Wilson	ACCEPTED	2749727	Cyclamen coum subsp. elegans (Boiss. & Buhse) Grey-Wilson (synonym under Cyclamen elegans Boiss. & Buhse)	filed	-	-	7127354	4005066
 k407040	2703257	Danthonia epilis Scribn.	SYNONYM	407040	Danthonia epilis Scribn. (accepted)	entry	-	-	2703256	-
@@ -2150,6 +2203,7 @@ k81698	3064317	Galarhoeus pseudagrarius (P.A.Smirn.) Prokh.	SYNONYM	246641	Galar
 k81698	3064381	Euphorbia pseudagraria P.A.Smirn.	SYNONYM	81698	Euphorbia pseudagraria P.A.Smirn. (accepted)	entry	-	-	8203538	-
 k2809375	5570419	Ficus opposita var. aculeata (A.Cunn. ex Miq.) R.J.F.Hend.	SYNONYM	2811556	Ficus opposita var. aculeata (A.Cunn. ex Miq.) R.J.F.Hend. (synonym under Ficus aculeata A.Cunn. ex Miq.)	filed	-	-	7262464	-
 k2809375	7262900	Ficus aculeata A.Cunn. ex Miq.	SYNONYM	2809375	Ficus aculeata A.Cunn. ex Miq. (accepted)	entry	-	-	7262464	-
+k2809375	7262901	Ficus aculeata var. aculeata	DOUBTFUL	2809375	Ficus aculeata A.Cunn. ex Miq. (accepted)	autonym	-	-	7262464	-
 k2926848	3146237	Grindelia fastigiata Greene	SYNONYM	2926848	Grindelia fastigiata Greene (accepted)	entry	-	-	3146233	-
 k3156977	3608861	Hymenophyllum asperulum Kunze	SYNONYM	3156977	Hymenophyllum asperulum Kunze (accepted)	entry	-	-	2651315	-
 k3156977	9069346	Hymenophyllum tunbrigense var. asperulum (Kunze) Diem & J.S.Licht.	SYNONYM	3156982	Hymenophyllum tunbrigense var. asperulum (Kunze) Diem & J.S.Licht. (synonym under Hymenophyllum asperulum Kunze)	filed	-	-	2651315	-
@@ -2184,6 +2238,7 @@ k2485432	8238131	Silene canescens Ten.	HETEROTYPIC_SYNONYM	2485432	Silene canesc
 k3092485	3149826	Syncarpha affinis (B.Nord.) B.Nord.	SYNONYM	3092485	Syncarpha affinis (B.Nord.) B.Nord. (accepted)	entry	-	-	10758138	-
 k3092485	3149827	Helipterum affine B.Nord.	SYNONYM	3092483	Helipterum affine B.Nord. (synonym under Syncarpha affinis (B.Nord.) B.Nord.)	filed	-	-	10758138	-
 k3092485	3149829	Helipterum citrinum (Less.) Harv. & Sond.	HETEROTYPIC_SYNONYM	3092484	Helipterum citrinum Harv. & Sond. (illegitimate under Syncarpha affinis (B.Nord.) B.Nord.)	filed	-	-	10758138	-
+k3092485	7223533	Syncarpha affinis var. affinis	DOUBTFUL	3092485	Syncarpha affinis (B.Nord.) B.Nord. (accepted)	autonym	-	-	10758138	-
 k3092485	7706961	Syncarpha affine (B.Nord.) B.Nord.	SYNONYM	3092485	Syncarpha affinis (B.Nord.) B.Nord. (accepted)	gender	-	-	10758138	-
 k2626306	5597711	Aglaia ferruginea C.T.White & W.D.Francis	SYNONYM	2626306	Aglaia ferruginea C.T.White & W.D.Francis (accepted)	entry	-	-	7271465	-
 k2646773	7954497	Arceuthobium campylopodum subsp. apachecum (Hawksw. & Wiens) Nickrent	ACCEPTED	2913488	Arceuthobium campylopodum subsp. apachecum (Hawksw. & Wiens) Nickrent (synonym under Arceuthobium apachecum Hawksw. & Wiens)	filed	-	-	7645754	2889842
@@ -2222,6 +2277,7 @@ k408531	4134036	Dichanthelium nitidum (Lam.) Mohlenbr.	SYNONYM	408531	Dichanthel
 k408531	4134681	Dichanthelium dichotomum var. nitidum (Lam.) LeBlond	SYNONYM	408486	Dichanthelium dichotomum var. nitidum (Lam.) LeBlond (synonym under Dichanthelium nitidum (Lam.) Mohlenbr.)	filed	-	-	8545872	-
 k408531	4148391	Panicum dichotomum var. nitidum (Lam.) Alph.Wood	SYNONYM	428062	Panicum dichotomum var. nitidum (Lam.) Alph.Wood (synonym under Dichanthelium nitidum (Lam.) Mohlenbr.)	filed	-	-	8545872	-
 k408531	6313653	Dichanthelium dichotomum subsp. nitidum (Lam.) Freckmann & Lelong	SYNONYM	408479	Dichanthelium dichotomum subsp. nitidum (Lam.) Freckmann & Lelong (synonym under Dichanthelium nitidum (Lam.) Mohlenbr.)	filed	-	-	8545872	-
+k408531	7716822	Panicum nitidum var. nitidum	SYNONYM	429458	Panicum nitidum Lam. (synonym under Dichanthelium nitidum (Lam.) Mohlenbr.)	autonym	-	-	8545872	-
 k63407	5321712	Diuris goonooensis Rupp	SYNONYM	63407	Diuris goonooensis Rupp (accepted)	entry	-	-	5321709	-
 k3040557	5697677	Echinops ritro subsp. siculus (Strobl) Greuter	ACCEPTED	3040558	Echinops ritro subsp. siculus (Strobl) Greuter (synonym under Echinops siculus Strobl)	filed	-	-	5392950	5697631
 k2794784	8309541	Erica calycina var. viscidiflora (Esterh.) Dulfer	ACCEPTED	2792845	Erica calycina var. viscidiflora (Esterh.) Dulfer (synonym under Erica viscidiflora Esterh.)	filed	-	-	5682505	5681908
@@ -2285,9 +2341,11 @@ k63393	5321729	Diuris dendrobioides Fitzg.	SYNONYM	63393	Diuris dendrobioides Fi
 k3201164	3146692	Erigeron incomptus A.Gray	SYNONYM	3201164	Erigeron incomptus A.Gray (accepted)	entry	-	-	3146862	-
 k3201164	4217694	Erigeron divergens f. incomptus (A.Gray) Cronquist	SYNONYM	3213019	Erigeron divergens f. incomptus (A.Gray) Cronquist (synonym under Erigeron incomptus A.Gray)	filed	-	-	3146862	-
 k2795718	2889719	Eriogonum capistratum Reveal	SYNONYM	2795718	Eriogonum capistratum Reveal (accepted)	entry	-	-	2889707	-
+k2795718	6391839	Eriogonum capistratum var. capistratum	SYNONYM	2795718	Eriogonum capistratum Reveal (accepted)	autonym	-	-	2889707	-
 k2803056	3960497	Eulychnia iquiquensis subsp. ritteri (Cullmann) D.R.Hunt	ACCEPTED	2803052	Eulychnia iquiquensis subsp. ritteri (Cullmann) D.R.Hunt (synonym under Eulychnia ritteri Cullmann)	filed	-	-	7284715	3960464,3960575
 k3130524	5402802	Eupatorium glaucescens Elliott	SYNONYM	3130524	Eupatorium glaucescens Elliott (accepted)	entry	-	-	5402801	-
-k3130593	5701925	Eupatorium sessilifolium var. vaseyi (Porter) Fernald & Griscom	ACCEPTED	3130594	Eupatorium sessilifolium var. vaseyi (Porter) Fernald & Griscom (synonym under Eupatorium vaseyi Porter)	filed	-	-	5403176	5701320,5705560
+k3130524	5929358	Eupatorium glaucescens var. glaucescens	SYNONYM	3130524	Eupatorium glaucescens Elliott (accepted)	autonym	-	-	5402801	-
+k3130593	5701925	Eupatorium sessilifolium var. vaseyi (Porter) Fernald & Griscom	ACCEPTED	3130594	Eupatorium sessilifolium var. vaseyi (Porter) Fernald & Griscom (synonym under Eupatorium vaseyi Porter)	filed	-	5704151,5705574	5403176	5701320,5705560
 k81935	3064400	Euphorbia rossica P.A.Smirn.	SYNONYM	81935	Euphorbia rossica P.A.Smirn. (accepted)	entry	-	-	8203538	-
 k245782	2708821	Fimbristylis dichotoma var. ochotensis (Meinsh.) T.Koyama	ACCEPTED	245453	Fimbristylis dichotoma var. ochotensis (Meinsh.) T.Koyama (synonym under Fimbristylis ochotensis (Meinsh.) Kom.)	filed	-	-	2708808	2708822,2708823
 k2813507	3835256	Flindersia pimenteliana f. oppositifolia (F.Muell.) K.D.Scott, W.K.Harris & Playford	ACCEPTED	2813511	Flindersia pimenteliana f. oppositifolia (F.Muell.) K.D.Scott, W.K.Harris & Playford (synonym under Flindersia oppositifolia (F.Muell.) T.G.Hartley & L.W.Jessup)	filed	-	-	7401505	3835304,5580217,5580223
@@ -2312,6 +2370,7 @@ k2335194	5635121	Ehrenbergia tribuloides Mart.	SYNONYM	2784634	Ehrenbergia tribu
 k2335194	7389361	Kallstroemia tribuloides (Mart.) Steud.	SYNONYM	2335194	Kallstroemia tribuloides (Mart.) Steud. (accepted)	entry	-	-	3189888	-
 k2334476	7301095	Knautia arvernensis (Briq.) Szabó	SYNONYM	2334476	Knautia arvernensis (Briq.) Szabó (accepted)	entry	-	-	7300982	-
 k2334476	8300835	Knautia subcanescens var. arvernensis Briq.	SYNONYM	2898352	Knautia subcanescens var. arvernensis Briq. (synonym under Knautia arvernensis (Briq.) Szabó)	filed	-	-	7300982	-
+k2334476	9411747	Knautia arvernensis var. arvernensis	SYNONYM	2334476	Knautia arvernensis (Briq.) Szabó (accepted)	autonym	-	-	7300982	-
 k2334476	12295557	Knautia drymeja var. arvernensis (Briq.) Szabó	SYNONYM	3280267	Knautia drymeja var. arvernensis (Briq.) Szabó (synonym under Knautia arvernensis (Briq.) Szabó)	filed	-	-	7300982	-
 k2342449	4938125	Leontice leontopetalum subsp. ewersmannii (Bunge) Coode	ACCEPTED	3231852	Leontice leontopetalum subsp. ewersmannii (Bunge) Coode (synonym under Leontice ewersmannii Bunge)	filed	-	3981526,12350592	7944367	3981480,7300324,8646376,12274476,12365994
 k2495778	7298134	Limonium erythrorrhizum Ikonn.-Gal. ex Lincz.	SYNONYM	2495778	Limonium erythrorrhizum Ikonn.-Gal. ex Lincz. (accepted)	entry	-	-	7632211	-
@@ -2379,6 +2438,7 @@ k2644839	6710364	Aquilegia viscosa subsp. hirsutissima (Timb.-Lagr.) Breistr.	AC
 k2645949	5374934	Arabis planisiliqua subsp. nemorensis (J.F.Wolff ex Hoffm.) Soják	SYNONYM	2646057	Arabis planisiliqua subsp. nemorensis (J.F.Wolff ex Hoffm.) Soják (synonym under Arabis nemorensis (J.F.Wolff ex Hoffm.) W.D.J.Koch)	filed	-	-	5374933	-
 k2645949	5374937	Arabis nemorensis (J.F.Wolff ex Hoffm.) W.D.J.Koch	SYNONYM	2645949	Arabis nemorensis (J.F.Wolff ex Hoffm.) W.D.J.Koch (accepted)	entry	-	-	5374933	-
 k2645949	5374943	Turritis nemorensis J.F.Wolff ex Hoffm.	SYNONYM	2432009	Turritis nemorensis J.F.Wolff ex Hoffm. (synonym under Arabis nemorensis (J.F.Wolff ex Hoffm.) W.D.J.Koch)	filed	-	-	5374933	-
+k2645949	7292834	Arabis nemorensis subsp. nemorensis	SYNONYM	2645949	Arabis nemorensis (J.F.Wolff ex Hoffm.) W.D.J.Koch (accepted)	autonym	-	-	5374933	-
 k2645949	8288982	Arabis nemorensis (H.Wolff ex Hoffm.) Rchb.	SYNONYM	2645949	Arabis nemorensis (J.F.Wolff ex Hoffm.) W.D.J.Koch (accepted)	entry	-	-	5374933	-
 k2646824	7503125	Arceuthobium campylopodum subsp. microcarpum (Engelm.) Nickrent	ACCEPTED	2913470	Arceuthobium campylopodum subsp. microcarpum (Engelm.) Nickrent (synonym under Arceuthobium microcarpum (Engelm.) Hawksw. & Wiens)	filed	-	7431405	7645754	2889834,4002349,4002427,4068868
 k2651759	3589093	Aristolochia pearcei Phil.	HETEROTYPIC_SYNONYM	2651759	Aristolochia pearcei Phil. (accepted)	entry	-	-	3589825	-
@@ -2398,12 +2458,15 @@ k2699700	3046065	Cardamine fialae Fritsch	SYNONYM	2699700	Cardamine fialae Frits
 k2699700	7886200	Cardamine maritima subsp. fialae (Fritsch) Trinajstić	SYNONYM	2898524	Cardamine maritima subsp. fialae (Fritsch) Trinajstić (synonym under Cardamine fialae Fritsch)	filed	-	-	3046062	-
 k2699700	8124118	Cardamine maritima var. fialae (Fritsch) Sagorski	SYNONYM	2898523	Cardamine maritima var. fialae (Fritsch) Sagorski (synonym under Cardamine fialae Fritsch)	filed	-	-	3046062	-
 k230540	2729199	Carex umbrosa subsp. sabynensis (Less. ex Kunth) Kük.	ACCEPTED	231806	Carex umbrosa subsp. sabynensis (Less. ex Kunth) Kük. (synonym under Carex sabynensis Less. ex Kunth)	filed	-	2729200,2729201,2729202,2729203,2729204,2729205,9291189	2729177	2729206,8333957,8549106
+k230540	12373875	Carex sabynensis var. sabynensis	DOUBTFUL	230540	Carex sabynensis Less. ex Kunth (accepted)	autonym	-	-	2729177	-
 k34188	5536416	Carissa lanceolata R.Br.	HETEROTYPIC_SYNONYM	34188	Carissa lanceolata R.Br. (accepted)	entry	-	-	5536282	-
 k3324879	7985716	Castilleja ambigua var. meadii J.M.Egger & Ruygt	ACCEPTED	2913542	Castilleja ambigua var. meadii J.M.Egger & Ruygt (synonym under Castilleja meadii (J.M.Egger & Ruygt) J.M.Egger & Ruygt)	filed	-	-	3170605	-
 k3050140	3129068	Centaurea micrantha Hoffmanns. & Link	HETEROTYPIC_SYNONYM	3050140	Centaurea micrantha Hoffmanns. & Link (accepted)	entry	-	-	4251882	-
 k3050140	3129071	Centaurea hoffmannseggii Hayek	SYNONYM	3050138	Centaurea hoffmannseggii Hayek (illegitimate under Centaurea micrantha Hoffmanns. & Link)	filed	-	-	4251882	-
 k3050140	5399286	Acosta hoffmannseggii (Hayek) Holub	SYNONYM	3050139	Acosta hoffmannseggii (Arènes) Holub (synonym under Centaurea micrantha Hoffmanns. & Link)	filed	-	-	4251882	-
 k3050140	6076467	Centaurea castellana subsp. micrantha (Hoffmanns. & Link) Nyman	SYNONYM	3278175	Centaurea castellana subsp. micrantha (Hoffmanns. & Link) Nyman (synonym under Centaurea micrantha Hoffmanns. & Link)	filed	-	-	4251882	-
+k3050140	6294817	Centaurea micrantha subsp. micrantha	SYNONYM	3050140	Centaurea micrantha Hoffmanns. & Link (accepted)	autonym	-	-	4251882	-
+k3050140	10771907	Centaurea micrantha var. micrantha	ACCEPTED	3050140	Centaurea micrantha Hoffmanns. & Link (accepted)	autonym	-	-	4251882	-
 k3050140	12283316	Centaurea paniculata subsp. hoffmannseggii (Hayek) Arènes	SYNONYM	3278283	Centaurea paniculata subsp. hoffmannseggii Arènes (synonym under Centaurea micrantha Hoffmanns. & Link)	filed	-	-	4251882	-
 k3050140	12290321	Centaurea gallica var. micrantha (Hoffmanns. & Link) Gugler	SYNONYM	3278189	Centaurea gallica var. micrantha (Hoffmanns. & Link) Gugler (synonym under Centaurea micrantha Hoffmanns. & Link)	filed	-	-	4251882	-
 k3050140	12298452	Centaurea paniculata subsp. micrantha (Hoffmanns. & Link) Cout.	SYNONYM	3278293	Centaurea paniculata subsp. micrantha (Hoffmanns. & Link) Cout. (illegitimate under Centaurea micrantha Hoffmanns. & Link)	filed	-	-	4251882	-
@@ -2512,6 +2575,7 @@ k2971159	3002730	Rosa platyacantha var. maracandica (Bunge) Franch.	SYNONYM	2972
 k2971159	12294279	Rosa webbiana var. maracandica (Bunge) Christ	SYNONYM	2976179	Rosa webbiana var. maracandica (Bunge) Christ (synonym under Rosa maracandica Bunge)	filed	-	-	7581799	-
 k2489617	6441850	Sedum obtusatum subsp. retusum (Rose) R.T.Clausen	ACCEPTED	2483521	Sedum obtusatum subsp. retusum (Rose) R.T.Clausen (synonym under Sedum sanhedrinum A.Berger)	filed	-	-	5362045	4203227,5687933,5688440,5689951,8402848
 k3081066	3108342	Senecio glaucophyllus Cheeseman	SYNONYM	3081066	Senecio glaucophyllus Cheeseman (accepted)	entry	-	-	11217735	-
+k3081066	7223018	Senecio glaucophyllus subsp. glaucophyllus	SYNONYM	3081066	Senecio glaucophyllus Cheeseman (accepted)	autonym	-	-	11217735	-
 k2590803	2978842	Acacia westiana DC.	SYNONYM	2614315	Acacia westiana DC. (synonym under Senegalia westiana (DC.) Britton & Rose)	filed	-	-	2978843	-
 k2590803	2978844	Senegalia westiana (DC.) Britton & Rose	SYNONYM	2590803	Senegalia westiana (DC.) Britton & Rose (accepted)	entry	-	-	2978843	-
 k2590803	8436901	Mimosa paniculata H.West ex Vahl	HETEROTYPIC_SYNONYM	2373563	Mimosa paniculata H.West ex Vahl (illegitimate under Senegalia westiana (DC.) Britton & Rose)	filed	-	-	2978843	-

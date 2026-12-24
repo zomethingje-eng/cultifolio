@@ -19,6 +19,7 @@ const ADMISSIONS: ReadonlyArray<Admission> = ['strict', 'buffer', 'coast', 'isla
 import type { GridSource } from './source';
 import { decodeCell, cellOf, cellCentre, type ClimateVar } from './grid';
 import { fetchPowerSeries, extremesFor, powerCell, type PowerSeries } from './power';
+import type { LandShare } from './power-land';
 import { yearLows } from './year-lows';
 import { alikeSpan, atHeight, mostTypical, type Alike, type SquareLow, type TypicalPlace } from './alike';
 import { meanOfLows } from '$dossier/hardiness';
@@ -49,6 +50,8 @@ export interface ProviderOptions {
   landMin?: number;
   /** Where a page has a typical place in a weather cell of this much land, only such cells are read for it (`LAND_BEST`); null: `landMin` alone, for a count of the line before. */
   landBest?: number | null;
+  /** Round 391: the share of a point's weather cell that is land (`$climate/power-land`). Absent: the older sample of the climate grid. */
+  landShare?: LandShare;
   /** Weather cells' mean yearly lowest nights worked out before (`squareLowOf`), so a count over the corpus reads each cell's 44 years once. */
   squareLows?: ReadonlyMap<string, SquareLow | null>;
   /** Round 277: the ecoregion of each grid cell (RESOLVE Ecoregions 2017), to tally the cells an envelope rests on. Absent: no tally. */
@@ -186,8 +189,11 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
    * point judged as readCell judges it (by the elevation layer). The first two corpora built with this rule found every
    * cell 100% land: the first sample tested whether the grid had a cell there, and the file grid has one for every
    * point in its extent; the second tested whether it held figures, and CHELSA has figures over the sea.
+   * Round 391: a sampled cell counts whole where any of it is land, so a coast came out too high; a build is given the share
+   * counted from the elevation map itself (`landShare`), and the sample stands only where it is not.
    */
   async function landFractionAround(lat: number, lon: number): Promise<number> {
+    if (o.landShare) return o.landShare(lat, lon);
     const pc = powerCell(lat, lon);
     let land = 0, n = 0;
     for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {

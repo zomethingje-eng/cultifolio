@@ -213,8 +213,10 @@ function writeAtomic(p: string, text: string): void { writeFileSync(`${p}.tmp`, 
 export function downloadShortOf(dir: string, keys: readonly number[]): string | null {
   const meta = `${dir}/download.json`;
   if (!existsSync(meta)) return existsSync(`${dir}/occurrence.zip`) ? `${dir}/occurrence.zip has no download.json beside it, so what it was asked for is not known: ask GBIF's download for the list (npm run bulk -- gbif-sql scripts/species-list.txt --wait, or gbif …)` : null;
-  const m = JSON.parse(readFileSync(meta, 'utf8')) as { taxa?: number; format?: string; parts?: Array<{ taxa?: number }> };
-  const taxa = m.parts ? m.parts.reduce((n, p) => (n == null || p.taxa == null ? undefined : n + p.taxa), 0 as number | undefined) : m.taxa;
+  const m = JSON.parse(readFileSync(meta, 'utf8')) as { taxa?: number; format?: string; parts?: Array<{ taxa?: number; beside?: boolean }> };
+  // A part asked for keys beside the species' own (`beside`: the older names and forms of extra-keys.txt; round 391) is no
+  // species of the list, and the images' download was not asked for it: a page's photographs are read under its own key.
+  const taxa = m.parts ? m.parts.filter((p) => !p.beside).reduce((n, p) => (n == null || p.taxa == null ? undefined : n + p.taxa), 0 as number | undefined) : m.taxa;
   const want = new Set(keys);
   const apiPath = existsSync(`${dir}/api-path.txt`) ? readFileSync(`${dir}/api-path.txt`, 'utf8').split(/\r?\n/).map((l) => Number(l.split('\t')[0])).filter((k) => want.has(k)).length : 0;
   if (taxa == null) return `${meta} does not say how many species its download was asked for (a download from before round seventy-nine): ask GBIF's download for the list (npm run bulk -- gbif-sql scripts/species-list.txt --wait, or gbif …)`;

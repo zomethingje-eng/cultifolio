@@ -117,7 +117,14 @@ export function kewReading(u: Usage, idx: Pick<KewNamesIndex, 'rowsOf'>, parentO
   if (isAutonym(u)) {
     const p = u.parent ? parentOf?.(u.parent) : undefined;
     const w = u.canonical.trim().split(/\s+/);
-    if (!p || p.rank !== 'SPECIES' || p.canonical.trim().split(/\s+/).slice(0, 2).join(' ') !== w.slice(0, 2).join(' ')) return { rows: [], why: "an autonym whose species GBIF does not give" };
+    if (!p || p.rank !== 'SPECIES' || p.canonical.trim().split(/\s+/).slice(0, 2).join(' ') !== w.slice(0, 2).join(' ')) {
+      // Round 391: GBIF files the autonym of a species it holds under another name there, not under the species' own words
+      // (Sanguisorba minor subsp. minor, under Poterium sanguisorba). An autonym cites no author and is its species, so it is
+      // read by the species' words, where Kew's every species of those words is one plant; two plants of them, and it is neither's.
+      const rows = idx.rowsOf(w.slice(0, 2).join(' ')).filter((r) => r.status !== 'Misapplied' && r.rank === 'Species'), of = new Set(rows.map(entryOf));
+      if (of.size === 1 && [...of][0]) return { rows, how: 'autonym' };
+      return { rows: [], why: rows.length ? `an autonym of ${w.slice(0, 2).join(' ')}, which Kew holds as more than one plant's name, or places in none` : 'an autonym whose species GBIF does not give' };
+    }
     const r = kewReading(p, idx);
     return r.rows.length ? { rows: r.rows, how: 'autonym' } : { rows: [], why: `an autonym of ${p.label}, which ${'why' in r ? r.why : 'Kew does not hold'}` };
   }

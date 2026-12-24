@@ -3,6 +3,14 @@
   "from": "2026-11-30",
   "entries": [
     {
+      "day": "2026-12-24",
+      "page": null,
+      "what": "The share of a coastal weather cell that is land was counted too high, so some pages read their cold in a cell that is mostly sea.",
+      "whose": "site",
+      "done": "fixed",
+      "round": 391
+    },
+    {
       "day": "2026-12-14",
       "page": "chamaedorea-seifrizii",
       "what": "PalmTraits 1.0 gives the stem a maximum height of 0.25 m.",

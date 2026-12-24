@@ -197,6 +197,9 @@ describe('a species list is built from the download asked for it', () => {
     expect(downloadShortOf(at('short', { 'download.json': JSON.stringify({ key: 'a', taxa: 2, csv: 'x.csv', fetched: 'x' }) }), KEYS4)).toMatch(/asked for 2 species \(and 0 left to the API path\), not the list's 4/);
     expect(downloadShortOf(at('heavy', { 'download.json': JSON.stringify({ key: 'a', taxa: 3, csv: 'x.csv', fetched: 'x' }), 'api-path.txt': '4\t250000\n' }), KEYS4)).toBeNull();
     expect(downloadShortOf(at('parts-ok', { 'download.json': JSON.stringify({ format: 'DWCA', parts: [{ key: 'a', taxa: 2 }, { key: 'b', taxa: 2 }] }) }), KEYS4)).toBeNull();
+    // Round 391: a part asked for keys beside the list's own species adds none to it, and asks nothing of the images' download.
+    expect(downloadShortOf(at('beside', { 'download.json': JSON.stringify({ format: 'SQL_TSV_ZIP', parts: [{ key: 'a', taxa: 4 }, { key: 'b', taxa: 543, beside: true }] }), 'media.zip': 'x', 'media-download.json': JSON.stringify({ taxa: 4 }) }), KEYS4)).toBeNull();
+    expect(downloadShortOf(at('beside-short', { 'download.json': JSON.stringify({ format: 'SQL_TSV_ZIP', parts: [{ key: 'a', taxa: 3 }, { key: 'b', taxa: 543, beside: true }] }) }), KEYS4)).toMatch(/asked for 3 species/);
   });
   it('beside an SQL download, an images\' download asked for fewer species is refused', () => {
     const d = at('media-short', { 'download.json': JSON.stringify({ key: 'a', format: 'SQL_TSV_ZIP', taxa: 4, csv: 'x.csv', fetched: 'x' }), 'media-download.json': JSON.stringify({ key: 'm', taxa: 3, fetched: 'x' }), 'media.zip': '' });
