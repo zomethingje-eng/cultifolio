@@ -8,7 +8,7 @@
  * - `UNEVEN_SHARE` or more of the records stand in the wrong region by GBIF's own counts of the regions;
  * - the middle of the open records is `UNEVEN_KM` or more from the middle of all of them.
  * Of the 890 readings kept from GBIF's search on 23 December 2026, 830 show one or both. The share was a quarter at first
- * and let 149 through: read again from the downloads, the average coldest night moved by over 5 °C on 75 of them, so the
+ * and let 149 through: read again from the downloads, the average coldest night moved by over 5 °C on 76 of them, so the
  * share was brought down to 15% (the reviewer's reply 98). That lets 60 through, 24 of which moved by over 5 °C.
  * The second is a sign only of a reading by regions: open and restricted records stand far apart on 85 of the 888 pages
  * read from the downloads too, and none of those is held.

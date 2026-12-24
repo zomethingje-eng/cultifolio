@@ -78,6 +78,6 @@ describe('r382c: a page read from a download of its own', () => {
     expect(li).toContain(`${m.sample.keys.length + m.native.keys.length} species have more than 100,000 records each under one of GBIF's keys`);
     expect(li).toContain(`${m.sample.keys.length} are read from one that took one record in forty`);
     expect(li).toContain(`fewer than ${m.bar.toLocaleString('en-GB')} records of the other ${m.native.keys.length} in their native range`);
-    expect(li).toContain('every record of them in their native countries, and for none elsewhere. Its records are cut to the native range first');
+    expect(li).toContain('every record of them in their native countries, and for none elsewhere. Each page\'s records are cut to the native range first, and to the names Kew holds as the plant');
   });
 });
