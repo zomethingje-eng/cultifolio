@@ -109,9 +109,9 @@ export interface BuildOpts {
 /** Counts from a change log, for the manifest and for the import preview; a change the fold skips is left out, as the fold leaves it (round sixty-nine; triage-68 R3). */
 export function summarise(changes: Change[]) {
   changes = foldable(changes);
-  const { state } = materialise(changes);
+  const { state, seen } = materialise(changes);
   const n = (kind: Record_['kind']) => live(state, kind).length;
-  return { changes: changes.length, accessions: n('accession'), events: n('event'), locations: n('location'), sowings: n('sowing'), taxa: n('taxon'), photos: n('photo'), state };
+  return { changes: changes.length, accessions: n('accession'), events: n('event'), locations: n('location'), sowings: n('sowing'), taxa: n('taxon'), photos: n('photo'), state, seen };
 }
 
 export interface BuiltBackup {
@@ -222,7 +222,7 @@ export async function buildBackup(o: BuildOpts): Promise<BuiltBackup> {
   const unreadable = [...(o.unreadable ?? []), ...o.changes.filter((c) => changeError(c, true))];
   if (unreadable.length) entry('unreadable.json', strToU8(JSON.stringify(unreadable)), true);
   if (o.settings && Object.keys(o.settings).length) entry('device.json', strToU8(JSON.stringify(o.settings, null, 1)), true);
-  entry('plants.csv', strToU8(plantsCsv(live<Accession & Record_>(s.state, 'accession'), s.state)), true);
+  entry('plants.csv', strToU8(plantsCsv(live<Accession & Record_>(s.state, 'accession'), s.state, s.seen)), true);
   entry('batches.csv', strToU8(batchesCsv(live<Sowing & Record_>(s.state, 'sowing'), s.state)), true);
   entry('events.csv', strToU8(eventsCsv(live<PlantEvent & Record_>(s.state, 'event'), s.state)), true);
   if (pictures.length) entry('photos.csv', strToU8(photosCsv(pictures, s.state)), true);
@@ -554,11 +554,11 @@ export function plantColumnsOf(state: Map<string, Record_>): PlantColumn[] {
   return [...PLANT_COLUMNS.slice(0, -1), ...own.map((f): PlantColumn => ({ head: f.name, cell: (a) => ownValue(a as unknown as Record<string, unknown>, f.key) })), last];
 }
 
-export function plantsCsv(accs: Array<Accession & Record_>, state: Map<string, Record_>): string {
+export function plantsCsv(accs: Array<Accession & Record_>, state: Map<string, Record_>, seen?: Map<string, string>): string {
   // One column a field, from one table (round eighty-seven, t3; plan F11: $lib/backup/plant-columns): the record's
   // identity last, so two plants under one number (two devices gave it out offline) are two rows that a reader and an
   // import can tell apart (round sixty; the data review's 12).
-  const ctx = plantCtx(state, (id) => locPath(state, id));
+  const ctx = plantCtx(state, (id) => locPath(state, id), seen);
   const cols = plantColumnsOf(state);
   const rows = [...accs]
     .sort((a, b) => accNo(a).localeCompare(accNo(b)))

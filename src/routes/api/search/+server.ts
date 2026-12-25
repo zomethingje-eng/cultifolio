@@ -6,7 +6,7 @@ import { searchAnswer, corpusNow, searchRegions, warmSearch, product } from '$li
 import { regionsTyped, broadRegion, regionWords } from '$core/regions';
 import { slugify } from '$core/names';
 import { limited } from '$lib/server/sync';
-import { droppedLabel, nearAnswer, genusReading, genusOfReading, leftOut, shorterReadings, nearestGenus, nearlyNames, rankedWords } from '$core/search';
+import { droppedLabel, nearAnswer, genusReading, genusOfReading, leftOut, shorterReadings, nearestGenus, nearlyNames, rankedWords, MISSPELT_GENUS } from '$core/search';
 import { lookupOf } from '$lib/server/lookup';
 import { placeSpelt as placeSpeltAs, sentenceOf } from '$lib/browse/suggest';
 import { genusOf } from '$core/names';
@@ -154,6 +154,12 @@ export const GET: RequestHandler = async ({ url, platform, fetch, getClientAddre
   const placeSpelt = !!typed && (placeSpeltAs(q) || !!placeNames?.some((n) => regionWords(n).join(' ') === typed));
   // Nor an everyday name of two words or more, a letter wrong in each at most, of the first species found (round 396:
   // "peace lilly" was read as "Peuce lilly").
+  const misspelt = MISSPELT_GENUS[q.trim().toLowerCase()];
+  if (misspelt && !a.narrow && !at) {
+    const s = await searchAnswer(platform, fetch, misspelt, n, miss, c, at);
+    if ('stop' in s) return s.stop;
+    if (s.hits.length) a = { ...s, relaxed: { query: misspelt } };
+  }
   const everydaySlip = a.hits.length > 0 && rankedWords(q).length > 1 && !!nearlyNames(q, a.hits[0]);
   if ((!a.hits.length || nearAnswer(q, a.hits)) && !a.narrow && !at && !a.relaxed && !cultivar && !placeSpelt && !everydaySlip) {
     const ws = q.trim().split(/\s+/);

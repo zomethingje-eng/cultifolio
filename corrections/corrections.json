@@ -3,6 +3,22 @@
   "from": "2026-11-30",
   "entries": [
     {
+      "day": "2026-12-25",
+      "page": null,
+      "what": "\"About the genus\" quoted a Wikipedia article on something else of the same name for about 170 genera, on some 1,600 species pages: the novel for Dracula, the instrument for Viola. Another 22 pages quoted another species' description or a line that was not about the plant.",
+      "whose": "site",
+      "done": "fixed",
+      "round": 399
+    },
+    {
+      "day": "2026-12-25",
+      "page": "antimima-intervallaris",
+      "what": "The page showed photographs of Mossia intervallaris, and Echinopsis oligotricha's page those of Echinopsis cinnabarina. iNaturalist's name for each led two pages to one entry.",
+      "whose": "site",
+      "done": "fixed",
+      "round": 399
+    },
+    {
       "day": "2026-12-24",
       "page": null,
       "what": "The share of a coastal weather cell that is land was counted too high, so some pages read their cold in a cell that is mostly sea. About 420 pages lost their cold figures and 380 their hardiness zone; about 500 gained cold figures and 810 a zone.",

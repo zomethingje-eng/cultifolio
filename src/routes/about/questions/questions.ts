@@ -18,12 +18,12 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'zone', q: 'Can I trust the zone?',
-    a: ['They are the habitat\'s, read from where the plant grows wild, not a tested hardiness of the plant.', 'At ten mountain stations from 2,500\u00a0m up, the cold floor worked out this way was 4.5\u00a0°C off on average, and the USDA zone 1.7 half zones.', 'At 18 coastal stations, a cell of 80% land missed the average coldest night by 1.8\u00a0°C at the median, and it usually read too warm, by 1.6\u00a0°C at the median.', 'A habitat read from fewer than 12 records is given no zone and no RHS band.'],
+    a: ['The zone is the habitat\'s, read from where the plant grows wild, not a tested hardiness of the plant.', 'At ten mountain stations from 2,500\u00a0m up, the cold floor worked out this way was 4.5\u00a0°C off on average, and the USDA zone 1.7 half zones.', 'At 18 coastal stations, a cell of 80% land missed the average coldest night by 1.8\u00a0°C at the median, and it usually read too warm, by 1.6\u00a0°C at the median.', 'A habitat read from fewer than 12 records, or in a weather cell under 80% land, is given no zone and no RHS band.'],
     href: '/about/how#hardiness', more: 'How cold it gets', at: 'src/routes/about/how/+page.svelte'
   },
   {
     id: 'no-climate', q: 'Why has my plant no habitat climate?',
-    a: ['Three land cells holding in-range records placed to within 10\u00a0km are the minimum; with fewer, the page says so and derives nothing.', 'A page with no GBIF key has its records not asked, and a page whose range Kew does not state as native cannot tell wild records from cultivated ones; each says so.'],
+    a: ['Three land cells holding in-range records placed to within 10\u00a0km are the minimum; with fewer, the page says so and derives nothing, but where records placed to within 30\u00a0km serve instead, which the page says too.', 'A page with no GBIF key has its records not asked, and a page whose range Kew does not state as native cannot tell wild records from cultivated ones; each says so.'],
     href: '/about/how#coverage', more: 'Coverage by family', at: 'src/routes/about/how/+page.svelte'
   },
   {

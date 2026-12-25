@@ -41,10 +41,17 @@ export function removalOf(line: LogLine, plant: object | null | undefined, lines
   const none: Removal = { set, back: null, relink: null, stays: null };
   if (!p || !set) return none;
   if (line.was) {
-    if (holds(p, set)) return { ...none, back: line.was };
-    const next = line.t === 'repot' ? lines.find((x) => x.id !== line.id && x.t === 'repot' && !!x.was && Object.keys(set).some((k) => k in x.was!) && Object.entries(set).every(([k, v]) => !(k in x.was!) || same(x.was![k], v))) : undefined;
+    // What goes back may be more than what is compared (a death's note, which the grower may have put right since): the
+    // removal's Undo has the plant's own value of each, so the note comes back too (round 399).
+    if (holds(p, set)) return { ...none, set: { ...wasOf(p, line.was), ...set }, back: line.was };
+    // The repot after this one, by its day; of one day, the later in the list, which runs newest first (round 399: the
+    // first that fitted was the newest, and a mix used twice relinked the wrong repot).
+    const fits = line.t !== 'repot' ? [] : lines.filter((x) => x.id !== line.id && x.t === 'repot' && x.d >= line.d && !!x.was && Object.keys(set).some((k) => k in x.was!) && Object.entries(set).every(([k, v]) => !(k in x.was!) || same(x.was![k], v)));
+    const next = fits.reduce<LogLine | undefined>((a, x) => (!a || x.d <= a.d ? x : a), undefined);
     if (next) return { ...none, relink: { id: next.id, had: next.was!, was: { ...next.was!, ...Object.fromEntries(Object.entries(line.was).filter(([k]) => k in next.was!)) } } };
   }
   if (line.t === 'death') return { ...none, stays: p.status === 'dead' && !lines.some((x) => x.id !== line.id && x.t === 'death') ? 'dead' : null };
-  return { ...none, stays: !line.was && holds(p, set) ? 'mix' : null };
+  // The mix is the line's still, and nothing goes back: a line of before round 394, or the pot or the why corrected since (round 399).
+  const mix = Object.fromEntries(Object.entries(set).filter(([k, v]) => ['medStep', 'medPct', 'medParts', 'medOther'].includes(k) && v != null));
+  return { ...none, stays: Object.keys(mix).length ? (holds(p, mix) ? 'mix' : null) : !line.was && holds(p, set) ? 'mix' : null };
 }

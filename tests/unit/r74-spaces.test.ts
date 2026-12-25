@@ -112,6 +112,8 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['order', /ha(s|ve) no place in it|has a place, which came first|the plant's place among the plants|the matching name's place among|a marked stamp's place|places its own repair/],
   // a stored field's name, Kew's place_of_publication as the dossier keeps it (round eighty-seven, stage 2: elsewhere.published)
   ['field', /\{ place, volPage\?/],
+  // Round 399: a town's name as the backup's device.json keeps it, a key on the formats page.
+  ['field', /\{ lat, lon, name\?, place\? \}/],
   // the idioms, and the place a photograph is shown in
   ['idiom', /\bin (its )?place\b/],
   ['idiom', /as long as it was, at the same place/],

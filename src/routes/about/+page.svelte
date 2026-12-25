@@ -105,7 +105,7 @@
 
   <section aria-labelledby="tests">
     <h2 id="tests">The tests</h2>
-    <p>The code is checked by thousands of unit tests and browser tests, in desktop and phone browsers. Before a version may be deployed, it must pass all of them on GitHub's machines: the type check, every unit test, and every browser test in three browser engines, desktop and phone. A test that passes only on a second try fails it, and the release script deploys only the very version that passed. A check of the live site runs every hour from GitHub too. They are in the source, under <a href={`${REPO}/tree/main/tests`} rel="noopener">tests</a>, beside the code they check.</p>
+    <p>The code is checked by thousands of unit tests and browser tests, in desktop and phone browsers. Before a version may be deployed, it must pass all of them on GitHub's machines: the type check, every unit test, and the browser tests in three browser engines. A few, which read what one engine alone offers, run in that one; the phone's run in two. A test that passes only on a second try fails it, and the release script deploys only the very version that passed. A check of the live site runs every hour from GitHub too. They are in the source, under <a href={`${REPO}/tree/main/tests`} rel="noopener">tests</a>, beside the code they check.</p>
   </section>
 
   <section aria-labelledby="source">

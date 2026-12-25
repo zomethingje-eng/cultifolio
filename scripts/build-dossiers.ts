@@ -174,6 +174,8 @@
  *   npx tsx scripts/build-dossiers.ts --check-ranges             # check-ranges.txt (round eighty-four): after the walk, before the upload, every page whose
  *                                                                # typical cell lies outside its native regions or whose records were not tested by
  *                                                                # this round's shapes rule, and the review's five cases said one by one; exit 2 if any
+ *   npx tsx scripts/build-dossiers.ts --fill inat-owner [--dry-run]  # round 399: an iNaturalist taxon two pages hold stays with the page whose name
+ *                                                                # it is; the other loses the link and its photographs (offline; run --index after).
  *   npx tsx scripts/build-dossiers.ts --fill summary-owners      # round eighty-seven: every summary that is another plant's article (the rule
  *                                                                # --check-summaries reads) taken off, its record saying whose; offline; then the index.
  *                                                                # Every build does it for the pages it wrote, and --fill summaries for every page
@@ -307,7 +309,8 @@ import { loadWcvp, loadOccurrences, wantedKeys, downloadShortOf, addCreated, med
 import { answerStore } from './api-answers-store';
 import { keptAnswers, answerLine, type AnswerStats } from '../src/lib/dossier/api-answers';
 import { mediaDay, type MediaDayCounts, type MediaDayPage } from '../src/lib/dossier/media-day';
-import { genusAnswer, genusPassedBy } from '../src/lib/dossier/genus-fill';
+import { giveUp, ownerOf, taxonNameOf, type OwnerPage } from '../src/lib/dossier/inat-owner';
+import { genusAnswer, GENERA_PER_ASK, genusLeads, genusPassedBy, type GenusKnown } from '../src/lib/dossier/genus-fill';
 import { applyCultigen, entryOfPage, type CultigenCounts, type CultigenPage } from '../src/lib/dossier/cultigen-fill';
 import { cultigenOf } from '../src/lib/core/cultigen';
 import { wcvpRow } from '../src/lib/dossier/bulk';
@@ -1171,33 +1174,36 @@ const merges = (): Merge[] => (existsSync(MERGES) ? parseMerges(readFileSync(MER
 /**
  * "About the genus": one Wikipedia lead per genus in the index, quoted like a species' summary, written to s/v<N>/g/<slug>.json.
  * A genus with a record already is left alone unless --force; none (no article, or a disambiguation) is a settled answer and
- * is kept too, so a rerun costs one call per new genus. Nothing on the page is drawn from it beyond the quotation.
+ * is kept too, so a rerun costs one request per six new genera (round 399). Nothing on the page is drawn from it beyond the quotation.
  */
 async function fillGenera(): Promise<void> {
   const idx = scanDossiers();
-  const genera = [...new Set(idx.map((e) => genusOf(e.name)))].sort();
+  const known = new Map<string, GenusKnown & { epithets: Set<string> }>();
+  for (const e of idx) { const g = genusOf(e.name), k = known.get(g) ?? { family: e.family, epithets: new Set<string>() }; const ep = e.name.replace(/×\s*/g, '').split(' ')[1]; if (ep) k.epithets.add(ep); known.set(g, k); }
+  const genera = [...known.keys()].sort();
   const dir = `${outDir}/s/v${DOSSIER_V}/g`;
   mkdirSync(dir, { recursive: true });
   const f = upstream();
   let ok = 0, none = 0, refused = 0, kept = 0, standing = 0;
-  console.log(`${genera.length} genera in the index; asking Wikipedia for each${force ? '' : ' without a record'}…`);
-  for (const [i, g] of genera.entries()) {
-    const slug = slugify(g);
-    const p = `${dir}/${slug}.json`;
-    const prev = existsSync(p) ? readFileSync(p, 'utf8') : undefined;
-    if (genusPassedBy(prev, force)) {
-      kept++;
-      continue;
+  console.log(`${genera.length} genera in the index; asking Wikipedia for each${force ? '' : ' without a record, or whose quotation is not about it'}…`);
+  // Round 399: six genera a request, each under its three titles; the passed-by first, so a rerun asks only what is left.
+  const file = (g: string) => `${dir}/${slugify(g)}.json`;
+  const before = (g: string) => (existsSync(file(g)) ? readFileSync(file(g), 'utf8') : undefined);
+  const todo = genera.filter((g) => !genusPassedBy(before(g), force, known.get(g)));
+  kept = genera.length - todo.length;
+  for (let i = 0; i < todo.length; i += GENERA_PER_ASK) {
+    const part = todo.slice(i, i + GENERA_PER_ASK), answers = await genusLeads(f, part.map((g) => ({ g, known: known.get(g)! })));
+    for (const g of part) {
+      // A request not answered leaves an earlier lead or "no article" as it was, and is counted (round eighty-six, final
+      // review S3: `--force` wrote "refused" over a genus's lead on a 429; `genus-fill.ts`).
+      const a = genusAnswer(g, slugify(g), before(g), answers.get(g)!, new Date());
+      if (a.write) writeAtomic(file(g), JSON.stringify(a.write, null, 1)); // an uploaded file of the corpus: whole or not at all (round eighty-five; A19)
+      if (a.outcome === 'ok') ok++;
+      else if (a.outcome === 'none') none++;
+      else refused++;
+      if (a.keptOnFailure) standing++;
     }
-    // A request not answered leaves an earlier lead or "no article" as it was, and is counted (round eighty-six, final
-    // review S3: `--force` wrote "refused" over a genus's lead on a 429; `genus-fill.ts`).
-    const a = genusAnswer(g, slug, prev, await wm.summary(f, g), new Date());
-    if (a.write) writeAtomic(p, JSON.stringify(a.write, null, 1)); // an uploaded file of the corpus: whole or not at all (round eighty-five; A19)
-    if (a.outcome === 'ok') ok++;
-    else if (a.outcome === 'none') none++;
-    else refused++;
-    if (a.keptOnFailure) standing++;
-    if ((i + 1) % 50 === 0) process.stdout.write(`\r  ${i + 1} of ${genera.length}…   `);
+    process.stdout.write(`\r  ${Math.min(i + GENERA_PER_ASK, todo.length)} of ${todo.length}…   `);
   }
   if (refused) unfinished();
   console.log(`\n  ${ok} genera with a lead, ${none} with no article, ${refused} refused or not answered${refused ? ` (${standing} of them keep the lead or "no article" read before, ${refused - standing} written "refused"; run --fill genus again: it asks those with neither)` : ''}, ${kept} kept from before → ${dir}/`);
@@ -2042,6 +2048,21 @@ function summaryOwnersStep(keys?: Set<string>): number {
   }
   console.log(`  ${n} summar${n === 1 ? 'y' : 'ies'} another plant's article, taken off (the rule --check-summaries reads)${n ? `:\n${lines.map((l) => `    ${l}`).join('\n')}` : ''}`);
   return n;
+}
+/** `--fill inat-owner [--dry-run]` (round 399): `inat-owner.ts`. Reads every page, and writes only those that hold another page's taxon. */
+function inatOwnerStep(): void {
+  const store = diskStore();
+  const by = new Map<number, string[]>();
+  let read = 0;
+  for (const file of store.files()) { try { const id = store.read<Dossier>(file).ids.inat; read++; if (id) by.set(id, [...(by.get(id) ?? []), file]); } catch { /* an unreadable page: the index step says so */ } }
+  let off = 0, photos = 0, open = 0;
+  for (const [id, files] of [...by].filter(([, f]) => f.length > 1)) {
+    const pages = files.map((file) => ({ file, d: store.read<Dossier>(file) as unknown as OwnerPage }));
+    const names = pages.map((p) => p.d.name.scientific).join(' and '), taxon = taxonNameOf(id, pages.map((p) => p.d)), owner = taxon ? ownerOf(taxon, pages.map((p) => p.d)) : null;
+    if (!taxon || !owner) { open++; console.log(`    taxon ${id}${taxon ? ` (${taxon})` : ''} is held by ${names}: not decided by their names; both left as they are`); continue; }
+    for (const p of pages) if (p.d !== owner) { const n = giveUp(p.d, id, taxon, owner, new Date().toISOString()); off++; photos += n; console.log(`    ${p.d.name.scientific}: taxon ${id} (${taxon}) is ${owner.name.scientific}'s; ${n} photographs ${dryRun ? 'would be taken' : 'taken'} off`); if (!dryRun) store.write(p.file, p.d as unknown as Dossier); }
+  }
+  console.log(`  ${read} pages read: ${off} held another page's iNaturalist taxon${dryRun ? ' (dry run: nothing written)' : ', taken off'} with ${photos} photographs; ${open} not decided`);
 }
 async function fillKewNamesStep(keys?: Set<PageId>, index = true): Promise<void> {
   if (!bulkDir) { console.error('--fill kew-names needs --bulk <dir> with wcvp_names.csv'); process.exit(2); }
@@ -3317,6 +3338,8 @@ async function main() {
   if (fill === 'names-rule') return fillNamesRuleStep();
   // Round eighty-seven: every page's summary that is another plant's article taken off, offline, then the index.
   if (fill === 'summary-owners') { summaryOwnersStep(); writeIndexFromDisk(); return; }
+  // Round 399: one iNaturalist taxon is one page's; the other's hold on it is taken off, offline. No index: the plan's own follows.
+  if (fill === 'inat-owner') { inatOwnerStep(); return; }
   if (fill === 'kew-why') return fillKewWhyStep();
   if (fill === 'area-names') return fillAreaNamesStep();
   if (fill === 'gbif-infra') return fillGbifInfraStep();
@@ -3331,7 +3354,7 @@ async function main() {
   if (fill === 'types') return fillTypesStep();
   if (fill === 'commons-record') return fillCommonsRecordStep();
   if (fill === 'notes-not-checked') return fillNotesNotCheckedStep();
-  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, notes-not-checked, area-names, commons-record, openalex, inat, inat-ids, inat-restore, inat-urls, wikidata, wikidata-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, names-rule, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
+  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, notes-not-checked, area-names, commons-record, openalex, inat, inat-ids, inat-owner, inat-restore, inat-urls, wikidata, wikidata-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, names-rule, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
   if (args.includes('--list-rebuild')) return listRebuild();
   if (args.includes('--list-extra-keys')) return listExtraKeysStep();
   // Round eighty (A): the default points from the dossiers on disk, and the pages that hold one, for --keys.

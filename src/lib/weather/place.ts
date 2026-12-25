@@ -13,9 +13,10 @@ export const PLACE_CREDIT = 'Places from OpenStreetMap (© OpenStreetMap contrib
 /**
  * Why the frost watch asks where you are, said before the browser asks (round 107; the first hand-off's round 7). True of
  * the code: the site is kept in this browser (`cultifolio.frost.site`), and a forecast is asked for its position rounded
- * to two decimals (`weather/client.ts`), about a kilometre, through this site's server to MET Norway.
+ * to two decimals (`weather/client.ts`), about a kilometre, through this site's server to MET Norway and, in the US and its territories, to the
+ * National Weather Service for its alerts (round 399: the sentence named the first alone).
  */
-export const LOCATION_WHY = 'Your location gives the forecast for your nights. It is kept on this device; only its position, rounded to about a kilometre, goes to MET Norway, through this site.';
+export const LOCATION_WHY = 'Your location gives the forecast for your nights. It is kept on this device; only its position, rounded to about a kilometre, goes to MET Norway and, in the US and its territories, the National Weather Service, through this site.';
 /** The words of a place asked: two to 100 characters, a name as typed. */
 export const PLACE_MIN = 2;
 export const PLACE_MAX = 100;

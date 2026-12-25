@@ -750,7 +750,8 @@
     await collection.put('accession', id, medDraft.pot === medShown.pot ? mix : { ...mix, medPot });
     if (a && mediumSet(medDraft)) rememberMedium(accNo(a), medDraft);
     medEditing = false;
-    toast.show(mediumSet(medDraft) ? 'Medium saved.' : 'Medium cleared: not recorded.');
+    // A Repotted line's pot is the line's: clearing the boxes here leaves it, and the message says where it is put right (round 399).
+    toast.show(mediumSet(medDraft) ? 'Medium saved.' : pots.now?.repot ? `Medium cleared. The pot is the Repotted line's of ${pots.now.d}: correct it in the log.` : 'Medium cleared: not recorded.');
   }
   // The repot's medium starts as the plant's own each time the kind is chosen.
   $effect(() => { if (et === 'repot') untrack(() => { emed = { ...fromFlat(a), pot: '' }; esame = true; emedKey++; }); });
@@ -990,7 +991,7 @@
     if (lowC != null && (lowC < LOW_RANGE.min || lowC > LOW_RANGE.max)) { evmsg = `${lowN}\u00a0${tempUnit(u)} is outside ${temp(LOW_RANGE.min, u)} to ${temp(LOW_RANGE.max, u)}; check the figure.`; document.getElementById('ev-low')?.focus(); throw new Error(evmsg); }
     // A repot into a new medium: what the group asks is answered first, never fixed (round 138).
     const medNow = fromFlat(a);
-    const medNew = et === 'repot' && (!esame || !hasMix(medNow)) && mediumSet(emed) && !sameMedium({ ...emed, pot: emed.pot.trim() || medNow.pot }, medNow) ? emed : null;
+    const medNew = et === 'repot' && (!esame || !hasMix(medNow)) && mediumSet(emed) && !(sameMedium({ ...emed, pot: medNow.pot }, medNow) && (!emed.pot.trim() || emed.pot.trim() === (pots.now?.text ?? ''))) ? emed : null; // the pot typed is set beside the pot now, not the plant's own of before a later line (round 399)
     if (medNew && mediumProblem(medNew)) { evmsg = mediumProblem(medNew)!.text; document.getElementById('ev-med-ask')?.scrollIntoView({ block: 'center' }); throw new Error(evmsg); }
     if (potN != null && potN <= 0) { evmsg = `A pot of ${potN} ${lu} is no pot; leave the size blank if it was not measured.`; document.getElementById('ev-pot')?.focus(); throw new Error(evmsg); }
     const m: Record<string, number> = {};

@@ -26,6 +26,8 @@
   <h1 class="q" id="sheet-h"><i>{data.genus}</i>: the coldest night on record at one typical spot in each species' habitat</h1>
   <p class="lead" id="sheet-not">A habitat's record low is the coldest night at one spot where the species grows wild. It is not what a plant in a pot survives: dryness, dormancy, the pot and the length of the cold all count, and none of them is here.</p>
   {#if data.rows.length}
+    <!-- The table scrolls in its own box on a phone, not the page (round 399: it ran past the edge by 71 px at 320, and Aloe's by 98 at 390). -->
+    <div class="tablewrap" role="region" aria-label="The record lows, a table" tabindex="-1">
     <table class="st">
       <thead><tr><th scope="col">Species</th><th scope="col" class="n">Record low</th><th scope="col" class="n">Records</th><th scope="col" class="n">Rain a year</th><th scope="col">Season</th></tr></thead>
       <tbody>
@@ -34,6 +36,7 @@
         {/each}
       </tbody>
     </table>
+    </div>
   {/if}
   <p class="count" id="sheet-count">{fmt(data.rows.length)} of {fmt(total)} species have a record low{#if data.without.length}; {fmt(data.without.length)} have none, listed below{/if}.{#if !data.lowsHeld}{' '}This build of the reference has no record lows in its table, so none is listed: not checked, not none.{/if}</p>
   {#if data.without.length}
@@ -60,14 +63,17 @@
   h1 i, .st i, .wo i { font-family: var(--serif); }
   h1 { margin: 12px 0 6px; font-size: 1.75rem; line-height: 1.2; }
   .lead { margin: 0 0 14px; color: var(--ink2); }
+  .tablewrap { overflow-x: auto; }
   .st { width: 100%; border-collapse: collapse; font-size: var(--fs-ui); }
   .st th, .st td { text-align: left; padding: 4px 8px 4px 0; border-top: 1px solid var(--rule); vertical-align: baseline; }
   .st thead th { font-weight: 600; border-top: 0; }
   .st tbody th { font-weight: 400; }
   .st .n { text-align: right; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
   .cn { color: var(--ink2); }
+  /* Name over everyday name on a phone, so the figures stand nearer. */
+  @media (max-width: 560px) { .st tbody th { min-width: 118px; } .cn { display: block; font-size: var(--fs-sm); } .st th, .st td { padding-right: 10px; } }
   .count { margin: 10px 0 0; font-size: var(--fs-ui); color: var(--ink2); }
   .sec { margin: 18px 0 6px; }
   .wo, .srcs { margin: 0; padding-left: 18px; font-size: var(--fs-sm); color: var(--ink2); }
-  @media print { .noprint { display: none; } .sheet { max-width: none; } .st tr { break-inside: avoid; } }
+  @media print { .noprint { display: none; } .sheet { max-width: none; } .tablewrap { overflow: visible; } .st tr { break-inside: avoid; } }
 </style>

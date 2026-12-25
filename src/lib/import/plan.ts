@@ -50,6 +50,13 @@ export interface ImportRow {
   watered?: string | null;
   repotted?: string | null;
   pot?: string | null;
+  /**
+   * The notes in their parts (round 399), for an update of the plant the line names (`$lib/import/update`): the sheet's own
+   * notes cell, the columns no field takes, each as "Column: value", and what was not read, as the notes keep it.
+   */
+  noteCell?: string | null;
+  extraNotes?: string[];
+  unread?: string[];
   /** What was not read as given, said on the row. */
   problems: string[];
   drop: boolean;

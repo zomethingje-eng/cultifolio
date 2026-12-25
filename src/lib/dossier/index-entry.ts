@@ -660,17 +660,22 @@ export function englishNames(vernacular: VernacularName[], scope: NameScope = {}
  */
 export function shownNames(names: { common?: string; commons?: string[] }, page?: string): string[] {
   const all = [names.common, ...(names.commons ?? [])].filter((x): x is string => !!x);
-  const open = all.filter((n) => !handName(n, page));
+  // Round 399: an index written before the rule may hold debris, or the page's own Latin with a word after it ("Hibbertia sericea sericea").
+  const open = all.filter((n) => !handName(n, page) && !debrisName(n) && !(page && n.toLowerCase().replace(/\s+/g, '-').startsWith(`${page}-`))).map((n) => n.replace(/\u00AD/g, ''));
   const first = open.slice(0, 3);
-  return first.length < 3 ? first : [...first, ...all.filter((n) => !first.includes(n))].slice(0, 4);
+  return first.length < 3 ? first : [...first, ...all.filter((n) => !debrisName(n) && !first.includes(n))].slice(0, 4);
 }
 
 /** The quoted summary as `englishNames` reads it (`NameScope.wiki`): an English Wikipedia article's title and lead, else undefined. */
 export const wikiOf = (s: { title?: string; text?: string; url?: string } | null | undefined): NameScope['wiki'] =>
   s && typeof s.title === 'string' && /^https:\/\/en\.(?:m\.)?wikipedia\.org\//.test(s.url ?? '') ? { title: s.title, text: s.text } : undefined;
 
-/** A name that is debris, not a name (round 176; finding 67.3): a source's code ("Species code: Ea"), or one holding brackets or a slash. */
-export const debrisName = (s: string) => /^\s*species\s+code\b/i.test(s) || /[()[\]{}/\\]/.test(s);
+/**
+ * A name that is debris, not a name (round 176; finding 67.3): a source's code ("Species code: Ea"), or one holding brackets or a slash.
+ * Round 399: or a mark-up's or a label's sign ("Cascading Bean<!--", "Mombasa cycadGiryama: Kisapo"), a register's code
+ * in capitals ("VIBPRU"), or a family's Latin name ("Acanthaceae").
+ */
+export const debrisName = (s: string) => /^\s*species\s+code\b/i.test(s) || /[()[\]{}/\\<>=|:]/.test(s) || /^[A-Z]{4,}\d*$/.test(s.trim()) || /^[A-Z][a-z]+aceae$/.test(s.trim());
 
 /** Whether two folded names are one edit apart (one letter added, dropped, changed, or two swapped). */
 function oneEditApart(a: string, b: string): boolean {

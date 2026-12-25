@@ -1,0 +1,417 @@
+/**
+ * "Update the plants I have" from a corrected sheet (round 399). A sheet run again leaves out the lines whose plants are
+ * here; this reads those lines against their plants and offers what differs, field by field, before anything is written.
+ *
+ * What it holds to:
+ * - a line is matched to a plant by the grower's own collection number and nothing else, one line and one held plant a
+ *   number; a number on two lines or on two plants updates nothing, and is said;
+ * - a line that names another plant updates nothing: the same accepted name is needed, and where the name says no more
+ *   than a genus, the same cultivar or parents too, since every "Echeveria" of a collection has that name;
+ * - a blank cell never clears a value, and a cell that was not read changes nothing;
+ * - the number, the name, the status, the log, the photographs and the papers are never written;
+ * - the fields an accession's plants share go to all of them, as the plant's own Edit sends them (`SHARED_FIELDS`);
+ * - every plant's fields go in one commit. A plant changed since the review drew it is left out, and said.
+ */
+import { collection } from '$lib/db/open';
+import { accNo, kindOf, PROV_LABEL, type Accession, type Provenance } from '$lib/db/types';
+import { parseName, speciesOf, tidyName, withoutSign, QUOTES } from '$core/names';
+import { SHARED_FIELDS, exChainOf, exChainText, identityOf, isItemLetter, itf2Problem, PROV_TYPE_LABEL, PROP_HISTORY_LABEL, ID_LEVEL_LABEL, type IdentFields, type IdLevel, type PropHistory, type ProvType } from '$core/identity';
+import { OWN_KEYS, type OwnField } from '$core/own-fields';
+import { checkKey, type NameCheck } from './check';
+import { current, oneAtATime, parentsForNotes } from './commit';
+import { numberKey, placesToMake, resolvePlace, splitPath, useSpecies, type ImportRow, type PlaceNode } from './plan';
+import { priceKey } from './rows';
+
+/** One field of one plant, as the page says it: what it holds and what the sheet gives. */
+export interface FieldChange { field: string; label: string; from: string; to: string }
+export interface PlantUpdate {
+  id: string;
+  no: string;
+  name: string;
+  /** The sheet's line, or null for a plant that only takes what its accession shares. */
+  line: number | null;
+  /** The number of the plant whose line it takes them from. */
+  via?: string;
+  /** The plant holding its accession's number: the plants of one accession are written, left out and undone together. */
+  group: string;
+  fields: Record<string, unknown>;
+  /** What those fields hold now, as the review showed them. */
+  was: Record<string, unknown>;
+  /** A space by its path, not here yet: made as the update is written. */
+  place?: string;
+  changes: FieldChange[];
+  /** What the line gives that is not applied, and why. */
+  notes: string[];
+}
+/** Lines that update nothing, and why. `adding`: they are in the review as new plants. */
+export interface LeftLine { lines: number[]; no: string; why: string; adding?: boolean }
+export interface UpdatePlan { changed: PlantUpdate[]; same: number; left: LeftLine[]; makes: string[][] }
+
+export interface UpdateCtx {
+  /** The plants held: removed ones left out. */
+  plants: Accession[];
+  /** The numbers of plants removed here. */
+  removed?: string[];
+  checks: Map<string, NameCheck>;
+  places: PlaceNode[];
+  /** Whether a space not here yet is made (the review's own ticks). */
+  makes: (path: string) => boolean;
+  placeName: (id: string) => string;
+  own: OwnField[];
+  today: string;
+  /** The lines the grower is adding as new plants, by key. */
+  adding?: ReadonlySet<string>;
+}
+
+const LABEL: Record<string, string> = {
+  cultivar: 'Cultivar', nameKind: 'Kind', fieldNumber: 'Field number', provenance: 'Provenance', acquired: 'Acquired', sourceFrom: 'Source', sourceRef: 'Lot', sourceForm: 'Form', price: 'Price', notes: 'Notes',
+  parentage: 'Parentage', nameAsReceived: 'Name as received', medPot: 'Pot', locationId: 'Space', provType: 'Provenance type', propHistory: 'Propagation history', collector: 'Collector', collected: 'Collected', locality: 'Locality',
+  collLat: 'Latitude', collLon: 'Longitude', collAltM: 'Altitude (m)', idLevel: 'Verification level', idBy: 'Identified by', idOn: 'Identified on', idAgainst: 'Checked against', exChain: 'Earlier holders', clone: 'Clone', motherAcc: 'Taken from', motherHow: 'Taken as'
+};
+/** The identity fields a sheet may correct. Not its earlier names, which the app keeps itself, nor why a plant is no longer held, which is its status. */
+const IDENT = ['provType', 'propHistory', 'collector', 'collected', 'locality', 'collLat', 'collLon', 'collAltM', 'idLevel', 'idBy', 'idOn', 'idAgainst', 'exChain', 'clone'] as const;
+
+const blank = (v: unknown): boolean => v == null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length);
+const flat = (s: string) => s.replace(/\s+/g, ' ').trim();
+const fold = (s: string | null | undefined) => flat(tidyName(s ?? '').replace(new RegExp(`[${QUOTES}]`, 'g'), '').replace(/\bcv\.?\s+/i, '')).toLowerCase();
+/** The two hold the same thing: the same text but for its spaces, the same number, the same list. */
+const alike = (field: string, a: unknown, b: unknown): boolean => {
+  if (blank(a) && blank(b)) return true;
+  if (blank(a) || blank(b)) return false;
+  if (field === 'exChain') return JSON.stringify(exChainOf(a)) === JSON.stringify(exChainOf(b));
+  if (typeof a === 'number' || typeof b === 'number') return Number(a) === Number(b);
+  const x = flat(String(a)), y = flat(String(b));
+  if (x === y) return true;
+  if (field !== 'price') return false;
+  // "12.50" saved again by a spreadsheet is "12.5"; and an amount that has lost its currency corrects nothing.
+  const p = priceKey(x), q = priceKey(y);
+  return p === q || p.startsWith(`${q} `);
+};
+
+/* ---------------------------------------------------------------- the name ---------------------------------------------------------------- */
+
+const plain = (n: string) => withoutSign(parseName(n).scientific).toLowerCase();
+/** The line's name as the plant's own is compared: as it stands, and as the reference has it when the line gives an older name. */
+function lineNames(r: ImportRow, c: NameCheck | undefined): string[] {
+  const out = [plain(r.name)];
+  if (c?.s === 'near' && c.why === 'older name') out.push(plain(useSpecies(r.name, c.suggestion)));
+  return out;
+}
+/** The plant's name, and the reference's name for it when it was filed under an older one (`olderOf`, a species' name). */
+function plantNames(a: Accession): string[] {
+  const out = [plain(a.taxonName)];
+  if (a.olderOf && speciesOf(a.taxonName) === a.taxonName) out.push(plain(a.olderOf));
+  return out;
+}
+const said = (name: string, cultivar: string | null | undefined, parents?: string | null) => `${name}${cultivar ? ` '${cultivar}'` : ''}${parents ? ` (${parents})` : ''}`;
+/** Why the line is not this plant's by its name, or null when it is. */
+function otherPlant(r: ImportRow, a: Accession, checks: Map<string, NameCheck>): string | null {
+  const p = parseName(r.name), q = parseName(a.taxonName);
+  const c = checks.get(checkKey(r.name));
+  const cv = r.cultivar ?? p.cultivar ?? null, parents = r.parentage ?? p.parentage ?? null;
+  const names = lineNames(r, c), here = plantNames(a);
+  const sameSpecies = tidyName(r.name) === a.taxonName || names.some((n) => here.includes(n));
+  const wrong = `names another plant: the sheet says ${said(p.scientific, cv)}, your plant is ${said(a.taxonName, a.cultivar)}`;
+  if (!sameSpecies) return c?.s === 'unchecked' ? `the sheet says ${p.scientific}, your plant is ${a.taxonName}, and the reference did not answer whether they are one species` : wrong;
+  if (cv && a.cultivar && fold(cv) !== fold(a.cultivar)) return wrong;
+  if (!q.epithet && !q.qualifier) {
+    // A genus alone is the name of every such plant: the cultivar, or the parents, must be the same too.
+    if (fold(cv) !== fold(a.cultivar)) return wrong;
+    if (!cv && fold(parents) !== fold(a.parentage)) return `names another plant: the sheet says ${said(p.scientific, null, parents)}, your plant is ${said(a.taxonName, null, a.parentage)}`;
+  }
+  return null;
+}
+
+/* ---------------------------------------------------------------- the notes ---------------------------------------------------------------- */
+
+const linesOf = (s: string | null | undefined) => (s ?? '').replace(/\r\n?/g, '\n').split('\n');
+/** The label of a line such as "Locality: Totoral", as the import writes a column no field takes; null for a sentence. */
+function labelOf(line: string): string | null {
+  if (/^Bought with .+ whose record holds the price\.$/.test(line)) return line;
+  const m = /^([^\s:.,;][^:.,;]{0,39}): \S/.exec(line);
+  return m && m[1].split(' ').length <= 5 ? m[1].toLowerCase() : null;
+}
+/**
+ * The plant's notes with the sheet's in them. The notes cell takes the place of the notes' own text. A line with a label
+ * stays unless the sheet gives another for that label: the import wrote it, or the app did ("Taken from: 0012"), from a
+ * column that may be blank now or gone. With no notes cell the text stays, and only the labelled lines are put right.
+ */
+export function mergeNotes(held: string | null | undefined, cell: string | null | undefined, extras: string[]): string | null {
+  const old = held ?? '';
+  const key = (ls: string[]) => ls.map(flat).filter(Boolean).sort().join('\n');
+  let out = linesOf(old);
+  if (cell?.trim()) {
+    const mine = linesOf(cell.replace(/\s+$/, ''));
+    const labels = new Set(mine.map(labelOf).filter(Boolean));
+    const stays = (l: string) => { const k = labelOf(l); return !!k && !labels.has(k); };
+    if (key(mine) !== key(out.filter((l) => !stays(l)))) out = [...mine, ...out.filter(stays)];
+  }
+  for (const x of extras) {
+    if (`\n${out.map((l) => l.trim()).join('\n')}\n`.includes(`\n${linesOf(x).map((l) => l.trim()).join('\n')}\n`)) continue;
+    const k = labelOf(x);
+    const i = k && !x.includes('\n') ? out.findIndex((l) => labelOf(l) === k) : -1;
+    if (i >= 0) out[i] = x; else if (out.length === 1 && !out[0]) out = [x]; else out.push(x);
+  }
+  return key(out) === key(linesOf(old)) ? (held ?? null) : out.join('\n');
+}
+
+/* ---------------------------------------------------------------- the plan ---------------------------------------------------------------- */
+
+const groupOf = (a: Accession): string => (a.itemOf && isItemLetter(a.item) ? a.itemOf : a.id);
+const SHARED = new Set<string>(SHARED_FIELDS);
+
+/** The plants held under each number, its leading zeros and its case set aside, as "already imported" reads a number. */
+function byNumber(plants: Accession[]): Map<string, Accession[]> {
+  const out = new Map<string, Accession[]>();
+  for (const a of plants) { const k = numberKey(accNo(a)); (out.get(k) ?? out.set(k, []).get(k)!).push(a); }
+  return out;
+}
+
+/** The names the reference must be asked about: those of lines whose number a plant here has under another name. */
+export function namesToAsk(rows: ImportRow[], plants: Accession[]): string[] {
+  const held = byNumber(plants);
+  const out = new Set<string>();
+  for (const r of rows) {
+    const a = r.number?.trim() ? held.get(numberKey(r.number)) : undefined;
+    if (a?.length === 1 && !plantNames(a[0]).includes(plain(r.name))) out.add(r.name);
+  }
+  return [...out];
+}
+
+/** What the sheet would change on the plants here. Nothing is written. */
+export function planUpdate(rows: ImportRow[], ctx: UpdateCtx): UpdatePlan {
+  const held = byNumber(ctx.plants);
+  const gone = new Set((ctx.removed ?? []).map(numberKey));
+  const lines = new Map<string, ImportRow[]>();
+  for (const r of rows) if (r.number?.trim()) { const k = numberKey(r.number); (lines.get(k) ?? lines.set(k, []).get(k)!).push(r); }
+  const left: LeftLine[] = [];
+  /** Each plant matched, with what its line gives and where that differs. */
+  const matched: Array<{ r: ImportRow; a: Accession; gives: Record<string, unknown>; u: PlantUpdate }> = [];
+  for (const [k, rs] of lines) {
+    const here = held.get(k) ?? [];
+    const no = rs[0].number!.trim();
+    const adding = rs.every((r) => ctx.adding?.has(r.key));
+    const leave = (why: string) => left.push({ lines: rs.map((r) => r.line), no, why, ...(adding ? { adding } : {}) });
+    if (!here.length) { if (gone.has(k) && !adding) leave('that plant was removed here'); continue; }
+    if (here.length > 1) { leave(`${here.length} plants here have that number, so it does not say which`); continue; }
+    if (rs.length > 1) { leave('the sheet gives that number more than once, so it does not say which line is right'); continue; }
+    const r = rs[0], a = here[0];
+    const other = otherPlant(r, a, ctx.checks);
+    if (other) { leave(other); continue; }
+    const byId = r.recordId ? ctx.plants.find((x) => x.id === r.recordId) : undefined;
+    if (byId && byId.id !== a.id) { leave(`names another plant: its id column is that of ${accNo(byId)}`); continue; }
+    if (adding) { leave('you are adding it as a new plant'); continue; }
+    matched.push({ r, a, ...lineUpdate(r, a, ctx, held) });
+  }
+  // The plants of one accession share where they came from: lines that disagree on it update none of them.
+  const groups = new Map<string, typeof matched>();
+  for (const m of matched) (groups.get(m.u.group) ?? groups.set(m.u.group, []).get(m.u.group)!).push(m);
+  const members = new Map<string, Accession[]>();
+  for (const a of ctx.plants) { const g = groupOf(a); if (groups.has(g)) (members.get(g) ?? members.set(g, []).get(g)!).push(a); }
+  const changed: PlantUpdate[] = [];
+  let same = 0;
+  for (const [g, ms] of groups) {
+    const plants = members.get(g)!;
+    if (plants.length > 1) {
+      const clash = [...SHARED].find((f) => { const vs = ms.filter((m) => f in m.gives).map((m) => m.gives[f]); return vs.some((v) => !alike(f, v, vs[0])); });
+      if (clash) { left.push({ lines: ms.map((m) => m.r.line), no: ms.map((m) => m.u.no).join(', '), why: `they are plants of one accession, which share their ${(LABEL[clash] ?? clash).toLowerCase()}, and the lines give different ones` }); continue; }
+      const shared: Record<string, unknown> = {};
+      for (const m of ms) for (const f of Object.keys(m.u.fields)) if (SHARED.has(f)) shared[f] = m.u.fields[f];
+      for (const a of plants) {
+        const own = ms.find((m) => m.a.id === a.id)?.u;
+        const fields = Object.entries(shared).filter(([f, v]) => !(own && f in own.fields) && !alike(f, (a as unknown as Record<string, unknown>)[f], v));
+        if (!fields.length) continue;
+        const u = own ?? { id: a.id, no: accNo(a), name: said(a.taxonName, a.cultivar), line: null, via: ms.find((m) => fields.some(([f]) => f in m.u.fields))!.u.no, group: g, fields: {}, was: {}, changes: [], notes: [] };
+        for (const [f, v] of fields) put(u, a, f, v, ctx);
+        if (!own) changed.push(u);
+      }
+    }
+    for (const m of ms) {
+      if (m.u.changes.length) changed.push(m.u);
+      else if (m.u.notes.length) left.push({ lines: [m.r.line], no: m.u.no, why: m.u.notes.join('; ') });
+      else same++;
+    }
+  }
+  changed.sort((x, y) => (x.line ?? Infinity) - (y.line ?? Infinity) || 0);
+  left.sort((x, y) => x.lines[0] - y.lines[0]);
+  return { changed, same, left, makes: placesToMake([...new Set(changed.map((u) => u.place).filter((p): p is string => !!p))], ctx.places) };
+}
+
+/** A field written on a plant's update: its value now, and the two as the page says them. */
+function put(u: PlantUpdate, a: Accession, field: string, v: unknown, ctx: UpdateCtx): void {
+  const have = (a as unknown as Record<string, unknown>)[field];
+  u.fields[field] = v;
+  u.was[field] = have ?? null;
+  const words = (x: unknown): string => {
+    if (blank(x) || (field === 'provenance' && x === 'unknown')) return 'blank';
+    if (field === 'exChain') return exChainText(exChainOf(x));
+    if (field === 'provenance') return PROV_LABEL[x as Provenance] ?? String(x);
+    if (field === 'provType') return PROV_TYPE_LABEL[x as ProvType] ?? String(x);
+    if (field === 'propHistory') return PROP_HISTORY_LABEL[x as PropHistory] ?? String(x);
+    if (field === 'idLevel') return ID_LEVEL_LABEL[x as IdLevel] ?? String(x);
+    if (field === 'locationId') return ctx.placeName(String(x));
+    if (field === 'motherAcc') { const m = ctx.plants.find((p) => p.id === x); return m ? accNo(m) : String(x); }
+    return String(x);
+  };
+  u.changes.push({ field, label: ctx.own.find((o) => o.key === field)?.name ?? LABEL[field] ?? field, from: words(have), to: words(v) });
+}
+
+function lineUpdate(r: ImportRow, a: Accession, ctx: UpdateCtx, held: Map<string, Accession[]>): { gives: Record<string, unknown>; u: PlantUpdate } {
+  const u: PlantUpdate = { id: a.id, no: accNo(a), name: said(a.taxonName, a.cultivar), line: r.line, group: groupOf(a), fields: {}, was: {}, changes: [], notes: [] };
+  const have = a as unknown as Record<string, unknown>;
+  const gives: Record<string, unknown> = {};
+  const give = (f: string, v: unknown) => { if (!blank(v)) gives[f] = v; };
+  const hybrid = kindOf(a) === 'hybrid';
+  // A cultivar is filled where the plant has none, with the kind it makes it; one that differs is another plant (above).
+  const cv = r.cultivar ?? parseName(r.name).cultivar ?? null;
+  if (cv && blank(a.cultivar)) { give('cultivar', cv.trim()); if (kindOf(a) === 'species') give('nameKind', 'cultivar'); }
+  give('fieldNumber', r.fieldNumber);
+  if (r.provenance !== 'unknown') give('provenance', r.provenance); // "unknown" states nothing, so it clears nothing
+  give('acquired', r.acquired);
+  give('sourceFrom', r.source);
+  give('sourceRef', r.lot);
+  give('sourceForm', r.form);
+  give('price', r.price);
+  give('nameAsReceived', r.nameAsReceived);
+  give('medPot', r.pot);
+  if (hybrid) give('parentage', r.parentage);
+  const ident = (r.ident ?? {}) as IdentFields;
+  // ITF2's two codes as the app reads them from the plant's provenance where none is stored: its own sheet writes them so,
+  // and read back they state nothing new.
+  const reads = identityOf(have);
+  for (const f of IDENT) if (!((f === 'provType' || f === 'propHistory') && blank(have[f]) && reads[f] === ident[f])) give(f, ident[f]);
+  for (const f of ['collected', 'idOn'] as const) if (typeof gives[f] === 'string' && (gives[f] as string) > ctx.today.slice(0, (gives[f] as string).length)) { u.notes.push(`${LABEL[f].toLowerCase()} ${gives[f]} is in the future, so it is not changed`); delete gives[f]; }
+  // ITF2's two codes and the provenance go together, as the plant's Edit holds them.
+  const after = (f: string) => (f in gives ? gives[f] : have[f]) ?? null;
+  if (['provenance', 'provType', 'propHistory'].some((f) => f in gives && !alike(f, have[f], gives[f]))) {
+    const bad = itf2Problem(after('provenance') ?? 'unknown', after('provType') as ProvType | null, after('propHistory') as PropHistory | null);
+    if (bad) { u.notes.push(`${bad}, so neither is changed`); for (const f of ['provenance', 'provType', 'propHistory']) delete gives[f]; }
+  }
+  for (const k of OWN_KEYS) give(k, r.own?.[k]);
+  if (r.mother?.trim()) {
+    const now = typeof a.motherAcc === 'string' ? ctx.plants.find((p) => p.id === a.motherAcc) : undefined;
+    const no = numberKey(r.mother);
+    if (now ? numberKey(accNo(now)) === no : a.motherAcc === r.mother.trim()) give('motherHow', r.motherHow);
+    else {
+      const m = held.get(no) ?? [];
+      if (m.length === 1 && m[0].id !== a.id) { give('motherAcc', m[0].id); give('motherHow', r.motherHow); }
+      else u.notes.push(`taken from ${r.mother.trim()} is not changed, since no single other plant here has that number`);
+    }
+  }
+  const parents = !hybrid && r.parentage ? (parentsForNotes(r) ?? r.parentage.trim()) : null;
+  const notes = mergeNotes(a.notes, r.noteCell, [...(parents ? [`Parentage: ${parents}`] : []), ...(r.extraNotes ?? [])]);
+  if (notes !== (a.notes ?? null)) give('notes', notes);
+  for (const [f, v] of Object.entries(gives)) if (f === 'notes' || !alike(f, have[f], v)) put(u, a, f, typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v, ctx);
+  if (r.placePath) {
+    const hit = resolvePlace(r.placePath, ctx.places);
+    if ('id' in hit) { if (hit.id !== a.locationId) put(u, a, 'locationId', hit.id, ctx); }
+    else if (hit.make.length && ctx.makes(r.placePath)) {
+      u.place = r.placePath;
+      u.was.locationId = a.locationId ?? null;
+      u.changes.push({ field: 'locationId', label: LABEL.locationId, from: a.locationId ? ctx.placeName(a.locationId) : 'blank', to: `${splitPath(r.placePath).join(' › ')} (new)` });
+    } else if (hit.make.length) u.notes.push(`its space, ${splitPath(r.placePath).join(' › ')}, is not here and is not made, so it stays where it is`);
+  }
+  // What was not read is not put in the notes this time: the plant is as it was, and the page says it.
+  const unread = (r.unread ?? []).filter((x) => !linesOf(a.notes).some((l) => l.trim() === x.trim()));
+  if (unread.length) u.notes.push(`not read, so not changed: ${unread.join(', ')}`);
+  const status = ident.deacc ? 'no longer held' : r.status !== 'growing' ? r.status : null;
+  if (status && a.status === 'growing') u.notes.push(`the sheet says ${status}: record that on the plant's page`);
+  if (r.qty > 1 && u.changes.length) u.notes.push(`the line is ${r.qty} plants, and only ${accNo(a)} is updated`);
+  return { gives, u };
+}
+
+/* ---------------------------------------------------------------- writing it ---------------------------------------------------------------- */
+
+type Stamps = Record<string, string | null>;
+/** An update as written: what each plant held before, and the stamps its fields had before and after, which say whether it was edited since. */
+export interface UpdateDone {
+  plants: Array<{ id: string; no: string; group: string; before: Record<string, unknown>; from: Stamps; stamps: Stamps }>;
+  /** Plants the review showed and this did not write, each with why. */
+  left: Array<{ no: string; why: string }>;
+  placeIds: string[];
+  failed: string | null;
+}
+const record = (id: string): Record<string, unknown> => JSON.parse(JSON.stringify(collection.accession(id) ?? {})) as Record<string, unknown>;
+const here = (id: string) => collection.exists('accession', id) && !collection.isRemoved('accession', id);
+/** A field of the record a grower's edit writes: not its identity, nor the stamp the app keeps beside the notes. */
+const kept = (k: string) => !k.startsWith('_') && k !== 'id' && k !== 'kind' && k !== 'notesBase';
+const stampsOf = (id: string): Stamps => Object.fromEntries(Object.keys(record(id)).filter(kept).map((f) => [f, collection.stampOf('accession', id, f)]));
+const sameStamps = (a: Stamps, b: Stamps) => Object.keys({ ...a, ...b }).every((f) => (a[f] ?? null) === (b[f] ?? null));
+const reason = (e: unknown) => collection.lastWriteError ?? (e instanceof Error ? e.message : String(e));
+const writeAll = async (writes: Array<{ id: string; fields: Record<string, unknown> }>) => {
+  const [first, ...rest] = writes.map((w) => ({ kind: 'accession' as const, ...w }));
+  await collection.putWith(first.kind, first.id, first.fields, [], rest);
+};
+const json = (v: unknown) => JSON.stringify(v ?? null);
+
+/** Writes the plan the review showed: the new spaces first, then every plant's fields in one commit, through the function the plant's own Edit saves with. */
+export function commitUpdate(plan: UpdatePlan): Promise<UpdateDone> {
+  return oneAtATime(async () => {
+    const out: UpdateDone = { plants: [], left: [], placeIds: [], failed: null };
+    try {
+      await current(); // another tab's writes too, so a plant edited there since the review is seen
+      const moved = new Set(plan.changed.filter((u) => {
+        if (!here(u.id)) return true;
+        const now = record(u.id);
+        return accNo(collection.accession(u.id)!) !== u.no || Object.entries(u.was).some(([f, v]) => json(now[f]) !== json(v));
+      }).map((u) => u.group));
+      const go = plan.changed.filter((u) => !moved.has(u.group));
+      out.left = plan.changed.filter((u) => moved.has(u.group)).map((u) => ({ no: u.no, why: here(u.id) ? 'changed since the review was drawn' : 'removed since the review was drawn' }));
+      if (!go.length) return out;
+      const ids = new Map<string, string>();
+      for (const path of new Set(go.map((u) => u.place).filter((p): p is string => !!p))) {
+        const hit = resolvePlace(path, collection.locations.map((l) => ({ id: l.id, name: l.name, parentId: collection.locationPath(l.id).at(-2)?.id ?? null })));
+        if ('id' in hit) { ids.set(path, hit.id); continue; }
+        let parent = hit.under;
+        for (const name of hit.make) { parent = (await collection.addLocation({ name, parentId: parent })).id; out.placeIds.push(parent); }
+        if (parent) ids.set(path, parent);
+      }
+      const was = new Map(go.map((u) => [u.id, { before: record(u.id), from: stampsOf(u.id) }]));
+      await writeAll(go.map((u) => ({ id: u.id, fields: { ...u.fields, ...(u.place && ids.has(u.place) ? { locationId: ids.get(u.place)! } : {}) } })));
+      out.plants = go.map((u) => ({ id: u.id, no: u.no, group: u.group, ...was.get(u.id)!, stamps: stampsOf(u.id) }));
+      void collection.saveSnapshot().catch(() => false);
+    } catch (e) {
+      out.failed = reason(e);
+      // The plants are as they were: their fields are one commit. A space made for them goes again.
+      if (out.placeIds.length) { try { await collection.undoImport([], out.placeIds); out.placeIds = []; } catch { /* an empty space stays, which a second try finds */ } }
+    }
+    return out;
+  });
+}
+
+/**
+ * Two updates from one sheet as one, for its Undo (the sheet read again after an answer changed, or taken in parts). A
+ * plant both changed goes back to what it held before the first, unless it was edited between the two: then only to that
+ * edit, which is the grower's.
+ */
+export function joinUpdates(first: UpdateDone, next: UpdateDone): UpdateDone {
+  const again = new Map(next.plants.map((p) => [p.id, p]));
+  const plants = first.plants.filter((p) => !again.has(p.id));
+  for (const p of next.plants) {
+    const f = first.plants.find((x) => x.id === p.id);
+    plants.push(f && sameStamps(f.stamps, p.from) ? { ...p, before: f.before, from: f.from } : p);
+  }
+  return { ...next, plants, placeIds: [...new Set([...first.placeIds, ...next.placeIds])] };
+}
+
+export interface UpdateUndone { back: number; left: string[]; places: number; kept: string[] }
+/**
+ * The update undone: every value it changed put back as it was, in one commit, and the spaces it made removed when
+ * nothing else is in them (`collection.undoImport`, as the import's Undo). A plant edited or removed since is left as it
+ * is, with the plants of its accession, and named. It is known by the stamps of its own fields, so a watering or a
+ * photograph since, which the Undo does not touch, keeps no plant from going back.
+ */
+export function undoUpdate(done: UpdateDone): Promise<UpdateUndone> {
+  return oneAtATime(async () => {
+    await current();
+    const stay = new Set(done.plants.filter((p) => !here(p.id) || !sameStamps(p.stamps, stampsOf(p.id))).map((p) => p.group));
+    const back = done.plants.filter((p) => !stay.has(p.group));
+    const writes = back.map((p) => {
+      const now = record(p.id);
+      return { id: p.id, fields: Object.fromEntries([...new Set([...Object.keys(now), ...Object.keys(p.before)])].filter((k) => kept(k) && json(now[k]) !== json(p.before[k])).map((k) => [k, p.before[k] ?? null])) };
+    }).filter((w) => Object.keys(w.fields).length);
+    if (writes.length) await writeAll(writes);
+    const places = done.placeIds.length ? await collection.undoImport([], done.placeIds) : { places: 0, kept: [] };
+    return { back: back.length, left: done.plants.filter((p) => stay.has(p.group)).map((p) => p.no), places: places.places, kept: places.kept };
+  });
+}

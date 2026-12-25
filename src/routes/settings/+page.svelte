@@ -273,7 +273,7 @@
       <p class="optlab" id="units-temp">Temperature and rain</p>
       <!-- The one toggle group, named by the line above it (round fifty-eight; the accessibility review). -->
       <ToggleGroup labelledby="units-temp" options={[{ value: 'metric', label: '°C and mm' }, { value: 'us', label: '°F and inches' }]} value={units.current} onchange={(v) => units.set(v)} />
-      <p class="hint">A cold floor reads {temp(6.5, units.current, 1)}, a year's rain {rain(72, units.current)}; the sources stay in what they measured. The °C / °F button on a species page's cold floor switches this too.</p><!-- the switch is its own button now (round fifty-eight; the accessibility review) -->
+      <p class="hint">A cold floor reads {temp(6.5, units.current, 1)}, a year's rain {rain(72, units.current)}; the sources stay in what they measured. The °C / °F button on a species page switches this too.</p><!-- the switch is its own button now (round fifty-eight; the accessibility review) -->
     </div>
     <!-- Lengths on their own switch, following the temperature until the grower chooses (round fifty-eight; the grower review). -->
     <div class="opt">
@@ -379,7 +379,7 @@
   <div class="body">
     <div class="opt">
       <label class="check"><input id="pref-refphotos" type="checkbox" aria-describedby="pref-refphotos-hint" checked={prefs.current.referencePhotos} onchange={(e) => prefs.set({ referencePhotos: e.currentTarget.checked })} /><span>Show the reference photograph on my own pages</span></label>
-      <p class="hint indent" id="pref-refphotos-hint">The species' photograph on my plants, my batches and my tiles when a plant has no photograph of its own. Off, your own pages ask no outside host for anything. On, the photograph comes straight from iNaturalist, Wikimedia Commons or the GBIF image cache, so that host sees your internet address ask for that species' picture; Cultifolio's server is asked only for the hash groups your species fall in, as your plant pages already ask, never a species' name. Species pages you open are unaffected either way.</p>
+      <p class="hint indent" id="pref-refphotos-hint">The species' photograph on my plants, my batches and my tiles when a plant has no photograph of its own. Off, your own pages ask no outside host for anything. On, the photograph comes from this site's own copies (img.cultifolio.com), so this site sees your internet address ask for that species' picture; no outside host is asked. Beside that, Cultifolio's server is asked only for the hash groups your species fall in, as your plant pages already ask, never a species' name. Species pages you open are unaffected either way.</p>
     </div>
   </div>
 </div>
@@ -488,7 +488,7 @@
 <h2 class="sec" id="data">Your data</h2>
 <div class="cult">
   <div class="body">
-    <p class="small" style="margin: 0 0 10px">Your collection stays in this browser unless you turn on sync{#if sync.configured}; it is on, so it is also in an encrypted vault only your key opens{/if}. Nothing on this site is stored about you beyond short-lived rate counters by internet address and, with sync on, your encrypted vault, whose sizes and timing the server can see and whose contents it cannot (<a href="/about/formats#sync">what the server can see</a>); there are no accounts and no analytics.</p>
+    <p class="small" style="margin: 0 0 10px">Your collection stays in this browser unless you turn on sync{#if sync.configured}; it is on, so it is also in an encrypted vault only your key opens{/if}. The server keeps short-lived rate counters by internet address. With sync on it keeps your encrypted vault, whose sizes and timing it can see and whose contents it cannot (<a href="/about/formats#sync">what the server can see</a>). If you post a report, press Helpful, or send a flag or a problem, it keeps that too (<a href="/about/privacy">Privacy</a>). There are no accounts and no analytics.</p>
     <div class="row">
       <a class="btn" href="/backup">Back up or restore</a>
       <a class="btn" href="/sync">Sync between devices</a>

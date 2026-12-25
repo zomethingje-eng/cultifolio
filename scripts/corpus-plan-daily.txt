@@ -14,6 +14,10 @@ dossier --fill elsewhere
 # among them), by the rule of src/lib/dossier/wikidata-names.ts; a query not answered carries on in the next run.
 daily dossier --fill wikidata-names --keyed
 daily dossier --fill inat
+# Round 399: an iNaturalist taxon two pages hold stays with the page whose name it is (offline); and the article on each
+# genus the day's pages brought, read as the plant's (it was asked by hand until now, and 1,709 genera had not been).
+dossier --fill inat-owner
+daily dossier --fill genus
 daily dossier --fill bhl
 daily dossier --fill openalex --bulk bulk
 dossier --fill types --bulk bulk

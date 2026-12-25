@@ -18,6 +18,32 @@ export interface ImportMark {
   places: string[];
   /** The newest stamp on those plants as the import ended (round 393): what is stamped after it was done since (`collection.touchedSince`). */
   until?: string;
+  /**
+   * A sheet added in more than one press (round 399): stopped part way and finished, or taken 2,000 lines at a time. The
+   * plants above are all of them; each press keeps its own moment and stamp here, for its own plants, so an edit made
+   * between two presses is still work done since. Absent for an import of one press.
+   */
+  parts?: ImportPart[];
+}
+/** One press of Add: the plants it made, and the moment and the newest stamp it ended at. */
+export type ImportPart = Pick<ImportMark, 'at' | 'until' | 'plants'>;
+const partsOf = (m: ImportMark): ImportPart[] => m.parts ?? [{ at: m.at, ...(m.until ? { until: m.until } : {}), plants: m.plants }];
+
+/** The import's plants worked on since, each against the press that made it (`collection.touchedSince`). */
+export async function touchedIn(m: ImportMark, since: (ids: string[], mark: { at: string; until?: string }) => Promise<string[]>): Promise<string[]> {
+  const out: string[] = [];
+  for (const p of partsOf(m)) out.push(...(await since(p.plants, p)));
+  return out;
+}
+/**
+ * Two presses of one sheet as one mark: the plants and spaces of both, none twice, each plant with its own press's stamp.
+ * `filled` are plants of the first that the second itself wrote on, where they held nothing and the sheet gave something:
+ * untouched before it, they take the second's stamp, or the import's own writing would read as the grower's.
+ */
+export function joinImports(first: ImportMark, next: ImportMark, filled?: ImportPart): ImportMark {
+  const newer = new Set([...next.plants, ...(filled?.plants ?? [])]);
+  const parts = [...partsOf(first).map((p) => ({ ...p, plants: p.plants.filter((x) => !newer.has(x)) })), ...(filled ? [filled] : []), ...partsOf(next)].filter((p) => p.plants.length);
+  return { at: next.at, plants: [...new Set([...first.plants, ...next.plants])], places: [...new Set([...first.places, ...next.places])], parts };
 }
 
 /** "3 of these plants have entries, photographs or changes made since the import (2024-0003, 2024-0007, 2024-0009)." */
@@ -34,7 +60,7 @@ export function keepImport(m: ImportMark): void {
 export function readImport(now: number, here: (id: string) => boolean): ImportMark | null {
   let m: ImportMark | null = null;
   try { m = JSON.parse(localStorage.getItem(LAST_IMPORT) ?? 'null') as ImportMark | null; } catch { return null; }
-  if (!m || typeof m.at !== 'string' || !Array.isArray(m.plants) || !Array.isArray(m.places)) return null;
+  if (!m || typeof m.at !== 'string' || !Array.isArray(m.plants) || !Array.isArray(m.places) || (m.parts !== undefined && !(Array.isArray(m.parts) && m.parts.every((p) => typeof p?.at === 'string' && Array.isArray(p.plants))))) return null;
   const t = Date.parse(m.at);
   if (!Number.isFinite(t) || now - t > UNDO_MS || now < t - 60_000) return null;
   if (!m.plants.some(here)) return null;

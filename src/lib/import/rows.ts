@@ -113,7 +113,7 @@ function dateKey(cell: string, read: string | null, today: string): { key: strin
 }
 
 /** A price as a number and its currency when it is a plain amount ("12.50" and "12.5" are one price), else its text (round sixty-nine; triage-68 R1, R46-20). */
-function priceKey(text: string): string {
+export function priceKey(text: string): string {
   const p = text ? readPrice(text) : null;
   return p ? `${p.v}${p.cur ? ` ${p.cur}` : ''}` : text;
 }
@@ -180,7 +180,8 @@ function keptNumber(r: ImportRow, no: string | null): string | null {
   addNote(r, `Number: ${no.trim().slice(0, 200)}`);
   return null;
 }
-const addNote = (r: ImportRow, line: string) => { r.notes = r.notes ? `${r.notes}${/\n$/.test(r.notes) ? '' : '\n'}${line}` : line; };
+/** A value not read as given, kept in the notes; `extra`, a column no field takes. Each is kept apart too, for an update (round 399). */
+const addNote = (r: ImportRow, line: string, extra = false) => { (extra ? (r.extraNotes ??= []) : (r.unread ??= [])).push(line); r.notes = r.notes ? `${r.notes}${/\n$/.test(r.notes) ? '' : '\n'}${line}` : line; };
 /** A row left out for want of a name: its line, and what it does hold, so it can be found (round 393). */
 export interface Nameless { line: number; text: string }
 /** What a row holds, on one line: its filled cells, cut to a length a list can carry. */
@@ -236,6 +237,7 @@ export function rowsFromSheet(rows: string[][], m: Mapping, header: boolean, tod
     r.placePath = orNull(v.place);
     r.source = orNull(v.source);
     r.notes = v.notes && v.notes.trim() ? v.notes : null; // as written: a note's own spaces and line breaks are the grower's (round sixty-one; the records review, 6)
+    if (r.notes) r.noteCell = r.notes;
     r.price = orNull(v.price);
     r.parentage = orNull(v.parentage);
     r.nameAsReceived = orNull(v.nameAsReceived);
@@ -308,7 +310,7 @@ export function rowsFromSheet(rows: string[][], m: Mapping, header: boolean, tod
       else (r.own ??= {})[o.key] = t;
     }
     const extras: string[] = [];
-    for (const c of extra) { const t = cellText(cells[c.i]); if (t) addNote(r, `${c.name}: ${t}`); }
+    for (const c of extra) { const t = cellText(cells[c.i]); if (t) addNote(r, `${c.name}: ${t}`, true); }
     for (const c of keyed) { const t = cellText(cells[c.i]); if (t) extras.push(`${c.name}: ${t}`); }
     out.push(r);
     cellsOf.push(keyCellsOf(name, v, r.acquired, extras, today));

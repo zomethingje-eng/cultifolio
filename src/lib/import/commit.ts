@@ -142,12 +142,12 @@ function receivedAs(sheet: string, scientific: string, cultivar: string | null, 
  * plant here (`stillToWrite`), and says so. Without Web Locks it runs as it is.
  */
 const IMPORT_LOCK = 'cultifolio-import';
-function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
+export function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
   const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
   return locks ? (locks.request(IMPORT_LOCK, work) as Promise<T>) : work();
 }
 /** This tab's fold with every change the other tabs stored, before the import reads which keys are here. */
-async function current(): Promise<void> {
+export async function current(): Promise<void> {
   // The collection's catch-up is what its 'written' notice runs; awaited here so nothing another tab wrote is missed.
   const c = collection as unknown as { catchUp?: () => Promise<void> };
   if (typeof c.catchUp === 'function') await c.catchUp();

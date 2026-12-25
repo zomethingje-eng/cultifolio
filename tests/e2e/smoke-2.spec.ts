@@ -612,7 +612,7 @@ test('pages about your own plants ask no outside host for anything unless the re
   await expect(offer).toContainText('Show the reference’s photograph of this species');
   await expect(offer.locator('.why')).toBeHidden();
   await offer.locator('summary').click();
-  await expect(offer.locator('.why')).toContainText("which so sees which species' photographs you are shown; a Wikimedia Commons photograph not yet copied comes from Commons"); // round 111: the copies
+  await expect(offer.locator('.why')).toContainText("which so sees which species' photographs you are shown."); // round 111: the copies
   await expect(offer.getByRole('button', { name: 'Show it' })).toBeVisible();
   await offer.locator('summary').click(); // closed again, nothing switched on
   await expect(offer.locator('.why')).toBeHidden();
@@ -637,7 +637,7 @@ test('pages about your own plants ask no outside host for anything unless the re
   await expect(page.locator('.hero img')).toHaveCount(0);
   // the offer is one line; what showing discloses opens on tap, and the switch is thrown there (round fifty, 4)
   await page.locator('details.rpo summary', { hasText: 'Show the reference’s photographs on your tiles' }).click();
-  await expect(page.locator('details.rpo')).toContainText("which so sees which species' photographs you are shown; a Wikimedia Commons photograph not yet copied comes from Commons"); // round 111: the copies
+  await expect(page.locator('details.rpo')).toContainText("which so sees which species' photographs you are shown."); // round 111: the copies
   await page.locator('details.rpo .go', { hasText: 'Show it' }).click();
   await expect.poll(() => outside.some((u) => u === '/ -> https://img.cultifolio.com/inat/800/medium.jpg'), { timeout: 10000 }).toBe(true); // the tile asked the image host at once (the stub refuses it, so the tile says it did not load)
   await expect(page.locator('a.tile', { hasText: 'Welwitschia' }).first()).toContainText('photograph did not load');

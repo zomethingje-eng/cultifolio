@@ -27,6 +27,8 @@ A weather cell under 80% land reads its nights warmer than the land's, and the s
 
 Each kind needs a reason before an upload; a page with a kind that has none is held.
 
+**The upload.** The update went live on 25 December 2026 at 03:57 UTC (version affcf846) and the pages at 04:05 UTC (corpus 436cc43706b033e2), live check 27 of 27 after each. Of 1,529 pages compared over every field, 171 kinds of change, each with a cause, 1,528 went up; one is held as it was, for it would have lost its count of records and gained nothing. 700 species gained cold figures, 655 of them a zone, and 45 rest on fewer than 12 records.
+
 ## Tests
 
 `tests/unit/r398a-reads-warm.test.ts` (the words, every place, Compare and the front page's tile mounted) and `tests/unit/r398b-compare-fields.test.ts`. Changed for the new column and words: r87c (unit and browser), r180a, r360a, r396d.

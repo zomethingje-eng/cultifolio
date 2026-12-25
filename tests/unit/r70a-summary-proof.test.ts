@@ -328,11 +328,11 @@ describe('A2 (R47-4): a sitelink or a carried title that is another species\' na
   it('a sitelink that is a common name, or this species\' name, stands (guard)', async () => {
     const v = { items: { Q155825: { sitelink: 'Venus flytrap', P105: [SPECIES], P225: ['Dionaea muscipula'] } }, wiki: { 'Venus flytrap': { title: 'Venus flytrap', extract: LEAD['Venus flytrap'] } } };
     expect(await summary(world(v).f, 'Venus flytrap', ['Venus flytrap', 'Dionaea muscipula'], who('Dionaea muscipula', 'Q155825'))).toMatchObject({ status: 'ok', data: { title: 'Venus flytrap' } });
-    const a = { wiki: { 'Dudleya caespitosa': { title: 'Dudleya caespitosa', extract: 'x' } } };
+    const a = { wiki: { 'Dudleya caespitosa': { title: 'Dudleya caespitosa', extract: 'Dudleya caespitosa is a succulent plant.' } } };
     const r = await summary(world(a).f, 'Dudleya caespitosa', ['Dudleya caespitosa'], who('Dudleya cespitosa'));
     expect(r).toMatchObject({ status: 'ok', data: { title: 'Dudleya caespitosa' } });
     // A two-word name of another genus the species was never placed in is not read as a name: "Date palm" stays the item's.
-    expect(await summary(world({ items: { Q25292: { sitelink: 'Date palm', P105: [SPECIES], P225: ['Phoenix dactylifera'] } }, wiki: { 'Date palm': { title: 'Date palm', extract: 'x' } } }).f, 'Date palm', ['Date palm'], who('Phoenix dactylifera', 'Q25292'))).toMatchObject({ status: 'ok' });
+    expect(await summary(world({ items: { Q25292: { sitelink: 'Date palm', P105: [SPECIES], P225: ['Phoenix dactylifera'] } }, wiki: { 'Date palm': { title: 'Date palm', extract: 'The date palm is a flowering plant.' } } }).f, 'Date palm', ['Date palm'], who('Phoenix dactylifera', 'Q25292'))).toMatchObject({ status: 'ok' });
   });
 });
 

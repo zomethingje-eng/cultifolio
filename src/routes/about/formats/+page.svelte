@@ -241,7 +241,7 @@ plants.csv           one row per plant, for a spreadsheet, with its record id in
 batches.csv          one row per batch, with its record id, its latest count, potted and lost figures (not for import)
 events.csv           one row per timeline entry, oldest first, with the plant's or batch's record id, number and species (not for import)
 photos.csv           one row per photograph in the file: its entry, the number and species of its plant or batch, and its date; absent when none (not for import)
-device.json          the exporting device's settings { site: { lat, lon, name? } (as entered, not rounded), units, labels, prefs, hemisphere, appearance }; a restore applies each only where the device has none`}</code></pre>
+device.json          the exporting device's settings { site: { lat, lon, name?, place? } (as entered, not rounded), units, labels, prefs, hemisphere, appearance }; a restore applies each only where the device has none`}</code></pre>
   <ul class="rules">
     <li>The manifest's <code>v</code> is 3 when any change carries its recorded time (<code>w</code>), 2 when none does and the log holds a marked stamp, and 1 otherwise.</li>
     <li>A version that reads 1 and 2 would restore a version-3 file without those times, and one that reads only 1 would park what every later version shows. So each refuses a newer file with a sentence ("This backup was written by a newer Cultifolio") rather than restore it. This version reads all three.</li>
@@ -400,7 +400,7 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>Dropping the snapshot never changes what a page shows.</li>
     <li>What the snapshot did not read it names, every stamp. The held changes are judged again at each load and read as they come due, and the parked ones are read back so their Apply stands.</li>
     <li>A backup carries the log, never the snapshot; a sync sends the log, never the snapshot. A device with no snapshot reads the log and is the same collection.</li>
-    <li>The database is at version 4. Opening it at a newer version tells a tab still running an older version of the app, which lets go of it once its writes in flight have landed and reloads into the newer one. So a tab left open across an update does not go on writing beside it.</li>
+    <li>The database is at version 5. Opening it at a newer version tells a tab still running an older version of the app, which lets go of it once its writes in flight have landed and reloads into the newer one. So a tab left open across an update does not go on writing beside it.</li>
   </ul>
   </details>
   </section>
@@ -612,7 +612,7 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>Nor is anything shaped like a plant number: two to four digits and another, a dash between or not, as 2026-0013; under a prefix scheme, the collection's prefix followed by a dash or a digit, as ACC-0013; or a batch's number, as S2026-001.</li>
     <li>The catalogue's rows you scroll or jump to by letter are asked for by position (<code>/api/rows</code>: a grouping and a row number, nothing of yours).</li>
     <li>The service worker keeps those answers under the reference's id (each request carries it, from <code>/api/corpus</code>), so a second visit asks nothing until the reference is refreshed.</li>
-    <li>The reference's photographs are not fetched for your own pages unless you switch them on in Settings. Then they come from this site's copies (img.cultifolio.com), or, for a Wikimedia Commons photograph not yet copied, from Commons, which then sees which species your internet address asked a picture of.</li>
+    <li>The reference's photographs are not fetched for your own pages unless you switch them on in Settings. Then they come from this site's copies (img.cultifolio.com), and this site sees which species your internet address asked a picture of.</li>
   </ul>
   </details>
   </section>
@@ -815,7 +815,7 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>It holds the photographs with author and licence; <code>licence</code> is <code>cc0</code>, <code>pd</code>, <code>by</code> or <code>by-sa</code>. <code>pd</code> is public domain that is not a CC0 waiver; an older dossier tags a Commons file "Public domain" <code>cc0</code>, which the site reads as <code>pd</code>.</li>
     <li>It holds the summary with its licence, at most 1,500 characters, cut where a sentence ends, with <code>cut: true</code> where the article's lead went on, or the text does not end a sentence, when it ends with "…".</li>
     <li>The summary carries <code>revision</code>, the article's revision it was quoted from, and <code>read</code>, the day it was read, which the page names.</li>
-    <li>It holds links, and <code>literature</code>, which is empty: the reference does not ask OpenAlex, and <code>upstream.openalex</code> is <code>skipped</code>, with why.</li>
+    <li>It holds links; <code>literature</code>, some of the works in OpenAlex whose title names the species; and <code>literatureCounts</code>, how many there are. <code>upstream.openalex</code> says when it was asked: <code>none</code> where it held no such work, <code>skipped</code>, with why, where it was not asked.</li>
     <li>And an <code>upstream</code> block, recording for every source whether it answered, refused, was not asked (<code>skipped</code>), or was carried from an earlier build. For a source read from a file, <code>asOf</code> is the day of the file it was read from (Kew's files, GBIF's download).</li>
     <li><code>occurrences.part</code>: present where the page's records are from a download made for the most recorded species (<a href="/about/how#most-recorded">why</a>), <code>sample</code> for one record in forty by GBIF's own record number, <code>native</code> for every record in the native countries, <code>all</code> for every record.</li>
     <li><code>occurrences.cut</code> (<code>{`{ held, inside }`}</code>), on a <code>native</code> or <code>all</code> page: how many records of it that download holds, and how many of them lie inside the native range. The records read were taken from those inside.</li>

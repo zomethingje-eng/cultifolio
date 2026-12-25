@@ -87,7 +87,7 @@ test('r107b 3: Today with no plants is one button to add one; the frost watch sa
   const add = page.locator('#today-add');
   await expect(add).toHaveText('Add your first plant');
   await expect(add).toHaveAttribute('href', '/plants/new');
-  await expect(page.locator('#frost-why')).toHaveText('Your location gives the forecast for your nights. It is kept on this device; only its position, rounded to about a kilometre, goes to MET Norway, through this site.');
+  await expect(page.locator('#frost-why')).toHaveText('Your location gives the forecast for your nights. It is kept on this device; only its position, rounded to about a kilometre, goes to MET Norway and, in the US and its territories, the National Weather Service, through this site.');
   await page.locator('#frost-find-town').click(); // round 274b: the town search opens from "Or find a town"
   await page.fill('#frost-town-q', 'Kew');
   await page.getByRole('button', { name: 'Find', exact: true }).click();

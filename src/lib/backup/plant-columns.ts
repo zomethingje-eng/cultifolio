@@ -20,6 +20,10 @@ import { SHEET_COLUMNS, sheetCells } from '$core/identity';
 import { linkId, howOf } from '$lib/db/lineage';
 import { fromFlat, stepWords, partLabel } from '$core/medium';
 import { cameThrough, type ColdLine } from '$core/cold';
+import { potNow, type PotLine } from '$core/pot-now';
+import { isPastStamp } from '$core/hlc';
+import { hlcWall } from '$core/log';
+import { localDate } from '$core/dates';
 
 export interface PlantCtx {
   state: Map<string, Record_>;
@@ -30,18 +34,28 @@ export interface PlantCtx {
   papers: Map<string, string[]>;
   /** Round 138: each plant's cold-night lines, read once for the sheet. */
   cold?: Map<string, ColdLine[]>;
+  /** Round 399: each plant's Repotted lines that say a pot, and the fold's stamps, so the pot column is the pot its page gives. */
+  repots?: Map<string, PotLine[]>;
+  seen?: Map<string, string>;
+}
+/** The pot a plant is in now, as its page gives it (round 394's rule): the newest of its Repotted lines and its own Pot; a size in millimetres. */
+function potOf(a: Accession & Record_, c: PlantCtx): string | null {
+  const at = c.seen?.get(`accession:${a.id}\0medPot`) ?? null;
+  const on = at && !isPastStamp(at) ? localDate(new Date(hlcWall(at))) : null;
+  return potNow({ pot: fromFlat(a).pot, on, at }, c.repots?.get(a.id) ?? [], (mm) => `${mm} mm`, (id) => c.seen?.get(`event:${id}\0d`) ?? null).now?.text ?? null;
 }
 /** The sheet's context from the folded log: one pass over the records for the photographs and the papers. */
-export function plantCtx(state: Map<string, Record_>, loc: PlantCtx['loc']): PlantCtx {
-  const photos = new Map<string, number>(), papers = new Map<string, string[]>(), cold = new Map<string, ColdLine[]>();
+export function plantCtx(state: Map<string, Record_>, loc: PlantCtx['loc'], seen?: Map<string, string>): PlantCtx {
+  const photos = new Map<string, number>(), papers = new Map<string, string[]>(), cold = new Map<string, ColdLine[]>(), repots = new Map<string, PotLine[]>();
   for (const r of state.values()) {
     if (r.kind === 'event' && !r._deleted && r.t === 'cold' && typeof r.acc === 'string' && isComplete(r)) (cold.get(r.acc) ?? cold.set(r.acc, []).get(r.acc)!).push(r as unknown as ColdLine);
+    if (r.kind === 'event' && !r._deleted && r.t === 'repot' && typeof r.acc === 'string' && isComplete(r)) (repots.get(r.acc) ?? repots.set(r.acc, []).get(r.acc)!).push(r as unknown as PotLine);
     if (r.kind !== 'photo' || r._deleted || typeof r.acc !== 'string') continue;
     const x = attachmentOf(r);
     if (x) (papers.get(x.acc) ?? papers.set(x.acc, []).get(x.acc)!).push(`${DOC_WORDS[x.doc]}: ${x.fileName}`);
     else if (isComplete(r)) photos.set(r.acc, (photos.get(r.acc) ?? 0) + 1);
   }
-  return { state, loc, photos, papers, cold };
+  return { state, loc, photos, papers, cold, repots, seen };
 }
 export interface PlantColumn {
   head: string;
@@ -138,7 +152,7 @@ const T3: PlantColumn[] = [
 const R138: PlantColumn[] = [
   { head: 'mineral share', cell: (a) => stepWords(fromFlat(a)), own: true },
   { head: 'medium parts', cell: (a) => { const m = fromFlat(a); const p = [...m.parts.map(partLabel), ...(m.other ? [m.other] : [])]; return p.length ? p.join('; ') : null; }, own: true },
-  { head: 'pot', cell: (a) => fromFlat(a).pot || null, own: true },
+  { head: 'pot', cell: (a, c) => potOf(a, c), own: true },
   { head: 'why this medium', cell: (a) => fromFlat(a).why || null, own: true },
   { head: 'coldest night come through C', cell: (a, c) => cameThrough(c.cold?.get(a.id) ?? [])?.lowC ?? null, own: true }
 ];

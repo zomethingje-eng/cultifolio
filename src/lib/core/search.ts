@@ -1060,6 +1060,11 @@ function known(e: Searchable): number {
  * oak", grown 116 times; "almond" Prunus amygdalus 39th of 40).
  */
 export const GROWN_AMONG_NAMES = 1000;
+/**
+ * A genus's word in its commonest misspelling, two letters out, so past the one letter a similar spelling allows (round 399):
+ * "fuschia" answered Halleria lucida, "Tree Fuschia". Only the word typed alone is read so, and the page says which it read.
+ */
+export const MISSPELT_GENUS: Readonly<Record<string, string>> = { fuschia: 'fuchsia', fuschias: 'fuchsia' };
 /* ---------------- an everyday name typed whole (round 355) ---------------- */
 
 /**

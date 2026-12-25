@@ -13,7 +13,7 @@
   // The collection lens (C8): the grower's plants of this family, matched in this browser alone.
   const lens = new LensState(() => ({ kind: 'family', family: data.family }));
   const title = $derived(`${data.family}: ${fmt(f.total)} species · Cultifolio`);
-  const desc = $derived(`The ${fmt(f.total)} species of the family ${data.family} in ${fmt(f.genera)} genera in Cultifolio's plant reference, ${fmt(f.climate)} with a habitat climate: native ranges from Kew's World Checklist, each figure with its source.`);
+  const desc = $derived(`${f.total === 1 ? 'The one' : `The ${fmt(f.total)}`} species of the family ${data.family}${f.genera === 1 ? '' : ` in ${fmt(f.genera)} genera`} in Cultifolio's plant reference, ${fmt(f.climate)} with a habitat climate: native ranges from Kew's World Checklist, each figure with its source.`);
 </script>
 
 <svelte:head>

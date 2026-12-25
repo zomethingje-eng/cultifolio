@@ -45,4 +45,6 @@
   .gl .num { text-align: right; }
   i { font-family: var(--serif); }
   @media (max-width: 899px) { .letters a { min-width: 44px; min-height: 44px; } .gl tbody th a { display: inline-flex; min-height: 44px; align-items: center; } }
+  /* A small phone: a long genus beside a long family ran 49 px past the edge at 320 (round 399). */
+  @media (max-width: 400px) { .gl td { font-size: var(--fs-sm); } .gl td, .gl tbody th { overflow-wrap: anywhere; } }
 </style>

@@ -119,6 +119,6 @@ describe('r107a a town for the frost watch', () => {
     expect(PLACE_CREDIT).toContain('ODbL');
   });
   it('the reason before the browser asks: kept on this device, about a kilometre, to MET Norway (r107b reads it on Today)', () => {
-    expect(LOCATION_WHY).toBe('Your location gives the forecast for your nights. It is kept on this device; only its position, rounded to about a kilometre, goes to MET Norway, through this site.');
+    expect(LOCATION_WHY).toBe('Your location gives the forecast for your nights. It is kept on this device; only its position, rounded to about a kilometre, goes to MET Norway and, in the US and its territories, the National Weather Service, through this site.');
   });
 });

@@ -9,6 +9,8 @@ import { queryPlan, candidates, postingFileOf } from '$core/postings';
 import { searchFromFiles, searchDirsFor, searchDirsOfQuery, kewHoldersFromFiles, kewHoldersOfIndex, type SearchReader, type Dir, type Answers, type Tables, type Blocks } from '$core/search-files';
 import { bucketOf, BUCKETS } from '$core/bucket';
 import { asServed } from '$core/cites-points';
+import { mended } from '$dossier/served-mends';
+import { aboutGenus } from '$dossier/quote-about';
 import { withoutUnfoundedZone, markedInPart } from '$dossier/read-in-part';
 import { parseDossier, dossierPath, genusPath, GenusRecord, DOSSIER_V, type Dossier } from '$dossier/schema';
 import { heldNamesOf } from '$dossier/photo-kind';
@@ -24,7 +26,7 @@ import type { IndexEntry } from '$dossier/index-entry';
 import type { PageId } from '$core/page-id';
 
 /** What every page and file is given of a stored dossier. */
-const served = (d: Dossier): Dossier => markedInPart(withoutUnfoundedZone(asServed(d)));
+const served = (d: Dossier): Dossier => markedInPart(withoutUnfoundedZone(mended(asServed(d))));
 
 export type Fetch = typeof fetch;
 
@@ -557,7 +559,10 @@ export async function getGenus(platform: Platform, fetch: Fetch, slug: string, h
   const c = held ?? (await loadIndex(platform, fetch)); // the request's corpus, not whichever the isolate holds (round sixty)
   const parse = (x: unknown) => {
     const r = v.safeParse(GenusRecord, x);
-    return r.success ? r.output : null;
+    if (!r.success) return null;
+    // Round 399: a quotation that is not about the plant genus (the novel's, on Dracula's page) is not shown.
+    const { summary, ...g } = r.output;
+    return !summary || aboutGenus(summary.text, g.genus) ? r.output : { ...g, status: 'none' as const };
   };
   const store = platform?.env?.STORE;
   if (store) {

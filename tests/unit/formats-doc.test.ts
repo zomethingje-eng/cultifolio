@@ -130,7 +130,7 @@ const doc = {
   reserved: says(/The fields (\w+), (\w+) and (\w+) belong to the record and cannot be set by a change, nor can the names (\S+) and (\S+?)\./),
   eventTypes: says(/t \(([a-z, ]+)\), and as the type needs/)[1].split(/,\s*/),
   backupFile: says(/(cultifolio-YYYY-MM-DD\.cultifolio\.zip), an ordinary zip/)[1],
-  backupPaths: says(/(photos\/<id>\.jpg) full-size JPEG, long edge (\d+) px (photos\/<id>\.t\.jpg) (\d+) px thumbnail papers\/<number> <name> <file name> each paper[^;]*; [^;]*? past \d+ MB (plants\.csv) one row per plant[^)]*\) (batches\.csv) one row per batch[^)]*\) (events\.csv) one row per timeline entry[^)]*\) (photos\.csv) one row per photograph[^)]*\) (device\.json) the exporting device's settings \{ (site): \{ lat, lon, name\? \} \(as entered, not rounded\), (units), (labels), (prefs), (hemisphere), (appearance) \}/),
+  backupPaths: says(/(photos\/<id>\.jpg) full-size JPEG, long edge (\d+) px (photos\/<id>\.t\.jpg) (\d+) px thumbnail papers\/<number> <name> <file name> each paper[^;]*; [^;]*? past \d+ MB (plants\.csv) one row per plant[^)]*\) (batches\.csv) one row per batch[^)]*\) (events\.csv) one row per timeline entry[^)]*\) (photos\.csv) one row per photograph[^)]*\) (device\.json) the exporting device's settings \{ (site): \{ lat, lon, name\?, place\? \} \(as entered, not rounded\), (units), (labels), (prefs), (hemisphere), (appearance) \}/),
   zipOnly: says(/(Only the zip is read)\./)[1],
   listReply: says(/returns \{ batches: \[\{ (key), (at) \}\], (more), (next)\?: \{ at, key \}, (stored) \}, stored being how many batches the vault holds\. The next page is &(after)=<at>:<key>/),
   bearer: says(/All but creation take (Authorization): (Bearer) <token>/),

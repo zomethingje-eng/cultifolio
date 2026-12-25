@@ -111,6 +111,20 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 399,
+    date: '2026-12-25',
+    reader: "A corrected spreadsheet can now update the plants you already have, and a full review put right what it found.",
+    lines: [
+      "Import a sheet you have corrected and it shows what differs, old and new, before it changes any plant. Undo puts it back.",
+      "The import suggests a name when the genus is a letter or two out, such as Astrophitum for Astrophytum.",
+      "A pot you correct is always the pot shown, and a backup's spreadsheet gives the same one.",
+      "Undo of an import covers all of it, also when it took two presses.",
+      "\"About the genus\" quoted something else of the same name for about 170 genera: the novel for Dracula.",
+      "Two pages showed another species' photographs, and 22 quoted a text that was not about them. All are mended.",
+      "Settings, Privacy and the pages about the data say what the site does today. Seventeen statements were out of date."
+    ]
+  },
+  {
     n: 398,
     date: '2026-12-25',
     reader: "A cold figure read partly over the sea now says “reads warm” in every list, not only on its own page.",

@@ -22,6 +22,7 @@
 import type { JsonFetcher } from './fetch';
 import { readLeads, SUMMARY_MAX, articleUrl, LEAD_TITLES, type Lead } from './sources/wikipedia';
 import { sentenceCut, upToSentence } from '../core/text';
+import { quoteFault } from './quote-about';
 
 type Sum = { text: string; url: string; title: string; cut?: true; revision?: number; read?: string; from?: 'lead' };
 export type RevisionPage = { key?: unknown; name: { scientific: string }; summary?: Sum; upstream?: Record<string, { status: string; at: string; detail?: string } | undefined> };
@@ -39,7 +40,12 @@ export interface RevisionCounts {
 }
 
 /** Whether a page's summary is still to be read: it has one, not yet read as the article's opening paragraph (or `again`). */
-export const revisionWanted = (d: RevisionPage, again = false) => !!d.summary?.title && (again || d.summary.from !== 'lead');
+export const revisionWanted = (d: RevisionPage, again = false) => !!d.summary?.title && (again || d.summary.from !== 'lead' || brokenLead(d));
+/**
+ * Read before 25 December 2026 and cut inside the first paragraph, or not about the plant (round 399): the reader then took the
+ * paragraph's first line alone. Read once again; what is still at fault is left out where the page is served.
+ */
+const brokenLead = (d: RevisionPage): boolean => { const s = d.summary!; return (s.read ?? '') < '2026-12-25' && ((/…$/.test(s.text) && s.text.length < SUMMARY_MAX) || !!quoteFault(s.text, [d.name.scientific, s.title])); };
 
 const spaced = (s: string) => s.replace(/\s+/g, ' ').trim();
 /** Round brackets and what is in them, taken out, inner first. */
@@ -135,6 +141,6 @@ export async function readRevision(f: JsonFetcher, d: RevisionPage, day: string,
  */
 export function summariesLeft(pages: Iterable<RevisionPage & { key: unknown }>): string[] {
   const out: string[] = [];
-  for (const d of pages) if (revisionWanted(d)) out.push(`${String(d.key)} ${d.name.scientific}\tsummary of ${d.summary!.title} not read as its opening paragraph${d.summary!.revision ? `, revision ${d.summary!.revision} recorded before` : ''}`);
+  for (const d of pages) if (d.summary?.title && d.summary.from !== 'lead') out.push(`${String(d.key)} ${d.name.scientific}\tsummary of ${d.summary!.title} not read as its opening paragraph${d.summary!.revision ? `, revision ${d.summary!.revision} recorded before` : ''}`);
   return out.sort();
 }

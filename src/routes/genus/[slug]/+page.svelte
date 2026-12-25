@@ -21,7 +21,7 @@
   const rev = $derived(summaryRevision(s as never, null));
   const refused = $derived(data.record && ['refused', 'error', 'skipped'].includes(data.record.status as string) ? ((data.record.status as string) === 'error' || /^error\b/.test(data.record.detail ?? '') ? 'error' : (data.record.status as string) === 'skipped' ? 'skipped' : 'refused') : null);
   const title = $derived(`${data.genus}: ${fmt(f.total)} species · Cultifolio`);
-  const desc = $derived(`The ${fmt(f.total)} species of ${data.genus}${data.family ? ` (${data.family.name})` : ''} in Cultifolio's plant reference, ${fmt(f.climate)} with a habitat climate: native ranges from Kew's World Checklist, each figure with its source.`);
+  const desc = $derived(`${f.total === 1 ? 'The one' : `The ${fmt(f.total)}`} species of ${data.genus}${data.family ? ` (${data.family.name})` : ''} in Cultifolio's plant reference, ${fmt(f.climate)} with a habitat climate: native ranges from Kew's World Checklist, each figure with its source.`);
 </script>
 
 <svelte:head>

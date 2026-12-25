@@ -90,7 +90,7 @@
   <ul class="rules">
     <li>A grower's report is one grower's account of one plant or batch, built from their own record in the app ("from their record") or written from memory, and it says which. Losses count as much as successes.</li>
     <li>A guide is a longer account of one species, or a group grown alike, signed by a named grower and added by the editor.</li>
-    <li>{FIRST_READ} Their later ones appear at once. A photograph is always looked at first. Words with a web address, an email address or a phone number wait.</li>
+    <li>{FIRST_READ} Their later ones appear at once. A photograph waits for the editor, until the editor trusts that grower's photographs. Words with a web address, an email address or a phone number wait.</li>
     <li>Nobody tests what a report says. There are no comments: a grower who sees it differently writes their own. Counts across growers start at the third report, and each says how many reports it counts.</li>
     <li>Everything here is the growers' own, open to reuse with credit under CC BY 4.0. Nothing here changes the habitat's figures on a species page.</li>
   </ul>

@@ -46,7 +46,7 @@
   import SelectMode from '$lib/ui/grow/SelectMode.svelte';
   import PlantsFoot from '$lib/ui/grow/PlantsFoot.svelte';
   import { backupReminder, hideNudge } from '$lib/ui/backup-reminder.svelte';
-  import { readImport, importedWords, forgetImport, touchedWords, type ImportMark } from '$lib/import/undo';
+  import { readImport, importedWords, forgetImport, touchedWords, touchedIn, type ImportMark } from '$lib/import/undo';
   import { backupLine, firstLineDue } from '$lib/ui/backup-since';
   import InstallButton from '$lib/ui/InstallButton.svelte';
   import { isIos } from '$lib/ui/grow/ios';
@@ -383,7 +383,7 @@
   async function askUndoImport() {
     if (!lastImport || undoBusy) return;
     undoBusy = true;
-    try { const since = await collection.touchedSince(lastImport.plants, lastImport); undoTouched = since.length ? since : null; undoAsk = true; await focusNext(since.length ? '#imported-undo-keep, #imported-undo-none' : '#imported-undo-yes'); }
+    try { const since = await touchedIn(lastImport, (ids, m) => collection.touchedSince(ids, m)); undoTouched = since.length ? since : null; undoAsk = true; await focusNext(since.length ? '#imported-undo-keep, #imported-undo-none' : '#imported-undo-yes'); }
     catch (e) { undoMsg = `The import was not undone: ${e instanceof Error ? e.message : String(e)}.`; }
     finally { undoBusy = false; }
   }

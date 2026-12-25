@@ -36,7 +36,7 @@ describe('r394a: a line removed puts back what it set', () => {
   });
   it('3: a medium corrected since stands', () => {
     const line = repot('e1', '2026-12-01', B, A);
-    expect(removalOf(line, { ...B, medWhy: 'it held water' }, [line])).toMatchObject({ back: null, relink: null, stays: null });
+    expect(removalOf(line, { ...B, medWhy: 'it held water' }, [line])).toMatchObject({ back: null, relink: null, stays: 'mix' }); // round 399: the mix is the line's still, and the page says it stays
   });
   it('4: the earlier of two repots', () => {
     const one = repot('e1', '2026-12-01', B, A), two = repot('e2', '2026-12-10', C, B);

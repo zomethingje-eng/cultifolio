@@ -75,6 +75,33 @@ eighty-seven):
     species page only, with IUCN's written permission of 14 December 2026. Not
     in any species file, the CSV, the Atom feed, the Zenodo deposit, the GBIF
     derived dataset or JSON-LD, and not licensed for reuse from this site.
+  Ultramafic soils of the Americas, a geodatabase compiled from ten source
+    maps. https://doi.org/10.5061/dryad.4xgxd25gj. CC0 1.0.
+  EGDI 1:1M surface lithology of Europe, at 250 m, the European Geological
+    Data Infrastructure. https://doi.org/10.5281/zenodo.12607973. CC BY 4.0.
+  USGS State Geologic Map Compilation of the conterminous United States.
+    Horton et al. 2017, U.S. Geological Survey.
+    https://www.sciencebase.gov/catalog/item/5888bf4fe4b05ccb964bab9d.
+    CC0 1.0.
+  SoilTemp, global maps of soil temperature. Lembrechts et al. 2022, Global
+    Change Biology. https://doi.org/10.5281/zenodo.7134169. CC BY 4.0.
+  Growth forms: Taseski et al. 2019, Ecology.
+    https://doi.org/10.1002/ecy.2614. No restrictions beyond citation of the
+    data paper.
+  Storage organs of monocots: Howard, Folk, Beaulieu & Cellinese 2019,
+    American Journal of Botany. https://doi.org/10.5061/dryad.jn67k8n.
+    CC0 1.0.
+  Seed dormancy classes: Rosbakh et al. 2023.
+    https://doi.org/10.5281/zenodo.10207191. CC BY 4.0.
+  Flora e Funga do Brasil, Jardim Botânico do Rio de Janeiro.
+    https://doi.org/10.15468/1mtkaw. CC BY 4.0. Its terms are put into
+    English by a fixed table.
+  GloNAF, the Global Naturalized Alien Flora, database 2.02. Davis et al.
+    2025, Ecology 106(11): e70245. https://doi.org/10.5281/zenodo.17105725.
+    CC BY 4.0.
+  EIVE 1.0, Ecological Indicator Values for Europe. Dengler et al. 2023,
+    Vegetation Classification and Survey 4: 7-29.
+    https://doi.org/10.5281/zenodo.7534792. CC BY 4.0.
   CITES Appendices I, II and III (valid from 5 March 2026), CITES Secretariat,
     https://cites.org/eng/app/appendices.php: plant listings transcribed by
     hand (src/lib/dossier/cites-appendices.tsv). No Species+ or CITES
@@ -112,7 +139,9 @@ Lieth's climate diagrams.
 
 The frost watch, which is no part of the reference, shows forecasts asked for
 your site: from MET Norway (api.met.no; CC BY 4.0) and, in the
-US and its territories, from the National Weather Service (public domain).
+US and its territories, from the National Weather Service (public domain). A
+town typed for that location is found in OpenStreetMap's data (OpenStreetMap
+contributors, Open Database Licence), through Nominatim.
 
 The typefaces under static/fonts/ (Source Sans 3, Source Serif 4 and Source
 Code Pro, by Adobe) are licensed under the SIL Open Font License 1.1; each

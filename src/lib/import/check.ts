@@ -144,6 +144,12 @@ export function readSearch(scientific: string, rankSpecies: boolean, hits: Entry
   // here is, never taken.
   const closeOlder = hits.find((h) => [...(h.syn ?? []), ...(h.older ?? []), ...(h.kew ?? [])].some((n) => plain(n).split(' ')[0] === genus && editDistance(plain(n), want) <= 2));
   if (closeOlder) return { s: 'near', suggestion: closeOlder.name, key: closeOlder.gbif ?? null, why: 'spelling', slug: closeOlder.slug };
+  // The genus a letter or two out and the epithet as the reference has it (round 399): "Astrophitum asterias" and
+  // "Sanseveria trifasciata", which the search answers, were "not in the reference". Offered, never taken.
+  const epithet = want.split(' ').slice(1).join(' ');
+  const outGenus = (n: string) => { const [g, ...rest] = plain(n).split(' '); return !!epithet && rest.join(' ') === epithet && genus.length > 4 && editDistance(g, genus) <= 2; };
+  const misspelt = hits.find((h) => outGenus(h.name)) ?? hits.find((h) => [...(h.syn ?? []), ...(h.older ?? []), ...(h.kew ?? [])].some(outGenus));
+  if (misspelt) return { s: 'near', suggestion: misspelt.name, key: misspelt.gbif ?? null, why: 'spelling', slug: misspelt.slug };
   if (hits[0] && holdsTheName(scientific, hits[0])) return { s: 'near', suggestion: hits[0].name, key: hits[0].gbif ?? null, why: 'similar', slug: hits[0].slug };
   return { s: 'missing' };
 }

@@ -158,10 +158,11 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
   // 6. Kew's phrase and the native list.
   const kew = b.kewClimate?.trim() || null;
   const native = b.native?.length ? placesPhrase(b.native) : null;
+  const stop = native?.endsWith('.') ? '' : '.'; // round 399: "Canary Is." ends the sentence itself
   // Round 182 (68.26, 68.33 (4)): the field is Kew's climate, quoted; "Kew places it in temperate" added a noun Kew did not write.
-  if (kew && native) say(`Kew gives its climate as “${kew}”; it is native to ${native}.`);
+  if (kew && native) say(`Kew gives its climate as “${kew}”; it is native to ${native}${stop}`);
   else if (kew) say(`Kew gives its climate as “${kew}”.`);
-  else if (native) say(`It is native to ${native}.`);
+  else if (native) say(`It is native to ${native}${stop}`);
   if (kew || native) src('Kew, Plants of the World Online');
   // Tidy the runs: no trailing space, adjacent plain runs joined.
   const out: Run[] = [];

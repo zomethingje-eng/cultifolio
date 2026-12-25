@@ -60,7 +60,15 @@ describe('the page', () => {
       // the page's counts line says the reference's); a count the page does say is the list's.
       const said = /made by rule on 19 October 2026[^<]*?([\d,]+) species\.<\/li>/.exec(page);
       if (said) expect(said[1]).toBe(f.listed.toLocaleString('en-GB'));
-      expect(page).toContain(`Aloe has ${f.aloe} of the 611 species Kew accepts, Euphorbia ${f.euphorbia} of 2,118.`); // source-text: not code, PAGE is the about/how page (scripts/about-how-r79.mjs), a written promise
+      // Round 399: counted on its day, the days' additions with the list (the page said the list's own 199 and 401, two
+      // months after): between the list's count and today's.
+      const now = readFileSync('scripts/species-added.txt', 'utf8').split('\n').filter((l) => !l.startsWith('#')).map((l) => l.split('\t')[1] ?? '');
+      const says = /Aloe has (\d+) of the 611 species Kew accepts, Euphorbia (\d+) of 2,118, counted on (\d+ \w+ 20\d\d)\./.exec(page)!;
+      expect(says).not.toBeNull();
+      for (const [n, of, genus] of [[Number(says[1]), f.aloe, 'Aloe '], [Number(says[2]), f.euphorbia, 'Euphorbia ']] as const) {
+        expect(n).toBeGreaterThanOrEqual(of);
+        expect(n).toBeLessThanOrEqual(of + now.filter((x) => x.startsWith(genus)).length);
+      }
       expect(page).toContain(`${f.genera} collector genera`); // source-text: not code, PAGE is the about/how page (scripts/about-how-r79.mjs), a written promise
       expect(page).toContain(`${f.alone} species are here for that reason alone`); // source-text: not code, PAGE is the about/how page (scripts/about-how-r79.mjs), a written promise
       return;

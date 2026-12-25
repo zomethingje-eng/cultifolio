@@ -12,9 +12,9 @@ import { saveFile } from './save';
 
 /** The plants sheet; `only` holds it to those plants (round 121: My plants' table, "CSV of these N"). */
 export async function plantsSheet(only?: Set<string>): Promise<string> {
-  const { state } = materialise(await collection.exportChanges());
+  const { state, seen } = materialise(await collection.exportChanges());
   const accs = live<Accession & Record_>(state, 'accession');
-  return plantsCsv(only ? accs.filter((a) => only.has(a.id)) : accs, state);
+  return plantsCsv(only ? accs.filter((a) => only.has(a.id)) : accs, state, seen);
 }
 
 export async function downloadPlantsSheet(): Promise<void> {

@@ -1,6 +1,7 @@
 import type { JsonFetcher, SourceResult } from '../fetch';
 import { titleProof, redirected, notChecked, notOurs, titled, proofByName, titleKey, type Who, type Facts, type Proof } from '../summary-proof';
 import { upToSentence, sentenceCut } from '../../core/text';
+import { pointsAway, quoteFault } from '../quote-about';
 /** The longest summary kept, in characters, cut at a sentence's end (`upToSentence`; the page quotes four sentences of it). */
 export const SUMMARY_MAX = 1500;
 
@@ -39,9 +40,17 @@ export type Lead = { status: 'ok'; title: string; text: string; revision?: numbe
  * "The papaya (US: ) is …"): such a bracket, left with no words, is closed up, and a label left with nothing after it is
  * taken out of a bracket that keeps words ("The tomato (US: , UK: ; Solanum lycopersicum)" is "The tomato (Solanum
  * lycopersicum)"); nothing else is changed.
+ *
+ * Round 399: an article may break its lines inside a sentence ("Alnus rubra, the red alder,\nis a deciduous …"), and the first
+ * line alone was quoted, a sentence with no verb: a line that ends no sentence is joined to the one straight after it. A line
+ * that points to another article, or speaks of a moth's genus of the same name (Dryopteris), is passed over for the next.
  */
 export function openingParagraph(lead: string): string {
-  const para = lead.split('\n').map((p) => p.trim()).find((p) => p.length > 0) ?? '';
+  const lines = lead.split('\n').map((p) => p.trim());
+  let at = lines.findIndex((p) => p.length > 0);
+  for (let next = at; at >= 0 && pointsAway(lines[at]); at = next) { next = lines.findIndex((p, i) => i > at && p.length > 0); if (next < 0) break; }
+  let para = lines[at] ?? '';
+  while (para && !/[.!?…:]["'\u201D\u2019)\]]*$/u.test(para) && lines[at + 1]) para += ` ${lines[++at]}`;
   // A bracket left with nothing but labels and separators once its pronunciation was taken out ("(US: )", "(; Greek)").
   const emptied = (inner: string) => /^\s*listen\s*$/i.test(inner) || inner.replace(/\b(?:[A-Z][A-Za-z]{0,11}|listen|pronounced)\s*:/g, '').replace(/[\s,;:]/g, '') === '';
   // A label whose pronunciation was taken out, with only a separator or the bracket's end after it ("US: ,", "UK: ;").
@@ -144,8 +153,14 @@ export async function summary(f: JsonFetcher, title: string, accept?: readonly s
   }
   // A lead that does not end a sentence is cut where Wikipedia's extract stopped, and marked so (`sentenceCut`; round eighty-four, A4).
   const kept = sentenceCut(upToSentence(lead.text, SUMMARY_MAX));
+  // The words are of this plant, whatever the title (round 399): an article that opens with another species is not quoted.
+  const fault = accept ? quoteFault(kept.text, [...accept, got]) : null;
+  if (fault) return { status: 'none', detail: faultWords(got, fault) };
   return { status: 'ok', ...(detail ? { detail } : {}), data: { text: kept.text, ...(lead.text.trim().length > SUMMARY_MAX || kept.cut ? { cut: true as const } : {}), url: articleUrl(got), title: got, ...(proof ? { proof } : {}), ...(lead.revision ? { revision: lead.revision } : {}), from: 'lead' as const } };
 }
+
+/** Why an article found for the page is not quoted, as its record says it. */
+export const faultWords = (title: string, fault: NonNullable<ReturnType<typeof quoteFault>>): string => `Wikipedia's article ${title} ${fault === 'nothing' ? 'opens with words that say nothing of the plant' : `opens with another species, ${fault.another}`}: not quoted`;
 
 /**
  * Whether a stored summary's title is one this species may quote: its name, or one of its older names (the binomial of

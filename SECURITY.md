@@ -12,7 +12,8 @@ What is in scope, and what the design promises:
 - Vault keys are 30 symbols (~147 bits) drawn without bias; ids and tokens
   are derived with HKDF-SHA-256; blobs are AES-256-GCM with the vault id and
   purpose as associated data. The scheme is documented at `/about/formats`.
-- The server keeps nothing about you but short-lived counters of requests,
+- Of a visitor who posts nothing and does not sync, the server keeps only
+  short-lived counters of requests,
   bytes stored and new vaults, keyed by your address or its network (an IPv4
   address and its /24, an IPv6 /64 and its /48). Once half a day's new-vault
   places are taken, it also records the networks that took the most of them,

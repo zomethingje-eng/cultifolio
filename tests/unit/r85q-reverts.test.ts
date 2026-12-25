@@ -78,11 +78,13 @@ describe('2. a restore applies a site name bounded, as Settings and the stored s
     try {
       const { applyDeviceSettings, previewDeviceSettings } = await import('$lib/backup/device');
       const { site, SITE_NAME_MAX } = await import('$lib/ui/site.svelte');
-      const file = { site: { lat: 40.38, lon: -80.05, name: 'Mt. Lebanon '.repeat(300_000) } }; // 3.3 MB
-      expect(previewDeviceSettings(file)).toEqual(['location']); // 'site' until round 221 (84.16)
+      const file = { site: { lat: 40.38, lon: -80.05, name: 'Mt. Lebanon '.repeat(300_000), place: 'Mt. Lebanon, Pennsylvania, United States' }, prefs: { referencePhotos: false, botanicalFirst: true } }; // 3.3 MB; the place and the preference since round 399, which found both left out
+      expect(previewDeviceSettings(file)).toEqual(['location', 'preferences']); // 'site' until round 221 (84.16)
       expect(applyDeviceSettings(file)).toContain('location');
       const held = site.current!;
       expect(held.lat).toBe(40.38);
+      expect(held.place).toBe('Mt. Lebanon, Pennsylvania, United States');
+      expect((await import('$lib/ui/prefs.svelte')).prefs.current.botanicalFirst).toBe(true);
       expect(held.name!.length).toBeLessThanOrEqual(SITE_NAME_MAX); // reverted: 3,300,000
       expect(held.name!.endsWith('…')).toBe(true); // cut at a word, and marked
       // What this device stored is the bounded name, and a page that loads reads it so.

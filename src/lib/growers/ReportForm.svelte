@@ -641,7 +641,7 @@
       {:else}
         <li><span class="eyebrow">Now</span>{posted?.held ? `It waits for the editor because its words hold ${posted.held}. ` : ''}You can see it on the species page. Nobody else can yet.</li>
         <li><span class="eyebrow">Once it is read</span>It appears for everyone. This {batch ? "batch's" : "plant's"} page will say so.</li>
-        <li><span class="eyebrow">After your first</span>Your later reports appear at once. A photograph is always looked at first.</li>
+        <li><span class="eyebrow">After your first</span>Your later reports appear at once. A photograph waits for the editor, until the editor trusts your photographs.</li>
       {/if}
     </ol>
     {#if posted?.slug}<a class="btn pri wide" href="/species/{posted.slug}#s-growers">See it on the species page</a>{/if}

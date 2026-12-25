@@ -49,16 +49,16 @@ function labelsShape(v: Record<string, unknown>): Record<string, unknown> | null
   return Object.keys(out).length ? out : null;
 }
 /** The preferences a backup carries, each only where it is one this version keeps; the switches only where they are on. */
-function prefsShape(v: Record<string, unknown>): { referencePhotos: boolean; lengthUnits?: 'mm' | 'in'; noSlash?: true; logOnly?: true; numberFirst?: true } {
-  const on = (k: 'noSlash' | 'logOnly' | 'numberFirst') => (v[k] === true ? { [k]: true } : {});
-  return { referencePhotos: v.referencePhotos === true, ...(v.lengthUnits === 'mm' || v.lengthUnits === 'in' ? { lengthUnits: v.lengthUnits } : {}), ...on('noSlash'), ...on('logOnly'), ...on('numberFirst') };
+function prefsShape(v: Record<string, unknown>): { referencePhotos: boolean; lengthUnits?: 'mm' | 'in'; noSlash?: true; logOnly?: true; numberFirst?: true; botanicalFirst?: true } {
+  const on = (k: 'noSlash' | 'logOnly' | 'numberFirst' | 'botanicalFirst') => (v[k] === true ? { [k]: true } : {});
+  return { referencePhotos: v.referencePhotos === true, ...(v.lengthUnits === 'mm' || v.lengthUnits === 'in' ? { lengthUnits: v.lengthUnits } : {}), ...on('noSlash'), ...on('logOnly'), ...on('numberFirst'), ...on('botanicalFirst') }; // round 399: Botanical names first (round 394) was left out
 }
 const hemiShape = (h: unknown): 'n' | 's' | null => (h === 'n' || h === 's' ? h : null);
 const themeShape = (t: unknown): 'light' | 'dark' | null => (t === 'light' || t === 'dark' ? t : null);
-const siteShape = (s: unknown): { lat: number; lon: number; name?: string } | null => {
-  const o = s as { lat?: unknown; lon?: unknown; name?: unknown } | undefined;
-  const name = o ? siteName(o.name) : null;
-  return o && typeof o.lat === 'number' && typeof o.lon === 'number' && Number.isFinite(o.lat) && Number.isFinite(o.lon) && Math.abs(o.lat) <= 90 && Math.abs(o.lon) <= 180 ? { lat: o.lat, lon: o.lon, ...(name ? { name } : {}) } : null;
+const siteShape = (s: unknown): { lat: number; lon: number; name?: string; place?: string } | null => {
+  const o = s as { lat?: unknown; lon?: unknown; name?: unknown; place?: unknown } | undefined;
+  const name = o ? siteName(o.name) : null, place = o ? siteName(o.place) : null; // the town's region and country (round 396), left out until round 399
+  return o && typeof o.lat === 'number' && typeof o.lon === 'number' && Number.isFinite(o.lat) && Number.isFinite(o.lon) && Math.abs(o.lat) <= 90 && Math.abs(o.lon) <= 180 ? { lat: o.lat, lon: o.lon, ...(name ? { name } : {}), ...(place ? { place } : {}) } : null;
 };
 
 /** What a restore would apply, without applying it: the settings in the file that this device lacks (round twenty-three, 9). */
