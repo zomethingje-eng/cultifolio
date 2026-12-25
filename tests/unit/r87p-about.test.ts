@@ -98,6 +98,7 @@ describe('r87p about 2: the sources are /about/how\'s table, row for row', () =>
     // Round eighty-seven, stage 2 (the integration): the sources the stage-2 agents added to the table.
     "Kew's extinction risk predictions": /^Kew's extinction risk predictions/,
     'CITES Appendices': /^CITES Appendices$/,
+    'IUCN Red List of Threatened Species': /^IUCN Red List of Threatened Species$/, // round 400
     ChromoDB: /^ChromoDB/,
     'WFO Plant List': /^WFO Plant List$/,
     'GRIN Taxonomy': /^GRIN Taxonomy$/,
@@ -126,7 +127,7 @@ describe('r87p about 2: the sources are /about/how\'s table, row for row', () =>
       'Flora e Funga do Brasil': 'Flora e Funga do Brasil', GloNAF: 'GloNAF, the Global Naturalized Alien Flora', EIVE: 'EIVE 1.0',
       CHELSA: 'CHELSA', ETOPO: 'ETOPO 2022', 'NASA POWER': 'NASA POWER', 'Natural Earth': 'Natural Earth', iNaturalist: 'iNaturalist',
       'Wikimedia Commons': 'Wikimedia Commons', Wikidata: 'Wikidata', Wikipedia: 'Wikipedia',
-      "Kew's extinction risk predictions": 'Bachman et al. 2024', 'CITES Appendices': 'The CITES Appendices', ChromoDB: 'ChromoDB',
+      "Kew's extinction risk predictions": 'Bachman et al. 2024', 'CITES Appendices': 'The CITES Appendices', 'IUCN Red List of Threatened Species': 'The IUCN Red List of Threatened Species', ChromoDB: 'ChromoDB',
       'WFO Plant List': 'WFO Plant List', 'GRIN Taxonomy': 'GRIN Taxonomy', OpenAlex: 'OpenAlex', 'Biodiversity Heritage Library': 'Biodiversity Heritage Library'
     };
     const named = [...LICENCE_ROWS.map((r) => r.from), ...listTableCards(LIST_CARDS).map((c) => c.source)];

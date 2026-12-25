@@ -16,15 +16,17 @@
 const PLANT = /\b(plants?|trees?|treelets?|shrubs?|subshrubs?|herbs?|herbaceous|orchids?|cact(?:us|i|uses)|succulents?|grass(?:es)?|seagrass(?:es)?|sedges?|bamboos?|ferns?|flower\w*|vines?|lianas?|palms?|cycads?|conifers?|legumes?|bulb\w*|perennials?|annuals?|gourds?|vegetables?|foxgloves?|horsetails?|quillworts?|clubmoss\w*|lycophytes?|epiphyt\w*|mistletoes?|angiosperms?|botan\w+|[A-Z][a-z]+(?:aceae|oideae)|(?!this |the |its |same |that |a )[a-z]+ family)\b/;
 /** Living things that are not plants, as an article names them. */
 const OTHER = /\b(moths?|beetles?|butterfl(?:y|ies)|crickets?|spiders?|flies|wasps?|snails?|slugs?|mollus[ck]s?|bivalves?|clams?|fish(?:es)?|birds?|bats?|planarians|flatworms?|worms?|insects?|fung(?:us|i)|sponges?|dinosaurs?|crustaceans?|bacteri\w+)\b/;
-const OTHER_GENUS = /\b(?:moth|beetle|butterfly|spider|fly|wasp|snail|mollus[ck]|bivalve|clam|fish|bird|bat|worm|insect|fungus|fungal|sponge|dinosaur|crustacean) (?:genus|family)\b|\b(?:genus|group) of (?:[\w-]+,? ){0,4}(?:moths|beetles|butterflies|crickets|spiders|flies|wasps|snails|slugs|mollus[ck]s|bivalves|clams|fishes|fish|birds|bats|planarians|worms|insects|fungi|sponges|dinosaurs|crustaceans|bacteria)\b/;
+const OTHER_GENUS = /\b(?:gastropod|moth|beetle|butterfly|spider|fly|wasp|snail|mollus[ck]|bivalve|clam|fish|bird|bat|worm|insect|fungus|fungal|sponge|dinosaur|crustacean) (?:genus|family)\b|\b(?:genus|group) of (?:[\w-]+,? ){0,4}(?:moths|beetles|butterflies|crickets|spiders|flies|wasps|snails|slugs|mollus[ck]s|bivalves|clams|fishes|fish|birds|bats|planarians|worms|insects|fungi|sponges|dinosaurs|crustaceans|bacteria)\b/;
 /** An opening line that is a sign to another article, not an article's words. */
 const SIGNPOST = /^(?:For (?:the|other|another|an?)\b|Not to be confused\b|See also\b|This (?:article|page) is about\b)/;
 const VERB = /\b(?:is|are|was|were|has|have|refers?|grows?|occurs?|consists?|contains?|includes?|belongs?|comprises?)\b/;
 const SYNONYM_LINE = /^[^.]{0,80}(?:\.[^.]{0,20})? is (?:a|an|the) (?:\w+ )?synonym of [^.]*\.?$/;
 
 const firstSentence = (t: string): string => t.split(/(?<=[\p{L}\p{N})])\.\s+(?=[\p{Lu}×"“(])/u)[0];
-/** A line that points to another article, or speaks of an animal's genus of the same name: passed over for the paragraph after it. */
-export const pointsAway = (t: string): boolean => SIGNPOST.test(t) || OTHER_GENUS.test(t);
+/** "Stewartia as described by Commerçon is a synonym of Dombeya.", "Encyclia is also a Greek term for …": another use of the name. */
+const OTHER_USE = /^[^.]{0,80}(?:\.[^.]{0,20})? is (?:also (?:a|an|the)|a suppressed name)\b[^.]*\.?$/;
+/** A line that points to another article, or speaks of another use of the name, by an animal's genus or another author: passed over for the paragraph after it. */
+export const pointsAway = (t: string): boolean => SIGNPOST.test(t) || OTHER_GENUS.test(t) || SYNONYM_LINE.test(t) || OTHER_USE.test(t);
 /** Words that say nothing of a plant: none, a line that ends before its verb, a sign to another article, a name and "is a synonym of" another. */
 const saysNothing = (t: string): boolean => !/\p{L}{3}/u.test(t) || (/…$/.test(t) && !VERB.test(t)) || SIGNPOST.test(t) || SYNONYM_LINE.test(t);
 
@@ -44,12 +46,16 @@ export function aboutGenus(text: string, genus: string, family?: string | null, 
   if (!t.includes(own) && !(own.length > 7 && apart(opening, own, 2) <= 2)) return false;
   const first = firstSentence(t);
   if (OTHER.test(first) && !PLANT.test(first)) return false;
-  const plant = PLANT.test(t) || (!!family && t.includes(family));
+  // One of the genus's own species named in full in its first sentence is no other thing (round 400): Cryptocarpus
+  // pyriformis, "salt bush". Further on it is no proof: the soft drink's article names Cola acuminata.
+  const species = !!epithets && [...epithets].some((e) => first.includes(`${own} ${e}`));
+  if (species && !OTHER.test(first)) return true;
+  const plant = PLANT.test(t) || /\bnothogenus\b/.test(t) || (!!family && t.includes(family));
   if (/\b(?:genus|genera|nothogenus)\b/.test(t.slice(0, 300))) return plant && (PLANT.test(t.slice(0, 300)) || !!(family && first.includes(family)) || !OTHER.test(t));
   // No word "genus": the article of the genus's one species, or a line that puts it in a plant family.
   const opens = new RegExp(`^(?:The )?(?:× ?)?${genus.replace(/[^\p{L}-]/gu, '')} (?:× ?)?([\\p{Ll}-]{3,})`, 'u').exec(t);
   if (opens && (epithets ? epithets.has(opens[1]) : plant && !NOT_EPITHET.test(opens[1]))) return true;
-  return PLANT.test(first) && (/[A-Z][a-z]+(?:aceae|oideae)\b|\bin the [a-z]+ family\b/.test(first) || (epithets ? [...epithets].some((e) => first.includes(`${genus} ${e}`)) : first.includes(`${genus} `)));
+  return PLANT.test(first) && ((opening === own && /\b(?:only|sole|single|one) (?:\w+ )?species\b/.test(t)) || /[A-Z][a-z]+(?:aceae|oideae)\b|\bin the [a-z]+ family\b/.test(first) || (epithets ? [...epithets].some((e) => first.includes(`${genus} ${e}`)) : first.includes(`${genus} `)));
 }
 
 /** Letters to change to make one word the other, up to `max`. */

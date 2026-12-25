@@ -35,6 +35,8 @@ export const SOURCES = [
   // Round eighty-seven, stage 2: the four files read offline, and BHL's pages, linked for where a name was published.
   "Kew's extinction risk predictions",
   'CITES Appendices',
+  // Round 400: on the species page since 14 December 2026, and in the footer's count; the two lists had left it out.
+  'IUCN Red List of Threatened Species',
   'ChromoDB',
   'WFO Plant List',
   // Round 298: English common names the search reads where the index did not hold them.

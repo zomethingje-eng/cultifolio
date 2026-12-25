@@ -33,7 +33,9 @@ describe('the sources, both ways', () => {
   it('the brief names every source of the list, and no other', () => {
     // Round 346: the list sources shown in the first wave are a sentence of their own, the brief being at sixty words (r84a).
     const lists = /Its lists also come from (.+?)\. Nothing about a species/.exec(how)![1].split(/, | and (?=[A-Z])/);
-    const brief = [...(/built ahead of time from public data \(([^)]+)\)/.exec(how)![1].split(', ')), ...lists].map((s) => s.trim());
+    // Round 400: and with the Red List the first sentence ran past sixty, so the last of them are a second.
+    const rest = /The rest is from (.+?)\. Its lists/.exec(how)![1].split(/, | and (?=[A-Z])/);
+    const brief = [...(/built ahead of time from public data \(([^)]+)\)/.exec(how)![1].split(', ')), ...rest, ...lists].map((s) => s.trim());
     expect(brief.sort()).toEqual(SOURCES.map((f) => BRIEF[f] ?? f).sort());
     expect(brief).toContain('Natural Earth');
     expect(brief).toContain('Wikidata');

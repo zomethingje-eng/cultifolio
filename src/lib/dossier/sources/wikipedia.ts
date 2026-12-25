@@ -35,6 +35,18 @@ export type LeadsAnswer = {
 export type Lead = { status: 'ok'; title: string; text: string; revision?: number; disambiguation?: boolean } | { status: 'none' };
 
 /**
+ * Whether the line after a line with no full stop begins a sentence of its own (round 400): the article left the stop out
+ * ("… at elevations of 1100–2700 m" / "Allium hymenorhizum has bulbs …"), and the paragraph is whole as it stands. A line
+ * that has not reached its verb is never whole. 45 of the 60 such lines of 25 December 2026 were so; the rest go on
+ * ("… in the mallow family" / "Malvaceae, native to …").
+ */
+function newSentence(line: string, next: string): boolean {
+  if (!/\b(?:is|are|was|were|has|have|grows?|occurs?)\b/.test(line) || /(?:[,;(]|\b(?:and|or|the|a|an|of|in|to|from|by|with|as|near|its?))$/.test(line)) return false;
+  const genus = /^(?:The )?(?:× ?)?(\p{Lu}[\p{Ll}-]+)/u.exec(line)?.[1];
+  return /^(?:It|Its|The|There|This|These|They|Two|Three|Elsewhere|Originally|Common names|Growing|Leaves|Many|\p{Lu}\.) /u.test(next) || (!!genus && next.startsWith(`${genus} `)) || /^\p{Lu}\p{Ll}+ (?:\p{Ll}+ )?(?:is|are|was|has|have|destroys) /u.test(next);
+}
+
+/**
  * The opening paragraph as TextExtracts gives it in plain text: the lead's first paragraph with text, word for word, its
  * brackets kept. TextExtracts takes a pronunciation out of the text and leaves its bracket behind ("Aloe vera () is …",
  * "The papaya (US: ) is …"): such a bracket, left with no words, is closed up, and a label left with nothing after it is
@@ -50,7 +62,7 @@ export function openingParagraph(lead: string): string {
   let at = lines.findIndex((p) => p.length > 0);
   for (let next = at; at >= 0 && pointsAway(lines[at]); at = next) { next = lines.findIndex((p, i) => i > at && p.length > 0); if (next < 0) break; }
   let para = lines[at] ?? '';
-  while (para && !/[.!?…:]["'\u201D\u2019)\]]*$/u.test(para) && lines[at + 1]) para += ` ${lines[++at]}`;
+  while (para && !/[.!?…:]["'\u201D\u2019)\]]*$/u.test(para) && lines[at + 1] && !newSentence(para, lines[at + 1])) para += ` ${lines[++at]}`;
   // A bracket left with nothing but labels and separators once its pronunciation was taken out ("(US: )", "(; Greek)").
   const emptied = (inner: string) => /^\s*listen\s*$/i.test(inner) || inner.replace(/\b(?:[A-Z][A-Za-z]{0,11}|listen|pronounced)\s*:/g, '').replace(/[\s,;:]/g, '') === '';
   // A label whose pronunciation was taken out, with only a separator or the bracket's end after it ("US: ,", "UK: ;").

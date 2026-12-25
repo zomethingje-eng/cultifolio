@@ -35,7 +35,7 @@ export type GenusKnown = { family?: string | null; epithets: ReadonlySet<string>
 /** Where a genus's article may stand: under its name, or, where that name is better known for something else, with "(plant)" or "(genus)" after it. */
 export const genusTitles = (g: string): string[] => [g, `${g} (plant)`, `${g} (genus)`];
 /** A genus asked under all three titles with no article about it: the record says so, and is settled. */
-export const NO_GENUS_ARTICLE = 'no article about the plant genus under its name, with "(plant)" or with "(genus)"';
+export const NO_GENUS_ARTICLE = 'no article that opens on the plant genus under its name, with "(plant)" or with "(genus)"'; // round 400's words: a "no article" of round 399's reader, which stopped at a note on another use of the name, is asked once more
 
 /**
  * Before asking: a settled record is passed by unless `--force`. Round 399: a quotation that is not about the plant genus

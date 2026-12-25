@@ -560,9 +560,10 @@ export async function getGenus(platform: Platform, fetch: Fetch, slug: string, h
   const parse = (x: unknown) => {
     const r = v.safeParse(GenusRecord, x);
     if (!r.success) return null;
-    // Round 399: a quotation that is not about the plant genus (the novel's, on Dracula's page) is not shown.
+    // Round 399: a quotation that is not about the plant genus (the novel's, on Dracula's page) is not shown. One the fill
+    // took since is held to the fuller rule there, with the genus's family and species to read it by (round 400).
     const { summary, ...g } = r.output;
-    return !summary || aboutGenus(summary.text, g.genus) ? r.output : { ...g, status: 'none' as const };
+    return !summary || (g.at ?? '') >= '2026-12-25T04:50' || aboutGenus(summary.text, g.genus) ? r.output : { ...g, status: 'none' as const };
   };
   const store = platform?.env?.STORE;
   if (store) {

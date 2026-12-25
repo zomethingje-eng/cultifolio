@@ -28,6 +28,14 @@ describe('a genus quotation is about the plant genus', () => {
       ['Pseudodictamnus', 'Lamioideae is a subfamily of plants in the family Lamiaceae.']
     ] as const) expect(aboutGenus(t, g), g).toBe(false);
   });
+  it('round 400: one of its own species in the first sentence is proof, further on it is none', () => {
+    const e = (...x: string[]) => new Set(x);
+    expect(aboutGenus('Cryptocarpus pyriformis which is commonly known as salt bush is native to the Galápagos Islands. It is the only species in the genus Cryptocarpus.', 'Cryptocarpus', 'Nyctaginaceae', e('pyriformis'))).toBe(true);
+    expect(aboutGenus('The monotypic genus Anemopsis has only one species, Anemopsis californica, with the common names yerba mansa or lizard tail.', 'Anemopsis', 'Saururaceae', e('californica'))).toBe(true);
+    expect(aboutGenus('Sclerolepis is an aquatic plant native to the eastern United States. It has only one known species, Sclerolepis uniflora.', 'Sclerolepis', 'Asteraceae', e('uniflora'))).toBe(true);
+    expect(aboutGenus('Cola is a carbonated soft drink flavored with vanilla. The name comes from the kola nut (Cola acuminata), which imbues the beverage with caffeine.', 'Cola', 'Malvaceae', e('acuminata'))).toBe(false);
+    expect(aboutGenus('Stevia is a sugar substitute that is about 50 to 300 times sweeter than sugar. It is extracted from the leaves of Stevia rebaudiana.', 'Stevia', 'Asteraceae', e('rebaudiana'))).toBe(false);
+  });
   it('the genus itself is, however its article opens', () => {
     for (const [g, t, e] of [
       ['Dracula', 'Dracula is a genus in the family Orchidaceae. It consists of more than 150 species of orchids.', []],
@@ -62,6 +70,17 @@ describe('the opening paragraph is read whole', () => {
     expect(openingParagraph('Alnus rubra, the red alder,\nis a deciduous broadleaf tree.\nIt grows fast.')).toBe('Alnus rubra, the red alder, is a deciduous broadleaf tree.');
     expect(openingParagraph('Aloe vera () is a succulent.\nAn evergreen perennial, it originates from Arabia.')).toBe('Aloe vera is a succulent.');
     expect(openingParagraph('A heading\n\nIts text.')).toBe('A heading');
+  });
+  it('round 400: a paragraph whose last full stop is missing is not run into the next; one that goes on is', () => {
+    expect(openingParagraph('Allium hymenorhizum is a wild onion. It grows at elevations of 1100–2700 m\nAllium hymenorhizum has bulbs up to 15 mm across.')).toBe('Allium hymenorhizum is a wild onion. It grows at elevations of 1100–2700 m');
+    expect(openingParagraph('Centrolepis strigosa is found in New Zealand and Australia\nIt is an annual tufted herb.')).toBe('Centrolepis strigosa is found in New Zealand and Australia');
+    expect(openingParagraph('Malva thuringiaca is a plant in the mallow family\nMalvaceae, native to eastern Europe.')).toBe('Malva thuringiaca is a plant in the mallow family Malvaceae, native to eastern Europe.');
+    expect(openingParagraph('Vitex altissima is a tree in the family of\nLamiaceae. It is native to India.')).toBe('Vitex altissima is a tree in the family of Lamiaceae. It is native to India.');
+  });
+  it('round 400: a note on another use of the name is passed over', () => {
+    expect(openingParagraph('Stewartia as described by Philibert Commerçon is a synonym of Dombeya.\nStewartia is a genus of flowering plants in the family Theaceae.')).toBe('Stewartia is a genus of flowering plants in the family Theaceae.');
+    expect(openingParagraph('Encyclia is also a Greek term for the Codex Encyclius\n\nEncyclia is a genus of orchids.')).toBe('Encyclia is a genus of orchids.');
+    expect(openingParagraph('Idesia as established by Scopoli is a suppressed name; see Diospyros.\nIdesia is a genus in the family Salicaceae.')).toBe('Idesia is a genus in the family Salicaceae.');
   });
   it('a line about a moth of the same name is passed over', () => {
     expect(openingParagraph('The moth genus Dryopteris is now considered a junior synonym of Oreta.\n\nDryopteris, commonly called the wood ferns, is a fern genus.')).toBe('Dryopteris, commonly called the wood ferns, is a fern genus.');
