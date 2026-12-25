@@ -32,7 +32,7 @@ The bar's top is at 787 px on that screen. At 1280 px the genus went from 552 to
 
 ## A fault found on the way
 
-Where a wet winter has nights below freezing, the sentence named each freezing month as the month after it: "below freezing in February, March and January" for December to February. The months were counted from 1 and read as counted from 0. It is on species pages (the rain rule's reading) and on Compare, and is right in both now. The page's figures and charts were not touched by it.
+Where a wet winter has nights below freezing, the sentence named each freezing month as the month after it: "below freezing in February, March and January" for December to February. The months were counted from 1 and read as counted from 0. It is on species pages (the rain rule's reading) and on Compare, and is right in both now. The page's figures and charts were not touched by it. Counted over all 73,367 pages on 25 December 2026: 2,537 of the 55,771 with a climate read so.
 
 ## The phone's bar
 

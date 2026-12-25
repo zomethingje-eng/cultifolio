@@ -122,7 +122,7 @@ export const ROUNDS: readonly Round[] = [
       "The plants come right after the opening lines, then the regions, then your own collection. A line above the plants takes you to the regions.",
       "Compare draws its charts, tables and seasons in your months or in each habitat's own, and opens in the months you last chose.",
       "On a phone the bar at the foot of the screen stays in sight.",
-      "Corrected: where a rainy winter has freezing nights, the page named each freezing month as the month after it. The charts and figures were right."
+      "Corrected: where a rainy winter has freezing nights, the page named each freezing month as the month after it (2,537 species). The charts and figures were right."
     ]
   },
   {
