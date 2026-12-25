@@ -1,13 +1,13 @@
 <script lang="ts">
   /**
    * A grower's report as a card (round 141; GROWERS round 36): its tag (a loss report edged in the loss colour), its two
-   * chips (its basis, and its state with the age on the day written, so a card never claims a plant alive today), the
+   * chips (its basis, and its state on the day written, so a card never claims a plant alive today), the
    * title put together by rule, the line of who and where, the record's facts, the medium's bar, the grower's words cut
    * at a sentence end, and the photograph where one is live. Only what the report holds is shown; nothing says what the
    * plant needs. The grower's words are text, never run and never made into a link.
    */
   import type { Report } from './report';
-  import { cardTitle, factsLine, stateChip, basisChip, kindTag, causeWords, cutWords, stepWords, settingWords, evidenceLine, wateringsWords, wateringsSpan } from './card';
+  import { cardTitle, factsLine, stateChip, basisChip, kindTag, causeWords, cutWords, wordParts, stepWords, settingWords, evidenceLine, wateringsWords, wateringsSpan } from './card';
   import { partLabel } from '$core/medium';
   import Helpful from './Helpful.svelte';
   import { utcDay } from './card';
@@ -36,7 +36,7 @@
 
   const t = $derived(cardTitle(report));
   const facts = $derived(factsLine(report, temp));
-  const words = $derived(report.words ? (full ? { text: report.words, cut: false } : cutWords(report.words)) : null);
+  const words = $derived(wordParts(report).map((p) => ({ ask: p.ask, text: full ? p.text : cutWords(p.text).text })));
   const share = $derived(report.medium ? (report.medium.pct ?? { all: 100, most: 80, half: 50, some: 25, none: 0 }[report.medium.step] ?? 0) : null);
   const day = (iso: string) => utcDay(iso);
   // Round 187 (65.2): the zone or class is the grower's statement of their site, said as theirs.
@@ -71,7 +71,7 @@
       {#if full && report.medium.why}<p class="small muted">Why this medium: {report.medium.why}</p>{/if}
     {/if}
     {#if causeWords(report)}<p class="small"><b>What they think killed it:</b> {causeWords(report)}</p>{/if}
-    {#if words}<p class="rwords" class:full>{words.text}</p>{/if}
+    {#each words as w}{#if w.ask}<p class="small rask"><b>{w.ask}</b></p>{/if}<p class="rwords" class:full>{w.text}</p>{/each}
     {#if why}<p class="faint small rwhy">{why}</p>{/if}
     {#if helpful != null || (!full && link)}<p class="small rmore">{#if helpful != null}<Helpful {rid} count={helpful} growerId={grower.id} />{/if}{#if !full && link}<a href="/growers/report/{rid}" class="hit">Read the whole report ›</a>{/if}</p>{/if}
   </div>

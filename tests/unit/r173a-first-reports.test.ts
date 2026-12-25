@@ -94,7 +94,7 @@ describe('r173a 4: the log as it is', () => {
     expect(r.evidence).toEqual({ lines: 0 });
     expect(evidenceLine(r)).toBe('no log yet');
     expect(r.status.ageMonths).toBeUndefined();
-    expect(stateChip(r)).toBe('Alive');
+    expect(stateChip(r)).toBe('Alive when written');
     expect(r.since).toBe('2015-03'); // the grower's word, said as theirs
   });
   it('an imported history keeps its span', () => {

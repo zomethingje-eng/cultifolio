@@ -11,6 +11,8 @@
  * wherever it would show (rule 2). Temperatures in °C. Pure.
  */
 import { ALLOWED, NEVER } from './report-lists';
+import { CAUSES, CLIMATE_SETTINGS, RAISED, SETTINGS, SUNS, SUN_SETTINGS, WATERS, type Cause, type Raised, type Setting, type Sun, type Water } from './report-terms';
+export * from './report-terms';
 
 /**
  * The format's version. 2 since round 161 (the look hand-off's 55 e): a report from the record may carry three whole
@@ -23,74 +25,29 @@ import { ALLOWED, NEVER } from './report-lists';
  * in how many years; feeds in the last twelve months; a size then and now; the form, cultivar or field number, only if
  * the grower ticks it; the month of a loss; the water, a mount, the sun; the grower's zone or climate class in every
  * setting, as they state it.
+ *
+ * 4 since round 406: the form asks two questions in two boxes, so a report may hold two texts: `words`, what the grower
+ * does that the habitat's figures would not suggest, and `wrong`, what went wrong or was lost. And `stoodMonths`, how long
+ * the plant has stood in its setting, as the grower answers it. A report of formats 1 to 3 has its one text in `words`,
+ * whatever it is about, and is read and accepted as before.
  */
-export const REPORT_FORMAT = 3;
-export const FORMATS = [1, 2, 3] as const;
+export const REPORT_FORMAT = 4;
+export const FORMATS = [1, 2, 3, 4] as const;
 export const LICENCE = 'CC-BY-4.0';
 
 export type ReportKind = 'growing' | 'loss';
 export type Basis = 'record' | 'memory';
 export type Subject = 'plant' | 'batch';
-export type Setting = 'outdoors' | 'greenhouse' | 'coldframe' | 'windowsill' | 'lights' | 'indoors';
-export type Raised = 'seed' | 'cutting' | 'offset' | 'division' | 'graft' | 'bought';
-export type Cause = 'rot' | 'pests' | 'cold' | 'heat' | 'dry' | 'rooted' | 'scorch' | 'unsure';
-export type Water = 'rain' | 'ro' | 'tap' | 'well';
-export type Sun = 'full' | 'part' | 'shade';
 /** Round 187: what a size is measured as, as the record's Measured lines hold it ($lib/db/types MEASURES). */
 export const SIZE_METRICS = ['diam', 'h', 'spread', 'caudex', 'heads', 'leaves'] as const;
 export type SizeMetric = (typeof SIZE_METRICS)[number];
-
-export const SETTINGS: ReadonlyArray<{ k: Setting; label: string; outside: boolean }> = [
-  { k: 'outdoors', label: 'outdoors', outside: true },
-  { k: 'greenhouse', label: 'in a greenhouse', outside: true },
-  { k: 'coldframe', label: 'in a cold frame', outside: true },
-  { k: 'windowsill', label: 'on a windowsill', outside: false },
-  { k: 'lights', label: 'under lights', outside: false },
-  { k: 'indoors', label: 'indoors', outside: false }
-];
-/**
- * The settings whose report may carry the sun (round 187): outdoors and under glass. Before round 187 these were also the
- * only settings that could carry the climate; the climate is now the grower's statement of their site's zone or class,
- * which tells a reader of a windowsill about winter light and heating too (65.2), so every setting may carry it.
- */
-export const CLIMATE_SETTINGS: ReadonlySet<Setting> = new Set(SETTINGS.filter((s) => s.outside).map((s) => s.k));
-export const SUN_SETTINGS = CLIMATE_SETTINGS;
-export const WATERS: ReadonlyArray<{ k: Water; label: string }> = [
-  { k: 'rain', label: 'rainwater' },
-  { k: 'ro', label: 'RO or distilled' },
-  { k: 'tap', label: 'tap water' },
-  { k: 'well', label: 'well or borehole water' }
-];
-export const SUNS: ReadonlyArray<{ k: Sun; label: string }> = [
-  { k: 'full', label: 'full sun' },
-  { k: 'part', label: 'part shade' },
-  { k: 'shade', label: 'under shade cloth' }
-];
-export const RAISED: ReadonlyArray<{ k: Raised; label: string }> = [
-  { k: 'seed', label: 'from seed' },
-  { k: 'cutting', label: 'from a cutting' },
-  { k: 'offset', label: 'from an offset' },
-  { k: 'division', label: 'from a division' },
-  { k: 'graft', label: 'grafted' },
-  { k: 'bought', label: 'bought as a plant' }
-];
-export const CAUSES: ReadonlyArray<{ k: Cause; label: string }> = [
-  { k: 'rot', label: 'Rot' },
-  { k: 'pests', label: 'Pests' },
-  { k: 'cold', label: 'Cold' },
-  { k: 'heat', label: 'Heat' },
-  { k: 'dry', label: 'Too dry' },
-  { k: 'rooted', label: 'Never rooted' },
-  { k: 'scorch', label: 'Sun scorch' },
-  { k: 'unsure', label: 'Not sure' }
-];
 
 /** A draft as the server takes it (round 173): "d" and 10 to 20 symbols of the grower alphabet (`$lib/growers/key`), so never a record's id, which is longer and holds the device's id. */
 export const DRAFT_SHAPE = /^d[abcdefghjkmnpqrstvwxyz23456789]{10,20}$/;
 export const LIMITS = { words: 1500, caption: 80, cause: 40, draft: 40, name: 120, key: 40 } as const;
 
 export interface Report {
-  format: 1 | 2 | 3;
+  format: 1 | 2 | 3 | 4;
   draft: string;
   kind: ReportKind;
   basis: Basis;
@@ -98,6 +55,8 @@ export interface Report {
   species: { key: string; name: string };
   written: string;
   setting: Setting;
+  /** Round 406: whole months it has stood in that setting, as the grower answers; never worked out from the record. */
+  stoodMonths?: number;
   hemisphere: 'north' | 'south';
   climate?: { koppen?: string; usda?: string };
   raised?: Raised;
@@ -130,6 +89,8 @@ export interface Report {
   medium?: { step: string; pct?: number; parts?: string[]; other?: string; pot?: string; why?: string };
   cause?: Cause | { other: string };
   words?: string;
+  /** Round 406: what went wrong, or what they lost, in its own box. */
+  wrong?: string;
   photo?: { month: string; caption?: string };
   /** Format 2 (round 161): counts from the plant's record on the day written, each only where it is one or more. */
   /** Round 173: and the log's dated lines, how many (`lines`) and the months of the first and the last. */
@@ -140,6 +101,8 @@ export interface Report {
 export { ALLOWED, NEVER };
 /** Round 187: the fields new in format 3; a document of an older format holding one is refused. */
 export const FORMAT_3: readonly (keyof Report)[] = ['waterings', 'dryMonths', 'germination', 'fed', 'size', 'form', 'mounted', 'water', 'sun'];
+/** Round 406: the fields new in format 4. */
+export const FORMAT_4: readonly (keyof Report)[] = ['wrong', 'stoodMonths'];
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
@@ -202,6 +165,8 @@ export function checkReport(doc: unknown): { ok: true; report: Report } | { ok: 
   if (st) return bad('status', st);
   if ((d.status as { lostMonth?: string }).lostMonth != null && ((d.format as number) < 3 || d.kind !== 'loss')) return bad('status', "the month lost is a loss report's, format 3");
   for (const k of FORMAT_3) if (k in d && (d.format as number) < 3) return bad(k, `${k} is format 3's`);
+  for (const k of FORMAT_4) if (k in d && (d.format as number) < 4) return bad(k, `${k} is format 4's`);
+  if ('stoodMonths' in d && !isInt(d.stoodMonths, 1, 1200)) return bad('stoodMonths', 'how long it has stood there is one month to a hundred years');
   if ((d.kind === 'loss') !== ((d.status as { state: string }).state === 'lost')) return bad('status', 'a loss report is of a plant lost, a growing report of one alive');
   if ('light' in d) { const l = shape('light', d.light, { hours: (x) => isNum(x, 0, 24), ppfd: (x) => isNum(x, 0, 3000) }); if (l || !Object.keys(d.light as object).length) return bad('light', l ?? 'an empty light is left out'); }
   if ('watered' in d && (d.format as number) >= 3) return bad('watered', 'format 3 counts waterings by month (waterings)');
@@ -261,7 +226,7 @@ export function checkReport(doc: unknown): { ok: true; report: Report } | { ok: 
     const c = d.cause;
     if (!(oneOf(c, CAUSES.map((x) => x.k)) || !shape('cause', c, { other: (x) => isText(x, LIMITS.cause) }, ['other']))) return bad('cause', 'one of the causes, or a short word of the grower\'s own');
   }
-  if ('words' in d && !isText(d.words, LIMITS.words)) return bad('words', `plain text, ${LIMITS.words} characters at most`);
+  for (const k of ['words', 'wrong'] as const) if (k in d && !isText(d[k], LIMITS.words)) return bad(k, `plain text, ${LIMITS.words} characters at most`);
   if ('photo' in d) { const p = shape('photo', d.photo, { month: isMonth, caption: (x) => isText(x, LIMITS.caption) }, ['month']); if (p) return bad('photo', p); }
   if ('evidence' in d) {
     if ((d.format as number) < 2) return bad('evidence', 'the counts are format 2\'s');

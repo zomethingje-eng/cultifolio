@@ -33,6 +33,8 @@ export const DISCLOSURES: Disclosure[] = [
   ...Array.from({ length: 13 }, (_, n) => ({ file: 'src/routes/about/formats/+page.svelte', cls: 'full in-full', at: 'formats', sel: `details.full.in-full >> nth=${n}` })),
   // Round 210 (80): the rule-read cards fold under one line below Growing it's panels; a card is pressed with that fold open.
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'byrule', at: 'species', sel: 'details#year-by-rule' },
+  // Round 406: the report form's one fold.
+  { file: 'src/lib/growers/ReportForm.svelte', cls: 'figures', at: 'write', sel: 'details#r-figures' },
   // Round 273 (UX-5 5.2): Growers once a report is live; the fixture's registry holds none until a test posts one.
   { file: 'src/routes/growers/+page.svelte', cls: 'wway', at: 'how', sel: 'details#growers-pick', unreached: 'drawn once a report is live; pressed by r273b 1 after it posts one' },
   { file: 'src/routes/growers/+page.svelte', cls: 'wway', at: 'how', sel: 'details#growers-frommem', unreached: 'drawn once a report is live; pressed by r273b 1 after it posts one' },

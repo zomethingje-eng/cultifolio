@@ -169,7 +169,7 @@ export async function handlePost(platform: Platform, fetch: Fetch, getClientAddr
   const ip = clientIp(getClientAddress);
   const now = new Date().toISOString();
   // Round 169: the species' name as the grower wrote it is shown ("Written as") and is read for the hold too.
-  const hold = holdReason(report.words) ?? holdReason(report.species?.name) ?? holdReason(report.photo?.caption) ?? holdReason(report.medium?.why) ?? holdReason(report.medium?.pot) ?? holdReason(report.medium?.other) ?? (typeof report.cause === 'object' ? holdReason(report.cause.other) : null);
+  const hold = holdReason(report.words) ?? holdReason(report.wrong) ?? holdReason(report.species?.name) ?? holdReason(report.photo?.caption) ?? holdReason(report.medium?.why) ?? holdReason(report.medium?.pot) ?? holdReason(report.medium?.other) ?? (typeof report.cause === 'object' ? holdReason(report.cause.other) : null);
   const a = await registry<{ ok: boolean; why?: string; until?: string; rid?: string; state?: string; photo?: string | null; photoGone?: boolean; replaced?: boolean; first?: boolean; grower?: Grower; views?: ViewChange[] }>(platform, { op: 'post', gid: who.gid, hash: who.hash, name, rid: newRid(), key: m.page.key, genus: genusOf(m.page.name) || null, draft: report.draft, hold, photo: !!photo, keepPhoto, day: utcDay(now), ip, net: growersNet(ip), now, perAddress: perAddressOf(platform) });
   if (!a.ok) return refusal(a.why!, a.until);
   const r2 = store(platform);

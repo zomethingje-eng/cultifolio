@@ -7,7 +7,7 @@
   import PlantReportLine from '$lib/growers/PlantReportLine.svelte';
   import MomentOffer from '$lib/growers/MomentOffer.svelte';
   import { plantMoments, restoredWithin, type Moment } from '$lib/growers/moments';
-  import { CAUSES } from '$lib/growers/report';
+  import { CAUSES } from '$lib/growers/report-terms';
   import { backLayer } from '$lib/ui/back-layer.svelte';
   import { sourceLineOf, sourceLineText, readWords } from '$lib/ui/ref/source-line';
   import { climateReason } from '$dossier/range-via';

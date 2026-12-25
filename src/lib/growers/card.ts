@@ -1,17 +1,16 @@
 /**
  * A report's card in words (round 140, used by the desk now and by the species page in round 141; GROWERS round 36):
- * the title put together by rule, never typed (the species, how raised, the setting, how long held); the line of the
+ * the title put together by rule, never typed (the species, how raised, the setting, how long it stood there); the line of the
  * record's facts, each only where held; the grower's words cut at a sentence end near 280 characters. Nothing here says
  * what the plant needs (rule 3); a card shows only what its report holds (rule 2). Temperatures in the reader's unit.
  */
 import type { Report } from './report';
-import { CAUSES, WATERS, SUNS } from './report';
+import { CAUSES, SETTINGS, WATERS, SUNS } from './report-terms';
 import { MEASURES } from '$lib/db/types';
 
 const SETTING_SHORT: Record<string, string> = { outdoors: 'outdoors', greenhouse: 'greenhouse', coldframe: 'cold frame', windowsill: 'windowsill', lights: 'under lights', indoors: 'indoors' };
 const RAISED_SHORT: Record<string, string> = { seed: 'from seed', cutting: 'from a cutting', offset: 'from an offset', division: 'from a division', graft: 'grafted', bought: 'bought as a plant' };
 const STEP: Record<string, string> = { all: 'all mineral', most: 'mostly mineral', half: 'half mineral', some: 'some mineral', none: 'no mineral' };
-const WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** The UTC day of an instant the server stamped (a post's, a change's): the day as the server's log says it. */
@@ -21,25 +20,52 @@ export const settingWords = (s: string) => SETTING_SHORT[s] ?? s;
 export const raisedWords = (r: string) => RAISED_SHORT[r] ?? r;
 export const stepWords = (s: string) => STEP[s] ?? s;
 
-/** An age in months as said on a card: "2 months", "11 months", "1 year", "11 years"; in a title, in words to twelve. */
-export function ageWords(months: number, spelled = false): string {
-  const n = (x: number) => (spelled && x <= 12 ? WORD[x] : String(x));
-  if (months < 12) return `${n(months)} month${months === 1 ? '' : 's'}`;
+/** A length of time as said on a card: "2 months", "11 months", "1 year", "11 years". */
+export function ageWords(months: number): string {
+  if (months < 12) return `${months} month${months === 1 ? '' : 's'}`;
   const y = Math.floor(months / 12);
-  return `${n(y)} year${y === 1 ? '' : 's'}`;
+  return `${y} year${y === 1 ? '' : 's'}`;
 }
 
-/** "Lithops karasmontana, from seed, windowsill, three years": the parts the report holds, in that order. */
+/** Round 406: `since` said as what it is: a plant's month of acquisition, a batch's of sowing or starting; "since" where an older report from memory was asked no more than that. */
+const began = (r: Report) => (r.subject === 'plant' ? (r.basis === 'memory' && r.format < 4 ? 'since' : 'acquired') : r.raised === 'seed' ? 'sown' : 'started');
+export const sinceWords = (r: Report): string | null => (r.since ? `${began(r)} ${mon(r.since)}` : null);
+
+/**
+ * The parts the report holds, in one order. Round 406: how long and where are joined only where the grower said how long
+ * it has stood there, "from seed, 11 years on a windowsill". Else each is said apart, "from seed, acquired Sep 2015 · on
+ * a windowsill now": until then "windowsill, eleven years" gave a windowsill the years the plant had been held.
+ */
 export function cardTitle(r: Report): { name: string; rest: string } {
-  const parts = [r.raised ? raisedWords(r.raised) : '', settingWords(r.setting), r.status.ageMonths != null ? ageWords(r.status.ageMonths, true) : ''].filter(Boolean);
-  return { name: r.species.name, rest: parts.join(', ') };
+  const raised = r.raised ? raisedWords(r.raised) : '';
+  const place = SETTINGS.find((s) => s.k === r.setting)?.label ?? r.setting;
+  const list = (xs: Array<string | null>, by: string) => xs.filter(Boolean).join(by);
+  const rest = r.stoodMonths
+    ? list([raised, `${ageWords(r.stoodMonths)} ${place}`], ', ')
+    : list([list([raised, sinceWords(r)], ', '), r.status.state === 'lost' ? place : `${place} now`], ' · ');
+  return { name: r.species.name, rest };
 }
+
+/**
+ * Round 406: the grower's texts, each with the question it answers (none on a report of formats 1 to 3, whose one text
+ * answers whatever its grower wrote of). A loss report's opens with what went wrong.
+ */
+export function wordParts(r: Report): Array<{ ask: string | null; text: string }> {
+  const lost = r.kind === 'loss', asked = r.format >= 4;
+  const parts = [
+    { ask: asked ? `What they ${lost ? 'did' : 'do'} that the habitat's figures would not suggest` : null, text: r.words ?? '' },
+    { ask: 'What went wrong, or what they lost', text: r.wrong ?? '' }
+  ].filter((p) => p.text);
+  return lost ? parts.reverse() : parts;
+}
+/** The first of them: what a row, a shared link and the front page's card open with. */
+export const leadWords = (r: Report): string | undefined => wordParts(r)[0]?.text;
 
 /** Round 162: a live report's sharing title, its title put together by rule. */
 export const shareTitle = (r: Report) => { const t = cardTitle(r); return t.rest ? `${t.name}, ${t.rest}` : t.name; };
 /** Round 162: its sharing description, the grower's own words cut at a sentence's end near 160 characters, and their credit; the title's words where there are none. */
 export function shareWords(r: Report, name: string): string {
-  const w = r.words?.replace(/\s+/g, ' ').trim() ?? '';
+  const w = leadWords(r)?.replace(/\s+/g, ' ').trim() ?? '';
   let cut = w;
   if (w.length > 170) {
     const ends = [...w.slice(0, 200).matchAll(/[.!?](?=\s|$)/g)].map((m) => m.index! + 1).filter((i) => i >= 60);
@@ -48,8 +74,15 @@ export function shareWords(r: Report, name: string): string {
   }
   return `${cut || shareTitle(r) + '.'} © ${name}, CC BY 4.0.`;
 }
-/** The state chip: "Alive at 6 months", "Lost at 14 months", as of the day written, so a card never claims today. */
-export const stateChip = (r: Report) => `${r.status.state === 'lost' ? 'Lost' : 'Alive'}${r.status.ageMonths != null ? ` at ${ageWords(r.status.ageMonths)}` : ''}`;
+/** The state chip, as of the day written, so a card never claims today. Round 406: no years on it, which read as the setting's beside it. */
+export const stateChip = (r: Report) => (r.status.state === 'lost' ? 'Lost' : 'Alive when written');
+/** Round 406: how long the plant was held, or the batch since its start, in its own words among the facts. */
+export function heldWords(r: Report): string | null {
+  const m = r.status.ageMonths, lost = r.status.state === 'lost';
+  if (m == null) return null;
+  const age = m ? ageWords(m) : 'under a month';
+  return r.subject === 'plant' ? (lost ? `lost after ${age}` : `held ${age} when written`) : `${lost ? 'lost ' : ''}${age} after it was ${began(r)}`;
+}
 export const basisChip = (r: Report) => (r.basis === 'record' ? 'From their record' : 'From memory');
 /**
  * Round 161 (the look hand-off's 55 e), round 173 (64.3): what the log holds, "log from Apr 2019 to Dec 2026 · 1,204
@@ -107,7 +140,10 @@ export function factsLine(r: Report, temp: (c: number) => string): string[] {
   const out: string[] = [];
   if (r.form?.cultivar) out.push(`'${r.form.cultivar.replace(/^'|'$/g, '')}'`);
   if (r.form?.field) out.push(`field number ${r.form.field}`);
-  if (r.since) out.push(`${r.raised === 'seed' ? 'Sown' : 'Since'} ${MON[Number(r.since.slice(5, 7)) - 1]} ${r.since.slice(0, 4)}`);
+  // The title says it where it does not say how long the plant has stood there (round 406).
+  if (r.since && r.stoodMonths) out.push(sinceWords(r)!);
+  const held = heldWords(r);
+  if (held) out.push(held);
   const germ = germinationWords(r);
   if (germ) out.push(germ);
   if (r.count?.alive != null) out.push(`${r.count.alive} plant${r.count.alive === 1 ? '' : 's'}`);
@@ -173,7 +209,9 @@ export function reportText(r: Report, o: { name: string; posted: string; updated
   const ev = evidenceLine(r);
   if (ev) facts.push(ev);
   if (facts.length) lines.push(facts.join(' · '));
-  if (r.words?.trim()) lines.push('', r.words.trim(), '');
+  const said = wordParts(r);
+  for (const p of said) lines.push('', ...(p.ask ? [`${p.ask}:`] : []), p.text.trim());
+  if (said.length) lines.push('');
   lines.push(`© ${o.name}, CC BY 4.0 · posted ${utcDay(o.posted)}${o.updated ? `, updated ${utcDay(o.updated)}` : ''} · Cultifolio`, o.url);
   return lines.join('\n');
 }

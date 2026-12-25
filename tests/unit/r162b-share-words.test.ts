@@ -13,7 +13,7 @@ const base = (o: Partial<Report> = {}): Report => ({ format: 2, draft: 'dbpppppp
 
 describe('r162b: a report shared', () => {
   it('its title is the card\'s, by rule', () => {
-    expect(shareTitle(base())).toBe('Copiapoa cinerea, from seed, greenhouse, three years');
+    expect(shareTitle(base())).toBe('Copiapoa cinerea, from seed · in a greenhouse now'); // round 406
   });
   it('short words whole, with the credit', () => {
     expect(shareWords(base({ words: 'Pure pumice, watered weekly in summer.' }), 'Sample Grower')).toBe('Pure pumice, watered weekly in summer. © Sample Grower, CC BY 4.0.');
@@ -27,6 +27,6 @@ describe('r162b: a report shared', () => {
     expect(d.endsWith('© Sample Grower, CC BY 4.0.')).toBe(true);
   });
   it('no words: the title, then the credit', () => {
-    expect(shareWords(base(), 'Sample Grower')).toBe('Copiapoa cinerea, from seed, greenhouse, three years. © Sample Grower, CC BY 4.0.');
+    expect(shareWords(base(), 'Sample Grower')).toBe('Copiapoa cinerea, from seed · in a greenhouse now. © Sample Grower, CC BY 4.0.');
   });
 });

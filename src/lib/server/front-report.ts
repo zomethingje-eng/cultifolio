@@ -16,7 +16,7 @@
 import { lists, speciesCards } from './growers-read';
 import type { Card } from './growers-do';
 import type { Report } from '$lib/growers/report';
-import { cardTitle, kindTag, utcDay, basisChip, stateChip, settingWords, evidenceLine, factsLine, mediumWords, causeWords, cutWords } from '$lib/growers/card';
+import { cardTitle, kindTag, utcDay, basisChip, stateChip, settingWords, evidenceLine, factsLine, mediumWords, causeWords, cutWords, leadWords } from '$lib/growers/card';
 import type { Platform } from './dossiers';
 
 export type ListedReport = { rid: string; gid: string; key: string; posted: string; updated: string | null };
@@ -69,7 +69,7 @@ export function frontCard(c: Card, temp: (c: number) => string): FrontCard {
     facts: factsLine(r, temp),
     medium: mediumWords(r),
     cause: causeWords(r),
-    words: r.words ? cutWords(r.words).text : null
+    words: leadWords(r) ? cutWords(leadWords(r)!).text : null
   };
 }
 

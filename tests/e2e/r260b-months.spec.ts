@@ -23,6 +23,7 @@ async function chips(page: Page, sel: string) {
 test('r260b-months 1: at 1280 px each month picker is one row of twelve', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/growers/write?species=welwitschia-mirabilis'); await ready(page);
+  await page.locator('#r-figures > summary').click(); // round 406: the months are in the one fold
   for (const sel of PICKERS) {
     const c = await chips(page, sel);
     expect(c.map((x) => x.t)).toEqual(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
@@ -37,6 +38,7 @@ test('r260b-months 1: at 1280 px each month picker is one row of twelve', async 
 test('r260b-months 2: at 390 px two rows of six, each chip at least 44 px tall @phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/growers/write?species=welwitschia-mirabilis'); await ready(page);
+  await page.locator('#r-figures > summary').click(); // round 406: the months are in the one fold
   for (const sel of PICKERS) {
     const c = await chips(page, sel);
     expect(c).toHaveLength(12);
@@ -51,6 +53,7 @@ test('r260b-months 2: at 390 px two rows of six, each chip at least 44 px tall @
 
 test('r260b-months 3: the pickers\' legends are set as the other field labels are', async ({ page }) => {
   await page.goto('/growers/write?species=welwitschia-mirabilis'); await ready(page);
+  await page.locator('#r-figures > summary').click(); // round 406: the months are in the one fold
   const look = (sel: string) => page.locator(sel).first().evaluate((e) => { const s = getComputedStyle(e); return [s.textTransform, s.fontSize, s.fontWeight, s.letterSpacing, s.color].join(' '); });
   const label = await look('label.field:has(#m-setting) > span');
   for (const sel of PICKERS) expect(await look(`${sel} > legend`), sel).toBe(label);

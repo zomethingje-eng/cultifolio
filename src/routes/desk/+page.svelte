@@ -24,7 +24,7 @@
   import { onMount } from 'svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import { desk, deskPassphrase, keepDeskPassphrase } from '$lib/growers/client';
-  import { cardTitle, factsLine, mediumWords, causeWords, kindTag, utcDay, basisChip, evidenceLine } from '$lib/growers/card';
+  import { cardTitle, factsLine, mediumWords, causeWords, wordParts, kindTag, utcDay, basisChip, evidenceLine } from '$lib/growers/card';
   import { TRUST_OFFER_AFTER } from '$lib/growers/limits';
   import { tick } from 'svelte';
   import { units } from '$lib/ui/units.svelte';
@@ -212,12 +212,12 @@
         {#if factsLine(r, t).length}<p class="small muted">{factsLine(r, t).join(' · ')}</p>{/if}
         {#if mediumWords(r)}<p class="small muted">Medium: {mediumWords(r)}</p>{/if}
         {#if causeWords(r)}<p class="small muted">Cause: {causeWords(r)}</p>{/if}
-        {#if r.words}<p class="dwords">{r.words}</p>{/if}
+        {#each wordParts(r) as p}{#if p.ask}<p class="small muted">{p.ask}:</p>{/if}<p class="dwords">{p.text}</p>{/each}
         {#if r.photo?.caption}<p class="small muted">Photograph: {r.photo.caption}</p>{/if}
         {#if row.was?.report}{@const w = row.was.report}
           <div class="dwas"><p class="small"><b>Before the change</b> of {row.updated ? utcDay(row.updated) : ''}, as posted on {utcDay(row.was.at)}:</p>
             {#if factsLine(w, t).join(' · ') !== factsLine(r, t).join(' · ')}<p class="small muted">{factsLine(w, t).join(' · ')}</p>{/if}
-            {#if w.words !== r.words}<p class="dwords">{w.words ?? '(no words)'}</p>{:else}<p class="small faint">The words are the same.</p>{/if}</div>
+            {#if w.words !== r.words || w.wrong !== r.wrong}{#each wordParts(w) as p}<p class="dwords">{p.text}</p>{:else}<p class="dwords">(no words)</p>{/each}{:else}<p class="small faint">The words are the same.</p>{/if}</div>
         {/if}
       {:else}<p class="small muted">The document could not be read.</p>{/if}
       {#if row.state === 'held' && row.held}<p class="small muted">Held because its words contain {row.held}.</p>{/if}

@@ -4,7 +4,7 @@
  * Pure over a card as the registry hands it, so the words are tested apart from the page.
  */
 import type { Report } from './report';
-import { basisChip, settingWords, utcDay } from './card';
+import { basisChip, leadWords, settingWords, utcDay } from './card';
 
 export type LatestRow = { rid: string; species: string; tag: string; grower: string; where: string; day: string; opening: string | null };
 
@@ -26,6 +26,6 @@ export function latestRow(c: { rid: string; report: unknown; grower: { name: str
     grower: c.grower.name,
     where: `${settingWords(r.setting)}, ${r.hemisphere}ern hemisphere`,
     day: utcDay(c.updated ?? c.posted),
-    opening: openingLine(r.words)
+    opening: openingLine(leadWords(r))
   };
 }

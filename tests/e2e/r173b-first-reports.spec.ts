@@ -83,6 +83,7 @@ test('r173b 2: the setting is read along the space\'s path, and asked where the 
   await page.locator('#r-preview').click();
   await expect(page.locator('#r-msg')).toContainText('Say where it grows');
   await page.locator('#r-setting').selectOption('windowsill');
+  await page.locator('#r-words').fill('Kept dry in winter.'); // round 406: this record holds nothing to say, and an empty report is refused
   await page.locator('#r-preview').click();
   await expect(page.locator('#r-msg')).toHaveCount(0);
 });

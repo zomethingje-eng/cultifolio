@@ -12,7 +12,7 @@
  * tiles more: Germination (up of sown across the sowings that say both) and First flowered (from seed).
  */
 import type { Report, Setting } from './report';
-import { SETTINGS, CAUSES } from './report';
+import { SETTINGS, CAUSES } from './report-terms';
 
 export const SHOW_FROM = 3;
 

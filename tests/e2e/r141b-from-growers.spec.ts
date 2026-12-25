@@ -93,8 +93,8 @@ test('r141b 2: one report: the sentence, the card, the guide and "How this works
   await expect(page.locator('#growers-count')).toContainText('1 report from 1 grower.');
   await expect(page.locator('#growers-count')).toContainText('Counts across growers appear here from the third report.');
   const card = page.locator(`#report-${a.rid}`);
-  await expect(card).toContainText('Welwitschia mirabilis, from seed, greenhouse, three years');
-  await expect(card).toContainText('Alive at 3 years');
+  await expect(card).toContainText('Welwitschia mirabilis, from seed, acquired May 2023 · in a greenhouse now');
+  await expect(card).toContainText('Alive when written');
   await expect(card).toContainText('From their record');
   await expect(page.locator('#growers-guide')).toContainText('None covers this species.');
   await expect(page.locator('#growers-how')).toContainText('There are no comments');

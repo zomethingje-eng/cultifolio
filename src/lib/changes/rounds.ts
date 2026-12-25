@@ -115,6 +115,27 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 407,
+    date: '2026-12-25',
+    reader: "A genus's and a region's page show their plants first, and Compare can draw the year in your months.",
+    lines: [
+      "The plants come right after the opening lines, then the regions, then your own collection. A line above the plants takes you to the regions.",
+      "Compare draws its charts, tables and seasons in your months or in each habitat's own, and opens in the months you last chose.",
+      "On a phone the bar at the foot of the screen stays in sight.",
+      "Corrected: where a rainy winter has freezing nights, the page named each freezing month as the month after it. The charts and figures were right."
+    ]
+  },
+  {
+    n: 406,
+    date: '2026-12-25',
+    reader: "A grower's report takes two questions to write: what you do, and what went wrong. The figures are optional.",
+    lines: [
+      "The form asks where the plant grew, how long it has stood there, and the two questions. Either answer is enough to post.",
+      "Every other field is in one fold, open already where your plant's record fills it.",
+      "A report's title joins years and a place only where the grower says how long the plant stood there."
+    ]
+  },
+  {
     n: 405,
     date: '2026-12-25',
     reader: "A plant's range is given in Kew's own words where it is wide, and Changes opens with what may need your attention.",
