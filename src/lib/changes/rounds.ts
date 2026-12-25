@@ -132,7 +132,7 @@ export const ROUNDS: readonly Round[] = [
     lines: [
       "The form asks where the plant grew, how long it has stood there, and the two questions. Either answer is enough to post.",
       "Every other field is in one fold, open already where your plant's record fills it.",
-      "A report's title joins years and a place only where the grower says how long the plant stood there."
+      "A report's title joins years and a setting only where the grower says how long the plant stood there."
     ]
   },
   {
