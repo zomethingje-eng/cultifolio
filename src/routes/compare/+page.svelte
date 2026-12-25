@@ -567,6 +567,7 @@
     .cmpfoot { display: block; margin: 10px 0 0; color: var(--ink2); }
     .cmpfoot p { margin: 4px 0; overflow-wrap: anywhere; }
     .cmpfoot .who { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .cmpfoot .who a { white-space: nowrap; flex: none; } /* round 407: "Remove" stood broken over two lines beside a long name */
     .cmpwrap.under { display: flex; flex-direction: column; align-items: stretch; }
     .cmpwrap.under > :global(*) { min-width: 0; }
     .cmpwrap.under > .picker { order: 1; max-width: none; margin-top: 18px; }

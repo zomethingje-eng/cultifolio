@@ -38,6 +38,8 @@ Where a wet winter has nights below freezing, the sentence named each freezing m
 
 It stays in sight on the way down a page. The hiding, what followed it (the Compare pill's slide, the focus helper's measure of a bar on its way) and its motion are removed. Sheets, the pill, the select bar and messages stand over it, as they did while it showed.
 
+"Remove", under a comparison on a phone, was broken over two lines beside a long name. It stands on one.
+
 ## For /changes
 
 - A genus's and a region's page show the plants right after the opening lines, then the regions, then your own collection. A line above the plants takes you to the regions.
