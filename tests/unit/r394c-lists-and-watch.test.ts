@@ -53,6 +53,6 @@ describe('r394c 3: a night to come', () => {
 });
 describe('r394c 4: the share of the rain', () => {
   it('is the months\' own', () => {
-    expect(ruleWords({ season: 'winter', rest: [], rule: 'rain', grow: [11, 12, 1], share: 83 })).toContain('83% of the year\'s rain falls in');
+    expect(ruleWords({ season: 'winter', rest: [], rule: 'rain', grow: [11, 12, 1], share: 83 })).toContain('83% of the twelve typical months\' rain falls in');
   });
 });
