@@ -23,7 +23,7 @@
   const year = $derived.by(() => {
     const m = /^No rainy season read(?:; the cooler months are (.+)|, and an even temperature)$/.exec(today.year ?? '');
     if (!m) return today.year;
-    return `Under ${rain(120, units.current)} of rain a year, so no rainy season is named. ${m[1] ? `The cooler months are ${m[1]}` : 'The temperature is even'}`;
+    return `No rainy season is named where the year brings under ${rain(120, units.current)}. ${m[1] ? `The cooler months are ${m[1]}` : 'The temperature is even'}`;
   });
   /** The front page's own plant (round 371), or the day's standing in for it. */
   const chosen = $derived(today.chosen);

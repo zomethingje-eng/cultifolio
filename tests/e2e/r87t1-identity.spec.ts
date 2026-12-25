@@ -47,12 +47,12 @@ test('r87t1 1: a plant given away is kept, listed under No longer held, and rest
   await page.locator('#deacc-reason').selectOption('given');
   await page.locator('#deacc-note').fill('to the society plant sale');
   await page.locator('#deacc-save').click();
-  await expect(page.locator('.toast')).toContainText('2026-0031 is no longer held (given away); its record is kept.');
-  await expect(page.locator('#no-longer-held')).toContainText(`No longer held since ${localDay(0)}: given away. to the society plant sale`);
-  await expect(page.locator('.tl')).toContainText('No longer held: given away; to the society plant sale');
+  await expect(page.locator('.toast')).toContainText('2026-0031 is no longer held (given away or sold); its record is kept.');
+  await expect(page.locator('#no-longer-held')).toContainText(`No longer held since ${localDay(0)}: given away or sold. to the society plant sale`);
+  await expect(page.locator('.tl')).toContainText('No longer held: given away or sold; to the society plant sale');
   await expect(page.locator('h1.sci')).toContainText('Aloe vera'); // the page stays
   await page.goto('/plants/gone'); await ready(page);
-  await expect(page.locator('#gone-given')).toHaveText('Given away');
+  await expect(page.locator('#gone-given')).toHaveText('Given away or sold');
   const row = page.locator('.gonelist tr', { hasText: '2026-0031' });
   await expect(row).toContainText('to the society plant sale');
   await expect(row).toContainText(localDay(0));
@@ -60,7 +60,7 @@ test('r87t1 1: a plant given away is kept, listed under No longer held, and rest
   await expect(page).toHaveURL(/\/plants\/2026-0031$/);
   await page.locator('#restore-held').click();
   await expect(page.locator('#no-longer-held')).toHaveCount(0);
-  await expect(page.locator('.tl')).toContainText(`Held again (it was recorded as given away on ${localDay(0)})`);
+  await expect(page.locator('.tl')).toContainText(`Held again (it was recorded as given away or sold on ${localDay(0)})`);
   await page.goto('/plants/gone'); await ready(page);
   await expect(page.locator('#gone-empty')).toBeVisible();
 });

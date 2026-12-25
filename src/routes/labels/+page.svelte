@@ -308,7 +308,7 @@
           const line = careLine({ scientific: a.taxonName, climateStatus: d && recordsUnchecked(d) ? 'unchecked' : d?.climate.status, family: d?.name.family, months: d?.climate.status === 'ok' ? d.climate.months : null, extremes: d?.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, extremesStatus: d?.climate.status === 'ok' ? d.climate.extremesStatus : null, lat: d?.habitatLat ?? null, units: units.current }, { readerLat: lat });
           // A cf. or aff. plant is not that species: its care line says whose care it borrows (round sixty-two; A21).
           const p = parseName(a.taxonName);
-          const asFor = line && line !== 'climate not checked' && line !== 'climate not asked' && line !== 'climate pending' && p.qualifier && p.epithet ? `as for ${p.genus.charAt(0)}. ${p.epithet}: ` : '';
+          const asFor = line && line !== 'climate not checked' && line !== 'climate pending' && p.qualifier && p.epithet ? `as for ${p.genus.charAt(0)}. ${p.epithet}: ` : '';
           care[a.id] = asFor + line; // one key, not a copy of the map per answer (round fifty-one, 5)
           careRead[a.id] = sheetReadRow(d); // round 311: its species' day read, for the care lines' line
         }).catch(() => { done(); care[a.id] = null; });

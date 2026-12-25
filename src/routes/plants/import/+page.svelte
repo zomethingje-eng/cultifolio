@@ -974,6 +974,7 @@
   .maprow select { min-height: var(--tap); }
   /* --ink2: --ink3 at 12 px was 4.05:1 on the card (round sixty-one; the accessibility review, 12). */
   .eg { display: flex; gap: 8px; overflow: hidden; white-space: nowrap; font-size: var(--fs-sm); color: var(--ink2); }
+  .eg span + span::before { content: '· '; } /* round 405: three samples ran together as one */
   .eg span { overflow: hidden; text-overflow: ellipsis; max-width: 12rem; }
   .cols { list-style: none; margin: 4px 0; padding: 0; columns: 16rem; }
   #imp-sheet:focus, #imp-undo-ask:focus { outline: none; }

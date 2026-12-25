@@ -30,6 +30,7 @@ import { regionSvg, worldSvg, mapPoints, mapFiles } from '$lib/map/still';
 import { cultigenOf } from '$core/cultigen';
 import { LABEL_AT } from '$lib/map/region-labels';
 import { unitName } from '$core/regions';
+import { rangeSaid } from '$lib/ui/ref/identity-words';
 import { drawOnce } from '$lib/server/drawn';
 import { getRedList } from '$lib/server/redlist';
 import { getLists } from '$lib/server/lists';
@@ -473,6 +474,8 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     wasVariety: asVariety,
     /** The old name is a variety of a binomial the record lists as an older name of this species. */
     wasOfOlder: ofOlder,
+    /** Round 405: the native range in words, and the line under the names, made here so the page's script carries neither. */
+    range: rangeSaid(d.distribution.native.map((r) => unitName(r.name)), d.distribution.kew),
     units: unitsFor(cookies, request),
     // The grower's hemisphere, when their site has been saved on this device: seeds the months before the site store loads.
     hemiLat: cookies.get('cultifolio.hemi') === 's' ? -1 : cookies.get('cultifolio.hemi') === 'n' ? 1 : null,

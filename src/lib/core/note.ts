@@ -70,7 +70,7 @@ export function careParts(input: SheetInput, o: NoteOpts = {}): string[] {
   // A climate that was not checked (the source refused when the page was built) is said so, never printed as the blank a
   // species with no climate gets: the label follows the same refusal rule as the pages (round fifteen, 5).
   if (input.climateStatus === 'refused') return ['climate not checked'];
-  if (input.climateStatus === 'unchecked') return ['climate not asked']; // GBIF's records not asked (round eighty-five, S9: the glossary's word)
+  if (input.climateStatus === 'unchecked') return []; // GBIF's records not asked: a label prints nothing of it (round 405); the plant's page says it
   if (input.climateStatus === 'pending') return ['climate pending']; // a build still to run is not a refusal (round fifty-two, 6)
   const { rows, year } = cultivationSheet(input);
   if (!rows.length) return [];

@@ -271,7 +271,6 @@
           <div class="plines">
             <p>{rainSay(yr.mm, units)} a year, {yr.cells ? 'median across the range' : 'monthly medians added'}{six.rain.p10 != null && six.rain.p90 != null ? `, ${rain(six.rain.p10, units)}–${rain(six.rain.p90, units)}` : ''}.</p>
             {#if yr.cells && addedMm != null && Math.abs(addedMm - yr.mm) > 0.1 * yr.mm}<p id="rain-added">The month-by-month year below adds to {rainSay(addedMm, units)}, the twelve monthly medians added. The figure above is the middle of the places' own yearly totals, so the two need not agree.</p>{/if}
-            <p id="rain-pot">Rain where it grows wild, not a measure for a pot.</p>
             {#if season}<p>{season.head}, {season.months}{six.rain.dryMonths ? `; ${six.rain.dryMonths} month${six.rain.dryMonths === 1 ? '' : 's'} under ${ruleRain(5, units)}` : ''}.</p>{:else if six.rain.dryMonths}<p>{six.rain.dryMonths} month{six.rain.dryMonths === 1 ? '' : 's'} under {ruleRain(5, units)}.</p>{/if}
             {#if year}<p id="rain-rule">{year.fog ? `No rainy season is named where the median year brings under ${ruleRain(FOG_RAIN_MM, units)}.` : year.spread ? "The rainy season is the fewest months that hold 70% of the twelve typical months' rain. Here that takes eight or more, so none is named." : "The rainy season is the fewest months that hold 70% of the twelve typical months' rain."}</p>{/if}
             <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}</p>
@@ -330,6 +329,7 @@
 {/snippet}
 {#snippet bar(k: K)}{@const p = places?.of[k]}{#if p}<span class="pbar" aria-hidden="true"><span style:left="{p.at}%"></span></span><span class="vh">{p.words}</span>{/if}{/snippet}
 {#snippet working(k: K)}
+  {#if k === 'rain'}<p id="rain-pot">Rain where it grows wild, not a measure for a pot.</p>{/if}
   {#if places?.of[k]}<p class="among" id="among-{k}">{places.of[k]!.words}</p>{/if}
   {@render steps(k)}
   {@render facts(k)}

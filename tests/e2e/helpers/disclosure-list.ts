@@ -79,6 +79,8 @@ export const DISCLOSURES: Disclosure[] = [
   // Round 393: the fields a sheet gave no column to, and the review's columns with their filled and blank cells.
   { file: 'src/routes/plants/import/+page.svelte', cls: 'full', at: 'import-sheet', sel: '#imp-more-fields' },
   { file: 'src/routes/plants/import/+page.svelte', cls: '', at: 'import-sheet', sel: '#imp-columns' },
+  // Round 405: /changes folds its rounds by month, one `<details>` in the source; the second month is closed as the page opens.
+  { file: 'src/routes/changes/+page.svelte', cls: 'month', at: 'changes', sel: 'details.month >> nth=1' },
   // Round 399: what a corrected sheet changes on the plants here, or leaves, folded past five of them.
   { file: 'src/routes/plants/import/+page.svelte', cls: 'updfold', at: 'import-sheet', sel: 'details.updfold', unreached: 'drawn once a sheet differs from more than five plants held; pressed by r399b-import-update 2' },
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab', at: 'plant', sel: '#habitat' },

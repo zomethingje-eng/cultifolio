@@ -25,7 +25,7 @@ test('r358b 1: what the site is, once; "Got it" puts it away for the next page, 
   await page.goto(PAGE); await ready(page);
   const stance = page.locator('#stance');
   await expect(stance).toBeVisible();
-  await expect(stance).toHaveText(/^Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it\. It gives no care advice of its own\. What growers did is in their own reports\.\s*Got it$/);
+  await expect(stance).toHaveText(/^Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it\. It gives no care advice of its own\. What growers did belongs in their own reports, each signed\.\s*Got it$/);
   await stance.getByRole('button', { name: 'Got it' }).click();
   await expect(stance).toHaveCount(0);
   expect(await key(page, 'cultifolio.stanceSeen')).toBe('1');
