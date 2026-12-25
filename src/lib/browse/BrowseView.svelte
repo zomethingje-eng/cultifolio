@@ -116,7 +116,9 @@
   }
 </script>
 
-<div class="bv">
+<!-- Narrowed to the grower's own species (or the others), a link fetched ahead of a press would name one of theirs to the
+     server: nothing here is fetched ahead then, as on every list of the reader's own plants (round 407). -->
+<div class="bv" data-sveltekit-preload-data={mine && lens && lens.show !== 'all' ? 'off' : undefined}>
   <div class="phonebar">
     <!-- Round 214 (the owner's rule of 6 December 2026, b): until the page has started, Filters is a link to the rail, which
          the phone's style shows while it is the address's target; the rail is a form with its own Show. Once started, the

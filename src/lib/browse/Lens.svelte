@@ -35,7 +35,7 @@
      what varies (the plants, next door, the notes) is behind "Your plants here", opened only by the reader. -->
 {#if ls.status === 'opening' || ls.status === 'reading' || (ls.status === 'ready' && l)}
   {@const done = ls.status === 'ready' && !!l}
-  <section class="lens" class:opening={ls.status === 'opening'} aria-labelledby="lens-h" aria-busy={done ? undefined : 'true'}>
+  <section class="lens" data-sveltekit-preload-data="off" class:opening={ls.status === 'opening'} aria-labelledby="lens-h" aria-busy={done ? undefined : 'true'}>
     <div class="hd">
       <h2 id="lens-h" class="sec">In your collection now</h2>
       <button type="button" class="linkish" aria-pressed={!ls.on} disabled={!done} onclick={() => { ls.on = !ls.on; ls.show = 'all'; }}>{ls.on ? 'Turn the lens off' : 'Turn the lens on'}</button>

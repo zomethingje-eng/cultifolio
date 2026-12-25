@@ -77,6 +77,8 @@ test("r407b 3: the lens moves nothing over it; Yours goes up to the plants and s
   await expect(page.locator('ul.tiles li')).toHaveCount(1);
   const line = page.locator('#bv-lens-show'), all = line.getByRole('button', { name: 'Show all' });
   await expect(line).toContainText('Of this page of results, only the species you grow.');
+  // The page comes up under a resting pointer: the species left is the grower's own, so it is not fetched ahead of a press.
+  expect(await page.locator('ul.tiles li a').first().evaluate((e) => e.closest('[data-sveltekit-preload-data]')!.getAttribute('data-sveltekit-preload-data'))).toBe('off');
   await expect(all).toBeFocused();
   await expect(all).toBeInViewport({ ratio: 1 });
   const over = await all.evaluate((e) => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
