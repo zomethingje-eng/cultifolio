@@ -982,6 +982,8 @@
   /* Round 273 (UX-5 amendment 11): Growers and Compare in the bar from 1,200 px; below that they stay under More. */
   #topbar .topseg > a.wide { display: none; }
   @media (min-width: 1200px) { #topbar .topseg > a.wide { display: inline-flex; } }
+  /* Round 405: in the example its pill takes their room (the bar ran 35 px past a 1200 to 1366 px window); they are under More. */
+  :global(html[data-demo]) #topbar .topseg > a.wide { display: none; }
   /* The two places take 150 px of the bar, which the trail and the search field share by shrinking: the trail gives a
      quarter of its share, so a species' name keeps 88 px of the 108 it had (51 at an even share; r85u's W14 asks 60). */
   @media (min-width: 1200px) { #topbar .crumb { flex-shrink: 0.25; } }

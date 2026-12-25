@@ -43,7 +43,7 @@ describe('r87t1 sheet 1: written and read back', () => {
     const row = (no: string) => Object.fromEntries(head.map((h, i) => [h, sheet.find((r) => r[0] === no)![i]]));
     expect(row('2026-0012')).toMatchObject({ accsta: 'C', prot: 'W', prohis: 'SA', cnam: 'Brack, S.', cid: '829', 'field code': 'SB', cdat: '198511', idql: 'cf.', rkql: 'S', vlev: '2', vnam: 'Hunt, D.', vdat: '20190307', ex: 'ex Devon, ex Mesa Garden', clone: 'A', 'item of': '' });
     expect(row('2026-0012/A')['item of']).toBe('2026-0012');
-    expect(row('2026-0013')).toMatchObject({ accsta: 'T', 'no longer held': 'given away', 'no longer held on': '2026-05-01', 'no longer held note': 'to the club sale', status: 'archived' });
+    expect(row('2026-0013')).toMatchObject({ accsta: 'T', 'no longer held': 'given away or sold', 'no longer held on': '2026-05-01', 'no longer held note': 'to the club sale', status: 'archived' });
   });
   it('the import reads each field back to the record as it was, and puts nothing in the notes', () => {
     expect(detectHeader(sheet)).toBe(true);

@@ -114,7 +114,7 @@ test('r62g 5: a second run of the same sheet adds nothing again, numbered or not
   await page.locator('#imp-check').click();
   await page.locator('#imp-review-h').waitFor();
   await expect(page.locator('#imp-done-lines')).toContainText('2 lines were imported before');
-  await expect(page.locator('#imp-add')).toContainText('Add 0 plants');
+  await expect(page.locator('#imp-add')).toHaveCount(0); // "Add 0 plants" until round 403
 });
 
 test('r62g 6: no request a plant page makes carries a Referer (A1, rule 4)', async ({ page }) => {

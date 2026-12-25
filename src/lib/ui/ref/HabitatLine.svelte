@@ -28,7 +28,7 @@
   import { onMount } from 'svelte';
   import UnitSwitch from './UnitSwitch.svelte';
   import Sheet from '$lib/ui/kit/Sheet.svelte';
-  import { barsLine, placeWords, type Places } from './position-words';
+  import type { SaidPlaces } from './position-words';
   import { fromRecords } from '$core/few-records';
   import { howWeKnow, placeSteps, recordSteps, type SourceIn } from './sourcing';
   type M = { tmax: number; tmin: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number };
@@ -69,8 +69,8 @@
     trust?: string | null;
     /** Round 358: the record's own counts, for "How we know" and the sheet under each figure (`sourcing.ts`); the species page's to give. */
     source?: SourceIn | null;
-    /** Round 361: where each figure sits among the species that have it (`placesOf`); null until the corpus holds the table. */
-    places?: Places | null;
+    /** Round 361: where each figure sits among the species that have it (`placesOf`), in the server's words (`saidPlaces`, round 404), or why it has none; null until the corpus holds the table. */
+    places?: SaidPlaces | null;
     /** Round 265 (UX-3's round 109, item 1): the figures' source line links the page's record. */
     recordHref?: string | null;
     months: M[];
@@ -271,9 +271,8 @@
           <div class="plines">
             <p>{rainSay(yr.mm, units)} a year, {yr.cells ? 'median across the range' : 'monthly medians added'}{six.rain.p10 != null && six.rain.p90 != null ? `, ${rain(six.rain.p10, units)}–${rain(six.rain.p90, units)}` : ''}.</p>
             {#if yr.cells && addedMm != null && Math.abs(addedMm - yr.mm) > 0.1 * yr.mm}<p id="rain-added">The month-by-month year below adds to {rainSay(addedMm, units)}, the twelve monthly medians added. The figure above is the middle of the places' own yearly totals, so the two need not agree.</p>{/if}
-            <p id="rain-pot">Rain where it grows wild, not a measure for a pot.</p>
             {#if season}<p>{season.head}, {season.months}{six.rain.dryMonths ? `; ${six.rain.dryMonths} month${six.rain.dryMonths === 1 ? '' : 's'} under ${ruleRain(5, units)}` : ''}.</p>{:else if six.rain.dryMonths}<p>{six.rain.dryMonths} month{six.rain.dryMonths === 1 ? '' : 's'} under {ruleRain(5, units)}.</p>{/if}
-            {#if year}<p id="rain-rule">{year.fog ? `No rainy season is named where the median year brings under ${ruleRain(FOG_RAIN_MM, units)}.` : year.spread ? "The rainy season is the fewest months that hold 70% of the year's rain. Here that takes eight or more, so none is named." : "The rainy season is the fewest months that hold 70% of the year's rain."}</p>{/if}
+            {#if year}<p id="rain-rule">{year.fog ? `No rainy season is named where the median year brings under ${ruleRain(FOG_RAIN_MM, units)}.` : year.spread ? "The rainy season is the fewest months that hold 70% of the twelve typical months' rain. Here that takes eight or more, so none is named." : "The rainy season is the fewest months that hold 70% of the twelve typical months' rain."}</p>{/if}
             <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}</p>
             <p><a {href} class="hit">The year at the habitat ›</a></p>
           </div>
@@ -328,9 +327,10 @@
     <p class="leftout">{rec.left}</p>
   {/if}
 {/snippet}
-{#snippet bar(k: K)}{@const p = places?.of[k]}{#if p}<span class="pbar" aria-hidden="true"><span style:left="{p.at}%"></span></span><span class="vh">{placeWords(k, p)}</span>{/if}{/snippet}
+{#snippet bar(k: K)}{@const p = places?.of[k]}{#if p}<span class="pbar" aria-hidden="true"><span style:left="{p.at}%"></span></span><span class="vh">{p.words}</span>{/if}{/snippet}
 {#snippet working(k: K)}
-  {#if places?.of[k]}<p class="among" id="among-{k}">{placeWords(k, places.of[k]!)}</p>{/if}
+  {#if k === 'rain'}<p id="rain-pot">Rain where it grows wild, not a measure for a pot.</p>{/if}
+  {#if places?.of[k]}<p class="among" id="among-{k}">{places.of[k]!.words}</p>{/if}
   {@render steps(k)}
   {@render facts(k)}
   <p class="psrc bound">A fact about a place. Not a tested limit for the plant.</p>
@@ -393,7 +393,7 @@
       </Sheet>
     {/if}
     <div class="hfrom">
-      {#if places}<p class="hbars" id="six-bars">{barsLine(places)}</p>{/if}
+      {#if places}<p class="hbars" id="six-bars">{places.line}</p>{/if}
       <!-- Round 256 (the UX hand-off's 93.2): each thing said once. The sentence's own words are the link to the records
            (a second link after it said "Placed to 30 km" or "From 7 records" again, and on a phone the note under it a
            third time), and the last link's words stand alone ("How" ran into the site's sentence below). -->

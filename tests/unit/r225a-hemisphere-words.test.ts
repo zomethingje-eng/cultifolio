@@ -68,7 +68,7 @@ describe('2. the choice writes the location\'s cookie while no location is set',
 describe('3. the offer says what the habitat is (84.19; since round 257, OUTSIDE 103, no growing season)', () => {
   it('"At its habitat 70% of the year\'s rain falls in …: wet winters", and nothing of the plant', () => {
     const w = ruleWords({ season: 'winter', rest: [6, 7, 8, 9, 10, 11], rule: 'rain', grow: [12, 1, 2, 3, 4, 5], share: 86 });
-    expect(w).toBe("At its habitat 86% of the year's rain falls in December to May, here: wet winters, by the rain rule of its page.");
+    expect(w).toBe("At its habitat 86% of the twelve typical months' rain falls in December to May, here: wet winters, by the rain rule of its page.");
     expect(w).not.toMatch(/it grows|growing season|grower/);
   });
 });

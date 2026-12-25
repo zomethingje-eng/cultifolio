@@ -3246,7 +3246,7 @@ function writeIndexFromDisk(): void {
   let tally = new PositionsTally();
   writeProducts(shownIndex, idxDir, indexText, (count) => { tally = new PositionsTally(); return sheetBuckets(index, idxDir, count, aliases, tally).buckets; }, aliases, (key) => synonyms.get(key), () => {
     const t = tally.table();
-    console.log(t ? `  the six figures' places: ${t.climates} species with a habitat climate (${FIGURES.map((f) => `${f} ${t.of[f].n}`).join(', ')})` : '  the six figures\' places: no species with a habitat climate, so no table');
+    console.log(t ? `  the six figures' places: ${t.climates} species with a habitat climate from ${t.least} or more records (${FIGURES.map((f) => `${f} ${t.of[f].n}`).join(', ')})` : '  the six figures\' places: no species with a habitat climate, so no table');
     return t;
   });
   // A dossier under a synonym is a page the backbone would not put its records under: a rebuild follows it to

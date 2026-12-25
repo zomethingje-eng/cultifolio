@@ -16,12 +16,12 @@ const later = R87_LINES.filter((l) => l.stage > R87_LIVE_STAGE).map((l) => l.tex
 test('r87rec 1: /changes lists round 87, dated, with its live stages\' lines and no later stage\'s @phone', async ({ page }) => {
   await page.goto('/changes');
   await ready(page);
-  const head = page.locator('#round-87 h2');
+  const head = page.locator('#round-87 h3');
   await expect(head).toContainText('Round 87');
   await expect(head).toContainText('9 November 2026');
   await expect(page.locator('#round-87 li')).toHaveText(live);
   await expect(page.locator('#round-87 a[href$="docs/REVIEW-ROUND-87.md"]')).toHaveCount(1);
-  const all = await page.locator('article.changes li').allInnerTexts();
+  const all = await page.locator('article.changes li').allTextContents();
   for (const t of later) expect(all, t).not.toContain(t);
 });
 

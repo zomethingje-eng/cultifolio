@@ -16,6 +16,8 @@ import { kindOfCheck } from '$lib/ui/ref/older-kind';
 import { checkKey } from './check';
 import { resolvePlace, splitPath, type ImportRow, type NumberPlan } from './plan';
 import { fillsOf, fillWords, type FillField } from './fill';
+import { changedHere, fromSheet } from './sheet-set';
+import { IMPORT_LOCK } from './undo';
 import type { PlantEvent } from '$lib/db/types';
 import { cleanName } from './rows';
 import { splitItemNumber } from '$core/identity';
@@ -141,7 +143,6 @@ function receivedAs(sheet: string, scientific: string, cultivar: string | null, 
  * tab's fold up to date with what the other tabs wrote (`current`), then leaves out the plants whose import key is on a
  * plant here (`stillToWrite`), and says so. Without Web Locks it runs as it is.
  */
-const IMPORT_LOCK = 'cultifolio-import';
 export function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
   const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
   return locks ? (locks.request(IMPORT_LOCK, work) as Promise<T>) : work();
@@ -198,7 +199,7 @@ export function commitImport(rows: ImportRow[], checks: Map<string, NameCheck>, 
 /** A space path as the import's ticks key it: its segments, lower case, joined. */
 export const placeKey = (segs: string[]): string => segs.map((s) => s.trim().toLowerCase()).join('\0');
 
-async function commitNow(rows: ImportRow[], checks: Map<string, NameCheck>, plan: NumberPlan, opts: { makePlaces: boolean; /** Spaces the grower unticked, by `placeKey`: not made, and a plant under one gets no space, its name kept in the notes (round 181). */ skipPlaces?: string[]; /** Lines imported before whose plants hold fields empty that the sheet gives: filled, nothing overwritten (round 181; 75.1). */ fill?: Array<{ r: ImportRow; plants: Accession[] }>; /** Plants written so far, of all the plants to write. */ onProgress?: (done: number, total: number) => void; lastWatered?: string | null; thisYear?: number; chunk?: number }): Promise<ImportResult> {
+async function commitNow(rows: ImportRow[], checks: Map<string, NameCheck>, plan: NumberPlan, opts: { makePlaces: boolean; /** Spaces the grower unticked, by `placeKey`: not made, and a plant under one gets no space, its name kept in the notes (round 181). */ skipPlaces?: string[]; /** Lines imported before whose plants hold fields empty that the sheet gives: filled, nothing overwritten (round 181; 75.1). */ fill?: Array<{ r: ImportRow; plants: Accession[] }>; /** Plants written so far, of all the plants to write. */ onProgress?: (done: number, total: number, soFar: ImportResult) => void; lastWatered?: string | null; thisYear?: number; chunk?: number }): Promise<ImportResult> {
   const t0 = performance.now();
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const todo = plan.order.map((k) => byKey.get(k)!).filter((r) => r && !r.drop);
@@ -292,7 +293,7 @@ async function commitNow(rows: ImportRow[], checks: Map<string, NameCheck>, plan
       try { landed(c, await writeRow(c.r, c.rec, c.numbers, result.renumbered)); } catch (e) { stop(c.r.line, e); break outer; }
     }
     done += plants;
-    opts.onProgress?.(done, total);
+    opts.onProgress?.(done, total, result);
   }
   // A plant whose number is an accession's number and a letter ("2026-0012/A", as the plants sheet writes an item) is an
   // item of the plant holding the bare number (round eighty-seven, t1). One commit, after the plants exist, since the
@@ -341,7 +342,7 @@ async function commitNow(rows: ImportRow[], checks: Map<string, NameCheck>, plan
     for (const { r, plants } of opts.fill) {
       const placeId = r.placeId ?? (r.placePath ? (pathIds.get(r.placePath) ?? null) : null);
       const rec = recordOf(r, undefined, placeId) as unknown as Partial<Record<FillField, unknown>>;
-      plants.forEach((a, i) => { const f = fillsOf(a, rec, i === 0); if (Object.keys(f).length) { writes.push({ kind: 'accession', id: a.id, fields: f }); each.push(f); } });
+      plants.forEach((a, i) => { const f = fillsOf(a, rec, i === 0, (x) => changedHere(a, x)); if (Object.keys(f).length) { writes.push({ kind: 'accession', id: a.id, fields: fromSheet(a, f) }); each.push(f); } });
     }
     if (writes.length) {
       try { await collection.putWith('accession', writes[0].id, writes[0].fields, [], writes.slice(1)); result.filled = { plants: writes.length, words: fillWords(each), failed: null }; }
@@ -428,8 +429,8 @@ async function linkMothers(list: Array<{ r: ImportRow; made: Accession[] }>, add
     const here = ours.length ? ours : (collection.withNumber('accession', no) as Accession[]);
     const mother = here.length === 1 ? here[0] : null;
     for (const a of made) {
-      if (mother && mother.id !== a.id) { writes.push({ kind: 'accession', id: a.id, fields: { motherAcc: mother.id, motherHow: r.motherHow ?? null } }); out.linked++; }
-      else writes.push({ kind: 'accession', id: a.id, fields: { notes: `${a.notes ? `${a.notes}${/\n$/.test(a.notes) ? '' : '\n'}` : ''}Taken from: ${no}${r.motherHow ? ` (${r.motherHow})` : ''}` } });
+      if (mother && mother.id !== a.id) { writes.push({ kind: 'accession', id: a.id, fields: fromSheet(a, { motherAcc: mother.id, motherHow: r.motherHow ?? null }) }); out.linked++; }
+      else writes.push({ kind: 'accession', id: a.id, fields: fromSheet(a, { notes: `${a.notes ? `${a.notes}${/\n$/.test(a.notes) ? '' : '\n'}` : ''}Taken from: ${no}${r.motherHow ? ` (${r.motherHow})` : ''}` }) });
     }
     if (!mother || made.some((a) => a.id === mother.id)) out.unlinked.push({ line: r.line, no });
   }

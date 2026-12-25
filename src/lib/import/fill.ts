@@ -17,14 +17,15 @@ const empty = (v: unknown) => v == null || (typeof v === 'string' && !v.trim());
 
 /**
  * What the sheet's record gives that the plant holds empty. `first` is the line's first plant: a line of several plants
- * bought at one price keeps the price on its first only, as the first run did. Provenance "unknown" is empty.
+ * bought at one price keeps the price on its first only, as the first run did. Provenance "unknown" is empty. A field the
+ * grower emptied since the import (`cleared`) stays empty (round 403).
  */
-export function fillsOf(plant: Accession, rec: Partial<Record<FillField, unknown>>, first: boolean): Partial<Record<FillField, unknown>> {
+export function fillsOf(plant: Accession, rec: Partial<Record<FillField, unknown>>, first: boolean, cleared: (field: FillField) => boolean = () => false): Partial<Record<FillField, unknown>> {
   const out: Partial<Record<FillField, unknown>> = {};
   const have = plant as unknown as Record<string, unknown>;
   for (const f of FILL_FIELDS) {
     const give = rec[f];
-    if (empty(give) || (f === 'price' && !first)) continue;
+    if (empty(give) || (f === 'price' && !first) || cleared(f)) continue;
     if (f === 'provenance') { if (give !== 'unknown' && (have.provenance ?? 'unknown') === 'unknown') out.provenance = give; continue; }
     if (empty(have[f])) out[f] = give;
   }

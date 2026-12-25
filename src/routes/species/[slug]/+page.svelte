@@ -40,13 +40,12 @@
   import { habitatLatOf } from '$core/hemisphere';
   import { lowYear } from '$lib/ui/ref/brief';
   import { frostWording, isPartSea, NO_ZONE_SEA } from '$core/extremes';
-  import { habitatBrief, firstSentence, briefDescription, titleWords, coldTitle, placesPhrase } from '$lib/ui/ref/brief';
+  import { habitatBrief, firstSentence, briefDescription, titleWords, coldTitle } from '$lib/ui/ref/brief';
   import { HABITAT_ZONE, notDerived, coldSectionDrawn } from '$lib/ui/ref/cold-words';
   import { firstSentences as cutSentences } from '$lib/ui/ref/sentences';
   import { growing, plantSlug } from '$lib/browse/lens';
   import { localDateOf, changedSince } from '$core/dates';
   import { elevationOf } from '$lib/ui/ref/six-answers';
-  import { identityHtml } from '$lib/ui/ref/identity-words';
   import { trustHtml } from '$lib/ui/ref/trust-words';
   import { VIEW_KEY, foldsHere, fullView, openedSections, startsOpen } from '$lib/ui/ref/fold-rule';
   import { usdaRead, meanOfLows } from '$dossier/hardiness';
@@ -89,7 +88,8 @@
   import { temp, deltaT, rain, tempUnit, rainUnit, cToF, mmToIn, fixed, ruleRain } from '$core/units';
   import { FOG_RAIN_MM } from '$lib/ui/ref/six-answers';
   import { drawNear, drawAll, keepForOffline } from '$lib/map/near';
-  import { fewRecords, fewRecordsSentence, tooFewForZone, tooFewWords, fromRecords } from '$core/few-records';
+  import { fewRecords, fewRecordsSentence, tooFewForZone, tooFewWords } from '$core/few-records';
+  import { lowNoteOf, lowTail } from '$core/low-note';
   import { coarseSentence } from '$core/coarse';
   import { rangeCaption, UNITS_NOTE } from '$lib/ui/ref/range-words';
   import { srcWords, count } from '$lib/ui/ref/src-words';
@@ -244,7 +244,9 @@
   const coarse = $derived(d.climate.status === 'ok' ? (d.climate.coarse ?? null) : null);
   // Round 269 (UX-5 4.1, points 1 and 4; amendments 5 to 7): the identity line under the names and the trust line under the
   // six, from the page's own record (src/lib/ui/ref/identity-words.ts, trust-words.ts), every word escaped there.
-  const identity = $derived(identityHtml({ lifeform: (d.distribution as { kew?: { lifeform?: string | null } }).kew?.lifeform, native: d.distribution.native.map((r) => unitName(r.name)), cultigen }));
+  // Kew's own words for where the plant grows (WCVP's geographic_area; round eighty-six, review D2), where a build gave them.
+  const kewArea = $derived((d.distribution.kew as { area?: string } | undefined)?.area);
+  const identity = $derived(data.range?.identity); // drawn by the page's server since round 405 (`rangeSaid`)
   const trust = $derived(d.climate.status === 'ok' ? trustHtml({
     records: d.climate.records,
     cells: d.climate.cells,
@@ -254,8 +256,6 @@
   }) : null);
   // Round eighty-six (the plan's B16): a range Kew gives only as a level-2 region or a continent ("Mexico"), said as Kew's.
   const wide = $derived(wideRange(d.distribution as Parameters<typeof wideRange>[0]));
-  // Kew's own words for where the plant grows (WCVP's geographic_area; round eighty-six, review D2), where a build gave them.
-  const kewArea = $derived((d.distribution.kew as { area?: string } | undefined)?.area);
   // Round 178 (finding 69.2 b): where Kew names a place in brackets ("Korea (Jejudo)") and the typical spot the climate is
   // read at is elsewhere, both are said side by side. Nothing is re-derived from Kew's prose (rule 3).
   const kewSpot = $derived.by(() => {
@@ -277,12 +277,12 @@
     if (lf) parts.push(`a “${lf}”${cl ? ` of “${cl}”` : ''}`);
     else if (cl) parts.push(`of “${cl}”`);
     const file = (d.name as { kew?: { file?: string } }).kew?.file;
-    return { places: placesPhrase(d.distribution.native.map((r) => unitName(r.name))) + asCultigen, kew: parts.join(', '), src: file ? `Kew, World Checklist of Vascular Plants, file of ${file}` : d.distribution.source };
+    return { places: data.range?.places + asCultigen, kew: parts.join(', '), src: file ? `Kew, World Checklist of Vascular Plants, file of ${file}` : d.distribution.source };
   });
-  const headIn = $derived({ name: d.name, common: common[0] ?? null, climate: d.climate.status === 'ok' ? { status: 'ok', months: d.climate.months, records: d.climate.records, extremes: d.climate.extremes ?? null, annualRain: d.climate.annualRain ?? null } : { status: unchecked ? 'unchecked' : d.climate.status }, native: d.distribution.native.length, photos: photos.length, summary: !!d.summary, kew: (d.distribution.kew as { lifeform?: string | null; climate?: string | null; area?: string | null } | undefined) ?? null, nativeNames: d.distribution.native.map((r) => unitName(r.name)), synonyms, records: d.distribution.native.length && d.occurrences?.rangeTested !== false ? d.occurrences?.nOpenInRange : undefined }); // "in its range" only where a native range was tested (rule 3)
+  const headIn = $derived({ name: d.name, common: common[0] ?? null, climate: d.climate.status === 'ok' ? { status: 'ok', months: d.climate.months, records: d.climate.records, extremes: d.climate.extremes ?? null, annualRain: d.climate.annualRain ?? null } : { status: unchecked ? 'unchecked' : d.climate.status }, native: d.distribution.native.length, photos: photos.length, summary: !!d.summary, kew: (d.distribution.kew as { lifeform?: string | null; climate?: string | null; area?: string | null } | undefined) ?? null, nativeNames: data.range?.places ? [data.range.places] : [], synonyms, records: d.distribution.native.length && d.occurrences?.rangeTested !== false ? d.occurrences?.nOpenInRange : undefined }); // "in its range" only where a native range was tested (rule 3)
   // Round 114 (SPECIES 18 d): "Habitat in brief", and the title and description from the same figures.
   const headCommon = $derived(commonOf(headIn));
-  const briefIn = $derived({ name: d.name.scientific, months: d.climate.status === 'ok' ? d.climate.months : null, annualRain: d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null, extremes: extremesShown && d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, hardiness: extremesShown ? (d.hardiness ?? null) : null, kewClimate: (d.distribution as { kew?: { climate?: string } }).kew?.climate ?? null, native: d.distribution.native.map((r) => unitName(r.name)), src: d.climate.status === 'ok' ? d.climate.src : null, spot: d.climate.status === 'ok' ? (d.climate.place ?? null) : null, landFraction: extremesShown && d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, few, coarse, noZone: !!zoneWhy, tooFew: fewN });
+  const briefIn = $derived({ name: d.name.scientific, months: d.climate.status === 'ok' ? d.climate.months : null, annualRain: d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null, extremes: extremesShown && d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, hardiness: extremesShown ? (d.hardiness ?? null) : null, kewClimate: (d.distribution as { kew?: { climate?: string } }).kew?.climate ?? null, native: data.range?.brief, src: d.climate.status === 'ok' ? d.climate.src : null, spot: d.climate.status === 'ok' ? (d.climate.place ?? null) : null, landFraction: extremesShown && d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, few, coarse, noZone: !!zoneWhy, tooFew: fewN });
   // Round 115 (SPECIES 18 b): "What it is" in the header, and the chips.
   let whatOpen = $state(false);
   let namesOpen = $state(false);
@@ -504,7 +504,9 @@
       const line = lineNow();
       let cur = '';
       // A heading that is not rendered measures 0,0 and must not count as passed; How cold's own heading stands over its section.
-      for (const { h, r } of heads) if (r.top <= line) cur = h.id === 'hard-t' ? 'hardiness' : h.id;
+      // Round 405: on a wide page a section whose heading has left the window gives way to the next once that one starts in
+      // the upper third: the index marked the one above it.
+      heads.forEach(({ h, r }, i) => { if (r.top <= line || (i && innerWidth >= 900 && heads[i - 1].r.top < 0 && r.top < innerHeight / 3)) cur = h.id === 'hard-t' ? 'hardiness' : h.id; });
       // At the foot of the page the last sections' headings can never reach the line: the last one is marked there, and a
       // tab just tapped stays marked while its scroll settles (round sixty; visitor 9).
       if (heads.length && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = heads[heads.length - 1].h.id;
@@ -714,7 +716,7 @@
   const gReports = $derived(data.growers?.cards?.length ?? 0);
   const gGuide = $derived(!!data.growers?.guide);
   /** Round 161 (the look hand-off's 55 d): the habitat's figures set beside three of the growers' tiles; none without a climate. */
-  const growHabitat = $derived(d.climate.status === 'ok' ? { rain: rain(d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0), u), fog: (d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0)) < FOG_RAIN_MM, low: d.climate.extremes ? [temp(d.climate.extremes.minAbs, u, 1), fromRecords(d.climate.records)].filter(Boolean).join(' ') : null, years: d.climate.extremes?.years ?? null , read: ((l) => (l ? sourceLineText(l) : undefined))(sourceLineOf(sixPropsOf(d)?.src)) } : null);
+  const growHabitat = $derived(d.climate.status === 'ok' ? { rain: rain(d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0), u), fog: (d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0)) < FOG_RAIN_MM, low: d.climate.extremes ? `${temp(d.climate.extremes.minAbs, u, 1)}${lowTail(d.climate.records, isPartSea(d.climate.landFraction))}` : null, years: d.climate.extremes?.years ?? null , read: ((l) => (l ? sourceLineText(l) : undefined))(sourceLineOf(sixPropsOf(d)?.src)) } : null);
   /** Round 160: the genus's species that hold a habitat climate, for the band on a page with none. */
   const genusClimate = $derived(data.genusClimate ? { name: genusName, n: data.genusClimate, href: '#s-related' } : null);
   const genusExcerpt = $derived(data.genusRecord?.summary ? firstSentences(data.genusRecord.summary.text, 3) : null);
@@ -815,7 +817,7 @@
         asCultigen,
         record:
           d.climate.status === 'ok' && d.climate.extremes
-            ? { lowC: d.climate.extremes.minAbs, year: lowYear(d.climate.extremes.minAbs, d.climate.extremes.lows), frost: frostWording(d.climate.extremes, d.climate.landFraction), from: fromRecords(d.climate.records) }
+            ? { lowC: d.climate.extremes.minAbs, year: lowYear(d.climate.extremes.minAbs, d.climate.extremes.lows), frost: frostWording(d.climate.extremes, d.climate.landFraction), from: lowNoteOf(d.climate) }
             : null,
         seasonLead: seasonRow?.plain?.closed ?? null,
         site: site.current ? (site.current.name ?? 'your location') : null,
@@ -1085,7 +1087,7 @@
   <!-- Round 358 (stage 1 of the first-visit rework, 4.3): what the site is, on a first visit, until "Got it". Under the
        six on a phone (Design's reply 2: the figures are what a first visit came for), under the name on a desktop. -->
   {#if stance}
-    <div class="stance" id="stance"><p>Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own. What growers did is in <a href="/growers">their own reports</a>.</p><button type="button" class="btn" onclick={gotIt}>Got it</button></div>
+    <div class="stance" id="stance"><p>Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own. What growers did belongs in <a href="/growers">their own reports</a>, each signed.</p><button type="button" class="btn" onclick={gotIt}>Got it</button></div>
   {/if}
   {#if glance || (!unchecked && d.climate.status !== 'refused')}
     {#if glance}
@@ -1268,7 +1270,7 @@
     {/if}
     <details class="figures" id="one-chart-fold">
       <summary>The year as one chart</summary>
-    <Late name="Climograph" props={() => ({ name: d.name.scientific, south: sheet.year?.south ?? null, shift: myShift, ask: askSide, climate: { areas: !!coarse, months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, cells: okClimate().cells, extremes: okClimate().extremes ?? null } })} /><!-- named: round fifty-eight; the accessibility review; its calendar named, round sixty -->
+    <Late name="Climograph" props={() => ({ name: d.name.scientific, south: sheet.year?.south ?? null, shift: myShift, ask: askSide, climate: { areas: !!coarse, months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, cells: okClimate().cells, extremes: okClimate().extremes ?? null, lowNote: lowNoteOf(okClimate()) } })} /><!-- named: round fifty-eight; the accessibility review; its calendar named, round sixty -->
     </details>
     {#if glance}
       <!-- The year's reading by the rain and temperature rules, and the months of rain, in a fold (round 158). -->
@@ -1336,7 +1338,7 @@
   {/snippet}
   <section class="sband b-green">
   <Fold id="s-habitat" line={lines.wild} anchors={['evidence-fold', 'introduced', 'kew-area', 'range-caption', 'ecoregions']}>{#snippet heading()}{noWild ? 'Where it is recorded' : 'Where it grows wild'}{/snippet}
-  {#if d.distribution.native.length}<p class="secsub">Native to {placesPhrase(d.distribution.native.map((r) => unitName(r.name)))}{asCultigen}, as Kew&rsquo;s World Checklist records it.{#if d.occurrences.nOpenInRange}{' '}Dots are the openly licensed records inside that range.{/if}</p>{/if}
+  {#if d.distribution.native.length}<p class="secsub">Native to {data.range?.places}{asCultigen}, as Kew&rsquo;s World Checklist records it.{#if d.occurrences.nOpenInRange}{' '}Dots are the openly licensed records inside that range.{/if}</p>{/if}
   <!-- Round 277 (UX-4's 112): the ecoregions, drawn by the server (`ecoregionHtml`, every word escaped there), so the page's
        script carries neither their words nor their markup. -->
   {@html data.ecoHtml ?? ''}
@@ -1931,6 +1933,7 @@
     .sindex a.on .ixn { font-weight: 600; }
     .sindex a.on { box-shadow: inset 3px 0 0 var(--accent); }
     .sindex .ixf { color: var(--ink3); font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 55%; }
+    .sindex a[href='#hardiness'] .ixf { max-width: none; } /* round 404: "from 3 records, reads warm" is not cut */
   }
   /* "Your plants" can be one line before the collection opens ("Add one · related species") and two after ("One in
      your record · Add another · ..."), and the brief and the verbs stand under it. Two lines' room from the first paint

@@ -9,8 +9,8 @@
  *
  * The figure taken of each card:
  *   cold    the mean of the yearly lowest nights (USDA's figure), only where the yearly lows are held, and not where the page
- *           withholds its zone for a weather cell part sea or too few records (round 401; the reviewer's reply 104): a
- *           rank is a claim about the plant's cold, as a zone is, and such a low is neither ranked nor counted;
+ *           withholds its zone for a weather cell part sea (round 401; the reviewer's reply 104): a rank is a claim about
+ *           the plant's cold, as a zone is, and such a low is neither ranked nor counted;
  *   heat    the warmest month's mean daily high;
  *   rain    the year's rain;
  *   light   the mean of the twelve months' daily light (the card gives the lowest and highest month);
@@ -20,7 +20,7 @@
  */
 import { setAsideExtremes, type Dossier } from './schema';
 import { isPartSea } from '../core/extremes';
-import { tooFewForZone } from '../core/few-records';
+import { FEW_RECORDS, tooFewForZone } from '../core/few-records';
 import { sixAnswers } from '$lib/ui/ref/six-answers';
 import { sixPropsOf } from '$lib/ui/ref/six-props';
 import { yearLowsOf } from '$lib/ui/ref/cold-words';
@@ -30,18 +30,22 @@ export const POSITIONS_FILE = 'positions.json';
 export const FIGURES = ['cold', 'heat', 'rain', 'light', 'air', 'ground'] as const;
 export type Figure = (typeof FIGURES)[number];
 /** `n`: the species with the figure. `cuts[k - 1]`: the lowest figure above at least k in 100 of them; null where none is. */
-export interface Positions { v: 1; climates: number; of: Record<Figure, { n: number; cuts: Array<number | null> }> }
+/** `climates`: the species ranked. `least`: the fewest records such a climate rests on (round 404); absent in a table made before, which counted every one. */
+export interface Positions { v: 1; climates: number; least?: number; of: Record<Figure, { n: number; cuts: Array<number | null> }> }
 
 const mean = (xs: number[]): number | null => { const v = xs.filter(Number.isFinite); return v.length === 12 ? v.reduce((a, x) => a + x, 0) / 12 : null; };
 
-/** The page's own six figures, each null where the page does not have it; null with no habitat climate. */
+/**
+ * The page's own six figures, each null where the page does not have it; null with no habitat climate, and (round 404) where
+ * the climate rests on fewer than 12 records: too few for a zone is too few for any place among the others.
+ */
 export function figuresOf(d: Pick<Dossier, 'climate' | 'upstream'>): Record<Figure, number | null> | null {
+  const c = d.climate as { landFraction?: number | null; records?: number | null };
+  if (tooFewForZone(c.records) != null) return null;
   const props = sixPropsOf({ climate: setAsideExtremes(d.climate), upstream: d.upstream });
   const six = props && sixAnswers(props);
   if (!six) return null;
-  const c = d.climate as { landFraction?: number | null; records?: number | null };
-  const unranked = isPartSea(c.landFraction) || tooFewForZone(c.records) != null;
-  return { cold: unranked ? null : (yearLowsOf(props.extremes?.lows)?.mean ?? null), heat: six.heat.warmest.mid, rain: six.rain.mm, light: mean(six.spark.light), air: mean(six.spark.air), ground: six.ground.range?.p50 ?? null };
+  return { cold: isPartSea(c.landFraction) ? null : (yearLowsOf(props.extremes?.lows)?.mean ?? null), heat: six.heat.warmest.mid, rain: six.rain.mm, light: mean(six.spark.light), air: mean(six.spark.air), ground: six.ground.range?.p50 ?? null };
 }
 
 /** The cut points of one figure over every species that has it. */
@@ -67,7 +71,7 @@ export class PositionsTally {
     for (const k of FIGURES) { const x = f[k]; if (x !== null && Number.isFinite(x)) this.got[k].push(x); }
   }
   table(): Positions | null {
-    return this.climates ? { v: 1, climates: this.climates, of: Object.fromEntries(FIGURES.map((f) => [f, cutsOf(this.got[f])])) as Positions['of'] } : null;
+    return this.climates ? { v: 1, climates: this.climates, least: FEW_RECORDS, of: Object.fromEntries(FIGURES.map((f) => [f, cutsOf(this.got[f])])) as Positions['of'] } : null;
   }
 }
 
@@ -77,7 +81,7 @@ export function placesOf(p: Positions | null | undefined, d: Pick<Dossier, 'clim
   if (!p || !f) return null;
   const of: Places['of'] = {};
   for (const k of FIGURES) { const at = placeOf(p, k, f[k]); if (at !== null) of[k] = { at, n: p.of[k].n }; }
-  return Object.keys(of).length ? { climates: p.climates, of } : null;
+  return Object.keys(of).length ? { climates: p.climates, ...(p.least ? { least: p.least } : {}), of } : null;
 }
 
 /** Of 100 species with the figure, how many are strictly below `x` (0 to 99); null with no table or no figure. */

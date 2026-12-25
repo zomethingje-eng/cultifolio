@@ -51,7 +51,7 @@ test('r71d 2 (D2): a sheet that has lost its locality column offers none of its 
   console.log('SECOND RUN:', words.slice(words.indexOf('Check'), words.indexOf('Check') + 600).replace(/\n+/g, ' | '));
   const add = page.locator('#imp-add');
   if (await add.count()) console.log('ADD BUTTON:', await add.innerText());
-  expect(await add.count() ? await add.innerText() : 'none').toBe('Add 0 plants');
+  await expect(add).toHaveCount(0); // "Add 0 plants" until round 403
 });
 
 test('r71d 3 (D4): a sheet of short dates written year first is offered year first, and each answer says its year', async ({ page }) => {

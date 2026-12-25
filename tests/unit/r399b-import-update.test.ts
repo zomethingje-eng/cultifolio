@@ -61,7 +61,9 @@ const plan = (text: string, more: Partial<Parameters<B['update']['planUpdate']>[
 });
 const plant = (no: string) => b.c.accessions.find((a) => a.acc === no)! as unknown as Record<string, unknown> & { id: string };
 /** A plant's record without the stamp kept beside its notes, and with no field told from an empty one. */
-const held = (id: string) => Object.fromEntries(Object.entries(JSON.parse(JSON.stringify(b.c.accession(id)))).filter(([k, v]) => k !== 'notesBase' && k !== '_t' && v !== null));
+/** A plant as a grower sees it: without the note of what a sheet wrote (`sheetSet`, round 403). */
+const whole = (id: string) => Object.fromEntries(Object.entries(JSON.parse(JSON.stringify(b.c.accession(id)))).filter(([k, v]) => k !== 'notesBase' && k !== '_t' && v !== null));
+const held = (id: string) => { const { sheetSet: _, ...a } = whole(id) as Record<string, unknown>; return a; };
 const words = (p: ReturnType<typeof plan>) => p.changed.map((u) => [u.no, ...u.changes.map((x) => `${x.label}: ${x.from} → ${x.to}`)]);
 
 const SHEET = 'number,species,location,acquired,from,pot,notes\nA1,Copiapoa cinerea,Bench 1,2024-05-01,Mesa,9 cm,two heads\nA2,Lithops lesliei,Bench 1,,Uhlig,,\nA3,Aloe vera,,,,,\n';
@@ -127,6 +129,7 @@ describe('what is written', () => {
     expect([done.failed, done.left, done.plants.length, done.placeIds.length]).toEqual([null, [], 1, 2]);
     b = await boot(); // as the next visit reads it
     const now = held(plant('A1').id);
+    expect(Object.keys((b.c.accession(plant('A1').id) as unknown as { sheetSet: object }).sheetSet).sort()).toEqual(['acquired', 'locationId', 'medPot', 'notes']); // round 403: what the sheet wrote, told from what is typed later
     expect(b.c.locationName(now.locationId as string)).toBe('House › Bench 2');
     expect(now).toEqual({ ...was, acquired: '2024-05-03', medPot: '11 cm', notes: 'three heads', locationId: now.locationId });
     expect(held(plant('A2').id)).toEqual(two);

@@ -1427,7 +1427,7 @@
       <label><span>Collector</span><input id="ed-collector" type="text" autocapitalize="words" autocorrect="off" maxlength="200" bind:value={f.collector} placeholder="e.g. Brack, S." /></label>
       <label><span>Collected</span><input id="ed-collected" type="text" maxlength="10" bind:value={f.collected} placeholder="2019-03-07, 2019-03 or 2019" /></label>
       <!-- Round 205 (the review hand-off's 85.3): where it, or its seed, was collected. -->
-      <label class="wide"><span>Locality (where it or its seed was collected)</span><input id="ed-locality" type="text" maxlength={LOCALITY_MAX} bind:value={f.locality} placeholder="e.g. N of Taltal, Chile" /></label>
+      <label class="wide"><span>Locality <span class="hint">where it or its seed was collected</span></span><input id="ed-locality" type="text" maxlength={LOCALITY_MAX} bind:value={f.locality} placeholder="e.g. N of Taltal, Chile" /></label>
       <label><span>Latitude</span><input id="ed-coll-lat" type="text" inputmode="decimal" maxlength="24" bind:value={f.collLat} placeholder="-25.41 or 25.41 S" /></label>
       <label><span>Longitude</span><input id="ed-coll-lon" type="text" inputmode="decimal" maxlength="24" bind:value={f.collLon} placeholder="-70.48 or 70.48 W" /></label>
       <label><span>Altitude</span><input id="ed-coll-alt" type="text" inputmode="decimal" maxlength="16" bind:value={f.collAlt} placeholder="300&nbsp;m or 980&nbsp;ft" /></label>
@@ -1879,7 +1879,7 @@
     </form>
   {/if}
   <!-- The foot (round 131): "No longer held…" a quiet link; Remove asked here only once the menu's Remove… is pressed. -->
-  {#if !ident?.deacc}<p class="small quietfoot"><button class="linkish" type="button" id="deacc-open" onclick={openDeacc}>No longer held…</button> <span class="muted">Died, given away, lost? The page stays, listed under <a href="/plants/gone">No longer held</a>.</span></p>{/if}
+  {#if !ident?.deacc}<p class="small quietfoot"><button class="linkish" type="button" id="deacc-open" onclick={openDeacc}>No longer held…</button> <span class="muted">Died, given away, sold or lost? The page stays, listed under <a href="/plants/gone">No longer held</a>.</span></p>{/if}
   {#if confirmRemove}
     <div class="dangerrow" role="group" aria-label="Remove this plant">
       <span class="small muted">Remove is for a record made by mistake. You can bring it back later from its page; its number stays its own, and its record stays in the change log.</span>
@@ -1987,6 +1987,7 @@
   .recgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px 12px; padding-top: 6px; }
   .editform label { display: grid; gap: 4px; }
   .editform label > span, .editform .lbl { font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
+  .editform label .hint { letter-spacing: 0; text-transform: none; font-weight: 400; } /* round 405: a sentence beside a label is not set in capitals */
   .editform input:not([type='radio']):not([type='checkbox']), .editform select, .fields input:not([type='radio']):not([type='checkbox']), .fields select, .fields textarea { width: 100%; font: inherit; font-size: 0.875rem; padding: 8px 11px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink); }
   .wide { grid-column: 1 / -1; }
   .fields { display: grid; gap: 8px; padding: 13px 17px 15px; }

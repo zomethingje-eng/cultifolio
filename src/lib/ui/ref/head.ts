@@ -27,7 +27,7 @@ export interface HeadInput {
   summary: boolean;
   /** Kew's own words (WCVP): its life form, climate and range (round 188; 73.3 and 73.7). */
   kew?: { lifeform?: string | null; climate?: string | null; area?: string | null } | null;
-  /** The native regions' names, as the page lists them. */
+  /** The native regions in words: one phrase, or none (`rangeSaid`). */
   nativeNames?: readonly string[];
   /** The older names the page shows under "Also called", Kew's first. */
   synonyms?: readonly string[];
@@ -106,8 +106,7 @@ const rangeOf = (h: HeadInput): string | null => {
   if (a && a.length <= 60) return `native to “${a}” (WCVP, in Kew's words)`;
   const ns = h.nativeNames ?? [];
   if (!ns.length) return null;
-  const ph = ns.length <= 1 ? ns.join('') : ns.length <= 3 ? `${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}` : `${ns.slice(0, 2).join(', ')} and ${ns.length - 2} more regions`;
-  return `native to ${ph} (WCVP)`;
+  return `native to ${ns.join(', ')} (WCVP)`;
 };
 
 /**

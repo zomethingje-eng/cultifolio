@@ -7,7 +7,8 @@
  *   number; a number on two lines or on two plants updates nothing, and is said;
  * - a line that names another plant updates nothing: the same accepted name is needed, and where the name says no more
  *   than a genus, the same cultivar or parents too, since every "Echeveria" of a collection has that name;
- * - a blank cell never clears a value, and a cell that was not read changes nothing;
+ * - a blank cell clears nothing unless the grower ticks it, and a cell that was not read changes nothing;
+ * - what the grower changed here since the import stays unless they tick the sheet's value (round 403);
  * - the number, the name, the status, the log, the photographs and the papers are never written;
  * - the fields an accession's plants share go to all of them, as the plant's own Edit sends them (`SHARED_FIELDS`);
  * - every plant's fields go in one commit. A plant changed since the review drew it is left out, and said.
@@ -18,10 +19,11 @@ import { LAST_UPDATE_META } from '$lib/db/seal';
 import { LAST_UPDATE, UNDO_MS, type UpdateMark } from './undo';
 import { accNo, kindOf, PROV_LABEL, type Accession, type Provenance } from '$lib/db/types';
 import { parseName, speciesOf, tidyName, withoutSign, QUOTES } from '$core/names';
-import { SHARED_FIELDS, exChainOf, exChainText, identityOf, isItemLetter, itf2Problem, PROV_TYPE_LABEL, PROP_HISTORY_LABEL, ID_LEVEL_LABEL, type IdentFields, type IdLevel, type PropHistory, type ProvType } from '$core/identity';
+import { SHARED_FIELDS, exChainOf, exChainText, identityOf, isItemLetter, itf2Problem, PROV_TYPE_LABEL, PROP_HISTORY_LABEL, ID_LEVEL_LABEL, DEACC_LABEL, type DeaccReason, type IdentFields, type IdLevel, type PropHistory, type ProvType } from '$core/identity';
 import { OWN_KEYS, type OwnField } from '$core/own-fields';
 import { checkKey, type NameCheck } from './check';
 import { current, oneAtATime, parentsForNotes } from './commit';
+import { changedHere, fromSheet } from './sheet-set';
 import { numberKey, placesToMake, resolvePlace, splitPath, useSpecies, type ImportRow, type PlaceNode } from './plan';
 import { priceKey } from './rows';
 
@@ -46,10 +48,16 @@ export interface PlantUpdate {
   /** What the line gives that is not applied, and why. */
   notes: string[];
 }
+/**
+ * What the review offers and does not do until it is ticked (round 403; the second outside reviews of 25 December 2026):
+ * a value the grower changed here since the import, or one the plant holds where the sheet's cell is blank. `key` is the
+ * tick's: fields that go together ("latitude", "longitude") have one.
+ */
+export interface Choice { key: string; id: string; no: string; name: string; line: number; changes: FieldChange[] }
 /** Lines that update nothing, and why. `adding`: they are in the review as new plants. */
 export interface LeftLine { lines: number[]; no: string; why: string; adding?: boolean }
 /** `whose`: a line with the number of one plant or more here, by its key: a plant the grower has, or another plant's number. */
-export interface UpdatePlan { changed: PlantUpdate[]; same: number; left: LeftLine[]; makes: string[][]; whose: Map<string, 'mine' | 'other'> }
+export interface UpdatePlan { changed: PlantUpdate[]; same: number; left: LeftLine[]; makes: string[][]; whose: Map<string, 'mine' | 'other'>; /** Changed here since the import, so kept. */ kept: Choice[]; /** Filled at the import, blank in the sheet. */ blanks: Choice[] }
 
 export interface UpdateCtx {
   /** The plants held: removed ones left out. */
@@ -65,15 +73,29 @@ export interface UpdateCtx {
   today: string;
   /** The lines the grower is adding as new plants, by key. */
   adding?: ReadonlySet<string>;
+  /** Whether the grower changed a field here since the import (`changedHere` in ./sheet-set). */
+  changedHere?: (a: Accession, field: string) => boolean;
+  /** Whether a field's column is in the sheet and its cell on this line is empty. */
+  blankCell?: (r: ImportRow, field: string) => boolean;
+  /** The plant held that an import key made, for a line with no number. */
+  byKey?: (key: string) => Accession | undefined;
+  /** The choices ticked, by `Choice.key`. */
+  take?: ReadonlySet<string>;
 }
 
 const LABEL: Record<string, string> = {
   cultivar: 'Cultivar', nameKind: 'Kind', fieldNumber: 'Field number', provenance: 'Provenance', acquired: 'Acquired', sourceFrom: 'Source', sourceRef: 'Lot', sourceForm: 'Form', price: 'Price', notes: 'Notes',
   parentage: 'Parentage', nameAsReceived: 'Name as received', medPot: 'Pot', locationId: 'Space', provType: 'Provenance type', propHistory: 'Propagation history', collector: 'Collector', collected: 'Collected', locality: 'Locality',
-  collLat: 'Latitude', collLon: 'Longitude', collAltM: 'Altitude (m)', idLevel: 'Verification level', idBy: 'Identified by', idOn: 'Identified on', idAgainst: 'Checked against', exChain: 'Earlier holders', clone: 'Clone', motherAcc: 'Taken from', motherHow: 'Taken as'
+  collLat: 'Latitude', collLon: 'Longitude', collAltM: 'Altitude (m)', deacc: 'No longer held', deaccOn: 'No longer held since', deaccNote: 'Note on that', idLevel: 'Verification level', idBy: 'Identified by', idOn: 'Identified on', idAgainst: 'Checked against', exChain: 'Earlier holders', clone: 'Clone', motherAcc: 'Taken from', motherHow: 'Taken as'
 };
 /** The identity fields a sheet may correct. Not its earlier names, which the app keeps itself, nor why a plant is no longer held, which is its status. */
 const IDENT = ['provType', 'propHistory', 'collector', 'collected', 'locality', 'collLat', 'collLon', 'collAltM', 'idLevel', 'idBy', 'idOn', 'idAgainst', 'exChain', 'clone'] as const;
+
+/** Fields that say one thing together: left as they are, or taken from the sheet, together. */
+const UNITS: readonly (readonly string[])[] = [['provenance', 'provType', 'propHistory'], ['cultivar', 'nameKind'], ['motherAcc', 'motherHow'], ['collLat', 'collLon'], ['deacc', 'deaccOn', 'deaccNote']];
+const unitOf = (f: string): string => UNITS.find((u) => u.includes(f))?.[0] ?? f;
+/** The fields an import can have filled where a cell is blank: the ones an import before 24 December 2026 copied from another line (round 392). */
+const COPIED: readonly string[] = ['medPot', ...IDENT, 'deacc', 'deaccOn', 'deaccNote', ...OWN_KEYS];
 
 const blank = (v: unknown): boolean => v == null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length);
 const flat = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -203,7 +225,8 @@ export function alreadySaid<R extends { key: string; line: number; drop?: boolea
   const mine = by('mine'), other = by('other'), words: string[] = [];
   if (mine.length) {
     const one = mine.length === 1, refused = u.left.some((x) => !x.adding && x.lines.some((l) => mine.some((r) => r.line === l)));
-    words.push(`${one ? 'One line is for a plant' : `${mine.length} lines are for plants`} you already have, so ${one ? 'it is' : 'they are'} not added again. ${u.changed.length ? 'What differs is below.' : refused ? 'The box says why nothing is updated.' : 'Nothing the sheet gives differs.'}`);
+    const differs = u.changed.length || u.kept.length || u.blanks.length;
+    words.push(`${one ? 'One line is for a plant' : `${mine.length} lines are for plants`} you already have, so ${one ? 'it is' : 'they are'} not added again. ${differs ? 'What differs is below.' : refused ? 'The box says why nothing is updated.' : 'Nothing the sheet gives differs.'}`);
   }
   if (other.length) words.push(other.length === 1 ? 'One line gives a number that another plant here holds, so it is not added. The box says which.' : `${other.length} lines give numbers that other plants here hold, so they are not added. The box says which.`);
   return { words, rest: rows.filter((r) => !mine.includes(r) && !other.includes(r)) };
@@ -218,7 +241,8 @@ export function planUpdate(rows: ImportRow[], ctx: UpdateCtx): UpdatePlan {
   const left: LeftLine[] = [];
   const whose: UpdatePlan['whose'] = new Map();
   /** Each plant matched, with what its line gives and where that differs. */
-  const matched: Array<{ r: ImportRow; a: Accession; gives: Record<string, unknown>; u: PlantUpdate }> = [];
+  const matched: Array<{ r: ImportRow; a: Accession; gives: Record<string, unknown>; u: PlantUpdate; asks: number }> = [];
+  const kept: Choice[] = [], blanks: Choice[] = [];
   for (const [k, rs] of lines) {
     const here = held.get(k) ?? [];
     const no = rs[0].number!.trim();
@@ -234,7 +258,25 @@ export function planUpdate(rows: ImportRow[], ctx: UpdateCtx): UpdatePlan {
     const byId = r.recordId ? ctx.plants.find((x) => x.id === r.recordId) : undefined;
     if (byId && byId.id !== a.id) { leave(`names another plant: its id column is that of ${accNo(byId)}`); continue; }
     if (adding) { leave('you are adding it as a new plant'); continue; }
-    matched.push({ r, a, ...lineUpdate(r, a, ctx, held) });
+    const one = lineUpdate(r, a, ctx, held);
+    kept.push(...one.kept);
+    const empty = blanksOf(r, a, one.u, ctx);
+    blanks.push(...empty);
+    matched.push({ r, a, gives: one.gives, u: one.u, asks: one.kept.length + empty.length });
+  }
+  // A line with no number is a plant's by the key its import gave it: the line is the one that made the plant, so only what
+  // the plant holds where the line is blank is said.
+  if (ctx.byKey) for (const r of rows) {
+    if (r.number?.trim() && held.has(numberKey(r.number))) continue;
+    for (const k of [...(r.importKeys ?? []), ...(r.matchedKeys ?? [])]) {
+      const a = ctx.byKey(k);
+      if (!a || matched.some((m) => m.a.id === a.id)) continue;
+      const u = updateOf(r, a);
+      const empty = blanksOf(r, a, u, ctx);
+      if (!empty.length) continue;
+      blanks.push(...empty);
+      matched.push({ r, a, gives: {}, u, asks: empty.length });
+    }
   }
   // The plants of one accession share where they came from: lines that disagree on it update none of them.
   const groups = new Map<string, typeof matched>();
@@ -262,19 +304,23 @@ export function planUpdate(rows: ImportRow[], ctx: UpdateCtx): UpdatePlan {
     for (const m of ms) {
       if (m.u.changes.length) changed.push(m.u);
       else if (m.u.notes.length) left.push({ lines: [m.r.line], no: m.u.no, why: m.u.notes.join('; ') });
-      else same++;
+      else if (!m.asks) same++;
     }
   }
   changed.sort((x, y) => (x.line ?? Infinity) - (y.line ?? Infinity) || 0);
   left.sort((x, y) => x.lines[0] - y.lines[0]);
-  return { changed, same, left, whose, makes: placesToMake([...new Set(changed.map((u) => u.place).filter((p): p is string => !!p))], ctx.places) };
+  return { changed, same, left, whose, kept, blanks, makes: placesToMake([...new Set(changed.map((u) => u.place).filter((p): p is string => !!p))], ctx.places) };
 }
 
 /** A field written on a plant's update: its value now, and the two as the page says them. */
 function put(u: PlantUpdate, a: Accession, field: string, v: unknown, ctx: UpdateCtx): void {
-  const have = (a as unknown as Record<string, unknown>)[field];
   u.fields[field] = v;
-  u.was[field] = have ?? null;
+  u.was[field] = (a as unknown as Record<string, unknown>)[field] ?? null;
+  u.changes.push(asSaid(a, field, v, ctx));
+}
+/** What a field holds and what it would, as the page says them. */
+function asSaid(a: Accession, field: string, v: unknown, ctx: UpdateCtx): FieldChange {
+  const have = (a as unknown as Record<string, unknown>)[field];
   const words = (x: unknown): string => {
     if (blank(x) || (field === 'provenance' && x === 'unknown')) return 'blank';
     if (field === 'exChain') return exChainText(exChainOf(x));
@@ -282,15 +328,34 @@ function put(u: PlantUpdate, a: Accession, field: string, v: unknown, ctx: Updat
     if (field === 'provType') return PROV_TYPE_LABEL[x as ProvType] ?? String(x);
     if (field === 'propHistory') return PROP_HISTORY_LABEL[x as PropHistory] ?? String(x);
     if (field === 'idLevel') return ID_LEVEL_LABEL[x as IdLevel] ?? String(x);
+    if (field === 'deacc') return DEACC_LABEL[x as DeaccReason] ?? String(x);
     if (field === 'locationId') return ctx.placeName(String(x));
     if (field === 'motherAcc') { const m = ctx.plants.find((p) => p.id === x); return m ? accNo(m) : String(x); }
     return String(x);
   };
-  u.changes.push({ field, label: ctx.own.find((o) => o.key === field)?.name ?? LABEL[field] ?? field, from: words(have), to: words(v) });
+  return { field, label: ctx.own.find((o) => o.key === field)?.name ?? LABEL[field] ?? field, from: words(have), to: words(v) };
+}
+const updateOf = (r: ImportRow, a: Accession): PlantUpdate => ({ id: a.id, no: accNo(a), name: said(a.taxonName, a.cultivar), line: r.line, group: groupOf(a), fields: {}, was: {}, changes: [], notes: [] });
+
+/**
+ * What the plant holds where the sheet's cell is blank, and the import put there: the sheet it came from held it then, or
+ * an import before 24 December 2026 copied it from another line (round 392). Ticked, it is cleared with the rest.
+ */
+function blanksOf(r: ImportRow, a: Accession, u: PlantUpdate, ctx: UpdateCtx): Choice[] {
+  if (!ctx.blankCell || !(a.importKey || r.recordId)) return [];
+  const have = a as unknown as Record<string, unknown>;
+  const out = new Map<string, Choice>();
+  for (const f of COPIED) {
+    if (blank(have[f]) || !ctx.blankCell(r, f) || (!r.recordId && ctx.changedHere?.(a, f))) continue;
+    const key = `blank|${a.id}|${unitOf(f)}`;
+    (out.get(key) ?? out.set(key, { key, id: a.id, no: u.no, name: u.name, line: r.line, changes: [] }).get(key)!).changes.push(asSaid(a, f, null, ctx));
+    if (ctx.take?.has(key)) put(u, a, f, null, ctx);
+  }
+  return [...out.values()];
 }
 
-function lineUpdate(r: ImportRow, a: Accession, ctx: UpdateCtx, held: Map<string, Accession[]>): { gives: Record<string, unknown>; u: PlantUpdate } {
-  const u: PlantUpdate = { id: a.id, no: accNo(a), name: said(a.taxonName, a.cultivar), line: r.line, group: groupOf(a), fields: {}, was: {}, changes: [], notes: [] };
+function lineUpdate(r: ImportRow, a: Accession, ctx: UpdateCtx, held: Map<string, Accession[]>): { gives: Record<string, unknown>; u: PlantUpdate; kept: Choice[] } {
+  const u = updateOf(r, a);
   const have = a as unknown as Record<string, unknown>;
   const gives: Record<string, unknown> = {};
   const give = (f: string, v: unknown) => { if (!blank(v)) gives[f] = v; };
@@ -334,14 +399,31 @@ function lineUpdate(r: ImportRow, a: Accession, ctx: UpdateCtx, held: Map<string
   const parents = !hybrid && r.parentage ? (parentsForNotes(r) ?? r.parentage.trim()) : null;
   const notes = mergeNotes(a.notes, r.noteCell, [...(parents ? [`Parentage: ${parents}`] : []), ...(r.extraNotes ?? [])]);
   if (notes !== (a.notes ?? null)) give('notes', notes);
-  for (const [f, v] of Object.entries(gives)) if (f === 'notes' || !alike(f, have[f], v)) put(u, a, f, typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v, ctx);
+  const differ = Object.entries(gives).filter(([f, v]) => f === 'notes' || !alike(f, have[f], v));
+  // Changed here since the import: the newer of the two is the grower's, so the sheet's is left out until it is ticked
+  // (round 403). A line that names its plant's record is this app's own sheet, which held what the plant did then.
+  const mine = new Set(r.recordId ? [] : differ.filter(([f]) => ctx.changedHere?.(a, f)).map(([f]) => unitOf(f)));
+  const kept = new Map<string, Choice>();
+  const leave = (unit: string, c: FieldChange): boolean => {
+    const key = `kept|${a.id}|${unit}`;
+    (kept.get(key) ?? kept.set(key, { key, id: a.id, no: u.no, name: u.name, line: r.line, changes: [] }).get(key)!).changes.push(c);
+    return !ctx.take?.has(key);
+  };
+  for (const [f, v] of differ) {
+    if (mine.has(unitOf(f)) && leave(unitOf(f), asSaid(a, f, v, ctx))) continue;
+    put(u, a, f, typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v, ctx);
+  }
+  const moved = !r.recordId && !!ctx.changedHere?.(a, 'locationId');
   if (r.placePath) {
     const hit = resolvePlace(r.placePath, ctx.places);
-    if ('id' in hit) { if (hit.id !== a.locationId) put(u, a, 'locationId', hit.id, ctx); }
+    if ('id' in hit) { if (hit.id !== a.locationId && !(moved && leave('locationId', asSaid(a, 'locationId', hit.id, ctx)))) put(u, a, 'locationId', hit.id, ctx); }
     else if (hit.make.length && ctx.makes(r.placePath)) {
-      u.place = r.placePath;
-      u.was.locationId = a.locationId ?? null;
-      u.changes.push({ field: 'locationId', label: LABEL.locationId, from: a.locationId ? ctx.placeName(a.locationId) : 'blank', to: `${splitPath(r.placePath).join(' › ')} (new)` });
+      const c = { field: 'locationId', label: LABEL.locationId, from: a.locationId ? ctx.placeName(a.locationId) : 'blank', to: `${splitPath(r.placePath).join(' › ')} (new)` };
+      if (!(moved && leave('locationId', c))) {
+        u.place = r.placePath;
+        u.was.locationId = a.locationId ?? null;
+        u.changes.push(c);
+      }
     } else if (hit.make.length) u.notes.push(`its space, ${splitPath(r.placePath).join(' › ')}, is not here and is not made, so it stays where it is`);
   }
   // What was not read is not put in the notes this time: the plant is as it was, and the page says it.
@@ -350,7 +432,7 @@ function lineUpdate(r: ImportRow, a: Accession, ctx: UpdateCtx, held: Map<string
   const status = ident.deacc ? 'no longer held' : r.status !== 'growing' ? r.status : null;
   if (status && a.status === 'growing') u.notes.push(`the sheet says ${status}: record that on the plant's page`);
   if (r.qty > 1 && u.changes.length) u.notes.push(`the line is ${r.qty} plants, and only ${accNo(a)} is updated`);
-  return { gives, u };
+  return { gives, u, kept: [...kept.values()] };
 }
 
 /* ---------------------------------------------------------------- writing it ---------------------------------------------------------------- */
@@ -399,10 +481,15 @@ export function commitUpdate(plan: UpdatePlan): Promise<UpdateDone> {
         for (const name of hit.make) { parent = (await collection.addLocation({ name, parentId: parent })).id; out.placeIds.push(parent); }
         if (parent) ids.set(path, parent);
       }
-      const was = new Map(go.map((u) => [u.id, { before: record(u.id), from: stampsOf(u.id) }]));
-      await writeAll(go.map((u) => ({ id: u.id, fields: { ...u.fields, ...(u.place && ids.has(u.place) ? { locationId: ids.get(u.place)! } : {}) } })));
+      // The values an Undo puts back are the sheet's still, where the grower had not changed them (round 403): said on the plant.
+      const vouch = (u: PlantUpdate, before: Record<string, unknown>) => {
+        const a = collection.accession(u.id)!;
+        return fromSheet(a, Object.fromEntries([...Object.keys(u.fields), ...(u.place ? ['locationId'] : [])].filter((f) => !changedHere(a, f)).map((f) => [f, before[f] ?? null]))).sheetSet ?? null;
+      };
+      const was = new Map(go.map((u) => { const before = record(u.id); return [u.id, { before, set: vouch(u, before), from: stampsOf(u.id) }]; }));
+      await writeAll(go.map((u) => ({ id: u.id, fields: fromSheet(collection.accession(u.id)!, { ...u.fields, ...(u.place && ids.has(u.place) ? { locationId: ids.get(u.place)! } : {}) }) })));
       out.plants = go.map((u) => {
-        const { before, from } = was.get(u.id)!, now = record(u.id);
+        const { before: held, set, from } = was.get(u.id)!, now = record(u.id), before = set ? { ...held, sheetSet: set } : held;
         return { id: u.id, no: u.no, group: u.group, before: Object.fromEntries([...new Set([...Object.keys(before), ...Object.keys(now)])].filter((k) => kept(k) && json(now[k]) !== json(before[k])).map((k) => [k, before[k] ?? null])), from, stamps: stampsOf(u.id) };
       });
       void collection.saveSnapshot().catch(() => false);
@@ -425,7 +512,7 @@ export function joinUpdates(first: UpdateDone, next: UpdateDone): UpdateDone {
   const plants = first.plants.filter((p) => !again.has(p.id));
   for (const p of next.plants) {
     const f = first.plants.find((x) => x.id === p.id);
-    plants.push(f && sameStamps(f.stamps, p.from) ? { ...p, before: { ...p.before, ...f.before }, from: f.from } : p);
+    plants.push(f && sameStamps(f.stamps, p.from) ? { ...p, before: { ...p.before, ...f.before, ...(p.before.sheetSet || f.before.sheetSet ? { sheetSet: { ...(p.before.sheetSet as object), ...(f.before.sheetSet as object) } } : {}) }, from: f.from } : p);
   }
   return { ...next, plants, placeIds: [...new Set([...first.placeIds, ...next.placeIds])] };
 }

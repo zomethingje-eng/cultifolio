@@ -19,6 +19,7 @@ import { slugAt, habitatAt, type BrowseTable } from './table';
 import { COLD_BANDS, NIGHT_BANDS, RAIN_BANDS, SEASONS, FACET_KEYS, FIXED, LETTER_GROUP, inCold, inRain, ticksOf, habitatFilterWords, facetFilterWords, lifeWordsOf, type FacetKey } from './habitat-filters';
 import { METRIC, type Units } from '$core/units';
 import { nameOrder, collatedOrder } from './order';
+import { tooFewForZone } from '$core/few-records';
 import { regionOf, level3Of, lineOf, childrenOf, CONTINENTS, LEVEL3, COUNTRIES, REGIONS, regionOfOrigin, countriesIn, countryOfCodes, codeOf, type Region } from './tdwg';
 
 /**
@@ -159,6 +160,21 @@ export function lowsOf(t: BrowseTable): ReadonlyArray<number | null> | null {
   // writes null for an entry without `low`): that index holds no record lows, and is said so, not 48,375 blanks.
   if (!x.some((v) => typeof v === 'number' && Number.isFinite(v))) return null;
   return x as ReadonlyArray<number | null>;
+}
+/**
+ * Round 404: each species' part in the order by the record low: 0 a low, 1 a low that has no rank (its weather cell is part
+ * sea, or its climate rests on too few records for a zone; round 401), 2 none. Read once a table: a list of every species
+ * asks it at every comparison.
+ */
+const partsHeld = new WeakMap<BrowseTable, Uint8Array>();
+export function lowParts(t: BrowseTable): Uint8Array {
+  let x = partsHeld.get(t);
+  if (!x) {
+    const L = lowsOf(t), seas = new Set(t.sea ?? []);
+    x = Uint8Array.from({ length: t.n }, (_, i) => (lowAt(L, i) === null ? 2 : seas.has(i) || tooFewForZone(habitatAt(t, i).rec) != null ? 1 : 0));
+    partsHeld.set(t, x);
+  }
+  return x;
 }
 /**
  * Round 200: the table's rain and season columns where it holds them, as `lowsOf` reads the record low: a column of another
@@ -396,6 +412,8 @@ export interface BrowseAnswer {
    * figure and follow, A to Z; 0 in any other order.
    */
   sortUnplaced: number;
+  /** Round 404: in the order by the record low, how many of the results have one with no rank and follow the others; 0 in any other order. */
+  lowsLast: number;
   /** Round 376: with a record-low band ticked, how many of the results have theirs from a weather cell part sea; 0 with none ticked. */
   partSea: number;
   /**
@@ -570,10 +588,12 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
   const coldBy = sort === 'low' ? facets.cold : sort === 'night' ? facets.night : null;
   let sortUnplaced = 0;
   if (coldBy) for (const i of result) if (!coldBy.has(i)) sortUnplaced++;
+  const lowsBy = sort === 'low' ? lowParts(t) : null;
   return {
     // An order by a figure the index does not hold is the default order, and its links say so (no `sort`).
     query: { ...q, at, sort: (q.sort === 'low' && !p.lows) || (q.sort === 'night' && facets.night.absent) ? 'grownc' : q.sort },
     sortUnplaced,
+    lowsLast: lowsBy ? result.filter((i) => lowsBy[i] === 1).length : 0,
     partSea: q.cold.length && t.sea?.length ? (() => { const s = new Set(t.sea); return result.filter((i) => s.has(i)).length; })() : 0,
     jumps: jumpsOf(p, sorted, sort),
     total,
@@ -621,7 +641,7 @@ export function habitatTest(p: Prepared, q: Partial<Pick<BrowseQuery, FacetKey>>
 
 /**
  * Round 202 (77.1): where a long ordered list can be jumped to. A to Z: the first result of each initial letter (the hybrid
- * sign set aside); by the record low or the coldest month's night: the first result in each band, coldest first (`band`, its id). Nothing for a list of one page, or for the orders by grown count.
+ * sign set aside); by the record low or the coldest month's night: the first result in each band, coldest first (`band`, its id; the lows with no rank, which follow, in no band). Nothing for a list of one page, or for the orders by grown count.
  */
 export function jumpsOf(p: Prepared, sorted: readonly number[], sort: Sort): Array<{ letter?: string; band?: string; at: number }> {
   if (sorted.length <= PAGE) return [];
@@ -635,10 +655,11 @@ export function jumpsOf(p: Prepared, sorted: readonly number[], sort: Sort): Arr
   if (sort === 'low' || sort === 'night') {
     const vals = sort === 'low' ? p.lows : nightsOf(p.t);
     const bands = sort === 'low' ? COLD_BANDS : NIGHT_BANDS;
+    const parts = sort === 'low' ? lowParts(p.t) : null;
     let b = -1;
     sorted.forEach((i, k) => {
       const v = lowAt(vals, i);
-      if (v === null) return;
+      if (v === null || parts?.[i]) return;
       const j = bands.findIndex((x) => inCold(x, v));
       if (j > b) { b = j; out.push({ band: bands[j].id, at: page(k) }); }
     });
@@ -647,7 +668,8 @@ export function jumpsOf(p: Prepared, sorted: readonly number[], sort: Sort): Arr
 }
 
 /**
- * Rows in a view's order: A to Z; the record low, coldest first, the species with none after (A to Z among them); most
+ * Rows in a view's order: A to Z; the record low, coldest first, then the lows with no rank the same way (`lowParts`,
+ * round 404), then the species with none (A to Z among them); most
  * grown; or, the default, the species with a habitat climate first and most grown within each part (round 105). An
  * address that asks for the record low of an index that holds none is given the default order (or A to Z where nothing
  * is counted), since the page offers no order by it then (`sortOf`).
@@ -657,8 +679,8 @@ export function sortRows(p: Prepared, rows: number[], sort: Sort): number[] {
   const s = sortOf(p, sort);
   if (s === 'az') return rows.sort((a, b) => p.az[a] - p.az[b]);
   if (s === 'low') {
-    const L = p.lows;
-    return rows.sort((a, b) => { const x = lowAt(L, a), y = lowAt(L, b); return x === null ? (y === null ? p.az[a] - p.az[b] : 1) : y === null ? -1 : x - y || p.az[a] - p.az[b]; });
+    const L = p.lows, part = lowParts(t);
+    return rows.sort((a, b) => part[a] - part[b] || (lowAt(L, a) ?? 0) - (lowAt(L, b) ?? 0) || p.az[a] - p.az[b]);
   }
   if (s === 'night') {
     const L = nightsOf(t);

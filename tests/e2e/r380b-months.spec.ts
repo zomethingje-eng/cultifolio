@@ -135,7 +135,7 @@ test('r380b 7: a plant\'s page says its habitat\'s rain and asks before it offer
   await inject(page, one('h1', '2026-0001'), Date.now() - 86_400_000, 'r380bbbbbbbbbb1');
   await page.goto('/plants/h1'); await ready(page);
   const box = page.locator('#growing-season');
-  await expect(box.locator('#season-ask')).toContainText("At its habitat 77% of the year's rain falls in December to March (southern hemisphere)", { timeout: 20_000 });
+  await expect(box.locator('#season-ask')).toContainText("At its habitat 77% of the twelve typical months' rain falls in December to March (southern hemisphere)", { timeout: 20_000 });
   await expect(box.locator('#season-suggested')).toHaveCount(0);
   await openFold(page, 'growing-season');
   await box.locator('#season-hemi').getByRole('button', { name: 'I grow in the north' }).click();

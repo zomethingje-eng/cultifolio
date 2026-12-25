@@ -1084,8 +1084,14 @@ export const LONGER_NAME = { grown: 5000, times: 10 } as const;
  * barbatus, headed "Sweet William", and not the more recorded Phlox paniculata, whose eighth name it is; "japanese laurel"
  * is Aucuba japonica and not Crassula ovata; and "jack in the pulpit", the thirteenth name of Zantedeschia aethiopica, is
  * Arisaema triphyllum.
+ *
+ * Round 405: a second name, or a page headed by the name's own first word, is nearly as firm, so there `near` times is
+ * enough, or `headed` times where the other's page is headed by the name ("old man cactus" stays Cephalocereus senilis):
+ * "rose of sharon" is Hibiscus syriacus, whose second name it is (28,017), and not Hypericum calycinum (3,568);
+ * "umbrella plant" is Cyperus alternifolius, headed "Umbrella sedge" (3,084), and not Darmera peltata (779). By the count
+ * alone "almond" would be Terminalia catappa, "bird cherry" Prunus avium and "japanese laurel" the jade plant.
  */
-export const NAME_PLACE = { first: 6, times: 10 } as const;
+export const NAME_PLACE = { first: 6, times: 10, near: 3, headed: 5 } as const;
 const farMoreGrown = (n: number, than: number) => n >= LONGER_NAME.grown && n >= LONGER_NAME.times * than;
 
 /**
@@ -1166,6 +1172,10 @@ function everydayFirst<H extends { p: Prepared<unknown>; g: number; o: number }>
     place = at;
     if (!grown(h)) continue;
     if (!whole || grown(h) >= NAME_PLACE.times * grown(whole)) whole = h;
+  }
+  if (phrase && whole) {
+    const enough = (placeOfName(whole.p, qs) === 0 ? NAME_PLACE.headed : NAME_PLACE.near) * grown(whole);
+    for (const { h, at } of holders) if ((at === 1 || (at < NAME_PLACE.first && h.p.headed && h.p.commonNames[0][0] === qs[0])) && grown(h) >= Math.max(enough, grown(whole))) whole = h;
   }
   if (isGenus) { const best = grown(longer) > grown(whole) ? longer : whole; return best && farMoreGrown(grown(best), grown(own)) ? best : null; }
   // Never set back what already stands first and is recorded in cultivation as often: "ponytail palm" is Beaucarnea

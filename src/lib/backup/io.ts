@@ -9,7 +9,8 @@ import { buildBackup, readBackup, previewMerge, summarise, photosWithoutPixels, 
 import { replaceThroughStaging } from './replace';
 import { backupName } from './format';
 import { readDeviceSettings, applyDeviceSettings, previewDeviceSettings } from './device';
-import { changeError } from '$core/log';
+import { changeError, live } from '$core/log';
+import { isAttachmentRecord } from '$lib/attach/attach';
 
 export interface PreparedBackup {
   name: string;
@@ -75,8 +76,11 @@ export interface Opened {
   merge: ReturnType<typeof previewMerge>;
   /** Plants the file holds live that were removed on this device, and that a merge leaves removed (round 393). */
   removedHere: Array<{ id: string; no: string; name: string }>;
-  /** Photos in the file whose pixels this device does not have. */
+  /** Photographs in the file whose pixels this device does not have. */
   newPhotos: number;
+  /** The papers in the file (an invoice, a permit), counted apart from its photographs, and those whose file this device does not have (round 403). */
+  papers: number;
+  newPapers: number;
   /** Photo records in the file that have no pixels in the file and none on this device: they restore as records without a photograph. */
   missingPixels: string[];
   /** Device settings in the file that this device lacks and a restore would apply ('location', 'hemisphere', 'units', 'appearance', 'label settings', 'preferences'). */
@@ -103,7 +107,9 @@ export async function sizeUp(file: ReadBackup): Promise<Opened> {
   const { changes: current, unreadable } = await collection.exportLog();
   const merge = previewMerge(current, file.changes);
   const have = new Set(await photoBlobIds());
-  const newPhotos = file.photoIds.filter((id) => !have.has(id)).length;
+  const papers = live(counts.state, 'photo').filter((r) => isAttachmentRecord(r)).map((r) => r.id);
+  const paper = new Set(papers), fresh = file.photoIds.filter((id) => !have.has(id));
+  const newPapers = fresh.filter((id) => paper.has(id)).length, newPhotos = fresh.length - newPapers;
   const missingPixels = photosWithoutPixels(file, counts.state).filter((id) => !have.has(id));
   const inFile = new Set(file.changes.map((c) => `${c.kind}:${c.id}`));
   const onlyHere = [...collection.accessions.filter((a) => !inFile.has(`accession:${a.id}`)).map(accNo), ...collection.sowings.filter((s) => !inFile.has(`sowing:${s.id}`)).map(sowNo)];
@@ -115,7 +121,7 @@ export async function sizeUp(file: ReadBackup): Promise<Opened> {
     const r = counts.state.get(`accession:${id}`);
     return r && !r._deleted ? [{ id, no: accNo(r as unknown as Accession), name: String(r.taxonName ?? '') }] : [];
   });
-  return { file, counts, merge, removedHere, newPhotos, missingPixels, settings: previewDeviceSettings(file.settings), onlyHere, changedHere: changedHere.size, unreadableHere: unreadableNamed(notInFile(unreadable, file)) };
+  return { file, counts, merge, removedHere, newPhotos, papers: papers.length, newPapers, missingPixels, settings: previewDeviceSettings(file.settings), onlyHere, changedHere: changedHere.size, unreadableHere: unreadableNamed(notInFile(unreadable, file)) };
 }
 
 /**

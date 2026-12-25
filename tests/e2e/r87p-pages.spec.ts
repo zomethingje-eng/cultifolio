@@ -65,7 +65,7 @@ test('r87p 3: /changes lists the rounds, newest first, each with its date and it
   test.setTimeout(90_000); // round 383: some seven hundred checks and eight pages, more with every round; 30 s was too short for Firefox on a slow runner
   await page.goto('/changes');
   await ready(page);
-  const heads = page.locator('article.changes section h2');
+  const heads = page.locator('article.changes section h3');
   // Round 174 (the review hand-off's 79a, finding 79.4): every round's entry in the order rounds.ts holds, newest first,
   // each heading its number and its day, read from ROUNDS rather than written here, which every round had to edit.
   // What a round must not lose is held below: the rounds that have an entry, by their ids, and round 83 none.

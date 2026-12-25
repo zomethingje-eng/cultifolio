@@ -48,12 +48,12 @@ export const ITEM_MAX = 26 + 26 * 26;
 /** Why a plant is no longer held (round eighty-seven; F1). The words are db/types.ts's `DeaccReason`, kept in step by a test. */
 export const DEACC_REASONS = ['died', 'given', 'lost', 'failed', 'stolen', 'reaccessioned'] as const;
 export type DeaccReason = (typeof DEACC_REASONS)[number];
-export const DEACC_LABEL: Record<DeaccReason, string> = { died: 'Died', given: 'Given away', lost: 'Lost', failed: 'Propagation failed', stolen: 'Stolen', reaccessioned: 'Reaccessioned' };
+export const DEACC_LABEL: Record<DeaccReason, string> = { died: 'Died', given: 'Given away or sold', lost: 'Lost', failed: 'Propagation failed', stolen: 'Stolen', reaccessioned: 'Reaccessioned' };
 /** The status a deaccession sets beside its reason, so a version that does not read the reason takes the plant off the growing list. */
 export const deaccStatus = (r: DeaccReason): 'dead' | 'archived' => (r === 'died' || r === 'failed' ? 'dead' : 'archived');
 /**
  * ITF2's Accession Status (B.4) for a plant: C, current; D, not current by death; T, by transfer to another record system
- * (given away); O, other (lost, stolen, reaccessioned). A plant marked dead without a deaccession is D; any other is C.
+ * (given away or sold: round 405 names both, one stored reason); O, other (lost, stolen, reaccessioned). A plant marked dead without a deaccession is D; any other is C.
  */
 export function accsta(a: object): 'C' | 'D' | 'T' | 'O' {
   const r = deaccOf(a);
@@ -518,7 +518,7 @@ export function readIdentCells(c: IdentCells, provenance: unknown): { fields: Id
   const why = t('deacc');
   if (why) {
     const w = why.toLowerCase();
-    const r = DEACC_REASONS.find((x) => x === w || DEACC_LABEL[x].toLowerCase() === w);
+    const r = /^(given away|sold)$/.test(w) ? 'given' : DEACC_REASONS.find((x) => x === w || DEACC_LABEL[x].toLowerCase() === w); // "given away" is what files before round 405 say
     if (r) fields.deacc = r;
     else bad('No longer held', why, `is not one of: ${DEACC_REASONS.map((x) => DEACC_LABEL[x].toLowerCase()).join(', ')}`);
   }

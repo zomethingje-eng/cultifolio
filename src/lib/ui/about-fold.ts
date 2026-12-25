@@ -28,7 +28,7 @@ export function revealHash(root: Document = document, win: Window = window): () 
 
 export function printOpens(root: Document = document, win: Window = window): () => void {
   let opened: HTMLDetailsElement[] = [];
-  const before = () => { opened = [...root.querySelectorAll<HTMLDetailsElement>('article.prose details:not([open])')]; for (const d of opened) d.open = true; };
+  const before = () => { opened = [...root.querySelectorAll<HTMLDetailsElement>('article:is(.prose, .changes) details:not([open])')]; for (const d of opened) d.open = true; };
   const after = () => { for (const d of opened) d.open = false; opened = []; };
   win.addEventListener('beforeprint', before);
   win.addEventListener('afterprint', after);

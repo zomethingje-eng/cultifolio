@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { GET } from '../../src/routes/api/forecast/+server';
 
 function call(upstream: (url: string) => Promise<Response>, query = 'lat=40.38&lon=-80.05', platform?: unknown) {
@@ -27,6 +27,7 @@ function fakeCache() {
 }
 
 describe('/api/forecast', () => {
+  afterEach(() => void vi.useRealTimers());
   it('an unreachable, a non-2xx, and a non-JSON forecast source are one plain 502 with no-store, never a raw status', async () => {
     for (const upstream of [
       async () => {
@@ -58,6 +59,7 @@ describe('/api/forecast', () => {
   });
 
   it('the edge caches the raw forecast once per cell, and the verdict is worded in each request\'s units', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-01-10T00:00:00Z') }); // the night the answer holds is ahead: one over is no frost forecast (round 403)
     let calls = 0;
     const upstream = async () => {
       calls++;

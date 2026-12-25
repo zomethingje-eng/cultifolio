@@ -255,7 +255,7 @@
     if (lens === 'windowsill' && sp?.floorRoom && sp.floorC != null) out.push(ranged(ROOM_NIGHT, winterOnly(sp.floorC), (m) => m.tmin)); // its winter months alone (round 210; 80.4)
     return out.filter((x): x is string => !!x);
   });
-  const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, from, habitatYearMm: annualMm, temp: (c) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
+  const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, from: lowNoteOf({ records, landFraction: land }), habitatYearMm: annualMm, temp: (c) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
 
   /**
    * Round 210 (the review hand-off's 80.3): with a comparison on, the reader's own figures for each month, printed where
@@ -343,7 +343,7 @@
   const fmt = (v: number | undefined, d: number) => (v == null ? '–' : v.toFixed(d));
   const now10 = (lo: Array<number | undefined> | null, hi: Array<number | undefined> | null, d: number) => (lo && hi && lo[now] != null && hi[now] != null ? `${fmt(lo[now], d)}–${fmt(hi[now], d)}` : '');
 
-  // The halves, in sentences: days, nights, how far apart, the rain against the year's, humidity, light, day length.
+  // The halves, in sentences: days, nights, how far apart, the rain against the twelve months' sum (round 404: never the page's yearly figure), humidity, light, day length.
   const halves = $derived(yearHalves(months, year));
   const yearRain = $derived(months.reduce((a, m) => a + m.precipMm, 0));
   /**
@@ -360,7 +360,7 @@
     const dayP = Number(fixed(units === 'us' ? cToF(h.dayC) : h.dayC, 0)), nightP = Number(fixed(units === 'us' ? cToF(h.nightC) : h.nightC, 0));
     const word = h.kind === 'wet' ? 'The wet months' : h.kind === 'dry' ? 'The dry months' : h.kind === 'warmer' ? 'The warmer six months' : 'The cooler six months';
     const dl = h.months.map((m) => days[m - 1]);
-    return `${word}, ${habit} at the habitat${yours ? ` (${yours} in your months)` : ''}: days of ${tempN(h.dayC, units, 0)}\u00a0${tu} and nights of ${tempN(h.nightC, units, 0)}\u00a0${tu}, ${dayP - nightP}\u00a0${tu} apart; ${rain(h.rainMm, units)}, ${yearRain > 0 ? Math.round((h.rainMm / yearRain) * 100) : 0}% of the year's rain${h.rh != null ? `; humidity ${Math.round(h.rh)}%` : ''}${h.dli != null ? `; light ${Math.round(h.dli)} DLI` : ''}; days ${Math.min(...dl).toFixed(1)} to ${Math.max(...dl).toFixed(1)}\u00a0h long.`;
+    return `${word}, ${habit} at the habitat${yours ? ` (${yours} in your months)` : ''}: days of ${tempN(h.dayC, units, 0)}\u00a0${tu} and nights of ${tempN(h.nightC, units, 0)}\u00a0${tu}, ${dayP - nightP}\u00a0${tu} apart; ${rain(h.rainMm, units)}, ${yearRain > 0 ? Math.round((h.rainMm / yearRain) * 100) : 0}% of the twelve typical months' rain${h.rh != null ? `; humidity ${Math.round(h.rh)}%` : ''}${h.dli != null ? `; light ${Math.round(h.dli)} DLI` : ''}; days ${Math.min(...dl).toFixed(1)} to ${Math.max(...dl).toFixed(1)}\u00a0h long.`;
   };
 
   /** What the read-out says, for a screen reader too: the month, whose, and each chart's figure for it. */

@@ -28,6 +28,14 @@
   /** How the last backup came to be: a file taken here, or a file restored from, which counts as one (round eighty-two; the independent review's 15). */
   let lastFrom = $state<string | null>(null);
   let photoCount = $state<number | null>(null);
+  let paperCount = $state(0);
+  /** What the device holds of each: a paper kept with a plant is stored as a photograph is, and was counted as one (round 403). */
+  async function countFiles(): Promise<void> {
+    const papers = new Set(collection.allAttachments.map((x) => x.id));
+    const ids = await photoBlobIds();
+    paperCount = ids.filter((id) => papers.has(id)).length;
+    photoCount = ids.length - paperCount;
+  }
   /** The last backup as the device holds it: read on load, and again after a restore, which may count as one (round eighty-four; W8: the header said "never" right after a restore that counted). */
   async function readLast(): Promise<void> {
     lastBackup = (await getMeta<string>('lastBackup')) ?? null;
@@ -36,7 +44,7 @@
   onMount(async () => {
     await collection.load();
     await readLast();
-    photoCount = (await photoBlobIds()).length;
+    await countFiles();
     backupReminder.since = await readSince((ms) => collection.photosSince(ms)).catch(() => backupReminder.since);
     ios = iosInBrowser(); inApp = standalone();
   });
@@ -187,7 +195,7 @@
       if (r.photosMissing) done += ` ${r.photosMissing} ${r.photosMissing === 1 ? 'photo record has' : 'photo records have'} no photograph: the file did not hold the pixels and neither does this device. The ${r.photosMissing === 1 ? 'record is' : 'records are'} kept.`;
       if (r.settingsRestored.length) done += ` This device had no ${r.settingsRestored.length > 1 ? r.settingsRestored.slice(0, -1).join(', ') + ' or ' + r.settingsRestored.at(-1) : r.settingsRestored[0]} of its own, so the file's ${r.settingsRestored.length === 1 ? 'was' : 'were'} applied.`;
       opened = null;
-      photoCount = (await photoBlobIds()).length;
+      await countFiles();
       if (r.countedAsBackup) await readLast();
     } catch (err) {
       // A replacement whose switch began: the device now holds part of the file and finishes it at the next open, so the
@@ -269,7 +277,7 @@
 <svelte:window onbeforeunload={guardUnload} />
 
 <!-- The count's line is there from the first paint, said as not yet read until the collection opens: arriving with it, it moved the page's buttons down 26 px under a press (round 220; merge8's gate). -->
-<PageHead title="Backup" kick="My plants" places={false} sub="One file holds every record, every change and every photograph, and this device's settings (location, hemisphere, units, appearance, label choices, preferences), which a restore applies on a device that has none." count={collection.ready ? `${plural(collection.accessions.length, 'plant')} · ${photoCount == null ? '… photos' : plural(photoCount, 'photo')}` : collection.failed ? undefined : '… plants · … photos'} />
+<PageHead title="Backup" kick="My plants" places={false} sub="One file holds every record, every change and every photograph, and this device's settings (location, hemisphere, units, appearance, label choices, preferences), which a restore applies on a device that has none." count={collection.ready ? `${plural(collection.accessions.length, 'plant')} · ${photoCount == null ? '… photos' : plural(photoCount, 'photo')}${paperCount ? ` · ${plural(paperCount, 'paper')}` : ''}` : collection.failed ? undefined : '… plants · … photos'} />
 
 {#if collection.failed}
   <div class="notice err" role="alert" id="bk-failed">{collection.failed}</div>
@@ -336,7 +344,7 @@
     {@const c = opened.counts}
     <div class="preview">
       <div class="factgrid">
-        <div><b>In the file</b>{c.accessions} plant{c.accessions === 1 ? '' : 's'} · {c.events} log entr{c.events === 1 ? 'y' : 'ies'} · {c.locations} space{c.locations === 1 ? '' : 's'} · {c.sowings} batch{c.sowings === 1 ? '' : 'es'} · {c.photos} photo{c.photos === 1 ? "" : "s"}{#if c.taxa}{' · '}{c.taxa} species record{c.taxa === 1 ? '' : 's'}{/if}{#if m}<span class="faint">{" · "}taken {localDateOf(m.exported) ?? m.exported}{m.device ? ` on device ${m.device.slice(0, 6)}` : ''}</span>{/if}</div>
+        <div><b>In the file</b>{c.accessions} plant{c.accessions === 1 ? '' : 's'} · {c.events} log entr{c.events === 1 ? 'y' : 'ies'} · {c.locations} space{c.locations === 1 ? '' : 's'} · {c.sowings} batch{c.sowings === 1 ? '' : 'es'} · {plural(c.photos - opened.papers, 'photo')}{#if opened.papers}{' · '}{plural(opened.papers, 'paper')}{/if}{#if c.taxa}{' · '}{c.taxa} species record{c.taxa === 1 ? '' : 's'}{/if}{#if m}<span class="faint">{" · "}taken {localDateOf(m.exported) ?? m.exported}{m.device ? ` on device ${m.device.slice(0, 6)}` : ''}</span>{/if}</div>
         <!-- The outcome first, in a grower's words: "40 plants, 6 places and 1 photo will be added. Nothing here is removed."; the rest one tap away (round sixty; the grower review, §3). -->
         <div id="bk-preview"><b>Merging</b>{#if opened.merge.fresh.length === 0 && !opened.settings.length}Nothing changes: everything in the file is already here.{:else if opened.merge.fresh.length === 0}No records are added (everything in the file is already here); the file's {listWords(opened.settings)} {opened.settings.length === 1 ? 'is' : 'are'} applied, since this device has none.{:else}{@const what = addedWords(opened.merge)}{what[0].toUpperCase() + what.slice(1)} will be added{#if opened.merge.changed}, and {plural(opened.merge.changed, 'record')} here updated from the file{/if}{#if opened.newPhotos - (opened.merge.addedByKind.photo ?? 0) - (opened.merge.addedOnRemovedByKind.photo ?? 0) > 0}, with the pixels of {plural(opened.newPhotos - (opened.merge.addedByKind.photo ?? 0) - (opened.merge.addedOnRemovedByKind.photo ?? 0), 'photograph')} already listed here{/if}. Nothing here is removed.{#if opened.settings.length}{' '}The file's {listWords(opened.settings)} {opened.settings.length === 1 ? 'is' : 'are'} applied, since this device has none.{/if}{/if}{#if opened.missingPixels.length}{' '}{plural(opened.missingPixels.length, 'photo record')} in the file {opened.missingPixels.length === 1 ? 'has' : 'have'} no photograph in it or on this device.{/if}{#if opened.file.skipped.length}{' '}{plural(opened.file.skipped.length, 'change')} in the file cannot be read by this version and {opened.file.skipped.length === 1 ? 'is' : 'are'} kept as {opened.file.skipped.length === 1 ? 'it is' : 'they are'}, for a version that reads {opened.file.skipped.length === 1 ? 'it' : 'them'}.{/if}{#if opened.file.leftOut.length}{' '}{plural(opened.file.leftOut.length, 'change')} in the file cannot be read and {opened.file.leftOut.length === 1 ? 'is' : 'are'} left out ({opened.file.leftOut[0]}).{/if}</div>
       </div>
@@ -359,7 +367,7 @@
         <details class="infile"><summary>What's in the file</summary><ul>{#each addedDetail(opened.merge) as d (d)}<li>{d}</li>{/each}</ul></details>
       {/if}
       <div class="row acts">
-        <button id="bk-merge" class="btn pri" onclick={() => doRestore('merge')} disabled={!!busy || (opened.merge.fresh.length === 0 && opened.newPhotos === 0 && opened.settings.length === 0 && opened.file.skipped.length === 0)}>Merge into this device</button>
+        <button id="bk-merge" class="btn pri" onclick={() => doRestore('merge')} disabled={!!busy || (opened.merge.fresh.length === 0 && opened.newPhotos + opened.newPapers === 0 && opened.settings.length === 0 && opened.file.skipped.length === 0)}>Merge into this device</button>
         {#if confirmReplace}
           <!-- What replacing loses, counted: the plants here that the file does not hold (round fifty-one, 4). -->
           <span class="bad">The file is stored in full first; then everything on this device is replaced by it{#if opened.onlyHere.length}: {opened.onlyHere.length} {opened.onlyHere.length === 1 ? 'plant exists' : 'plants exist'} only on this device and {opened.onlyHere.length === 1 ? 'is' : 'are'} lost ({opened.onlyHere.slice(0, 6).join(', ')}{opened.onlyHere.length > 6 ? ` and ${opened.onlyHere.length - 6} more` : ''}); <button class="linkish" type="button" onclick={doExport} disabled={!!exporting}>back up first</button>{:else}; every plant here is in the file too{/if}{#if opened.changedHere}; {opened.changedHere} {opened.changedHere === 1 ? 'record has' : 'records have'} changes made here that the file lacks, and those are lost too{#if !opened.onlyHere.length}; <button class="linkish" type="button" onclick={doExport} disabled={!!exporting}>back up first</button>{/if}{/if}{#if sync.configured}, and sync is turned off (a synced vault would merge straight back in; you can create a new vault or re-join afterwards){/if}. Sure?</span>

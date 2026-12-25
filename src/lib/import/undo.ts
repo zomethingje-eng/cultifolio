@@ -67,6 +67,29 @@ export function readImport(now: number, here: (id: string) => boolean): ImportMa
   return m;
 }
 
+/**
+ * An import still being written (round 403; the second outside reviews of 25 December 2026): the page closed at 50 of
+ * 150 plants said nothing on the next visit. Kept from the first press until the last plant, so one found later, with no
+ * import running, is of one cut short. The sheet itself is not kept: opened again, its lines already in are left out.
+ */
+export const OPEN_IMPORT = 'cultifolio.importOpen';
+export interface OpenImport { at: string; name: string; done: number; total: number }
+export function markOpen(m: OpenImport | null): void {
+  try { if (m) localStorage.setItem(OPEN_IMPORT, JSON.stringify(m)); else localStorage.removeItem(OPEN_IMPORT); } catch { /* the import goes on; only the word on a cut-off one is lost */ }
+}
+/** The import cut short, or null: none, or one another tab is writing now (it holds the import's lock). */
+export async function readOpen(): Promise<OpenImport | null> {
+  try {
+    const m = JSON.parse(localStorage.getItem(OPEN_IMPORT) ?? 'null') as OpenImport | null;
+    if (!m || typeof m.name !== 'string' || !Number.isInteger(m.done) || !Number.isInteger(m.total) || m.done >= m.total || !Number.isFinite(Date.parse(m.at))) return null;
+    const held = (await navigator.locks?.query())?.held ?? [];
+    return held.some((l) => l.name === IMPORT_LOCK) ? null : m;
+  } catch { return null; }
+}
+/** The lock an import holds while it writes (`oneAtATime` in ./commit). */
+export const IMPORT_LOCK = 'cultifolio-import';
+export const openWords = (m: OpenImport): string => `The import of ${m.name} stopped at ${m.done.toLocaleString('en-GB')} of ${m.total.toLocaleString('en-GB')} plants, when its page was closed.`;
+
 export function forgetImport(): void {
   try { localStorage.removeItem(LAST_IMPORT); } catch { /* nothing to forget */ }
 }

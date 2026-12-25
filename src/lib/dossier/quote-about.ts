@@ -27,8 +27,10 @@ const firstSentence = (t: string): string => t.split(/(?<=[\p{L}\p{N})])\.\s+(?=
 const OTHER_USE = /^[^.]{0,80}(?:\.[^.]{0,20})? is (?:also (?:a|an|the)|a suppressed name)\b[^.]*\.?$/;
 /** A line that points to another article, or speaks of another use of the name, by an animal's genus or another author: passed over for the paragraph after it. */
 export const pointsAway = (t: string): boolean => SIGNPOST.test(t) || OTHER_GENUS.test(t) || SYNONYM_LINE.test(t) || OTHER_USE.test(t);
-/** Words that say nothing of a plant: none, a line that ends before its verb, a sign to another article, a name and "is a synonym of" another. */
-const saysNothing = (t: string): boolean => !/\p{L}{3}/u.test(t) || (/…$/.test(t) && !VERB.test(t)) || SIGNPOST.test(t) || SYNONYM_LINE.test(t);
+/** Round 405, Idesia polycarpa's: "Idesia as established by Scopoli is a suppressed name; see Diospyros." No other species page has one. */
+const SUPPRESSED = /^[^.]{0,80}(?:\.[^.]{0,20})? is a suppressed name\b[^.]*\.?$/;
+/** Words that say nothing of a plant: none, a line that ends before its verb, a sign to another article, a name and "is a synonym of" another, a suppressed name's note. */
+const saysNothing = (t: string): boolean => !/\p{L}{3}/u.test(t) || (/…$/.test(t) && !VERB.test(t)) || SIGNPOST.test(t) || SYNONYM_LINE.test(t) || SUPPRESSED.test(t);
 
 const bare = (n: string): string[] => n.replace(/[×]\s*/g, '').trim().split(/\s+/);
 

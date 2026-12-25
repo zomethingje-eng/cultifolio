@@ -83,6 +83,8 @@ export interface Accession {
    * lost those columns finds the plant (round seventy; triage-69 R7, R47-16). Never shown; absent otherwise.
    */
   importKeyBare?: string | null;
+  /** The fields a later sheet wrote on this plant, each with a hash of the value it wrote, so a value typed since is told from the sheet's (round 403; `$lib/import/sheet-set`). Never shown. */
+  sheetSet?: Record<string, string> | null;
   /**
    * The reference's page the add form or the import found this plant's name to be an older name of (or the name of a page
    * merged into it), by that page's name, when the grower kept the name as typed (round eighty-five; outside review A16a):

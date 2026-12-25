@@ -23,6 +23,7 @@ import { isPartSea, NO_FROST_READ } from '$core/extremes';
 import { temp, rain, rainSay, ruleRain, type Units } from '$core/units';
 import { usdaRead } from '$dossier/hardiness';
 import { tooFewWords } from '$core/few-records';
+import { lowNote } from '$core/low-note';
 import { yearLowsOf } from './cold-words';
 
 type Month = { tmax: number; tmin: number; precipMm: number };
@@ -100,17 +101,19 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
     opener(); opened = true;
     const yl = yearLowsOf(e.lows);
     const meanC = yl?.mean ?? null; // round 355: the exact mean, the tile's own
+    // Round 404: "reads warm" at the figure; the records behind it are a sentence of this paragraph (`few` below).
+    const warm = lowNote(null, isPartSea(b.landFraction)), low = () => { fig(t1(e.minAbs, u)); if (warm) say(` (${warm})`); };
     const at = `at a typical spot${b.spot ? ` (${b.spot})` : ''}`;
     if (yl && meanC != null) {
       say(' has a coldest night of the year averaging '); fig(t1(meanC, u)); say(` ${at}, over ${yl.n} years. `);
       // 2. The lowest with its year, the next lowest, and the frost (finding 69.5).
-      say('The lowest was '); fig(t1(e.minAbs, u));
+      say('The lowest was '); low();
       const y = lowYear(e.minAbs, e.lows);
       if (y != null) say(`, in ${y}`);
       const next = y != null && yl.next && yl.low.year === y ? yl.next : null;
       if (next) say(`; the next lowest ${t1(next.c, u)}, in ${next.year}`);
     } else {
-      say(` had a lowest night of `); fig(t1(e.minAbs, u)); say(` in ${e.years} years of records ${at}`);
+      say(` had a lowest night of `); low(); say(` in ${e.years} years of records ${at}`);
     }
     src(power);
     // The frost its own sentence after the two years, so it is never read as the next lowest year's.

@@ -13,7 +13,7 @@ export type LineInput = {
   /** Kew's words where it lists the plant only as a cultigen (' (as a cultigen)'), else empty (round 86, D1). */
   asCultigen: string;
   /** The record low, its year where the yearly lows name it, and the frost in the section's own words (frostWording). */
-  record: { lowC: number; year: number | null; frost: string | null; /** Round 395: "from 3 records", where they are few. */ from?: string } | null;
+  record: { lowC: number; year: number | null; frost: string | null; /** Round 395, 404: what the low carries, "from 3 records", "reads warm" or both (`lowNoteOf`). */ from?: string } | null;
   seasonLead: string | null;
   site: string | null;
   photos: number;
@@ -112,7 +112,7 @@ export function indexFacts(i: LineInput, temp: (c: number) => string) {
   const n = (x: number) => x.toLocaleString('en-GB');
   return {
     what: i.family,
-    cold: i.record ? `record ${temp(i.record.lowC)}${i.record.from ? ` ${i.record.from}` : ''}` : null,
+    cold: i.record ? `record ${temp(i.record.lowC)}${i.record.from ? `${i.record.from.startsWith('from') ? '' : ','} ${i.record.from}` : ''}` : null,
     year: null,
     wild: i.native.length === 1 ? i.native[0] : i.native.length > 1 ? `${n(i.native.length)} regions` : null,
     growing: i.site ? 'compared' : null,

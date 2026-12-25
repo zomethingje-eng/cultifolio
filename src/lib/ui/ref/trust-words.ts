@@ -35,7 +35,7 @@ export function trustRuns(i: TrustInput): Run[] {
     if (i.coarse) out.push({ t: `${recs[0].toUpperCase()}${recs.slice(1)} ` }, { t: `placed only to within ${i.coarse.km}\u00a0km`, href: '#coarse-records', id: 'coarse-line' }, { t: `, in ${plural(i.cells, 'area', 'areas')}.` });
     else if (i.few) out.push({ t: 'From ' }, { t: recs, href: '#few-records', id: 'few-records-line' }, { t: ` in ${plural(i.cells, 'grid cell', 'grid cells')}.` });
   }
-  out.push({ t: `${out.length ? ' ' : ''}Fog, dew and shade are not measured.` });
+  out.push({ t: `${out.length ? ' ' : ''}Fog, dew and shade are not measured. The rain is the habitat's, not a measure for a pot.` });
   return out;
 }
 
