@@ -600,7 +600,7 @@ test('no page address goes out as a referrer: the policy is on every document an
   }
 });
 
-test('the hemisphere cookie rides only on species pages, never on sync or the API (round sixteen, 11)', async ({ page, baseURL }) => {
+test('the hemisphere cookie rides only on species pages and Compare, never on sync or the API (round sixteen, 11)', async ({ page, baseURL }) => {
   await page.goto('/settings');
   await ready(page);
   await page.locator('#site-coords > summary').click(); // the coordinates are in a fold since round 396
@@ -610,7 +610,7 @@ test('the hemisphere cookie rides only on species pages, never on sync or the AP
   await expect(page.getByText('Saved on this device.')).toBeVisible();
   const on = async (path: string) => { await page.goto(path); await ready(page); return page.evaluate(() => document.cookie); };
   expect(await on('/species/copiapoa-cinerea')).toContain('cultifolio.hemi=s');
-  expect(await on('/compare')).not.toContain('cultifolio.hemi'); // Compare read it until round 380 (the reviewer's reply 91): its months are the habitats'
+  expect(await on('/compare')).toContain('cultifolio.hemi=s'); // again since round 407: Compare opens in the reader's months, unless they chose the habitats' (r407c)
   expect(await on('/plants')).not.toContain('cultifolio.hemi');
   expect(await on('/sync')).not.toContain('cultifolio.hemi');
   // the cookies the browser would attach to an API or sync request: the units, never the hemisphere

@@ -91,7 +91,7 @@
     <li>Once a location is set, the watch asks from any page: when a page opens or is returned to, every five minutes while one is in view, and at once when your location is changed in Settings.</li>
     <li>An answer is kept half an hour on the device, in this tab's session storage, or five minutes when the National Weather Service refused or did not answer for its alerts. The same site is not asked again until its answer is that old.</li>
     <li>A refused request, or no answer within ten seconds, is not kept, and is said as a check that did not happen.</li>
-    <li>The two cookies, sent over HTTPS only: your units and, once a location or a hemisphere is set, one letter for it. The hemisphere goes only with species pages, so they render your months the right way up before any script runs.</li>
+    <li>The two cookies, sent over HTTPS only: your units and, once a location or a hemisphere is set, one letter for it. The hemisphere goes only with species and compare pages, so they render your months the right way up before any script runs; with Compare only while you compare in your own months.</li>
     <li>The name you are typing in the species picker, sent twice: as typed to <code>/api/search</code>, answered from the reference's own files, and its species part to <code>/api/names</code>, which the server passes to GBIF's name service. A cross is asked about by its genus alone, and only of the name service.</li>
     <li>The names in a list you import that the hash groups do not settle, each asked of the catalogue's search as the front page asks it, never of GBIF's name service.</li>
     <li>A plant's species name, when you press "Is it an older name?" on its page (shown only where the name has no species page): sent to <code>/api/search</code> as the catalogue's search sends it.</li>
@@ -202,6 +202,7 @@
     <li><code>cultifolio.visits</code>, <code>cultifolio.lastVisit</code> and <code>cultifolio.installSnoozedUntil</code>: when to offer installing the app.</li>
     <li><code>cultifolio.plantsView</code>: how My plants lists your plants on this device, as photographs, rows or a table.</li>
     <li><code>cultifolio.plantsCols</code>: the columns you added to My plants' table on this device.</li>
+    <li><code>cultifolio.months</code>: whose months you last chose, on a species page's year or on Compare: "mine" or "habitat".</li>
     <li><code>cultifolio.lensView</code>: the view you last chose to compare a species with, in the year or in “Set it beside where you grow”, on this device. The figures you give there are saved as a space of yours, in your collection, and your location as the one in Settings.</li>
     <li><code>cultifolio.views</code>: 1 or 2, whether this device has opened a page of the site before, so the service worker is installed from the second.</li>
     <li><code>cultifolio.recentSearches</code>: the last eight searches you opened from the search box at the top of every page (the words typed, the row's name and its address), shown when the box is empty and forgotten by its "Clear recent searches". Never sent.</li>

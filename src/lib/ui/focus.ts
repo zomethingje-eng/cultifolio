@@ -37,20 +37,6 @@ function barOf(n: Element | null): HTMLElement | null {
 }
 
 /**
- * Where a bar sits once it has settled. A bar sliding back in (the phone's tab bar returns when a text field takes
- * focus) is measured where it will stop, its transform left out; one marked `data-away` is leaving, and is measured
- * where it is now, which is off the screen.
- */
-function settled(bar: HTMLElement): DOMRect {
-  const r = bar.getBoundingClientRect();
-  if (!bar.dataset.cover || bar.dataset.away === 'true') return r;
-  const t = getComputedStyle(bar).transform;
-  if (!t || t === 'none') return r;
-  const m = new DOMMatrixReadOnly(t);
-  return new DOMRect(r.x - m.m41, r.y - m.m42, r.width, r.height);
-}
-
-/**
  * The part of the window the reader sees: the visual viewport where the browser has one (a phone's keyboard or a pinch
  * zoom shrinks it; `innerHeight` does not), in the layout viewport's coordinates (round sixty; the outside review's A39).
  */
@@ -72,13 +58,13 @@ function stack(x: number, from: 'top' | 'bottom', el: HTMLElement): number {
     for (const hit of document.elementsFromPoint(x, y)) {
       const bar = barOf(hit);
       if (!bar || seen.has(bar) || bar.contains(el)) continue;
-      const r = settled(bar);
+      const r = bar.getBoundingClientRect();
       if (r.height <= 0 || r.height > H / 2) continue; // a full-screen layer (a dialog, the menu's scrim) is not a bar
       if (from === 'top' ? r.top <= y + 0.5 && r.bottom > y : r.bottom >= y - 0.5 && r.top < y) { found = bar; break; }
     }
     if (!found) break;
     seen.add(found);
-    const r = settled(found);
+    const r = found.getBoundingClientRect();
     edge = from === 'top' ? Math.max(edge, r.bottom) : Math.min(edge, r.top);
   }
   // Bars marked by hand that do not touch the edge (the compare tray floats 16 px above it, select mode's bar 8 px above
@@ -90,7 +76,7 @@ function stack(x: number, from: 'top' | 'bottom', el: HTMLElement): number {
     if (seen.has(bar) || bar.contains(el)) continue;
     const pos = getComputedStyle(bar).position;
     if (pos !== 'fixed' && pos !== 'sticky') continue;
-    const r = settled(bar);
+    const r = bar.getBoundingClientRect();
     if (r.height <= 0 || r.width <= 0 || r.right <= er.left || r.left >= er.right || r.bottom <= 0 || r.top >= H) continue;
     if (from === 'bottom' ? r.bottom <= er.top : r.top >= er.bottom) continue; // wholly before the element (a bottom bar above it, a top bar below): not over it
     edge = from === 'top' ? Math.max(edge, r.bottom) : Math.min(edge, r.top);

@@ -29,9 +29,9 @@ describe('r82o headers', () => {
     const units = readFileSync('src/lib/ui/units.svelte.ts', 'utf8');
     const site = readFileSync('src/lib/ui/site.svelte.ts', 'utf8');
     expect(units).toMatch(/cultifolio\.units=\$\{u\}; path=\/; max-age=31536000; samesite=lax\$\{secureAttr\(\)\}`/);
-    // Both the cookie and its expiry, written with the same attributes.
-    // Three since round 380: the copy Compare read until then is expired too.
-    expect(site.match(/samesite=lax\$\{secureAttr\(\)\}`/g)).toHaveLength(3);
+    // Both the cookie and its expiry, on both paths, written by the one line there is (round 407).
+    expect(site.match(/samesite=lax\$\{secureAttr\(\)\}`/g)).toHaveLength(1);
+    expect(site.match(/document\.cookie\s*=/g)).toHaveLength(1);
     // And no other code writes a cookie.
     for (const f of ['src/lib/backup/device.ts']) expect(readFileSync(f, 'utf8')).not.toMatch(/document\.cookie\s*=/);
   });

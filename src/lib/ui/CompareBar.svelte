@@ -3,8 +3,7 @@
   import { compare } from '$lib/ui/compare.svelte';
   import { page } from '$app/state';
   import { onMount } from 'svelte';
-  /** The phone's tab bar has stepped out of the way: the pill follows it down (round fifty-eight; the grower review). */
-  let { low = false, preload = 'hover' }: { low?: boolean; preload?: 'off' | 'hover' } = $props();
+  let { preload = 'hover' }: { preload?: 'off' | 'hover' } = $props();
   onMount(() => compare.load());
   const onComparePage = $derived(page.url.pathname === '/compare');
 </script>
@@ -24,7 +23,7 @@
   </div>
   <!-- On a phone: a pill at the bottom right, above the tab bar, to the compare page; the × clears. The tray took a third
        of the fixed height on a species page with two compared (round fifty-eight; the grower review). -->
-  <div class="cmppill" class:low role="region" aria-label="Compare" data-cover="bottom" data-away={low ? 'true' : undefined} data-sveltekit-preload-data={preload}>
+  <div class="cmppill" role="region" aria-label="Compare" data-cover="bottom" data-sveltekit-preload-data={preload}>
     <a class="go" href={compare.picks.length >= 2 ? compare.href : '/compare'} aria-label={compare.picks.length >= 2 ? `Compare ${compare.picks.length} species` : `Compare 1, pick one more: ${compare.picks[0].name} is picked`}>Compare {compare.picks.length}{#if compare.picks.length < 2}<span class="more">, pick one more</span>{/if} <span aria-hidden="true">›</span></a>
     <button class="x" type="button" aria-label="Clear the compare tray" onclick={() => compare.clear()}>×</button>
   </div>
@@ -43,8 +42,7 @@
   @media (max-width: 700px) {
     .tray { display: none; }
     /* Clear of the tab bar (56 px and the safe area) by 10 px; right-aligned and small, so the page's own actions stay in reach. */
-    .cmppill { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 58; display: flex; align-items: center; background: var(--ink); color: var(--bg); border-radius: var(--r); box-shadow: var(--sh2); font-size: var(--fs-md); font-weight: 600; transition: transform 0.22s ease; }
-    .cmppill.low { transform: translateY(56px); }
+    .cmppill { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 58; display: flex; align-items: center; background: var(--ink); color: var(--bg); border-radius: var(--r); box-shadow: var(--sh2); font-size: var(--fs-md); font-weight: 600; }
     .go { color: inherit; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px 0 16px; white-space: nowrap; }
     .go:hover { text-decoration: none; }
     .more { font-weight: 400; opacity: 0.8; }
@@ -52,10 +50,9 @@
     .x:hover { opacity: 1; }
   }
   /* Under 480 px tall there is no tab bar: the pill sits at the bottom. */
-  @media (max-width: 700px) and (max-height: 480px) { .cmppill, .cmppill.low { bottom: calc(12px + env(safe-area-inset-bottom)); transform: none; } }
+  @media (max-width: 700px) and (max-height: 480px) { .cmppill { bottom: calc(12px + env(safe-area-inset-bottom)); } }
   /* A page's own pinned bar (the add and batch forms' Add, select mode's verbs) is the thumb's target while it is shown: the
      pill steps aside for it, as the toast steps above it. It covered "Save and add another" and most of Add at 390 px
      (round eighty-one; the phone review's 2). The tray is kept; it is back on the next page. */
   :global(body.stickyacts) .cmppill, :global(body.grow-selecting) .cmppill { display: none; }
-  @media (prefers-reduced-motion: reduce) { .cmppill { transition: none; } }
 </style>

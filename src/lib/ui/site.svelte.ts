@@ -12,6 +12,9 @@ const KEY = 'cultifolio.frost.site';
 /** The hemisphere chosen with no location (round 225; the review hand-off's 84.13): 'n' or 's', kept on this device. */
 const HEMI_KEY = 'cultifolio.hemisphere';
 export type Hemi = 'n' | 's';
+/** Whose months the reader last chose, on a species page's year panel or on Compare (round 407; Design's reply 22). */
+const MONTHS_KEY = 'cultifolio.months';
+export type Whose = 'mine' | 'habitat';
 /**
  * The longest site name kept, from Settings or a file's `device.json` (round eighty-four; outside review A16): a place's name, as
  * Settings writes it from a search, is a few words. A 3 MB name in a file was read whole, stored and drawn on every page
@@ -40,6 +43,8 @@ class SiteStore {
   current = $state<Site | null>(null);
   /** "I grow in the north / the south", said with no location: a location set overrides it (round 225; 84.13). */
   hemi = $state<Hemi | null>(null);
+  /** Theirs, unless they last chose the habitat's. */
+  months = $state<Whose>('mine');
   loaded = $state(false);
   load() {
     if (this.loaded || !browser) return;
@@ -52,6 +57,7 @@ class SiteStore {
     }
     const h = readSetting(HEMI_KEY, 'collection');
     this.hemi = h === 'n' || h === 's' ? h : null;
+    this.months = readSetting(MONTHS_KEY, 'device') === 'habitat' ? 'habitat' : 'mine';
     this.loaded = true;
     // The path-scoped hemisphere cookie, written here if the site is set (round seventeen, 8).
     this.writeCookie(this.current);
@@ -60,9 +66,11 @@ class SiteStore {
     if (sampleTab()) return; // the hemisphere cookie is the device's: never written from the sample (round sixty-one; the records review, 17)
     try {
       const v = s ? s.lat < 0 ? 's' : 'n' : this.hemi;
-      document.cookie = v ? `cultifolio.hemi=${v}; path=/species; max-age=31536000; samesite=lax${secureAttr()}` : `cultifolio.hemi=; path=/species; max-age=0; samesite=lax${secureAttr()}`;
-      // Compare prints every habitat's own months and reads no hemisphere since round 380: its copy, kept until then, goes.
-      document.cookie = `cultifolio.hemi=; path=/compare; max-age=0; samesite=lax${secureAttr()}`;
+      const put = (path: string, on: boolean) => { document.cookie = `cultifolio.hemi=${on ? v : ''}; path=${path}; max-age=${on ? 31536000 : 0}; samesite=lax${secureAttr()}`; };
+      put('/species', !!v);
+      // Round 407: Compare's own copy, there only while its months are the reader's: with none the server draws each
+      // habitat's own, so the page is in the calendar last chosen from its first paint, either way.
+      put('/compare', !!v && this.months === 'mine');
     } catch {
       /* no document: nothing to seed */
     }
@@ -76,7 +84,7 @@ class SiteStore {
     writeSetting(KEY, 'collection', s ? JSON.stringify(s) : null); // a private window keeps it for the page
     // The hemisphere alone goes in a cookie, so the server renders a southern grower's months southern from the first
     // paint (and for a reader without JavaScript), the way the units cookie seeds the units. The site itself stays here.
-    // The cookie is scoped to the one path that reads it, so it rides on no other request, sync and the API included
+    // The cookie is scoped to the paths that read it, so it rides on no other request, sync and the API included
     // (round sixteen, 11).
     this.writeCookie(s);
   }
@@ -85,6 +93,12 @@ class SiteStore {
   setHemi(h: Hemi | null) {
     this.hemi = h;
     writeSetting(HEMI_KEY, 'collection', h);
+    this.writeCookie(this.current);
+  }
+  /** Whose months, as last chosen: kept on this device, and in Compare's copy of the cookie. */
+  setMonths(w: Whose) {
+    this.months = w;
+    writeSetting(MONTHS_KEY, 'device', w);
     this.writeCookie(this.current);
   }
 }

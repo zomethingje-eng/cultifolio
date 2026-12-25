@@ -26,7 +26,7 @@ describe('r72f F1: no growing season from a frozen wet season', () => {
     const seasons = sheet.rows.find((r) => r.card === 'Seasons')!;
     // Round 257 (OUTSIDE 99): the frost is said, and no growing season is named either way.
     expect(seasons.s).not.toMatch(/growing season/);
-    expect(seasons.s).toMatch(/with the mean nightly low below freezing in/);
+    expect(seasons.s).toMatch(/with the mean nightly low below freezing in January, February and December\./); // round 407: each was named as the month after it
     expect(seasons.plain?.lead).toMatch(/^Wet winters: the rain comes .+, with nights below freezing\.$/);
     expect(seasonStrip(y, rubus, 49.3)?.shadeIs).toBe('the rainy season (nights below freezing)');
   });

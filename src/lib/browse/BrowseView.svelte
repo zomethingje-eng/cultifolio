@@ -39,6 +39,7 @@
   import { lowTail } from '$core/low-note';
   import { SEASON_HEAD } from '$core/season-key';
   import { facetWords, type FacetKey } from './habitat-filters';
+  import { focusNext } from '$lib/ui/focus';
 
   let { view, heading = true, actions, lens }: { view: BrowseView; heading?: boolean; /** A seam for more actions on a view. */ actions?: Snippet; /** The collection lens of an entrance page (C8). */ lens?: LensState } = $props();
   const pinState = new PinState(() => view.pin);
@@ -242,7 +243,7 @@
 
   <div class="main">
     <div class="head">
-      {#if heading}<h1 class="count"><span class="num">{fmt(view.total)}</span> species</h1>{:else}<h2 class="count"><span class="num">{fmt(view.total)}</span> species</h2>{/if}
+      {#if heading}<h1 class="count"><span class="num">{fmt(view.total)}</span> species</h1>{:else}<h2 class="count" tabindex="-1"><span class="num">{fmt(view.total)}</span> species</h2>{/if}
       <p class="title">{view.title}</p>
     </div>
     {#if view.pills.length}
@@ -251,6 +252,8 @@
         {#if view.clear}<li class="clear"><a href={view.clear}>Clear all</a></li>{/if}
       </ul>
     {/if}
+    <!-- Round 407: the lens may stand under the results: that they are narrowed is said here, with the way back. -->
+    {#if mine && lens && lens.show !== 'all'}<p class="wide" id="bv-lens-show">{lens.show === 'mine' ? 'Of this page of results, only the species you grow.' : 'This page of results without the species you grow.'} <button class="linkish" type="button" onclick={() => { lens.show = 'all'; void focusNext('.bv .count'); }}>Show all</button></p>{/if}
     {#if view.grown.asked && view.grown.state === 'none'}<p class="wide">Grown, per iNaturalist, is not counted in this build of the reference, so this view is not narrowed by it.</p>
     {:else if view.query.grown && view.grown.notCounted}<p class="wide">{fmt(view.grown.notCounted)} more {view.grown.notCounted === 1 ? 'species is' : 'species are'} not counted for Grown, and {view.grown.notCounted === 1 ? 'is' : 'are'} not among these.</p>{/if}
     {#if view.gone?.length}<p class="wide" id="bv-gone">{view.gone.length === 1 ? `The region ${view.gone[0]} this address names is` : `The regions ${view.gone.slice(0, -1).join(', ')} and ${view.gone.at(-1)} this address names are`} not in the reference. The view is shown without {view.gone.length === 1 ? 'it' : 'them'}.</p>{/if}
@@ -394,6 +397,7 @@
   .pills li { border: 1px solid var(--edge, var(--field-edge)); border-radius: 999px; padding: 1px 2px 1px 8px; display: flex; align-items: center; gap: 2px; }
   .pills li a { padding: 0 6px; }
   .pills li.clear { border: 0; }
+  #bv-lens-show button { scroll-margin-top: 64px; } /* clear of the phone's own bar, reached from the lens below */
   .wide { margin: 10px 0 0; font-size: var(--fs-ui); color: var(--ink2); }
   .tools { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 12px 0; font-size: var(--fs-ui); }
   .views { display: flex; border: 1px solid var(--edge, var(--field-edge)); border-radius: var(--r-ctl); overflow: hidden; }

@@ -100,7 +100,7 @@ describe('the cookies (H204; the cookie clause of the full detail)', () => {
     const detail = said('privacy', 'The hemisphere goes only with');
     const clause = detail.text;
     const pages = claim({ ...detail, text: clause }, /goes only with ([a-z]+(?: and [a-z]+)*) pages/).split(' and ').map((w) => `/${w}`).sort();
-    // Written with a value or taken back on that path; a path only ever expired holds none (Compare's, since round 380).
+    // Written with a value or taken back on that path; a path only ever expired holds none (Compare's, from round 380 to round 407).
     const held = (name: string, path: string) => cookies.some((c) => c.startsWith(`${name}=`) && !c.startsWith(`${name}=;`) && c.includes(`path=${path};`));
     const paths = (name: string) => [...new Set(cookies.filter((c) => c.startsWith(`${name}=`) && held(name, /path=([^;]+)/.exec(c)![1])).map((c) => /path=([^;]+)/.exec(c)![1]))].sort();
     expect(paths('cultifolio.hemi'), detail.where).toEqual(pages);
@@ -331,7 +331,7 @@ describe('hover preloading on the pages about your own plants (the full detail)'
     expect(layout.indexOf('<header id="topbar"')).toBeLessThan(layout.indexOf('<main class="wrap"'));
     expect(layout.indexOf('<footer')).toBeGreaterThan(layout.indexOf('</main>'));
     // The tray sits outside <main> too, and carries the page's setting on both its parts.
-    expect(layout).toMatch(/<CompareBar low=\{tabAway\} preload=\{privateRoute \? 'off' : 'hover'\} \/>/);
+    expect(layout).toMatch(/<CompareBar preload=\{privateRoute \? 'off' : 'hover'\} \/>/);
     expect([...raw('src/lib/ui/CompareBar.svelte').matchAll(/<div class="(tray|cmppill)"[^>]*data-sveltekit-preload-data=\{preload\}/g)].length).toBe(2);
   });
   it('"these pages" are the pages about your own plants: every route that shows the collection is private', () => {

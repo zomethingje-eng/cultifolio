@@ -175,9 +175,6 @@
     // reports it after the layout has mounted and set data-ready, and a tap on Menu in that gap, as under load, opened the
     // menu only for this line to close it. A menu opened before the start stays open (round 214).
     if (arrived) menuOpen = false;
-    // A new page starts with the tab bar in view (round fifty-eight; the grower review).
-    tabAway = false;
-    if (browser) lastY = scrollY;
     // Back and Forward move by the history's own steps: a Forward counted as a Back left the count at none, and the bar's
     // "‹" then went to the section's page, not the page before (round eighty; the phone review's 8).
     // The session's first arrival is not a move (round 184, the review hand-off's 68.12): a private page opened by address,
@@ -278,31 +275,9 @@
     if (what === 'wait') { await vault.whenVaultIdle(5000); what = now(); }
     if (what === 'reload') location.reload();
   });
-  // The phone's tab bar steps out of the way while the reader scrolls down a page and comes back on the way up or at the
-  // page's end: a species page with two compared had 212 of 844 px fixed. Never while a text field has focus (the bar is
-  // where the keyboard's owner expects it), never with reduced motion, never with the menu open (round fifty-eight; the grower review).
-  let tabAway = $state(false);
-  let lastY = 0;
-  const SCROLL_STEP = 8;
   /** A field that takes typing: a checkbox or a button is not one. */
   const typing = (el: Element | null) =>
     !!el && ((el instanceof HTMLInputElement && !/^(checkbox|radio|button|submit|reset|range|color|file|image)$/.test(el.type)) || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || (el instanceof HTMLElement && el.isContentEditable));
-  function onScroll() {
-    const y = Math.max(0, scrollY);
-    const dy = y - lastY;
-    // The top and the end of the page show it whatever the step: the last few pixels of a scroll are often under the threshold.
-    if (y <= 56 || innerHeight + y >= document.documentElement.scrollHeight - 2) { tabAway = false; lastY = y; return; }
-    if (Math.abs(dy) < SCROLL_STEP) return;
-    lastY = y;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    tabAway = dy > 0 && !still && !menuOpen && !typing(document.activeElement);
-  }
-  $effect(() => {
-    addEventListener('scroll', onScroll, { passive: true });
-    const show = (e: FocusEvent) => { if (typing(e.target as Element)) tabAway = false; };
-    addEventListener('focusin', show);
-    return () => { removeEventListener('scroll', onScroll); removeEventListener('focusin', show); };
-  });
   // What the "+" adds is what the section is about: a space on My spaces, a batch on Propagation, a plant everywhere else (round fifty-eight; the grower review).
   const adds = $derived(
     page.url.pathname.startsWith('/places') ? { href: '/places#add', path: '', label: 'Add a space', word: 'Add' }
@@ -811,7 +786,7 @@
 <!-- The compare tray and its pill on the species pages, where species are picked, only (round eighty-four; P4): on a
      plant's page, a space and Today it stood over the grower's own lines ("Since watered"), and the menu, the footer and
      the Compare page itself reach the picks from anywhere. -->
-{#if comparePage}<CompareBar low={tabAway} preload={privateRoute ? 'off' : 'hover'} />{/if}
+{#if comparePage}<CompareBar preload={privateRoute ? 'off' : 'hover'} />{/if}
 
 <!-- Three lines, about the reader: the sources, every one, then what is kept, then the links (round fifty-eight; it was eight lines on a phone, about the server, and its list left four sources out). -->
 <!-- On a page about your own plants the footer waits for the collection: drawn mid-screen under "Opening…" and then
@@ -842,11 +817,12 @@
 <!-- When a label does not fit its column whole, the bar shows its icons, each tab named by its label: a label never breaks
      inside a word ("Spec/ies", "Prop/agati/on" at 320 px with 200% text). Measured on the bar's own resize and once the
      web font is in (round sixty-two; the outside review's A11). -->
-<nav id="tabbar" aria-label="Tabs" inert={behind} class:away={tabAway} data-cover="bottom" data-away={tabAway ? 'true' : undefined} onfocusin={() => (tabAway = false)} {@attach (bar: HTMLElement) => {
+<!-- In sight at all times (round 407; Design's reply 22): from round fifty-eight it left on the way down a page, and took the
+     site's whole navigation with it. -->
+<nav id="tabbar" aria-label="Tabs" inert={behind} data-cover="bottom" {@attach (bar: HTMLElement) => {
   const tight = () => [...bar.querySelectorAll<HTMLElement>('a > span:not(.sr), button > span:not(.sr)')].some((s) => s.offsetParent !== null && s.scrollWidth > s.clientWidth + 1);
   const fit = () => {
-    // An attribute, not a class: the bar's class is Svelte's to set, and it changes as the bar hides. Taken off only when
-    // there, so a fit that changes nothing invalidates no style.
+    // Taken off only when there, so a fit that changes nothing invalidates no style.
     if ('icons' in bar.dataset) delete bar.dataset.icons;
     if ('small' in bar.dataset) delete bar.dataset.small;
     // First a smaller step, closer set: "Propagation" was 72 px in a 68 px column at 360 px with normal text, and five
@@ -1139,13 +1115,9 @@
     #tabbar:global([data-icons]) svg { width: 26px; height: 26px; }
     #tabbar a:hover { text-decoration: none; }
     #tabbar a.on, #tabbar .moretab.on { color: var(--ink); font-weight: 600; }
-    /* Out of the way while scrolling down, by its own height and the safe area under it (round fifty-eight; the grower review). */
-    #tabbar { transition: transform 0.22s ease; }
-    #tabbar.away { transform: translateY(100%); }
     /* Room at the end of the page for the compare pill above the tab bar (round fifty-eight; the grower review). */
     :global(body:has(.cmppill)) footer.credits { padding-bottom: calc(64px + 2rem + 56px + env(safe-area-inset-bottom)); }
   }
-  @media (prefers-reduced-motion: reduce) { #tabbar { transition: none; } #tabbar.away { transform: none; } }
   /* Under 480 px tall the bottom bar would take a sixth of the screen: the places stay one tap away in the menu. */
   @media (max-height: 480px) { #tabbar { display: none !important; } footer.credits { padding-bottom: 0 !important; } }
 </style>

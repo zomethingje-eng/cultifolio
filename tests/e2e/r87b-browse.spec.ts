@@ -158,7 +158,7 @@ test('r87b 6: the collection lens on a region page, worked out in the browser: t
   for (const u of after) { expect(u, u).not.toMatch(/cinerea|welwitschia|2026-087/i); }
   expect(after.some((u) => /\/api\/entries\?b=/.test(u))).toBe(true);
   // Next door: the regions whose outlines touch, with how many of each the grower grows.
-  await expect(page.locator('.ehead .near', { hasText: 'Next door:' })).toContainText('Peru');
+  await expect(page.locator('#regions .near', { hasText: 'Next door:' })).toContainText('Peru');
   await page.goto('/region/namibia'); await ready(page);
   await expect(page.locator('section.lens')).toContainText('You grow 1 of the 2 species native here');
   await expect(page.locator('section.lens .next')).toContainText('Angola, you grow 1 of its 1');

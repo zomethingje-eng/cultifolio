@@ -165,10 +165,10 @@ describe('the species page, compare and the 404 (A13, A21, A33, A35, visitor-wor
     expect(c).toMatch(/were'\} left out/);
     expect(c).toMatch(/<SiteHead [\s\S]*?path="\/compare"[\s\S]*?description="/); // round 188 (73.2): the shared head
   });
-  it('one readerLat helper for the species page; compare reads no reader', () => {
-    // Compare read it too until round 380 (the reviewer's reply 91): it prints every row in the habitats' own months (r380b).
+  it('one readerLat helper for the species page and compare', () => {
+    // Compare read no reader from round 380 to round 407, when it was given the species page's choice of months (r407c).
     expect(code('src/routes/species/[slug]/+page.svelte')).toMatch(/readerLatOf\(data\.hemiLat\)/);
-    expect(code('src/routes/compare/+page.svelte')).not.toMatch(/readerLat/);
+    expect(code('src/routes/compare/+page.svelte')).toMatch(/readerLat\(data\.hemiLat\)/);
     for (const f of ['src/routes/species/[slug]/+page.svelte', 'src/routes/compare/+page.svelte']) expect(code(f)).not.toMatch(/collection\.locations\.map\(\(l\) => l\.lat\)/);
   });
   it('Provenance gives no "asked" date for a source not asked, and its footer names "not asked"', () => {

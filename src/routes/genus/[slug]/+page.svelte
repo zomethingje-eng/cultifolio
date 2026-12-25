@@ -42,37 +42,39 @@
 <header class="ehead">
   <h1 class="h1"><i>{data.genus}</i></h1>
   <p class="sub">{fmt(f.total)} species in the reference{#if data.family}{' · family '}<a href="/family/{data.family.slug}">{data.family.name}</a>{/if}{' · '}{fmt(f.climate)} with a habitat climate · {f.grown === null ? 'grown, per iNaturalist: not counted' : `${fmt(f.grown)} grown, per iNaturalist${f.grownNotCounted ? `, ${fmt(f.grownNotCounted)} not counted` : ''}`}</p>
-  <div class="cols">
-    {#if s}
-      <section>
-        <h2 class="sec">About the genus</h2>
-        <blockquote><p>{excerpt?.text}{#if excerpt?.more}{' '}<a href={s.url} rel="noopener">More on Wikipedia</a>{/if}</p></blockquote>
-        <p class="src">Quoted from <a href={s.url} rel="noopener">Wikipedia, "{s.title}"</a>{summaryWhat(s)}{#if rev.rev}, {#if rev.href}<a href={rev.href} rel="noopener">revision {rev.rev}</a>{:else}revision {rev.rev}{/if}{/if}{#if rev.day}, read {rev.day}{/if}, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">{s.licence}</a>.</p>
-      </section>
-    {:else if refused}
-      <section>
-        <h2 class="sec">About the genus</h2>
-        <p class="note"><b>{refused === 'skipped' ? 'Not asked.' : 'Not checked.'}</b> Wikipedia {notAnswered(refused)} for the genus when the reference was built. Not a statement that it has no article.</p>
-      </section>
-    {/if}
-    {#if data.regions.length}
-      <section>
-        <h2 class="sec">Where <i>{data.genus}</i> is native</h2>
-        <table class="rg">
-          <tbody>{#each data.regions as r (r.code)}<tr><th scope="row"><a href={r.href}>{r.label}</a></th><td>{fmt(r.n)}</td></tr>{/each}</tbody>
-        </table>
-        <p class="src">Species native to each region. A species counts in every region it is native to. {RANGE_SOURCE}</p>
-      </section>
-    {/if}
-  </div>
-  <!-- Round 180 (the review hand-off's 82.2): the genus as one sheet to print, the habitats' coldest nights first. -->
-  {#if f.climate}<p class="src" id="sheet-link"><a class="hit" href="/genus/{data.slug}/sheet">The coldest night on record in each species' habitat, as one sheet to print</a></p>{/if}
-  <Lens state={lens} total={f.total} here="of {data.genus} here" />
+  {#if s}
+    <section class="about">
+      <h2 class="sec">About the genus</h2>
+      <blockquote><p>{excerpt?.text}{#if excerpt?.more}{' '}<a href={s.url} rel="noopener">More on Wikipedia</a>{/if}</p></blockquote>
+      <p class="src">Quoted from <a href={s.url} rel="noopener">Wikipedia, "{s.title}"</a>{summaryWhat(s)}{#if rev.rev}, {#if rev.href}<a href={rev.href} rel="noopener">revision {rev.rev}</a>{:else}revision {rev.rev}{/if}{/if}{#if rev.day}, read {rev.day}{/if}, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">{s.licence}</a>.</p>
+    </section>
+  {:else if refused}
+    <section class="about">
+      <h2 class="sec">About the genus</h2>
+      <p class="note"><b>{refused === 'skipped' ? 'Not asked.' : 'Not checked.'}</b> Wikipedia {notAnswered(refused)} for the genus when the reference was built. Not a statement that it has no article.</p>
+    </section>
+  {/if}
+  <!-- Round 407 (Design's reply 22): the plants right after the opening paragraph, then the regions, one press away from
+       here, then the reader's own collection; the regions and the lens stood between the paragraph and the plants. -->
+  {#if data.regions.length}<p class="jump"><a class="hit" href="#regions">Where it is native <span aria-hidden="true">↓</span></a></p>{/if}
 </header>
 
 <BrowseView view={data.view} heading={false} {lens} />
+<!-- Round 180 (the review hand-off's 82.2): the genus as one sheet to print, the habitats' coldest nights first. -->
+{#if f.climate}<p class="src" id="sheet-link"><a class="hit" href="/genus/{data.slug}/sheet">The coldest night on record in each species' habitat, as one sheet to print</a></p>{/if}
+{#if data.regions.length}
+  <section class="where" id="regions">
+    <h2 class="sec">Where <i>{data.genus}</i> is native</h2>
+    <table class="rg">
+      <tbody>{#each data.regions as r (r.code)}<tr><th scope="row"><a href={r.href}>{r.label}</a></th><td>{fmt(r.n)}</td></tr>{/each}</tbody>
+    </table>
+    <p class="src">Species native to each region. A species counts in every region it is native to. {RANGE_SOURCE}</p>
+  </section>
+{/if}
+<Lens state={lens} total={f.total} here="of {data.genus} here" below />
 <!-- After the results, not above them (round 206): its line is read after the page is drawn (/api/growers/genus), so
-     above them it pushed the results down as it came, by its own height, wherever a genus had reports (r204b 1). -->
+     above them it pushed the results down as it came, by its own height, wherever a genus had reports (r204b 1); after
+     the regions and the lens too, so it moves neither. -->
 <GenusReports genus={data.genus} guide={data.guide} />
 
 {#if data.every}
@@ -87,8 +89,9 @@
   .h1 { margin: 10px 0 0; font-size: 2.75rem; font-weight: 400; line-height: 1.1; }
   .h1 i, .sec i { font-family: var(--serif); }
   .sub { margin: 6px 0 0; color: var(--ink2); }
-  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 32px; margin-top: 14px; }
-  .cols > section:only-child { grid-column: 1 / -1; max-width: 520px; }
+  .about { margin-top: 14px; max-width: 44rem; }
+  .jump { margin: 10px 0 0; font-size: var(--fs-ui); }
+  .where { margin-top: 28px; border-top: 1px solid var(--rule); padding-top: 12px; max-width: 520px; }
   .sec { margin: 0 0 6px; } /* round 163: the site's section title (theme.css), not a label in capitals */
   blockquote { margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--ink); }
   blockquote p { margin: 0; }
@@ -101,5 +104,5 @@
   .every ul { list-style: none; margin: 0; padding: 0; columns: 16rem auto; column-gap: 24px; font-size: var(--fs-ui); }
   .every li { break-inside: avoid; padding: 2px 0; }
   .every i { font-family: var(--serif); }
-  @media (max-width: 899px) { .cols { grid-template-columns: minmax(0, 1fr); } .h1 { font-size: 2rem; } .rg th a { display: inline-flex; min-height: 44px; align-items: center; } }
+  @media (max-width: 899px) { .h1 { font-size: 2rem; } .rg th a { display: inline-flex; min-height: 44px; align-items: center; } }
 </style>

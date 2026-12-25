@@ -9,7 +9,8 @@
  *    "My months", and rides to the server on the next load.
  * 3. An answer that moves nothing (the reader's side is the habitat's) keeps the switch where it was and says so.
  * 4. The one chart's "Show in my months" asks the same.
- * 5. Compare prints the habitats' own months for every reader, named once.
+ * 5. Compare prints one calendar, named once over the table: the habitats' own until the reader has said where they grow, then
+ *    theirs (round 407; the choice itself is r407c's).
  * 6. Settings says "Not said" and assumes nothing.
  * 7. A plant's page says its habitat's months and asks before it offers rest months.
  * 8. A label's care line marks the habitat's months with their hemisphere, and the page asks.
@@ -98,14 +99,14 @@ test('r380b 4: the one chart\'s "Show in my months" asks before it draws anyone\
 });
 
 for (const side of [null, 'n', 's'] as const) {
-  test(`r380b 5: Compare names one calendar once, the habitats' own, for a reader who ${side ? `grows in the ${side === 'n' ? 'north' : 'south'}` : 'has said nothing'}${side ? '' : ' @phone'}`, async ({ page, context }) => {
+  test(`r380b 5: Compare names one calendar over the table, for a reader who ${side ? `grows in the ${side === 'n' ? 'north' : 'south'}` : 'has said nothing'}${side ? '' : ' @phone'}`, async ({ page, context }) => {
     await noThirdParty(page);
     if (side) await growsIn(context, side);
     await page.goto('/compare?s=copiapoa-cinerea,astrophytum-asterias'); await ready(page);
-    await expect(page.locator('#cmp-months')).toHaveText("Months are each habitat's own: southern hemisphere for Copiapoa cinerea, northern for Astrophytum asterias.");
-    const text = await page.locator('main').innerText();
-    expect(text).not.toMatch(/\byour months\b|habitat's months|habitat months/i);
-    expect(text.match(/hemisphere/g)).toHaveLength(1);
+    await expect(page.locator('#cmp-months')).toHaveText(!side ? "Months are each habitat's own: southern hemisphere for Copiapoa cinerea, northern for Astrophytum asterias. Change whose months"
+      : `Months are yours, ${side === 'n' ? 'northern' : 'southern'} hemisphere: those of ${side === 'n' ? 'Copiapoa cinerea' : 'Astrophytum asterias'} are moved by six. Change whose months`);
+    const table = await page.locator('.cmp').innerText();
+    expect(table).not.toMatch(/\byour months\b|habitat's months|habitat months|hemisphere/i);
   });
 }
 

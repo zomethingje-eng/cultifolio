@@ -48,10 +48,9 @@ describe('2. the choice writes the location\'s cookie while no location is set',
     const { site } = await import('../../src/lib/ui/site.svelte');
     site.setHemi('s');
     expect(site.hemi).toBe('s');
-    // Species pages alone since round 380: Compare prints the habitats' months, and its copy of the cookie is expired.
+    // Species pages and, again since round 407, Compare, whose copy goes while each habitat's own months are chosen (r407a).
     const species = () => cookies.filter((c) => c.includes('path=/species;'));
-    expect(cookies.filter((c) => c.startsWith('cultifolio.hemi=s;')).map((c) => /path=([^;]+)/.exec(c)![1])).toEqual(['/species']);
-    expect(cookies.filter((c) => c.includes('path=/compare;')).every((c) => c.startsWith('cultifolio.hemi=;') && /max-age=0/.test(c))).toBe(true);
+    expect(cookies.filter((c) => c.startsWith('cultifolio.hemi=s;')).map((c) => /path=([^;]+)/.exec(c)![1])).toEqual(['/species', '/compare']);
     cookies.length = 0;
     site.set({ lat: 51.5, lon: -0.12 }); // a northern location set: its letter, whatever was chosen
     expect(species().map((c) => c.slice(0, 18))).toEqual(['cultifolio.hemi=n;']);

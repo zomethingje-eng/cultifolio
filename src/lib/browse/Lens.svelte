@@ -2,7 +2,7 @@
   /**
    * The collection lens's own section on a region's, a genus's or a family's page (round eighty-seven, C8; LensRegion in
    * the round's mockups, in its look): how many of the page's species the grower grows now and which plants of theirs
-   * belong here, each linked to its own page, with All, Yours and Not yours for the results below (in this tab only), and
+   * belong here, each linked to its own page, with All, Yours and Not yours for the results (in this tab only), and
    * a way to turn the lens off. On a region's page, the regions next door with how many of each the grower grows.
    *
    * Shown only to a device whose collection holds a plant growing; worked out in this browser (`LensState`), never on
@@ -12,9 +12,11 @@
   import { accNo, type Accession } from '$lib/db/types';
   import { plantHref as hrefOf } from '$lib/db/links';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
-  import type { LensState } from './lens-state.svelte';
+  import type { LensState, LensShow } from './lens-state.svelte';
+  import { focusNext } from '$lib/ui/focus';
 
-  let { state: ls, total, here, next = [] }: { state: LensState; total: number; here: string; next?: Array<{ key: string; label: string; slug: string; n: number }> } = $props();
+  let { state: ls, total, here, next = [], below = false }: { state: LensState; total: number; here: string; next?: Array<{ key: string; label: string; slug: string; n: number }>; /** Drawn under the results it filters (round 407): a choice then takes the reader up to them, to the line that says it. */ below?: boolean } = $props();
+  const show = (s: LensShow) => { ls.show = s; if (below && s !== 'all') void focusNext('#bv-lens-show button'); };
   const fmt = (n: number) => n.toLocaleString('en-GB');
   // Read once the collection has opened, and again when its plants change.
   $effect(() => { void collection.ready; void collection.failed; void collection.accessions; void ls.read(); });
@@ -42,9 +44,9 @@
         <span class="sizer" aria-hidden="true">You grow <b>{fmt(total)}</b> of the {fmt(total)} species {here}.</span>
       </p>
       <div class="show" role="group" aria-label="Results to show">
-        <button type="button" aria-pressed={ls.show === 'all'} disabled={!done || !mine} onclick={() => (ls.show = 'all')}>All</button>
-        <button type="button" aria-pressed={ls.show === 'mine'} disabled={!done || !mine} onclick={() => (ls.show = 'mine')}>Yours</button>
-        <button type="button" aria-pressed={ls.show === 'not'} disabled={!done || !mine} onclick={() => (ls.show = 'not')}>Not yours</button>
+        <button type="button" aria-pressed={ls.show === 'all'} disabled={!done || !mine} onclick={() => show('all')}>All</button>
+        <button type="button" aria-pressed={ls.show === 'mine'} disabled={!done || !mine} onclick={() => show('mine')}>Yours</button>
+        <button type="button" aria-pressed={ls.show === 'not'} disabled={!done || !mine} onclick={() => show('not')}>Not yours</button>
       </div>
       {#if ls.show !== 'all'}<p class="note">Of this page of results only: the lens filters what this page shows, in this browser, and asks the server for nothing.</p>{/if}
       <details class="more">

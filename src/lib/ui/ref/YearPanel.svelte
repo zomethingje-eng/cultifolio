@@ -80,8 +80,10 @@
   let asking = $state(false);
   let kept = $state(false);
   $effect(() => { if (ask) kept = true; });
-  const pressMine = () => { if (ask) asking = !asking; else mine = true; };
-  const answered = () => { asking = false; mine = true; document.getElementById('yp-mine')?.focus(); };
+  /** Round 407: the choice is kept (`site.setMonths`), and Compare opens in it. */
+  const choose = (m: boolean) => { mine = m; siteStore.setMonths(m ? 'mine' : 'habitat'); };
+  const pressMine = () => { if (ask) asking = !asking; else choose(true); };
+  const answered = () => { asking = false; choose(true); document.getElementById('yp-mine')?.focus(); };
   /** The 10th–90th span is shown only where it differs from the median, as the month table showed it (rounds 61 to 117). */
   const spread = (med: unknown, lo: unknown, hi: unknown) => lo != null && hi != null && lo !== '' && hi !== '' && !(String(lo) === String(med) && String(hi) === String(med)) && !String(lo).includes('–') && !String(hi).includes('–');
   const s = $derived(mine ? shift : 0);
@@ -421,7 +423,7 @@
       {#if shift || ask || kept}
         <div class="yps" role="group" aria-label="Whose months">
           <button type="button" id="yp-mine" aria-pressed={mine && !ask} aria-expanded={ask ? asking : undefined} onclick={pressMine}>My months</button>
-          <button type="button" aria-pressed={!mine || ask} aria-disabled={lens !== 'none' && !ask} title={lens !== 'none' && !ask ? 'Held on your months while comparing: the year at your location is in your months' : undefined} onclick={() => { if (ask) asking = false; else if (lens === 'none') mine = false; }}>Its months</button>
+          <button type="button" aria-pressed={!mine || ask} aria-disabled={lens !== 'none' && !ask} title={lens !== 'none' && !ask ? 'Held on your months while comparing: the year at your location is in your months' : undefined} onclick={() => { if (ask) asking = false; else if (lens === 'none') choose(false); }}>Its months</button>
         </div>
       {/if}
       <UnitSwitch back={slug ? `/species/${slug}#year-panel` : '/'} />

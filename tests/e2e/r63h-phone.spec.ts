@@ -99,9 +99,7 @@ test('r63h phone 4: with plants, My plants and Today fit the width, and select m
   await expect(page.locator('.selbar')).toBeVisible();
   const sel = (await page.locator('.selbar').boundingBox())!;
   const bar = await tabbar(page);
-  // Either the bar sits above the tab bar, or the tab bar has stepped away and the select bar is on the window.
-  const tabShown = await page.locator('#tabbar').evaluate((el) => !el.classList.contains('away') && getComputedStyle(el).display !== 'none');
-  expect(sel.y + sel.height).toBeLessThanOrEqual((tabShown ? bar.top : bar.win) + 1);
+  expect(sel.y + sel.height).toBeLessThanOrEqual(bar.top + 1); // the tab bar never steps away since round 407
   expect(sel.y).toBeGreaterThanOrEqual(0);
   expect(await sideways(page)).toBeNull();
   await page.goto('/today'); await ready(page);

@@ -29,5 +29,7 @@ export const load: PageServerLoad = async ({ url, platform, fetch, setHeaders, c
   const unreadable = found.filter((x) => !x.d && x.listed).map((x) => x.slug);
   // private: the page is rendered in the reader's units, so no shared cache may hand one reader's page to another
   setHeaders({ 'cache-control': unreadable.length ? 'no-store' : 'private, max-age=60', vary: 'accept-language, cookie' });
-  return { units: unitsFor(cookies, request), items: found.filter((x) => x.d).map((x) => x.d!), missing: found.filter((x) => !x.listed).map((x) => x.slug), unreadable, leftOut, pairs: asked.length ? [] : await pairsFrom(async (slug) => { const key = await resolveSlug(platform, fetch, slug, c); return key ? getDossier(platform, fetch, key, c) : null; }) }; // round 273 (UX-5 5.3): with nothing chosen, the three pairs
+  // Round 407: the reader's hemisphere, sent here only while their months are the ones they last chose.
+  const h = cookies.get('cultifolio.hemi');
+  return { units: unitsFor(cookies, request), hemiLat: h === 's' ? -1 : h === 'n' ? 1 : null, items: found.filter((x) => x.d).map((x) => x.d!), missing: found.filter((x) => !x.listed).map((x) => x.slug), unreadable, leftOut, pairs: asked.length ? [] : await pairsFrom(async (slug) => { const key = await resolveSlug(platform, fetch, slug, c); return key ? getDossier(platform, fetch, key, c) : null; }) }; // round 273 (UX-5 5.3): with nothing chosen, the three pairs
 };
