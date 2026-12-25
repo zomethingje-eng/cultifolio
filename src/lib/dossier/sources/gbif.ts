@@ -485,6 +485,8 @@ export interface OccPage {
   /** Round 344: the records the download holds under the key (`OccIndex.heldOf`), of which `downloadCap` at most are served. */
   downloadHeld?: number;
   downloadCap?: number;
+  /** Round 397: as many records served as the sample keeps of one key, so the download can hold more, whether or not `downloadHeld` says how many. */
+  downloadFull?: boolean;
   /** Round 382: of those, the ones inside the native range, where the records were cut to it before any were drawn. */
   downloadInside?: number;
   /** Round 382: and those under the key left to the pages that read them, in neither count. */
@@ -507,9 +509,9 @@ export const mediaFileWords = (doi: string | undefined, day: string | undefined)
  * sample is not the one asked for, and a climate read from it would say
  * nothing about what was not fetched.
  */
-export async function occurrences(f: JsonFetcher, key: number, pages = 3, regions: ReadonlyArray<{ s: number; w: number; n: number; e: number }> = []): Promise<FetchResult<GbifOccurrence[]> & { held?: Held; from?: ReadFrom; boxes?: BoxRead[] }> {
+export async function occurrences(f: JsonFetcher, key: number, pages = 3, regions: ReadonlyArray<{ s: number; w: number; n: number; e: number }> = []): Promise<FetchResult<GbifOccurrence[]> & { held?: Held; from?: ReadFrom; boxes?: BoxRead[]; full?: true }> {
   const out: GbifOccurrence[] = [];
-  let held: Held | undefined, from: ReadFrom | undefined;
+  let held: Held | undefined, from: ReadFrom | undefined, full = false;
   const read: BoxRead[] = [];
   const base = `${GBIF}/occurrence/search?taxonKey=${key}&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=300`;
   // Round eighty-five (G; the owner's decision 5, S3): where GBIF holds more records than the pages read, and the native
@@ -527,6 +529,7 @@ export async function occurrences(f: JsonFetcher, key: number, pages = 3, region
     if (k) return foreign(out.length, k);
     out.push(...r.data.results);
     if (p === 0 && r.data.downloadHeld != null && r.data.downloadCap != null) held = { n: r.data.downloadHeld, cap: r.data.downloadCap, ...(r.data.downloadInside != null ? { inside: r.data.downloadInside, ...(r.data.downloadAway ? { away: r.data.downloadAway } : {}) } : {}) };
+    if (p === 0 && r.data.downloadFull) full = true;
     if (p === 0 && r.data.part) from = { part: r.data.part, doi: r.data.downloadDoi, day: r.data.downloadDay };
     if (r.data.endOfRecords) break;
     if (p === 0 && boxes.length && r.data.count > pages * 300) {
@@ -543,7 +546,7 @@ export async function occurrences(f: JsonFetcher, key: number, pages = 3, region
       break;
     }
   }
-  const by = { ...(held ? { held } : {}), ...(from ? { from } : {}), ...(read.length ? { boxes: read } : {}) };
+  const by = { ...(held ? { held } : {}), ...(from ? { from } : {}), ...(read.length ? { boxes: read } : {}), ...(full ? { full: true as const } : {}) };
   return out.length ? { status: 'ok', data: out, ...by } : { status: 'none', ...by };
 }
 /** Round 382: the download of their own the most recorded species were read from. */

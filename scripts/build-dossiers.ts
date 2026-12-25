@@ -322,7 +322,7 @@ import { stampOnBuild, restamp, dayNumber, type Changed } from '../src/lib/dossi
 import { PositionsTally, FIGURES, type Positions } from '../src/lib/dossier/positions';
 import { deriveFigures, FiguresTally } from '../src/lib/dossier/habitat-figures';
 import { tileCreditOf } from '../src/lib/ui/ref/head';
-import { dropsBetween, dropsAsWritten, type PendingDrop } from '../src/lib/dossier/drops';
+import { pendingDropOf, dropsAsWritten, type PendingDrop } from '../src/lib/dossier/drops';
 import { referenceOf } from '../src/lib/dossier/reference';
 import { ownNames } from '../src/lib/dossier/own-names';
 import { offlineFetcher, offlineWords, parseOfflineAsk, closedFetcher, type OfflineStats, carryRederivedRows, carriedRow, carriedDetail, literatureOff, keptInatId, carryInatRows, keptInatSetRow, keepsInatSet, carryWdNames } from '../src/lib/dossier/rederive';
@@ -2771,8 +2771,8 @@ async function fillGbifPhotos(): Promise<void> {
  * (`OCC_SAMPLE_CAP`), each with the download's count, as a build now writes it. The download is read as a build reads it
  * (the same wanted keys, the same keys filed under others), for its counts alone; no cache is read or written, nothing is
  * asked of any server. Only `occurrences.sample` is written, and only where it differs; with `--dry-run` nothing is. No
- * index: `--index` after, as the corpus plan does. A download in several parts has no count of distinct records, and
- * the fill refuses it.
+ * index: `--index` after, as the corpus plan does. Round 397: a download in several parts is read by key (a page is counted
+ * in the part it cites); a page with a key in two parts, which has no count of distinct records, is left as it is and said.
  */
 async function fillSample(): Promise<void> {
   if (!bulkDir || upload || args.includes('--walk')) { console.error('--fill sample needs --bulk <dir> holding the download the pages cite, and takes no --upload or --walk (its plan uploads after --index)'); process.exitCode = 2; return; }
@@ -2790,20 +2790,21 @@ async function fillSample(): Promise<void> {
   console.log(`${files.length} dossiers on disk, ${wanted.size} GBIF keys; counting their records in ${bulkDir} (no cache read or written)…`);
   const loaded = await loadOccurrences(bulkDir, 1, wanted, withKeysUnder(infraKeys), { cache: 'off' });
   if (!loaded) { console.error(`  no download in ${bulkDir}`); process.exitCode = 2; return; }
-  const doi = loaded.occ.doi;
-  if (!doi || !loaded.occ.countsDistinct) { console.error(`  the download in ${bulkDir} ${doi ? 'is in several parts, which can hold a record twice: no count of distinct records' : 'names no DOI'}; nothing written`); process.exitCode = 2; return; }
+  const dois = loaded.occ.dois;
+  if (!dois.length) { console.error(`  the download in ${bulkDir} names no DOI; nothing written`); process.exitCode = 2; return; }
+  if (!loaded.occ.countsDistinct) console.log(`  ${loaded.occ.keysInTwoParts} of the keys have records in more than one part of the download, which can hold a record twice: they have no count, and the pages that read them are left as they are`);
   const counts = new Map<SampleFillWhy, number>();
   const named: string[] = [];
   for (const file of files) {
     const path = `${dir}/${file}`;
     const d = JSON.parse(readFileSync(path, 'utf8')) as D;
-    const r = sampleFillOf(d, doi, (k) => loaded.occ.heldOf(k) ?? 0, OCC_SAMPLE_CAP);
+    const r = sampleFillOf(d, loaded.occ, (k) => loaded.occ.heldOf(k) ?? 0, OCC_SAMPLE_CAP);
     counts.set(r.why, (counts.get(r.why) ?? 0) + 1);
     if (/^Aster alpinus$/.test(d.name?.scientific ?? '')) named.push(`  ${d.name?.scientific} (${file}): ${r.why}${r.sample ? `, ${r.sample.keys.map((k) => `${k.n} records under key ${k.key}`).join(', ')}` : ''}`);
     if (write && (r.why === 'gained' || r.why === 'changed' || r.why === 'removed')) writeAtomic(path, JSON.stringify(withSample(d, r.sample)));
   }
   const c = (w: SampleFillWhy) => counts.get(w) ?? 0;
-  console.log(`  --fill sample${write ? '' : ' (dry run: nothing written)'}: ${c('gained')} pages ${write ? 'given' : 'would be given'} a sample, ${c('changed')} ${write ? 'changed' : 'would change'}, ${c('removed')} ${write ? 'had theirs taken away' : 'would lose theirs'}; ${c('same')} already right; ${c('none over')} read from the download with no key over ${OCC_SAMPLE_CAP.toLocaleString('en-GB')} records; ${c('no download')} that cite no download; ${c('other download')} that cite another download than ${doi}`);
+  console.log(`  --fill sample${write ? '' : ' (dry run: nothing written)'}: ${c('gained')} pages ${write ? 'given' : 'would be given'} a sample, ${c('changed')} ${write ? 'changed' : 'would change'}, ${c('removed')} ${write ? 'had theirs taken away' : 'would lose theirs'}; ${c('same')} already right; ${c('none over')} read from the download with no key over ${OCC_SAMPLE_CAP.toLocaleString('en-GB')} records; ${c('no download')} that cite no download; ${c('two parts')} left as they are, a key of theirs having records in more than one part of the download; ${c('other download')} that cite another download than ${dois.join(', ')}, or read a key that is in another part than the one they cite`);
   for (const l of named) console.log(l);
 }
 
@@ -4312,7 +4313,7 @@ async function main() {
     // What this build lost, read again on the page as written once Kew's names have been read for it (round eighty-seven;
     // the --keys stop: Delphinium × barlowii's IPNI identifier was said lost before Kew's heading gave it back): only the
     // pages with a loss now are held, with the build before (`dropsAsWritten`, below).
-    if (prevFile) { const lost = dropsBetween(prevFile, d, held); if (lost.length) pendingDrops.push({ key: d.key, ...(d.ids.gbif != null ? { gbif: d.ids.gbif } : {}), name: d.name.scientific, prev: prevFile, lines: lost }); }
+    if (prevFile) { const lost = pendingDropOf(prevFile, d, held, r.uncounted); if (lost) pendingDrops.push(lost); }
     instEffect.add(d, prevFile);
     // Which rule brought the species, where it was the list's second (round 353): the page says so in its record of sources.
     const second = secondOf(d.key);
@@ -4440,7 +4441,7 @@ async function main() {
   if (drops.length) {
     writeFileSync('drops.txt', drops.join('\n') + '\n');
     const species = new Set(drops.map((x) => x.replace(/\]:.*$/, ''))).size;
-    console.error(`\n${species} species lost what the build before had (photographs, an identifier, the summary or the range lost, a source turned refused, failed or nothing, identifiers kept twice, or a reading held) → drops.txt. Read it before any upload:\n${drops.slice(0, 20).map((x) => `  ${x}`).join('\n')}${drops.length > 20 ? '\n  …' : ''}`);
+    console.error(`\n${species} species lost what the build before had (photographs, an identifier, the summary or the range lost, a source turned refused, failed or nothing, identifiers kept twice, the count of GBIF's records it read a sample of, or a reading held) → drops.txt. Read it before any upload:\n${drops.slice(0, 20).map((x) => `  ${x}`).join('\n')}${drops.length > 20 ? '\n  …' : ''}`);
     process.exitCode = 1;
   } else if (existsSync('drops.txt')) unlinkSync('drops.txt');
 }

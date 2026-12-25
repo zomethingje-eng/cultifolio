@@ -2,7 +2,8 @@
  * Round 344 (the reviewer's reply 52, entry 14c; rule 2): a page read from a GBIF download says, at the download's
  * citation, that it read at most 2,000 of its records there, where the download holds more, with the download's count.
  * The count: `OccIndex` counts each key's rows as the sample is drawn from them, before the cap; one part holds a record
- * once, so the rows are distinct GBIF ids, and a download in several parts gives no count. The build keeps the keys over
+ * once, so the rows are distinct GBIF ids, and a key with records in two parts has no count (until round 397 no key of a
+ * download in several parts had one; `r397a-parts-count.test.ts`). The build keeps the keys over
  * the cap (`occurrences.sample`); `--fill sample` writes the same onto the pages on disk; the record's citation says it.
  */
 import { describe, it, expect } from 'vitest';
@@ -28,7 +29,7 @@ describe('r344a 1: the download counts each key\'s records before the cap', () =
     expect(idx.heldOf(999)).toBeUndefined();
     expect(idx.countsDistinct).toBe(true);
   });
-  it('gives no count for a download in several parts, which can hold a record twice', () => {
+  it('gives no count for a key with records in two parts, which can hold a record twice', () => {
     const idx = new OccIndex(10);
     idx.startPart('10.15468/dl.a', '2026-10-01');
     idx.add(rec(1, 100));
@@ -38,6 +39,15 @@ describe('r344a 1: the download counts each key\'s records before the cap', () =
     expect(idx.get(100)!.length).toBe(1);
     expect(idx.countsDistinct).toBe(false);
     expect(idx.heldOf(100)).toBeUndefined();
+  });
+  it('and gives one for a key with records in one of them alone (round 397)', () => {
+    const idx = new OccIndex(3);
+    idx.startPart('10.15468/dl.a', '2026-10-01');
+    for (let i = 1; i <= 7; i++) idx.add(rec(i, 100));
+    idx.startPart('10.15468/dl.b', '2026-10-01');
+    for (let i = 8; i <= 12; i++) idx.add(rec(i, 200));
+    idx.seal();
+    expect([idx.heldOf(100), idx.heldOf(200), idx.countsDistinct]).toEqual([7, 5, true]);
   });
   it('keeps the counts through the bulk cache, and gives none from a cache written before them', () => {
     const idx = new OccIndex(5);

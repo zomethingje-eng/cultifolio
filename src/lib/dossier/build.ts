@@ -44,7 +44,7 @@ import { countryOf, placeWords } from '../core/place-words';
 import { extraWhy, type ExtraKey } from './extra-keys';
 import { institutionWords, type InstitutionKind, type PlaceIndex } from './clean';
 import { answeredWords } from './api-answers';
-import { sampleOf } from './sample';
+import { sampleOf, uncountedOf, type FullKey } from './sample';
 import { isCoarse, coarseRegionOf } from '../core/coarse';
 import { withLeftOut } from '../core/names-rule';
 import { leaveOutNames, carriedLeftOut } from './names-left-out';
@@ -285,8 +285,8 @@ export const NETWORK_EXTRAS: SkippableSource[] = ['wikidata', 'wikipedia', 'inat
 export const INAT_LEFT_TO_FILL = 'not asked: this build left iNaturalist to the daily fill (--fill inat), which asks the taxon by name';
 export const INAT_SETS_LEFT = "not asked: this build left iNaturalist to the daily fill (--fill inat), which asks for the photographs once the page's taxon is known";
 
-/** `uneven`: why this reading of the records weighs some regions far more than others (`uneven.ts`, round 382); the builder holds such a page. */
-export type BuildResult = { ok: true; dossier: Dossier; uneven?: string } | { ok: false; reason: 'name-unresolved' | 'higher-rank-only' | 'backbone-refused'; detail?: string };
+/** `uneven`: why this reading of the records weighs some regions far more than others (`uneven.ts`, round 382); the builder holds such a page. `uncounted`: the GBIF keys read to the cap for which the page has no count to say (`uncountedOf`, round 397). */
+export type BuildResult = { ok: true; dossier: Dossier; uneven?: string; uncounted?: number[] } | { ok: false; reason: 'name-unresolved' | 'higher-rank-only' | 'backbone-refused'; detail?: string };
 
 const u = <T,>(v: T | null | undefined): T | undefined => (v == null ? undefined : v);
 
@@ -622,7 +622,10 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   // The reviewer's reply 98: the records in the native countries, or all of them, cut to the native range before any were drawn.
   const cut = part && part !== 'sample' && asked.held?.inside != null ? { held: asked.held.n, inside: asked.held.inside } : undefined;
   const givenN = given + (cut ? asked.held?.away ?? 0 : 0);
-  const sample = occ.status === 'ok' ? sampleOf([{ key, held: asked.status === 'ok' && !ownFair ? asked.held : undefined }, ...extra.held]) : undefined;
+  // Round 397: `sample` counts in the download the record names first. Where that is another key's than the one counted (the page's own key holds no record, and its other keys are from two downloads), no count is said to be there.
+  const elsewhere = own.status !== 'ok' && !from && extra.keys.some((k) => k.doi);
+  const sample = occ.status === 'ok' && !elsewhere ? sampleOf([{ key, held: asked.status === 'ok' && !ownFair ? asked.held : undefined }, ...extra.held]) : undefined;
+  const uncounted = occ.status === 'ok' ? uncountedOf([...(asked.status === 'ok' && asked.full && !ownFair ? [{ key, held: asked.held }] : []), ...extra.full], [...(sample?.keys ?? []).map((k) => k.key), ...(extra.apart?.keys() ?? [])]) : [];
   mark('gbif.occurrences', occ);
   // Records from a GBIF download are cited by its DOI; records from the search API by the API.
   if (occ.status === 'ok' || (occ.status === 'none' && extra.keys.length)) {
@@ -1084,7 +1087,7 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   leaveOutNames(dossier, now());
   // Never publish something the schema will refuse to serve.
   const uneven = unevenWords([{ key, boxes: asked.boxes }, ...extra.boxes], restrictedShiftKm);
-  return { ok: true, dossier: parseDossier(dossier, o.held), ...(uneven ? { uneven } : {}) };
+  return { ok: true, dossier: parseDossier(dossier, o.held), ...(uneven ? { uneven } : {}), ...(uncounted.length ? { uncounted } : {}) };
 }
 
 /**
@@ -1475,19 +1478,21 @@ export const READ_WORDS: Record<gbif.ReadPart, string> = {
 /** Beside them, where those outside the native range were left out first (the reviewer's reply 98). */
 const CUT_WORDS = ', cut to its native range before any were drawn';
 const FAIR_THERE = 'one in forty of its records there';
+const mostOf = (h: gbif.Held) => `at most ${h.cap.toLocaleString('en-GB')} of its ${h.n.toLocaleString('en-GB')} records there`;
 /** The record's words for one other key the page's records come from; `cited`: the download the page's record names already; `from`: the download of their own the page reads; where that is the sample, another download's records of a key were taken at its share; `held`: the key's records there, where that is not the download cited (`occurrences.sample` counts in the one cited). */
-export const extraKeyWords = (k: ExtraKeyRead, cited?: string, from?: gbif.ReadFrom, held?: gbif.Held) => `${k.n} record${k.n === 1 ? '' : 's'} of GBIF's key ${k.key}, ${k.name} (${k.kew}): ${k.from === 'download' ? (k.doi && k.doi !== cited ? `the ${citeWords(k.doi, k.day)}${from && k.doi === from.doi ? `, ${held && held.n > held.cap ? `at most ${held.cap.toLocaleString('en-GB')} of its ${held.n.toLocaleString('en-GB')} records there; it holds ` : ''}${READ_WORDS[from.part]}` : from?.part === 'sample' ? `, ${FAIR_THERE}` : ''}` : 'the GBIF download') : 'GBIF occurrence search API'}${k.unplaced ? `; ${unplacedWords(k.unplaced)}` : ''}${k.left ? `; ${leftWords(k.left)}` : ''}`;
+export const extraKeyWords = (k: ExtraKeyRead, cited?: string, from?: gbif.ReadFrom, held?: gbif.Held) => `${k.n} record${k.n === 1 ? '' : 's'} of GBIF's key ${k.key}, ${k.name} (${k.kew}): ${k.from === 'download' ? (k.doi && k.doi !== cited ? `the ${citeWords(k.doi, k.day)}${from && k.doi === from.doi ? `, ${held && held.n > held.cap ? `${mostOf(held)}; it holds ` : ''}${READ_WORDS[from.part]}` : from?.part === 'sample' ? `, ${FAIR_THERE}` : !from && held && held.n > held.cap ? `, ${mostOf(held)}` : ''}` : 'the GBIF download') : 'GBIF occurrence search API'}${k.unplaced ? `; ${unplacedWords(k.unplaced)}` : ''}${k.left ? `; ${leftWords(k.left)}` : ''}`;
 
 /**
  * The records of the page's other keys (round seventy-three), joined to its own key's, one record once (a key GBIF files
  * under another the page reads gives some records twice). Any key that did not answer makes the whole answer that
  * key's refusal, failure or skip: the sample is not the one asked for.
  */
-export async function extraOccurrences(f: JsonFetcher, own: FetchResult<gbif.GbifOccurrence[]> & { from?: gbif.ReadFrom }, list: readonly ExtraKey[], boxes: ReadonlyArray<{ s: number; w: number; n: number; e: number }> = []): Promise<{ occ: FetchResult<gbif.GbifOccurrence[]>; keys: ExtraKeyRead[]; held: Array<{ key: number; held?: gbif.Held }>; boxes: Array<{ key: number; boxes?: gbif.BoxRead[] }>; from?: gbif.ReadFrom; apart?: Map<number, gbif.Held> }> {
+export async function extraOccurrences(f: JsonFetcher, own: FetchResult<gbif.GbifOccurrence[]> & { from?: gbif.ReadFrom }, list: readonly ExtraKey[], boxes: ReadonlyArray<{ s: number; w: number; n: number; e: number }> = []): Promise<{ occ: FetchResult<gbif.GbifOccurrence[]>; keys: ExtraKeyRead[]; held: Array<{ key: number; held?: gbif.Held }>; boxes: Array<{ key: number; boxes?: gbif.BoxRead[] }>; from?: gbif.ReadFrom; apart?: Map<number, gbif.Held>; full: FullKey[] }> {
   const boxesRead: Array<{ key: number; boxes?: gbif.BoxRead[] }> = [];
-  if (!list.length || (own.status !== 'ok' && own.status !== 'none')) return { occ: own, keys: [], held: [], boxes: [] };
+  if (!list.length || (own.status !== 'ok' && own.status !== 'none')) return { occ: own, keys: [], held: [], boxes: [], full: [] };
   // Round 344: each key's records in the download, where it was read from one (`sample.ts`).
   const held: Array<{ key: number; held?: gbif.Held; own: boolean; doi?: string }> = [];
+  const full: FullKey[] = []; // round 397: those read to the cap (`uncountedOf`)
   const rows = own.status === 'ok' ? [...own.data] : [];
   const seen = new Set(rows.map((r) => r.key));
   let from = own.from;
@@ -1495,12 +1500,13 @@ export async function extraOccurrences(f: JsonFetcher, own: FetchResult<gbif.Gbi
   for (const x of list) {
     // Sampled as the page's own key is (the merge, round eighty-five; decision 5): region by region where GBIF's search holds more.
     const r = await gbif.occurrences(f, x.key, 3, boxes);
-    if (r.status !== 'ok' && r.status !== 'none') return { occ: { status: r.status, detail: `GBIF's key ${x.key} (${x.label}), whose records this page reads too: ${r.detail}` }, keys: [], held: [], boxes: [] };
+    if (r.status !== 'ok' && r.status !== 'none') return { occ: { status: r.status, detail: `GBIF's key ${x.key} (${x.label}), whose records this page reads too: ${r.detail}` }, keys: [], held: [], boxes: [], full: [] };
     if (r.boxes) boxesRead.push({ key: x.key, boxes: r.boxes });
     from ??= r.from;
     const doi = r.from?.doi ?? (r.status === 'ok' ? r.data.find((g) => g.downloadDoi)?.downloadDoi : undefined), day = r.from?.day ?? (r.status === 'ok' ? r.data.find((g) => g.downloadDay)?.downloadDay : undefined);
     of.push({ doi, day });
     if (r.held) held.push({ key: x.key, held: r.held, own: !!r.from, doi });
+    if (r.full) full.push({ key: x.key, ...(r.held ? { held: r.held } : {}) });
     const fresh = r.status === 'ok' ? r.data.filter((g) => !seen.has(g.key)) : [];
     // Round 382 (the reviewer's reply 99): those under names Kew's file does not hold are counted, and left out where they are many: before the draw, in a download of the species' own (`held.away`).
     const unsure = new Set(x.unplaced?.keys), odd = (g: gbif.GbifOccurrence) => g.taxonKey != null && unsure.has(g.taxonKey);
@@ -1515,11 +1521,15 @@ export async function extraOccurrences(f: JsonFetcher, own: FetchResult<gbif.Gbi
   // Round 382: a key read from another download than the page's record names first says which. On a page of the most
   // recorded species a count (`held`) is of the download named first alone: the page says it is "there".
   const cited = own.from?.doi ?? (own.status === 'ok' ? own.data.find((r) => r.downloadDoi)?.downloadDoi : undefined) ?? from?.doi ?? of.find((d) => d.doi)?.doi;
+  // Round 397: on any other page too, since a download in several parts gives a count by key: a key from another part than
+  // the one named first has its count beside its own citation (`apart`), never "there" in the first.
+  const there = (h: (typeof held)[number]) => (from ? h.own && h.doi === cited : !h.doi || h.doi === cited);
+  const apart = new Map(held.filter((h) => (from ? h.own : true) && !there(h) && h.held).map((h) => [h.key, h.held!]));
   return {
     occ: rows.length ? { status: 'ok', data: rows } : { status: 'none' },
     keys: keys.map((k, i) => (of[i].doi && of[i].doi !== cited ? { ...k, ...of[i] } : k)),
-    held: held.filter((h) => !from || (h.own && h.doi === cited)).map(({ key, held }) => ({ key, held })), boxes: boxesRead,
-    ...(from ? { from, apart: new Map(held.filter((h) => h.own && h.doi !== cited && h.held).map((h) => [h.key, h.held!])) } : {})
+    held: held.filter(there).map(({ key, held }) => ({ key, held })), boxes: boxesRead, full,
+    ...(from ? { from } : {}), ...(from || apart.size ? { apart } : {})
   };
 }
 

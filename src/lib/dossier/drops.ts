@@ -12,6 +12,8 @@
  *   - the previous build's identifiers kept for a second build in a row (Wikidata lagged twice).
  * Round seventy's second pass (triage-69 B6, R47-5): a Wikidata item that changed, and an IPNI identifier that newly
  * disagrees with the POWO one.
+ * Round 397: the count of a key's records in GBIF's download (`occurrences.sample`), where the page still reads as many of
+ * them as a build reads of one key and nothing on it says of how many. 7,677 pages lost it on 24 December and no build said so.
  */
 import type { PageId } from '../core/page-id';
 import { shownPhotos, kindNamesOf, type HeldNames } from './photo-kind';
@@ -26,6 +28,7 @@ export interface Dossierish {
   ids?: Record<string, unknown>;
   summary?: unknown;
   distribution?: { native?: unknown[]; verified?: boolean };
+  occurrences?: { sample?: { cap: number; keys: ReadonlyArray<{ key: number; n: number }> } };
 }
 const refusedish = (s?: string) => s === 'refused' || s === 'error';
 /** The identifiers whose loss is flagged: every link the page gives besides GBIF's own. */
@@ -82,9 +85,23 @@ const shownCount = (d: Dossierish, held?: HeldNames | null): number => {
   return d.name ? shownPhotos(ps.filter((p) => p && typeof p.url === 'string'), kindNamesOf({ key: d.key, name: d.name }, held)).length : ps.length;
 };
 
-/** The losses from `prev` to `next`, as lines to print; empty when nothing was lost. `held` is the reference's names, as the page reads them. */
-export function dropsBetween(prev: Dossierish, next: Dossierish, held?: HeldNames | null): string[] {
-  const out: string[] = [...photoDrops(shownCount(prev, held), shownCount(next, held)), ...lostParts(prev, next)];
+/**
+ * Round 397: the counts lost with the page still reading a sample. `uncounted` is the build's own (`BuildResult.uncounted`):
+ * the keys it read to the cap with no count to say. Said for a key the page had a count of, and for any where the page had
+ * counts and has none now. A page that now reads fewer than the cap of a key lost nothing.
+ */
+function countDrops(prev: Dossierish, next: Dossierish, uncounted: readonly number[]): string[] {
+  const had = prev.occurrences?.sample, has = next.occurrences?.sample;
+  if (!had?.keys.length) return [];
+  return uncounted.filter((k) => !has?.keys.some((x) => x.key === k)).flatMap((k) => {
+    const n = had.keys.find((x) => x.key === k)?.n;
+    return n != null || !has ? [`the count of GBIF's records under key ${k} lost (${n ?? had.keys.map((x) => `${x.n} under key ${x.key}`).join(', ')} before): the page read ${had.cap} of them and does not say of how many`] : [];
+  });
+}
+
+/** The losses from `prev` to `next`, as lines to print; empty when nothing was lost. `held` is the reference's names, as the page reads them; `uncounted`, as `countDrops` reads it. */
+export function dropsBetween(prev: Dossierish, next: Dossierish, held?: HeldNames | null, uncounted: readonly number[] = []): string[] {
+  const out: string[] = [...photoDrops(shownCount(prev, held), shownCount(next, held)), ...lostParts(prev, next), ...countDrops(prev, next, uncounted)];
   if (refusedish(next.climate?.status) && !refusedish(prev.climate?.status)) out.push(`climate turned ${next.climate?.status} (${prev.climate?.status ?? 'none'} before)`);
   for (const [k, u] of Object.entries(next.upstream ?? {})) {
     if (k === 'climate') continue;
@@ -100,7 +117,13 @@ export function dropsBetween(prev: Dossierish, next: Dossierish, held?: HeldName
 }
 
 /** A page this build lost something on, held with the build before until the page is written whole (round eighty-seven). */
-export interface PendingDrop { key: PageId; gbif?: number; name: string; prev: Dossierish; lines: string[] }
+export interface PendingDrop { key: PageId; gbif?: number; name: string; prev: Dossierish; lines: string[]; /** Round 397: the keys read to the cap with no count, which the written page does not say. */ uncounted?: readonly number[] }
+
+/** What a page just built lost (`dropsBetween`), kept to be read again as written; null where it lost nothing. */
+export function pendingDropOf(prev: Dossierish, next: Dossierish & { key: PageId; name: { scientific: string } }, held?: HeldNames | null, uncounted?: readonly number[]): PendingDrop | null {
+  const lines = dropsBetween(prev, next, held, uncounted), gbif = next.ids?.gbif as number | null | undefined;
+  return lines.length ? { key: next.key, ...(gbif != null ? { gbif } : {}), name: next.name.scientific, prev, lines, ...(uncounted ? { uncounted } : {}) } : null;
+}
 
 /**
  * The losses read again on each page as written (round eighty-seven; the --keys stop of 8 November): a build compared the
@@ -113,7 +136,7 @@ export function dropsAsWritten(pending: readonly PendingDrop[], written: (p: Pen
   const out: string[] = [];
   for (const p of pending) {
     const w = written(p);
-    for (const why of w ? dropsBetween(p.prev, w, held) : p.lines) out.push(`${w?.name?.scientific ?? p.name} [${w?.key ?? p.key}]: ${why}`);
+    for (const why of w ? dropsBetween(p.prev, w, held, p.uncounted) : p.lines) out.push(`${w?.name?.scientific ?? p.name} [${w?.key ?? p.key}]: ${why}`);
   }
   return out;
 }

@@ -230,7 +230,7 @@ export const Occurrences = v.object({
   /**
    * Round 344 (`sample.ts`): each GBIF key the page read from a download whose records there exceed the most it reads of
    * one key (`cap`, 2,000), with how many the download holds under it, the page's own key first. Absent: no key over the
-   * cap, a page read before round 344 and not filled (`--fill sample`), or a download in several parts.
+   * cap, a page read before round 344 and not filled (`--fill sample`), or a key with records in two parts of the download, which has no count (round 397).
    */
   sample: v.optional(v.object({ cap: v.number(), keys: v.array(v.object({ key: v.number(), n: v.number() })) })),
   /**

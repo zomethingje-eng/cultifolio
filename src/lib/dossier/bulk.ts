@@ -708,6 +708,8 @@ export interface OccDump {
   mediaTaxon: Array<[number, number]>;
   /** Round 344: each wanted key's records in the download (`OccIndex.heldOf`). Absent in a cache written before it. */
   held?: Array<[number, number]>;
+  /** Round 397: the part each key's records came from (`OccIndex.partOf`). Absent in a cache written before it. */
+  partOf?: Array<[number, number]>;
   mediaBy: Array<[number, Array<[number, number]>]>;
 }
 
@@ -724,6 +726,9 @@ export function recordKeys(o: { speciesKey?: number; taxonKey?: number; accepted
 /** The most records a build reads of one GBIF key from a download (round eighty-five's sample; round 344 says it on the page). */
 export const OCC_SAMPLE_CAP = 2000;
 
+/** Round 397: a key whose records came from two or more parts of the download (`OccIndex.partOf`). */
+const TWO_PARTS = -2;
+
 /** Round 382: keys of which one record in `oneIn` is taken, by GBIF's own record number, as the sample's download was asked. */
 export type Thin = { oneIn: number; keys: ReadonlySet<number> };
 
@@ -736,9 +741,14 @@ export class OccIndex {
   /**
    * Round 344 (the reviewer's reply 52, entry 14c): each wanted key's records in the download, every row `add` is given
    * under it (`recordKeys`), before the cap. One DWCA or SQL part holds a record once, so the count is of distinct GBIF ids;
-   * a download of several parts can hold a record in two, so `heldOf` says nothing for one.
+   * two parts can hold the same record, so `heldOf` says nothing for a key with records in more than one (`partOf`).
    */
   private held = new Map<number, number>();
+  /**
+   * Round 397: the part of the download each wanted key's records came from, or `TWO_PARTS`. Until then a download of
+   * several parts gave no count for any key: two small files put beside the main one took the count from 7,677 pages.
+   */
+  private partOf = new Map<number, number>();
   /** Round 382: of them, those inside the native range, for a key whose records are cut to it before any are drawn (`inside`). */
   private heldIn = new Map<number, number>();
   /** And those under its key that are another page's (`givenAway`), in neither count. */
@@ -817,6 +827,8 @@ export class OccIndex {
     this.addMedia(o);
     for (const k of recordKeys(o, this.under)) {
       if (!this.isWanted(k)) continue;
+      const of = this.partOf.get(k);
+      if (of === undefined) this.partOf.set(k, this.part); else if (of !== this.part && of !== TWO_PARTS) this.partOf.set(k, TWO_PARTS);
       const cut = this.inside?.get(k), isIn = cut?.(o);
       if (cut && isIn === undefined) { this.heldAway.set(k, (this.heldAway.get(k) ?? 0) + 1); continue; }
       this.held.set(k, (this.held.get(k) ?? 0) + 1);
@@ -905,11 +917,25 @@ export class OccIndex {
   }
   /**
    * Round 344: the records the download holds under `key`, as the sample was drawn from them (`add`), or undefined where
-   * that is not known: a download in more than one part, or an index read back from a cache written before round 344.
+   * that is not known: a key with records in two parts of the download, either of which can hold the same record (round
+   * 397; before it, any key of a download in several parts), or an index read back from a cache that kept no counts.
    */
   heldOf(key: number): number | undefined {
-    if (this.parts.length > 1 || !this.heldKnown) return undefined;
+    if (this.inTwoParts(key) || !this.heldKnown) return undefined;
     return this.held.get(key);
+  }
+  /** Round 397: whether the key's records came from two or more parts of the download, so that a record can be in both. */
+  inTwoParts(key: number): boolean {
+    return this.partOf.get(key) === TWO_PARTS;
+  }
+  /** Round 397: the DOI of the one part the key's records came from; undefined where there is no such part, or no record. */
+  doiOf(key: number): string | undefined {
+    const p = this.partOf.get(key);
+    return p === undefined || p === TWO_PARTS ? undefined : this.parts[p]?.doi ?? this.doi;
+  }
+  /** Round 397: the DOIs of the download's parts, each once. */
+  get dois(): string[] {
+    return [...new Set((this.parts.length ? this.parts.map((p) => p.doi ?? this.doi) : [this.doi]).filter((x): x is string => !!x))];
   }
   /** Round 382: those of `heldOf` inside the native range; undefined where the key's records were not cut to it. */
   insideOf(key: number): number | undefined {
@@ -917,11 +943,17 @@ export class OccIndex {
   }
   /** Round 382: the records under the key left to the pages that read them, where its records were cut. */
   awayOf(key: number): number { return this.heldAway.get(key) ?? 0; }
-  /** False for an index read back from a cache that kept no counts. */
+  /** False for an index read back from a cache that kept no counts, or one of several parts that did not keep which part each key's came from. */
   private heldKnown = true;
-  /** Whether `heldOf` counts distinct records: one part, and counts kept. */
+  /** Whether `heldOf` gives a count of distinct records for every key: counts kept, and no key in two parts (`keysInTwoParts`). */
   get countsDistinct(): boolean {
-    return this.parts.length <= 1 && this.heldKnown;
+    return this.heldKnown && !this.keysInTwoParts;
+  }
+  /** Round 397: how many keys have records in two or more parts, and so no count. */
+  get keysInTwoParts(): number {
+    let n = 0;
+    for (const p of this.partOf.values()) if (p === TWO_PARTS) n++;
+    return n;
   }
   /** The most records the sample keeps of one key. */
   get capOf(): number {
@@ -976,7 +1008,8 @@ export class OccIndex {
       mediaRank: [...this.mediaRank],
       mediaTaxon: [...this.mediaTaxon],
       mediaBy: [...this.mediaBy],
-      held: [...this.held]
+      held: [...this.held],
+      partOf: [...this.partOf]
     };
   }
   /** The index read back from the cache: what `dump` wrote, nothing derived again. `rowsOf` gives each key's bytes. */
@@ -1008,6 +1041,9 @@ export class OccIndex {
     for (const [a, b] of d.mediaBy) x.mediaBy.set(a, b.map((y) => [y[0], y[1]] as [number, number]));
     if (d.held) for (const [a, b] of d.held) x.held.set(a, b);
     else x.heldKnown = false;
+    // Round 397: a cache of several parts that does not say which part each key came from gives no counts.
+    if (d.partOf) for (const [a, b] of d.partOf) x.partOf.set(a, b);
+    else if (x.parts.length > 1) x.heldKnown = false;
     return x;
   }
   get species(): number {
@@ -1310,10 +1346,10 @@ export function bulkFetcher(base: JsonFetcher, src: BulkSources, stats: BulkStat
       // Round 344: how many records the download holds under the key, where that is known, and the cap the sample keeps.
       const held = src.occ.heldOf(key);
       // A key held of which the sample's share took none (`Thin`, round 382) has given its answer: no record.
-      const rows = src.occ.get(key) ?? (held ? [] : undefined);
+      const rows = src.occ.get(key) ?? (held || src.occ.inTwoParts(key) ? [] : undefined);
       if (rows) {
         stats.occ++;
-        const page: OccPage = { results: rows, endOfRecords: true, count: rows.length, ...(held != null ? { downloadHeld: held, downloadCap: src.occ.capOf } : {}) };
+        const page: OccPage = { results: rows, endOfRecords: true, count: rows.length, ...(held != null ? { downloadHeld: held, downloadCap: src.occ.capOf } : {}), ...(rows.length >= src.occ.capOf ? { downloadFull: true } : {}) };
         return { status: 'ok', data: page as unknown as T };
       }
     }
@@ -1344,7 +1380,7 @@ export function mostFetcher(base: JsonFetcher, most: ReadonlyMap<number, MostRea
     const rows = from.occ.get(key) ?? (from.part !== 'sample' ? [] : undefined), held = from.occ.heldOf(key), inside = from.occ.insideOf(key);
     if (!rows) return { status: 'error', detail: `the GBIF download this species is read from (${from.folder}) holds no record under its key ${key}` };
     if (stats) stats.occ++;
-    const page: OccPage = { results: rows, endOfRecords: true, count: rows.length, part: from.part, downloadDoi: from.occ.doi, downloadDay: from.occ.day, ...(held != null ? { downloadHeld: held, downloadCap: from.occ.capOf, ...(inside != null ? { downloadInside: inside, downloadAway: from.occ.awayOf(key) } : {}) } : {}) };
+    const page: OccPage = { results: rows, endOfRecords: true, count: rows.length, part: from.part, downloadDoi: from.occ.doi, downloadDay: from.occ.day, ...(held != null ? { downloadHeld: held, downloadCap: from.occ.capOf, ...(inside != null ? { downloadInside: inside, downloadAway: from.occ.awayOf(key) } : {}) } : {}), ...(rows.length >= from.occ.capOf ? { downloadFull: true } : {}) };
     return { status: 'ok', data: page as unknown as T };
   };
   return f as JsonFetcher;
