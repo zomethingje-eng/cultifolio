@@ -154,6 +154,29 @@ test('r82u 6: the section row marks the section an address or a tab scrolled to 
   await expect(page.locator('nav.tabs a.on')).toHaveText('Where it grows'); // base: Climate
 });
 
+// Round 407. On 4fa14650 FAILED at every width and in every engine ("How cold"), as once in GitHub's Firefox: the page
+// landed under a top bar taller than it was a moment later, and the heading then stood below the line it is counted at.
+test('r82u 6b: a section landed on stays marked though the top bar was taller as the page landed @phone', async ({ page }) => {
+  if ((page.viewportSize()?.width ?? 1280) >= 900) await page.setViewportSize({ width: 800, height: 900 });
+  await noThirdParty(page);
+  await page.goto('/species/copiapoa-cinerea#s-climate'); await ready(page);
+  const on = page.locator('nav.tabs a.on'), top = () => page.locator('#s-climate').evaluate((h) => h.getBoundingClientRect().top);
+  const bar = () => page.evaluate(() => parseFloat(document.documentElement.style.getPropertyValue('--bar-h')));
+  await expect.poll(bar).toBeGreaterThan(40);
+  const own = await bar();
+  await page.evaluate(() => { document.getElementById('topbar')!.style.minHeight = '110px'; });
+  await expect.poll(bar).toBe(110);
+  await page.evaluate(() => document.querySelector('#s-climate')!.scrollIntoView({ behavior: 'instant', block: 'start' })); // as the browser does at load
+  await page.evaluate(() => { document.getElementById('topbar')!.style.minHeight = ''; });
+  await expect.poll(bar).toBe(own);
+  expect(await top()).toBeGreaterThan(own + 100); // below the line, which is where it failed
+  await page.evaluate(() => window.scrollBy(0, 1));
+  await framesSettled(page);
+  await expect(on).toHaveText('The year');
+  await page.evaluate(() => window.scrollBy({ top: -innerHeight, behavior: 'instant' })); // scrolled away, the mark is the reader's place again
+  await expect(on).not.toHaveText('The year');
+});
+
 test('r82u 7: compare gives the regions\' "+N" and says what each rain total is @phone', async ({ page }) => {
   await noThirdParty(page);
   await page.goto('/compare?s=copiapoa-cinerea,hesperocyparis-lusitanica'); await ready(page);

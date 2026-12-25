@@ -467,12 +467,15 @@
   const papers = $derived(d.literature.filter((p) => !isDatasetDoi(p.doi) && !/^Occurrence Download$/i.test(p.title)));
   let active = $state('');
   let tapped: { id: string; at: number } | null = null;
+  /** The section the page was last sent to, by its address or a tab (round 407): marked while its heading stands in the window's upper third. */
+  let landed = '';
   /** A section tab: the heading scrolled to, the tab marked at once, and the address replaced rather than pushed, so six taps are not six Backs (round sixty; visitor 9, 19). */
   function goTab(e: MouseEvent, id: string) {
     const h = document.getElementById(id);
     if (!h || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     tapped = { id, at: Date.now() };
+    landed = id;
     active = id;
     h.scrollIntoView({ behavior: motion(), block: 'start' });
     replaceState(`#${id}`, page.state);
@@ -490,6 +493,7 @@
     const headsNow = () => [...document.querySelectorAll<HTMLElement>('h2.sec[id], #hard-t, section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hard-t', 'hardiness', 's-climate', 's-habitat', 's-ground', 's-photos', 's-photos-open', 's-research', 's-related', 's-growers', 's-registers', 's-facts'].includes(h.id));
     const first = headsNow();
     if (!first.length) return;
+    landed = location.hash.slice(1);
     // The line a heading counts as passed at: where a tab's jump puts it, the page's scroll padding (the top bar) and the
     // headings' scroll margin (this row), and a little more. At 110 px, a heading a tab or a #s-climate address put at
     // 176 to 181 px was not counted, and the tab before it stayed marked (round eighty-two; the independent review's 19).
@@ -506,7 +510,9 @@
       // A heading that is not rendered measures 0,0 and must not count as passed; How cold's own heading stands over its section.
       // Round 405: on a wide page a section whose heading has left the window gives way to the next once that one starts in
       // the upper third: the index marked the one above it.
-      heads.forEach(({ h, r }, i) => { if (r.top <= line || (i && innerWidth >= 900 && heads[i - 1].r.top < 0 && r.top < innerHeight / 3)) cur = h.id === 'hard-t' ? 'hardiness' : h.id; });
+      // Round 407: the bar can be taller as the page lands than after (its type still to come), and the heading then stood
+      // under the line for good: the section above was marked from the next scroll on.
+      heads.forEach(({ h, r }, i) => { if (r.top <= line || (h.id === landed && r.top < innerHeight / 3) || (i && innerWidth >= 900 && heads[i - 1].r.top < 0 && r.top < innerHeight / 3)) cur = h.id === 'hard-t' ? 'hardiness' : h.id; });
       // At the foot of the page the last sections' headings can never reach the line: the last one is marked there, and a
       // tab just tapped stays marked while its scroll settles (round sixty; visitor 9).
       if (heads.length && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = heads[heads.length - 1].h.id;

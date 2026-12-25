@@ -46,6 +46,8 @@ The misnamed freezing months are on /about/corrections (the reviewer's reply 106
 
 **A fault of round 401, found by GitHub's gate** (r401b 2 failed, then passed on its retry). "Keep, and stop offering", under a sheet's update on My plants, wrote nothing until the update's code had loaded, so a page left in that moment offered the undo again. The offer is now ended in the press itself (`endUpdate`), and the next visit clears the old values if this one did not. The test holds the code back, so it fails every time on 9c0fe1ce.
 
+**A second old fault, found by the gate's next run** (r82u 6 in Firefox failed, then passed on its retry; GitHub's own positions were not kept). A species page opened at a section marked the section before it: the page lands clear of the top bar's height at that moment, and the mark is judged by its height now, so a bar taller while its type loads left the heading below the line for good. Forced so, it failed in Chromium, Firefox and WebKit. The section the page was sent to is now marked while its heading stands in the window's upper third (`landed`). r82u 6b holds it.
+
 ## For /changes
 
 - A genus's and a region's page show the plants right after the opening lines, then the regions, then your own collection. A line above the plants takes you to the regions.
