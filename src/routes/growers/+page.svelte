@@ -140,10 +140,10 @@
       <h3 class="holdsh">What a report holds</h3>
       <dl class="holds">
         <div><dt>One grower, one plant</dt><dd>built from their own record, or written from memory, and it says which</dd></div>
-        <div><dt>The setting</dt><dd>windowsill, greenhouse, outdoors or under lights, with its figures</dd></div>
-        <div><dt>The period</dt><dd>from when to when</dd></div>
-        <div><dt>What they did and measured</dt><dd>watering, light, cold nights, repotting</dd></div>
-        <div><dt>What changed</dt><dd>growth, flowering, losses: losses count as much as successes</dd></div>
+        <div><dt>Where it grew</dt><dd>windowsill, greenhouse, outdoors or under lights, and for how long, if they say</dd></div>
+        <div><dt>What the figures would not suggest</dt><dd>what they do that you would not guess from the plant’s habitat</dd></div>
+        <div><dt>What went wrong</dt><dd>and what they lost: losses count as much as successes</dd></div>
+        <div><dt>Figures, where they add them</dt><dd>watering, light, cold nights, flowering, pot and mix</dd></div>
       </dl>
       <p class="small" id="growers-first-read">{FIRST_READ}</p>
       <p><a class="btn pri" id="growers-first" href="#growers-write">Write the first</a></p>

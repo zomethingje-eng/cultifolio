@@ -156,7 +156,7 @@ test('r256b 6: the report form: the foot as sentences; the hemisphere before the
     const all = [...document.querySelectorAll('#m-cold, #r-hemi, #m-dry')].map((e) => e.id);
     return all;
   });
-  expect(order).toEqual(['m-cold', 'r-hemi', 'm-dry']);
+  expect(order).toEqual(['r-hemi', 'm-cold', 'm-dry']); // round 406: asked before the fold, which holds the months
   if (!(await page.getByRole('radio', { name: 'Northern' }).isChecked()) && !(await page.getByRole('radio', { name: 'Southern' }).isChecked())) {
     await page.evaluate(() => scrollTo(0, 0));
     await page.locator('#r-preview').click();

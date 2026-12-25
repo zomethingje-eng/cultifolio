@@ -72,6 +72,7 @@ test('r189b 2: a loss from memory, said as from memory; the terms linked; the fi
   await page.locator('#r-hemi').getByRole('radio', { name: 'Northern' }).check(); // a wrong tap undone
   await page.locator('#m-setting').selectOption('greenhouse');
   await page.locator('#m-alive').uncheck();
+  await page.locator('#r-figures > summary').click(); // round 406: the cause and the figures are in one fold
   await expect(page.getByRole('radiogroup', { name: 'What you think killed it' })).toBeVisible();
   await page.getByRole('button', { name: 'Rot', exact: true }).click();
   await page.locator('#m-lost').fill('2026-02');
@@ -111,7 +112,7 @@ test('r189b 3: a death recorded brings the loss offer into view, and its note in
   expect(box!.y - (notice!.y + notice!.height)).toBeLessThan(40);
   await expect(page.locator('#report-none')).toHaveCount(0); // not asked twice
   await page.locator('#loss-write').click();
-  await expect(page.locator('#r-words')).toHaveValue('Soft at the base after a cold wet week.');
+  await expect(page.locator('#r-wrong')).toHaveValue('Soft at the base after a cold wet week.'); // round 406: the second box's
   await expect(page.locator('#r-words-note')).toContainText('Opened with the note on the Died line of your record');
   await expect(page.getByRole('button', { name: 'Rot', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });

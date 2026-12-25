@@ -43,6 +43,7 @@ test.describe('on a corpus read through its files', () => {
     const res = await page.goto('/growers/write?species=welwitschia-mirabilis'); await ready(page);
     expect(res!.status()).toBe(200);
     await page.locator('#m-setting').selectOption('windowsill');
+    await page.locator('#r-figures > summary').click(); // round 406: the figures are in one fold
     await page.locator('#m-raised').selectOption('seed');
     await page.locator('#m-age').fill('2');
     await page.locator('#r-words').fill('Two years on a sunny sill, deep pot, gritty mix.');
@@ -114,6 +115,7 @@ test.describe('the report pages from the device', () => {
 test('r172b 4: after posting, a full load of the species page shows the author\'s waiting report', chromiumOnly(POSTS_WHY), async ({ page }) => {
   await page.goto('/growers/write?species=copiapoa-humilis'); await ready(page);
   await page.locator('#m-setting').selectOption('greenhouse');
+  await page.locator('#r-figures > summary').click(); // round 406: the figures are in one fold
   await page.locator('#m-raised').selectOption('seed');
   await page.locator('#m-age').fill('3');
   await page.locator('#r-words').fill('Three years in a cold greenhouse, mineral mix, dry in winter.');

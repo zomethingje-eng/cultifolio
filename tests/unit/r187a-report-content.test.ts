@@ -35,7 +35,7 @@ describe('r187a: what a report carries', () => {
   it("1: a batch's germination from its record, and on the card", () => {
     const events = [ev('b1', '2026-09-15', 'germinate', { n: 17 }), ev('b1', '2026-09-26', 'germinate', { n: 23 })];
     const r = fromRecord({ kind: 'growing', draft: 'dbppppppppp', written: '2026-11-01', species: sp, batch: { ...batch, germinated: 23, lost: 2 }, events, setting: 'windowsill', hemisphere: 'north' });
-    expect(REPORT_FORMAT).toBe(3);
+    expect(REPORT_FORMAT).toBe(4); // round 406
     expect(r.germination).toEqual({ sown: 40, up: 23, firstDay: 14, lastDay: 25, treatment: 'soaked a night', bottomHeat: false, covered: true });
     expect(r.count).toEqual({ alive: 21 });
     expect(checkReport(r).ok).toBe(true);
