@@ -128,7 +128,7 @@ export const ROUNDS: readonly Round[] = [
   {
     n: 406,
     date: '2026-12-25',
-    reader: "A grower's report takes two questions to write: what you do, and what went wrong. The figures are optional.",
+    reader: "A grower's report takes two questions to write, what you do and what went wrong, and the figures are optional.",
     lines: [
       "The form asks where the plant grew, how long it has stood there, and the two questions. Either answer is enough to post.",
       "Every other field is in one fold, open already where your plant's record fills it.",
