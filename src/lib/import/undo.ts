@@ -86,8 +86,8 @@ export async function readOpen(): Promise<OpenImport | null> {
     return held.some((l) => l.name === IMPORT_LOCK) ? null : m;
   } catch { return null; }
 }
-/** The lock an import holds while it writes (`oneAtATime` in ./commit). */
-export const IMPORT_LOCK = 'cultifolio-import';
+/** The lock an import holds while it writes (`oneAtATime` in ./commit, which has the same name). */
+const IMPORT_LOCK = 'cultifolio-import';
 export const openWords = (m: OpenImport): string => `The import of ${m.name} stopped at ${m.done.toLocaleString('en-GB')} of ${m.total.toLocaleString('en-GB')} plants, when its page was closed.`;
 
 export function forgetImport(): void {

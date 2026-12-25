@@ -17,7 +17,6 @@ import { checkKey } from './check';
 import { resolvePlace, splitPath, type ImportRow, type NumberPlan } from './plan';
 import { fillsOf, fillWords, type FillField } from './fill';
 import { changedHere, fromSheet } from './sheet-set';
-import { IMPORT_LOCK } from './undo';
 import type { PlantEvent } from '$lib/db/types';
 import { cleanName } from './rows';
 import { splitItemNumber } from '$core/identity';
@@ -136,6 +135,8 @@ function receivedAs(sheet: string, scientific: string, cultivar: string | null, 
   return nameText(t) === nameText(filed) || nameText(t) === nameText(scientific) ? null : t;
 }
 
+/** The import's lock. Its name is written in ./undo too, which only asks whether it is held and must not load this module. */
+const IMPORT_LOCK = 'cultifolio-import';
 /**
  * One import at a time in this browser (round sixty-two, second pass; the verification data review, 4): two tabs
  * importing the same sheet each drew their review before either wrote, and each added every plant, the second under new
