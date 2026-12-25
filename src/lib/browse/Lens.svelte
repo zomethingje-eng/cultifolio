@@ -16,7 +16,9 @@
   import { focusNext } from '$lib/ui/focus';
 
   let { state: ls, total, here, next = [], below = false }: { state: LensState; total: number; here: string; next?: Array<{ key: string; label: string; slug: string; n: number }>; /** Drawn under the results it filters (round 407): a choice then takes the reader up to them, to the line that says it. */ below?: boolean } = $props();
-  const show = (s: LensShow) => { ls.show = s; if (below && s !== 'all') void focusNext('#bv-lens-show button'); };
+  const show = (s: LensShow) => { ls.show = s; if (below && s !== 'all') void up(); };
+  /** Safari's engine gives the button the focus and leaves the page where it was, so the scroll is asked for too. */
+  const up = async () => { await focusNext('#bv-lens-show button'); document.querySelector('#bv-lens-show button')?.scrollIntoView({ block: 'nearest' }); };
   const fmt = (n: number) => n.toLocaleString('en-GB');
   // Read once the collection has opened, and again when its plants change.
   $effect(() => { void collection.ready; void collection.failed; void collection.accessions; void ls.read(); });

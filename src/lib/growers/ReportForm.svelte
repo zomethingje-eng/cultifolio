@@ -30,7 +30,7 @@
    * else, closed until something in it is filled (by the record, a kept draft or the report being changed), and the way
    * on to Post. A field refused inside the closed fold opens it and takes the focus.
    */
-  import { untrack, onMount, tick, flushSync } from 'svelte';
+  import { untrack, onMount, tick } from 'svelte';
   import { beforeNavigate } from '$app/navigation';
   import { collection, sync } from '$lib/db/open';
   import { accNo, sowNo, type Accession, type Sowing } from '$lib/db/types';
@@ -240,6 +240,19 @@
   let figures = $state(untrack(() => filled));
   // Opened when something in it is filled, by the record or a form brought back; the grower may close it again.
   $effect(() => { if (filled) figures = true; });
+  /**
+   * The browser refuses a field inside the closed fold: the fold is opened, then the field is asked again, so its message
+   * and the focus come to a field that can be seen. Asked again a moment later, since Safari's engine gives neither to a
+   * field drawn in the same instant. Only for the form's first refused field: the browser goes to that one.
+   */
+  function refused(e: Event) {
+    const el = e.target as HTMLInputElement;
+    if (figures || !el.closest('#r-figures')) return;
+    e.preventDefault();
+    if (el !== el.form?.querySelector('input:invalid, select:invalid, textarea:invalid')) return;
+    figures = true;
+    requestAnimationFrame(() => setTimeout(() => el.reportValidity()));
+  }
   /** Taken to a field, the fold opened first where the field is in it. */
   async function goTo(id: string) {
     if (document.getElementById(id)?.closest('#r-figures')) { figures = true; await tick(); }
@@ -539,7 +552,7 @@
 {#if step === 'form'}
   <!-- A field the browser itself refuses (a number past its limit) inside the closed fold could not take the focus, and
        the press did nothing: the fold opens first (round 406). -->
-  <form class="rform" id="report-form" oninvalidcapture={(e) => { if ((e.target as Element).closest('#r-figures')) flushSync(() => (figures = true)); }} onsubmit={(e) => { e.preventDefault(); void toPreview(); }}>
+  <form class="rform" id="report-form" oninvalidcapture={refused} onsubmit={(e) => { e.preventDefault(); void toPreview(); }}>
     {#if restoredDraft}<p class="small kept" id="r-draft-back">Your draft{restoredDay ? ` from ${restoredDay}` : ''} is back, as you left it. <button class="linkish" type="button" id="r-start-again" onclick={startAgain}>Start again</button></p>{/if}
     <div class="sechead"><span class="eyebrow">{memory ? 'From memory' : 'From your record'}</span><span class="faint small">said on the report's face</span></div>
     {#if was}<p class="small" id="r-changing">You are changing the report posted on {utcDay(was.posted)}. Posting replaces it at the same address.</p>{/if}

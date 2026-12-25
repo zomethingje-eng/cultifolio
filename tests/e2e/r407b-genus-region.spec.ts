@@ -14,6 +14,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { inject } from './helpers/inject';
+import { NO_STATE } from './helpers/folds';
 
 test.use({ serviceWorkers: 'block' });
 const PAGES = [
@@ -40,7 +41,7 @@ for (const p of PAGES) {
   });
 
   test(`r407b 2: ${p.path}: the link to the regions, without scripts and by keyboard`, async ({ page, browser, baseURL }) => {
-    const plain = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 664 } });
+    const plain = await browser.newContext({ javaScriptEnabled: false, storageState: NO_STATE, viewport: { width: 390, height: 664 } });
     const off = await plain.newPage();
     await off.goto(baseURL + p.path);
     await off.getByRole('link', { name: p.jump }).click();

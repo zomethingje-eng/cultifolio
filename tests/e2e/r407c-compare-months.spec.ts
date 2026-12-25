@@ -11,7 +11,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
-import { allOpen } from './helpers/folds';
+import { allOpen, NO_STATE } from './helpers/folds';
 import { growsIn } from './helpers/hemisphere';
 
 test.beforeEach(async ({ context }) => allOpen(context));
@@ -91,7 +91,7 @@ test('r407c 3: nobody has said: the habitats\' own, and "My months" asks, keeps 
 });
 
 test('r407c 4: without scripts, each habitat\'s own months, said, and no button that does nothing', async ({ browser, baseURL }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const ctx = await browser.newContext({ javaScriptEnabled: false, storageState: NO_STATE });
   const page = await ctx.newPage();
   await page.goto(baseURL + AT);
   await said(page, OWN);
