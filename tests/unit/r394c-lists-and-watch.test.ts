@@ -47,8 +47,8 @@ describe('r394c 3: a night to come', () => {
     // A six-hour interval still open is ahead.
     expect(nightsAhead(f([['2026-12-24', -2, '2026-12-24T03:00:00Z/2026-12-24T09:00:00Z']]), now).firstFrost).toBe('2026-12-24');
   });
-  it('keeps the past one when no cold night is ahead', () => {
-    expect(nightsAhead(f([['2026-12-24', -2, '2026-12-24T05:00:00Z'], ['2026-12-25', 8, '2026-12-25T06:00:00Z']]), now)).toEqual({ firstFrost: '2026-12-24', firstCold: '2026-12-24' });
+  it('leads with none when the only cold night is over (round 403)', () => {
+    expect(nightsAhead(f([['2026-12-24', -2, '2026-12-24T05:00:00Z'], ['2026-12-25', 8, '2026-12-25T06:00:00Z']]), now)).toEqual({ firstFrost: undefined, firstCold: undefined });
   });
 });
 describe('r394c 4: the share of the rain', () => {

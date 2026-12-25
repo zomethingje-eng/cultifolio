@@ -223,6 +223,7 @@
     <li><code>cultifolio.openSections</code>: the sections of a species page you opened on a phone, by name, so they are open on the next species page; closing one takes it out. Never synced or in a backup.</li>
     <li><code>cultifolio.todaySkips</code>: the plants skipped on Today, and the day; let go the next day, never synced or in a backup.</li>
     <li><code>cultifolio.lastImport</code>: the plants and spaces the last import made, and when, so My plants can offer to undo it for a day; removed by the undo or by Keep, and not read once the day has passed.</li>
+    <li><code>cultifolio.importOpen</code>: while an import is adding plants, the sheet's file name and how many plants are in, so one cut short by closing the page is said on your next visit. Removed when the import ends.</li>
     <li><code>cultifolio.lastUpdate</code>: when a corrected sheet last updated your plants, and how many, so My plants can offer to undo it for a day. What they held before is in your collection's own store, below.</li>
     <li><code>cultifolio.lastRestore</code>: when this device last restored a backup, so no plant or batch asks for a grower's report for 30 days after.</li>
     <li><code>cultifolio.frostAway</code>: the night's low the cold-night bar was put away at; it comes back for a colder night.</li>

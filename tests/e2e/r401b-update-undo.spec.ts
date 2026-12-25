@@ -19,7 +19,7 @@ async function sheet(page: Page, text: string) {
   await page.locator('#imp-file').setInputFiles({ name: 'plants.csv', mimeType: 'text/csv', buffer: Buffer.from('Number,Name,Space,Pot,Notes\n' + text) });
   await page.click('#imp-check');
   await expect(page.locator('#imp-review-h')).toBeFocused({ timeout: 30_000 });
-  await expect(page.locator('#imp-add')).toHaveAttribute('aria-disabled', /true|false/);
+  await expect(page.locator('#imp-summary')).not.toContainText('still checking', { timeout: 15_000 }); // round 403: no Add bar where nothing is new
 }
 async function updatedOnce(page: Page) {
   await sheet(page, 'A1,Copiapoa cinerea,Bench 1,9 cm,two heads\n');

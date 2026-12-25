@@ -33,7 +33,7 @@
     close(true);
     busy = true;
     // Loaded when asked for: a static import carried the backup module, 9% of the page's script, into every visit to My plants (round sixty-two; the accessibility review, 9).
-    try { const { downloadPlantsSheet } = await import('$lib/export/sheet'); await downloadPlantsSheet(); toast.show('plants.csv downloaded: your plants, one row each. Their log and photographs are not in it; a backup holds them.', 8000, { label: 'Backup', run: () => void goto('/backup') }); }
+    try { const { downloadPlantsSheet } = await import('$lib/export/sheet'); const by = await downloadPlantsSheet(); toast.show(`plants.csv downloaded: your plants, one row each. Their log and photographs are not in it; a backup holds them.${by ? ` ${by === 1 ? 'One plant has' : `${by} plants have`} “identified by” with no verification level, which the sheet leaves out: choose a level on ${by === 1 ? 'its' : 'each one’s'} Edit.` : ''}`, 8000, { label: 'Backup', run: () => void goto('/backup') }); }
     catch (e) { toast.show(`The sheet was not made: ${e instanceof Error ? e.message : String(e)}`); }
     finally { busy = false; }
   }

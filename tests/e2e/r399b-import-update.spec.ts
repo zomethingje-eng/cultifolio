@@ -24,7 +24,7 @@ async function check(page: Page, text: string) {
   await page.locator('#imp-file').setInputFiles({ name: 'plants.csv', mimeType: 'text/csv', buffer: Buffer.from(HEAD + text) });
   await page.click('#imp-check');
   await expect(page.locator('#imp-review-h')).toBeFocused({ timeout: 30_000 });
-  await expect(page.locator('#imp-add')).toHaveAttribute('aria-disabled', /true|false/);
+  await expect(page.locator('#imp-summary')).not.toContainText('still checking', { timeout: 15_000 }); // round 403: no Add bar where nothing is new
 }
 async function add(page: Page, button: string) {
   await expect(page.locator('#imp-add')).toHaveText(button);
@@ -48,7 +48,7 @@ test('r399b 1: a corrected sheet updates the plants here, and Undo puts them bac
   await expect(box.locator('#imp-update-list')).toContainText('Bench 1 → changes to Bench 2 (new)');
   await expect(box.locator('#imp-update-list')).not.toContainText('Source');
   await expect(box.locator('#imp-update-not')).toContainText('Line 4 (A3): names another plant: the sheet says Copiapoa cinerea, your plant is Welwitschia mirabilis.');
-  await expect(box.locator('#imp-update-rule')).toContainText('A blank cell never clears a value.');
+  await expect(box.locator('#imp-update-rule')).toContainText('A blank cell clears nothing you have not ticked.');
   await expect(page.locator('#imp-add')).toHaveText('Add 1 plant'); // what the import does is as it was
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   await box.locator('#imp-update-go').focus();

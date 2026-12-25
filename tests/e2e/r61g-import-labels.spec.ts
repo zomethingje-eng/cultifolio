@@ -114,7 +114,8 @@ test('r61g 4: a sheet\'s unmatched columns are listed and kept, its dates asked 
   await page.click('#imp-check');
   // Known by the import keys on the plants since round sixty-two: left out and counted, not a "looks already imported" guess.
   await expect(page.locator('#imp-done-lines')).toContainText(`${N} lines were imported before`, { timeout: 60_000 });
-  await expect(page.locator('#imp-add')).toHaveText('Add 0 plants');
+  await expect(page.locator('#imp-summary')).toContainText('Nothing new to add');
+  await expect(page.locator('#imp-add')).toHaveCount(0); // round 403: "Add 0 plants" is not offered
   // What the first run kept: the habitat in the notes, the date read day first, the month-only date at its precision.
   await page.goto('/plants/0007');
   await ready(page);

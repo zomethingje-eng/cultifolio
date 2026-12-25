@@ -8,6 +8,7 @@ import { units } from './units.svelte';
 import { getForecast, forecastRefusal, FORECAST_TTL_MS, REFUSED_TTL_MS } from '$lib/weather/client';
 import { temp } from '$core/units';
 import { nowMs } from '$core/hlc';
+import { lowIsOver } from '$lib/weather/low-over';
 
 export type Risk = { level: string; text: string };
 /** The parts of the forecast the line reads: its nights, when it was had, and the site's offset. */
@@ -141,6 +142,7 @@ class FrostWatch {
     // 2026-11-02 in the table, MET Norway).").
     const text = r.text.replace(`(${day.date}`, `(${nightWords(day.date)}, ${day.date}`);
     void this.readAt; // read again with each reading of the forecast, so "now" moves on with it
+    if (lowIsOver(day, nowMs())) return null; // a page left open past the night (round 403)
     return { tone: day.tmin <= 0 ? 'bad' : 'warn', text, near: hoursTo(f, day) <= NEAR_H };
   }
   /**
@@ -162,6 +164,7 @@ class FrostWatch {
     const f = this.nights;
     if (this.unchecked || !f?.days?.length || !floors.length) return null;
     for (const d of f.days) {
+      if (lowIsOver(d, nowMs())) continue;
       const under = floors.filter((x) => d.tmin < x.floorC).sort((a, b) => b.floorC - a.floorC)[0];
       if (!under) continue;
       if (this.away != null && d.tmin >= this.away) continue;

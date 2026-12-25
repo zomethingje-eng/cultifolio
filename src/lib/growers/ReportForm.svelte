@@ -552,7 +552,7 @@
       <label class="field"><span>Your zone <span class="faint">(USDA)</span></span><select id="r-usda" bind:value={zoneUsda}><option value="">Not said</option>{#each USDA as z (z)}<option value={z}>{z}</option>{/each}</select></label>
       <label class="field"><span>Your climate <span class="faint">(Köppen)</span></span><select id="r-koppen" bind:value={zoneKoppen}><option value="">Not said</option>{#each KOPPEN as [k, w] (k)}<option value={k}>{k}, {w}</option>{/each}</select></label>
     </div>
-    <p class="faint small" id="r-zone-hint">Your zone or class, chosen here, is kept with the name you sign with and shown on each report as yours. Nothing about where you are leaves this device.</p>
+    <p class="faint small" id="r-zone-hint">Your zone or class, chosen here, is kept with the name you sign with. Your hemisphere, and a zone or class you choose, are shown on the report. Your town and its coordinates are not: they stay on this device.</p>
 
     <div class="sechead"><span class="eyebrow">{report.kind === 'loss' ? 'What happened' : 'What you have learned'}</span></div>
     {#if fromNote}<p class="faint small" id="r-words-note">Opened with the note on the Died line of your record. It is yours to change; nothing is sent until you post.</p>{/if}

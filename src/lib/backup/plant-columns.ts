@@ -4,7 +4,7 @@
  * entry here, in its agent's own list below, and nothing else: the head, and how the cell is read from the record.
  *
  * Every field a grower sets or the app shows is a column. The log's bookkeeping is not (`notesBase`, `importKey`,
- * `importKeyBare`, `olderKind`, `olderKindOf`, `cover`): it says nothing a reader of the sheet can use, and the whole
+ * `importKeyBare`, `sheetSet`, `olderKind`, `olderKindOf`, `cover`): it says nothing a reader of the sheet can use, and the whole
  * log is in the backup's `changes.json`. The record's identity stays last, so two plants under one number are two rows
  * a reader and an import tell apart (round sixty; the data review's 12).
  *

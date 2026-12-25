@@ -6,6 +6,7 @@
  * called only from the Worker so the UA is set and responses are cached.
  */
 
+import { lowIsOver } from './low-over';
 import { temp, METRIC, type Units } from '$core/units';
 export interface DayForecast {
   date: string; // YYYY-MM-DD, local to the site's UTC offset approximation
@@ -122,18 +123,14 @@ export function reduceMet(res: MetResponse, lon: number, fetched = new Date().to
 
 /**
  * The first frost and the first cold night still to come (round 394). An answer is kept up to an hour and a half, and a
- * day's lowest is often its dawn: after it, the watch led with the night just past over the one ahead. A night whose lowest
- * hour is over leads only when no cold night is ahead, so nothing the forecast holds goes unsaid.
+ * day's lowest is often its dawn: after it, the watch led with the night just past over the one ahead. Since round 403 a
+ * night whose lowest hour is over never leads: its red bar stood all day with nothing ahead (the second outside reviews of
+ * 25 December 2026). Today's table still has the night.
  */
 export function nightsAhead(f: Forecast, now: number): Pick<Forecast, 'firstFrost' | 'firstCold'> {
-  const ahead = (d: DayForecast) => {
-    if (!d.tminAt) return true;
-    const [from, to] = d.tminAt.split('/');
-    const end = to ? Date.parse(to) : Date.parse(from) + 3600_000;
-    return !Number.isFinite(end) || end > now;
-  };
+  const ahead = (d: DayForecast) => !lowIsOver(d, now);
   const cold = f.days.find((d) => d.tmin <= 3 && ahead(d))?.date;
-  return cold ? { firstFrost: f.days.find((d) => d.tmin <= 0 && ahead(d))?.date, firstCold: cold } : { firstFrost: f.firstFrost, firstCold: f.firstCold };
+  return { firstFrost: f.days.find((d) => d.tmin <= 0 && ahead(d))?.date, firstCold: cold };
 }
 
 /* ---------- NWS alerts (US only) ---------- */
@@ -206,7 +203,7 @@ export function whenText(tminAt: string | undefined, offsetH: number): string {
 }
 
 /** What the frost panel says. Thresholds are in °C at 2 m; a bench under glass or indoors adjusts them itself. Every sentence names the hours it covers or the night it is about. */
-export function frostRisk(f: Forecast, alerts: Alert[], units: Units = METRIC): { level: 'none' | 'cold' | 'frost' | 'warning'; text: string } {
+export function frostRisk(f: Forecast, alerts: Alert[], units: Units = METRIC, now = -Infinity): { level: 'none' | 'cold' | 'frost' | 'warning'; text: string } {
   const T = (c: number) => temp(c, units, 1);
   const warn = alerts.find((a) => /Freeze Warning|Hard Freeze Warning|Extreme Cold Warning/.test(a.event));
   if (warn) return { level: 'warning', text: `${warn.event} in force${warn.ends ? ` until ${warn.ends.slice(0, 16).replace('T', ' ')}` : ''} (NOAA/NWS).` };
@@ -220,6 +217,7 @@ export function frostRisk(f: Forecast, alerts: Alert[], units: Units = METRIC): 
     const d = f.days.find((x) => x.date === f.firstCold)!;
     return { level: 'cold', text: `Cold night ahead: ${T(d.tmin)} ${whenText(d.tminAt, f.offsetH)} (${d.date}, MET Norway).` };
   }
-  const coldest = f.days.length ? f.days.reduce((a, b) => (b.tmin < a.tmin ? b : a)) : null;
-  return { level: 'none', text: coldest ? `No frost in the next ${f.hoursCovered} hours of forecast; coldest ${T(coldest.tmin)} ${whenText(coldest.tminAt, f.offsetH)} (MET Norway).` : 'No forecast available.' };
+  const left = f.days.filter((d) => !lowIsOver(d, now)); // the coldest still to come
+  const coldest = left.length ? left.reduce((a, b) => (b.tmin < a.tmin ? b : a)) : null;
+  return { level: 'none', text: coldest ? `No frost in the next ${f.hoursCovered} hours of forecast; coldest ${T(coldest.tmin)} ${whenText(coldest.tminAt, f.offsetH)} (MET Norway).` : f.days.length ? 'The nights of this forecast are over.' : 'No forecast available.' };
 }
