@@ -28,7 +28,7 @@ describe('the words', () => {
     for (const k of ['light', 'air'] as const) expect(placeWords(k, { at: 50, n: 9 })).toContain('by its yearly average');
   });
   it('below one in a hundred is said so, never as 0', () => {
-    for (const k of FIGURES) { const w = placeWords(k, { at: 0, n: 9 }); expect(w).toContain('than fewer than 1 in 100 species'); expect(w).not.toMatch(/\b0 in 100/); }
+    for (const k of FIGURES) { const w = placeWords(k, { at: 0, n: 9 }); expect(w).toMatch(/^Fewer than 1 in 100 species with a habitat (?:zone|climate) here (?:have|are) /); expect(w).not.toMatch(/\b0 in 100/); }
   });
   it('the line counts the species with a climate, and cold\'s apart where they are fewer', () => {
     expect(barsLine({ climates: 1200, of: { cold: { at: 1, n: 1100 }, rain: { at: 1, n: 1200 } } })).toBe('The bar under each figure shows where this plant’s habitat sits among the 1,200 species with a habitat climate here; for cold, the 1,100 with a habitat zone.');

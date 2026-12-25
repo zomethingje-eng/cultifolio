@@ -32,6 +32,10 @@ export interface Round {
    * heading, before the lines (round 342: until then only the front page and the Atom entry's title read it).
    */
   reader: string;
+  /** Round 405: where the round asks a reader to look at their own records, what to do; first on /changes. */
+  check?: string;
+  /** Round 405: where the round moved, gave or took printed figures of species, one line of which and how many. */
+  figures?: string;
 }
 
 /** The public repository, as the footer and the about pages link it. */
@@ -111,9 +115,24 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 405,
+    date: '2026-12-25',
+    reader: "A plant's range is given in Kew's own words where it is wide, and Changes opens with what may need your attention.",
+    lines: [
+      "Under a species' name, a range of more than three regions is given in Kew's words, quoted. It used to name two regions and count the rest.",
+      "The Changes page opens with what you may need to check and which figures changed. The rounds are folded by month.",
+      "The entry on round 392 is corrected: an import could also copy a date collected and a note.",
+      "Search puts the plant far more often grown first where several share a name, such as rose of Sharon and umbrella plant.",
+      "The rain sheet says first that it is rain where the plant grows wild, not a measure for a pot.",
+      "\"No longer held\" names a sale beside a gift, and a label prints nothing where a climate has not been asked for.",
+      "In the example collection the top bar fits a laptop's screen, and the table's headings go while you select several."
+    ]
+  },
+  {
     n: 401,
     date: '2026-12-25',
     reader: "A corrected spreadsheet's update can be undone for a day, and a cold figure that reads warm is no longer ranked.",
+    figures: "A low read partly over the sea, or from fewer than 12 records, lost its rank among other species.",
     lines: [
       "My plants offers to undo a sheet's update for a day, as it does an import. A plant edited since is left as it is.",
       "The import says nothing changes until you press Update, and that new plants are added separately.",
@@ -140,6 +159,7 @@ export const ROUNDS: readonly Round[] = [
     n: 398,
     date: '2026-12-25',
     reader: "A cold figure read partly over the sea now says “reads warm” in every list, not only on its own page.",
+    figures: "About 700 species gained cold figures, 655 of them a zone.",
     lines: [
       "A record low from a weather cell under 80% land says “reads warm” in browse, search, the front page, Today and the shared card.",
       "Compare says it under each cold figure, where it marked one of three.",
@@ -166,6 +186,7 @@ export const ROUNDS: readonly Round[] = [
     n: 395,
     date: '2026-12-25',
     reader: "A species known from fewer than 12 wild records no longer shows a hardiness zone; its temperatures stay.",
+    figures: "Species read from fewer than 12 wild records lost their hardiness zone. Their temperatures stay.",
     lines: [
       "Species read from fewer than 12 wild records no longer show a hardiness zone. The page says “3 records: too few for a zone”, and keeps every temperature.",
       "A low from so few records says so in browse, in search and beside your own spaces.",
@@ -179,6 +200,7 @@ export const ROUNDS: readonly Round[] = [
     n: 391,
     date: '2026-12-25',
     reader: "The cold on coasts and islands is read again: we had counted too much of a weather cell as land.",
+    figures: "On coasts and islands about 420 species lost their cold figures and about 500 gained them; about 380 lost their zone and about 810 gained one.",
     lines: [
       "The share of a weather cell that is land came out too high on every coast, so some pages read their cold over the sea. It is counted on a finer map now. The error was ours.",
       "About 420 species lose their cold figures, because their weather cell is mostly sea or another terrain's. About 500 gain them.",
@@ -221,8 +243,12 @@ export const ROUNDS: readonly Round[] = [
     n: 392,
     date: '2026-12-24',
     reader: 'A spreadsheet import now leaves an empty cell empty; it could give a plant the first plant\'s pot, collector or clone.',
+    check: "If you imported a spreadsheet before 24 December 2026, check those plants against it: an empty cell could take the first plant's pot, collector, clone or another field.",
     lines: [
-      'It happened to plants added together, up to 50 at a time, where the first had a value and a later one had none. Names, dates, sources, spaces and notes were not affected.',
+      'It happened to plants added together, up to 50 at a time, where the first had a value and a later one had none.',
+      'What could be copied: the pot, collector, clone, locality and date collected, ITF2 codes, earlier names, who identified the plant and when, your own fields, and the day, reason and note of a plant no longer held.',
+      'Not affected: the name, the day acquired, the source, the space, the notes and the price.',
+      'Corrected on 25 December 2026: this entry said that no date and no note was affected. The date collected, and the note of a plant no longer held, could be.',
       'If you imported a sheet with such a column before today, check those plants against it. Your records are not changed for you.',
       'A sheet with earlier holders (an "ex" column) stopped part way and could add a plant twice. It now comes in whole.',
       'A pot\'s size keeps the unit its column names, and can be corrected without saying what the medium is.'
@@ -303,6 +329,7 @@ export const ROUNDS: readonly Round[] = [
     n: 382,
     date: '2026-12-24',
     reader: 'The pages of 888 very widely recorded plants were read again from even samples, and most of their coldest nights moved.',
+    figures: "The average coldest night moved by over 2 °C on 713 very widely recorded species.",
     lines: [
       'They used to be read through GBIF\'s search, which gave some regions far more than their share. 763 now read one in forty of GBIF\'s records, by its own record number. The page says so.',
       '121 read GBIF\'s records from their native countries, cut to the native range. 105 of them now rest on 1,168 records or more in that range. The last four read all of GBIF\'s records, cut in the same way.',
@@ -332,6 +359,7 @@ export const ROUNDS: readonly Round[] = [
     n: 384,
     date: '2026-12-23',
     reader: 'Some 11,000 species pages now read their coldest nights at a better spot, so that figure, and often the zone, has moved.',
+    figures: "The average coldest night moved by over 2 °C on 7,566 species.",
     lines: [
       '6,456 pages now read them at the spot nearest the middle of where their plant typically grows. 4,740 on a coast now use a weather cell that is mostly land.',
       'The average coldest night moved by over 2 °C on 7,566 of them, and by over 5 °C on 989.',
@@ -467,6 +495,7 @@ export const ROUNDS: readonly Round[] = [
     n: 362,
     date: '2026-12-22',
     reader: "Most species pages now read GBIF's records of 22 December 2026, so some habitat figures and photographs have changed.",
+    figures: "Over 70,000 species pages were built again from GBIF's records of 22 December 2026.",
     lines: [
       "Over 70,000 species pages were built again from GBIF's records of 22 December 2026. The rest still read older ones; every page says which.",
       'More species have a habitat climate and a height on record.',
@@ -2210,6 +2239,17 @@ export function changedLately(count = 3, rounds: readonly Round[] = ROUNDS): Cha
       if (out.length >= count) return out;
       out.push({ round: r.n, date: r.date, text, href: roundHref(r.n), record: recordHref(r.n) });
     }
+  }
+  return out;
+}
+
+/** The rounds by month, newest first, for /changes (round 405): "December 2026" and its rounds. */
+export function byMonth(rounds: readonly Round[] = ROUNDS): Array<{ month: string; rounds: Round[] }> {
+  const out: Array<{ month: string; rounds: Round[] }> = [];
+  for (const r of rounds) {
+    const month = dayText(r.date).replace(/^\d+ /, '');
+    if (out.at(-1)?.month !== month) out.push({ month, rounds: [] });
+    out.at(-1)!.rounds.push(r);
   }
   return out;
 }

@@ -17,11 +17,11 @@ import { identityHtml, identityText, regionsShort } from '../../src/lib/ui/ref/i
 import { trustText, trustHtml } from '../../src/lib/ui/ref/trust-words';
 
 describe('r269a 1: the identity line', () => {
-  it('the life form quoted, "An" before a vowel, two regions then "and N more"', () => {
+  it('the life form quoted, "An" before a vowel, up to three regions, then their count (round 405)', () => {
     expect(identityText({ lifeform: 'subshrub', native: ['Angola', 'Namibia'] })).toBe('A “subshrub”, in Kew’s words · native to Angola and Namibia');
-    expect(identityText({ lifeform: 'annual', native: ['Chile', 'Peru', 'Bolivia', 'Ecuador', 'Colombia'] })).toBe('An “annual”, in Kew’s words · native to Chile, Peru and 3 more');
+    expect(identityText({ lifeform: 'annual', native: ['Chile', 'Peru', 'Bolivia', 'Ecuador', 'Colombia'] })).toBe('An “annual”, in Kew’s words · native to 5 regions');
     expect(identityText({ lifeform: 'Epiphyte', native: ['Cuba'] })).toBe('An “Epiphyte”, in Kew’s words · native to Cuba');
-    expect(regionsShort(['A', 'B', 'C'])).toBe('A, B and 1 more');
+    expect(regionsShort(['A', 'B', 'C'])).toBe('A, B and C');
   });
   it('no life form: "Native to"; a cultigen: its region of origin, never "native to"; no range: no line', () => {
     expect(identityText({ lifeform: null, native: ['Angola'] })).toBe('Native to Angola');
@@ -44,19 +44,19 @@ describe('r269a 2: the trust line', () => {
   // what is not measured and the way to the page's note on its records. Rounds 269 to 357 said each figure's places here.
   const base = { records: 521, cells: 202, wild: true, few: false, coarse: null };
   it('records enough and placed well: the fixed sentence alone', () => {
-    expect(trustText(base)).toBe('Fog, dew and shade are not measured.');
+    expect(trustText(base)).toBe('Fog, dew and shade are not measured. The rain is the habitat\'s, not a measure for a pot.');
   });
   it('few records, or placed to 30 km: the count or the phrase links its note; "wild" only where tested against a range', () => {
     const few = { ...base, records: 7, cells: 3, few: true };
-    expect(trustText(few)).toBe('From 7 wild records in 3 grid cells. Fog, dew and shade are not measured.');
+    expect(trustText(few)).toBe('From 7 wild records in 3 grid cells. Fog, dew and shade are not measured. The rain is the habitat\'s, not a measure for a pot.');
     expect(trustText({ ...few, wild: false })).toMatch(/^From 7 records in 3 grid cells\./);
     expect(trustText({ ...few, records: 1, cells: 1 })).toMatch(/^From 1 wild record in 1 grid cell\./);
     expect(trustHtml(few)).toContain('<a class="few" href="#few-records" id="few-records-line">7 wild records</a>');
     const coarse = { ...base, coarse: { km: 30 } };
-    expect(trustText(coarse)).toBe('521 wild records placed only to within 30\u00a0km, in 202 areas. Fog, dew and shade are not measured.');
+    expect(trustText(coarse)).toBe('521 wild records placed only to within 30\u00a0km, in 202 areas. Fog, dew and shade are not measured. The rain is the habitat\'s, not a measure for a pot.');
     expect(trustHtml(coarse)).toContain('<a class="few" href="#coarse-records" id="coarse-line">placed only to within 30\u00a0km</a>, in 202 areas.');
   });
   it('no counts: the fixed sentence alone', () => {
-    expect(trustText({ ...base, records: null, cells: null })).toBe('Fog, dew and shade are not measured.');
+    expect(trustText({ ...base, records: null, cells: null })).toBe('Fog, dew and shade are not measured. The rain is the habitat\'s, not a measure for a pot.');
   });
 });

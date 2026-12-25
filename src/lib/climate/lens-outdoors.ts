@@ -7,7 +7,8 @@
  * The site's yearly lowest night is not compared: the site's tiles hold monthly normals only (docs/PLAN-SITE-CLIMATE.md,
  * option A), as the hand-off allows. Round 178 (the review hand-off's 69, finding 69.1): the view opens like for like, the
  * reader's coldest month's average night against the habitat's coolest month's, as the Greenhouse view does; the cold
- * floor is said after it with the words that the site's own coldest nights are not read, so nothing is set against it.
+ * floor is said after it with the words that the site's climate holds no coldest night to set against it (round 405; it
+ * said "not read" beside a night the reader had just given, which SetBeside compares).
  * It set the reader's average night against the habitat's 1-in-100 night before, which reassured when it should not.
  */
 import type { SiteMonth } from './site-climate';
@@ -48,7 +49,7 @@ export function outdoorsLines(o: {
     const d = y - its, shown = dtemp(Math.abs(d)); // converted first, rounded once (round 268; UX-5 10.12)
     out.push({ k: 'nights', text: `Your coldest month's average night, ${o.temp(y)}: ${Number.parseFloat(shown) === 0 ? 'the same as' : `${shown} ${d > 0 ? 'warmer' : 'colder'} than`} its coolest month's average night (${o.temp(its)}).` });
   }
-  if (o.floorC != null) out.push({ k: 'floor', text: `Its cold floor is ${o.temp(o.floorC)}${o.from ? `, ${o.from}` : ''}: 1 night in 100 is colder. Your location's coldest nights are not read, so nothing is set against it or its record low.` });
+  if (o.floorC != null) out.push({ k: 'floor', text: `Its cold floor is ${o.temp(o.floorC)}${o.from ? `, ${o.from}` : ''}: 1 night in 100 is colder. Your location's climate is monthly averages, with no coldest night to set against it or its record low. A coldest night you gave is compared under the six figures.` });
   const yours = o.site.reduce((a, m) => a + m.precipMm, 0), its = o.habitatYearMm ?? o.habitat.reduce((a, m) => a + m.precipMm, 0);
   const yDry = Math.min(...o.site.map((m) => m.precipMm)), yWet = Math.max(...o.site.map((m) => m.precipMm));
   const iDry = Math.min(...o.habitat.map((m) => m.precipMm)), iWet = Math.max(...o.habitat.map((m) => m.precipMm));

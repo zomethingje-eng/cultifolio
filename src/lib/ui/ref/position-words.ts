@@ -14,8 +14,12 @@ const MORE: Record<Exclude<K, 'cold'>, string> = { heat: 'Hotter', rain: 'Wetter
 /** What is ranked, said where the card's own words do not say it alone. */
 const BY: Partial<Record<K, string>> = { light: ', by its yearly average', air: ', by its yearly average' };
 
+const FEWER: Record<K, string> = { cold: 'have colder coldest nights', heat: 'are cooler', rain: 'are drier', light: 'are dimmer', air: 'are less humid', ground: 'are lower' };
+
 export function placeWords(k: K, p: Place): string {
-  const of = p.at < 1 ? 'fewer than 1 in 100' : `${n(p.at)} in 100`;
+  // Round 405: the lowest hundredth said as the count is, of the species below it ("Wetter than fewer than 1 in 100").
+  if (p.at < 1) return `Fewer than 1 in 100 species with a habitat ${k === 'cold' ? 'zone' : 'climate'} here ${FEWER[k]}${BY[k] ? ', by their yearly average' : ''}. ${n(p.n)} species counted.`;
+  const of = `${n(p.at)} in 100`;
   const counted = ` ${n(p.n)} species counted.`;
   if (k === 'cold') return `Its coldest nights are milder than ${of} species with a habitat zone here.${counted}`;
   return `${MORE[k]} than ${of} species with a habitat climate here${BY[k] ?? ''}.${counted}`;

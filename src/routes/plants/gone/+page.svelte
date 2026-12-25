@@ -38,7 +38,7 @@
 {#if !collection.ready}
   <Opening />
 {:else if !total}
-  <p class="muted" id="gone-empty">Nothing here. A plant that died, was given away or was lost is recorded from its own page, under "No longer held…", and is listed here, with the reason.</p>
+  <p class="muted" id="gone-empty">Nothing here. A plant that died, was given away or sold, or was lost is recorded from its own page, under "No longer held…", and is listed here, with the reason.</p>
 {:else}
   {#each byReason as g (g.r)}
     <section class="gone" aria-labelledby="gone-{g.r}">

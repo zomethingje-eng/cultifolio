@@ -56,7 +56,7 @@ test('r126b 2: with a site, one square is asked; the lines name two figures each
   await pickLens(page, 'Outdoors');
   // Round 178 (finding 69.1): like for like, then the floor with the site's nights not read.
   await expect(page.locator('#lens-nights')).toContainText("Your coldest month's average night, 3.0 °C:");
-  await expect(page.locator('#lens-floor')).toContainText("Your location's coldest nights are not read");
+  await expect(page.locator('#lens-floor')).toContainText("Your location's climate is monthly averages, with no coldest night");
   await expect(page.locator('#lens-rain')).toContainText('Your rain a year: 600 mm');
   await expect(page.locator('#lens-day')).toContainText('Your day length:');
   await expect(page.locator('#lens-card')).toContainText('It compares. It does not say what the plant will do.');

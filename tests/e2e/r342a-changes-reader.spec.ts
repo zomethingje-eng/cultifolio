@@ -13,7 +13,7 @@ test('r342a 1: every round on /changes has its reader sentence under its heading
   await expect(page.locator('article.changes section .reader')).toHaveText(ROUNDS.map((r) => r.reader));
   // Each sentence sits between its heading and its lines.
   const order = await page.locator('article.changes section').evaluateAll((ss) => ss.map((s) => [...s.children].map((c) => c.tagName.toLowerCase() + (c.classList.contains('reader') ? '.reader' : '')).slice(0, 3).join(' ')));
-  expect(new Set(order)).toEqual(new Set(['h2 p.reader ul']));
+  expect(new Set(order)).toEqual(new Set(['h3 p.reader ul']));
   // The feed's titles (its newest 50 rounds, `atomOf`) are "Round N: " and the same sentence.
   const atom = await (await request.get('/changes.atom')).text();
   const unesc = (t: string) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');

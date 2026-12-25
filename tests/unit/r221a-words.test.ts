@@ -49,12 +49,12 @@ describe('3. the habitat\'s light written one way (84.17)', () => {
 });
 
 describe('4. "your location" for the grower\'s place (84.16)', () => {
-  it('Outdoors says the location\'s coldest nights are not read', async () => {
+  it('Outdoors says the location\'s climate holds no coldest night (round 405: not "not read")', async () => {
     const { outdoorsLines } = await import('../../src/lib/climate/lens-outdoors');
     const site = Array.from({ length: 12 }, () => ({ tmax: 10, tmin: 2, precipMm: 55 }));
     const habitat = Array.from({ length: 12 }, () => ({ tmin: 12, precipMm: 4 }));
     const text = outdoorsLines({ site, siteLat: 51.5, habitat, habitatLat: -25, floorC: 6.5, temp: (c: number) => `${c} °C`, mm: (n: number) => `${n} mm` }).map((x) => x.text).join(' ');
-    expect(text).toContain("Your location's coldest nights are not read");
+    expect(text).toContain("Your location's climate is monthly averages, with no coldest night");
     expect(text).not.toMatch(/your site/i);
   });
 });
