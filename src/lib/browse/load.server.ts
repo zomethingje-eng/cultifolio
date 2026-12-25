@@ -166,6 +166,7 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
   const held = habitatColumns(t); // round 200: the rain and season columns, where this table holds them
   const nights = nightsOf(t); // round 202: the coldest month's mean night, where it holds it
   const ents = a.query.view === 'tiles' ? await entriesAt(c, platform, fetch, t, rows) : new Map<number, IndexEntry>();
+  const seas = new Set(t.sea ?? []); // round 398: the rows whose low is said to read warm
   const items: ViewItem[] = rows.map((i) => {
     const e = ents.get(i);
     const credit = e?.thumb ? tileCredit(e) ?? undefined : undefined;
@@ -177,6 +178,7 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
       // Round 200 (the review hand-off's 77): the rain a year and the season, as the search rows print them; null for none.
       ...(held.rains ? { rain: habitatAt(t, i).rain } : {}),
       ...(tooFewForZone(habitatAt(t, i).rec) != null ? { rec: habitatAt(t, i).rec! } : {}),
+      ...(seas.has(i) ? { sea: true } : {}),
       ...(held.yrs ? { yr: habitatAt(t, i).yr } : {}),
       ...(nights ? { night: lowAt(nights, i) } : {}),
       ...(e?.thumb ? { thumb: e.thumb, ...(credit ? { credit } : {}) } : {})

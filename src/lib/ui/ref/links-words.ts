@@ -6,6 +6,7 @@
 import type { Dossier, Flowering, Elsewhere, Parents, Cites } from '$dossier/schema';
 import { notAskedWords, dayWords } from './source-words';
 import { FEW_RECORDS, FEW_CELLS } from '$core/few-records';
+import { lowNoteOf } from '$core/low-note';
 import { MON3 } from '$core/months';
 import { yearRain } from '$climate/year-rain';
 import { floweringSearchUrl } from '$dossier/flowering-terms';
@@ -223,6 +224,8 @@ export type ParentFigures = {
   /** The lowest night in the daily series, °C, over `years` (NASA POWER), where the page shows one. */
   recordLow: number | null;
   years: number | null;
+  /** Round 398: what that low carries away from its own page (`lowNoteOf`); empty where nothing. */
+  lowNote?: string;
   /** The sources as the parent's page names them, and the day its climate was derived. */
   normals: string | null;
   extremes: string | null;
@@ -254,6 +257,7 @@ export function parentPage(d: Pick<Dossier, 'key' | 'slug' | 'name' | 'climate' 
       rainCells: yr.cells,
       recordLow: c.extremes ? c.extremes.minAbs : null,
       years: c.extremes ? c.extremes.years : null,
+      ...(c.extremes && lowNoteOf(c) ? { lowNote: lowNoteOf(c) } : {}),
       normals: shortSource(c.src.normals),
       extremes: c.extremes ? shortSource(c.src.extremes) : null,
       day: DAY.exec(d.upstream?.climate?.at ?? '')?.[0] ?? null,

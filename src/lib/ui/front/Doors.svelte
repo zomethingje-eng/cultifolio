@@ -10,6 +10,7 @@
   import { temp, rain, deltaT } from '$core/units';
   import { units } from '$lib/ui/units.svelte';
   import { pairHref, type PairSide } from '$lib/ui/front-pair';
+  import { lowTail } from '$core/low-note';
   import { FIGURE_SOURCES } from '$lib/browse/rain-words';
   import type { Preview } from '$lib/ui/front-plants';
   import type { Today } from '$lib/server/todays-plant';
@@ -77,7 +78,7 @@
         {@render door('Find plants by place or habitat', `Filter ${n(total)} species by record low, rain, season or region. ${regions != null && families != null ? `${n(regions)} regions, ${n(families)} families, a map, a spreadsheet.` : 'A map, a spreadsheet.'}`, `Filter ${n(total)} species by cold, rain or region.`)}
       </a>
       <a class="d" id="front-pair-compare" href={pair ? pairHref(pair[0].slug, pair[1].slug) : '/compare'}>
-        <span class="pic two" aria-hidden="true">{#if pair}{#each pair as p (p.slug)}<span><span class="sci"><SpeciesName name={p.name} /></span><span>{p.coldRecord != null ? `${t(p.coldRecord)} record low` : ''}</span><span>{rain(p.rainMm, u)} of rain a year</span></span>{/each}{@render figsrc()}{/if}</span>
+        <span class="pic two" aria-hidden="true">{#if pair}{#each pair as p (p.slug)}<span><span class="sci"><SpeciesName name={p.name} /></span><span>{p.coldRecord != null ? `${t(p.coldRecord)} record low${lowTail(null, p.seaLand != null)}` : ''}</span><span>{rain(p.rainMm, u)} of rain a year</span></span>{/each}{@render figsrc()}{/if}</span>
         {@render door('Compare plants', `Two or three habitats row by row, and the six closest climates among ${n(withClimate)} species.`, `Habitats row by row. The closest climates among ${n(withClimate)}.`)}
       </a>
       <a class="d" href={at}>

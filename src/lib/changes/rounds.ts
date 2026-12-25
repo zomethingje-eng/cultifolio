@@ -111,6 +111,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 398,
+    date: '2026-12-25',
+    reader: "A cold figure read partly over the sea now says “reads warm” in every list, not only on its own page.",
+    lines: [
+      "A record low from a weather cell under 80% land says “reads warm” in browse, search, the front page, Today and the shared card.",
+      "Compare says it under each cold figure, where it marked one of three.",
+      "The spreadsheet of a list has a column that says the same."
+    ]
+  },
+  {
     n: 396,
     date: '2026-12-25',
     reader: "Search finds plants by everyday names typed as one word or misspelt, and Compare draws the rain by month.",
@@ -145,7 +155,7 @@ export const ROUNDS: readonly Round[] = [
     lines: [
       "The share of a weather cell that is land came out too high on every coast, so some pages read their cold over the sea. It is counted on a finer map now. The error was ours.",
       "About 420 species lose their cold figures, because their weather cell is mostly sea or another terrain's. About 500 gain them.",
-      "About 380 more keep their temperatures and lose the zone, and about 720 gain one.",
+      "About 380 more keep their temperatures and lose the zone, and about 810 gain one.",
       "The Questions page gives the measured error on coasts: 1.8 °C at the median of 18 stations.",
       "Records GBIF files under a plant's own repeated name, as Sanguisorba minor subsp. minor, now count as the plant's."
     ]

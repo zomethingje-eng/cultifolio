@@ -15,7 +15,7 @@ import type { PageServerLoad } from './$types';
  * not derived is never left off). The sources and the day are on the sheet. Read from the browse table the genus page
  * reads, so the two never disagree.
  */
-export type SheetRow = { name: string; slug: string; common: string; low: number | null; rec: number | null; rain: number | null; yr: SeasonKey | null; why: string | null };
+export type SheetRow = { name: string; slug: string; common: string; low: number | null; rec: number | null; rain: number | null; yr: SeasonKey | null; /** Round 398: the low was read in a weather cell part sea. */ sea?: true; why: string | null };
 
 export const load: PageServerLoad = async ({ params, platform, fetch, locals, getClientAddress, cookies, request, setHeaders }) => {
   await countRender(platform, getClientAddress);
@@ -26,6 +26,7 @@ export const load: PageServerLoad = async ({ params, platform, fetch, locals, ge
   const rows = rowsWhere(p, { genus: g });
   if (rows.length < GENUS_PAGE_MIN) error(404, { message: 'A genus of one species has no sheet: its species page holds its figures', browse: true });
   const t = p.t;
+  const seas = new Set(t.sea ?? []);
   const all: SheetRow[] = rows.map((i) => {
     const low = lowAt(p.lows, i);
     const h = habitatAt(t, i);
@@ -33,7 +34,7 @@ export const load: PageServerLoad = async ({ params, platform, fetch, locals, ge
     // Why a row has no record low, in the browse words: a climate with no record low shown (a sea cell, a lapse, records
     // placed loosely: its page says which), or the climate's own word.
     const why = low !== null ? null : word === 'known' ? 'no record low derived (its page says why)' : `not derived: habitat climate ${word}`;
-    return { name: t.name[i], slug: slugAt(t, i), common: t.common[i], low, rec: h.rec, rain: h.rain, yr: h.yr, why };
+    return { name: t.name[i], slug: slugAt(t, i), common: t.common[i], low, rec: h.rec, rain: h.rain, yr: h.yr, ...(low !== null && seas.has(i) ? { sea: true as const } : {}), why };
   });
   const withLow = all.filter((r) => r.low !== null).sort((a, b) => a.low! - b.low! || a.name.localeCompare(b.name));
   const without = all.filter((r) => r.low === null).sort((a, b) => a.name.localeCompare(b.name));

@@ -163,7 +163,7 @@ describe('82.2: the records, the rain a year and the season in the table and the
   it('the CSV names the three columns with their meaning and source', () => {
     const c = columns('2026-12-03');
     const heads = c.map((x) => x.head);
-    expect(heads.slice(heads.indexOf('record_low_c'), heads.indexOf('record_low_c') + 4)).toEqual(['record_low_c', 'record_count', 'rain_mm_year', 'rain_season']);
+    expect(heads.slice(heads.indexOf('record_low_c'), heads.indexOf('record_low_c') + 5)).toEqual(['record_low_c', 'record_low_reads_warm', 'record_count', 'rain_mm_year', 'rain_season']);
     expect(c.find((x) => x.head === 'rain_mm_year')!.source).toContain('CHELSA');
   });
 });

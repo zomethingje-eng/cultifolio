@@ -37,6 +37,8 @@ export interface ViewItem {
   yr?: import('$core/season-key').SeasonKey | null;
   /** Round 395 (D229): the records the climate rests on, only where they are too few for a zone, so its lows are said with them. */
   rec?: number;
+  /** Round 398 (the reviewer's reply 103): its record low was read in a weather cell part sea, so it is said to read warm. */
+  sea?: boolean;
   /** Round 202 (77.3): the habitat's coldest month's mean night, °C; null for none; absent where the table holds no such column. */
   night?: number | null;
   thumb?: string;

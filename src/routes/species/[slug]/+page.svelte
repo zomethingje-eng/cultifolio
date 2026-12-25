@@ -1003,7 +1003,7 @@
       <FollowButton slug={d.slug} name={d.name.scientific} gbifKey={d.ids.gbif} />
       <CompareButton slug={d.slug} name={d.name.scientific} />
       {#if !sowFirst}{@render sow()}{/if}
-      {#if d.climate.status === 'ok'}<ShareCard input={{ units: u, name: d.name.scientific, family: d.name.family, origin: d.distribution.native.map((r) => unitName(r.name)), slug: d.slug, cells: d.climate.cells, areas: !!coarse, south: sheet.year?.south, records: d.climate.records, climate: { months: d.climate.months, p10: d.climate.p10, p90: d.climate.p90, cells: d.climate.cells, extremes: d.climate.extremes ?? null }, extremesStatus: d.climate.extremesStatus ?? null, extremesLapse: d.climate.extremesLapse ?? null, annualRain: d.climate.annualRain ?? null }} />{/if}
+      {#if d.climate.status === 'ok'}<ShareCard input={{ units: u, name: d.name.scientific, family: d.name.family, origin: d.distribution.native.map((r) => unitName(r.name)), slug: d.slug, cells: d.climate.cells, areas: !!coarse, south: sheet.year?.south, records: d.climate.records, landFraction: d.climate.landFraction ?? null, climate: { months: d.climate.months, p10: d.climate.p10, p90: d.climate.p90, cells: d.climate.cells, extremes: d.climate.extremes ?? null }, extremesStatus: d.climate.extremesStatus ?? null, extremesLapse: d.climate.extremesLapse ?? null, annualRain: d.climate.annualRain ?? null }} />{/if}
     </span>
   {/snippet}
   <div class="spgrid">

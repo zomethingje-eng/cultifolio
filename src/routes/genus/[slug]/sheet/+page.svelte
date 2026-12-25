@@ -6,6 +6,7 @@
    */
   import { temp, rain } from '$core/units';
   import { SEASON_HEAD } from '$core/season-key';
+  import { lowTail } from '$core/low-note';
   import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
   let { data } = $props();
   const u = $derived(data.units);
@@ -29,7 +30,7 @@
       <thead><tr><th scope="col">Species</th><th scope="col" class="n">Record low</th><th scope="col" class="n">Records</th><th scope="col" class="n">Rain a year</th><th scope="col">Season</th></tr></thead>
       <tbody>
         {#each data.rows as r (r.slug)}
-          <tr><th scope="row"><a href="/species/{r.slug}"><i>{r.name}</i></a>{#if r.common}<span class="cn"> {r.common}</span>{/if}</th><td class="n">{temp(r.low!, u, 1)}</td><td class="n">{r.rec == null ? 'not held' : fmt(r.rec)}</td><td class="n">{r.rain == null ? 'not held' : rain(r.rain, u)}</td><td>{r.yr ? SEASON_HEAD[r.yr] : 'not held'}</td></tr>
+          <tr><th scope="row"><a href="/species/{r.slug}"><i>{r.name}</i></a>{#if r.common}<span class="cn"> {r.common}</span>{/if}</th><td class="n">{temp(r.low!, u, 1)}{lowTail(null, r.sea)}</td><td class="n">{r.rec == null ? 'not held' : fmt(r.rec)}</td><td class="n">{r.rain == null ? 'not held' : rain(r.rain, u)}</td><td>{r.yr ? SEASON_HEAD[r.yr] : 'not held'}</td></tr>
         {/each}
       </tbody>
     </table>

@@ -150,6 +150,8 @@ export type Card = {
   low?: number;
   /** Round 395 (D229): the records its climate rests on (`IndexEntry.rec`), only where too few for a zone, so its low is said with them. */
   rec?: number;
+  /** Round 398: 1 where that low was read in a weather cell part sea (`IndexEntry.sea`), so it is said to read warm. */
+  sea?: 1;
   /** Round 395: iNaturalist's count of the plant marked captive or cultivated (`IndexEntry.grown`), for the page's record. */
   grown?: number;
   rain?: number;
@@ -184,7 +186,7 @@ const ref = (e: IndexEntry): Ref => [e.key, e.slug, e.name];
  * species records the older names that are another's accepted name, `Card.x`).
  */
 /** A card's search-row figures (round 186), only those the entry holds. */
-export const figuresOf = (e: Pick<IndexEntry, 'low' | 'rec' | 'grown' | 'rain' | 'yr' | 'rd'>): Pick<Card, 'low' | 'rec' | 'grown' | 'rain' | 'yr' | 'rd'> => ({ ...(typeof e.low === 'number' ? { low: e.low } : {}), ...(e.rec && tooFewForZone(e.rec) != null ? { rec: e.rec } : {}), ...(e.grown ? { grown: e.grown } : {}), ...(typeof e.rain === 'number' ? { rain: e.rain } : {}), ...(e.yr ? { yr: e.yr } : {}), ...(e.rd !== undefined ? { rd: e.rd } : {}) });
+export const figuresOf = (e: Pick<IndexEntry, 'low' | 'rec' | 'sea' | 'grown' | 'rain' | 'yr' | 'rd'>): Pick<Card, 'low' | 'rec' | 'sea' | 'grown' | 'rain' | 'yr' | 'rd'> => ({ ...(typeof e.low === 'number' ? { low: e.low } : {}), ...(e.rec && tooFewForZone(e.rec) != null ? { rec: e.rec } : {}), ...(e.sea && typeof e.low === 'number' ? { sea: 1 as const } : {}), ...(e.grown ? { grown: e.grown } : {}), ...(typeof e.rain === 'number' ? { rain: e.rain } : {}), ...(e.yr ? { yr: e.yr } : {}), ...(e.rd !== undefined ? { rd: e.rd } : {}) });
 export function buildCardFiles(index: readonly IndexEntry[], synonymsOf?: (key: PageId) => readonly string[] | undefined): Map<string, CardFile> {
   const files = cardFilesFor(index.length);
   const m = indexMaps(index);

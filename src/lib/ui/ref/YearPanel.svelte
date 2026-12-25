@@ -12,6 +12,7 @@
   import { yearHalves } from '$climate/year-halves';
   import { yearRain as yearRainOf } from '$climate/year-rain';
   import { fromRecords } from '$core/few-records';
+  import { lowNoteOf } from '$core/low-note';
   import { site as siteStore } from '$lib/ui/site.svelte';
   import type { SiteMonth } from '$climate/site-climate';
   import { readSite, siteReadNow, lensBus, spaceFor, readSpaces, lampOf, viewOf, holdingOf, openWhere, type SpaceIn } from './lens-bus.svelte';
@@ -215,9 +216,9 @@
     try {
       const r = await fetch(`/api/dossier/${h.key}`);
       if (!r.ok) { spOther = 'unreached'; return; }
-      const j = (await r.json()) as { climate?: { status?: string; months?: M[]; records?: number; annualRain?: { p50?: number | null } | null; extremes?: { minP01?: number }; at?: { lat?: number } } };
+      const j = (await r.json()) as { climate?: { status?: string; months?: M[]; records?: number; landFraction?: number | null; annualRain?: { p50?: number | null } | null; extremes?: { minP01?: number }; at?: { lat?: number } } };
       const c = j?.climate;
-      spOther = c?.status === 'ok' && Array.isArray(c.months) && c.months.length === 12 ? { name: h.name, slug: h.slug, months: c.months, floorC: c.extremes?.minP01 ?? null, mm: yearRainOf(c.months, c.annualRain).mm, from: fromRecords(c.records), lat: c.at?.lat ?? 0 } : 'none';
+      spOther = c?.status === 'ok' && Array.isArray(c.months) && c.months.length === 12 ? { name: h.name, slug: h.slug, months: c.months, floorC: c.extremes?.minP01 ?? null, mm: yearRainOf(c.months, c.annualRain).mm, from: lowNoteOf(c), lat: c.at?.lat ?? 0 } : 'none';
     } catch { spOther = 'unreached'; }
   }
   const oth = $derived(lens === 'species' && spOther && typeof spOther === 'object' ? spOther : null);
@@ -228,7 +229,7 @@
   const oRain = $derived(ocol((m) => m.precipMm)), oDli = $derived(oth && oth.months.every((m) => m.dli != null) ? ocol((m) => m.dli) : null);
   const oDays = $derived(oth ? (() => { const d = dayLengths(oth.lat); return Array.from({ length: 12 }, (_, k) => d[(hm(k) + oS) % 12]); })() : null);
   const oRow = (k: string) => (k === 'day' ? oDays : k === 'rh' ? ocol((m) => m.rh) : k === 'vpd' ? ocol((m) => m.vpdKpa) : k === 'wind' ? ocol((m) => m.windMs) : k === 'cloud' ? ocol((m) => m.cloudPct) : null);
-  const spLines = $derived(oth ? speciesLines({ name, other: oth.name, habitat: months, theirs: oth.months, yearMm: annualMm ?? yearRainOf(months).mm, theirYearMm: oth.mm, from, theirFrom: oth.from, floorC, theirFloorC: oth.floorC, temp: fmtT, mm: (n) => rain(n, units) }) : []);
+  const spLines = $derived(oth ? speciesLines({ name, other: oth.name, habitat: months, theirs: oth.months, yearMm: annualMm ?? yearRainOf(months).mm, theirYearMm: oth.mm, from: lowNoteOf({ records, landFraction: land }), theirFrom: oth.from, floorC, theirFloorC: oth.floorC, temp: fmtT, mm: (n) => rain(n, units) }) : []);
   const KIND_WORD: Record<string, string> = { greenhouse: 'a greenhouse or cold frame', windowsill: 'a windowsill (or a room, shelf, bench or tray without a lamp)', lights: 'a room, shelf, bench or tray with a lamp' };
   const sm = $derived(Array.isArray(siteData) ? siteData : null);
   const sDay = $derived(sm ? sm.map((m) => T(m.tmax)) : null), sNight = $derived(sm ? sm.map((m) => T(m.tmin)) : null);

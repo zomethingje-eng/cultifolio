@@ -199,7 +199,7 @@ export function briefDescription(b: BriefIn, u: Units): string | null {
   if (!m && !e) return null;
   const zone = e && b.hardiness?.usda ? usdaRead(b.hardiness.usda, e.lows).zone : null;
   const band = e && b.hardiness?.rhs ? b.hardiness.rhs.band : null;
-  const head = zone ? `USDA zone ${zone} (NASA POWER)` : band ? `habitat RHS ${band} (NASA POWER)` : e && b.tooFew ? tooFewWords(b.tooFew) : e && b.noZone ? 'no hardiness zone derived' : null;
+  const head = zone ? `USDA zone ${zone} (NASA POWER)` : band ? `habitat RHS ${band} (NASA POWER)` : e && b.tooFew ? tooFewWords(b.tooFew) : e && b.noZone ? (isPartSea(b.landFraction) ? 'no hardiness zone, nights read warm' : 'no hardiness zone derived') : null; // round 398: a search engine prints this line away from the page
   let coldFull: string | null = null, coldShort: string | null = null;
   if (e) {
     const frost = frostCount(e);

@@ -46,6 +46,7 @@ export function columns(built: string | null): Column[] {
     { head: 'native_to_names', meaning: "The same regions by name, separated by ';'", source: "As native_to", asOf: KEW_DAY },
     { head: 'habitat_climate', meaning: "Whether the page has a habitat climate: known; none (its records allow none); pending (still to be built); not asked (no GBIF key, so GBIF's records were not asked); not checked (a source refused)", source: "The species page, from CHELSA's monthly climate and NASA POWER's daily extremes at its wild records (GBIF, iNaturalist)", asOf: b },
     { head: 'record_low_c', meaning: "The record low of the habitat, in degrees Celsius to a tenth: the lowest night in NASA POWER's daily series at the habitat's typical spot, as the species page gives it. Empty where the page has none; the whole column is empty where this build of the index holds no record lows (one built before round eighty-seven's)", source: "NASA POWER daily (the species page's extremes; each page says its years and day read)", asOf: b },
+    { head: 'record_low_reads_warm', meaning: "yes where the weather cell the record low is read in is under 80% land: the sea keeps its nights warmer than the land's, so the low is likely too mild. Empty elsewhere", source: "As record_low_c, and the cell's share of land counted on NOAA's ETOPO 2022 map", asOf: b },
     { head: 'record_count', meaning: "The records the habitat climate rests on: GBIF records in the native range placed to within 10 km (or, where the page says so, 30 km). Empty where the page has no habitat climate, or the index was built before round 180", source: 'GBIF occurrence records, as the species page names the download', asOf: b },
     { head: 'rain_mm_year', meaning: "The rain a year in the habitat, whole millimetres, as the species page's rain card gives it. Empty where the page has no habitat climate", source: 'CHELSA V2.1, 1981–2010 (Karger et al.), CC0', asOf: b },
     { head: 'rain_season', meaning: "The habitat year's season in the species page's words (Wet summers, Wet winters, Rain spread, Rainy season, Wet, freezing winters, Little rain, No season to read). Empty where the page has no habitat climate", source: 'Worked out from CHELSA V2.1 by the rule /about/how gives', asOf: b },
@@ -63,6 +64,7 @@ export function browseCsv(p: Prepared, rows: readonly number[], built: string | 
   const t: BrowseTable = p.t;
   const out: string[] = [BOM + csvLine(columns(built).map((c) => c.head))];
   const nights = nightsOf(t);
+  const seas = new Set(t.sea ?? []);
   const grpOf = (i: number) => { const k = t.grp?.length === t.n ? LETTER_GROUP[t.grp[i]] : undefined; return k ? ARCH[k].lab : null; };
   const lifeOf = (i: number) => { const k = t.life?.length === t.n ? t.life[i] : -1; return k >= 0 ? t.lifes?.[k] ?? null : null; };
   for (const i of rows) {
@@ -80,6 +82,7 @@ export function browseCsv(p: Prepared, rows: readonly number[], built: string | 
       names.map((n) => { const c = codeOfOrigin(n); return c ? regionOf(c)!.label : n; }).filter(Boolean).join(';') || null,
       climateWordOf(t.climate[i], t.gbif[i]),
       lowAt(p.lows, i),
+      seas.has(i) && lowAt(p.lows, i) != null ? 'yes' : null,
       h.rec,
       h.rain,
       h.yr ? SEASON_HEAD[h.yr] : null,

@@ -5,7 +5,7 @@
  * The rule, as /about/how#today says it: of the species with a counted observation in cultivation (iNaturalist's
  * observations marked captive or cultivated, the index's `grown`), a habitat climate, a record low, a photograph and an
  * everyday name, the fifty most recorded in cultivation, then the most photographed, then by name. The UTC date takes
- * one in turn. A species whose climate was read in part (`read-in-part.ts`) is none of them until it is read again (round 376), nor is one read from fewer than 12 records (round 396). The quotation and the yearly lows are in the page's record, not the index, so the day's species is passed
+ * one in turn. A species whose climate was read in part (`read-in-part.ts`) is none of them until it is read again (round 376), nor is one read from fewer than 12 records (round 396), or whose low is a part-sea cell's (round 398). The quotation and the yearly lows are in the page's record, not the index, so the day's species is passed
  * over for the next where its record holds none (`$lib/server/todays-plant`).
  */
 import type { IndexEntry } from './index-entry';
@@ -22,7 +22,7 @@ export interface TodayPick { slug: string; name: string; common: string }
 /** The rule over an index. */
 export function todayPool(index: readonly IndexEntry[]): TodayPick[] {
   return index
-    .filter((e) => (e.grown ?? 0) > 0 && e.climate === 'ok' && tooFewForZone(e.rec) == null && e.low != null && !!e.thumb && !!e.common && !readInPart(e.key, e.part))
+    .filter((e) => (e.grown ?? 0) > 0 && e.climate === 'ok' && tooFewForZone(e.rec) == null && e.low != null && !e.sea && !!e.thumb && !!e.common && !readInPart(e.key, e.part))
     .sort((a, b) => (b.grown ?? 0) - (a.grown ?? 0) || b.photos - a.photos || nameOrder(a.name, b.name))
     .slice(0, TODAY_POOL)
     .map((e) => ({ slug: e.slug, name: e.name, common: e.common! }));

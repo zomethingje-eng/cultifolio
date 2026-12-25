@@ -9,7 +9,7 @@
   import { kindOf, type Accession } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';
   import { speciesSlug } from '$core/names';
-  import { fromRecords } from '$core/few-records';
+  import { lowNoteOf } from '$core/low-note';
   import { sheetsOr, isUnreached, type Sheet } from '$lib/ui/index.svelte';
   import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
   import { spanOf, sheetReadRow } from '$dossier/read-day';
@@ -41,7 +41,7 @@
     for (const a of outdoors) {
       const c = sheets.get(speciesSlug(a.taxonName))?.climate;
       if (c?.status !== 'ok' || !c.extremes || c.extremesStatus) continue; // a series set aside is no record low
-      if (c.extremes.minAbs > low) out.push({ a, rec: c.extremes.minAbs, years: c.extremes.years, from: fromRecords(c.records) });
+      if (c.extremes.minAbs > low) out.push({ a, rec: c.extremes.minAbs, years: c.extremes.years, from: lowNoteOf(c) });
     }
     return out.sort((x, y) => y.rec - x.rec);
   });

@@ -43,7 +43,7 @@ describe('r396d: no example rests on few records', () => {
     const pool = todayPool([row('a', { rec: 11 }), row('b', { rec: 12 }), row('c')] as never);
     expect(pool.map((p) => p.slug)).toEqual(['b', 'c']);
     expect(exampleNames(pool, 0, null).map((p) => p.slug)).toEqual(['b', 'c']);
-    expect(readFileSync('src/routes/about/how/+page.svelte', 'utf8')).toContain('with a habitat climate read from 12 records or more, a record low,');
+    expect(readFileSync('src/routes/about/how/+page.svelte', 'utf8')).toContain('with a habitat climate read from 12 records or more, a record low read in a cell of 80% land or more,');
   });
   it('4. a program is told why there is no zone', () => {
     const c = { status: 'ok', extremes: {}, landFraction: 1, records: 40 };

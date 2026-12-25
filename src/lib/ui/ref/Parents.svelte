@@ -30,7 +30,7 @@
             <td data-l="Coldest month, mean low">{f.coldLow != null ? temp(f.coldLow, units, 1) : '–'} <span class="src">{f.normals ?? 'CHELSA'}</span></td>
             <td data-l="Warmest month, mean high">{f.warmHigh != null ? temp(f.warmHigh, units, 1) : '–'} <span class="src">{f.normals ?? 'CHELSA'}</span></td>
             <td data-l="Rain a year">{f.rainMm != null ? rain(f.rainMm, units) : '–'} <span class="src">{f.rainCells ? 'median across the range' : 'monthly medians added'}, {f.normals ?? 'CHELSA'}</span></td>
-            <td data-l="Record low">{#if f.recordLow != null}{temp(f.recordLow, units, 1)} <span class="src">in {f.years} years, {f.extremes ?? 'NASA POWER'}</span>{:else}<span class="muted">not shown on its page</span>{/if}</td>
+            <td data-l="Record low">{#if f.recordLow != null}{temp(f.recordLow, units, 1)}{f.lowNote ? `, ${f.lowNote}` : ''} <span class="src">in {f.years} years, {f.extremes ?? 'NASA POWER'}</span>{:else}<span class="muted">not shown on its page</span>{/if}</td>
           {:else if r.page}
             <td colspan="4" class="muted" data-l="Habitat">{r.page.figures.none}.</td>
           {:else if of.page}
