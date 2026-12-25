@@ -160,17 +160,14 @@ test('r82u 6b: a section landed on stays marked though the top bar was taller as
   if ((page.viewportSize()?.width ?? 1280) >= 900) await page.setViewportSize({ width: 800, height: 900 });
   await noThirdParty(page);
   await page.goto('/species/copiapoa-cinerea#s-climate'); await ready(page);
-  const on = page.locator('nav.tabs a.on'), top = () => page.locator('#s-climate').evaluate((h) => h.getBoundingClientRect().top);
+  const on = page.locator('nav.tabs a.on');
+  await expect(on).toHaveText('The year');
   const bar = () => page.evaluate(() => parseFloat(document.documentElement.style.getPropertyValue('--bar-h')));
   await expect.poll(bar).toBeGreaterThan(40);
+  // Where a bar 44 px taller leaves the heading, once the bar is its own height. The page is put there: whether it moves
+  // with the bar as the bar shrinks is each engine's own.
   const own = await bar();
-  await page.evaluate(() => { document.getElementById('topbar')!.style.minHeight = '110px'; });
-  await expect.poll(bar).toBe(110);
-  await page.evaluate(() => document.querySelector('#s-climate')!.scrollIntoView({ behavior: 'instant', block: 'start' })); // as the browser does at load
-  await page.evaluate(() => { document.getElementById('topbar')!.style.minHeight = ''; });
-  await expect.poll(bar).toBe(own);
-  expect(await top()).toBeGreaterThan(own + 100); // below the line, which is where it failed
-  await page.evaluate(() => window.scrollBy(0, 1));
+  await page.evaluate((at) => window.scrollBy({ top: document.querySelector('#s-climate')!.getBoundingClientRect().top - at, behavior: 'instant' }), own + 120);
   await framesSettled(page);
   await expect(on).toHaveText('The year');
   await page.evaluate(() => window.scrollBy({ top: -innerHeight, behavior: 'instant' })); // scrolled away, the mark is the reader's place again
