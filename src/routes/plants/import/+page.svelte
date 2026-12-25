@@ -31,8 +31,8 @@
   import type { Accession } from '$lib/db/types';
   import { commitImport, numbersSaid, parentsForNotes, placeKey, recordOf, type ImportResult } from '$lib/import/commit';
   import { fillsOf, fillWords, plantsOfDone } from '$lib/import/fill';
-  import { keepImport, forgetImport, touchedWords, touchedIn, joinImports, type ImportMark, type ImportPart } from '$lib/import/undo';
-  import { planUpdate, namesToAsk, commitUpdate, undoUpdate, joinUpdates, type UpdateDone, type UpdateUndone } from '$lib/import/update';
+  import { keepImport, forgetImport, touchedWords, touchedIn, joinImports, undoneWords, type ImportMark, type ImportPart } from '$lib/import/undo';
+  import { planUpdate, namesToAsk, commitUpdate, undoUpdate, joinUpdates, keepUpdate, forgetUpdate, type UpdateDone, type UpdateUndone } from '$lib/import/update';
   import { backupReminder } from '$lib/ui/backup-reminder.svelte';
   import { sync } from '$lib/db/open';
   import { KEEP_SHORT } from '$lib/ui/keep-words';
@@ -413,6 +413,8 @@
   let updateLeft = $state.raw<UpdateDone['left']>([]);
   let updateFailed = $state('');
   let updateBack = $state.raw<UpdateUndone | null>(null);
+  /** Whether My plants can undo it too, for a day (round 401; the reviewer's reply 104). */
+  let updateKept = $state(false);
   const plantsWord = (n: number) => (n === 1 ? '1 plant' : `${n} plants`);
   async function updatePlants() {
     const p = update;
@@ -426,7 +428,12 @@
       updateLeft = done.left;
       // A second update from the same sheet: one Undo for both, as for a sheet added in parts.
       const before = updated && !updateBack && updated.sheet === thisSheet() ? updated.done : null;
-      if (done.plants.length) { updated = { done: before ? joinUpdates(before, done) : done, n: done.plants.length, sheet: thisSheet() }; updateBack = null; }
+      if (done.plants.length) {
+        const all = before ? joinUpdates(before, done) : done;
+        updateKept = await keepUpdate(all); // before the page says it is updated: who leaves at once still has the Undo
+        updated = { done: all, n: done.plants.length, sheet: thisSheet() };
+        updateBack = null;
+      }
       status = updateFailed ? 'Nothing was updated; the reason is below.' : `${plantsWord(done.plants.length)} updated.`;
     } finally { updating = false; }
     await tick();
@@ -438,6 +445,7 @@
     updateFailed = '';
     try {
       updateBack = await undoUpdate(updated.done);
+      await forgetUpdate();
       updateLeft = [];
       status = `The update was undone: ${plantsWord(updateBack.back)} put back.`;
     } catch (e) { updateFailed = collection.lastWriteError ?? (e instanceof Error ? e.message : String(e)); status = 'The update was not undone; the reason is below.'; }
@@ -667,17 +675,17 @@
   </div>
 {/if}
 
-<!-- Round 399: the plants a sheet put right, with its Undo, which stays while the page is open. -->
+<!-- Round 399: the plants a sheet put right, with its Undo, which My plants offers for a day too (round 401). -->
 {#if updated || updateLeft.length || updateFailed}
   <div class="cult done" id="imp-updated">
     <div class="body">
       <h2 class="donehead" id="imp-updated-h" tabindex="-1">{updateBack ? 'The update is undone' : updateFailed ? (updated ? 'That was not done' : 'Nothing was updated') : updated ? 'Your plants are updated' : 'Nothing was updated'}</h2>
       {#if updateFailed}<p class="bad" role="alert" id="imp-update-failed">{updateFailed}. No plant was changed by this.</p>{/if}
-      {#if updateBack}<p id="imp-update-undone">{plantsWord(updateBack.back)} put back as {updateBack.back === 1 ? 'it was' : 'they were'}{updateBack.places ? `, and ${updateBack.places === 1 ? '1 new space' : `${updateBack.places} new spaces`} removed` : ''}.{#if updateBack.left.length}{' '}Edited or removed since the update, so left as {updateBack.left.length === 1 ? 'it is' : 'they are'}: {updateBack.left.join(', ')}.{/if}{#if updateBack.kept.length}{' '}{updateBack.kept.join(', ')} {updateBack.kept.length === 1 ? 'stays: something else is in it' : 'stay: something else is in them'}.{/if}</p>
+      {#if updateBack}<p id="imp-update-undone">{undoneWords(updateBack)}</p>
       {:else if updated}
         <p><b>{plantsWord(updated.n)} updated</b> from the sheet.{updated.done.plants.length > updated.n ? ` With those updated before from this sheet, ${plantsWord(updated.done.plants.length)}.` : ''}</p>
         <p><button class="btn" type="button" id="imp-update-undo" onclick={undoUpdated} aria-disabled={updating}>Undo this update</button></p>
-        <p class="small muted">Undo puts every value back as it was. A plant edited since is left as it is, and named. Undo is here until you leave this page.</p>
+        <p class="small muted">Undo puts every value back as it was. A plant edited since is left as it is, and named. {updateKept ? 'Undo is on My plants too, for a day.' : 'Undo is here until you leave this page.'}</p>
       {/if}
       {#if updateLeft.length}<p id="imp-update-left">Left as {updateLeft.length === 1 ? 'it is' : 'they are'}: {updateLeft.map((x) => `${x.no}, ${x.why}`).join('; ')}.</p>{/if}
     </div>
@@ -799,7 +807,7 @@
       {#snippet leaves()}{#each update.left as x (x.lines[0])}<li>{x.lines.length === 1 ? 'Line' : 'Lines'} {x.lines.join(', ')} ({x.no}): {x.why}.</li>{/each}{/snippet}
       <section class="updbox" id="imp-update" aria-labelledby="imp-update-h">
         <h3 id="imp-update-h">Plants you already have</h3>
-        {#if update.changed.length || update.same}<p class="small" id="imp-update-sum">{update.changed.length ? `${plantsWord(update.changed.length)} you have ${update.changed.length === 1 ? 'differs' : 'differ'} from this sheet, matched by your collection number. ${update.changed.length === 1 ? 'It stays as it is' : 'They stay as they are'} unless you update ${update.changed.length === 1 ? 'it' : 'them'}.` : ''}{update.same ? `${update.changed.length ? ' ' : ''}${plantsWord(update.same)} ${update.same === 1 ? 'is' : 'are'} already the same.` : ''}</p>{/if}
+        {#if update.changed.length || update.same}<p class="small" id="imp-update-sum">{update.changed.length ? `${plantsWord(update.changed.length)} you have ${update.changed.length === 1 ? 'differs' : 'differ'} from this sheet, matched by your collection number. Nothing changes on ${update.changed.length === 1 ? 'it' : 'them'} until you press Update.${plantsN ? ` The ${plantsN === 1 ? 'new plant below is' : 'new plants below are'} added separately.` : ''}` : ''}{update.same ? `${update.changed.length ? ' ' : ''}${plantsWord(update.same)} ${update.same === 1 ? 'is' : 'are'} already the same.` : ''}</p>{/if}
         {#if update.changed.length}
           {@render fold('imp-update-list', update.changed.length, `What changes on ${update.changed.length === 1 ? 'the plant' : `the ${update.changed.length} plants`}`, changes)}
           <p class="small muted" id="imp-update-rule">A blank cell never clears a value. The number, name, status, log, photographs and papers of a plant are not changed.{update.makes.length ? ` New ${update.makes.length === 1 ? 'space' : 'spaces'} made for them: ${update.makes.map((p) => p.join(' › ')).join(', ')}.` : ''}</p>

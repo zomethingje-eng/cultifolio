@@ -22,7 +22,7 @@ describe('the words', () => {
     expect(placeWords('rain', { at: 82, n: 56012 })).toBe('Wetter than 82 in 100 species with a habitat climate here. 56,012 species counted.');
     expect(placeWords('heat', { at: 3, n: 10 })).toMatch(/^Hotter than 3 in 100 /);
     expect(placeWords('ground', { at: 99, n: 10 })).toMatch(/^Higher than 99 in 100 /);
-    expect(placeWords('cold', { at: 91, n: 55000 })).toBe('Its coldest nights are milder than 91 in 100 species with yearly lows here. 55,000 species counted.');
+    expect(placeWords('cold', { at: 91, n: 55000 })).toBe('Its coldest nights are milder than 91 in 100 species with a habitat zone here. 55,000 species counted.');
   });
   it('light and air name what is ranked, since their cards show a range', () => {
     for (const k of ['light', 'air'] as const) expect(placeWords(k, { at: 50, n: 9 })).toContain('by its yearly average');
@@ -31,10 +31,10 @@ describe('the words', () => {
     for (const k of FIGURES) { const w = placeWords(k, { at: 0, n: 9 }); expect(w).toContain('than fewer than 1 in 100 species'); expect(w).not.toMatch(/\b0 in 100/); }
   });
   it('the line counts the species with a climate, and cold\'s apart where they are fewer', () => {
-    expect(barsLine({ climates: 1200, of: { cold: { at: 1, n: 1100 }, rain: { at: 1, n: 1200 } } })).toBe('The bar under each figure shows where this plant’s habitat sits among the 1,200 species with a habitat climate here; for cold, the 1,100 with yearly lows.');
-    expect(barsLine({ climates: 1200, of: { rain: { at: 1, n: 1200 } } })).not.toContain('yearly lows');
+    expect(barsLine({ climates: 1200, of: { cold: { at: 1, n: 1100 }, rain: { at: 1, n: 1200 } } })).toBe('The bar under each figure shows where this plant’s habitat sits among the 1,200 species with a habitat climate here; for cold, the 1,100 with a habitat zone.');
+    expect(barsLine({ climates: 1200, of: { rain: { at: 1, n: 1200 } } })).not.toContain('habitat zone');
     // Round 364 (the reviewer's reply 77, 2): the height bar counts its own.
-    expect(barsLine({ climates: 54677, of: { cold: { at: 1, n: 50879 }, ground: { at: 1, n: 49207 } } })).toMatch(/54,677 species with a habitat climate here; for cold, the 50,879 with yearly lows; for height, the 49,207 with one on record\.$/);
+    expect(barsLine({ climates: 54677, of: { cold: { at: 1, n: 50879 }, ground: { at: 1, n: 49207 } } })).toMatch(/54,677 species with a habitat climate here; for cold, the 50,879 with a habitat zone; for height, the 49,207 with one on record\.$/);
   });
 });
 

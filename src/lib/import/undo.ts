@@ -71,11 +71,37 @@ export function forgetImport(): void {
   try { localStorage.removeItem(LAST_IMPORT); } catch { /* nothing to forget */ }
 }
 
+const dayOf = (at: string, today: string): string => {
+  const d = new Date(at);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` === today ? 'today' : 'yesterday';
+};
 /** "Imported 492 plants and 3 spaces today": the line My plants shows with Undo. */
 export function importedWords(m: ImportMark, here: (id: string) => boolean, today: string): string {
   const n = m.plants.filter(here).length;
-  const d = new Date(m.at);
-  const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const day = local === today ? 'today' : 'yesterday';
+  const day = dayOf(m.at, today);
   return `Imported ${n === 1 ? '1 plant' : `${n} plants`}${m.places.length ? ` and ${m.places.length === 1 ? '1 space' : `${m.places.length} spaces`}` : ''} ${day}.`;
+}
+
+/**
+ * A corrected sheet's update, undone for a day too (round 401; the reviewer's reply 104): it overwrites what the grower
+ * wrote, which is the greater loss. This mark is only its moment and how many plants it changed, so My plants draws its
+ * line with the list; the values it would put back are the grower's own, and stand in the collection's store, encrypted
+ * where the collection is (`undoKept` in `./update`, asked for when Undo is pressed).
+ */
+export const LAST_UPDATE = 'cultifolio.lastUpdate';
+export interface UpdateMark { at: string; plants: number }
+export function readUpdate(now: number): UpdateMark | null {
+  try {
+    const m = JSON.parse(localStorage.getItem(LAST_UPDATE) ?? 'null') as UpdateMark | null;
+    const t = Date.parse(m?.at ?? '');
+    return m && Number.isInteger(m.plants) && m.plants > 0 && now - t <= UNDO_MS && now >= t - 60_000 ? m : null;
+  } catch { return null; }
+}
+export const updatedWords = (m: UpdateMark, today: string): string => `Updated ${m.plants === 1 ? '1 plant' : `${m.plants} plants`} from a sheet ${dayOf(m.at, today)}.`;
+/** What an update undone put back, as the import's page and My plants say it. */
+export function undoneWords(r: { back: number; left: string[]; places: number; kept: string[] }): string {
+  const one = (n: number, a: string, b: string) => (n === 1 ? a : b);
+  return `${r.back} ${one(r.back, 'plant put back as it was', 'plants put back as they were')}${r.places ? `, and ${r.places} new ${one(r.places, 'space', 'spaces')} removed` : ''}.${
+    r.left.length ? ` Edited or removed since the update, so left as ${one(r.left.length, 'it is', 'they are')}: ${r.left.join(', ')}.` : ''}${
+    r.kept.length ? ` ${r.kept.join(', ')} ${one(r.kept.length, 'stays: something else is in it', 'stay: something else is in them')}.` : ''}`;
 }

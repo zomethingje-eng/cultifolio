@@ -50,8 +50,21 @@ function sentenceEnds(t: string, n = Infinity): number[] {
  */
 export function sentenceCut(text: string): { text: string; cut: boolean } {
   const t = text.trim();
+  if (/:$/.test(t)) { const l = beforeList(t); if (l) return { text: l, cut: true }; }
   if (!t || /[.!?…]["'\u201D\u2019)\]]*$/u.test(t)) return { text, cut: false };
   return { text: `${t.replace(/[\s,;:(–—-]+$/u, '')}…`, cut: true };
+}
+
+/**
+ * A text that stops on the colon before a list, which the quotation does not hold (round 401; the reviewer's reply 104): a last
+ * sentence that only announces the list is left off ("It contains the following species:"), and one that is whole without it
+ * ends with a full stop ("It includes two species native to China:"). Null where it is neither, and an ellipsis then stands.
+ */
+function beforeList(t: string): string | null {
+  const body = t.replace(/[\s:]+$/u, ''), from = sentenceEnds(body).filter((e) => e < body.length).pop() ?? 0, last = body.slice(from).trim();
+  const announces = /\b(?:following|these species|as follows|listed below)\b|^(?:Species|They|It|Its species) (?:include|includes|are)$/u.test(last);
+  if (announces) return from && last.length <= 130 && !/\b(?:native|endemic|both|found|occur)\b/.test(last) ? body.slice(0, from).trim() : null;
+  return /[\p{Ll}\d)]$/u.test(body) && /\b(?:is|are|was|were|has|have|contains?|includes?|comprises?|consists?|accepts?|recogni[sz]es?)\b/.test(last) && !/\b(?:including|includes?|such as|contains?|are|is|by|of|and|or|the|characters)$/.test(body) ? `${body}.` : null;
 }
 
 /**

@@ -2,7 +2,7 @@
  * Round 361 (stage 3 of the first-visit rework): the bar under each of the six figures, in words. A bar says a number and
  * never an adjective of its own: "Wetter than 82 in 100 species with a habitat climate here." The count is rounded down and
  * stops at 99 (`$dossier/positions`), it names the figure it ranks where the card shows more than one, and it gives its own
- * count of species, since fewer have yearly lows than have a climate. A place is a count of places, never a judgement of the
+ * count of species, since fewer have a zone than have a climate. A place is a count of places, never a judgement of the
  * plant.
  */
 export type Place = { at: number; n: number };
@@ -17,12 +17,12 @@ const BY: Partial<Record<K, string>> = { light: ', by its yearly average', air: 
 export function placeWords(k: K, p: Place): string {
   const of = p.at < 1 ? 'fewer than 1 in 100' : `${n(p.at)} in 100`;
   const counted = ` ${n(p.n)} species counted.`;
-  if (k === 'cold') return `Its coldest nights are milder than ${of} species with yearly lows here.${counted}`;
+  if (k === 'cold') return `Its coldest nights are milder than ${of} species with a habitat zone here.${counted}`;
   return `${MORE[k]} than ${of} species with a habitat climate here${BY[k] ?? ''}.${counted}`;
 }
 
 /** The line under the six: what a bar is, and among how many species. */
 export function barsLine(p: Places): string {
   const cold = p.of.cold, ground = p.of.ground;
-  return `The bar under each figure shows where this plant’s habitat sits among the ${n(p.climates)} species with a habitat climate here${cold && cold.n !== p.climates ? `; for cold, the ${n(cold.n)} with yearly lows` : ''}${ground && ground.n !== p.climates ? `; for height, the ${n(ground.n)} with one on record` : ''}.`;
+  return `The bar under each figure shows where this plant’s habitat sits among the ${n(p.climates)} species with a habitat climate here${cold && cold.n !== p.climates ? `; for cold, the ${n(cold.n)} with a habitat zone` : ''}${ground && ground.n !== p.climates ? `; for height, the ${n(ground.n)} with one on record` : ''}.`;
 }

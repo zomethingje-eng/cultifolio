@@ -17,8 +17,10 @@ import type { Change } from '$core/log';
 export const SEAL_META = 'seal';
 /** Set while the vault is being sealed or unsealed record by record; the next unlock carries on (D4). */
 export const SEALING_META = 'sealing';
+/** What a corrected sheet's update changed, kept a day for its Undo (round 401; `$lib/import/update`): the plants' own values, so sealed. */
+export const LAST_UPDATE_META = 'lastUpdate';
 /** The meta records sealed with the rest: the sync record holds the sync key. */
-export const SEALED_META = new Set(['sync']);
+export const SEALED_META = new Set(['sync', LAST_UPDATE_META]);
 /** PBKDF2's rounds for the passcode's wrap: the lock's own (lock.svelte.ts, `ROUNDS`). */
 export const WRAP_ROUNDS = 600_000;
 /** The shortest passcode the collection is encrypted under (D8). */

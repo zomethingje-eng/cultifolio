@@ -9,7 +9,7 @@ import { sampleClosedHere, PAGE_IN_DEMO, DEMO_DB, exampleClosed, markExampleClos
 import { storageErrorText as quotaText } from './storage-error';
 import { parseVaultKey } from '$lib/sync/crypto';
 import {
-  SEAL_META, SEALING_META, SEALED_META, haveKey, whenKey, setKey, forgetKey, newDataKey, keyBytes, readSeal, wrapPass, wrapSyncKey, unwrapPass, unwrapSyncKey,
+  SEAL_META, SEALING_META, SEALED_META, LAST_UPDATE_META, haveKey, whenKey, setKey, forgetKey, newDataKey, keyBytes, readSeal, wrapPass, wrapSyncKey, unwrapPass, unwrapSyncKey,
   isSealedChange, sealChangeSync, openChangeSync, openChanges, sealMetaSync, openMetaSync, sealJson, openJson, sealBytes, openBytes,
   type StoredChange, type SealRecord, type Sealing
 } from './seal';
@@ -1031,7 +1031,7 @@ export async function wipeVault(): Promise<void> {
   await writing(async () => {
     const db = await openVault();
     const tx = db.transaction(['changes', 'photos', 'outbox', 'order', 'meta'], 'readwrite');
-    await Promise.all([tx.objectStore('changes').clear(), tx.objectStore('photos').clear(), tx.objectStore('outbox').clear(), tx.objectStore('order').clear(), tx.objectStore('meta').delete(ORDER_FROM), dropFoldIn(tx)]);
+    await Promise.all([tx.objectStore('changes').clear(), tx.objectStore('photos').clear(), tx.objectStore('outbox').clear(), tx.objectStore('order').clear(), tx.objectStore('meta').delete(ORDER_FROM), tx.objectStore('meta').delete(LAST_UPDATE_META), dropFoldIn(tx)]);
     await tx.done;
   });
 }

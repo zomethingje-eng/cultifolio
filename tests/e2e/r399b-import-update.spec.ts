@@ -43,7 +43,7 @@ test('r399b 1: a corrected sheet updates the plants here, and Undo puts them bac
 
   await check(page, `A1,Copiapoa cinerea,Bench 2,Mesa,11 cm,"${'three heads, the longest one leaning over the edge of its pot and '.repeat(3)}staked"\nA2,Copiapoa humilis,,,,\nA3,Copiapoa cinerea,Bench 1,Mesa,12 cm,\n,Copiapoa humilis,Bench 1,Mesa,,\n`);
   const box = page.getByRole('region', { name: 'Plants you already have' });
-  await expect(box).toContainText('1 plant you have differs from this sheet, matched by your collection number. It stays as it is unless you update it. 1 plant is already the same.');
+  await expect(box).toContainText('1 plant you have differs from this sheet, matched by your collection number. Nothing changes on it until you press Update. The new plant below is added separately. 1 plant is already the same.');
   await expect(box.locator('#imp-update-list')).toContainText('Pot: 9 cm → changes to 11 cm');
   await expect(box.locator('#imp-update-list')).toContainText('Bench 1 → changes to Bench 2 (new)');
   await expect(box.locator('#imp-update-list')).not.toContainText('Source');

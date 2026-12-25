@@ -46,9 +46,16 @@ export function genusPassedBy(prev: string | undefined, force: boolean, known?: 
   if (force || !s) return false;
   if (!known) return true;
   const r = JSON.parse(prev!) as GenusRecord;
+  if (s.status === 'ok' && r.summary?.text.trimEnd().endsWith('…') && r.at < CUTS_READ) return false;
   return s.status === 'none' ? r.detail === NO_GENUS_ARTICLE : !!r.summary && aboutGenus(r.summary.text, r.genus, known.family, known.epithets);
 }
 
+/**
+ * Quotations that end in "…" are read once more (round 401; the reviewer's reply 104): 107 were read on 8 November by a reader
+ * that stopped at a line break ("… endemic to Southern Africa" / "(Mozambique, …)"), and most of the rest ended on a list's
+ * heading. One that still ends so, read after this hour, is as its article gives it.
+ */
+const CUTS_READ = '2026-12-25T12:20';
 /** How many genera one request asks for: three titles each, of the twenty a request may name (`LEAD_TITLES`). */
 export const GENERA_PER_ASK = Math.floor(LEAD_TITLES / 3);
 /** Each genus's article, by its name; one request for up to `GENERA_PER_ASK` of them. One that does not answer is that answer for each. */

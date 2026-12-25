@@ -8,7 +8,9 @@
  * judgement of the plant. Pure.
  *
  * The figure taken of each card:
- *   cold    the mean of the yearly lowest nights (USDA's figure), only where the yearly lows are held;
+ *   cold    the mean of the yearly lowest nights (USDA's figure), only where the yearly lows are held, and not where the page
+ *           withholds its zone for a weather cell part sea or too few records (round 401; the reviewer's reply 104): a
+ *           rank is a claim about the plant's cold, as a zone is, and such a low is neither ranked nor counted;
  *   heat    the warmest month's mean daily high;
  *   rain    the year's rain;
  *   light   the mean of the twelve months' daily light (the card gives the lowest and highest month);
@@ -17,6 +19,8 @@
  *           where the record holds the range.
  */
 import { setAsideExtremes, type Dossier } from './schema';
+import { isPartSea } from '../core/extremes';
+import { tooFewForZone } from '../core/few-records';
 import { sixAnswers } from '$lib/ui/ref/six-answers';
 import { sixPropsOf } from '$lib/ui/ref/six-props';
 import { yearLowsOf } from '$lib/ui/ref/cold-words';
@@ -35,7 +39,9 @@ export function figuresOf(d: Pick<Dossier, 'climate' | 'upstream'>): Record<Figu
   const props = sixPropsOf({ climate: setAsideExtremes(d.climate), upstream: d.upstream });
   const six = props && sixAnswers(props);
   if (!six) return null;
-  return { cold: yearLowsOf(props.extremes?.lows)?.mean ?? null, heat: six.heat.warmest.mid, rain: six.rain.mm, light: mean(six.spark.light), air: mean(six.spark.air), ground: six.ground.range?.p50 ?? null };
+  const c = d.climate as { landFraction?: number | null; records?: number | null };
+  const unranked = isPartSea(c.landFraction) || tooFewForZone(c.records) != null;
+  return { cold: unranked ? null : (yearLowsOf(props.extremes?.lows)?.mean ?? null), heat: six.heat.warmest.mid, rain: six.rain.mm, light: mean(six.spark.light), air: mean(six.spark.air), ground: six.ground.range?.p50 ?? null };
 }
 
 /** The cut points of one figure over every species that has it. */

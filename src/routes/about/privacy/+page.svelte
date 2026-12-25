@@ -223,6 +223,7 @@
     <li><code>cultifolio.openSections</code>: the sections of a species page you opened on a phone, by name, so they are open on the next species page; closing one takes it out. Never synced or in a backup.</li>
     <li><code>cultifolio.todaySkips</code>: the plants skipped on Today, and the day; let go the next day, never synced or in a backup.</li>
     <li><code>cultifolio.lastImport</code>: the plants and spaces the last import made, and when, so My plants can offer to undo it for a day; removed by the undo or by Keep, and not read once the day has passed.</li>
+    <li><code>cultifolio.lastUpdate</code>: when a corrected sheet last updated your plants, and how many, so My plants can offer to undo it for a day. What they held before is in your collection's own store, below.</li>
     <li><code>cultifolio.lastRestore</code>: when this device last restored a backup, so no plant or batch asks for a grower's report for 30 days after.</li>
     <li><code>cultifolio.frostAway</code>: the night's low the cold-night bar was put away at; it comes back for a colder night.</li>
     <li>An answer not yet said when your first plant comes within that month is read from the browser's own record, which asks nothing, and only once there is something of yours to keep, never for a visitor or in the example collection. Safari and Chrome answer by themselves, Firefox asks you, and no page waits for your answer.</li>
@@ -250,7 +251,7 @@
   </ul>
   <p class="store">in IndexedDB, the collection itself:</p>
   <ul class="rules">
-    <li><code>cultifolio</code>, your collection, and <code>cultifolio-staging</code>, a copy while a backup is being restored. With the collection <a href="/about/how#sealed">encrypted</a>, its key is kept in <code>cultifolio</code> only wrapped (the record <code>seal</code>), and <code>sealing</code> while it is being encrypted or decrypted.</li>
+    <li><code>cultifolio</code>, your collection, and <code>cultifolio-staging</code>, a copy while a backup is being restored. With the collection <a href="/about/how#sealed">encrypted</a>, its key is kept in <code>cultifolio</code> only wrapped (the record <code>seal</code>), and <code>sealing</code> while it is being encrypted or decrypted. The record <code>lastUpdate</code> holds what your plants held before a corrected sheet's update, so it can be undone for a day. It is encrypted with the collection, and never synced or in a backup.</li>
     <li><code>cultifolio-demo</code>, the example collection, is deleted by the first page after you leave it or, when another tab still has it open, as that tab lets it go, which the page says.</li>
     <li>One left by a tab closed without leaving is deleted by a later page when nothing in it is yours. Otherwise it is offered back on each page until you answer (open it, delete it, or not now), and deleted, answered or not, once nothing in it has changed for 30 days.</li>
     <li>A browser without Web Locks cannot tell an open example from a left one, so there one left by a tab closed without leaving is kept.</li>

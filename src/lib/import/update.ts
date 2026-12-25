@@ -12,7 +12,10 @@
  * - the fields an accession's plants share go to all of them, as the plant's own Edit sends them (`SHARED_FIELDS`);
  * - every plant's fields go in one commit. A plant changed since the review drew it is left out, and said.
  */
-import { collection } from '$lib/db/open';
+import { collection, vault } from '$lib/db/open';
+import { PAGE_IN_DEMO } from '$lib/db/demo';
+import { LAST_UPDATE_META } from '$lib/db/seal';
+import { LAST_UPDATE, UNDO_MS, type UpdateMark } from './undo';
 import { accNo, kindOf, PROV_LABEL, type Accession, type Provenance } from '$lib/db/types';
 import { parseName, speciesOf, tidyName, withoutSign, QUOTES } from '$core/names';
 import { SHARED_FIELDS, exChainOf, exChainText, identityOf, isItemLetter, itf2Problem, PROV_TYPE_LABEL, PROP_HISTORY_LABEL, ID_LEVEL_LABEL, type IdentFields, type IdLevel, type PropHistory, type ProvType } from '$core/identity';
@@ -323,7 +326,7 @@ function lineUpdate(r: ImportRow, a: Accession, ctx: UpdateCtx, held: Map<string
 /* ---------------------------------------------------------------- writing it ---------------------------------------------------------------- */
 
 type Stamps = Record<string, string | null>;
-/** An update as written: what each plant held before, and the stamps its fields had before and after, which say whether it was edited since. */
+/** An update as written: what each field it changed held before, and the stamps its fields had before and after, which say whether it was edited since. */
 export interface UpdateDone {
   plants: Array<{ id: string; no: string; group: string; before: Record<string, unknown>; from: Stamps; stamps: Stamps }>;
   /** Plants the review showed and this did not write, each with why. */
@@ -368,7 +371,10 @@ export function commitUpdate(plan: UpdatePlan): Promise<UpdateDone> {
       }
       const was = new Map(go.map((u) => [u.id, { before: record(u.id), from: stampsOf(u.id) }]));
       await writeAll(go.map((u) => ({ id: u.id, fields: { ...u.fields, ...(u.place && ids.has(u.place) ? { locationId: ids.get(u.place)! } : {}) } })));
-      out.plants = go.map((u) => ({ id: u.id, no: u.no, group: u.group, ...was.get(u.id)!, stamps: stampsOf(u.id) }));
+      out.plants = go.map((u) => {
+        const { before, from } = was.get(u.id)!, now = record(u.id);
+        return { id: u.id, no: u.no, group: u.group, before: Object.fromEntries([...new Set([...Object.keys(before), ...Object.keys(now)])].filter((k) => kept(k) && json(now[k]) !== json(before[k])).map((k) => [k, before[k] ?? null])), from, stamps: stampsOf(u.id) };
+      });
       void collection.saveSnapshot().catch(() => false);
     } catch (e) {
       out.failed = reason(e);
@@ -389,7 +395,7 @@ export function joinUpdates(first: UpdateDone, next: UpdateDone): UpdateDone {
   const plants = first.plants.filter((p) => !again.has(p.id));
   for (const p of next.plants) {
     const f = first.plants.find((x) => x.id === p.id);
-    plants.push(f && sameStamps(f.stamps, p.from) ? { ...p, before: f.before, from: f.from } : p);
+    plants.push(f && sameStamps(f.stamps, p.from) ? { ...p, before: { ...p.before, ...f.before }, from: f.from } : p);
   }
   return { ...next, plants, placeIds: [...new Set([...first.placeIds, ...next.placeIds])] };
 }
@@ -408,10 +414,38 @@ export function undoUpdate(done: UpdateDone): Promise<UpdateUndone> {
     const back = done.plants.filter((p) => !stay.has(p.group));
     const writes = back.map((p) => {
       const now = record(p.id);
-      return { id: p.id, fields: Object.fromEntries([...new Set([...Object.keys(now), ...Object.keys(p.before)])].filter((k) => kept(k) && json(now[k]) !== json(p.before[k])).map((k) => [k, p.before[k] ?? null])) };
+      return { id: p.id, fields: Object.fromEntries(Object.entries(p.before).filter(([k, v]) => json(now[k]) !== json(v))) };
     }).filter((w) => Object.keys(w.fields).length);
     if (writes.length) await writeAll(writes);
     const places = done.placeIds.length ? await collection.undoImport([], done.placeIds) : { places: 0, kept: [] };
     return { back: back.length, left: done.plants.filter((p) => stay.has(p.group)).map((p) => p.no), places: places.places, kept: places.kept };
   });
+}
+
+/* ---------------------------------------------------------------- its Undo, for a day ---------------------------------------------------------------- */
+
+/**
+ * The update kept for My plants to undo until a day has passed (round 401): the values in the collection's store, sealed
+ * with it, and the mark that says there is one. A later update takes its place, as a later import does an import's. False
+ * where this device could not keep it: Undo is then the import page's own, while it is open. The example's is never kept.
+ */
+export async function keepUpdate(done: UpdateDone): Promise<boolean> {
+  if (PAGE_IN_DEMO || !done.plants.length) return false;
+  const at = new Date().toISOString();
+  try {
+    await vault.setMeta(LAST_UPDATE_META, { at, done });
+    localStorage.setItem(LAST_UPDATE, JSON.stringify({ at, plants: done.plants.length } satisfies UpdateMark));
+    return true;
+  } catch { return false; }
+}
+/** The mark and the values both, once undone, once the grower keeps the update, or once the day has passed. */
+export async function forgetUpdate(): Promise<void> {
+  try { localStorage.removeItem(LAST_UPDATE); await vault.setMeta(LAST_UPDATE_META, null); } catch { /* the day ends it */ }
+}
+/** The last update undone from My plants; null where its values are not here any more. */
+export async function undoKept(m: UpdateMark): Promise<UpdateUndone | null> {
+  const k = await vault.getMeta<{ at: string; done: UpdateDone } | null>(LAST_UPDATE_META);
+  const r = k?.at === m.at && Date.now() - Date.parse(k.at) <= UNDO_MS ? await undoUpdate(k.done) : null;
+  await forgetUpdate();
+  return r;
 }

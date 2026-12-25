@@ -111,6 +111,18 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 401,
+    date: '2026-12-25',
+    reader: "A corrected spreadsheet's update can be undone for a day, and a cold figure that reads warm is no longer ranked.",
+    lines: [
+      "My plants offers to undo a sheet's update for a day, as it does an import. A plant edited since is left as it is.",
+      "The import says nothing changes until you press Update, and that new plants are added separately.",
+      "A low read partly over the sea, or from fewer than 12 records, is no longer ranked among other species.",
+      "\"About the genus\" no longer stops in the middle of a sentence, or on the heading of a list, for about 100 genera.",
+      "The page on how it works gives the threshold of Kew's risk model: 0.433, not one half."
+    ]
+  },
+  {
     n: 399,
     date: '2026-12-25',
     reader: "A corrected spreadsheet can now update the plants you already have, and a full review put right what it found.",
@@ -131,7 +143,8 @@ export const ROUNDS: readonly Round[] = [
     lines: [
       "A record low from a weather cell under 80% land says “reads warm” in browse, search, the front page, Today and the shared card.",
       "Compare says it under each cold figure, where it marked one of three.",
-      "The spreadsheet of a list has a column that says the same."
+      "The spreadsheet of a list has a column that says the same.",
+      "About 700 species gained cold figures, 655 of them a zone: their weather was read again at the corrected share of land."
     ]
   },
   {
