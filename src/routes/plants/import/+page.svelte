@@ -51,6 +51,13 @@
   let fileName = $state('');
   let sheet = $state<string[][] | null>(null);
   let header = $state(true);
+  /**
+   * The fields not found, open for a sheet with no header (every field is then matched by hand). Set as the header changes and
+   * no other time: drawn from the header, every redraw set it again, and the check's end shut it on a grower who had just
+   * opened it (round 396; the gate's r69p P5 in Firefox, 25 December).
+   */
+  let moreFields = $state(false);
+  $effect.pre(() => { moreFields = !header; });
   let mapping = $state<Mapping>({});
   let sheetMsg = $state('');
   let csvText = $state('');
@@ -633,7 +640,7 @@
       <div class="full fields" role="group" aria-label="Which column is which">
         {#each topFields as f (f)}{@render mapRow(f)}{/each}
       </div>
-      <details class="full" id="imp-more-fields" open={!header}><summary class="small">The {restFields.length} fields not found in this sheet</summary>
+      <details class="full" id="imp-more-fields" bind:open={moreFields}><summary class="small">The {restFields.length} fields not found in this sheet</summary>
         <div class="fields">{#each restFields as f (f)}{@render mapRow(f)}{/each}</div>
       </details>
       {#if dq}
