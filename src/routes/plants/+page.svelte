@@ -46,7 +46,7 @@
   import SelectMode from '$lib/ui/grow/SelectMode.svelte';
   import PlantsFoot from '$lib/ui/grow/PlantsFoot.svelte';
   import { backupReminder, hideNudge } from '$lib/ui/backup-reminder.svelte';
-  import { readOpen, openWords, type OpenImport, readImport, importedWords, forgetImport, touchedWords, touchedIn, readUpdate, updatedWords, undoneWords, LAST_UPDATE, type ImportMark, type UpdateMark } from '$lib/import/undo';
+  import { readOpen, openWords, type OpenImport, readImport, importedWords, forgetImport, touchedWords, touchedIn, readUpdate, endUpdate, updatedWords, undoneWords, LAST_UPDATE, type ImportMark, type UpdateMark } from '$lib/import/undo';
   import { backupLine, firstLineDue } from '$lib/ui/backup-since';
   import InstallButton from '$lib/ui/InstallButton.svelte';
   import { isIos } from '$lib/ui/grow/ios';
@@ -402,7 +402,7 @@
     } catch (e) { undoMsg = `The update was not undone: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`; }
     finally { undoBusy = false; updateAsk = false; }
   }
-  async function keepLastUpdate() { lastUpdate = null; await (await updateCode()).forgetUpdate(); }
+  async function keepLastUpdate() { endUpdate(); lastUpdate = null; await (await updateCode()).forgetUpdate(); }
   async function askUndoImport() {
     if (!lastImport || undoBusy) return;
     undoBusy = true;

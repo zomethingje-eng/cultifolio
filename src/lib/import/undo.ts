@@ -113,6 +113,15 @@ export function importedWords(m: ImportMark, here: (id: string) => boolean, toda
  */
 export const LAST_UPDATE = 'cultifolio.lastUpdate';
 export interface UpdateMark { at: string; plants: number }
+/**
+ * The offer ended, at once and with nothing to load (round 407): "Keep, and stop offering" waited for the update's code
+ * before it wrote anything, so a page left in that moment offered it again. The mark is blanked, not removed: a blank one
+ * is no offer, and tells the next visit that the old values are still to be cleared, should this page not get to it.
+ */
+export const BLANK_UPDATE = '{}';
+export function endUpdate(): void {
+  try { localStorage.setItem(LAST_UPDATE, BLANK_UPDATE); } catch { /* the day ends it */ }
+}
 export function readUpdate(now: number): UpdateMark | null {
   try {
     const m = JSON.parse(localStorage.getItem(LAST_UPDATE) ?? 'null') as UpdateMark | null;

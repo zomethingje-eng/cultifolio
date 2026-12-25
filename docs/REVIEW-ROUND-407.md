@@ -44,6 +44,8 @@ The misnamed freezing months are on /about/corrections (the reviewer's reply 106
 
 **Found by GitHub's gate (r87b 6, the iPhone engine).** After "Yours" the page scrolls up, and the species left, one the grower grows, came under the resting pointer: the site fetches a link's page ahead of a press, so the species was named to the server without one. While the results are narrowed to the grower's own species or the others, nothing in them is fetched ahead, nor in the lens. A reader who rested the pointer on a tile after "Yours" could have done the same before this round.
 
+**A fault of round 401, found by GitHub's gate** (r401b 2 failed, then passed on its retry). "Keep, and stop offering", under a sheet's update on My plants, wrote nothing until the update's code had loaded, so a page left in that moment offered the undo again. The offer is now ended in the press itself (`endUpdate`), and the next visit clears the old values if this one did not. The test holds the code back, so it fails every time on 9c0fe1ce.
+
 ## For /changes
 
 - A genus's and a region's page show the plants right after the opening lines, then the regions, then your own collection. A line above the plants takes you to the regions.

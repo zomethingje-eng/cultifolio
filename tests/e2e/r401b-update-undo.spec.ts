@@ -91,10 +91,15 @@ test('r401b 2: kept, it is no longer offered; a day later neither is it, and not
   await page.click('#imp-update-go');
   await expect(page.locator('#imp-updated')).toContainText('1 plant updated');
   await page.goto('/plants'); await ready(page);
+  // The page left before the update's code has come (round 407): the press holds all the same. On 9c0fe1ce the offer was
+  // back, as once in GitHub's run of that commit, where the reload was quicker than the code.
+  await page.route('**/_app/immutable/**', () => { /* never answered; dropped as the page goes */ });
   await line.getByRole('button', { name: 'Keep the update' }).click();
   await expect(line).toHaveCount(0);
+  await page.unroute('**/_app/immutable/**');
   await page.reload(); await ready(page);
   await expect(page.locator('a.accrow').first()).toBeVisible();
   await expect(line).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('cultifolio.lastUpdate'))).toBeNull(); // and the old values went with it
   await pot(page, /12 cm/);
 });

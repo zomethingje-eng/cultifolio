@@ -16,7 +16,7 @@
 import { collection, vault } from '$lib/db/open';
 import { PAGE_IN_DEMO } from '$lib/db/demo';
 import { LAST_UPDATE_META } from '$lib/db/seal';
-import { LAST_UPDATE, UNDO_MS, type UpdateMark } from './undo';
+import { BLANK_UPDATE, LAST_UPDATE, UNDO_MS, endUpdate, type UpdateMark } from './undo';
 import { accNo, kindOf, PROV_LABEL, type Accession, type Provenance } from '$lib/db/types';
 import { parseName, speciesOf, tidyName, withoutSign, QUOTES } from '$core/names';
 import { SHARED_FIELDS, exChainOf, exChainText, identityOf, isItemLetter, itf2Problem, PROV_TYPE_LABEL, PROP_HISTORY_LABEL, ID_LEVEL_LABEL, DEACC_LABEL, type DeaccReason, type IdentFields, type IdLevel, type PropHistory, type ProvType } from '$core/identity';
@@ -557,7 +557,11 @@ export async function keepUpdate(done: UpdateDone): Promise<boolean> {
 }
 /** The mark and the values both, once undone, once the grower keeps the update, or once the day has passed. */
 export async function forgetUpdate(): Promise<void> {
-  try { localStorage.removeItem(LAST_UPDATE); await vault.setMeta(LAST_UPDATE_META, null); } catch { /* the day ends it */ }
+  endUpdate();
+  try {
+    await vault.setMeta(LAST_UPDATE_META, null);
+    if (localStorage.getItem(LAST_UPDATE) === BLANK_UPDATE) localStorage.removeItem(LAST_UPDATE); // not a newer update's
+  } catch { /* the blank mark has the next visit clear the values */ }
 }
 /** The last update undone from My plants; null where its values are not here any more. */
 export async function undoKept(m: UpdateMark): Promise<UpdateUndone | null> {
