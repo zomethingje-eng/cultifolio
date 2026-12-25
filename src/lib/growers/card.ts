@@ -34,7 +34,7 @@ export const sinceWords = (r: Report): string | null => (r.since ? `${began(r)} 
 /**
  * The parts the report holds, in one order. Round 406: how long and where are joined only where the grower said how long
  * it has stood there, "from seed, 11 years on a windowsill". Else each is said apart, "from seed, acquired Sep 2015 · on
- * a windowsill now": until then "windowsill, eleven years" gave a windowsill the years the plant had been held.
+ * a windowsill when written" (the day of writing, not the reader's: nobody asks the grower again): until then "windowsill, eleven years" gave a windowsill the years the plant had been held.
  */
 export function cardTitle(r: Report): { name: string; rest: string } {
   const raised = r.raised ? raisedWords(r.raised) : '';
@@ -42,7 +42,7 @@ export function cardTitle(r: Report): { name: string; rest: string } {
   const list = (xs: Array<string | null>, by: string) => xs.filter(Boolean).join(by);
   const rest = r.stoodMonths
     ? list([raised, `${ageWords(r.stoodMonths)} ${place}`], ', ')
-    : list([list([raised, sinceWords(r)], ', '), r.status.state === 'lost' ? place : `${place} now`], ' · ');
+    : list([list([raised, sinceWords(r)], ', '), r.status.state === 'lost' ? place : `${place} when written`], ' · ');
   return { name: r.species.name, rest };
 }
 
@@ -144,6 +144,8 @@ export function factsLine(r: Report, temp: (c: number) => string): string[] {
   if (r.since && r.stoodMonths) out.push(sinceWords(r)!);
   const held = heldWords(r);
   if (held) out.push(held);
+  // The years in the place are never worked out from a record, so beside "From their record" the card says whose they are.
+  if (r.stoodMonths && r.basis === 'record') out.push(`how long ${r.subject === 'plant' ? 'it' : 'they'} stood there: their own answer`);
   const germ = germinationWords(r);
   if (germ) out.push(germ);
   if (r.count?.alive != null) out.push(`${r.count.alive} plant${r.count.alive === 1 ? '' : 's'}`);

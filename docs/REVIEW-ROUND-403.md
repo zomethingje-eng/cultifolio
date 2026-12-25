@@ -21,3 +21,5 @@ Two outside reviews of the live site, a second round by the same readers. Each p
 ## Tests
 
 `tests/unit/r403a-sheet-keeps-yours.test.ts` (ten) and `tests/e2e/r403b-sheet-and-beside.spec.ts` (five, one on a phone too). On a0e3518d, read from its code and not run there: 1, 5, 8 and 9 of the first and each of the second fail. Specs that waited for the Add button on a sheet with nothing new now read the summary.
+
+Live 25 December 2026, 19:49 UTC, with rounds 402 to 405: commit 3975987c, version d8807c9b-5b4d-4356-9074-cc589700ad4f, corpus 21e0746c5f955fb3; live check 27 of 27.

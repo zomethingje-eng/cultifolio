@@ -112,10 +112,17 @@ test('r406b 6: the title joins the years to the place only once the grower has a
   await page.locator('#m-since').fill('2015-09');
   await page.locator('#m-age').fill('11');
   let card = await toCard(page);
-  await expect(card.locator('.rtitle')).toHaveText('Copiapoa cinerea, acquired Sep 2015 · on a windowsill now');
+  await expect(card.locator('.rtitle')).toHaveText('Copiapoa cinerea, acquired Sep 2015 · on a windowsill when written');
   await expect(card).toContainText('Alive when written');
   await page.getByRole('button', { name: '‹ Back to the report' }).click();
+  // Longer there than held is asked beside the box, and nothing is changed for the grower (the reviewer's reply 106).
+  await page.locator('#r-stood').fill('14');
+  await page.locator('#r-preview').click();
+  await expect(page.locator('#r-stood-ask')).toHaveText('You say it stood there 14 years, and that you got it in Sep 2015. Which is right?');
+  await expect(page.locator('#r-stood')).toBeFocused();
+  await expect(page.locator('#r-stood')).toHaveValue('14');
   await page.locator('#r-stood').fill('11');
+  await expect(page.locator('#r-stood-ask')).toHaveCount(0);
   card = await toCard(page);
   await expect(card.locator('.rtitle')).toHaveText('Copiapoa cinerea, 11 years on a windowsill');
 });

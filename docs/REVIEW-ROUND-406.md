@@ -29,7 +29,7 @@ As one JSON document, as before, and no database is changed. Format 4 adds two o
 ## The title
 
 - **Answered:** "from seed, 11 years on a windowsill".
-- **Not answered:** "acquired Sep 2015 · on a windowsill now", each part only if known. A batch says "sown" or "started". A plant raised from seed says "acquired", where it said "Sown": its date is the day it was got, and a seedling may have been bought. A lost plant is not "now" anywhere.
+- **Not answered:** "acquired Sep 2015 · on a windowsill when written", each part only if known. A batch says "sown" or "started". A plant raised from seed says "acquired", where it said "Sown": its date is the day it was got, and a seedling may have been bought. A lost plant is not "now" anywhere.
 - **The chip** says "Alive when written" or "Lost". The years held are a fact in the line below: "held 11 years when written", "lost after 2 years".
 - The same words are in the page's title, the shared description, the copied text, the front page's card, the desk and My reports.
 
@@ -41,6 +41,13 @@ The words a report is chosen from (settings, water, sun, causes) are their own s
 
 - The record could sometimes say how long a plant has stood in its space, from its Moved lines. The form asks instead, as Design ruled, and does not suggest an answer.
 - If this round is put back after a format 4 report is posted, the older code shows its first box and not its second; the stored report keeps both.
+
+## The reviewer's reply 106 (25 December 2026): the words go in, with four changes
+
+- A title says "on a windowsill when written", not "now": it is read years later.
+- On a report from a record, the facts say "how long it stood there: their own answer", on the card and in the copied text, since those years are not from the record.
+- /about/posting says apart what is said from a record and what from memory.
+- The form asks "Which is right?" beside the box where the years in the place are more than a year longer than the years held (`src/lib/growers/stood.ts`). It changes neither. A grower whose plant stood in a place before it was theirs leaves the box empty.
 
 ## For /changes
 

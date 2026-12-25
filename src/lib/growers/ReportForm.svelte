@@ -41,6 +41,7 @@
   import { fromRecord, settingAlong, batchAlive, FORM_OPT_IN, type Chip } from './from-record';
   import { WATERS, SUNS, SUN_SETTINGS, type Water, type Sun } from './report';
   import { germinationWords, sizeWords } from './card';
+  import { stoodQuestion } from './stood';
   import { checkReport, REPORT_FORMAT, CAUSES, SETTINGS, RAISED, NEVER, type Report, type Setting, type Raised, type Cause } from './report';
   import { fromFlat, isSet, toFlat, problem as mediumProblem, type Medium } from '$core/medium';
   import MediumFields from '$lib/ui/grow/MediumFields.svelte';
@@ -416,6 +417,9 @@
   let nameDraft = $state(collection.grower?.name ?? '');
   let nameMsg = $state('');
   let msg = $state('');
+  /** Said beside the box for how long it has stood there, not at the form's foot. */
+  let stoodAsk = $state('');
+  $effect(() => { void stood; void mSince; void mAge; stoodAsk = ''; }); // asked again at the next press
   let busy = $state(false);
   let posted = $state<{ state: string; first: boolean; photo: string | null; slug: string | null; held: string | null } | null>(null);
   const signed = $derived(collection.grower?.name ?? null);
@@ -429,12 +433,15 @@
   });
 
   async function toPreview() {
-    msg = '';
+    msg = stoodAsk = '';
     const q = mediumProblem(medium, true);
     if (q) { msg = q.text; return goTo('r-med'); }
     if (!hemisphere) { msg = 'Say which hemisphere you grow in.'; return goTo('r-hemi'); } // round 256: taken to it, wherever it is
     if (memory && !mSetting) { msg = 'Say where it grew.'; return goTo('m-setting'); }
     if (memory && photoData && !/^\d{4}-\d{2}$/.test(mPhotoMonth)) { msg = 'Give the month the photograph was taken.'; return goTo('m-photo-month'); }
+    // The years in the place against the years held (the reviewer's reply 106, 4): asked beside the box, neither changed.
+    stoodAsk = stoodQuestion({ stoodMonths: report.stoodMonths, since: memory ? mSince : full?.since, heldMonths: memory && numberOf(mAge) != null ? Math.round(numberOf(mAge)! * 12) : null, until: (report.kind === 'loss' && (memory ? mLost : lostOn)) || today, batch: batch ? (full?.raised === 'seed' ? 'sown' : 'started') : null }) ?? '';
+    if (stoodAsk) return goTo('r-stood');
     // Kept with the name for the next report; the step does not wait for the write (the form holds it meanwhile).
     if (hemiChosen && hemiChosen !== collection.growerHemisphere) void collection.setGrower({ hemisphere: hemiChosen });
     if (!memory && !settingNow) { msg = 'Say where it grows: the record does not.'; return goTo('r-setting'); }
@@ -563,7 +570,8 @@
         <label class="field"><span>Where it grows {#if settingRead}<span class="faint">(from {plant ? "the plant's" : "the batch's"} space; change it if it is wrong)</span>{:else}<span class="faint">(the record does not say)</span>{/if}</span>
           <select id="r-setting" bind:value={settingChosen}>{#if settingRead}<option value="">{cap(settingWords(settingRead))}</option>{:else}<option value="" disabled>Choose…</option>{/if}{#each SETTINGS.filter((s) => s.k !== settingRead) as s (s.k)}<option value={s.k}>{cap(settingWords(s.k))}</option>{/each}</select></label>
       {/if}
-      <label class="field"><span>How long {past ? 'had' : batch ? 'have' : 'has'} {it} stood there? <span class="faint">(in years, optional)</span></span><input id="r-stood" type="number" inputmode="decimal" min="0" max="100" step="any" bind:value={stood} /></label>
+      <label class="field"><span>How long {past ? 'had' : batch ? 'have' : 'has'} {it} stood there? <span class="faint">(in years, optional)</span></span><input id="r-stood" type="number" inputmode="decimal" min="0" max="100" step="any" bind:value={stood} aria-describedby={stoodAsk ? 'r-stood-ask' : undefined} /></label>
+      {#if stoodAsk}<p class="bad small stoodask" role="alert" id="r-stood-ask">{stoodAsk}</p>{/if}
     </div>
     {#if memory && kind === 'growing'}
       <label class="check"><input id="m-alive" type="checkbox" bind:checked={mAlive} /> Still alive</label>
@@ -721,6 +729,7 @@
 
 <style>
   .rform { display: grid; gap: 10px; max-width: 34rem; }
+  .stoodask { grid-column: 1 / -1; margin: 0; }
   /* Round 172 (63.3): a message that stops the form reads as one, in the site's error colour (it was the body's ink). */
   #r-msg { color: var(--bad); font-weight: 600; }
   .sechead { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; }

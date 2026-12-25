@@ -25,3 +25,5 @@ The species page's script stood 140 bytes under its ceiling before the round. Th
 - A species read from fewer than 12 records has no rank among other species for any of its six figures. Until now it had none for cold alone. 8,543 species.
 - "Reads warm" now stands beside the record low everywhere a species page prints it out of sight of the warning, and Compare says why it leaves a cold row unmarked.
 - "59% of the year's rain" now says what it is a share of: the twelve typical months, not the page's yearly figure.
+
+Live 25 December 2026, 19:49 UTC, with rounds 402 to 405: commit 3975987c, version d8807c9b-5b4d-4356-9074-cc589700ad4f, corpus 21e0746c5f955fb3; live check 27 of 27.

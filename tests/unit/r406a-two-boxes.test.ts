@@ -17,6 +17,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { checkReport, type Report } from '$lib/growers/report';
 import { cardTitle, factsLine, heldWords, leadWords, reportText, shareTitle, shareWords, stateChip, wordParts } from '$lib/growers/card';
+import { stoodQuestion } from '$lib/growers/stood';
 import { latestRow } from '$lib/growers/latest-rows';
 
 vi.mock('$app/navigation', () => ({ beforeNavigate: () => {}, goto: async () => {}, invalidateAll: async () => {} }));
@@ -49,11 +50,11 @@ describe('2. the title', () => {
     expect(shareTitle(r({ stoodMonths: 7, raised: 'seed', setting: 'outdoors' }))).toBe('Copiapoa cinerea, from seed, 7 months outdoors');
   });
   it('else says each apart, and only what is known', () => {
-    expect(cardTitle(r()).rest).toBe('acquired Sep 2015 · on a windowsill now');
-    expect(cardTitle(r({ since: undefined })).rest).toBe('on a windowsill now');
-    expect(cardTitle(r({ raised: 'bought', setting: 'greenhouse' })).rest).toBe('bought as a plant, acquired Sep 2015 · in a greenhouse now');
-    expect(cardTitle(r({ subject: 'batch', raised: 'seed' })).rest).toBe('from seed, sown Sep 2015 · on a windowsill now');
-    expect(cardTitle(r({ subject: 'batch', raised: 'cutting' })).rest).toBe('from a cutting, started Sep 2015 · on a windowsill now');
+    expect(cardTitle(r()).rest).toBe('acquired Sep 2015 · on a windowsill when written');
+    expect(cardTitle(r({ since: undefined })).rest).toBe('on a windowsill when written');
+    expect(cardTitle(r({ raised: 'bought', setting: 'greenhouse' })).rest).toBe('bought as a plant, acquired Sep 2015 · in a greenhouse when written');
+    expect(cardTitle(r({ subject: 'batch', raised: 'seed' })).rest).toBe('from seed, sown Sep 2015 · on a windowsill when written');
+    expect(cardTitle(r({ subject: 'batch', raised: 'cutting' })).rest).toBe('from a cutting, started Sep 2015 · on a windowsill when written');
   });
   it('a plant raised from seed is said as acquired, not sown: a seedling may have been bought', () => {
     expect(cardTitle(r({ raised: 'seed' })).rest).toContain('acquired Sep 2015');
@@ -63,7 +64,7 @@ describe('2. the title', () => {
     expect(cardTitle(loss({ stoodMonths: 24 })).rest).toBe('2 years on a windowsill');
   });
   it('an older report from memory was asked "Since", and is said so', () => {
-    expect(cardTitle(r({ format: 3, basis: 'memory' })).rest).toBe('since Sep 2015 · on a windowsill now');
+    expect(cardTitle(r({ format: 3, basis: 'memory' })).rest).toBe('since Sep 2015 · on a windowsill when written');
   });
 });
 
@@ -82,7 +83,33 @@ describe('3. the years held', () => {
   });
   it('and the month it was got is said once: in the title, or among the facts', () => {
     expect(factsLine(r(), t)).toEqual(['held 11 years when written']);
-    expect(factsLine(r({ stoodMonths: 132 }), t)).toEqual(['acquired Sep 2015', 'held 11 years when written']);
+    expect(factsLine(r({ stoodMonths: 132 }), t)).toEqual(['acquired Sep 2015', 'held 11 years when written', 'how long it stood there: their own answer']);
+  });
+  it('the years in the place are said as the grower\'s own answer on a report from a record, on the card and in the copied text', () => {
+    const said = 'how long it stood there: their own answer';
+    expect(reportText(r({ stoodMonths: 132 }), { name: 'A', posted: '2026-12-25', url: 'u', temp: t })).toContain(said);
+    expect(factsLine(r({ stoodMonths: 132, basis: 'memory' }), t)).not.toContain(said);
+    expect(factsLine(r(), t)).not.toContain(said);
+    expect(factsLine(r({ stoodMonths: 132, subject: 'batch', raised: 'seed' }), t)).toContain('how long they stood there: their own answer');
+  });
+});
+
+describe('3a. longer in the place than held is asked, and changed for no one', () => {
+  const q = (o: Partial<Parameters<typeof stoodQuestion>[0]>) => stoodQuestion({ stoodMonths: 132, since: '2020-06', until: '2026-12-25', batch: null, ...o });
+  it('names both answers', () => {
+    expect(q({})).toBe('You say it stood there 11 years, and that you got it in Jun 2020. Which is right?');
+    expect(q({ since: '', heldMonths: 48 })).toBe('You say it stood there 11 years, and that you held it 4 years. Which is right?');
+    expect(q({ batch: 'sown' })).toBe('You say they stood there 11 years, and that they were sown in Jun 2020. Which is right?');
+  });
+  it('only past a year apart, and only where both are said', () => {
+    expect(q({ stoodMonths: 90 })).toBeNull(); // held 78 months: twelve apart
+    expect(q({ stoodMonths: 91 })).not.toBeNull();
+    expect(q({ since: null })).toBeNull();
+    expect(q({ stoodMonths: undefined })).toBeNull();
+    expect(q({ since: '2015-09-10' })).toBeNull();
+  });
+  it('a loss is counted to the day it was lost', () => {
+    expect(q({ stoodMonths: 60, until: '2022-06-01' })).toContain('5 years');
   });
 });
 

@@ -52,7 +52,7 @@ test('r142b 1: a report from a plant\'s record: chips, the first-time sheet, the
   await page.locator('#g-name-go').click();
   const pv = page.locator('#report-preview');
   await expect(pv).toContainText('This is the whole report');
-  await expect(pv.locator('.rcard')).toContainText('Copiapoa cinerea, from seed, acquired May 2023 · in a greenhouse now');
+  await expect(pv.locator('.rcard')).toContainText('Copiapoa cinerea, from seed, acquired May 2023 · in a greenhouse when written');
   await expect(pv.locator('.rcard')).not.toContainText('no colder than'); // left out, so not posted
   await expect(page.locator('#never-list')).toHaveText('Your town or coordinates, plant numbers, sources and prices, your notes, your other plants.');
   await page.locator('#r-post').click();
@@ -88,7 +88,7 @@ test('r142b 2: a report from memory: the chips by hand, and nothing written to a
   await page.locator('#g-name').fill('Memory Writer');
   await page.locator('#g-name-go').click();
   await expect(page.locator('#report-preview .rcard')).toContainText('From memory');
-  await expect(page.locator('#report-preview .rcard')).toContainText('Welwitschia mirabilis, from seed · on a windowsill now');
+  await expect(page.locator('#report-preview .rcard')).toContainText('Welwitschia mirabilis, from seed · on a windowsill when written');
   await page.locator('#r-post').click();
   await expect(page.locator('#report-posted')).toContainText('Posted.');
 });

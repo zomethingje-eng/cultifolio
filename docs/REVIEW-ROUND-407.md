@@ -40,6 +40,8 @@ It stays in sight on the way down a page. The hiding, what followed it (the Comp
 
 "Remove", under a comparison on a phone, was broken over two lines beside a long name. It stands on one.
 
+The misnamed freezing months are on /about/corrections (the reviewer's reply 106). They began in round 72, 16 October 2026 (7de1c533). Checked with it: no other sentence reads months counted from 1 as from 0 (every call of `monthNames` and every month list read), and the words were on the species page and on Compare alone, not in the feed, the page's description, the share card or the labels.
+
 ## For /changes
 
 - A genus's and a region's page show the plants right after the opening lines, then the regions, then your own collection. A line above the plants takes you to the regions.

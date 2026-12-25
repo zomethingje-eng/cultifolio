@@ -10,3 +10,5 @@ Design's reply 21 confirmed the box "Plants you already have", and noted that th
 ## Tests
 
 `tests/unit/r402a-import-line.test.ts` (six) and `tests/e2e/r402b-import-line.spec.ts` (one, on a phone too). On 4bdf79f7, read from its code and not run there: each fails.
+
+Live 25 December 2026, 19:49 UTC, with rounds 402 to 405: commit 3975987c, version d8807c9b-5b4d-4356-9074-cc589700ad4f, corpus 21e0746c5f955fb3; live check 27 of 27.
