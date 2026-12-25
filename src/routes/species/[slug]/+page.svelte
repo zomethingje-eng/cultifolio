@@ -89,7 +89,8 @@
   import { temp, deltaT, rain, tempUnit, rainUnit, cToF, mmToIn, fixed, ruleRain } from '$core/units';
   import { FOG_RAIN_MM } from '$lib/ui/ref/six-answers';
   import { drawNear, drawAll, keepForOffline } from '$lib/map/near';
-  import { fewRecords, fewRecordsSentence, tooFewForZone, tooFewWords, fromRecords } from '$core/few-records';
+  import { fewRecords, fewRecordsSentence, tooFewForZone, tooFewWords } from '$core/few-records';
+  import { lowNoteOf, lowTail } from '$core/low-note';
   import { coarseSentence } from '$core/coarse';
   import { rangeCaption, UNITS_NOTE } from '$lib/ui/ref/range-words';
   import { srcWords, count } from '$lib/ui/ref/src-words';
@@ -714,7 +715,7 @@
   const gReports = $derived(data.growers?.cards?.length ?? 0);
   const gGuide = $derived(!!data.growers?.guide);
   /** Round 161 (the look hand-off's 55 d): the habitat's figures set beside three of the growers' tiles; none without a climate. */
-  const growHabitat = $derived(d.climate.status === 'ok' ? { rain: rain(d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0), u), fog: (d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0)) < FOG_RAIN_MM, low: d.climate.extremes ? [temp(d.climate.extremes.minAbs, u, 1), fromRecords(d.climate.records)].filter(Boolean).join(' ') : null, years: d.climate.extremes?.years ?? null , read: ((l) => (l ? sourceLineText(l) : undefined))(sourceLineOf(sixPropsOf(d)?.src)) } : null);
+  const growHabitat = $derived(d.climate.status === 'ok' ? { rain: rain(d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0), u), fog: (d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0)) < FOG_RAIN_MM, low: d.climate.extremes ? `${temp(d.climate.extremes.minAbs, u, 1)}${lowTail(d.climate.records, isPartSea(d.climate.landFraction))}` : null, years: d.climate.extremes?.years ?? null , read: ((l) => (l ? sourceLineText(l) : undefined))(sourceLineOf(sixPropsOf(d)?.src)) } : null);
   /** Round 160: the genus's species that hold a habitat climate, for the band on a page with none. */
   const genusClimate = $derived(data.genusClimate ? { name: genusName, n: data.genusClimate, href: '#s-related' } : null);
   const genusExcerpt = $derived(data.genusRecord?.summary ? firstSentences(data.genusRecord.summary.text, 3) : null);
@@ -815,7 +816,7 @@
         asCultigen,
         record:
           d.climate.status === 'ok' && d.climate.extremes
-            ? { lowC: d.climate.extremes.minAbs, year: lowYear(d.climate.extremes.minAbs, d.climate.extremes.lows), frost: frostWording(d.climate.extremes, d.climate.landFraction), from: fromRecords(d.climate.records) }
+            ? { lowC: d.climate.extremes.minAbs, year: lowYear(d.climate.extremes.minAbs, d.climate.extremes.lows), frost: frostWording(d.climate.extremes, d.climate.landFraction), from: lowNoteOf(d.climate) }
             : null,
         seasonLead: seasonRow?.plain?.closed ?? null,
         site: site.current ? (site.current.name ?? 'your location') : null,
@@ -1268,7 +1269,7 @@
     {/if}
     <details class="figures" id="one-chart-fold">
       <summary>The year as one chart</summary>
-    <Late name="Climograph" props={() => ({ name: d.name.scientific, south: sheet.year?.south ?? null, shift: myShift, ask: askSide, climate: { areas: !!coarse, months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, cells: okClimate().cells, extremes: okClimate().extremes ?? null } })} /><!-- named: round fifty-eight; the accessibility review; its calendar named, round sixty -->
+    <Late name="Climograph" props={() => ({ name: d.name.scientific, south: sheet.year?.south ?? null, shift: myShift, ask: askSide, climate: { areas: !!coarse, months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, cells: okClimate().cells, extremes: okClimate().extremes ?? null, lowNote: lowNoteOf(okClimate()) } })} /><!-- named: round fifty-eight; the accessibility review; its calendar named, round sixty -->
     </details>
     {#if glance}
       <!-- The year's reading by the rain and temperature rules, and the months of rain, in a fold (round 158). -->
@@ -1931,6 +1932,7 @@
     .sindex a.on .ixn { font-weight: 600; }
     .sindex a.on { box-shadow: inset 3px 0 0 var(--accent); }
     .sindex .ixf { color: var(--ink3); font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 55%; }
+    .sindex a[href='#hardiness'] .ixf { max-width: none; } /* round 404: "from 3 records, reads warm" is not cut */
   }
   /* "Your plants" can be one line before the collection opens ("Add one · related species") and two after ("One in
      your record · Add another · ..."), and the brief and the verbs stand under it. Two lines' room from the first paint

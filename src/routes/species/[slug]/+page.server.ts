@@ -9,6 +9,8 @@ import { guideForSpecies } from '$lib/server/guides';
 import { error, redirect, isHttpError } from '@sveltejs/kit';
 import { getDossier, resolveSlug, corpusNow, getGenus, product, searchAnswer, kewHolders } from '$lib/server/dossiers';
 import { placesOf, POSITIONS_FILE, type Positions } from '$dossier/positions';
+import { saidPlaces } from '$lib/ui/ref/position-words';
+import { tooFewForZone } from '$core/few-records';
 import { saysBrowse } from '$lib/browse/load.server';
 import { synonymAsk, nameFromSlug, authorsOf, sharedNameMessage, placedElsewhere, type SynonymAnswer } from '$lib/server/synonyms';
 import { lookupOf, addressOf, mergedHolder, type Lookup } from '$lib/server/lookup';
@@ -386,7 +388,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // Round 361: the cut points of the six figures, one small file of the corpus; without it (an index made before round 356,
   // or a read that failed) the page draws no bars and says nothing of them.
   const [speciesRead, genusRead, redList, lists, positions] = await Promise.all([speciesCards(platform, key), siblingKeys.size ? genusLive(platform, genus, [...siblingKeys] as string[]) : Promise.resolve({}), getRedList(platform, fetch, key, c), getLists(platform, fetch, key, c), d.climate.status === 'ok' ? product<Positions>(c, platform, fetch, POSITIONS_FILE).catch(() => null) : null]);
-  const places = placesOf(positions, d);
+  const places = saidPlaces(placesOf(positions, d), d.climate.status === 'ok' ? tooFewForZone(d.climate.records) : null);
   const growerCards = speciesRead?.cards ?? null;
   const g = guideForSpecies({ name: d.name.scientific, family: d.name.family ?? null });
   // Shown once posting is open (the editor's secret set), or where reports or a guide exist: before then the section would

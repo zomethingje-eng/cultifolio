@@ -84,6 +84,10 @@ export interface BrowseView {
   sorts: { grownc?: string; grown?: string; az: string; low?: string; night?: string };
   /** Round 202 (77.11): in an order by the record low or the night, how many results have no such figure and follow, A to Z. */
   sortUnplaced: number;
+  /** Round 404: in the order by the record low, how many of the results have one with no rank and follow the others. */
+  lowsLast: number;
+  /** Round 404: the names of the regions ticked, a region's page's own among them. */
+  regions: string[];
   partSea: number;
   /** Round 202 (77.1): where a long ordered list can be jumped to, each a label and its page. */
   jumps: Link[];
