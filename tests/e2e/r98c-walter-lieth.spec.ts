@@ -19,7 +19,7 @@ test('r98c 1: the diagram under the reading, its arid months the reading\'s @pho
   await expect(fig).toHaveCount(1);
   const reading = (await sec.locator('p.wl').textContent()) ?? '';
   const desc = (await fig.locator('desc').textContent()) ?? '';
-  const m = /arid in (.+?), where/.exec(reading);
+  const m = /arid in (.+?), in the habitat/.exec(reading);
   if (m) expect(desc).toContain(`Arid, the rain curve under the temperature curve, in ${m[1]}.`);
   else expect(desc).toContain('No arid month');
   // Its two curves, and an area for each run of arid months.

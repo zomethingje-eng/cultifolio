@@ -65,7 +65,8 @@ test('r106c: every figure and source the species page held before the reorder is
     // A figure is the same figure with or without a space before its unit ("22 °C" in a card, "22°C" in a line).
     const flat = (xs: string[]) => new Set(xs.map((x) => x.replace(/\s/g, '')));
     const has = flat(now[slug].figs);
-    expect([...flat(b.figs)].map((x) => standsFor(slug, x)).filter((x) => !has.has(x)), `${slug}: figures gone`).toEqual([]);
+    // "-20 observations" was the end of a day ("asked 2026-10-20") read with the word after it, not a figure; the day is the reader's own since round 395.
+    expect([...flat(b.figs)].filter((x) => !/^-\d\dobservations$/.test(x)).map((x) => standsFor(slug, x)).filter((x) => !has.has(x)), `${slug}: figures gone`).toEqual([]);
     expect(b.srcs.filter((x) => !now[slug].srcs.includes(x)), `${slug}: sources gone`).toEqual([]);
   }
   // The lengths, before and after, for the record (docs/REVIEW-ROUND-106.md).

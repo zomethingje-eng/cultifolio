@@ -32,7 +32,7 @@ test('r188b 1: the Taxon, its parents, its registers and its trail, as the page 
   expect([genus.name, genus.taxonRank, genus.url]).toEqual(['Copiapoa', 'genus', 'https://cultifolio.com/genus/copiapoa']);
   expect((genus.parentTaxon as Node).name).toBe('Cactaceae');
   // the trail: the page's own links, then the page
-  const trail = await page.locator('.spcrumb .trail a').evaluateAll((as) => as.map((a) => [a.textContent!.trim(), new URL((a as HTMLAnchorElement).href).pathname]));
+  const trail = await page.locator('.spcrumb .trail a').evaluateAll((as) => as.map((a) => [a.textContent!.trim().replace(/^[\d,]+ species in /, ''), new URL((a as HTMLAnchorElement).href).pathname]));
   expect(crumbs.itemListElement.map((c) => [c.name, new URL(c.item).pathname])).toEqual([...trail, ['Copiapoa cinerea', '/species/copiapoa-cinerea']]);
   // every sameAs is a register link the page shows
   const shown = await page.locator('[data-fold="s-registers"] .namecols .links a').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));

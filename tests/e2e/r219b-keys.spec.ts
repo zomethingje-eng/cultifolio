@@ -137,6 +137,7 @@ test('r219b 5: the month table heads each row with its month and says what a ran
 
   await page.goto('/compare?s=copiapoa-cinerea,copiapoa-humilis');
   await ready(page);
+  await page.locator('details.figs > summary').first().click(); // round 396: the figures drawn are folded under their chart
   const tbl = page.getByRole('region', { name: 'The year, overlaid: the figures' }).locator('table');
   await expect(tbl.locator('tbody tr')).toHaveCount(12);
   await expect(tbl.locator('caption')).toContainText('CHELSA');

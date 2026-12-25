@@ -156,3 +156,17 @@ A town comes first; the coordinates are in a fold. The answer stands beside the 
 - Compare shows rain by month, the height where each plant grows, and how many records its climate is read from.
 - The import offers a species for an everyday name, and still files nothing by itself.
 - The privacy page says where Cloudflare's check may appear.
+
+## After the first gate (25 December 2026)
+
+GitHub's run on 9ff1c4a6 failed eight tests. Six held words the rounds had changed on purpose (r87 look 9, r98c 1, r106c,
+r188b 1, r219b 5, r372a 5) and now hold the new ones. One found a promise not kept: Questions must say its answer as the
+page it links does, and /about/how said the coastal result in other words (r196b 4); it says the same sentence now. Two
+found a page that had grown:
+
+- **The front page on a phone** had three lines where it had two ("No grower's report is published yet." came in front),
+  5 px past the first screen's room (r379a 1). While no report is published a phone leaves out "Information to grow by, not
+  instructions." there; the heading below the figures says it.
+- **The trail at 360 px** ran to a third line beside a grower's report chip ("2 species in *Copiapoa*"; r364a 1, where another
+  test's report was on the shared server). Beside a chip, that one or "You grow", a phone's trail is the names alone. No page
+  has a report today.

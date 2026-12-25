@@ -185,7 +185,7 @@ test('r87 look 9: the species page has its trail, its other names and its facts,
   await noThirdParty(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await expect(page.locator('.spcrumb')).toContainText('Cactaceae › Copiapoa › 1 of 2');
+  await expect(page.locator('.spcrumb')).toContainText('Cactaceae › 2 species in Copiapoa');
   await expect(page.locator('.idcard .also')).toHaveText('Also called Echinocactus cinereus.');
   const facts = page.locator('dl.whatlist');
   await expect(facts.locator('dt')).toHaveText(['Family', 'Described by', 'Native to', 'Life form', 'Group', 'Your plants']);

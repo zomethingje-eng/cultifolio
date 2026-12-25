@@ -12,6 +12,13 @@ test('r364a 1: the trail is whole at 390 and 360 px, and the row is no taller th
   for (const width of [390, 360]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/species/copiapoa-cinerea'); await ready(page);
+    // Round 396: a grower's report puts its chip beside the trail; GitHub's shared server had one (another file posts it),
+    // and "2 species in Copiapoa" ran to a third line at 360 px. Drawn here where the server holds none.
+    await page.locator('.spcrumb').evaluate((e) => {
+      if (e.querySelector('.gchip')) return;
+      const c = e.appendChild(document.createElement('a')); c.className = [...e.classList].filter((x) => x.startsWith('s1') || x.startsWith('svelte')).join(' ') + ' gchip'; c.href = '#s-growers';
+      const s = c.appendChild(document.createElement('span')); s.textContent = '1 report';
+    });
     const r = await page.locator('.spcrumb .trail').evaluate((e) => {
       const row = e.closest('.crumbrow')!, sw = row.querySelector('.viewsw')!;
       // The letters' own boxes: the links' tap areas (44 px, drawn past the line) are inside the scroll size and are not text.
