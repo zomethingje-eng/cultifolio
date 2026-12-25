@@ -257,6 +257,8 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
     // only where the index holds it (round eighty-seven, stage 2): an index of before has none, and the list says so.
     sorts: { ...(a.grown.state === 'none' ? {} : { grownc: href({ sort: 'grownc', at: 0 }), grown: href({ sort: 'grown', at: 0 }) }), az: href({ sort: 'az', at: 0 }), ...(p.lows ? { low: href({ sort: 'low', at: 0 }) } : {}), ...(nights ? { night: href({ sort: 'night', at: 0 }) } : {}) },
     sortUnplaced: a.sortUnplaced,
+    lowsLast: a.lowsLast,
+    regions: a.query.r.map((code) => regionOf(code)!.label),
     partSea: a.partSea,
     jumps: a.jumps.map((j) => ({ label: j.letter ?? facetWords(a.query.sort === 'night' ? 'night' : 'cold', j.band!, u), href: href({ at: j.at }), on: j.at === a.query.at })),
     lows: !!p.lows,

@@ -38,6 +38,7 @@
   import { rowAbout, rowRun } from './row-run';
   import { lowTail } from '$core/low-note';
   import { SEASON_HEAD } from '$core/season-key';
+  import { lowOrderWords } from './words';
   import { facetWords, type FacetKey } from './habitat-filters';
 
   let { view, heading = true, actions, lens }: { view: BrowseView; heading?: boolean; /** A seam for more actions on a view. */ actions?: Snippet; /** The collection lens of an entrance page (C8). */ lens?: LensState } = $props();
@@ -278,6 +279,8 @@
       </span>
     </div>
 
+    <!-- Round 404: in the order by the record low, where each is read, and which follow the others. -->
+    {#if view.query.sort === 'low' && view.sorts.low && view.total > view.sortUnplaced && view.query.view !== 'map'}<p class="wide" id="bv-low-order">{lowOrderWords(view.regions, view.query.only, view.lowsLast, view.total - view.sortUnplaced)}</p>{/if}
     <!-- Round 202 (77.11): in a cold order, the species with no such figure are said, not passed over (rule 2). -->
     {#if view.sortUnplaced && view.total && view.query.view !== 'map'}<p class="wide" id="bv-sort-unplaced">{fmt(view.sortUnplaced)} of these {view.sortUnplaced === 1 ? 'has' : 'have'} no {view.query.sort === 'night' ? "coldest month's night" : 'record low'} in the index and {view.sortUnplaced === 1 ? 'follows' : 'follow'}, A to Z.</p>{/if}
     <!-- Round 202 (77.1): a way to jump within a long ordered list. -->

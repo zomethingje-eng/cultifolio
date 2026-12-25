@@ -30,7 +30,7 @@ test('r182b 2: the halves of the year are runs, never "Jan to Dec"', async ({ pa
   const t = (await fold.innerText()).replace(/\s+/g, ' ');
   expect(t).toMatch(/The (warmer six months|wet months)/);
   expect(t).not.toMatch(/Jan to Dec|January to December/);
-  expect(t).toMatch(/\d+% of the year's rain/);
+  expect(t).toMatch(/\d+% of the twelve typical months' rain/);
 });
 
 test('r182b 3: in °F and inches the brief says "inches" and the rule\'s threshold with its own figure; a true minus', async ({ page }) => {

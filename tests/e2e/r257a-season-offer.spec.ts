@@ -57,7 +57,7 @@ test('r257a 1: wet summers are offered as rest months, said as the habitat\'s ra
   const offer = box.locator('#season-suggested');
   await expect(offer).toContainText('Not set.', { timeout: 20_000 });
   await expect(offer).toContainText('wet summers, by the rain rule of its page');
-  await expect(offer).toContainText("At its habitat 77% of the year's rain falls in June to September");
+  await expect(offer).toContainText("At its habitat 77% of the twelve typical months' rain falls in June to September");
   await expect(box).toContainText("That is the habitat's rain, not this plant.");
   await expect(box.locator('#season-state')).toHaveText('not set');
   for (const w of ['grower', 'Suggested', 'growing season']) await expect(box).not.toContainText(w); // the heading's "Growing season" is the grower's setting

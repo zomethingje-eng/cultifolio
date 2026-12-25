@@ -62,7 +62,7 @@ export interface SeasonSuggestion {
   rule: 'rain';
   /** The months it grows in, for the reader, as the species page says them. */
   grow: number[];
-  /** The share of the year's rain those months carry, a whole percent, as the species page says it: the rule takes the months that reach 70%, and most carry more (round 394; every plant's page said 70%). */
+  /** The share of the twelve typical months' rain those months carry, a whole percent, as the species page says it: the rule takes the months that reach 70%, and most carry more (round 394; every plant's page said 70%). */
   share: number;
 }
 
@@ -92,13 +92,13 @@ export const seasonWords = (s: Season): string => (s === 'winter' ? 'a winter-gr
 
 /** The habitat's rain behind an offer, in the species page's words (round 257: "wet summers", never a growing season). */
 export function ruleWords(s: SeasonSuggestion): string {
-  return `At its habitat ${s.share}% of the year's rain falls in ${runs(s.grow)}, here: wet ${s.season === 'winter' ? 'winters' : 'summers'}, by the rain rule of its page.`;
+  return `At its habitat ${s.share}% of the twelve typical months' rain falls in ${runs(s.grow)}, here: wet ${s.season === 'winter' ? 'winters' : 'summers'}, by the rain rule of its page.`;
 }
 
 /** The habitat's rain where an offer waits on the reader's hemisphere (round 380): its own months, its side named; null where nothing waits. */
 export function seasonAsk(year: Year | null | undefined, readerLat: number | null | undefined): string | null {
   if (!year || !sideUnknown(year, readerLat) || !suggestSeason(year, year.south ? -1 : 1)) return null;
-  return `At its habitat ${shareOf(year)}% of the year's rain falls in ${runs(year.growMonths)} (${year.south ? 'southern' : 'northern'} hemisphere): wet ${year.grow === 'winter' ? 'winters' : 'summers'}, by the rain rule of its page. Say which hemisphere you grow in to see these as your months.`;
+  return `At its habitat ${shareOf(year)}% of the twelve typical months' rain falls in ${runs(year.growMonths)} (${year.south ? 'southern' : 'northern'} hemisphere): wet ${year.grow === 'winter' ? 'winters' : 'summers'}, by the rain rule of its page. Say which hemisphere you grow in to see these as your months.`;
 }
 
 /** Why the page offers nothing, in the habitat's terms (round 257; OUTSIDE 103, item 2): under 120 mm, or spread rain; null otherwise. */

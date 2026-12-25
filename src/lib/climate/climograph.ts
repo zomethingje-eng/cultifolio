@@ -27,6 +27,8 @@ export interface ClimoInput {
   extremes?: { minAbs: number; maxP99: number; years: number } | null;
   /** Round 108 (`$core/coarse`): the climate rests on areas around records placed only to within 30 km, not grid cells, and is said so. */
   areas?: boolean;
+  /** Round 404: what the lowest night carries (`lowNoteOf`): "reads warm", "from 3 records" or both; empty for neither. */
+  lowNote?: string;
 }
 
 export interface Tick {
@@ -167,7 +169,14 @@ export function climograph(c: ClimoInput, width = 720, units: Units = METRIC): C
   // whole panel (round eighty-four; the phone review's P1).
   const narrow = plotW < 420;
   const deg = (v: number) => temp(v, units, 1).replace(/\s°[CF]$/, '°');
-  const minLabel = c.extremes ? (narrow ? `${deg(c.extremes.minAbs)} lowest night` : `${deg(c.extremes.minAbs)} lowest night in ${c.extremes.years} years, NASA POWER`) : '';
+  // Round 404: with "reads warm" or "from 3 records" after it, the longest form that fits the panel; the key names the mark.
+  const minLabel = (() => {
+    if (!c.extremes) return '';
+    const d = deg(c.extremes.minAbs), years = `${d} lowest night in ${c.extremes.years} years`, note = c.lowNote;
+    if (!note) return narrow ? `${d} lowest night` : `${years}, NASA POWER`;
+    const forms = [`${years}, NASA POWER, ${note}`, `${years}, ${note}`, `${d} lowest night, ${note}`, `${d} ${note}`];
+    return forms.slice(narrow ? 2 : 0).find((t) => extW(t) <= edge - left) ?? forms[3];
+  })();
   // One name for the hot day, the legend's (round eighty-six; review W's W9): the chart said "99th-percentile day", the
   // phone's drawing "hot day, 1 in 100" and the legend "1-in-100 hot day", three names on one chart.
   const maxLabel = c.extremes ? (narrow ? `${deg(c.extremes.maxP99)} 1-in-100 hot day` : `${deg(c.extremes.maxP99)} 1-in-100 hot day, NASA POWER`) : '';
@@ -242,7 +251,7 @@ export function climograph(c: ClimoInput, width = 720, units: Units = METRIC): C
       : `Mean daily high from ${temp(c.months[dayLo].tmax, units)} in ${at(days, false)} to ${temp(c.months[warmest].tmax, units)} in ${at(days, true)}; mean nightly low from ${temp(c.months[coldest].tmin, units)} in ${at(nights, false)} to ${temp(c.months[nightHi].tmin, units)} in ${at(nights, true)}. The cold quarter, ${MONTHS[q0]} to ${MONTHS[(centre + 1) % 12]}, is the three months around the coldest month's mean nightly low${coldTies.length < 2 || coldTies.length >= 12 ? '' : coldRun != null ? `, centred on the ${coldTies.length} months in a row that tie for it` : `, around the first of the ${coldTies.length} months that tie for it`}. `) +
     (dry ? `${dryLabel(units)[0].toUpperCase()}${dryLabel(units).slice(1)} of rain.` : `${rainF(rainYear, units)} of rain in the median year (the twelve monthly medians added), ${wettest}.`) +
     (hasBand ? ` The bands show the 10th to 90th percentile across ${c.cells} ${c.areas ? 'areas' : 'habitat cells'}.` : c.cells > 1 ? ` The ${c.cells} ${c.areas ? 'areas' : 'habitat cells'} agree to within rounding.` : '') +
-    (c.extremes ? ` Over ${c.extremes.years} years at a typical spot in the range (NASA POWER) the absolute minimum was ${temp(c.extremes.minAbs, units, 1)} and the 1-in-100 hot day (the 99th-percentile day) ${temp(c.extremes.maxP99, units, 1)}; neither is dated to a month.` : '') +
+    (c.extremes ? ` Over ${c.extremes.years} years at a typical spot in the range (NASA POWER) the absolute minimum was ${temp(c.extremes.minAbs, units, 1)}${c.lowNote ? ` (${c.lowNote})` : ''} and the 1-in-100 hot day (the 99th-percentile day) ${temp(c.extremes.maxP99, units, 1)}; neither is dated to a month.` : '') +
     (strip ? ` Beneath: ${has('dli') ? 'daily light integral' : ''}${has('dli') && has('rh') ? ' and ' : ''}${has('rh') ? 'relative humidity' : ''} through the year, each on its own scale.` : '');
 
   return {

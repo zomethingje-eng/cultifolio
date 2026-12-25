@@ -14,9 +14,9 @@ for (const [width, height] of [[390, 844], [1280, 900]] as const) test(`r361b 1:
   const cards = page.locator('dl.six .card');
   const barred = cards.filter({ has: page.locator('.pbar') });
   expect(await barred.count()).toBeGreaterThan(3);
-  await expect(page.locator('#six-bars')).toContainText('species with a habitat climate here');
+  await expect(page.locator('#six-bars')).toContainText('species with a habitat climate from 12 or more records');
   const said = (await page.locator('dl.six .m-rain .pbar + .vh').textContent())!.trim();
-  expect(said).toMatch(/^Wetter than (fewer than 1|\d{1,2}) in 100 species with a habitat climate here\. [\d,]+ species counted\.$/);
+  expect(said).toMatch(/^Wetter than (fewer than 1|\d{1,2}) in 100 species with a habitat climate from 12 or more records\. [\d,]+ species counted\.$/);
   const rain = await openSix(page, 'rain');
   await expect(rain.locator('#among-rain')).toHaveText(said);
   await closeSix(page, 'rain');

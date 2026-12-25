@@ -62,7 +62,7 @@ describe('68.6, 68.14, 68.22: the two halves of the year in words', () => {
       }
       // The half's rain as its share of the year, never a second year's total.
       expect(h).not.toMatch(/of the year's \d/);
-      expect(h).toMatch(/\d+% of the year's rain/);
+      expect(h).toMatch(/\d+% of the twelve typical months' rain/);
     }
   });
 });

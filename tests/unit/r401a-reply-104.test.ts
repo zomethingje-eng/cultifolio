@@ -108,13 +108,13 @@ describe('the cold rank, the list left off, and the genera read again', () => {
     const as = (x: Record<string, unknown>) => ({ ...d, climate: { ...d.climate, ...x } }) as never;
     const whole = as({ landFraction: 1, records: 40 });
     expect(figuresOf(whole)!.cold).not.toBeNull();
-    for (const x of [{ landFraction: 0.58, records: 40 }, { landFraction: 1, records: 11 }]) {
-      expect(figuresOf(as(x))!.cold).toBeNull();
-      expect(figuresOf(as(x))!.rain).not.toBeNull(); // the rest is ranked as before
-    }
+    const sea = figuresOf(as({ landFraction: 0.58, records: 40 }))!;
+    expect(sea.cold).toBeNull();
+    expect(sea.rain).not.toBeNull(); // the rest is ranked as before
+    expect(figuresOf(as({ landFraction: 1, records: 11 }))).toBeNull(); // round 404: none of the six under 12 records
     const t = new PositionsTally();
     for (const x of [{ landFraction: 1, records: 40 }, { landFraction: 0.58, records: 40 }, { landFraction: 1, records: 11 }]) t.add(as(x));
-    expect([t.table()!.of.cold.n, t.table()!.of.rain.n]).toEqual([1, 3]);
+    expect([t.table()!.of.cold.n, t.table()!.of.rain.n]).toEqual([1, 2]);
   });
   it('6. a list\'s heading', () => {
     const cases: Array<[string, string]> = [

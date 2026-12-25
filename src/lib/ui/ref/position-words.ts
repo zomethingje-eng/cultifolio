@@ -4,25 +4,41 @@
  * stops at 99 (`$dossier/positions`), it names the figure it ranks where the card shows more than one, and it gives its own
  * count of species, since fewer have a zone than have a climate. A place is a count of places, never a judgement of the
  * plant.
+ *
+ * Round 404: a climate read from fewer than 12 records is neither ranked nor counted (`least` in the table), so the words
+ * give the count of those that are. A table made before the round has no `least` and counted them: its words are as they were. The words
+ * are made by the page's server (`saidPlaces`), so the page's script carries none of them.
  */
 export type Place = { at: number; n: number };
-export type Places = { climates: number; of: Partial<Record<'cold' | 'heat' | 'rain' | 'light' | 'air' | 'ground', Place>> };
+export type Places = { climates: number; /** The fewest records a counted climate rests on; absent in a table that counted every one. */ least?: number; of: Partial<Record<'cold' | 'heat' | 'rain' | 'light' | 'air' | 'ground', Place>> };
 type K = keyof Places['of'];
 
 const n = (x: number) => x.toLocaleString('en-GB');
+const those = (least?: number) => (least ? `species with a habitat climate from ${least} or more records` : 'species with a habitat climate here');
 const MORE: Record<Exclude<K, 'cold'>, string> = { heat: 'Hotter', rain: 'Wetter', light: 'Brighter', air: 'More humid', ground: 'Higher' };
 /** What is ranked, said where the card's own words do not say it alone. */
 const BY: Partial<Record<K, string>> = { light: ', by its yearly average', air: ', by its yearly average' };
 
-export function placeWords(k: K, p: Place): string {
+export function placeWords(k: K, p: Place, least?: number): string {
   const of = p.at < 1 ? 'fewer than 1 in 100' : `${n(p.at)} in 100`;
   const counted = ` ${n(p.n)} species counted.`;
   if (k === 'cold') return `Its coldest nights are milder than ${of} species with a habitat zone here.${counted}`;
-  return `${MORE[k]} than ${of} species with a habitat climate here${BY[k] ?? ''}.${counted}`;
+  return `${MORE[k]} than ${of} ${those(least)}${BY[k] ?? ''}.${counted}`;
 }
 
 /** The line under the six: what a bar is, and among how many species. */
 export function barsLine(p: Places): string {
   const cold = p.of.cold, ground = p.of.ground;
-  return `The bar under each figure shows where this plant’s habitat sits among the ${n(p.climates)} species with a habitat climate here${cold && cold.n !== p.climates ? `; for cold, the ${n(cold.n)} with a habitat zone` : ''}${ground && ground.n !== p.climates ? `; for height, the ${n(ground.n)} with one on record` : ''}.`;
+  return `The bar under each figure shows where this plant’s habitat sits among the ${n(p.climates)} ${those(p.least)}${cold && cold.n !== p.climates ? `; for cold, the ${n(cold.n)} with a habitat zone` : ''}${ground && ground.n !== p.climates ? `; for height, the ${n(ground.n)} with one on record` : ''}.`;
+}
+
+/** In the line's place on a page whose climate rests on too few records for a rank (round 404). */
+export const noBarsLine = (records: number): string => `No bar under these figures: ${records} record${records === 1 ? ' is' : 's are'} too few to rank them among other species.`;
+
+/** What the page draws: the line under the six, and each bar's place with its words. */
+export type SaidPlaces = { line: string; of: Partial<Record<K, { at: number; words: string }>> };
+/** `few`: the page's records where they are too few for a rank; null with neither a place nor that reason (nothing is drawn). */
+export function saidPlaces(p: Places | null, few: number | null): SaidPlaces | null {
+  if (!p) return few == null ? null : { line: noBarsLine(few), of: {} };
+  return { line: barsLine(p), of: Object.fromEntries((Object.entries(p.of) as Array<[K, Place]>).map(([k, x]) => [k, { at: x.at, words: placeWords(k, x, p.least) }])) };
 }
