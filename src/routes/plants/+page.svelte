@@ -780,7 +780,9 @@
   {/if}
 {/if}
 {#if drawnWith === false}<div class="keepbelow">{@render keepLines()}</div>{/if}
-<PlantsFoot />
+<!-- With the list and not before it, as everything here (round 400): drawn as the collection opened, Wanted stood 229 px higher
+     for a moment, and a press on "Add a note" as the list came in was lost (r60 9, on its retry alone in Firefox). -->
+{#if opened}<PlantsFoot />{/if}
 </div>
 </div>
 

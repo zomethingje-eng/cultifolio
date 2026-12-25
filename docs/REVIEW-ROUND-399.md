@@ -43,6 +43,8 @@ Every one of 73,372 pages was read through the site's own code. The climate figu
 - **Mended as a page is served** (`src/lib/dossier/served-mends.ts`; the stored pages are as their sources gave them): "a synonym of" the page's own name, on 84 pages, where WFO holds the name twice; "Published in Unknown (XXXX)" on 32; codes left in 40 papers' titles and 9 pages' credits; a count of papers below the number listed, on 12; "Canary Is.." with two full stops, on 781; and English names that are none ("VIBPRU", "Acanthaceae", "Cascading Bean<!--"), on 12.
 - **Left as the source has it:** Bulbine vanwijkiae's family in Kew's file, papers dated 2027, and English names that are Spanish or French, for which there is no safe rule.
 
+**The upload.** The update went live on 25 December 2026 at 05:47 UTC (version cda7c277) and its pages at 05:54 UTC (corpus 1c93b239cc9c2a08), live check 27 of 27 after each. 317 pages changed, 18 kinds of change over every field, each with a cause and none a figure; 2,231 genera have a new quotation, 1,680 of them their first.
+
 ## Tests
 
 `tests/unit/r399a-small-mends.test.ts`, `r399b-import-update.test.ts`, `r399b-import-undo-parts.test.ts`, `r399c-pot-undo-backup.test.ts`, `r399e-quote-about.test.ts`; `tests/e2e/r399b-import-update.spec.ts`, `r399d-review.spec.ts`. Changed for the new words: r79f, r107a and r107b, r394a, smoke-2, r74-spaces, formats-doc; for the new rules: r70a, r110b, r69p. r85q also reads the two settings a backup left out.
