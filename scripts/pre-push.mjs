@@ -16,11 +16,16 @@
 // session's build ran two tests out of time. It waits up to 45 minutes (PC_LEASE_WAIT_MIN), then refuses the push and says
 // who holds the PC: it never runs beside, and never passes a push it did not check. Each run's part of the log ends
 // with an "=== end" line, so one run's lines are not read as another's.
+//
+// Round 408: each check has a time limit, 15 minutes (PRE_PUSH_MAX_MIN), three times what the unit suite takes. On 25
+// December a test's program hung as it closed and the push waited 46 minutes on it, saying nothing. Past the limit what
+// is still running is named, it is stopped, and the push is refused.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { take } from './pc-lease.mjs';
+import { runLimited } from './run-limited.mjs';
 
 const MARK = join(tmpdir(), 'cultifolio-gate-running.json');
 // Every run's whole output kept (15 December: the first push through the hook failed one unit test that passed on the
@@ -73,19 +78,21 @@ if (process.platform === 'win32') {
   const key = Object.keys(env).find((k) => k.toUpperCase() === 'PATH') ?? 'PATH';
   env[key] = `${join(env.SystemRoot ?? 'C:\\Windows', 'System32')};${env[key] ?? ''}`;
 }
-const run = (what, args) => {
+const maxMin = Math.max(0.01, Number(process.env.PRE_PUSH_MAX_MIN) || 15);
+const run = async (what, args) => {
   say(what);
   const t = Date.now();
-  const r = spawnSync(npx, args, { encoding: 'utf8', maxBuffer: 1 << 28, shell: process.platform === 'win32', env });
-  const out = `${r.stdout ?? ''}${r.stderr ?? ''}`;
+  const r = await runLimited(npx, args, { limitMs: maxMin * 60_000, shell: process.platform === 'win32', env });
+  const out = r.out;
   appendFileSync(LOG, out);
+  if (r.cut) say(`${what}: stopped after ${maxMin} minutes, still running then:\n${r.cut.map((l) => `    ${l.slice(0, 300)}`).join('\n')}`);
   if (r.status !== 0) console.log(out.split(/\r?\n/).filter((l) => /FAIL|✗|×|AssertionError|Error:|❯ tests|Test Files|Tests /.test(l)).slice(0, 40).join('\n'));
   say(`${what}: ${r.status === 0 ? 'passed' : 'FAILED'} (${Math.round((Date.now() - t) / 1000)} s)`);
   return r.status === 0;
 };
 // As `npm run check` does: a fresh worktree has no .svelte-kit/ until svelte-kit sync writes it, and svelte-check then
 // reads no tsconfig (round 281's own first push, 15 December).
-if (!run('svelte-kit sync', ['svelte-kit', 'sync'])) end(1, 'push refused: svelte-kit sync failed');
-if (!run('svelte-check', ['svelte-check', '--tsconfig', './tsconfig.json', '--threshold', 'error'])) end(1, 'push refused: svelte-check has errors');
-if (!run('the unit tests', ['vitest', 'run', '--reporter=dot'])) end(1, 'push refused: a unit test failed');
+if (!await run('svelte-kit sync', ['svelte-kit', 'sync'])) end(1, 'push refused: svelte-kit sync failed');
+if (!await run('svelte-check', ['svelte-check', '--tsconfig', './tsconfig.json', '--threshold', 'error'])) end(1, 'push refused: svelte-check has errors');
+if (!await run('the unit tests', ['vitest', 'run', '--reporter=dot'])) end(1, 'push refused: a unit test failed');
 end(0, `svelte-check and the unit tests passed: pushing (the whole output: ${LOG})`);
