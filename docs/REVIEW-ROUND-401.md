@@ -16,3 +16,7 @@ Found on the way: the line for an import on My plants could be drawn a moment af
 ## Tests
 
 `tests/unit/r401a-reply-104.test.ts` (seven) and `tests/e2e/r401b-update-undo.spec.ts` (two, on a phone too); `r361a` and `r399b` read the new words. On ccff912b, read from its code and not run there: each new test fails.
+
+## Live
+
+Main 4bdf79f7, version ffdb5341-e916-45b2-8f37-54e8bf77408e, 25 December 2026, 13:12 UTC; a strict pass with no retry; live check 27 of 27. The pages at 13:08 UTC, corpus 14cacb6442dd2df5: 139 genera read again, 99 quotations on a whole sentence and 40 still cut; no other genus and no species page changed; 44,010 species ranked for cold (52,644 before), the number that show a zone.

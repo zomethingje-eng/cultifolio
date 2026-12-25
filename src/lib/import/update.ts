@@ -48,7 +48,8 @@ export interface PlantUpdate {
 }
 /** Lines that update nothing, and why. `adding`: they are in the review as new plants. */
 export interface LeftLine { lines: number[]; no: string; why: string; adding?: boolean }
-export interface UpdatePlan { changed: PlantUpdate[]; same: number; left: LeftLine[]; makes: string[][] }
+/** `whose`: a line with the number of one plant or more here, by its key: a plant the grower has, or another plant's number. */
+export interface UpdatePlan { changed: PlantUpdate[]; same: number; left: LeftLine[]; makes: string[][]; whose: Map<string, 'mine' | 'other'> }
 
 export interface UpdateCtx {
   /** The plants held: removed ones left out. */
@@ -181,6 +182,33 @@ export function namesToAsk(rows: ImportRow[], plants: Accession[]): string[] {
   return [...out];
 }
 
+/** Whose number the line gives (round 402; the reviewer's reply 105). Undefined where the plant was removed, or the reference has not said whether two names are one species. */
+function whoseLine(r: ImportRow, here: Accession[], ctx: UpdateCtx): 'mine' | 'other' | undefined {
+  if (!here.length) return undefined;
+  const byId = r.recordId ? ctx.plants.find((x) => x.id === r.recordId) : undefined;
+  const mine = here.filter((a) => otherPlant(r, a, ctx.checks) === null);
+  if (mine.length) return byId && !here.some((a) => a.id === byId.id) ? 'other' : 'mine';
+  if (here.every((a) => plantNames(a).includes(plain(r.name)))) return 'other'; // one species, another cultivar or cross
+  const c = ctx.checks.get(checkKey(r.name));
+  return !c || c.s === 'unchecked' ? undefined : 'other';
+}
+
+/**
+ * What the review says of the lines left out because a plant here holds their number, where the box under it says what
+ * differs (round 402; Design's reply 21, the reviewer's reply 105). A line is for a plant, not one itself; a number another
+ * plant holds is said apart; `rest` are the lines neither is known of, or that are being added, which the page says as before.
+ */
+export function alreadySaid<R extends { key: string; line: number; drop?: boolean }>(rows: readonly R[], u: UpdatePlan): { words: string[]; rest: R[] } {
+  const by = (w: 'mine' | 'other') => rows.filter((r) => r.drop && u.whose.get(r.key) === w);
+  const mine = by('mine'), other = by('other'), words: string[] = [];
+  if (mine.length) {
+    const one = mine.length === 1, refused = u.left.some((x) => !x.adding && x.lines.some((l) => mine.some((r) => r.line === l)));
+    words.push(`${one ? 'One line is for a plant' : `${mine.length} lines are for plants`} you already have, so ${one ? 'it is' : 'they are'} not added again. ${u.changed.length ? 'What differs is below.' : refused ? 'The box says why nothing is updated.' : 'Nothing the sheet gives differs.'}`);
+  }
+  if (other.length) words.push(other.length === 1 ? 'One line gives a number that another plant here holds, so it is not added. The box says which.' : `${other.length} lines give numbers that other plants here hold, so they are not added. The box says which.`);
+  return { words, rest: rows.filter((r) => !mine.includes(r) && !other.includes(r)) };
+}
+
 /** What the sheet would change on the plants here. Nothing is written. */
 export function planUpdate(rows: ImportRow[], ctx: UpdateCtx): UpdatePlan {
   const held = byNumber(ctx.plants);
@@ -188,6 +216,7 @@ export function planUpdate(rows: ImportRow[], ctx: UpdateCtx): UpdatePlan {
   const lines = new Map<string, ImportRow[]>();
   for (const r of rows) if (r.number?.trim()) { const k = numberKey(r.number); (lines.get(k) ?? lines.set(k, []).get(k)!).push(r); }
   const left: LeftLine[] = [];
+  const whose: UpdatePlan['whose'] = new Map();
   /** Each plant matched, with what its line gives and where that differs. */
   const matched: Array<{ r: ImportRow; a: Accession; gives: Record<string, unknown>; u: PlantUpdate }> = [];
   for (const [k, rs] of lines) {
@@ -195,6 +224,7 @@ export function planUpdate(rows: ImportRow[], ctx: UpdateCtx): UpdatePlan {
     const no = rs[0].number!.trim();
     const adding = rs.every((r) => ctx.adding?.has(r.key));
     const leave = (why: string) => left.push({ lines: rs.map((r) => r.line), no, why, ...(adding ? { adding } : {}) });
+    for (const r of rs) { const w = whoseLine(r, here, ctx); if (w) whose.set(r.key, w); }
     if (!here.length) { if (gone.has(k) && !adding) leave('that plant was removed here'); continue; }
     if (here.length > 1) { leave(`${here.length} plants here have that number, so it does not say which`); continue; }
     if (rs.length > 1) { leave('the sheet gives that number more than once, so it does not say which line is right'); continue; }
@@ -237,7 +267,7 @@ export function planUpdate(rows: ImportRow[], ctx: UpdateCtx): UpdatePlan {
   }
   changed.sort((x, y) => (x.line ?? Infinity) - (y.line ?? Infinity) || 0);
   left.sort((x, y) => x.lines[0] - y.lines[0]);
-  return { changed, same, left, makes: placesToMake([...new Set(changed.map((u) => u.place).filter((p): p is string => !!p))], ctx.places) };
+  return { changed, same, left, whose, makes: placesToMake([...new Set(changed.map((u) => u.place).filter((p): p is string => !!p))], ctx.places) };
 }
 
 /** A field written on a plant's update: its value now, and the two as the page says them. */

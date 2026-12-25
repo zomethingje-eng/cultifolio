@@ -47,6 +47,8 @@ export function genusPassedBy(prev: string | undefined, force: boolean, known?: 
   if (!known) return true;
   const r = JSON.parse(prev!) as GenusRecord;
   if (s.status === 'ok' && r.summary?.text.trimEnd().endsWith('…') && r.at < CUTS_READ) return false;
+  // A last sentence that announces a list by "including these", kept by round 401's reader (Drymaria), is read once more (round 402).
+  if (s.status === 'ok' && /\bincluding these\b[^.]*\.$/u.test(r.summary?.text ?? '')) return false;
   return s.status === 'none' ? r.detail === NO_GENUS_ARTICLE : !!r.summary && aboutGenus(r.summary.text, r.genus, known.family, known.epithets);
 }
 

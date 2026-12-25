@@ -62,7 +62,7 @@ export function sentenceCut(text: string): { text: string; cut: boolean } {
  */
 function beforeList(t: string): string | null {
   const body = t.replace(/[\s:]+$/u, ''), from = sentenceEnds(body).filter((e) => e < body.length).pop() ?? 0, last = body.slice(from).trim();
-  const announces = /\b(?:following|these species|as follows|listed below)\b|^(?:Species|They|It|Its species) (?:include|includes|are)$/u.test(last);
+  const announces = /\b(?:following|these species|as follows|listed below|including these)\b|^(?:Species|They|It|Its species) (?:include|includes|are)$/u.test(last);
   if (announces) return from && last.length <= 130 && !/\b(?:native|endemic|both|found|occur)\b/.test(last) ? body.slice(0, from).trim() : null;
   return /[\p{Ll}\d)]$/u.test(body) && /\b(?:is|are|was|were|has|have|contains?|includes?|comprises?|consists?|accepts?|recogni[sz]es?)\b/.test(last) && !/\b(?:including|includes?|such as|contains?|are|is|by|of|and|or|the|characters)$/.test(body) ? `${body}.` : null;
 }
