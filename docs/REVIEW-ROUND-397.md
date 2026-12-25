@@ -19,7 +19,7 @@ No figure was wrong. The records read, the climates and the maps are the same wi
 | Had it put back from the live page, because they cite the same file under the same key | 7,671 |
 | Held, to be built again with this round's builder | 10 |
 
-Of the 10 held, 6 cite no file or another file than the live page, and 5 read a new name with 2,000 records or more. One page is in both lists.
+7,671 and 6 make the 7,677. The other 4 of the 10 are held for another reason: they read a new name with 2,000 records or more and do not say how many GBIF holds. Three of the four never had the line; the fourth (*Eriophorum gracile*) had it put back for its first name and still lacks it for the new one.
 
 ## What changed
 
@@ -32,6 +32,33 @@ Of the 10 held, 6 cite no file or another file than the live page, and 5 read a 
 ## What is left as it is
 
 A key with records in two files still has no count: it would take every record number of the key held in memory to count each once. If a page had a count and comes to this, the guard says it.
+
+## Every field of every page, before the upload (the reviewer's reply 102)
+
+The first comparison of round 391 read the figures and the photographs, not every field, so it did not show the lost line. All 24,319 pages (24,329 less the 10) were compared again with the live ones over every field: 277 kinds of change. Each was tested page by page against the cause beside it. No page shows a change without one, so none was held for it.
+
+| What changed | Pages | Why |
+|---|---|---|
+| The land share of the weather cell | 13,866 | Counted on the map, not from 25 points (round 391) |
+| The place, its position, height, cell and region's name | 2,613 | Its cell is under 80% land by the counted share, or its figures were set aside for height, or the typical places were read for the first time |
+| No elevation given | 17 | The new place's cell stands below sea level (the Caspian lowland, the Jordan valley) or on a shore, where the land's mean is not known; the rule is round 391's |
+| Cold and heat figures, kept or set aside | 2,793 | The place, the share, or the page's records changed |
+| Zone and band, in the file | 4,243 | The same; a zone is no longer stored for a cell under 80% land, where the page already showed none |
+| The other typical places (how many, their coldest, middle and mildest) | 14,969 | The counted share decides which of them count, and the cells read since fill the gaps |
+| The day the place was chosen, and whether it was kept | 23,843 | Round 374's record of it, written at each build |
+| Records, range counts, map marker, datasets, class, months, rain, snow, frost change, ecoregions | 763 | They read records under more names of the plant (or leave to its own page a name that is another's) |
+| A first habitat climate | 21 | Records found under those names |
+| The GBIF row's words | 785 | It names those other keys; 565 then cite two sources of different days, and give each its own |
+| Kew's or GBIF's form of a name | 3 | *Viola fennica*, *Iris kopetdagensis*, *Dryopteris slossoniae*: cited as Kew cites them, as 5,547 live pages are |
+| Three photographs more | 1 | *Pulicaria paludosa*, from another of its names |
+| "Kept by the build of ...", "asked ...", for a source this build did not ask | all | The day of the build |
+| The mark that another species' page holds the same photograph | 143 | The index writes it, after the build; read again after the index, before the upload |
+
+**The final counts,** from the pages that go up: 424 lose their cold figures and 380 only their zone; 502 gain cold figures and 813 a zone.
+
+**One of the 98** stands over 2 °C from the middle of its typical places: *Tillandsia mooreana*, 3.0 °C where the middle is 5.2. The rule took the nearest to the middle of those that can be read, so no other is nearer.
+
+This comparison is a step of every rebuild from now on.
 
 ## Tests
 
