@@ -10,6 +10,7 @@
  * 4. /api/dossier says why a page gives no zone (`whyNoZone`), for few records and for a part-sea cell.
  * On 47006675: 1 FAILED on astrophytum-asterias, 2 on the species of 11 records.
  */
+import { whyNoLow } from '$lib/ui/grow/no-low';
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { FRONT_PAIR } from '$lib/ui/front-pair';
@@ -50,5 +51,11 @@ describe('r396d: no example rests on few records', () => {
     expect(whyNoZone({ climate: { ...c, landFraction: 0.6 } })).toMatch(/under 80% land/);
     expect(whyNoZone({ climate: c, hardiness: {} })).toBeNull();
     expect(whyNoZone({ climate: { ...c, extremes: null, records: 3 } })).toBeNull();
+  });
+  it('5. Today says why it has no cold figure for a species, in every case', () => {
+    const ex = { minAbs: 4, minP01: 5, maxP99: 30, years: 44, frostDaysPerYear: 0, lapseAppliedM: 0 };
+    expect(whyNoLow({ status: 'ok', extremes: ex })).toBeNull();
+    expect(whyNoLow({ status: 'ok', extremesStatus: 'sea' })).toMatch(/mostly sea/);
+    for (const c of [{ status: 'ok', extremesStatus: 'lapse' }, { status: 'ok', extremes: ex, extremesStatus: 'lapse' }, { status: 'ok', extremesStatus: 'refused' }, { status: 'ok', extremesStatus: 'coarse' }, { status: 'ok' }, { status: 'none' }, { status: 'pending' }, undefined]) expect(whyNoLow(c)).toMatch(/^[A-Z].*\.$/);
   });
 });

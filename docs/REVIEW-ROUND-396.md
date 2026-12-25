@@ -142,6 +142,7 @@ A town comes first; the coordinates are in a fold. The answer stands beside the 
 - **Compare:** each chart's twelve months stand closed under "The figures drawn", both alike.
 - **The month table on a phone** slides a column at a time, so no heading is cut through where it rests. The table never slid the page: r395c 3 now holds that, and the picture 513 px wide was the table's box captured whole.
 - **The page slid 8 px in a narrow window.** Looking for the table's slide found another: with a scrollbar in the window, a species page's photograph, tabs and bands were as wide as the window and the scrollbar together. They reach the page's own margin now, at every width from 320 to 1,280 px (r395c 6).
+- **Today says when it has no cold figure (the reviewer's reply 101).** Under the forecast it lists the plants whose habitat's coldest night is above the night to come. A plant whose species has no such figure was left out without a word whenever another plant was listed, and 422 species lose theirs with round 391. It is named now, "No cold figure for this species", with the reason one press away (r396e).
 - **"No longer held…" keeps the focus.** Reached from Record, the box did not have it 2 times in 30, and 10 in 40 on a busy PC: it was drawn up to a quarter of a second after the press, and the focus had looked for it once and given up. `focusNext` now waits for what it is to focus, a second at most.
 - **On the list:** "umbrela tree" gives a magnolia where most mean *Heptapleurum*.
 

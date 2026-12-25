@@ -5,7 +5,7 @@
     {
       "day": "2026-12-24",
       "page": null,
-      "what": "The share of a coastal weather cell that is land was counted too high, so some pages read their cold in a cell that is mostly sea.",
+      "what": "The share of a coastal weather cell that is land was counted too high, so some pages read their cold in a cell that is mostly sea. About 420 pages lost their cold figures and 380 their hardiness zone; about 400 gained cold figures and 720 a zone.",
       "whose": "site",
       "done": "fixed",
       "round": 391

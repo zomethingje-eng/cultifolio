@@ -101,6 +101,7 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/lib/ui/StateNote.svelte', cls: 'why', at: 'parked', sel: '#waiting-notice details.why' },
   { file: 'src/routes/today/+page.svelte', cls: 'why howdecides', at: 'today', sel: '#how-today' },
   { file: 'src/routes/today/+page.svelte', cls: 'nights', at: 'today', sel: '#frost details.nights' },
+  { file: 'src/lib/ui/grow/FrostPlants.svelte', cls: 'nocold', at: 'today', sel: '#frost-nocold', unreached: 'Drawn only for a plant whose species has no cold figure; pressed by tests/e2e/r396e-no-cold.spec.ts' },
   { file: 'src/lib/ui/grow/CalendarExport.svelte', cls: 'cal', at: 'today', sel: '#calendar' },
   { file: 'src/lib/ui/NotChecked.svelte', cls: 'nc', at: 'today', sel: '#frost details.nc' }, // inside the nights, after they are opened above
   // Round 204: the collection lens's plants, next door and its notes, behind "Your plants here" so the lens holds its room.

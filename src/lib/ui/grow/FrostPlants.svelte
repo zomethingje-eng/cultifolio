@@ -16,6 +16,7 @@
   import { units } from '$lib/ui/units.svelte';
   import { temp } from '$core/units';
   import { frost } from '$lib/ui/frost.svelte';
+  import { whyNoLow } from './no-low';
   import PlantWho from './PlantWho.svelte';
 
   let { low, date }: { low: number; date: string } = $props();
@@ -44,6 +45,15 @@
     }
     return out.sort((x, y) => y.rec - x.rec);
   });
+  /** Reply 101: the species no figure can be set beside the forecast for, each once, with why: never left out without a word. */
+  const without = $derived.by(() => {
+    const out = new Map<string, { name: string; page: boolean; why: string }>();
+    for (const a of sheets ? outdoors : []) {
+      const slug = speciesSlug(a.taxonName), s = sheets!.get(slug), why = whyNoLow(s?.climate);
+      if (why) out.set(slug, { name: a.taxonName, page: !!s, why });
+    }
+    return [...out].sort((x, y) => (x[1].name < y[1].name ? -1 : 1));
+  });
   // Round 311: the listed plants' species' sheets, for the line's span of days read (only what the list shows).
   const listedSheets = $derived(sheets ? [...new Set(rows.map((r) => speciesSlug(r.a.taxonName)))].map((k) => sheetReadRow(sheets!.get(k))) : []);
   const u = $derived(units.current);
@@ -70,6 +80,13 @@
     {:else if sheets}
       <p class="small muted" id="frost-plants-none">No plant in a space not marked indoors has a habitat whose coldest night on record is above the forecast low of {temp(low, u, 1)}{outdoors.some((a) => { const c = sheets?.get(speciesSlug(a.taxonName))?.climate; return c?.status !== 'ok' || !c.extremes || !!c.extremesStatus; }) ? ' (among those whose habitat has a record low; some have none)' : ''}.</p>
     {/if}
+    {#if without.length}
+      <details class="nocold" id="frost-nocold">
+        <summary>No cold figure for {without.length === 1 ? 'this species' : `${without.length} of your species`}: {without.slice(0, 3).map(([, w]) => w.name).join(', ')}{without.length > 3 ? ` and ${without.length - 3} more` : ''}</summary>
+        <ul>{#each without as [slug, w] (slug)}<li>{#if w.page}<a href="/species/{slug}">{w.name}</a>{:else}{w.name}{/if}: {w.why}</li>{/each}</ul>
+        <p class="small muted">The forecast is set beside nothing for {without.length === 1 ? 'it' : 'them'} here. That says nothing of whether the night is safe.</p>
+      </details>
+    {/if}
   </div>
 {/if}
 {#if frost.nearNight() && frost.outside !== false}
@@ -82,6 +99,8 @@
 
 <style>
   .fp { margin: 10px 0 0; }
+  .nocold { margin: 6px 0; }
+  .nocold summary { font-size: var(--fs-sm); padding: 6px 0; cursor: pointer; }
   ul { margin: 4px 0; padding-left: 18px; font-size: var(--fs-sm); }
   li { margin: 2px 0; overflow-wrap: anywhere; }
   .small { font-size: var(--fs-sm); }

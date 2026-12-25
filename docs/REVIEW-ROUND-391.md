@@ -13,7 +13,7 @@ A page's cold figures come from a weather cell of NASA POWER, about 50 km across
 - **Names under a plant's own autonym.** GBIF files records of *Sanguisorba minor* under the key of *Sanguisorba minor* subsp. *minor*, which is the plant itself. They are read as the plant's.
 - **The lists of the other GBIF keys** were made again for every page, for the first time since the reference passed 49,000 species. 36 names the list had held before were refused in the remaking, because GBIF files them under a species that has a page of its own by now; they were put back, since Kew's file holds each as the plant of the page that read it. The build had shown it: *Pulicaria paludosa* fell from 1,053 cells to 343 and was held by the quarter rule, not written.
 - **Two downloads beside the main one**, 66,696 and 55,913 records, for the keys it had not asked for (DOI 10.15468/dl.smy3jc and 10.15468/dl.vybup5). A page that reads one cites it.
-- **The public correction** is on /about/corrections.
+- **The public correction** is on /about/corrections, with its size. /about/how says large lakes count as land, and /about/data that the deposit of 24 December holds the old figures (the reviewer's reply 101).
 
 ## What the pages show
 
