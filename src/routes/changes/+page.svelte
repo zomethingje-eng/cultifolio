@@ -11,8 +11,8 @@
    * the letter up…": which letter).
    *
    * Round 405: the page was one list of every round. It opens with the rounds that ask a reader to look at their own
-   * records (`check`) and those that moved printed figures (`figures`); the rounds are folded by month, the newest open.
-   * An address naming a round (#round-392: the front page, the feed) opens its month (`revealHash`).
+   * records (`check`) and those that moved printed figures (`figures`); the rounds are folded by month. Round 412: every
+   * month is folded, the newest too, and the check says where on the site it is done (`checkAt`). An address naming a round (#round-392: the front page, the feed) opens its month (`revealHash`).
    */
   import { onMount } from 'svelte';
   import { revealHash, printOpens } from '$lib/ui/about-fold';
@@ -29,17 +29,17 @@
 
 <AboutNav at="changes" />
 
-{#snippet short(r: (typeof ROUNDS)[number], text: string)}<li>{text} <span class="on">{dayText(r.date)}, <a href="#round-{r.n}">round {r.n}</a></span></li>{/snippet}
+{#snippet short(r: (typeof ROUNDS)[number], text: string, at?: (typeof ROUNDS)[number]['checkAt'])}<li>{text}{#if at}{' '}<a href={at.href}>{at.label}</a>{` ${at.text}`}{/if} <span class="on">{dayText(r.date)}, <a href="#round-{r.n}">round {r.n}</a></span></li>{/snippet}
 <div class="short">
   <h2 id="changes-check">Do you need to check something?</h2>
-  <ul>{#each ROUNDS as r (r.n)}{#if r.check}{@render short(r, r.check)}{/if}{/each}</ul>
+  <ul>{#each ROUNDS as r (r.n)}{#if r.check}{@render short(r, r.check, r.checkAt)}{/if}{/each}</ul>
   <h2 id="changes-figures">Figures that changed</h2>
   <ul>{#each ROUNDS as r (r.n)}{#if r.figures}{@render short(r, r.figures)}{/if}{/each}</ul>
 </div>
 
 <article class="changes">
-  {#each byMonth() as m, k (m.month)}
-    <details class="month" open={k === 0}>
+  {#each byMonth() as m (m.month)}
+    <details class="month">
       <summary><h2>{m.month}</h2> <span class="cnt">{m.rounds.length} round{m.rounds.length === 1 ? '' : 's'}</span></summary>
       {#each m.rounds as r (r.n)}
         <section id="round-{r.n}" aria-labelledby="round-{r.n}-h">

@@ -50,6 +50,10 @@ export function searchedSentence(typed: string, a: SearchedAnswer | null | undef
   const named = typeof a?.relaxed?.left === 'string' && a.relaxed.left.trim() ? a.relaxed.left.trim() : null;
   const left = named ?? leftOut(t, q);
   const retry = named ? false : typeof a?.relaxed?.retry === 'boolean' ? a.relaxed.retry : droppedLabel(t, hits) !== q;
+  // Round 412: only a genus's spelling was put right, and a half-corrected name was printed as if it were one ("Showing
+  // results for “Welwitschia mirablis”"): the name found is said instead, where it is of that genus.
+  const found = hits[0]?.name;
+  if (near && retry && found && fold(words(found)[0]) === fold(words(q)[0])) return hits.length === 1 ? `Nothing matched “${t}” as written. The nearest spelling is ${found}.` : `Nothing matched “${t}” as written. These are similar spellings, ${found} first.`;
   const lead = retry
     ? `Nothing matched “${t}” as written. Showing results for “${q}”`
     : `Searched for “${q}”${left ? `, leaving out “${left}”` : ''}`;

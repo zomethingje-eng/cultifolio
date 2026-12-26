@@ -116,7 +116,7 @@ describe('r355b: an everyday name typed whole', () => {
   it('8: the heading and the count say what they rest on', () => {
     const hits = found('pothos');
     expect(everydayHeading(' pothos', {}, hits)).toBe('Everyday name “pothos”');
-    for (const a of [{ relaxed: { query: 'pothos' } }, { near: true }, { narrow: true }]) expect(everydayHeading('pothos', a, hits)).toBeNull();
+    for (const a of [{ relaxed: { query: 'pothos', left: 'Phil.' } }, { near: true }, { narrow: true }]) expect(everydayHeading('pothos', a, hits)).toBeNull();
     expect(everydayHeading('aloe', {}, found('aloe'))).toBeNull();
     expect(everydayHeading('zzz', {}, [])).toBeNull();
     expect(everydayCount(25705)).toBe('25,705 observations marked cultivated on iNaturalist');

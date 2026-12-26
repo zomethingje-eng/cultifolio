@@ -149,8 +149,11 @@ export function lightBeside(o: { name: string; yours: BesideYours; habitat: Besi
   const made = `${mine}${UNIT_SPACE}${DAY} (${reading} held for ${y.lightHours}${UNIT_SPACE}h)`;
   if (h.darkest == null) return { k: 'reading', text: `${where} comes to ${made}. The habitat's light is not in its figures, so nothing is set beside it.`, src: null };
   const its = h.darkest.toFixed(1), d = Math.round((Number(mine) - Number(its)) * 10) / 10;
-  const than = d === 0 ? 'the same as' : `${Math.abs(d).toFixed(1)}${UNIT_SPACE}${DAY} ${d > 0 ? 'more' : 'less'} than`;
-  return { k: 'light', text: `${where}, ${made}, is ${than} the open sky gives in its habitat's darkest month (${its}${UNIT_SPACE}${DAY}).`, src: 'CHELSA', at: { yours: Number(mine), its: Number(its), yoursS: `${mine}${UNIT_SPACE}${DAY}`, itsS: `${its}${UNIT_SPACE}${DAY}` } };
+  // Round 412 (the outside reviews of 25 December 2026): the two figures first, then how far apart they are, then what the
+  // comparison cannot know. "23.8 less than the open sky" read as a shortfall to correct. A lamp does not change through the day.
+  const apart = d === 0 ? 'The two are the same.' : `The two are ${Math.abs(d).toFixed(1)}${UNIT_SPACE}${DAY} apart.`;
+  const unknown = `How much shade it has in the wild is not known${o.lamp ? '' : ', and one reading can miss changes through the day'}.`;
+  return { k: 'light', text: `${where} comes to ${made}. The open sky over its habitat gives ${its}${UNIT_SPACE}${DAY} in the darkest month. ${apart} ${unknown}`, src: 'CHELSA', at: { yours: Number(mine), its: Number(its), yoursS: `${mine}${UNIT_SPACE}${DAY}`, itsS: `${its}${UNIT_SPACE}${DAY}` } };
 }
 
 /** A lamp with its hours alone: its hours beside the habitat's day, shortest to longest (`dayLengths`). */

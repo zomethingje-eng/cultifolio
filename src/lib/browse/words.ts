@@ -4,11 +4,15 @@ export const REGIONS_CITED_PAGE = "Regions: TDWG's World Geographical Scheme for
  * Round 404: the line by a list in the order "coldest record low first". A low is read at one typical spot anywhere in the
  * range, which a region's page does not show, and those that read warm or rest on too few records for a zone have no rank
  * and follow (`lowParts`). `regions`: the names ticked; `only`: the species are native there alone, so the spot is there.
+ * Round 412: the line says first what the list is, since "that spot can be outside Angola" still left two readers asking
+ * how a low read in Ontario came first in Angola: plants native there, in the order of a low read anywhere in their range.
  */
 export function lowOrderWords(regions: readonly string[], only: boolean, last: number, placed: number): string {
-  const out = !regions.length || only ? '' : ` That spot can be outside ${regions.length === 1 ? regions[0] : 'the regions chosen'}.`;
+  const there = regions.length === 1 ? regions[0] : 'the regions chosen';
   const after = !last ? '' : last >= placed ? ' All of these read warm or rest on fewer than 12 records.'
     : last === 1 ? ' The one that reads warm or rests on fewer than 12 records comes after the others.'
     : ` The ${last.toLocaleString('en-GB')} that read warm or rest on fewer than 12 records come after the others.`;
-  return `Each record low is read at one typical spot in the species' range.${out}${after}`;
+  const what = !regions.length || only ? "Each record low is read at one typical spot in the species' range."
+    : `These are plants native to ${there}, in the order of a low read anywhere in their range: at one typical spot, which can be outside ${there}.`;
+  return `${what}${after}`;
 }

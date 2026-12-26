@@ -32,6 +32,8 @@ export interface ViewItem {
    * index holds no record lows at all (`BrowseView.lows` false), which the list says as "not in this index".
    */
   low?: number | null;
+  /** Round 412: in the order by the record low, the state or province and country that low was read in; absent in every other order, and where the index holds none. */
+  lowIn?: string;
   /** Round 200: the rain a year in mm and the season's key, null for none; absent where the table holds no such column. */
   rain?: number | null;
   yr?: import('$core/season-key').SeasonKey | null;
@@ -48,6 +50,8 @@ export interface BrowseView {
   base: string;
   query: BrowseQuery;
   qs: string;
+  /** Round 412: what "Share link" gives: a family's, a genus's or a region's own page where the list is that alone, else this address. */
+  shareHref: string;
   /** Region codes the address names that the scheme does not hold, left out of the view and said (`BrowseQuery.gone`). */
   gone?: string[];
   title: string;

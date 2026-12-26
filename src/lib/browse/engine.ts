@@ -763,10 +763,18 @@ export function pillsOf(p: Prepared, q: BrowseQuery, u: Units = METRIC): Array<{
   }
   return out;
 }
-/** A species' native regions in a few words: "Cape Provinces, Namibia, +3". */
-export function whereOf(p: Prepared, i: number, max = 2): string {
-  const os = p.t.origin[i].map((o) => { const c = regionOfOrigin(p.t.origins[o]); return c ? regionOf(c)!.label : p.t.origins[o]; }).filter(Boolean);
-  return os.length <= max + 1 ? os.join(', ') : `${os.slice(0, max).join(', ')}, +${os.length - max}`;
+/**
+ * A species' native regions in a few words: "Cape Provinces, Namibia, +3". Round 412: on a list of regions chosen (a region's
+ * page among them) the chosen come first, and of many the one chosen stands alone: on Colombia's page an American shrub's
+ * tile read "Myanmar, Florida, +28", two regions the list was not of; it reads "Colombia, +29".
+ */
+export function whereOf(p: Prepared, i: number, chosen: readonly string[] = []): string {
+  const inside = new Set(chosen.flatMap((c) => [c, ...level3Of(c)]));
+  const os = p.t.origin[i].map((o) => { const c = regionOfOrigin(p.t.origins[o]); return { label: c ? regionOf(c)!.label : p.t.origins[o], here: !!c && inside.has(c) }; }).filter((x) => x.label);
+  const ls = [...os.filter((x) => x.here), ...os.filter((x) => !x.here)].map((x) => x.label);
+  if (ls.length <= 3) return ls.join(', ');
+  const max = os.filter((x) => x.here).length === 1 ? 1 : 2;
+  return `${ls.slice(0, max).join(', ')}, +${ls.length - max}`;
 }
 /** Every native region's name. */
 export const originsOf = (p: Prepared, i: number): string[] => p.t.origin[i].map((o) => { const c = regionOfOrigin(p.t.origins[o]); return c ? regionOf(c)!.label : p.t.origins[o]; }).filter(Boolean);

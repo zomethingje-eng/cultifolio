@@ -129,7 +129,7 @@ describe('68.21, 68.26, 68.36, 68.40: the brief in the reader\'s units', () => {
   });
   it('a rule in °F: the season rule in inches with its own figure', () => {
     // Round 257 (OUTSIDE 103): the temperature rule offers nothing; why is said in the reader's units.
-    expect(noOfferWords({ fog: true, annualMm: 80 } as never, 'us')).toContain('under the rule\'s 4.7\u00a0in (120\u00a0mm)');
+    expect(noOfferWords({ fog: true, annualMm: 80 } as never, 'us')).toContain('only from 4.7\u00a0in (120\u00a0mm)');
     expect(rainSay(80, 'us')).toBe('3.1\u00a0inches');
     expect(rainSay(80, 'metric')).toBe('80\u00a0mm');
     expect(ruleRain(5, 'us')).toBe('0.20\u00a0in (5\u00a0mm)');

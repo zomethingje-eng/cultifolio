@@ -1008,7 +1008,7 @@
     <section class="lead" class:proof aria-labelledby="lead-h">
       <div class="leadtext">
         <p class="sechead leadkick">A figure from the reference, and where it came from</p>
-        <svelte:element this={proof ? 'h2' : 'h1'} id="lead-h" class="leadh">The coldest night on record at a typical spot where <SpeciesName name={lead.name} /> grows wild: <span class="leadfig">{temp(lead.coldC, units.current, 1).replace(/^-/, '−')}</span>.</svelte:element>
+        <svelte:element this={proof ? 'h2' : 'h1'} id="lead-h" class="leadh">The coldest night on record at a typical spot where <SpeciesName name={lead.name} /> grows wild: <span class="leadfig">{temp(lead.coldC, units.current, 1).replace(/^-/, '−')}</span>{lead.note ? ` (${lead.note}).` : '.'}</svelte:element>
         {#if !proof}
           <!-- A phone's first screen held the figure and its photograph alone, and nothing on it said what the site is (the
                review of stage 1, S7; the owner's decision): on a phone, one sentence of what this is, from the facts line's own

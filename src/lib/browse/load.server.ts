@@ -10,7 +10,7 @@ import { corpusNow, fromFiles, searchedFromFiles, indexOf, product, stored, UNRE
 import type { Blocks } from '$core/search-files';
 import { SHOW_BLOCK } from '$core/search-files';
 import { tileCredit } from '$lib/ui/ref/head';
-import { browseTableOf, browseCountsOf, isBrowseTable, keyAt, slugAt, habitatAt, readRowAt, BROWSE_FILE, BROWSE_COUNTS_FILE, BROWSE_UNBUILT, type BrowseTable, type BrowseCounts } from './table';
+import { browseTableOf, browseCountsOf, isBrowseTable, keyAt, slugAt, habitatAt, readRowAt, spotAt, BROWSE_FILE, BROWSE_COUNTS_FILE, BROWSE_UNBUILT, type BrowseTable, type BrowseCounts } from './table';
 import { habitatColumns, nightsOf, facetsOf, prepared, runQuery, parseQuery, queryString, titleOf, pillsOf, whereOf, filtered, wholeCounts, onlyHere, allRows, regionCounts, lowAt, famsOf, PAGE, EMPTY, GENUS_PAGE_MIN, type Prepared, type BrowseQuery, type BrowseAnswer } from './engine';
 import { regionOf, REGIONS, level3Of } from './tdwg';
 import { slugify, withoutSign } from '$core/names';
@@ -21,6 +21,7 @@ import mapPoints from './map-points.json';
 import { lastmodOf } from '$lib/server/sitemap';
 import { climateWord, climateWordOf } from './climate-words';
 import { tooFewForZone } from '$core/few-records';
+import { shownPlace } from '$core/place-words';
 import { entranceCountsOf, entranceCountsIn, type EntranceCounts } from './counts';
 import type { BrowseView, ViewItem } from './view';
 import { FACET_KEYS, GROUPS, GROUP_SLUG, facetWords } from './habitat-filters';
@@ -172,9 +173,11 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
     const credit = e?.thumb ? tileCredit(e) ?? undefined : undefined;
     return {
       slug: slugAt(t, i), name: t.name[i], ...(t.common[i] ? { common: t.common[i] } : {}), ...(t.family[i] >= 0 ? { family: t.families[t.family[i]] } : {}),
-      where: whereOf(p, i), ...(onlyHere(p, i, a.query.r) ? { only: true } : {}), climate: climateWord(t.climate[i], t.gbif[i]), climateCell: climateWordOf(t.climate[i], t.gbif[i]), climateKnown: t.climate[i] === 'o', grown: t.grown[i] >= 0 ? t.grown[i] : null,
+      where: whereOf(p, i, a.query.r), ...(onlyHere(p, i, a.query.r) ? { only: true } : {}), climate: climateWord(t.climate[i], t.gbif[i]), climateCell: climateWordOf(t.climate[i], t.gbif[i]), climateKnown: t.climate[i] === 'o', grown: t.grown[i] >= 0 ? t.grown[i] : null,
       // The record low where the index holds it (round eighty-seven, stage 2): a number, or null for a species with none.
       ...(p.lows ? { low: lowAt(p.lows, i) } : {}),
+      // Round 412: in the order by the record low, where that low was read, where this build of the index holds it.
+      ...(a.query.sort === 'low' && spotAt(t, i) ? { lowIn: shownPlace(spotAt(t, i)!) } : {}),
       // Round 200 (the review hand-off's 77): the rain a year and the season, as the search rows print them; null for none.
       ...(held.rains ? { rain: habitatAt(t, i).rain } : {}),
       ...(tooFewForZone(habitatAt(t, i).rec) != null ? { rec: habitatAt(t, i).rec! } : {}),
@@ -190,6 +193,7 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
   const r = a.rail;
   // The view as a pin keeps it (round eighty-seven, C6): its browse query alone (no page, order, view or rail), and the
   // page it is, an entrance page by its own address.
+  const shareHref = `${base}${queryString(entrance ? sansFixed(a.query) : a.query)}`;
   const pinQuery = queryString({ ...a.query, at: 0, sort: 'grownc', view: 'tiles', in: '', more: '' });
   // The results map (C7): of every result, how many are native to each level-3 region, and a click on one narrows the
   // view to the species native there as well (all of the regions then; one region ticked if none was).
@@ -210,6 +214,7 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
     ...(!entrance && asked.gone?.length ? { gone: asked.gone } : {}),
     // The address's own query: on an entrance page, what it holds beyond its fixed part (none, on the page itself).
     qs: queryString(entrance ? sansFixed(a.query) : a.query),
+    shareHref: entrance ? shareHref : pageOf(p, a.query) ?? shareHref,
     title: titleOf(p, a.query, u),
     total: n,
     filtered: filtered(a.query),
@@ -282,6 +287,23 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
   };
   return { view, p, answer: a };
 }
+
+/**
+ * Round 412: the page that is this list, where the list is one family, one genus or one region and nothing else narrows it:
+ * the address "Share link" gives, a page of its own, where a filtered address of /browse can meet the host's check of a
+ * reader before it opens. The view, the order and the page of results go with it, which such a page reads too. Null for
+ * any other list, and for a genus of one species, which has no page.
+ */
+export function pageOf(p: Prepared, q: BrowseQuery): string | null {
+  const how = { at: q.at, view: q.view, sort: q.sort };
+  if (queryString({ ...EMPTY, ...how, r: q.r, f: q.f, g: q.g }) !== queryString({ ...q, in: '', more: '', all: false })) return null;
+  if (q.r.length + (q.f ? 1 : 0) + (q.g ? 1 : 0) !== 1) return null;
+  const page = q.r.length ? regionOf(q.r[0]) && `/region/${regionOf(q.r[0])!.slug}`
+    : q.g ? genusSize(p, q.g) >= GENUS_PAGE_MIN && `/genus/${q.g}`
+    : !q.f.includes(',') && p.familyBySlug.has(q.f) && `/family/${q.f}`;
+  return page ? `${page}${queryString({ ...EMPTY, ...how })}` : null;
+}
+const genusSize = (p: Prepared, slug: string): number => { const g = p.genusBySlug.get(slug); if (g === undefined) return 0; let n = 0; for (const x of p.genus) if (x === g) n++; return n; };
 
 /** An entrance page's own figures, from its answer (the page holds no other filter). */
 export const figuresOf = (a: BrowseAnswer) => ({ total: a.total, only: a.flags.only, climate: a.flags.climate, grown: a.grown.state === 'none' ? null : a.flags.grown, grownNotCounted: a.grown.state === 'some' ? a.grown.notCounted : 0, genera: a.generaWith, families: a.familiesWith });

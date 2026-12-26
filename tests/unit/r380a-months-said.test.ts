@@ -91,7 +91,7 @@ describe('4. one calendar, named by the page', () => {
   it("prints bare months: the habitat's, or a reader's in the other hemisphere where the page gives theirs (round 407)", () => {
     expect(yearRow(south, -30, null, true).short).toBe('Rain rule: wet winters, May to August.');
     expect(yearRow(south, -30, -34, true).short).toBe('Rain rule: wet winters, May to August.');
-    expect(yearRow(south, -30, 51, true).short).toBe('Rain rule: wet winters, November to February.');
+    expect(yearRow(south, -30, 51, true).short).toBe('Rain rule: wet winters, November to February (May to August there).');
     expect(yearRow(flat, 1, null, true).short).not.toMatch(/habitat|hemisphere/);
     const rain = cultivationSheet({ scientific: 'X y', months: south, lat: -30, habitatCalendar: true }).rows.find((r) => r.k === 'Rain')!;
     expect(rain.short).toMatch(/\(CHELSA\)\.$/);

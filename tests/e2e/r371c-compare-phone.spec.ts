@@ -37,5 +37,5 @@ test('r371c 3: a year\'s rain once, and every leading figure\'s working', async 
   const older = (await page.locator('.cell.sheet p').allTextContents()).join(' ');
   expect(older).not.toContain('in the median year');
   expect(older).toMatch(/Wettest month/);
-  expect(older).toMatch(/under the rule's 120\smm/);
+  expect(older).toMatch(/one is named from 120\smm a year/);
 });

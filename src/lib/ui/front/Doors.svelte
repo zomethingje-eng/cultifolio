@@ -57,7 +57,7 @@
     <div class="gh"><h3>I have a plant</h3><p>See where it comes from, then set that beside the place you keep it.</p></div>
     <div class="ds">
       <a class="d" id="front-look-up" href="#search" onclick={lookUp}>
-        <span class="pic" aria-hidden="true">{#if today}<span class="sci"><SpeciesName name={today.name} /></span>{#if today.common}<span class="m">{today.common}</span>{/if}<span>{t(today.low.c)} coldest night on record · {rain(today.rainMm, u)} of rain a year</span>{@render figsrc()}{/if}</span>
+        <span class="pic" aria-hidden="true">{#if today}<span class="sci"><SpeciesName name={today.name} /></span>{#if today.common}<span class="m">{today.common}</span>{/if}<span>{t(today.low.c)} coldest night on record{today.low.note ? `, ${today.low.note}` : ''} · {rain(today.rainMm, u)} of rain a year</span>{@render figsrc()}{/if}</span>
         {@render door('Look up a plant', 'Its wild habitat in six figures: cold, heat, rain, light, humidity and elevation. Each shows its source.', 'Six habitat figures, each with its source.')}
       </a>
       <a class="d" href="{at}{today ? '#s-climate' : ''}">

@@ -1,7 +1,7 @@
 /**
  * Round 405, in the browser: what layout and pressing prove.
  *
- * 1. /changes opens with its two short lists, the newest month alone is open, and an address that names a round in a folded
+ * 1. /changes opens with its two short lists, every month folded (round 412: the newest too), and an address that names a round in a folded
  *    month opens it, on arrival and from a link on the page.
  * 2. The rain sheet's first line says whose rain it is.
  * 3. In the example, the page is no wider than its window at 1200, 1280 and 1366 px (it ran 35 px past).
@@ -29,12 +29,11 @@ async function example(page: Page) {
 test('r405d 1: /changes, short lists first, months folded, a round\'s address opens its month @phone', async ({ page }) => {
   await page.goto('/changes'); await ready(page);
   await expect(page.locator('h1, h2').filter({ visible: true }).nth(1)).toHaveText('Do you need to check something?');
-  await expect(page.locator('details.month[open]')).toHaveCount(1);
-  await expect(page.locator('details.month').first()).toHaveAttribute('open', '');
+  await expect(page.locator('details.month').first()).toBeVisible();
+  await expect(page.locator('details.month[open]')).toHaveCount(0);
   await page.goto('/changes#round-91'); await ready(page);
   await expect(page.locator('#round-91 h3')).toBeInViewport();
   await page.goto('/changes'); await ready(page);
-  await page.locator('details.month').first().evaluate((d: HTMLDetailsElement) => { d.open = false; });
   await page.locator('.short a[href="#round-392"]').first().click();
   await expect(page.locator('#round-392 h3')).toBeInViewport();
 });

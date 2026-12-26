@@ -34,8 +34,8 @@ describe('r407a 1 and 2: the bare rows in the calendar the page is in', () => {
   });
   it("the reader's, in the other hemisphere: every month named is six on", () => {
     const [season, rain] = rows(year(RAIN, COLD), -30, 51);
-    expect(season).toBe('Rain rule: a rainy season, November to February, with mean nightly lows below freezing in January, February and December.');
-    expect(rain).toContain('wettest month December at 90 mm, driest month June at 5 mm');
+    expect(season).toBe('Rain rule: a rainy season, November to February (May to August there), with mean nightly lows below freezing in January, February and December (June, July and August there).');
+    expect(rain).toContain('wettest month December (June there) at 90 mm, driest month June (December there) at 5 mm');
     expect(rain).not.toMatch(/hemisphere|calendar/);
   });
   it('a year too near the equator to be moved keeps its months', () => {

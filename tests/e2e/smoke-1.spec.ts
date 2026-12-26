@@ -602,7 +602,7 @@ test('the species page condenses its cultivation sheet into a note by rule', asy
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   // the reading, fact first and its rule and source after: the season card's from round sixty, under the chart since round 106
   const season = page.locator('#year-lines');
-  await expect(season).toContainText("72 mm of rain in the median year, under the rule's 120 mm, so no rainy season is read; the cooler six months are May to October at the habitat (southern hemisphere)"); // "November to April", as the north's, until round 380 (the reviewer's reply 91)
+  await expect(season).toContainText("72 mm of rain in the median year, too little for a rainy season to be named (one is named from 120 mm a year); the cooler six months are May to October at the habitat (southern hemisphere)"); // "November to April", as the north's, until round 380 (the reviewer's reply 91)
   await expect(season).toContainText('How the rain and temperature rules read it');
   await expect(season).not.toContainText(/fog/);
   await expect(page.locator('[data-fold="s-climate"] details.why .whybody').first()).toContainText('absolute minimum 4.0 °C');

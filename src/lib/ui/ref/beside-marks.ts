@@ -33,8 +33,8 @@ export function besideNames(yours: string, at: { yours: number; its: number }): 
 export function besideParts(text: string, a: BesideAt | undefined): Array<{ t: string; k?: 'yo' | 'its' }> {
   if (!a) return [{ t: text }];
   const y = text.indexOf(a.yoursS), from = y + a.yoursS.length;
-  // The habitat's figure stands in brackets, or after "reads" where the reader's is inside the typical places' span.
-  const i = Math.max(text.indexOf(`(${a.itsS})`, from) + 1, text.indexOf(`reads ${a.itsS}`, from) + 6);
+  // The habitat's figure stands in brackets, or after "reads" where the reader's is inside the typical places' span, or after "gives" where it is light.
+  const i = Math.max(text.indexOf(`(${a.itsS})`, from) + 1, text.indexOf(`reads ${a.itsS}`, from) + 6, text.indexOf(`gives ${a.itsS}`, from) + 6);
   if (y < 0 || !text.startsWith(a.itsS, i)) return [{ t: text }];
   return [{ t: text.slice(0, y) }, { t: a.yoursS, k: 'yo' as const }, { t: text.slice(from, i) }, { t: a.itsS, k: 'its' as const }, { t: text.slice(i + a.itsS.length) }].filter((p) => p.t);
 }

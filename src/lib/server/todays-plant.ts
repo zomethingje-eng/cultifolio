@@ -18,6 +18,7 @@ import { summaryRevision } from '$lib/ui/ref/credit-days';
 import { leadPhotoOf, type Lead } from '$lib/ui/ref/lead-figure';
 import type { BriefIn } from '$lib/ui/ref/brief';
 import { MON } from '$core/runs';
+import { lowNoteOf } from '$core/low-note';
 
 const DAY = /^\d{4}-\d{2}-\d{2}/;
 
@@ -42,7 +43,7 @@ export interface Today {
   /** The grid cells the monthly figures are the median of (areas, where the records are placed only to 30 km). */
   places: number;
   /** The coldest night on record, its year, and the mean of the yearly lows, over `years` years from `from` to `to`. */
-  low: { c: number; year: number };
+  low: { c: number; year: number; /** Round 412: what the low carries away from its page (`lowNoteOf`): "reads warm", "from 3 records"; empty for neither. */ note: string };
   meanLowC: number;
   /** Round 374: what its other typical places read. */
   alike: Alike | null;
@@ -96,7 +97,7 @@ export function todayOf(d: Dossier, date: string, common: string | null = null):
     months: c.months.map((m) => ({ tmax: m.tmax, tmin: m.tmin, precipMm: m.precipMm })),
     highC: c.months[at - 1].tmax,
     places: c.cells,
-    low: { c: c.extremes.minAbs, year: yl.low.year },
+    low: { c: c.extremes.minAbs, year: yl.low.year, note: lowNoteOf(c) },
     meanLowC: yl.mean,
     alike: c.alike ?? null,
     years: yl.n,

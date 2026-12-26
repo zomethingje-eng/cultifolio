@@ -29,6 +29,7 @@
   import Term from '$lib/ui/ref/Term.svelte';
   import Placeholder from '$lib/ui/Placeholder.svelte';
   import { replaceState, beforeNavigate } from '$app/navigation';
+  import { holdScroll, releaseScroll } from '$lib/ui/ref/hold-scroll';
   import { page } from '$app/state';
   import { motion } from '$lib/ui/focus';
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
@@ -623,6 +624,9 @@
   // An open notes draft with changes is not lost to a related-species tile, a tab-bar tap or a reload without asking: the
   // plant page's guard (round sixty-two; outside review A13). The keyed layout then makes the next species' page afresh.
   const myDirty = () => editingMy && myDraft.trim() !== myOpen.trim();
+  // Back to this page keeps the reader where they left it while its late parts are drawn (round 412).
+  export const snapshot = { capture: () => Math.round(scrollY), restore: holdScroll };
+  beforeNavigate(() => releaseScroll());
   beforeNavigate((nav) => {
     if (!myDirty() || nav.type === 'leave' || nav.willUnload) return;
     if (!confirm('Leave this page? What you typed here will be lost.')) nav.cancel();
@@ -1083,7 +1087,7 @@
     <div class="sixw">
       {#if glance}
         <!-- Round 194: the six's figures by one reading of the record (`sixPropsOf`), as the front page draws its lead's. -->
-        <HabitatLine {...sixPropsOf(d)!} trust={trust} {source} places={data.places} recordHref="#s-facts" back="/species/{d.slug}" year={sheet.year} {readerLat} units={u} fewHref="#few-records" href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} />
+        <HabitatLine {...sixPropsOf(d)!} trust={trust} {source} places={data.places} recordHref="#s-facts" back="/species/{d.slug}" year={sheet.year} {readerLat} units={u} fewHref="#few-records" href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} besideHref="#set-beside" />
       {:else}
         <!-- No habitat climate: the band says the state and why, in the Climate section's words (round 103; rule 2). -->
         <HabitatLine months={[]} units={u} state={d.climate.status === 'pending' ? 'pending' : 'none'} why={climWhy} genus={genusClimate} />
@@ -1318,7 +1322,7 @@
       <div class="whybody">
       {#if coarse}Each figure is the median across the {count(d.climate.cells)} areas of the {count(d.climate.records)} in-range records placed only to within {coarse.km}&nbsp;km, each area the mean of the land <Term k="cell">cells</Term> around it, with the <Term k="range">10th–90th percentile span</Term> across those areas under it where it differs. No cold floor or other daily extreme is derived from such records. The typical area, near {d.climate.at.lat}, {d.climate.at.lon}, is the one whose coldest month is nearest the median.
       {:else}Each figure is the median across the {count(d.climate.cells)} grid <Term k="cell">cells</Term> {#if d.climate.seaCells}on land that hold in-range records ({count(d.climate.records)} records in those cells; {d.climate.seaCells} more {d.climate.seaCells === 1 ? 'cell holds' : 'cells hold'} records but no land by the elevation layer, so those records sit at sea and the {d.climate.seaCells === 1 ? 'cell is' : 'cells are'} left out){:else}holding the {count(d.climate.records)} in-range records{/if}, with the <Term k="range">10th–90th percentile span</Term> across those cells under it where it differs. A dash is a month one or more of those cells has no figure for in the grid (a variable CHELSA does not carry there), so no median is taken rather than one over fewer cells. Extremes and elevation were read at <Term k="typicalSpot">a typical spot in the range</Term>, {d.occurrences.pointsRounded ? 'rounded to 0.1°' : `cell ${d.climate.cell}`} ({d.climate.at.lat}, {d.climate.at.lon}).{@const spot = chosenOf(d)}{#if spot}{' '}{chosenWords(spot)}{/if}{#if d.climate.readInPart}{' '}{IN_PART}{:else if d.occurrences.part === 'sample'}{' '}{ONE_IN_FORTY}{/if}{/if}
-      {#if d.climate.extremes}Over {d.climate.extremes.years} years there: absolute minimum {temp(d.climate.extremes.minAbs, u, 1)}, 1st-percentile night {temp(d.climate.extremes.minP01, u, 1)}, 99th-percentile day {temp(d.climate.extremes.maxP99, u, 1)}.{/if}{#if u === 'us'}{' '}Shown in Fahrenheit and inches. The sources measure in °C and mm.{/if}
+      {#if d.climate.extremes}Over {d.climate.extremes.years} years there: absolute minimum {temp(d.climate.extremes.minAbs, u, 1)}{lowTail(d.climate.records, isPartSea(d.climate.landFraction))}, 1st-percentile night {temp(d.climate.extremes.minP01, u, 1)}, 99th-percentile day {temp(d.climate.extremes.maxP99, u, 1)}.{/if}{#if u === 'us'}{' '}Shown in Fahrenheit and inches. The sources measure in °C and mm.{/if}
       Each small chart under the year is scaled to this species, from its lowest figure to its highest (10th to 90th percentile included), and never tighter than {SPAN_WORDS}. The two ends of its scale are printed at its right edge.
       Normals: {srcWords(d.climate.src.normals)}. Across the range: {srcWords(rangeWords(d.climate.src.envelope))}.{#if d.climate.src.extremes}{' '}Extremes: {srcWords(d.climate.src.extremes)}.{/if}{#if d.climate.src.elevation}{' '}Elevation: {srcWords(d.climate.src.elevation, u)}.{/if}
       </div>

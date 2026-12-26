@@ -47,7 +47,7 @@ describe('r371a', () => {
     const text = (date: string, year?: string) => render(Exhibit, { props: { today: { ...todayOf(rec(FRONT_PLANT), date)!, turn: null, ...(year ? { year } : {}) }, withClimate: 1 } }).body.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' ');
     expect(text('2026-09-22')).toMatch(/22 September[\s\S]*a typical September day's high/);
     expect(text('2026-12-22')).toMatch(/22 December[\s\S]*a typical December day's high/);
-    expect(text('2026-12-22', 'No rainy season read; the cooler months are June to November')).toContain('No rainy season is named where the year brings under 120 mm. The cooler months are June to November.');
-    expect(text('2026-12-22', 'No rainy season read, and an even temperature')).toContain('where the year brings under 120 mm. The temperature is even.');
+    expect(text('2026-12-22', 'No rainy season read; the cooler months are June to November')).toContain('No rainy season is named: one is named only from 120 mm of rain a year. The cooler months are June to November.');
+    expect(text('2026-12-22', 'No rainy season read, and an even temperature')).toContain('only from 120 mm of rain a year. The temperature is even.');
   });
 });

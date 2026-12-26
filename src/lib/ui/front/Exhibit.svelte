@@ -18,12 +18,13 @@
   const day = $derived(`${Number(today.date.slice(8, 10))} ${today.month}`);
   /**
    * The season's phrase as this card says it (round 371; the Reviewer's words): the page's row says "No rainy season read",
-   * which a first reader cannot place. Under the rule's 120 mm the reason is said, then the cooler months.
+   * which a first reader cannot place. The reason is said, then the cooler months; since
+   * round 412 by what the rule asks: "under 120 mm" beside the plant's own 78 mm read as another figure of it.
    */
   const year = $derived.by(() => {
     const m = /^No rainy season read(?:; the cooler months are (.+)|, and an even temperature)$/.exec(today.year ?? '');
     if (!m) return today.year;
-    return `No rainy season is named where the year brings under ${rain(120, units.current)}. ${m[1] ? `The cooler months are ${m[1]}` : 'The temperature is even'}`;
+    return `No rainy season is named: one is named only from ${rain(120, units.current)} of rain a year. ${m[1] ? `The cooler months are ${m[1]}` : 'The temperature is even'}`;
   });
   /** The front page's own plant (round 371), or the day's standing in for it. */
   const chosen = $derived(today.chosen);
@@ -47,7 +48,7 @@
   <YearChart months={today.months} />
   <ul class="figs" id="front-figs">
     <li class="heat"><b>{t(today.highC)}, a typical {today.month} day's high</b><span>median across the {n(today.places)} place{today.places === 1 ? '' : 's'} it grows wild · CHELSA, 1981 to 2010</span></li>
-    <li class="cold"><b>{t(today.low.c)}, the coldest night on record</b><span>in {today.low.year}, the lowest of {today.years} years of modelled nights at one typical spot · NASA POWER</span></li>
+    <li class="cold"><b>{t(today.low.c)}, the coldest night on record{today.low.note ? `, ${today.low.note}` : ''}</b><span>in {today.low.year}, the lowest of {today.years} years of modelled nights at one typical spot · NASA POWER</span></li>
     <li class="rain"><b>{rain(today.rainMm, units.current)} of rain in an average year</b><span>{today.turn && year ? `${year} · ` : ''}{today.rainAcross ? 'median across its range' : "the months' medians added"} · CHELSA 1981–2010</span></li>
   </ul>
   <p class="know"><b>How we know:</b> {today.read != null ? `${n(today.read)} published record${today.read === 1 ? '' : 's'} read` : 'Published records'} → {n(today.kept)} records kept{today.wild ? " inside Kew's native range" : ''}, in {n(today.places)} place{today.places === 1 ? '' : 's'} → the climate at those places → this chart</p>

@@ -16,6 +16,7 @@
   const f = $derived(data.figures);
   // The collection lens (C8): the grower's plants of this genus, matched in this browser alone.
   const lens = new LensState(() => ({ kind: 'genus', genus: data.genus }));
+  const yours = $derived(lens.mine?.size ?? 0);
   const s = $derived(data.record?.status === 'ok' ? data.record.summary : null);
   const excerpt = $derived(s ? firstSentences(s.text, 4) : null);
   const rev = $derived(summaryRevision(s as never, null));
@@ -41,7 +42,10 @@
 <Crumbs parts={[{ label: 'Genera', href: '/genus' }, ...(data.family ? [{ label: data.family.name, href: `/family/${data.family.slug}` }] : []), { label: data.genus, italic: true }]} />
 <header class="ehead">
   <h1 class="h1"><i>{data.genus}</i></h1>
-  <p class="sub">{fmt(f.total)} species in the reference{#if data.family}{' · family '}<a href="/family/{data.family.slug}">{data.family.name}</a>{/if}{' · '}{fmt(f.climate)} with a habitat climate · {f.grown === null ? 'grown, per iNaturalist: not counted' : `${fmt(f.grown)} grown, per iNaturalist${f.grownNotCounted ? `, ${fmt(f.grownNotCounted)} not counted` : ''}`}</p>
+  <!-- Round 412: "Yours · 1" by the count, for a reader who grows one, down to their own plants of it. Worked out in this
+       browser alone (`LensState`): the server's page holds the empty mark, whose room is kept only on a device whose
+       collection holds a plant growing (html[data-growing], set before the first paint), so nothing moves as it fills. -->
+  <p class="sub"><span class="yours" data-sveltekit-preload-data="off">{#if yours}<a class="hit" href="#lens-h">Yours · {fmt(yours)}</a>{/if}</span>{fmt(f.total)} species in the reference{#if data.family}{' · family '}<a href="/family/{data.family.slug}">{data.family.name}</a>{/if}{' · '}{fmt(f.climate)} with a habitat climate · {f.grown === null ? 'grown, per iNaturalist: not counted' : `${fmt(f.grown)} grown, per iNaturalist${f.grownNotCounted ? `, ${fmt(f.grownNotCounted)} not counted` : ''}`}</p>
   {#if s}
     <section class="about">
       <h2 class="sec">About the genus</h2>
@@ -89,6 +93,8 @@
   .h1 { margin: 10px 0 0; font-size: 2.75rem; font-weight: 400; line-height: 1.1; }
   .h1 i, .sec i { font-family: var(--serif); }
   .sub { margin: 6px 0 0; color: var(--ink2); }
+  .yours { display: none; float: right; min-width: 5.5em; min-height: 1lh; margin-left: 12px; text-align: right; font-weight: 600; }
+  :global(html[data-growing='1']) .yours { display: block; }
   .about { margin-top: 14px; max-width: 44rem; }
   .jump { margin: 10px 0 0; font-size: var(--fs-ui); }
   .where { margin-top: 28px; border-top: 1px solid var(--rule); padding-top: 12px; max-width: 520px; }

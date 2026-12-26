@@ -30,6 +30,7 @@
   import Sheet from '$lib/ui/kit/Sheet.svelte';
   import type { SaidPlaces } from './position-words';
   import { fromRecords } from '$core/few-records';
+  import { lowTail } from '$core/low-note';
   import { howWeKnow, placeSteps, recordSteps, type SourceIn } from './sourcing';
   type M = { tmax: number; tmin: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number };
   type Ex = { minP01: number; minAbs?: number; maxP99?: number; years?: number; frostDaysPerYear?: number; frostNights?: number; lows?: { from: number; t: Array<number | null> } };
@@ -48,6 +49,7 @@
     few = null,
     fewHref = null,
     href = '#s-climate',
+    besideHref = null,
     state: cstate = 'ok',
     why = '',
     records = null,
@@ -97,6 +99,8 @@
     fewHref?: string | null;
     /** Where the full figures are: the year at the habitat, its chart and its folds. */
     href?: string;
+    /** Round 412: the box that sets the reader's own window beside these figures, where the page has it; the light's working links there. */
+    besideHref?: string | null;
     /** The habitat climate's state: its figures, or the state said as it is. */
     state?: 'ok' | 'none' | 'pending' | 'refused';
     /** For a state other than ok: the reason, a sentence of the page's own. */
@@ -139,6 +143,8 @@
   const six = $derived(ok ? sixAnswers({ months, p10, p90, annualRain, extremes, elevation, elevationRange }) : null);
   /** Round 376 (the reviewer's reply 92): where the weather cell is part sea the card says it reads warm, and the span goes to the sheet. */
   const sea = $derived(isPartSea(landFraction) && six?.cold.floor != null ? landFraction! : null);
+  /** Round 412: on a plant's own page, which draws the six with no sheet behind them, the same is said after the words. */
+  const coldNote = $derived(lowTail(records, sea != null));
   const alikeLine = $derived(sea != null ? readsWarm(sea) : yl ? cardLine(alike, units, yl.mean) : null);
   const minus = (x: string) => x.replace(/(^|[\s–(])-(?=\d)/g, '$1−');
   const t1 = (c: number) => minus(temp(c, units, 1));
@@ -272,7 +278,7 @@
             <p>{rainSay(yr.mm, units)} a year, {yr.cells ? 'median across the range' : 'monthly medians added'}{six.rain.p10 != null && six.rain.p90 != null ? `, ${rain(six.rain.p10, units)}–${rain(six.rain.p90, units)}` : ''}.</p>
             {#if yr.cells && addedMm != null && Math.abs(addedMm - yr.mm) > 0.1 * yr.mm}<p id="rain-added">The month-by-month year below adds to {rainSay(addedMm, units)}, the twelve monthly medians added. The figure above is the middle of the places' own yearly totals, so the two need not agree.</p>{/if}
             {#if season}<p>{season.head}, {season.months}{six.rain.dryMonths ? `; ${six.rain.dryMonths} month${six.rain.dryMonths === 1 ? '' : 's'} under ${ruleRain(5, units)}` : ''}.</p>{:else if six.rain.dryMonths}<p>{six.rain.dryMonths} month{six.rain.dryMonths === 1 ? '' : 's'} under {ruleRain(5, units)}.</p>{/if}
-            {#if year}<p id="rain-rule">{year.fog ? `No rainy season is named where the median year brings under ${ruleRain(FOG_RAIN_MM, units)}.` : year.spread ? "The rainy season is the fewest months that hold 70% of the twelve typical months' rain. Here that takes eight or more, so none is named." : "The rainy season is the fewest months that hold 70% of the twelve typical months' rain."}</p>{/if}
+            {#if year}<p id="rain-rule">{year.fog ? `A rainy season is named only where the median year brings ${ruleRain(FOG_RAIN_MM, units)} or more, so none is named here.` : year.spread ? "The rainy season is the fewest months that hold 70% of the twelve typical months' rain. Here that takes eight or more, so none is named." : "The rainy season is the fewest months that hold 70% of the twelve typical months' rain."}</p>{/if}
             <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}</p>
             <p><a {href} class="hit">The year at the habitat ›</a></p>
           </div>
@@ -284,6 +290,7 @@
             {#if six.light}<p>{six.light.min.toFixed(0)}–{six.light.max.toFixed(0)} <Term k="dli" />, lowest to highest month, under open sky: the open sky's light, not the shade a plant grows in.</p>{:else}<p>Not in this page's figures.</p>{/if}
             <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}</p>
             <p><a {href} class="hit">The year at the habitat ›</a></p>
+            {#if besideHref && six.light}<p><a href={besideHref} class="hit">Set your own window's light beside it ›</a></p>{/if}
           </div>
           {#if six.light}<svg class="pc" viewBox="0 0 240 56" aria-hidden="true"><path d={spark(six.spark.light)} /></svg>{/if}
         </div>
@@ -360,7 +367,7 @@
       {#if page}
       <!-- The typical spot is the source line's ("1 typical spot, 40 years"), not said twice: with it the Cold line ran a line
            longer, every card with it, and in Safari's engine the six ended past a 1280 × 900 screen (r156b, the gate on 54a2c29). -->
-      {@render face('cold', six.cold.floor != null ? (yl ? 'yearly lowest, mean' : 'coldest night in 100') : 'coldest month\'s mean night, not the lowest', six.cold.floor != null ? (yl ? `the mean of each year's lowest night${extremes?.minAbs != null ? `; record ${t1(extremes.minAbs)}${lowY != null ? ` in ${lowY}` : ''}` : ''}` : 'the coldest night in 100, at a typical spot') : 'the coldest month\'s mean nightly low, not a floor', six.cold.floor != null ? `NASA POWER${spot}` : `CHELSA${across}`, six.cold.floor != null ? 'NASA POWER' : 'CHELSA')}
+      {@render face('cold', six.cold.floor != null ? `${yl ? 'yearly lowest, mean' : 'coldest night in 100'}${coldNote}` : 'coldest month\'s mean night, not the lowest', six.cold.floor != null ? (yl ? `the mean of each year's lowest night${extremes?.minAbs != null ? `; record ${t1(extremes.minAbs)}${lowY != null ? ` in ${lowY}` : ''}` : ''}${coldNote}` : `the coldest night in 100, at a typical spot${coldNote}`) : 'the coldest month\'s mean nightly low, not a floor', six.cold.floor != null ? `NASA POWER${spot}` : `CHELSA${across}`, six.cold.floor != null ? 'NASA POWER' : 'CHELSA')}
       {@render face('heat', 'warmest month, daily high', 'mean daily high of the warmest month', `CHELSA${across}`, 'CHELSA')}
       {@render face('rain', yr.cells ? 'a year, median' : 'a year, added', yr.cells ? 'a year, median across the range' : 'a year, monthly medians added', `CHELSA${across}`, 'CHELSA')}
       {@render face('light', 'lowest to highest month', 'lowest to highest month, under open sky', `CHELSA${across}`, 'CHELSA')}

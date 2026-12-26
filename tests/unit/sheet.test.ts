@@ -69,7 +69,7 @@ describe('the growing year', () => {
     expect(span(y.growMonths)).toBe('May to October');
     const { rows } = cultivationSheet({ scientific: 'Copiapoa cinerea', family: 'Cactaceae', months: atacama, lat: -26 });
     const s = rows.find((r) => r.k === 'Its year')!.s;
-    expect(s).toContain('the rain rule reads no rainy season');
+    expect(s).toContain('The rain rule names a rainy season only where the median year brings 120\u00a0mm or more, so it reads none here.');
     expect(s).toContain('The temperature rule reads the cooler six months as May to October');
     expect(s).toContain('southern hemisphere');
     expect(s).toContain('shifted six months for a northern-hemisphere collection: November to April');

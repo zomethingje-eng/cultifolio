@@ -101,19 +101,20 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
     opener(); opened = true;
     const yl = yearLowsOf(e.lows);
     const meanC = yl?.mean ?? null; // round 355: the exact mean, the tile's own
+    // Round 412: the mean too, the one low of the first sentence, which is all a phone shows of this paragraph.
     // Round 404: "reads warm" at the figure; the records behind it are a sentence of this paragraph (`few` below).
-    const warm = lowNote(null, isPartSea(b.landFraction)), low = () => { fig(t1(e.minAbs, u)); if (warm) say(` (${warm})`); };
+    const warm = lowNote(null, isPartSea(b.landFraction)), low = (c: number) => { fig(t1(c, u)); if (warm) say(` (${warm})`); };
     const at = `at a typical spot${b.spot ? ` (${b.spot})` : ''}`;
     if (yl && meanC != null) {
-      say(' has a coldest night of the year averaging '); fig(t1(meanC, u)); say(` ${at}, over ${yl.n} years. `);
+      say(' has a coldest night of the year averaging '); low(meanC); say(` ${at}, over ${yl.n} years. `);
       // 2. The lowest with its year, the next lowest, and the frost (finding 69.5).
-      say('The lowest was '); low();
+      say('The lowest was '); low(e.minAbs);
       const y = lowYear(e.minAbs, e.lows);
       if (y != null) say(`, in ${y}`);
       const next = y != null && yl.next && yl.low.year === y ? yl.next : null;
       if (next) say(`; the next lowest ${t1(next.c, u)}, in ${next.year}`);
     } else {
-      say(` had a lowest night of `); low(); say(` in ${e.years} years of records ${at}`);
+      say(` had a lowest night of `); low(e.minAbs); say(` in ${e.years} years of records ${at}`);
     }
     src(power);
     // The frost its own sentence after the two years, so it is never read as the next lowest year's.
