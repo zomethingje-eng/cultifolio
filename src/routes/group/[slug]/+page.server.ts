@@ -8,7 +8,7 @@ import type { PageServerLoad } from './$types';
 
 /**
  * /group/<slug> (round 202; the review hand-off's 77.2): a care group as the browse engine's view of its species,
- * beside /region, /family and /genus. The group is the reference's own (`$core/arch`, unchanged): taken for a species only
+ * beside /region, /family and /genus. The group is the reference's own (`$core/arch`, unchanged): taken for a species
  * where Kew's description agrees. Where this build of the index holds no groups, the page says so and lists nothing,
  * never the whole reference as if it were the group (rule 2).
  */

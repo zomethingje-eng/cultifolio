@@ -58,6 +58,8 @@ export interface BrowseView {
   gone?: string[];
   title: string;
   total: number;
+  /** Round 416: with filters on, how many the list holds without them: the one region's, genus's or family's the address names, or the reference's. Absent with none on, and where the address names two such. */
+  of?: number;
   filtered: boolean;
   items: ViewItem[];
   photosRead: boolean;

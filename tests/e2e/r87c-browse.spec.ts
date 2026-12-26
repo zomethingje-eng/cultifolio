@@ -92,7 +92,7 @@ test('r87c 4: the list view is a table, the phone\'s rows are stacked and nothin
 test('r87c 5: the CSV holds every result, with a byte-order mark, and its columns\' sources are a second file', async ({ page, request }) => {
   await page.goto('/browse?g=copiapoa');
   await ready(page);
-  const href = await page.locator('a', { hasText: 'Download CSV' }).getAttribute('href');
+  const href = await page.locator('a:visible', { hasText: 'Download CSV' }).getAttribute('href');
   expect(href).toBe('/browse/csv?g=copiapoa');
   const r = await request.get(href!);
   expect(r.headers()['content-type']).toBe('text/csv; charset=utf-8');
@@ -102,7 +102,7 @@ test('r87c 5: the CSV holds every result, with a byte-order mark, and its column
   const lines = bytes.subarray(3).toString('utf8').split('\r\n').filter(Boolean);
   expect(lines[0]).toBe('species,page,kew_plant_name_id,gbif_key,family,english_name,native_to,native_to_names,habitat_climate,record_low_c,record_low_reads_warm,record_count,rain_mm_year,rain_reads_high,rain_season,coldest_month_night_c,care_group,kew_life_form,grown,page_changed'); // record_low_c: round eighty-seven, stage 2; record_count, rain_mm_year and rain_season: round 180 (82); record_low_reads_warm: round 398; the night, care group and life form: round 202
   expect(lines.slice(1).map((l) => l.split(',')[0])).toEqual(['Copiapoa cinerea', 'Copiapoa humilis']);
-  const s = await request.get(await page.locator('a', { hasText: 'Its columns and sources' }).getAttribute('href') as string);
+  const s = await request.get(await page.locator('a:visible', { hasText: 'Its columns and sources' }).getAttribute('href') as string);
   expect((await s.text()).split('\r\n')[0]).toContain('column,meaning,source,as_of');
 });
 

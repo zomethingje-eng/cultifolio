@@ -218,6 +218,7 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
     shareHref: entrance ? shareHref : pageOf(p, a.query) ?? shareHref,
     title: titleOf(p, a.query, u),
     total: n,
+    ...(entrance || !filtered(a.query) || pageOf(p, a.query) ? {} : { of: wholeOf(p, a.query) }),
     filtered: filtered(a.query),
     items,
     photosRead: a.query.view !== 'tiles' || ents.size > 0 || !rows.length,
@@ -303,6 +304,13 @@ export function pageOf(p: Prepared, q: BrowseQuery): string | null {
     : q.g ? genusSize(p, q.g) >= GENUS_PAGE_MIN && `/genus/${q.g}`
     : !q.f.includes(',') && p.familyBySlug.has(q.f) && `/family/${q.f}`;
   return page ? `${page}${queryString({ ...EMPTY, ...how })}` : null;
+}
+/** Round 416: how many the list a filtered address began from holds: its one region's, genus's or family's; the reference's where it names none; not said where it names two. */
+export function wholeOf(p: Prepared, q: BrowseQuery): number | undefined {
+  if (q.r.length + (q.f ? 1 : 0) + (q.g ? 1 : 0) > 1) return undefined;
+  if (q.r.length) return wholeCounts(p).regions.get(q.r[0]);
+  if (q.g) return genusSize(p, q.g) || undefined;
+  return q.f ? allRows(p, { ...EMPTY, f: q.f }).length : p.t.n;
 }
 const genusSize = (p: Prepared, slug: string): number => { const g = p.genusBySlug.get(slug); if (g === undefined) return 0; let n = 0; for (const x of p.genus) if (x === g) n++; return n; };
 

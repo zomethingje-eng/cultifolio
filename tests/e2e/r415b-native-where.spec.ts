@@ -54,8 +54,16 @@ test('r415b 3: Enter: the one place, the rows of several, none', async ({ page }
   await q.press('Enter');
   await expect(page.locator('#where-rows a').first()).toBeFocused();
   await expect(page).toHaveURL(/\/region$/);
+  // Round 416: a near spelling is a row to press; the word typed stays in the box.
   await q.fill('Pensylvania');
   await q.press('Enter');
+  await expect(page).toHaveURL(/\/region\?where=Pensylvania$/); await ready(page);
+  await expect(page.locator('#where .status')).toHaveText('No name is spelt so. One is spelt nearly so:');
+  await expect(page.locator('#where-rows li')).toHaveCount(1);
+  await expect(q).toHaveValue('Pensylvania');
+  await q.focus();
+  await expect(page.locator('#where-rows li')).toHaveCount(1);
+  await page.locator('#where-rows a').click();
   await expect(page).toHaveURL(/\/region\/pennsylvania$/);
   await page.goto('/region'); await ready(page);
   await q.fill('angola'); await expect(page.locator('#where-rows li')).not.toHaveCount(0);

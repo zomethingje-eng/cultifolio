@@ -9,7 +9,8 @@
   import { collection } from '$lib/db/open';
   import type { PinState } from './pinned.svelte';
 
-  let { state: ps }: { state: PinState } = $props();
+  /** `foot`: this button stands under the results (a phone's, round 416), and the changes it opens stand under it. */
+  let { state: ps, foot = false }: { state: PinState; foot?: boolean } = $props();
   // Followed for the view shown and its pin: a pin made or seen, or another view, asks again.
   $effect(() => { void ps.mine; ps.follow(); });
 </script>
@@ -19,7 +20,7 @@
     {#if collection.failed}
       <span class="note">Pinning needs this browser's storage, which it refused.</span>
     {:else if ps.mine}
-      <span class="on">Pinned{#if ps.words}<span class="w">{' · '}{#if ps.changed}<button type="button" class="linkish" aria-expanded={!!ps.panel} aria-controls="bv-since" onclick={() => ps.toggle()}>{ps.words}</button>{:else}{ps.words}{/if}</span>{/if}</span>
+      <span class="on">Pinned{#if ps.words}<span class="w">{' · '}{#if ps.changed}<button type="button" class="linkish" aria-expanded={!!ps.panel} aria-controls="bv-since" onclick={() => ps.toggle(foot)}>{ps.words}</button>{:else}{ps.words}{/if}</span>{/if}</span>
       <button type="button" class="linkish" disabled={ps.busy} onclick={() => ps.unpin()}>Unpin</button>
     {:else}
       <button type="button" class="linkish" disabled={ps.busy} onclick={() => ps.pin()}>Pin this view</button>

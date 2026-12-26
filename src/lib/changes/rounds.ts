@@ -117,6 +117,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 416,
+    date: '2026-12-26',
+    reader: "More plants are in a care group, each by Kew's own words for it.",
+    lines: [
+      'Some plants had the wrong care group: Peperomia jalcaensis, which grows from a tuber, was called a tropical foliage plant. It is now in "bulb, tuber or caudex".',
+      'About 2,400 plants that had no care group now have one, such as Pachypodium and many small orchids. Their pages say the group is by Kew\'s description.',
+      'On a phone, a region, genus or family shows its first plants sooner. Pin this view, Share link and Download CSV stand under them.',
+      'A misspelt state or country on the Regions page is answered with the nearest names, for you to press.'
+    ]
+  },
+  {
     n: 415,
     date: '2026-12-26',
     reader: 'Native where you live: name your state, province or country and see its plants.',

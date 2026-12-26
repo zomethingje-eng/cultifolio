@@ -27,10 +27,10 @@ test('r87b 1: a view pinned is kept in the log, listed in the empty search box, 
   await ready(page);
   const pin = page.getByRole('button', { name: 'Pin this view' });
   await pin.click();
-  await expect(page.locator('.bv .pin .on')).toContainText('Pinned');
+  await expect(page.locator('.bv .pin .on:visible')).toContainText('Pinned');
   await page.reload(); await ready(page);
-  await expect(page.locator('.bv .pin .on')).toContainText('Pinned');
-  await expect(page.locator('.bv .pin .on')).toContainText(/no change since/);
+  await expect(page.locator('.bv .pin .on:visible')).toContainText('Pinned');
+  await expect(page.locator('.bv .pin .on:visible')).toContainText(/no change since/);
   const list = await openBox(page);
   const row = list.locator('.opt.pinned');
   await expect(row).toHaveCount(1);
@@ -63,10 +63,10 @@ test('r87b 2: a pin opened from the search box shows what the view gained and lo
   await expect(since).toContainText('Taken out of this view: 1');
   await expect(since.locator('li', { hasText: 'Copiapoa cinerea' })).toContainText('still in the reference');
   // Seen: the pin now counts from today's species.
-  await expect(page.locator('.bv .pin .on')).toContainText('no change since');
+  await expect(page.locator('.bv .pin .on:visible')).toContainText('no change since');
   await page.reload(); await ready(page);
   await expect(page.locator('#bv-since')).toHaveCount(0);
-  await expect(page.locator('.bv .pin .on')).toContainText('no change since');
+  await expect(page.locator('.bv .pin .on:visible')).toContainText('no change since');
 });
 
 test('r87b 3: the map picker fetches its files only when opened, ticks by keyboard and by its list, and shows what it gives', async ({ page }) => {

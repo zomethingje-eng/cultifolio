@@ -93,7 +93,7 @@ test('r87pd 2: on a phone the open filters sheet keeps the page as wide as the s
 test('r87pd 4: a browse view\'s actions hold the pin\'s room until the collection opens, so the results map\'s table never moves @phone-only', async ({ page }) => {
   await collectionLate(page);
   await page.goto('/browse?r=NAM&view=map'); await ready(page);
-  await fromFontsToCollection(page, '.bv .acts .pin.hold', ['.rmap table.rt', '.bv .acts a[download]']);
+  await fromFontsToCollection(page, '.bv .foot-acts .pin.hold', ['.rmap table.rt', '.bv .foot-acts a[download]']);
   await expect(page.getByRole('button', { name: 'Pin this view' })).toBeVisible({ timeout: 15_000 }); // the collection open
   await framesSettled(page);
   const { moves, frames } = await positionMoves(page);

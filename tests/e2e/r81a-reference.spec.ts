@@ -27,7 +27,7 @@ test('r81a D2: the group is said with Kew\'s words that agree, and no group give
   expect(text).not.toMatch(/convention for|grown indoors is|group min/);
   await page.goto('/about/how'); await ready(page);
   const how = await page.locator('#archetypes + p').innerText();
-  expect(how).toContain("only where Kew's own description of the species");
+  expect(how).toContain("where Kew's own description of the species agrees, or from Kew's words alone");
   expect(how).not.toMatch(/12\s°C|13\s°C|10\s°C|5\s°C/);
 });
 

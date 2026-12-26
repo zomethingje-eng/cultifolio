@@ -4,7 +4,7 @@
   import { GROUP_SOURCE } from '$lib/browse/sources';
   let { data } = $props();
   const fmt = (n: number) => n.toLocaleString('en-GB');
-  const desc = "The care groups of Cultifolio's plant reference, each with its species: a group is taken only where Kew's description of the species agrees.";
+  const desc = "The care groups of Cultifolio's plant reference, each with its species: a group rests on Kew's own description of the species.";
 </script>
 
 <svelte:head>

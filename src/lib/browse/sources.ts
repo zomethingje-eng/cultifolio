@@ -28,5 +28,5 @@ export const builtWords = (day: string | null | undefined): string | null => (da
  * night is CHELSA's (the habitat climate's monthly means), never merged with the record low (NASA POWER's).
  */
 export const NIGHT_SOURCE = "Coldest month's night: the lowest of the habitat's twelve monthly mean nightly lows, from CHELSA V2.1's 1981–2010 monthly climate (Karger et al., CC0) at its wild records, as the species page's chart gives it.";
-export const GROUP_SOURCE = "Care group: the reference's own list of care groups, taken for a species only where Kew's description of it agrees; a species with none is in no group.";
+export const GROUP_SOURCE = "Care group: the reference's own list, taken for a species only where Kew's description of it agrees, or else Kew's own words where they name a group; a species with neither is in no group.";
 export const LIFE_SOURCE = `Kew's life form: the words of Kew's own description of the species, from the World Checklist of Vascular Plants, file of ${long(KEW_DAY)}.`;

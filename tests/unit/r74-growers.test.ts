@@ -32,6 +32,9 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['src/routes/about/how/+page.svelte', /"Succulent" or "semisucculent" for a cactus or succulent\. A geophyte, bulb, corm, tuber or caudex for a bulb, tuber or caudex\.|Groundsel would be "a cactus or succulent" by its genus, Senecio, and bitter melon "a bulb, tuber or caudex"/],
   ['src/routes/about/how/+page.svelte', /The list: bulb, buttercup, cactus,|shrub, snowdrop, succulent, sumac|lily, daisy, palm, fern, cactus or orchid|"Pariette Cactus"/],
   ['src/routes/about/how/+page.svelte', /of 173 collector genera taken whole: the cacti, the mesembs, the stapeliads and caudiciforms, the winter-growing bulbs and their like/],
+  // Round 416: the same groups by Kew's own words, and the round's line in Changes that names one
+  ['src/routes/about/how/+page.svelte', /and not one Kew calls a bulb, tuber, corm, caudex or succulent\.|Cactus or succulent, where Kew says "succulent"\.|Bulb, tuber or caudex, where Kew says so of a plant/],
+  ['src/lib/changes/rounds.ts', /which grows from a tuber, was called a tropical foliage plant\. It is now in "bulb, tuber or caudex"\./],
   // a caudex's diameter, a measurement a grower records
   ['src/lib/db/types.ts', /caudex|Caudex/],
   // round 187: the same measure, named in a grower's report as the tracker names it

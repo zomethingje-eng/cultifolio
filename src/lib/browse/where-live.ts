@@ -4,7 +4,7 @@
  * the count of the reference's species native there. A place of several of Kew's regions, spelt whole, is followed by each
  * of them, so a country then its state is a second press and not a second page.
  */
-import { regionFold, regionOf, level3Of, COUNTRIES, type Country } from './tdwg';
+import { regionFold, regionOf, level3Of, COUNTRIES, LEVEL3, type Country } from './tdwg';
 import { nameOrder } from './order';
 import { placesNamed, type Place, type Typed } from './place-names';
 
@@ -57,4 +57,20 @@ export function liveRows(typed: string, counts: LiveCounts, read: Typed = begun,
   const rows: LiveRow[] = [];
   for (const pl of pool) { const x = row(pl); if (!rows.some((o) => o.href === x.href)) rows.push(x); }
   return { rows: rows.slice(0, max), one: rows.length === 1 ? rows[0] : null, more: Math.max(0, rows.length - max) };
+}
+
+/**
+ * Round 416 (Design's reply 26): the places spelt nearly as a word that begins none, a typing error away ("Pensylvania"; "Nigera"
+ * is one letter from Niger and from Nigeria). Each is a row to press: the reader chooses the place, never the site.
+ */
+export function nearRows(typed: string, counts: LiveCounts, near: Typed): LiveRow[] {
+  const names = [...new Set([...COUNTRIES.values()].filter((c) => c.regions.length).map((c) => c.name).concat(LEVEL3.map((r) => r.label)))];
+  const out: LiveRow[] = [];
+  for (const name of near(typed.slice(0, 80), names)) {
+    const pl = placesNamed(name, () => [], 4).exact[0];
+    if (!pl) continue;
+    const x = pl.kind === 'country' ? countryRow(pl.c, counts.country(pl.c.iso)) : regionRow(pl.r.code, counts.region(pl.r.code));
+    if (!out.some((o) => o.href === x.href)) out.push(x);
+  }
+  return out;
 }

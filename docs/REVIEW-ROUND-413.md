@@ -35,3 +35,5 @@ The paragraph on About ends "Built with Claude; it writes nothing about any one 
 - `tests/unit/r413b-reply-108.test.ts`: the counts, the terms, the import's words. On 786dfb04 one grower's two records made a range.
 - `tests/e2e/r413c-sizes-back.spec.ts`: the offer, the putting back, the Undo, and leaving them.
 - `tests/e2e/r413d-genus-and-update.spec.ts`: the genus paragraph on a phone, on a wide screen and with no script. `r410b` 3 reads the line over the update's button.
+
+Live since 15:12 UTC on 26 December 2026 (10:12 am Eastern): main aff7946d, version 4268501d-afd7-4876-98e1-948760b435d7, live check 27 of 27.

@@ -26,7 +26,7 @@
 <Crumbs parts={[{ label: 'Reference', href: '/' }, { label: 'Regions' }]} />
 <h1 class="h1">Plants by region</h1>
 <!-- Round 415: the reader's own place first; the by-country list this page had at its foot is the list under the box. -->
-<WhereLive regions={regionN} countryN={data.countryN} countries={data.countries} asked={data.asked} found={data.found} />
+<WhereLive regions={regionN} countryN={data.countryN} countries={data.countries} asked={data.asked} found={data.found} near={data.near} />
 <p class="lead">Where each species is native, by Kew's World Checklist, in the regions of TDWG's scheme: continents, their regions, and the {fmt(data.level3)} "botanical countries" Kew gives ranges in. A species counts in every region it is native to.</p>
 
 <div class="cols">

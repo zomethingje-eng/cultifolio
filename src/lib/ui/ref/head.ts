@@ -316,9 +316,10 @@ export function tileCreditOf(p: { attribution: string; licence?: LicenceTag | nu
 /**
  * The header's group, said as the archetype table's listing it is (round seventy-one; S-F7): "· cactus or succulent"
  * under Euphorbia peplus, a weedy annual, and Pseudobombax calcicola, which Kew calls a tree, read as what the plant is.
- * The tier says how it was listed: by name, by its genus or by its family.
+ * The tier says how it was listed: by name, by its genus or by its family; or that the group is Kew's words' own (round 416).
  */
-export function groupLine(arch: { arch: { lab: string }; tier: 'species' | 'genus' | 'family' }): string {
+export function groupLine(arch: { arch: { lab: string }; tier: 'species' | 'genus' | 'family' | 'kew' }): string {
+  if (arch.tier === 'kew') return `${aLabel(arch.arch.lab)}, by Kew's description`;
   return `listed ${arch.tier === 'species' ? 'by name' : `by its ${arch.tier}`} as ${aLabel(arch.arch.lab)}`;
 }
 

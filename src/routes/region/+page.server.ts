@@ -3,7 +3,7 @@ import { browseOf, corpusOf, countRender, canonicalSearch, toCanonical, BROWSE_C
 import { level3With } from '$lib/browse/counts';
 import { wholeCounts } from '$lib/browse/engine';
 import { CONTINENTS, COUNTRIES, childrenOf, regionOf } from '$lib/browse/tdwg';
-import { countryRow, liveRows, begun } from '$lib/browse/where-live';
+import { countryRow, liveRows, nearRows } from '$lib/browse/where-live';
 import { builtWords } from '$lib/browse/sources';
 import { regionsTyped } from '$core/region-names';
 import { nameOrder } from '$lib/browse/order';
@@ -17,7 +17,8 @@ import type { PageServerLoad } from './$types';
  * and an address with a query moved to the page's own (round eighty-seven, the review of stage 1, S4 and S5).
  *
  * Round 415: `?where=` is the "Native where you live" box without scripts: a word that names one region moves to it, and one
- * that names several or none is answered on the page.
+ * that names several or none is answered on the page. Round 416: a word that begins no name is answered with the names a typing
+ * error away, as rows; the reader is never sent to one.
  */
 export const load: PageServerLoad = async ({ url, platform, fetch, setHeaders, getClientAddress, locals }) => {
   const asked = (url.searchParams.get('where') ?? '').trim().slice(0, 80);
@@ -28,12 +29,15 @@ export const load: PageServerLoad = async ({ url, platform, fetch, setHeaders, g
   const w = wholeCounts(p);
   const n = (code: string) => w.regions.get(code) ?? 0;
   const node = (code: string, label: string, slug: string) => ({ code, label, slug, n: n(code) });
-  const answer = asked ? liveRows(asked, { region: n, country: (iso) => w.countries.get(iso) ?? 0 }, (typed, names) => { const b = begun(typed, names); return b.length ? b : regionsTyped(typed, names); }) : null;
+  const counts = { region: n, country: (iso: string) => w.countries.get(iso) ?? 0 };
+  const answer = asked ? liveRows(asked, counts) : null;
   if (answer?.one) redirect(303, answer.one.href);
+  const near = answer && !answer.rows.length ? nearRows(asked, counts, regionsTyped) : [];
   setHeaders({ 'cache-control': BROWSE_CACHE });
   return {
     asked,
-    found: answer?.rows ?? [],
+    found: answer?.rows.length ? answer.rows : near,
+    near: near.length > 0,
     countryN: Object.fromEntries([...COUNTRIES.keys()].map((iso) => [iso, w.countries.get(iso) ?? 0])),
     total: p.t.n,
     unplaced: w.unplaced,

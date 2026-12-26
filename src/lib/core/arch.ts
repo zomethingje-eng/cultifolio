@@ -10,7 +10,8 @@
  * group, and groundsel was "a cactus or succulent" and bitter melon "a bulb, tuber
  * or caudex". Kew's lifeform (WCVP's `lifeform_description`, carried on the
  * dossier as `distribution.kew.lifeform`) must be on file and say what the group
- * says (`AGREE`); otherwise the page states no group.
+ * says (`AGREE`); otherwise the page takes the group Kew's own words name, for the three groups they can name
+ * (`byWords`, round 416), or states none.
  *
  * The table supplies no figure and no prose. Until round eighty-one it held a
  * conventional indoor minimum for four groups (tropical foliage plant 12 °C,
@@ -60,7 +61,8 @@ const bySpecies = new Map<string, ArchKey>(Object.entries(tables.species as Reco
 
 export interface ArchGuess {
   arch: Archetype;
-  tier: 'species' | 'genus' | 'family';
+  /** What the group rests on: the list, by name, genus or family, where Kew's words agree; or Kew's words alone (`kew`, round 416). */
+  tier: 'species' | 'genus' | 'family' | 'kew';
   of: string;
   /**
    * Where the table lists it and what Kew says, as a phrase: "listed under the genus Copiapoa in the reference's list of growers' groups, and
@@ -84,16 +86,32 @@ export interface KewWords {
  * "temperate" and "subalpine or subarctic"; "subtropical" is neither). No lifeform names a fern or a carnivorous plant:
  * those two groups need a lifeform on file and nothing more. Read in any case.
  */
-export const AGREE: Record<ArchKey, { life: RegExp; climate?: RegExp }> = {
+export const AGREE: Record<ArchKey, { life: RegExp; climate?: RegExp; not?: RegExp }> = {
   arid: { life: /succulent/i },
   geophyte: { life: /geophyte|(?<!pseudo)bulb|tuber|corm|caudex/i },
   epiphyte: { life: /epiphyt/i },
   orchid: { life: /epiphyt|lithophyt|climb/i },
-  tropical: { life: /\S/, climate: /(?<!sub)tropical/i },
-  temperate: { life: /\S/, climate: /temperate|subalpine|subarctic/i },
+  // Round 416: a genus's listing under a group that names a climate gives way where Kew's words say another kind of plant.
+  tropical: { life: /\S/, climate: /(?<!sub)tropical/i, not: /succulent|(?<!pseudo)bulb|tuber|corm|caudex/i },
+  temperate: { life: /\S/, climate: /temperate|subalpine|subarctic/i, not: /epiphyt/i },
   moist: { life: /\S/ },
   carnivore: { life: /\S/ }
 };
+
+/** Kew's words for a store underground or in the stem: a bulb, tuber, corm or caudex. "Rhizomatous" alone is none (the gingers), and a pseudobulb is no bulb. */
+const STORE = /(?<!pseudo)bulb|tuber|corm|caudex/i;
+const SUCCULENT = /succulent/i;
+
+/**
+ * Round 416 (the reviewer's reply 113; the owner's yes of 26 December 2026): the group Kew's own words name, where the list has
+ * none for the species or its listing does not agree. Three groups alone: "succulent"; an orchid said to be an epiphyte or
+ * lithophyte; and, for a genus or family the list holds, a bulb, tuber or caudex (never for one it does not hold: Kew calls
+ * monkshood and Corydalis tuberous too). The genera under `none` stay in no group.
+ */
+function byWords(scientific: string, family: string | null | undefined, life: string, listed: boolean): ArchGuess | null {
+  const key: ArchKey | null = family === 'Orchidaceae' ? (/epiphyt|lithophyt/i.test(life) ? 'orchid' : null) : SUCCULENT.test(life) ? 'arid' : listed && STORE.test(life) ? 'geophyte' : null;
+  return key && { arch: ARCH[key], tier: 'kew', of: scientific, why: `by Kew's own description of it, “${life}”` };
+}
 
 /** The table's listing alone, before Kew's description is read: what the table says, for its own tests and audits. */
 export function listedFor(scientific: string, family?: string | null): ArchGuess | null {
@@ -112,17 +130,18 @@ export function listedFor(scientific: string, family?: string | null): ArchGuess
 }
 
 /**
- * The page's group: the table's listing, where Kew's description of the species agrees with it (`AGREE`), else null.
+ * The page's group: the table's listing, where Kew's description of the species agrees with it (`AGREE`), else the group
+ * Kew's words name (`byWords`), else null.
  * Without Kew's description (none on file, or not passed) there is no group: a listing alone is a genus-wide guess.
  */
 export function archFor(scientific: string, family: string | null | undefined, kew: KewWords | null | undefined): ArchGuess | null {
-  const g = listedFor(scientific, family);
-  if (!g) return null;
   const life = kew?.lifeform?.trim() ?? '';
   const climate = kew?.climate?.trim() ?? '';
+  if (!life) return null;
+  const g = listedFor(scientific, family);
+  if (!g) return ungrouped.has(scientific.trim().toLowerCase().split(/\s+/)[0]) ? null : byWords(scientific, family, life, false);
   const rule = AGREE[g.arch.key];
-  if (!life || !rule.life.test(life)) return null;
-  if (rule.climate && !(climate && rule.climate.test(climate))) return null;
+  if (!rule.life.test(life) || (rule.climate && !rule.climate.test(climate)) || (g.tier !== 'species' && rule.not?.test(life))) return byWords(scientific, family, life, true);
   return { ...g, why: `${g.why}, and Kew describes it as “${life}”${rule.climate ? `, “${climate}”` : ''}` };
 }
 

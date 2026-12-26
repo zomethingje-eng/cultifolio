@@ -45,3 +45,5 @@ first download is 287,295 bytes where it was 296,903. The ceiling is as it was. 
 
 r415a (unit; 6 holds which files load the regions' boxes), r415b (browser); r396d 6; the disclosure list holds the two new folds; r163a, r271a, r273a, r273b, r309c, r309f
 follow the pair and the section's new heading.
+
+Live since 16:29 UTC on 26 December 2026 (11:29 am Eastern) with round 414: main ff9dfc43, version 3495db4e-f0bc-4a37-9d59-5aa5b1a54938, live check 27 of 27.

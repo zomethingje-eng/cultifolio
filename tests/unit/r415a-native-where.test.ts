@@ -10,13 +10,14 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
-import { liveRows, countryRow, type LiveCounts } from '$lib/browse/where-live';
-import { regionsTyped } from '$core/regions';
+import { liveRows, nearRows, countryRow, type LiveCounts } from '$lib/browse/where-live';
+import { regionsTyped } from '$core/region-names';
 import { nativeWords } from '$lib/browse/native-words';
 import { COUNTRIES, regionBySlug, regionOf } from '$lib/browse/tdwg';
 import KEW from '$lib/browse/kew-region-counts.json';
 
 const counts: LiveCounts = { region: (c) => ({ OHI: 1788, GEO: 2100, TCS: 900, GRB: 1400 })[c] ?? 5, country: () => 9 };
+const near = (q: string) => nearRows(q, counts, regionsTyped).map((r) => r.href);
 const rows = (t: string) => liveRows(t, counts).rows.map((r) => r.label);
 
 describe('r415a 1: the box', () => {
@@ -42,7 +43,12 @@ describe('r415a 1: the box', () => {
   it('a word inside a name; a typing error is the server\'s', () => {
     expect(rows('carolina')).toEqual(['North Carolina', 'South Carolina']);
     expect(rows('Pensylvania')).toEqual([]);
-    expect(liveRows('Pensylvania', counts, regionsTyped).one?.href).toBe('/region/pennsylvania');
+    expect(near('Pensylvania')).toEqual(['/region/pennsylvania']);
+  });
+  it('r416: the near spellings of regions and of countries, each a row; none for no place', () => {
+    expect(near('Nigera').sort()).toEqual(['/region/niger', '/region/nigeria']);
+    expect(near('Untied States')).toEqual([expect.stringMatching(/^\/browse\?r=/)]);
+    expect(near('zzzzz')).toEqual([]);
   });
   it('several begun so, the states before a wider region, sixteen at most; none for a word that is no place', () => {
     const n = rows('new');

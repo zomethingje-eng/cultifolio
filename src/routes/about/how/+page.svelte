@@ -199,7 +199,7 @@
     <li>The range is read from Kew's files of the day the page states: the "Extracted" day of Kew's README, 4 June 2026 for this reference. The record of the page's sources says "as of" that day, not the day the page was built.</li>
     <li><span id="regions">A range is in Kew's units, the level-3 regions of the World Geographical Scheme for Recording Plant Distributions (TDWG), under the names Kew's checklist gives them, some of them areas, not countries (NW. Balkan Pen., Lebanon-Syria). A species page names them as Kew does and says so beside the range. Fifteen had other names here before (Yugoslavia, Zaïre): typed in the search they still find the region, and their old addresses lead to it.</span></li>
     <li id="native-counts">A region's page says how many species Kew lists as native there, beside how many this reference has. Kew's number is its accepted species, in version 16 of its file, by the entries not marked introduced, extinct there or doubtful. A wider region counts a species once.</li>
-    <li>The box on the Regions page reads the start of a name, in your browser. Go sends the word to the site only where no name begins so, to look for one a typing error away, or without scripts. Two regions of one name, as Georgia is, are both shown.</li>
+    <li>The box on the Regions page reads the start of a name, in your browser. Go sends the word to the site only where no name begins so, or without scripts. The site then shows the names a typing error away, and you choose. Two regions of one name, as Georgia is, are both shown.</li>
     <li>Regions where Kew records the plant as extinct, or as doubtfully present, are shown labelled so, and records are never tested against them.</li>
     <li>Where Kew gives only a broad region, the region is named and records are not tested against it.</li>
     <li>A page of the species list reads the range of its own Kew entry wherever GBIF's name leads to another entry or to none (GBIF's Chamaenerion angustifolium is Kew's Epilobium angustifolium), and says whose range it is.</li>
@@ -1050,15 +1050,22 @@
   <!-- ─────────────────────────── Archetypes ─────────────────────────── -->
   <section aria-labelledby="archetypes">
   <h2 id="archetypes">Care groups</h2>
-  <p class="sum">The app keeps a small table of care groups, such as "cactus or succulent". A page takes its group only where Kew's own description of the species agrees. The table gives no figure and no advice.</p>
+  <p class="sum">The app keeps a small table of care groups, such as "cactus or succulent". A page takes its group where Kew's own description of the species agrees, or from Kew's words alone where they name one of three groups. A group gives no figure and no advice.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: care groups</span></summary>
   <ul class="rules">
     <li>The groups: cactus or succulent; bulb, tuber or caudex; tropical foliage plant; orchid; epiphyte; fern or moss; carnivorous plant; temperate garden plant. They are resolved species, then genus, then family.</li>
     <li>Most of the table lists whole genera, and a genus can hold more than one kind of plant. So a page takes its listing only where Kew's own description of the species (its life form and climate, shown as "Kew's description") agrees.</li>
     <li>"Succulent" or "semisucculent" for a cactus or succulent. A geophyte, bulb, corm, tuber or caudex for a bulb, tuber or caudex. An epiphyte for an epiphyte; an epiphyte, lithophyte or climber for an orchid.</li>
-    <li>A tropical climate ("wet tropical", "seasonally dry tropical" or "montane tropical", not "subtropical") for a tropical foliage plant. A temperate, subalpine or subarctic climate for a temperate garden plant.</li>
+    <li>A tropical climate ("wet tropical", "seasonally dry tropical" or "montane tropical", not "subtropical") for a tropical foliage plant, and not one Kew calls a bulb, tuber, corm, caudex or succulent. A temperate, subalpine or subarctic climate for a temperate garden plant, and not one Kew calls an epiphyte. A species the table lists by its own name keeps that listing.</li>
     <li>No life form names a fern or a carnivorous plant, so those two need only a life form on file.</li>
-    <li>Where Kew gives no description, or one that does not agree, the page states no group. Groundsel would be "a cactus or succulent" by its genus, Senecio, and bitter melon "a bulb, tuber or caudex" by Momordica.</li>
+    <li id="group-words">Where the table does not list the plant, or Kew's description does not agree, the page takes a group from Kew's own words, and says so. Three groups alone are taken this way.
+      <ul>
+        <li>Cactus or succulent, where Kew says "succulent".</li>
+        <li>Orchid, where Kew calls an orchid an epiphyte or lithophyte.</li>
+        <li>Bulb, tuber or caudex, where Kew says so of a plant whose genus or family the table lists. Kew calls monkshood tuberous too, and the table does not list it.</li>
+      </ul></li>
+    <li>Some genera are in no group whatever Kew says, such as the slipper orchids and Dyckia.</li>
+    <li>Where Kew gives no description, or its words name none of these, the page states no group. Groundsel would be "a cactus or succulent" by its genus, Senecio, and bitter melon "a bulb, tuber or caudex" by Momordica.</li>
     <li>The page says which group, from which listing, and what Kew says, as the table's listing and not as a claim about the plant.</li>
     <li>The table once gave four groups an indoor minimum with no source; those were removed.</li>
     <li>Terrestrial and frost-hardy genera are kept out of the tropical groups. The terrestrial bromeliads (Dyckia, Puya, Hechtia, Deuterocohnia, Encholirium, Fascicularia and their like) are in no group.</li>

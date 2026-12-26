@@ -39,7 +39,7 @@ export class PinState {
   said = $state<string | null>(null);
   since = $state<Since | null>(null);
   /** The changes opened, as they were when opened (looking at them moves the pin's day to today). */
-  panel = $state<{ added: string[]; removed: string[]; from: string } | null>(null);
+  panel = $state<{ added: string[]; removed: string[]; from: string; foot: boolean } | null>(null);
   private askedFor = '';
   private viewFor = '';
   /** The arrival from a pin is read once for a view. */
@@ -72,14 +72,14 @@ export class PinState {
       if (arrived) this.show(p, s);
     });
   }
-  show(p: Pin, s: Since): void {
-    if (s.kind === 'changes' && (s.added.length || s.removed.length)) this.panel = { added: s.added, removed: s.removed, from: p.seen };
+  show(p: Pin, s: Since, foot = false): void {
+    if (s.kind === 'changes' && (s.added.length || s.removed.length)) this.panel = { added: s.added, removed: s.removed, from: p.seen, foot };
     if (s.kind === 'changes' || s.kind === 'fresh' || s.kind === 'wide') void markSeen(p, s.now);
   }
-  toggle(): void {
+  toggle(foot = false): void {
     if (this.panel) { this.panel = null; return; }
     const p = this.mine;
-    if (p && this.since) this.show(p, this.since);
+    if (p && this.since) this.show(p, this.since, foot);
   }
   async pin(): Promise<void> {
     const v = this.get();

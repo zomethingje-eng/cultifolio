@@ -125,7 +125,9 @@
          the phone's style shows while it is the address's target; the rail is a form with its own Show. Once started, the
          button below; a rail opened by the link stays open. -->
     {#if scripted}<button class="filters" type="button" bind:this={filtersBtn} aria-expanded={railOpen} aria-controls="bv-rail" onclick={() => (railOpen = !railOpen)}>Filters{active ? ` (${active})` : ''}</button>{:else}<a class="filters" href="#bv-rail">Filters{active ? ` (${active})` : ''}</a>{/if}
-    <span class="cnt" aria-hidden="true"><b>{fmt(view.total)}</b> species</span>
+    <!-- Round 416 (Design's hand-off of 26 December): under 700 px the count stands on one row with Filters and the view's switch:
+         a long one is its number alone, and a filtered one says of how many. -->
+    <span class="cnt" class:long={view.of !== undefined || view.total >= 1000} aria-hidden="true"><b>{fmt(view.total)}</b>{#if view.of !== undefined}{' '}<span class="of">of {fmt(view.of)}</span>{/if} <span class="sp">species</span></span>
     <nav class="views pv plain" aria-label="View">
       <a href={view.views.tiles} aria-current={view.query.view === 'tiles' ? 'page' : undefined}>Tiles</a>
       <a href={view.views.list} aria-current={view.query.view === 'list' ? 'page' : undefined}>List</a>
@@ -263,6 +265,15 @@
     {#if view.gone?.length}<p class="wide" id="bv-gone">{view.gone.length === 1 ? `The region ${view.gone[0]} this address names is` : `The regions ${view.gone.slice(0, -1).join(', ')} and ${view.gone.at(-1)} this address names are`} not in the reference. The view is shown without {view.gone.length === 1 ? 'it' : 'them'}.</p>{/if}
     {#each view.wide as w (w.href)}<p class="wide">{w.label} are not counted here: <a href={w.href}>see them there</a>.</p>{/each}
 
+    <!-- What a reader does with a list in hand: here from 700 px, and under the results on a phone (round 416), so the first plants
+         stand on its first screen. One of the two is drawn, by width; the other is out of the page for every reader. -->
+    {#snippet acts(foot: boolean)}
+      <PinButton state={pinState} {foot} />
+      {@render actions?.()}
+      <a href={view.shareHref} onclick={share}>{copied ? 'Link copied' : 'Share link'}</a>
+      <a href={view.csv} download>Download CSV</a>
+      <a class="srcs" href={view.sources} download>Its columns and sources</a>
+    {/snippet}
     <div class="tools plain">
       <nav class="views wide-only" aria-label="View">
         <a href={view.views.tiles} aria-current={view.query.view === 'tiles' ? 'page' : undefined}>Tiles</a>
@@ -276,13 +287,7 @@
              took three lines and put a region's first plant below the first screen; there the order is one line that opens. -->
         <details class="sortd"><summary>Order: <b>{orderNow}</b></summary><span class="sort-in linkrow">{@render orders()}</span></details>
       {/if}
-      <span class="acts">
-        <PinButton state={pinState} />
-        {@render actions?.()}
-        <a href={view.shareHref} onclick={share}>{copied ? 'Link copied' : 'Share link'}</a>
-        <a href={view.csv} download>Download CSV</a>
-        <a href={view.sources} download>Its columns and sources</a>
-      </span>
+      <span class="acts head-acts">{@render acts(false)}</span>
     </div>
 
     <!-- Round 404: in the order by the record low, where each is read, and which follow the others. -->
@@ -292,7 +297,8 @@
     <!-- Round 202 (77.1): a way to jump within a long ordered list. -->
     {#if view.jumps.length && view.query.view !== 'map'}<nav class="jumps plain" aria-label="Jump to">Jump to: {#each view.jumps as j, i (j.href + j.label)}{#if i}{' '}{/if}<a href={j.href} aria-current={j.on ? 'true' : undefined}>{j.label}</a>{/each}</nav>{/if}
 
-    {#if pinState.panel}<PinSince from={pinState.panel.from} added={pinState.panel.added} removed={pinState.panel.removed} onclose={() => (pinState.panel = null)} />{/if}
+    {#snippet since()}{#if pinState.panel}<PinSince from={pinState.panel.from} added={pinState.panel.added} removed={pinState.panel.removed} onclose={() => (pinState.panel = null)} />{/if}{/snippet}
+    {#if !pinState.panel?.foot}{@render since()}{/if}
 
     {#if !view.total}
       <div class="nothing" role="status">
@@ -356,6 +362,8 @@
       </ul>
     {/if}
 
+    <span class="acts foot-acts plain">{@render acts(true)}</span>
+    {#if pinState.panel?.foot}{@render since()}{/if}
     {#if view.total && view.query.view !== 'map'}
       <nav class="pager plain" aria-label="Pages of results">
         <span>{fmt(view.pages.from)}–{fmt(view.pages.to)} of {fmt(view.total)}</span>
@@ -423,6 +431,7 @@
   :is(.sort, .sort-in) a { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 2px; }
   :is(.sort, .sort-in) a[aria-current] { font-weight: 600; color: var(--ink); text-decoration: none; }
   .acts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-left: auto; }
+  .foot-acts, .cnt .of { display: none; }
   .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 18px 16px; }
   .tiles li { min-width: 0; }
   .tiles a { display: flex; flex-direction: column; gap: 1px; color: inherit; text-decoration: none; }
@@ -508,5 +517,19 @@
     .list .run .about { display: block; color: var(--mut, var(--ink3)); }
     .list .run .figs { display: block; }
   }
-  @media print { .phonebar, .rail, .tools, .pager { display: none; } .bv { display: block; } }
+  @media (max-width: 699px) {
+    .phonebar { flex-wrap: nowrap; gap: 6px 10px; }
+    .cnt { flex: 1; min-width: 0; text-align: center; line-height: 1.2; }
+    .cnt.long .sp { display: none; }
+    .cnt .of { display: inline; white-space: nowrap; }
+    .filters { flex: none; padding: 0 10px; white-space: nowrap; }
+    .views.pv { flex: none; }
+    .views.pv a { padding: 3px 10px; }
+    .head-acts { display: none; }
+    .tools { margin: 2px 0 6px; } /* the order's line alone, 44 px tall */
+    .foot-acts { display: flex; margin: 14px 0 0; font-size: var(--fs-ui); }
+    .foot-acts a { min-height: 44px; display: inline-flex; align-items: center; }
+    .foot-acts .srcs { flex-basis: 100%; }
+  }
+  @media print { .phonebar, .rail, .tools, .foot-acts, .pager { display: none; } .bv { display: block; } }
 </style>

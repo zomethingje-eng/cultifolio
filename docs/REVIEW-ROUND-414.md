@@ -129,3 +129,5 @@ The builder asks it of the cells it reads (`envelope`, `climate.gauges`). The pa
 
 - `tests/unit/r414a-rain-gauges.test.ts`: the rule, the map's region with towns on both sides of the border, every sentence, every list, the pages drawn. On 7af2fb4f there was no such rule.
 - `tests/e2e/r414b-rain-high.spec.ts`: the card and its sheet at three widths, a page that is not marked, a genus and Compare.
+
+Its first gate stopped on one machine of sixteen: the species page's first download was over its ceiling there (docs/REVIEW-ROUND-415.md). Live since 16:29 UTC on 26 December 2026 (11:29 am Eastern) with round 415: main ff9dfc43, version 3495db4e-f0bc-4a37-9d59-5aa5b1a54938, live check 27 of 27.
