@@ -131,7 +131,7 @@ test('r359 3: light alone, then both @phone', async ({ page }) => {
   await sheet(page).locator('#where-yours .row', { hasText: 'Upstairs bathroom window' }).click();
   await expect(answer(page)).toHaveText(/^Your Upstairs bathroom window's coldest night, −12\.4\s°C, is 18\.6\s°C colder than/);
   await page.locator('#set-beside').getByRole('button', { name: 'Show its light' }).click();
-  await expect(answer(page)).toHaveText(/^Light at your Upstairs bathroom window comes to 8\.5\smol\/m²\/day \(296\sµmol\/m²\/s held for 8\sh\)\. The open sky over its habitat gives [\d.]+\smol\/m²\/day in the darkest month\. The two are [\d.]+\smol\/m²\/day apart\. How much shade it has in the wild is not known, and one reading can miss changes through the day\.$/);
+  await expect(answer(page)).toHaveText(/^Light at your Upstairs bathroom window comes to 8\.5\smol\/m²\/day \(296\sµmol\/m²\/s held for 8\sh\)\. The open sky over its habitat gives [\d.]+\smol\/m²\/day in the darkest month\. The two are [\d.]+\smol\/m²\/day apart\. Its shade in the wild is not known, and one reading can miss changes through the day\.$/);
 });
 
 test('r359 4: with no yearly lows, both figures and why there is no difference', async ({ page }) => {

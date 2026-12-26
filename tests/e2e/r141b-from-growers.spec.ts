@@ -95,7 +95,7 @@ test('r141b 2: one report: the sentence, the card, the guide and "How this works
   // Round 411: one account is said to be one; the card near the top says what the report does, in the server's page.
   await expect(page.locator('#growers-one')).toHaveText("One grower's account. Another may do the opposite.");
   await expect(page.locator('#growers-card')).toContainText('1 report on this plant.');
-  await expect(page.locator('#growers-card .glines li')).toHaveText(['In a greenhouse · held 3 years · alive when written · from their record A deep pot of pumice and grit.']);
+  await expect(page.locator('#growers-card .gthree li')).toHaveText(['In a greenhouse · held 3 years · alive when written · from their record A deep pot of pumice and grit.']);
   expect(await (await request.get(`/species/${SLUG}`)).text()).toContain('A deep pot of pumice and grit.</span>');
   const card = page.locator(`#report-${a.rid}`);
   await expect(card).toContainText('Welwitschia mirabilis, from seed, acquired May 2023 · in a greenhouse when written');
