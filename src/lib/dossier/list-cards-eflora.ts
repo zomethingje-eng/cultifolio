@@ -11,6 +11,8 @@ import { EFLORA_AREAS, EFLORA_HABITAT_FOLD } from './eflora-areas';
 
 const CREDIT = '{e-Flora of South Africa}';
 const NOTHING = 'no text shown: none is given, or it is left out by our rules';
+/** The site's words beside a work's months: not the work's own, so outside the quotation marks. */
+const FLOWERING_NOTE = 'months as written, southern hemisphere';
 const OUTSIDE = 'Kew gives it no native area in South Africa';
 /** The two cards read one source: its name, then which of its texts. The footer counts it once (`sourceCount`, by the credit). */
 const SOURCE = 'e-Flora of South Africa (South African National Biodiversity Institute), v1.42 of 26 July 2023';
@@ -21,6 +23,7 @@ const base = {
   credit: 'e-Flora of South Africa',
   url: 'https://ipt.sanbi.org.za/resource?r=flora_descriptions',
   version: 'v1.42',
+  publisher: 'SANBI',
   licence: 'CC BY 4.0, and only texts whose own citation is marked CC BY',
   licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
   licenceRead: '2026-12-26',
@@ -34,7 +37,7 @@ export const LIST_CARDS_EFLORA: readonly ListCard[] = [
     source: `${SOURCE}: habitat texts from published works, each named on its page`,
     section: 'wild',
     order: 35,
-    label: 'In South Africa',
+    label: 'Habitat in South Africa',
     part: 'Where a plant native to South Africa grows, in the words of one published work',
     rows: EFLORA_AREAS.map((a, i) => ({ key: a.id, section: 'wild' as const, order: 35, label: a.grows, parts: [i * 2], work: i * 2 + 1, sentences: EFLORA_HABITAT_FOLD, credit: CREDIT })),
     asked: { name: 'Habitat · e-Flora of South Africa', covers: OUTSIDE, noneSays: NOTHING },
@@ -48,7 +51,7 @@ export const LIST_CARDS_EFLORA: readonly ListCard[] = [
     order: 10,
     label: 'Flowering time in South Africa',
     part: 'When a plant native to South Africa flowers there, where fewer than ten flowering observations are counted',
-    rows: EFLORA_AREAS.map((a, i) => ({ key: a.id, section: 'flower' as const, order: 10, label: a.flowers, parts: [i * 2], work: i * 2 + 1, credit: CREDIT })),
+    rows: EFLORA_AREAS.map((a, i) => ({ key: a.id, section: 'flower' as const, order: 10, label: a.flowers, parts: [i * 2], work: i * 2 + 1, note: FLOWERING_NOTE, credit: CREDIT })),
     asked: { name: 'Flowering time · e-Flora of South Africa', covers: OUTSIDE, noneSays: NOTHING },
     notes: ['The months are the work’s own, in the southern hemisphere, and are never added to the observations counted by month. Shown where fewer than ten observations are counted. Two works that share no month are both shown.']
   }

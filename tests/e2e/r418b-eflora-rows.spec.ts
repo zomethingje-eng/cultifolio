@@ -5,7 +5,8 @@
  * 1. On Astrophytum asterias, with nine flowering observations: the habitat text stands in "Where it grows wild" under the
  *    head naming its area, its first whole sentence shown and the rest opened by a press; the work beside it opens its whole
  *    citation. Both are in the page as sent, so they need no script.
- * 2. The flowering time stands under "Flowering in the wild", after the counted months' own words.
+ * 2. The flowering time stands under "Flowering by month", between the counted months and the small print on how they were counted.
+ *    Both rows quote the work and say it in short on a line of their own (Design's reply 28).
  * 3. On Copiapoa cinerea, with 52, the flowering time is not drawn, and "Lists asked for this page" says why.
  * 4. A page the source holds no text for says one thing: "no text shown: none is given, or it is left out by our rules".
  * 5. At 390 px nothing runs over the page's edge with every fold of the rows open, in both themes the words are readable
@@ -22,8 +23,9 @@ const PAGE = '/species/astrophytum-asterias';
 test('r418b 1: both rows are in the page as sent, the flowering time after the counted months @phone', async ({ request }) => {
   const html = await (await request.get(PAGE)).text();
   const at = (w: string) => html.indexOf(w);
-  for (const w of ['id="ls-test-flora-grows"', 'id="ls-test-flora-flowers"', 'Aug.-Nov., southern hemisphere', '<summary>Testus, A; Proba, B. 2001</summary>', '<summary>Testus, A. 1999</summary>']) expect(at(w) > 0, w).toBe(true);
-  expect(at('id="ls-test-flora-flowers"')).toBeGreaterThan(at('class="wgflower'));
+  for (const w of ['id="ls-test-flora-grows"', 'id="ls-test-flora-flowers"', '“Aug.-Nov.”', '<summary>Testus and 2 more, 2001</summary>', '<summary>Testus, 1999</summary>']) expect(at(w) > 0, w).toBe(true);
+  expect(at('id="ls-test-flora-flowers"')).toBeGreaterThan(at('id="flowering-line"'));
+  expect(at('id="ls-test-flora-flowers"')).toBeLessThan(at('id="flowering-source"'));
 });
 
 test('r418b 2: a long text shows its first sentence and opens the rest; the work opens its citation; nothing runs over the edge @phone', async ({ page }) => {
@@ -33,18 +35,20 @@ test('r418b 2: a long text shows its first sentence and opens the rest; the work
   if (await head.count() && !(await page.locator('#ls-test-flora-grows').isVisible())) await head.click();
   const row = page.locator('#ls-test-flora-grows');
   await expect(row).toBeVisible();
-  await expect(row.locator('b').first()).toHaveText('In Testland');
-  await expect(row).toContainText('Made-up slopes, alt. 50 m.');
-  const rest = row.locator('.ls-rest').first(), citation = row.getByText('A made-up flora of Testland. Testing Press.');
+  await expect(row.locator('b').first()).toHaveText('Habitat in Testland');
+  await expect(row).toContainText('“Made-up slopes, alt. 50 m.”');
+  const rest = row.locator('.ls-rest').first(), citation = row.locator('.ls-rest', { hasText: 'Testus, A; Proba, B; Exemplar, C. 2001. A made-up flora of Testland. Testing Press.' });
   await expect(rest).toBeHidden();
   await expect(citation).toBeHidden();
   await row.getByText('The rest of the text').click();
-  await expect(rest).toHaveText('Second made-up sentence that is long enough to fold.');
-  await row.locator('summary', { hasText: 'Testus, A; Proba, B. 2001' }).click();
+  await expect(rest).toHaveText('“Second made-up sentence that is long enough to fold.”');
+  await row.locator('summary', { hasText: 'Testus and 2 more, 2001' }).click();
   await expect(citation).toBeVisible();
+  await expect(row.locator('.ls-rest').last()).toContainText('Testing Press. Testus et al. 2020 version 2 · CC BY 4.0');
+  await expect(row.locator('.ls-rest').last().locator('a').first()).toHaveAttribute('href', '/about/data#ls-row-test-flora');
   const flower = page.locator('#ls-test-flora-flowers');
   await expect(flower.locator('b').first()).toHaveText('Flowering time in Testland');
-  await expect(flower).toContainText('Aug.-Nov., southern hemisphere');
+  await expect(flower).toContainText('“Aug.-Nov.” · months as written, southern hemisphere');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 

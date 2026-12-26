@@ -123,7 +123,8 @@ export const ROUNDS: readonly Round[] = [
     lines: [
       'On 6,215 pages of South African plants, "Where it grows wild" says the habitat in one published work\'s own words, with the work named.',
       'Where fewer than ten flowering observations are counted, the page gives the flowering time a flora states for its region, in southern hemisphere months.',
-      'A text that names a farm, a town or a mountain is left out, on every page: some said where the last plants of a rare species stand.'
+      'A text that names a farm, a town or a mountain is left out, on every page: some said where the last plants of a rare species stand.',
+      'On the Regions page and its own, Krym now says that it is Kew\'s name for Crimea.'
     ]
   },
   {

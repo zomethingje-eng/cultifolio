@@ -20,9 +20,9 @@ const look = (page: Page) => page.evaluate(() => {
   for (const e of document.querySelectorAll<HTMLElement>('body, body *')) {
     const cs = getComputedStyle(e);
     if (['rgb(250, 248, 243)', 'rgb(241, 238, 230)', 'rgb(250, 246, 238)'].includes(cs.backgroundColor)) old.push(e.className || e.tagName);
-    if (cs.textTransform !== 'uppercase' || ['SCRIPT', 'STYLE', 'OPTION', 'INPUT'].includes(e.tagName) || e.closest('.vh')) continue; // .vh: read out, never seen
+    if (cs.textTransform !== 'uppercase' || ['SCRIPT', 'STYLE', 'OPTION', 'INPUT'].includes(e.tagName)) continue;
     if (![...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue!.trim())) continue;
-    const t = [...e.childNodes].filter((n) => n.nodeType === 3 || (getComputedStyle(n as Element).textTransform === 'uppercase' && !(n as Element).classList?.contains('vh'))).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
+    const t = [...e.childNodes].filter((n) => n.nodeType === 3 || (getComputedStyle(n as Element).textTransform === 'uppercase')).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
     if (t.includes('?') || t.split(' ').filter((w) => /[\p{L}\p{N}]/u.test(w)).length > 2) long.push(`${e.tagName}.${e.className}: ${t}`);
   }
   return { long, old, page: getComputedStyle(document.body).backgroundColor, root: getComputedStyle(document.documentElement).backgroundColor };

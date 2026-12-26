@@ -32,7 +32,7 @@ import { groundPhotoOf, groundPhotoHtml, groundPhotoSrc } from '$lib/ui/ref/grou
 import { coldSectionDrawn } from '$lib/ui/ref/cold-words';
 import { fewFlowering } from '$lib/ui/ref/flower-few';
 import type { Dossier } from '$dossier/schema';
-import { listRows, listRowHtml, type ListShown, type ListPage } from '$dossier/lists';
+import { listRows, listRowHtml, rowCeiling, type ListShown, type ListPage } from '$dossier/lists';
 
 const how = vi.hoisted(() => ({ read: 'fixture' as 'fixture' | 'none' | 'names nothing', spots: null as null | Record<string, unknown>, page: null as unknown }));
 vi.mock('$lib/server/lists', async (original) => {
@@ -185,14 +185,15 @@ describe('r305a 3: the photograph', () => {
 
 describe('r305a 4: the reviewer\'s budget for the rows (reply 11, part 4)', () => {
   // No row over 600 B of markup, and one page's new rows together under 3 kB, on every fixture page with the fixture's
-  // read, as lists.ts draws them (one row a source). The rows are HTML, not script: they count toward no other budget.
+  // read, as lists.ts draws them (one row a source). Round 418: a row that quotes a published work opens the work's citation
+  // and its licence in place, and is held to the ceiling of the shorter of the two real ones. The rows are HTML, not script: they count toward no other budget.
   it('every row under 600 B, every page\'s rows under 3 kB', () => {
     const fx = JSON.parse(readFileSync('fixtures/lists.json', 'utf8')) as { cards: ListShown['cards']; now: ListShown['now']; pages: Record<string, ListShown['entries']> };
     let rows = 0;
     for (const key of Object.keys(fx.pages)) {
-      const bytes = listRows({ cards: fx.cards, now: fx.now, entries: fx.pages[key] }).map((r) => Buffer.byteLength(listRowHtml(r)));
-      for (const b of bytes) expect(b, `a row of ${key}`).toBeLessThanOrEqual(600);
-      expect(bytes.reduce((a, b) => a + b, 0), `the rows of ${key}`).toBeLessThan(3 * 1024);
+      const bytes = listRows({ cards: fx.cards, now: fx.now, entries: fx.pages[key] }).map((r) => [Buffer.byteLength(listRowHtml(r)), r.work ? rowCeiling('eflora-flowering') : 600]);
+      for (const [b, most] of bytes) expect(b, `a row of ${key}`).toBeLessThanOrEqual(most);
+      expect(bytes.reduce((a, [b]) => a + b, 0), `the rows of ${key}`).toBeLessThan(3 * 1024);
       rows += bytes.length;
     }
     expect(rows, 'the fixture draws at least one row, so the budget is read on something').toBeGreaterThan(0);

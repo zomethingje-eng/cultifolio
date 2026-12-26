@@ -4,6 +4,7 @@ import { wholeCounts, queryString, nativeNamesOf, EMPTY } from '$lib/browse/engi
 import { nextDoor } from '$lib/browse/neighbours';
 import { regionBySlug, regionByFormerSlug, regionOf, codeOf, lineOf, childrenOf, countriesIn, level3Of, name2001 } from '$lib/browse/tdwg';
 import KEW from '$lib/browse/kew-region-counts.json';
+import { KEWS_NAME_FOR } from '$lib/browse/place-names';
 import { nativeWords } from '$lib/browse/native-words';
 import { unitsFor } from '$lib/server/units';
 import type { PageServerLoad } from './$types';
@@ -34,7 +35,7 @@ export const load: PageServerLoad = async ({ cookies, request, params, url, plat
   setHeaders(BROWSE_HEADERS);
   return {
     units: unitsFor(cookies, request),
-    region: { code: r.code, label: r.label, name: r.name, level: r.level, slug: r.slug, parts: level3Of(r.code).length, name2001: name2001(r.code) ?? null },
+    region: { code: r.code, label: r.label, name: r.name, level: r.level, slug: r.slug, parts: level3Of(r.code).length, name2001: name2001(r.code) ?? null, kewsNameFor: KEWS_NAME_FOR[r.code] ?? null },
     line: lineOf(r.code).slice(0, -1).map((x) => ({ label: x.label, href: `/region/${x.slug}` })),
     up: r.up ? link(r.up) : null,
     siblings: (r.up ? childrenOf(r.up) : []).filter((x) => x.code !== r.code).map((x) => link(x.code)),

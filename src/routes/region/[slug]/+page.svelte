@@ -40,6 +40,7 @@
 <Crumbs parts={[{ label: 'Regions', href: '/region' }, ...data.line, { label: r.label }]} />
 <header class="ehead">
   <h1 class="h1">{r.label}</h1>
+  {#if r.kewsNameFor}<p class="natwords" id="kews-name">{r.label}, Kew's name for {r.kewsNameFor}</p>{/if}
   <p class="natwords" id="native-words">{data.native.join(' ')}</p>
   <table class="figs">
     <tbody>

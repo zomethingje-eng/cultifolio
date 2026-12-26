@@ -44,7 +44,7 @@ describe('r415a 1: the box', () => {
     for (const w of ['United Kingdom', 'uk']) {
       const r = liveRows(w, counts);
       expect(r.one, w).toBeNull();
-      expect(r.rows.map((x) => [x.label, x.said, x.href]), w).toEqual([['United Kingdom', 'Kew counts it as Great Britain, without Northern Ireland', '/region/great-britain'], ['Ireland', 'takes in Northern Ireland', '/region/ireland']]);
+      expect(r.rows.map((x) => [x.label, x.said, x.href]), w).toEqual([['United Kingdom', 'Kew counts it in Great Britain, without Northern Ireland', '/region/great-britain'], ['Ireland', 'takes in Northern Ireland', '/region/ireland']]);
     }
   });
   it('r417: a larger region than the place typed is a row, not opened', () => {
@@ -61,7 +61,7 @@ describe('r415a 1: the box', () => {
   it('r417: a country without its part says so, and the part\'s region has a row', () => {
     const it = liveRows('Italy', counts).rows.map((x) => [x.label, x.said]);
     expect(it).toEqual([['Italy', 'without Sicily'], ['Sicilia', 'takes in Sicily'], ['Italy', 'without Sardegna']]);
-    expect(liveRows('Colombia', counts).rows.map((x) => [x.label, x.said])).toEqual([['Colombia', 'without San Andrés and Providencia, or Malpelo'], ['Southwest Caribbean', 'takes in San Andrés and Providencia'], ['Central American Pacific Is.', 'takes in Malpelo']]);
+    expect(liveRows('Colombia', counts).rows.map((x) => [x.label, x.said])).toEqual([['Colombia', 'without San Andrés, Providencia and Malpelo'], ['Southwest Caribbean', 'takes in San Andrés and Providencia'], ['Central American Pacific Is.', 'takes in Malpelo']]);
     expect(liveRows('Pakistan', counts)).toMatchObject({ one: null, rows: [{ label: 'Pakistan', said: '' }, { label: 'West Himalaya', said: 'takes in Azad Kashmir and the Northern Areas' }] }); // the places named and no more
     expect(rows('Malaysia')).toEqual(['Malaysia', 'Borneo']);
     // Reply 115: every region that holds a part of a country with regions of its own is said, or named as left out; and none but those.
@@ -69,7 +69,7 @@ describe('r415a 1: the box', () => {
     for (const [iso, parts] of Object.entries(PARTED)) for (const p of parts) {
       const c = COUNTRIES.get(iso)!;
       const rs = liveRows(c.name, counts).rows;
-      if (!p.unsaid) { expect(rs[0].said, c.name).toMatch(/without /); expect(rs[0].said, c.name).toContain(p.part); }
+      if (!p.unsaid) { expect(rs[0].said, c.name).toMatch(/without /); for (const n of p.part.split(' and ')) expect(rs[0].said, c.name).toContain(n); }
       expect(rs.some((x) => x.href === `/region/${regionOf(p.code)!.slug}` && x.said === `takes in ${p.part}`), c.name).toBe(true);
     }
     // Two rows of one name are told apart, for every country.
@@ -83,11 +83,20 @@ describe('r415a 1: the box', () => {
   });
   it('r417: a region whose country is disputed is in no country\'s total, and keeps its own row (the owner, on Crimea)', () => {
     for (const [code, names] of [['KRY', []], ['SCS', []], ['WSA', ['Western Sahara']]] as const) expect([...COUNTRIES.values()].filter((c) => [...c.regions, ...c.also].includes(code)).map((c) => c.name), code).toEqual(names);
-    for (const w of ['Crimea', 'Krym']) expect(liveRows(w, counts), w).toMatchObject({ one: { label: 'Krym', said: '', href: '/region/krym' }, rows: [{ label: 'Krym' }] });
+    for (const w of ['Crimea', 'Krym']) expect(liveRows(w, counts), w).toMatchObject({ one: { label: 'Krym', said: "Kew's name for Crimea", href: '/region/krym' }, rows: [{ label: 'Krym' }] });
     expect(liveRows('Western Sahara', counts).one).toMatchObject({ href: '/region/western-sahara', said: '' });
     expect(liveRows('Ukraine', counts).one).toMatchObject({ label: 'Ukraine', said: '', href: '/region/ukraine' });
     expect(rows('Russia')).not.toContain('Krym');
     expect(rows('Morocco')).toEqual(['Morocco']);
+  });
+  it('round 418 (the reviewer\'s reply 121): China is not "a wider region", a list of parts reads as one, and a part of few words is named', () => {
+    const rows = (w: string) => liveRows(w, counts).rows;
+    expect(rows('China')[0].said).toBe('every region Kew counts it in');
+    expect(rows('Brazil')[0].said).toBe('the whole of it');
+    expect(rows('Netherlands')[0].said).toBe('without Bonaire, Saba and St. Eustatius');
+    expect(rows('Colombia')[0].said).toBe('without San Andrés, Providencia and Malpelo');
+    expect(rows('Equatorial Guinea').map((x) => x.said)).not.toContain('without Gulf of Guinea Is.');
+    expect(liveRows('equatorial', counts).rows.map((x) => x.said)).toContain('without Bioko and Annobón');
   });
   it('r417: "the whole country" where Kew\'s regions of it are its own; where they take in a neighbour\'s land, that is not said', () => {
     const said = (w: string) => liveRows(w, counts).rows[0].said;

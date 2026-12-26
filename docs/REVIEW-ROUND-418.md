@@ -13,7 +13,7 @@ published works, each text with its own citation. **Only a text whose own citati
 
 1. **One habitat text a page, by what the work covers**: southern Africa, South Africa or a revision of the plant's group first; then a
    flora of one region; then any other paper. Within each, the newest. The row's head names the area, from a fixed table; where a
-   work's area is not settled the head is "By the e-Flora of South Africa".
+   work's area is not settled the head is "Habitat" alone.
 2. **A text that names anywhere narrower than a region is not shown, on any page.** Some said where the last plants of a rare species
    stand. The rule reads names, features named after towns, farms, a distance or a bearing from anywhere but the sea, grid squares and
    coordinates. A vegetation type, a region as wide as a province and a count of sites are not such words. The plant's next text is taken.
@@ -22,14 +22,19 @@ published works, each text with its own citation. **Only a text whose own citati
 4. **The words are the work's own.** Past 300 characters the first whole sentences stand and the rest opens in place, as the citation
    does. No figure in a text is read into a row of the page. A text that says only an
    altitude, "Uncertain" or how widespread the plant is, or that tells one plant from another, is not taken.
-5. **A flowering time** stands only where fewer than ten flowering observations are counted, says "southern hemisphere", and is never added
-   to the months counted. Two works that share no month are both shown.
+5. **A flowering time** stands only where fewer than ten flowering observations are counted, says "months as written, southern hemisphere", and
+   is never added to the months counted. Two works that share no month are both shown.
+6. **The words are quoted** (Design's reply 28). A work's words stand in quotation marks, the site's own note outside them, and the credit on a
+   line of its own: the source, then the authors in short (one or two by name, three or more as the first "and N more") and the year. A press
+   opens the whole citation, every author in it, and after it "e-Flora of South Africa v1.42, SANBI · CC BY 4.0", linked to the source's row on
+   /about/data and to the licence (the reviewer's reply 122). The head says the subject, then the area. The flowering time stands between the counted months
+   and the small print on how they were counted.
 
 ## Counted (the full build, 73,372 pages, the ground read of 21 December)
 
 Habitat: taken 6,215, no text 1,349, name not matched 89, outside South Africa 65,719. Flowering: 2,475 pages hold a time; it is drawn on
 the 1,135 that count fewer than ten observations (515 of them count none). Three pages show two times. 47 habitat texts fold.
-The longest habitat row is 1,661 bytes and the longest flowering row 733; the row's ceiling for the habitat text is 1,750.
+The longest habitat row is 1,831 bytes and the longest flowering row 972; their ceilings are 2,000 and 1,050. The heaviest page's rows are 5,753 of 6,000.
 
 Before the build two checks were read whole: every chosen text on a page whose positions are rounded, and 50 pages drawn at random. The rule
 in 2 is what they led to. It was then tried on the 6,256 texts first chosen: it left out 199, among them all but one of the 116 that
@@ -37,6 +42,15 @@ reading had marked; the one says only that the plant grows on one rocky hillside
 
 Against the read that was live (21 December), page by page: 73,370 pages are the same but for the two new sources. Two gain "Russia" beside Crimea
 in GloNAF's row. The row leaves out a country as a whole where one of its regions is on it, and since round 417 Crimea is in no country's list.
+
+## The reviewer's reply 121, on round 417
+
+Krym's row and page say "Krym, Kew's name for Crimea". A wider region that is one country's regions and no more (China, Brazil, Mexico, New Zealand)
+says what a country's row says and not "a wider region". The United Kingdom is counted "in" Great Britain, whose region has the Isle of Man too.
+A list of parts is one list ("without Bonaire, Saba and St. Eustatius"); "Gulf of Guinea Is." is "Bioko and Annobón" where Equatorial Guinea is
+said to be without it. The countries' rows are worked out once and not on every visit of /region (3.4 ms each since round 415; r87u, which visits it
+1,200 times, had begun to pass its 20 seconds beside the whole suite). /about/privacy says that a name sent before the page has loaded, or with scripts off, goes to the server. The words read out
+with a figure's card are no longer in capitals, so r417b reads hidden words too.
 
 ## In the code
 

@@ -446,6 +446,7 @@
   .hfrom .hbars { flex: 1 1 100%; }
   /* The card is one control: its label is the button, and the button's area covers the card. */
   .open { all: unset; cursor: pointer; font-family: var(--ui); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mc); }
+  .open .vh { text-transform: none; letter-spacing: 0; } /* a sentence read out, not a label */
   .open::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-card); }
   .open:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
   /* A dotted word inside a card is its own control, above the card's. Its tip keeps the position the tip has everywhere

@@ -26,6 +26,8 @@ export const EVERYDAY: Readonly<Record<string, { country?: string; region?: stri
   canaries: { region: 'CNY' },
   crimea: { region: 'KRY' } // Kew's Krym is Crimea, whole: opened, not "the region that takes in" it
 };
+/** A region whose name in Kew's scheme few readers know, by the name they do (the reviewer's reply 121): said on its row and its page. */
+export const KEWS_NAME_FOR: Readonly<Record<string, string>> = { KRY: 'Crimea' };
 /** The score below which a place is one spelt as typed (its name, an everyday name or an other name of it, whole). */
 const EXACT = 1;
 export const placeCodes = (pl: Place) => (pl.kind === 'country' ? [...pl.c.regions] : [pl.r.code]);

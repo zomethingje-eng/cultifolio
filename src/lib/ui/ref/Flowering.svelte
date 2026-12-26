@@ -12,11 +12,14 @@
    * sides are counted apart and drawn one at a time, a switch between them where both hold observations: the reader's
    * side first where the page knows it (`readerLat`), else the side with more. Hydrangea macrophylla's January was
    * Australia's and New Zealand's summer summed with Japan's winter. No month is moved.
+   *
+   * Round 418: `published`, a flora's own flowering time as the server drew it, straight under the counted months and above
+   * the small print on how they were counted (Design's reply 28): two rows of two sources, never added.
    */
   import type { Dossier } from '$dossier/schema';
   import { floweringView, floweringCaption, floweringWhat, floweringZero, floweringMonthsWords, floweringSidesWords, floweringFew, floweringFewLine, sideName, sideWhy, oneSideWords } from './links-words';
   import Term from './Term.svelte';
-  let { dossier, readerLat = null }: { dossier: Pick<Dossier, 'ids' | 'flowering' | 'climate'> & { occurrences?: { keys?: unknown[] } }; readerLat?: number | null } = $props();
+  let { dossier, readerLat = null, published = '' }: { dossier: Pick<Dossier, 'ids' | 'flowering' | 'climate'> & { occurrences?: { keys?: unknown[] } }; readerLat?: number | null; published?: string } = $props();
   const v = $derived(floweringView(dossier, readerLat));
   /** The sides, where any observation has a latitude; the side the reader pressed, else the one drawn first. */
   const sides = $derived(v.state === 'read' && v.sides && (v.sides.north.total || v.sides.south.total) ? v.sides : null);
@@ -32,8 +35,10 @@
   <h3 class="fh" id="flowering-t">Flowering by month{#if shown && shown.few && shown.total}<span class="sr">, </span><span class="few" id="flowering-few">from few records: {shown.total}</span>{/if}</h3>
   {#if v.state === 'not-asked'}
     <p class="small muted" id="flowering-not-asked">Not asked: {v.why}.</p>
+    {@html published}
   {:else if v.state === 'not-checked'}
     <p class="small muted" id="flowering-not-checked">Not checked: iNaturalist was asked on {v.read} and did not answer ({v.why}).</p>
+    {@html published}
   {:else if shown}
     {#if sides && both}
       <!-- Round 243: the two sides of the equator, one drawn at a time; the reader's first where known. -->
@@ -54,6 +59,7 @@
     {:else}
       <p class="small" id="flowering-zero">{floweringZero(v.source)}</p>
     {/if}
+    {@html published}
     {#if v.source === 'gbif'}
       <p class="small muted cap" id="flowering-source" data-source="gbif">{floweringCaption(v)} <a href={v.href} rel="noopener">https://doi.org/{v.doi}</a>: {v.total} observation{v.total === 1 ? '' : 's'}, <Term k="researchGrade">research grade</Term>{floweringWhat(v.source).slice('research grade'.length)}{#if v.total}{' '}{sides ? floweringSidesWords(sides) : floweringMonthsWords(v.south)}{/if}</p>
     {:else}

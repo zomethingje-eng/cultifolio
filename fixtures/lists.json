@@ -187,8 +187,8 @@
       "licenceRead": "2026-12-26",
       "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
       "rows": [
-        {"key": "grows", "section": "wild", "label": "In Testland", "parts": [0], "work": 1, "sentences": 60, "credit": "{Testus et al. 2020}"},
-        {"key": "flowers", "section": "flower", "label": "Flowering time in Testland", "parts": [2], "work": 3, "credit": "{Testus et al. 2020}"}
+        {"key": "grows", "section": "wild", "label": "Habitat in Testland", "parts": [0], "work": 1, "sentences": 60, "credit": "{Testus et al. 2020}"},
+        {"key": "flowers", "section": "flower", "label": "Flowering time in Testland", "parts": [2], "work": 3, "note": "months as written, southern hemisphere", "credit": "{Testus et al. 2020}"}
       ],
       "asked": {"noneSays": "no text shown: none is given, or it is left out by our rules"}
     },
@@ -213,8 +213,8 @@
   "pages": {
     "k457911": {"test-dormancy": "physiological (PD)", "test-naturalised": "in 3 regions outside its native range", "test-form": "climber and hemiepiphyte", "test-values": "Moisture=5.5=higher: wetter ground|Nitrogen=4.4=higher: more fertile ground|Soil reaction=6.7=higher: more alkaline ground|Light=8.7=higher: more open sites|Temperature=7.7=higher: warmer sites", "test-range": "Bermuda, Channel Islands, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Victoria and 9 more areas\nChina South-Central", "test-lifeform": "tree", "test-storage": "none", "test-soilcold": "median {4.9\u00a0°C|40.8\u00a0°F} across its 83 places", "test-grin-names": "Mexican cypress; cedar of Goa", "test-substrate": "volcanic soils under 9 of its 12 places, limestone under 3\nvolcanic soils"},
     "k2735990": {"test-dormancy": 10, "test-range": 30},
-    "k2735933": {"test-form": 2, "test-storage": 20, "test-flora": "\n\nMar.-Apr., southern hemisphere\nTestus, A. 1999. A made-up flora."},
-    "k2664164": {"test-soilcold": "median {9.6\u00a0°C|49.3\u00a0°F} across its 31 places", "test-flora": "Made-up slopes, alt. 50 m. Second made-up sentence that is long enough to fold.\nTestus, A; Proba, B. 2001. A made-up flora of Testland. Testing Press.\nAug.-Nov., southern hemisphere\nTestus, A. 1999. A made-up flora."},
+    "k2735933": {"test-form": 2, "test-storage": 20, "test-flora": "\n\nMar.-Apr.\nTestus, A. 1999. A made-up flora."},
+    "k2664164": {"test-soilcold": "median {9.6\u00a0°C|49.3\u00a0°F} across its 31 places", "test-flora": "Made-up slopes, alt. 50 m. Second made-up sentence that is long enough to fold.\nTestus, A; Proba, B; Exemplar, C. 2001. A made-up flora of Testland. Testing Press.\nAug.-Nov.\nTestus, A. 1999. A made-up flora."},
     "g999": {"test-dormancy": 1, "test-naturalised": 1}
   }
 }

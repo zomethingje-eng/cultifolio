@@ -159,6 +159,8 @@ export interface ListCard {
   /** The licence in a few words ("CC BY 4.0") and its address; the day it was read at the source. */
   licence: string;
   licenceUrl?: string;
+  /** Round 418: who publishes the source, in short, where a row opens the citation of a work it gathered. */
+  publisher?: string;
   licenceRead: string;
   /** The files a build reads, with the bytes and sha-256 it refuses to differ from. */
   files: readonly ListFile[];
@@ -228,6 +230,8 @@ export interface ListRowSpec {
   work?: number;
   /** Round 418: words over this many characters show their first whole sentences up to it, the rest opened in place. */
   sentences?: number;
+  /** Round 418: the site's own words after the work's, in the credit's small grey and outside its quotation marks (the months' hemisphere). */
+  note?: string;
 }
 
 /** A source's words in "Lists asked for this page" (reply 11, part 5). */
@@ -400,7 +404,7 @@ export interface ListRow {
   /** The row's list that opens (`ListRowSpec.fold`), or null. */
   fold?: ListRowSpec['fold'] | null;
   /** Round 418: the citation of the work the words are from, and the length past which their later sentences open in place. */
-  work?: string; sentences?: number;
+  work?: string; sentences?: number; note?: string;
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -451,7 +455,7 @@ export function listRows(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS):
   for (const card of cardsShown(s.cards, s.now, drawn)) {
     const { state, fact } = listState(s.entries, card.id);
     const specs = rowSpecs(card);
-    const row = (spec: ListRowSpec, text: string, fact = text, work: string | null = null): ListRow => ({ id: card.id + (spec.key ? `-${spec.key}` : ''), section: spec.section, label: spec.label, state, text, fact, form: spec.form ?? 'words', credit: (spec.creditFor && patternOf(spec.creditFor.words)?.test(text) ? spec.creditFor.credit : spec.credit) ?? null, order: spec.order, card, day: s.now.day, fold: spec.fold ?? null, ...(work ? { work } : {}), ...(spec.sentences ? { sentences: spec.sentences } : {}) });
+    const row = (spec: ListRowSpec, text: string, fact = text, work: string | null = null): ListRow => ({ id: card.id + (spec.key ? `-${spec.key}` : ''), section: spec.section, label: spec.label, state, text, fact, form: spec.form ?? 'words', credit: (spec.creditFor && patternOf(spec.creditFor.words)?.test(text) ? spec.creditFor.credit : spec.credit) ?? null, order: spec.order, card, day: s.now.day, fold: spec.fold ?? null, ...(work ? { work } : {}), ...(spec.sentences ? { sentences: spec.sentences } : {}), ...(spec.note ? { note: spec.note } : {}) });
     if (state === 'taken') {
       for (const { spec, text, said, work } of takenRows(card, fact!)) out.push(row(spec, text, said, work));
       continue;
@@ -539,15 +543,26 @@ export function firstSentences(text: string, max: number): [string, string] {
   }
   return cut ? [text.slice(0, cut).trimEnd(), text.slice(cut)] : [text, ''];
 }
-/** A row's words with the sentences past the first ones opened in place (`ListRowSpec.sentences`). */
-function sentencesHtml(text: string, max: number): string {
-  const [first, rest] = firstSentences(text, max);
-  return rest ? `${wordsHtml(first)} <details class="ls-more"><summary>The rest of the text</summary><span class="ls-rest"> ${wordsHtml(rest)}</span></details>` : wordsHtml(text);
+/** A published work's words, in quotation marks (Design's reply 28), those past the first sentences opened in place as a second quotation (`ListRowSpec.sentences`). */
+function quotedHtml(text: string, max: number | undefined): string {
+  const [first, rest] = max ? firstSentences(text, max) : [text, ''], q = (t: string) => `“${wordsHtml(t)}”`;
+  return rest ? `${q(first)} <details class="ls-more"><summary>The rest of the text</summary><span class="ls-rest"> ${q(rest)}</span></details>` : q(text);
 }
-/** The work a row's words are from: its authors and year, the whole citation opened in place. */
-function workHtml(cite: string): string {
-  const m = /^(.{3,90}?\b(?:18|19|20)\d\d[a-z]?)\.\s+(.+)$/.exec(cite);
-  return `<details class="ls-more ls-cr"><summary>${esc(m ? m[1] : 'The work')}</summary><span class="ls-rest"> ${esc(m ? m[2] : cite)}</span></details>`;
+/** A work's authors and year in short: one or two by surname, three or more as the first "and N more"; "et al." says no number, so none is given. Null where the citation is not so written. */
+export function workShort(cite: string): string | null {
+  const m = /^(.{2,300}?)\.?\s+((?:18|19|20)\d\d[a-z]?)\.\s/.exec(cite);
+  if (!m) return null;
+  const all = m[1].split('; '), names = all.filter((x) => !/^et al$/i.test(x)).map((x) => x.split(',')[0].trim());
+  if (!names[0]) return null;
+  return `${names.length < all.length ? `${names[0]} and others` : names.length > 2 ? `${names[0]} and ${names.length - 1} more` : names.join(' and ')}, ${m[2]}`;
+}
+/**
+ * The work a row's words are from: its authors and year in short, the whole citation opened in place, and at its end the source
+ * that gathered it, linked to its row on /about/data, and the licence by its name with its link (the reviewer's reply 122: rule 4).
+ */
+function workHtml(cite: string, c: ListCard): string {
+  const licence = esc(/^[^,;]+/.exec(c.licence)?.[0] ?? c.licence);
+  return `<details class="ls-more"><summary>${esc(workShort(cite) ?? 'The work')}</summary><span class="ls-rest"> ${esc(cite)} <a href="/about/data#ls-row-${esc(c.id)}">${esc(c.credit)} ${esc(c.version)}${c.publisher ? `, ${esc(c.publisher)}` : ''}</a> · ${c.licenceUrl ? `<a href="${esc(c.licenceUrl)}" rel="license noopener">${licence}</a>` : licence}</span></details>`;
 }
 /** A row's words where no markup is drawn (a section's closed line, the index's fact): each temperature in °C. */
 export const listPlain = (text: string): string => text.replace(TEMP_PAIR, '$1');
@@ -595,7 +610,9 @@ export function listRowHtml(r: ListRow, page: ListPage = { lifeform: null, wildP
     const figures = r.text.split('|').map((f) => f.split('=')).filter((f) => f.length === 3).map(([name, value, note]) => `<li>${esc(name)}<b>${esc(value)}</b>${esc(note)}</li>`).join('');
     return `${open}<ul>${figures}</ul><span class="ls-cr">${credit}</span>${close}`;
   }
-  return `${open}${r.sentences ? sentencesHtml(r.text, r.sentences) : foldedHtml(r.text, r.fold)}<span class="ls-cr"> · ${credit}${r.work ? ' · ' : ''}</span>${r.work ? workHtml(r.work) : ''}${close}`;
+  // A published work's words: quoted, the site's own note after them, and the credit on a line of its own (Design's reply 28).
+  if (r.work) return `${open}${quotedHtml(r.text, r.sentences)}${r.note ? `<span class="ls-cr"> · ${esc(r.note)}</span>` : ''}<div class="ls-cr">${credit} · ${workHtml(r.work, r.card)}</div>${close}`;
+  return `${open}${foldedHtml(r.text, r.fold)}<span class="ls-cr"> · ${credit}</span>${close}`;
 }
 
 /** A spot that is no list of the page's own holds its rows in a list of its own. */
@@ -715,9 +732,10 @@ export const LIST_BUDGET = { row: 600, page: 6000 } as const;
  * Round 346 (D154): a row's own ceiling where the row passes reply 11's 600 B, set as the page's is (the heaviest plus a
  * margin; round 343's GROUND_ROW_BYTES holds the rock rows the same way). The Brazil row holds every vegetation type
  * since reply 56 (2), the rest opened in place: the heaviest 869 B. Round 418: the e-Flora's habitat row holds a work's own
- * words whole and its citation, both opened in place past their first part: the heaviest 1,661 B. The build refuses a read with a row over its ceiling.
+ * words whole and its citation, both opened in place past their first part: the heaviest 1,831 B, and
+ * its flowering row the months and the citation, 972 B. The build refuses a read with a row over its ceiling.
  */
-export const LIST_ROW_CEILING: Readonly<Record<string, number>> = { 'brazil-flora': 900, 'eflora-habitat': 1750 };
+export const LIST_ROW_CEILING: Readonly<Record<string, number>> = { 'brazil-flora': 900, 'eflora-habitat': 2000, 'eflora-flowering': 1050 };
 
 /**
  * Round 346: a card's row ceiling, as every check counts it: its own here, else the one its builder holds it to (the

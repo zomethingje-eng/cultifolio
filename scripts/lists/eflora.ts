@@ -148,11 +148,10 @@ export function monthsOf(text: string): Set<number> {
   }
   return out;
 }
-/** The row's words of a flowering time: the row's head says "Flowering time", so the words do not say it again. */
+/** The work's words of a flowering time, as the row quotes them: its head says "Flowering time", so they do not say it again; the hemisphere is the row's own note. */
 export function floweringWords(line: string): string {
   const said = saidOf(line);
-  const words = /\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.$/.test(said) ? said : said.replace(/[.,;:\s]+$/, '');
-  return words.length > 60 ? `${words} (southern hemisphere)` : `${words}, southern hemisphere`;
+  return /\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.$/.test(said) ? said : said.replace(/[.,;:\s]+$/, '');
 }
 
 /** A text as a row's fact carries it to the page's choice: the work's tier, year and area, the words, the citation. */

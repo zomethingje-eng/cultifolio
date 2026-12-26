@@ -11,8 +11,9 @@
  *    distance, a bearing, a grid square, coordinates), and the page's next text is taken. A distance from the sea, a compass's
  *    letters, a vegetation type and a region as wide as a province name no such place.
  * 5. A page with no text, and one whose only text was left out, are the same in the entry and in the closed list's words.
- * 6. A flowering time is read whole or not at all, says its hemisphere, and stands beside another that shares no month.
- * 7. The row: whole sentences first, the rest and the work's citation opened in place, every word escaped, under its ceiling.
+ * 6. A flowering time is read whole or not at all, and stands beside another that shares no month.
+ * 7. The row (Design's reply 28): the work's words in quotation marks, the site's note outside them, the credit on its own line in
+ *    short; whole sentences first, the rest and the whole citation opened in place, the licence by name and link at its end, every word escaped.
  * 8. The two cards are sound and shown, /about/how states the rules, and a flowering time stands only under ten observations.
  *
  * On 207e767a (round 417) nothing here can run: there is no reader and no card.
@@ -20,7 +21,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { chooseFlowering, chooseHabitat, efloraRows, floweringIn, floweringWords, monthsOf, namesAPlace, openCitation, ordinaryWords, saysNothing, workOf } from '../../scripts/lists/eflora';
-import { askedLines, cardFaults, firstSentences, listRowHtml, listRows, listSpots, FLOWER_COUNTED, FLOWER_FEW, type ListNow } from '$dossier/lists';
+import { askedLines, cardFaults, firstSentences, listRowHtml, listRows, listSpots, workShort, FLOWER_COUNTED, FLOWER_FEW, type ListNow } from '$dossier/lists';
 import { LIST_CARDS_EFLORA } from '$dossier/list-cards-eflora';
 import { EFLORA_AREAS } from '$dossier/eflora-areas';
 
@@ -62,7 +63,7 @@ describe('r418a: which texts are read', () => {
     expect(said(chooseHabitat(habitat([['Uncertain', 'Habitat', SA], ['Stony flats.', 'Habitat', EC]])))).toEqual(['Stony flats.']);
   });
   it('3: the head names the area the work covers, or says that it is not settled', () => {
-    for (const [c, head] of [[SA, 'In southern Africa'], [EC, 'In the Eastern Cape'], [GC, 'In the Greater Cape'], [PAPER, 'By the e-Flora of South Africa'], ['Proba, B. 1999. A revision of Testus in South Africa. Bothalia 1: 2. [CC BY]', 'In South Africa']] as const) expect(areaOf(chooseHabitat(habitat([['Rocky slopes.', 'Habitat', c]]))), c).toEqual([head]);
+    for (const [c, head] of [[SA, 'Habitat in southern Africa'], [EC, 'Habitat in the Eastern Cape'], [GC, 'Habitat in the Greater Cape'], [PAPER, 'Habitat'], ['Proba, B. 1999. A revision of Testus in South Africa. Bothalia 1: 2. [CC BY]', 'Habitat in South Africa']] as const) expect(areaOf(chooseHabitat(habitat([['Rocky slopes.', 'Habitat', c]]))), c).toEqual([head]);
   });
 });
 
@@ -81,13 +82,13 @@ describe('r418a 4: no text that names a place narrower than a region', () => {
 });
 
 describe('r418a 6: flowering', () => {
-  it('the time as written, its sentence whole, with its hemisphere', () => {
+  it('the time as written, its sentence whole', () => {
     const w = (t: string) => { const l = floweringIn(t); return l && floweringWords(l); };
-    expect(w('Shrub. Flowering time Aug.-Nov. Fruit a capsule.')).toBe('Aug.-Nov., southern hemisphere');
-    expect(w('Flowering time all year. Fruit a berry.')).toBe('all year, southern hemisphere');
-    expect(w('Flowering time June, July.')).toBe('June, July, southern hemisphere');
-    expect(w('Flowers in March and April.')).toBe('in March and April, southern hemisphere');
-    expect(w('Flowering takes place from March to June, and from August to December in the Eastern Cape. Fruit round.')).toBe('takes place from March to June, and from August to December in the Eastern Cape (southern hemisphere)');
+    expect(w('Shrub. Flowering time Aug.-Nov. Fruit a capsule.')).toBe('Aug.-Nov.');
+    expect(w('Flowering time all year. Fruit a berry.')).toBe('all year');
+    expect(w('Flowering time June, July.')).toBe('June, July');
+    expect(w('Flowers in March and April.')).toBe('in March and April');
+    expect(w('Flowering takes place from March to June, and from August to December in the Eastern Cape. Fruit round.')).toBe('takes place from March to June, and from August to December in the Eastern Cape');
   });
   it('not clear: not read', () => {
     for (const t of ['Flowers in terminal cymes, persisting over several years.', 'Flowering time Oct.-Mar. (June. Nutlet oblong.', 'Leaves in spring.', 'Flowers in June, perianth violet.', 'Flowers in June, but at the last-mentioned locality in May.']) expect(floweringIn(t), t).toBeNull();
@@ -98,7 +99,7 @@ describe('r418a 6: flowering', () => {
   it('a second work stands beside the first only where no month is shared', () => {
     const f = (rows: Array<[string, string, string]>) => chooseFlowering(efloraRows(tables(rows), 'flowering').map((r) => r.fact)).filter((_, i) => i % 2 === 0).filter(Boolean);
     expect(f([['Flowering time Mar., Apr.', 'Morphology', SA], ['Flowering time Sept.-Nov.', 'Morphology', EC]])).toHaveLength(2);
-    expect(f([['Flowering time Mar.-Sept.', 'Morphology', SA], ['Flowering time Sept.-Nov.', 'Morphology', EC]])).toEqual(['Mar.-Sept., southern hemisphere']);
+    expect(f([['Flowering time Mar.-Sept.', 'Morphology', SA], ['Flowering time Sept.-Nov.', 'Morphology', EC]])).toEqual(['Mar.-Sept.']);
   });
 });
 
@@ -116,22 +117,27 @@ describe('r418a: the page', () => {
   it('7: the row names its area, links the source and opens the work', () => {
     const [r] = listRows(shown(HAB));
     const h = listRowHtml(r);
-    expect(r.label).toBe('In the Eastern Cape');
-    expect(h).toContain('Rocky slopes.<span class="ls-cr"> · <a href="https://ipt.sanbi.org.za/');
-    expect(h).toContain('<summary>Proba, B. 2019</summary>');
-    expect(h).toContain('<span class="ls-rest"> Testaceae. In:'); // no full stop at the start of what opens
+    expect(r.label).toBe('Habitat in the Eastern Cape');
+    expect(h).toContain('“Rocky slopes.”<div class="ls-cr"><a href="https://ipt.sanbi.org.za/'); // the work's words quoted, the credit on its own line
+    expect(h).toContain('<summary>Proba, 2019</summary><span class="ls-rest"> Proba, B. 2019. Testaceae. In:'); // short, and the whole citation opened
+    expect(h).toMatch(/Pretoria\. <a href="\/about\/data#ls-row-eflora-habitat">e-Flora of South Africa v1\.42, SANBI<\/a> · <a href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/" rel="license noopener">CC BY 4\.0<\/a><\/span>/); // the reviewer's reply 122
     expect(h).not.toContain('[CC BY]');
     expect(listRowHtml({ ...r, text: '<b>x</b>', work: '<i>y</i>' })).not.toMatch(/<b>x|<i>/);
   });
   it('7: whole sentences first; an abbreviation ends none', () => {
     expect(firstSentences('Slopes, alt. 50 m. Second one. Third one.', 32)).toEqual(['Slopes, alt. 50 m. Second one.', 'Third one.']);
     expect(firstSentences('With L. Testus and St. Testus on slopes. Next.', 20)).toEqual(['With L. Testus and St. Testus on slopes.', 'Next.']);
+    const long = listRowHtml({ ...listRows(shown(HAB))[0], text: `${'Slopes. '.repeat(37)}Last one here.`, sentences: 290 });
+    expect(long).toMatch(/Slopes\.” <details class="ls-more"><summary>The rest of the text<\/summary><span class="ls-rest"> “.*Last one here\.”<\/span>/); // two quotations, each closed
     expect(firstSentences('One sentence far longer than it may be.', 10)).toEqual(['One sentence far longer than it may be.', '']);
+  });
+  it('7: a work in short: one or two authors by name, three or more as the first and a count, "et al." with none', () => {
+    for (const [c, short] of [['Proba, B. 1984. A work.', 'Proba, 1984'], ['Proba, B; Proba, CL. 2019. A work.', 'Proba and Proba, 2019'], ['Van der Test, RR; Proba, B; Exemplar, C; Testus, A. 2019a. A work.', 'Van der Test and 3 more, 2019a'], ['Proba, B; et al. 2019. A work.', 'Proba and others, 2019'], ['A work with no year.', null]] as const) expect(workShort(c), c).toBe(short);
   });
   it('8: a flowering time stands only where fewer than ten observations are counted; the closed list says why it does not', () => {
     const page = (flower: boolean) => listSpots([shown(undefined, FLO)], { lifeform: null, wildPhoto: false, homes: { flower } });
     expect(FLOWER_FEW).toBe(10);
-    expect(page(true).flower).toContain('<b>Flowering time in the Eastern Cape</b>Aug., southern hemisphere');
+    expect(page(true).flower).toContain('<b>Flowering time in the Eastern Cape</b>“Aug.”<span class="ls-cr"> · months as written, southern hemisphere</span>');
     expect(page(false).flower).toBe('');
     expect(page(false).asked).toContain(`not shown: ${FLOWER_COUNTED}`);
   });

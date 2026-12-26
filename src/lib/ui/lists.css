@@ -11,8 +11,10 @@
 [data-ls] dd { margin: 2px 0 0; font-size: var(--fs-md); }
 /* An item of "Where it grows wild"'s own list: the whole width, the label over its words, as the page's items are. */
 .ls-w { grid-column: 1 / -1; padding: 10px 0; }
-/* The first published flowering time stands clear of the counted months' words above it (round 418). */
-.wgflower > :not(.ls-w) + .ls-w { margin-top: 12px; }
+/* A published flowering time stands clear of the counted months above it, and a line parts it from their small print below (round 418). */
+.wgflower :not(.ls-w) + .ls-w { margin-top: 10px; }
+.wgflower .ls-w + :not(.ls-w) { margin-top: 0; padding-top: 10px; border-top: 1px solid var(--rule); }
+div.ls-cr { margin-top: 2px; }
 .ls-w > b { display: block; font-size: var(--fs-sm); font-weight: 400; color: var(--ink3); }
 .ls-cr { font-size: var(--fs-sm); color: var(--ink3); }
 .ls-cr a { color: inherit; }

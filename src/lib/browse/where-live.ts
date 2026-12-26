@@ -6,7 +6,7 @@
  */
 import { regionFold, regionOf, level3Of, COUNTRIES, LEVEL3, type Country } from './tdwg';
 import { nameOrder } from './order';
-import { placesNamed, EVERYDAY, type Place, type Typed } from './place-names';
+import { placesNamed, EVERYDAY, KEWS_NAME_FOR, type Place, type Typed } from './place-names';
 
 export interface LiveRow { label: string; said: string; n: number; href: string }
 export interface LiveCounts { region: (code: string) => number; country: (iso: string) => number }
@@ -50,29 +50,45 @@ export const PART_LEFT: Readonly<Record<string, readonly string[]>> = { PF: ['CP
 const SMALL: ReadonlySet<string> = new Set(['AD', 'AX', 'BV', 'GG', 'GI', 'IM', 'JE', 'MC', 'PM', 'SJ', 'SM', 'UM', 'VA']);
 /** Whether a region of this country's holds a neighbour's land too: Ukraine's with Moldova, Borneo. */
 const withOther = (r: string, iso: string) => [...COUNTRIES.values()].some((o) => o.iso !== iso && !SMALL.has(o.iso) && !PART_LEFT[o.iso]?.includes(r) && (o.also.includes(r) || (o.shared && o.regions.includes(r))));
+/** Whether it holds any other country's land, a small one's too: Great Britain's has the Isle of Man (reply 121), so the kingdom is counted "in" it. */
+const holdsOther = (r: string, iso: string) => [...COUNTRIES.values()].some((o) => o.iso !== iso && !PART_LEFT[o.iso]?.includes(r) && (o.regions.includes(r) || o.also.includes(r)));
+/** The country whose regions a wider region is, one for one (China, Brazil): its row says what a country's row says, not "a wider region". */
+const wholeOf = (code: string): Country | undefined => { const k = [...level3Of(code)].sort().join(); return [...COUNTRIES.values()].find((c) => !c.shared && [...c.regions].sort().join() === k); };
+/** A region's name in "without …", where Kew's own says little (reply 121): what the country holds of it. */
+const PART_SAID: Readonly<Record<string, string>> = { GGI: 'Bioko and Annobón' };
 const takesMore = (c: Country) => c.regions.some((r) => withOther(r, c.iso));
+/** "a", "a and b", "a, b and c". */
+const listed = (x: readonly string[]) => (x.length < 2 ? x.join('') : `${x.slice(0, -1).join(', ')} and ${x[x.length - 1]}`);
 /** What a country's row of several regions is: the whole of it, or Kew's regions where they are more than the country, or less. */
 const COUNT = ['none', 'one', 'two', 'three', 'four'];
 function wholeSaid(c: Country): string {
-  const missing = (PARTED[c.iso] ?? []).filter((x) => !x.unsaid), parts = missing.map((x) => x.part), without = parts.length ? `without ${parts.join(', or ')}` : '';
+  const missing = (PARTED[c.iso] ?? []).filter((x) => !x.unsaid), parts = missing.flatMap((x) => x.part.split(' and ')), without = parts.length ? `without ${listed(parts)}` : '';
   if (!takesMore(c)) return without || 'the whole country';
   return without ? `all but ${COUNT[missing.length] ?? missing.length} of the regions Kew counts it in: ${without}` : 'every region Kew counts it in';
 }
 /** Where a country's row goes. Kew counts it "as" a region only where the region is that country alone under another name; in one shared with a neighbour, "in" (reply 116).
- * It goes to the region's own page where Kew counts it by one, else the browse view of its regions. */
+ * It goes to the region's own page where Kew counts it by one, else the browse view of its regions.
+ * Round 418: worked out once a country, since only the count differs: the Regions page asked for all 250 on every visit, 3.4 ms of it. */
+const rowsKept = new Map<string, Omit<LiveRow, 'n'>>();
 export function countryRow(c: Country, n: number): LiveRow {
+  let kept = rowsKept.get(c.iso);
+  if (!kept) rowsKept.set(c.iso, (kept = countryWords(c)));
+  return { ...kept, n };
+}
+function countryWords(c: Country): Omit<LiveRow, 'n'> {
   const one = c.regions.length === 1 ? regionOf(c.regions[0]) : undefined;
-  if (!one) return { label: c.name, said: c.shared ? `Kew counts it in ${c.regions.map((x) => regionOf(x)!.label).join(', ')}` : wholeSaid(c), n, href: `/browse?r=${c.regions.join(',')}` };
+  if (!one) return { label: c.name, said: c.shared ? `Kew counts it in ${c.regions.map((x) => regionOf(x)!.label).join(', ')}` : wholeSaid(c), href: `/browse?r=${c.regions.join(',')}` };
   const same = regionFold(one.label) === regionFold(c.name), but = /without .*/.exec(wholeSaid(c))?.[0] ?? '';
-  return { label: c.name, said: same ? but : `Kew counts it ${c.shared || withOther(one.code, c.iso) ? 'in' : 'as'} ${one.label}${but && `, ${but}`}`, n, href: `/region/${one.slug}` };
+  return { label: c.name, said: same ? but : `Kew counts it ${c.shared || holdsOther(one.code, c.iso) ? 'in' : 'as'} ${one.label}${but && `, ${but}`}`, href: `/region/${one.slug}` };
 }
 function regionRow(code: string, n: number, via?: string): LiveRow {
   const r = regionOf(code)!;
   const home = r.level === 3 ? inCountry(code) : undefined;
   // One of a country's regions that has the country's own name (Italy, beside Sardegna) says what it is without.
-  const others = home && home.regions.length > 1 && regionFold(home.name) === regionFold(r.label) ? home.regions.filter((x) => x !== code).map((x) => regionOf(x)!.label) : [];
+  const others = home && home.regions.length > 1 && regionFold(home.name) === regionFold(r.label) ? home.regions.filter((x) => x !== code).map((x) => PART_SAID[x] ?? regionOf(x)!.label) : [];
   const at = others.length ? (others.length < 3 ? `without ${others.join(' and ')}` : `Kew's region of that name, one of ${others.length + 1} there`) : home && regionFold(home.name) !== regionFold(r.label) && !withOther(code, home.iso) ? home.name : '';
-  const said = via && !EVERYDAY[regionFold(via)] && regionFold(via) !== regionFold(r.label) ? `the region that takes in ${via}` : r.level < 3 ? 'a wider region' : at;
+  const whole = r.level < 3 ? wholeOf(code) : undefined;
+  const said = KEWS_NAME_FOR[code] ? `Kew's name for ${KEWS_NAME_FOR[code]}` : via && !EVERYDAY[regionFold(via)] && regionFold(via) !== regionFold(r.label) ? `the region that takes in ${via}` : whole ? wholeSaid(whole) : r.level < 3 ? 'a wider region' : at;
   return { label: r.label, said, n, href: `/region/${r.slug}` };
 }
 
