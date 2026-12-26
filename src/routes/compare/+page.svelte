@@ -15,7 +15,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import { cultivationSheet, growingYear, CARD_ORDER, tiedMonths, monthNames, extremesWhyTag } from '$core/sheet';
   import { lapseCause } from '$core/lapse';
-  import { frostWording, isPartSea, readsWarm, seaWarning } from '$core/extremes';
+  import { frostWording, isPartSea, readsWarm, readWarmIn, seaWarning } from '$core/extremes';
   import { compare } from '$lib/ui/compare.svelte';
   import { pairHref, pairLine } from '$lib/browse/compare-pairs';
   import { onMount } from 'svelte';
@@ -134,8 +134,11 @@
   // monthly medians added (round sixty-three; REVIEW-TRIAGE-61), as the nights are.
   const rainKinds = $derived(new Set(cols.filter((c) => c.rainYr).map((c) => (c.rainYr!.cells ? 'cells' : 'months'))));
   const spread = (xs: Array<number | null>) => { const v = xs.filter((x): x is number => x != null); return v.length > 1 ? Math.max(...v) - Math.min(...v) : 0; };
-  const seaCols = $derived(cols.filter((c) => c.ex && isPartSea(c.land)).length);
-  const partSea = $derived(seaCols > 0);
+  /** Of a cold row's own figures, how many are read in a weather cell part sea (round 409; the reviewer's reply 107: one, some, both or all). */
+  const seaIn = (key: string) => {
+    const has = cols.filter((c, i) => (key === 'cold' ? coldOf(c) != null : key === 'cold-typical' ? pairCols[i]?.coldTypical != null : pairCols[i]?.coldRecord != null));
+    return { n: has.filter((c) => c.ex && isPartSea(c.land)).length, of: has.length };
+  };
   const coldApart = $derived({
     cold: coldKinds.size === 1 && spread(cols.map(coldOf)) > 2,
     // Round 374 (the reviewer's reply 85): only where the typical places' spans do not meet and the figures are over 2 °C apart.
@@ -143,9 +146,11 @@
     'cold-record': spread(pairCols.map((p) => p?.coldRecord ?? null)) > 2
   });
   /** Round 376 (the reviewer's reply 92): a night read in a weather cell part sea reads too mild, so its rows are not marked; round 404: a row that would be says why. */
-  const unmarked = (key: string) => partSea && !!coldApart[key as keyof typeof coldApart];
+  const unmarked = (key: string) => key in coldApart && !!coldApart[key as keyof typeof coldApart] && seaIn(key).n > 0;
   const differs = $derived({
-    ...(partSea ? { cold: false, 'cold-typical': false, 'cold-record': false } : coldApart),
+    cold: coldApart.cold && !seaIn('cold').n,
+    'cold-typical': coldApart['cold-typical'] && !seaIn('cold-typical').n,
+    'cold-record': coldApart['cold-record'] && !seaIn('cold-record').n,
     'warm-high': spread(cols.map((c) => c.hot?.v ?? null)) > 2,
     rain: (() => { const v = cols.map((c) => c.rainYr?.mm ?? null).filter((x): x is number => x != null); return v.length > 1 && rainKinds.size === 1 && Math.max(...v) > 1.25 * Math.min(...v) + 10; })(),
     light: spread(cols.map((c) => c.dli?.hi ?? null)) > 5
@@ -328,18 +333,18 @@
          rules, and holds the working of the older row that gave the same figure again, which is gone. -->
     <!-- Round 409 (Design's reply 23): what a row's figures need said stands on its own line under its heading, a sentence each;
          in the heading the notes ran on from the source and from each other. -->
-    {#snippet notes(span: boolean, warm: boolean, kinds: boolean)}{#if span || warm || kinds}<span class="notes">{#if span}Under each figure: what its typical places read.{/if}{#if warm}{' '}Not marked as differing: {seaCols > 1 ? 'some of these read' : 'one of these reads'} warm.{/if}{#if kinds}{' '}Figures of different kinds, not compared.{/if}</span>{/if}{/snippet}
+    {#snippet notes(span: boolean, warm: string, kinds: boolean)}{#if span || warm || kinds}<span class="notes">{#if span}Under each figure: what its typical places read.{/if}{#if warm}{' '}Not marked as differing: {warm}.{/if}{#if kinds}{' '}Figures of different kinds, not compared.{/if}</span>{/if}{/snippet}
     {#each PAIR_ROWS as r (r.key)}
       {@const works = cols.map((c) => ({ c, t: working(r.key, c) })).filter((x) => x.t)}
       <div class="row pairrow {r.cls}" class:differs={differs[r.key]} role="row">
-        <div class="rowlab" role="rowheader"><span class="rl">{r.label}</span> <span class="tail"><span class="src">· {r.src}</span>{#if differs[r.key]}<span class="dif">differs</span>{/if}{#if works.length}{' '}<details class="work"><summary class="hit">Working<span class="visually-hidden">: {r.label}</span></summary>{#each works as x (x.c.d.key)}<p><i>{x.c.d.name.scientific}</i>: {x.t}.</p>{/each}</details>{/if}</span>{@render notes(r.key === 'cold-typical' && pairCols.some((p) => spanOf(p?.alike)), !differs[r.key] && unmarked(r.key), !differs[r.key] && !unmarked(r.key) && r.key === 'rain' && rainKinds.size > 1)}</div>
+        <div class="rowlab" role="rowheader"><span class="rl">{r.label}</span> <span class="tail"><span class="src">· {r.src}</span>{#if differs[r.key]}<span class="dif">differs</span>{/if}{#if works.length}{' '}<details class="work"><summary class="hit">Working<span class="visually-hidden">: {r.label}</span></summary>{#each works as x (x.c.d.key)}<p><i>{x.c.d.name.scientific}</i>: {x.t}.</p>{/each}</details>{/if}</span>{@render notes(r.key === 'cold-typical' && pairCols.some((p) => spanOf(p?.alike)), !differs[r.key] && unmarked(r.key) ? readWarmIn(seaIn(r.key).n, seaIn(r.key).of) : '', !differs[r.key] && !unmarked(r.key) && r.key === 'rain' && rainKinds.size > 1)}</div>
         {#each pairCols as p, i (cols[i].d.key)}{@const v = p ? r.cell(p, u) : null}<div class="cell fig" role="cell">{#if v}<b>{v}</b>{#if r.key === 'cold-typical' && p?.coldIsMean}{@const s = spanOf(p.alike)}<span class="alk">{p.seaLand != null ? readsWarm(p.seaLand) : s ? spanText(s, p.coldTypical, u) : cardLine(p.alike, u)}</span>{:else if r.key === 'cold-record' && p?.seaLand != null}<span class="alk">{readsWarm(p.seaLand)}</span>{/if}{:else}<span class="muted small">{p ? r.none : climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
       </div>
     {/each}
     <!-- "not used", not "set aside": what it means (round fifty-eight; the accessibility review). -->
     <div class="row" class:differs={differs.cold} role="row">
       <!-- The figure's own name, as on the species page's glance row (round sixty-one; visitor 1). -->
-      <div class="rowlab" role="rowheader">{coldKinds.has('mean') ? (coldKinds.has('night') ? 'Cold floor (1 night in 100), or coldest month, mean nightly low' : 'Coldest month, mean nightly low') : 'Cold floor (1 night in 100)'}{#if differs.cold}<span class="dif">differs</span>{/if}{@render notes(false, !differs.cold && unmarked('cold'), !differs.cold && !unmarked('cold') && coldKinds.size > 1)}</div>
+      <div class="rowlab" role="rowheader">{coldKinds.has('mean') ? (coldKinds.has('night') ? 'Cold floor (1 night in 100), or coldest month, mean nightly low' : 'Coldest month, mean nightly low') : 'Cold floor (1 night in 100)'}{#if differs.cold}<span class="dif">differs</span>{/if}{@render notes(false, !differs.cold && unmarked('cold') ? readWarmIn(seaIn('cold').n, seaIn('cold').of) : '', !differs.cold && !unmarked('cold') && coldKinds.size > 1)}</div>
       {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if c.ex}<b>{temp(c.ex.minP01, u, 1)}</b><span>cold floor, 1 night in 100 colder at a typical spot in the range (NASA POWER)</span>{#if isPartSea(c.land)}<span class="alk">{readsWarm(c.land!)}</span>{/if}{:else if c.cold}<b>{temp(c.cold.v, u, 1)}</b><span>coldest month's mean nightly low, {c.cold.mo} (CHELSA), not a floor; {extremesWhyTag(c.d.climate.status === 'ok' ? c.d.climate.extremesStatus : null, c.d.climate.status === 'ok' && c.d.climate.extremesLapse ? lapseCause({ months: c.d.climate.months, extremes: c.d.climate.extremesLapse }) : null, u)}</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
     </div>
     <!-- Round 396 (the outside review's C 29): how high, and from how many records. -->

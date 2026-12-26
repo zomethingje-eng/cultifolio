@@ -12,6 +12,12 @@ Design's reply 23, on rounds 402 to 407 as built. It holds nothing back; these a
 - **A genus, family or region page on a phone** said its count three times before the first plant. The heading under the filter bar is no longer drawn there. A screen reader still has it, and paper and wider screens show it.
 - **The report form's hemisphere** was asked to be filled from what the device holds. It is, and was: from the location, the choice, or a space. The browser Design read it in held none. A test holds it now.
 
+The reviewer's reply 107, on the words (all built):
+
+- "Both of these read warm" where two figures do, "all" where three do; "some" said less than it knew. Each row is judged by its own figures: a species whose cell is part sea no longer keeps a row unmarked where it has no figure in it.
+- Where no hemisphere is said, the line reads: "The habitat's own months (southern hemisphere), as you last chose. "My months" above asks which hemisphere you grow in." Where the hemisphere is the habitat's, or the year cannot be moved, the line is as it was.
+- /about/privacy, read against the code. Changed: the cookie carries whose months too; the pages "draw the months you chose"; what keys a held copy; `cultifolio.months` says where the choice goes. Kept, since it is true: with no location or hemisphere set, no such cookie is written, and Compare gets it only while the months are the reader's.
+
 ## Tests
 
 `tests/unit/r409a-months-cookie.test.ts`, `tests/e2e/r409b-design-23.spec.ts`; `r374b 5`, `r407a 3` and `hooks` follow the new words and values.

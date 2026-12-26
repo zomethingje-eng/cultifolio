@@ -104,3 +104,6 @@ export function frostWording(ex: { frostDaysPerYear: number; frostNights?: numbe
   // The count and its rate, not "about N a year": a rounding the rule does not make (round fifty-nine; the round forty-one review, 2).
   return `${COUNT.format(nights)} frost nights in ${ex.years} years, ${(nights / ex.years).toFixed(1)} a year`;
 }
+
+/** Which of a row's figures read warm: why Compare does not mark it (round 409; the reviewer's reply 107). `of` counts the row's figures. */
+export const readWarmIn = (n: number, of: number): string => `${n === 1 ? 'one of these reads' : n < of ? 'some of these read' : of === 2 ? 'both of these read' : 'all of these read'} warm`;

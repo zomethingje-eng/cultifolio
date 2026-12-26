@@ -43,6 +43,19 @@ test('r409b 1: the months last chosen, on the next species page and from the ser
   expect(await served(ONE)).toContain(OWN);
 });
 
+test('r409b 1b: the habitat\'s chosen on Compare with no hemisphere said: a species page says so, and "My months" asks', async ({ page, context }) => {
+  await page.goto('/compare?s=copiapoa-cinerea,astrophytum-asterias'); await ready(page);
+  await page.getByRole('group', { name: 'Whose months' }).getByRole('button', { name: "Each habitat's own months" }).click();
+  expect((await context.cookies()).map((c) => c.name)).not.toContain('cultifolio.hemi');
+  await page.goto(ONE); await ready(page);
+  await page.locator('html[data-collection="open"]').waitFor({ state: 'attached' });
+  await expect(page.locator('#year-hemi')).toHaveText('The habitat\'s own months (southern hemisphere), as you last chose. "My months" above asks which hemisphere you grow in.');
+  await button(page, 'My months').click();
+  await page.locator('#year-ask').getByRole('button', { name: 'I grow in the south' }).click();
+  await expect(page.locator('#year-hemi')).toContainText("Your hemisphere is the habitat's, so its months are yours."); // the same side: nothing to switch, and no "as you last chose"
+  await expect(page.locator('#year-hemi')).not.toContainText('as you last chose');
+});
+
 for (const own of [false, true]) test(`r409b 2: the axis is in ${own ? "the habitat's" : "the reader's"} months at the first drawing and after`, async ({ page, context }) => {
   await growsIn(context, 'n');
   await page.goto(ONE); await ready(page);
@@ -74,7 +87,7 @@ for (const w of [390, 1280]) test(`r409b 4: Compare's headings are the figure, i
   await page.setViewportSize({ width: w, height: 844 });
   await page.goto('/compare?s=copiapoa-cinerea,copiapoa-humilis'); await ready(page);
   const cold = page.locator('.pairrow .rowlab').filter({ hasText: 'Average coldest night of the year' }), note = cold.locator('.notes');
-  await expect(note).toHaveText(/^Under each figure: what its typical places read\.( Not marked as differing: (one of these reads|some of these read) warm\.)?$/);
+  await expect(note).toHaveText(/^Under each figure: what its typical places read\.( Not marked as differing: (one of these reads|both of these read) warm\.)?$/);
   await expect(cold.locator('.tail')).toHaveText(/^· NASA POWER\s*(differs\s*)?Working/);
   const [a, b] = [(await cold.locator('.tail summary').boundingBox())!, (await note.boundingBox())!];
   expect(b.y).toBeGreaterThanOrEqual(a.y + a.height / 2);

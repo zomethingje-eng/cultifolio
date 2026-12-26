@@ -4,10 +4,14 @@
  * 1. The hemisphere cookie on species pages says the side and, with an "h", that the habitat's own months were last chosen;
  *    anything else is no answer, and shares the plain page's held copy.
  * 2. No hemisphere, no cookie, whatever months were chosen: a first visit is not guessed at.
+ * 3. Compare says which of a row's figures read warm: one, some, both or all (the reviewer's reply 107).
+ * 4. /about/privacy says of the cookie what it does: where it goes, what it holds, what keys a held copy.
  *
- * On 0ef5ebd5: 1 fails (one letter, and "sh" was no answer).
+ * On 0ef5ebd5: 1, 3 and 4 fail (one letter, and "sh" was no answer; "some" for both or all; no word of the choice).
  */
 import { describe, it, expect, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { readWarmIn } from '../../src/lib/core/extremes';
 import { HEMI_VALUES, readHemi } from '../../src/lib/ui/cookie';
 
 vi.mock('$app/environment', () => ({ browser: true, dev: false, building: false, version: 'test' }));
@@ -33,5 +37,17 @@ describe('r409a', () => {
     site.setMonths('mine');
     expect(last()).toMatch(/^cultifolio\.hemi=n;/);
     vi.unstubAllGlobals();
+  });
+  it('3: one, some, both, all', () => {
+    expect([[1, 2], [1, 3], [2, 3], [2, 2], [3, 3]].map(([n, of]) => readWarmIn(n, of))).toEqual(['one of these reads warm', 'one of these reads warm', 'some of these read warm', 'both of these read warm', 'all of these read warm']);
+  });
+  it('4: the privacy page, against the code', () => {
+    const page = readFileSync('src/routes/about/privacy/+page.svelte', 'utf8'), hooks = readFileSync('src/hooks.server.ts', 'utf8'), site = readFileSync('src/lib/ui/site.svelte.ts', 'utf8');
+    expect(page).toContain("with a second while you have each habitat's own months chosen");
+    expect(site).toContain("put('/species', !!v, this.months === 'habitat' ? 'h' : '');");
+    expect(page).toContain('with Compare only while you compare in your own months');
+    expect(site).toContain("put('/compare', !!v && this.months === 'mine');");
+    expect(page).toContain('the hemisphere and the choice of months, as the cookie above gives them');
+    expect(hooks).toMatch(/readHemi\(event\.cookies\.get\('cultifolio\.hemi'\)\)\.key[\s\S]*&h=\$\{hemi\}/);
   });
 });
