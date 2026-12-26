@@ -127,10 +127,13 @@ describe("the framework's session keys (the session storage part of the key list
   });
   // Round eighty (U): the front page keeps the reader's place in the catalogue for Back (the phone review's 1), and the
   // sentence says so; it is the one page that exports a snapshot, and what it keeps is the catalogue's, nothing of yours.
-  it('"the front page keeps which catalogue row or species tile was at the top of the screen": the one page that exports a snapshot', () => {
+  it('"the front page keeps which catalogue row or species tile was at the top of the screen": and the one other page with a snapshot', () => {
     const list = said('privacy', 'The front page keeps which catalogue row');
     expect(list.text).toMatch(/The front page keeps which catalogue row or species tile was at the top of the screen and how far down, with the grouping and chip it was under, so Back returns to it; nothing of yours/);
-    expect(source.filter((f) => /export const snapshot\b/.test(raw(f)))).toEqual(['src/routes/+page.svelte']);
+    expect(source.filter((f) => /export const snapshot\b/.test(raw(f)))).toEqual(['src/routes/+page.svelte', 'src/routes/species/[slug]/+page.svelte']);
+    // Round 412: a species page's snapshot is one number, how far down it was, and the sentence after says so.
+    expect(said('privacy', 'A species page keeps how far down it was').text).toContain('so Back stays there while its charts are drawn');
+    expect(raw('src/routes/species/[slug]/+page.svelte')).toContain('capture: () => Math.round(scrollY)');
     const page = raw('src/routes/+page.svelte');
     expect(page).toMatch(/type Place = \{ by: string; chip: string; count: number; open: string \| null; row: string; rowAt: number; tile: number \| null; top: number \};/);
   });

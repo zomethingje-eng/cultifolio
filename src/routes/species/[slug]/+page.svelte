@@ -626,8 +626,8 @@
   const myDirty = () => editingMy && myDraft.trim() !== myOpen.trim();
   // Back to this page keeps the reader where they left it while its late parts are drawn (round 412).
   export const snapshot = { capture: () => Math.round(scrollY), restore: holdScroll };
+  beforeNavigate(() => releaseScroll());
   beforeNavigate((nav) => {
-    releaseScroll();
     if (!myDirty() || nav.type === 'leave' || nav.willUnload) return;
     if (!confirm('Leave this page? What you typed here will be lost.')) nav.cancel();
   });

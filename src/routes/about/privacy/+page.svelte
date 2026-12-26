@@ -250,6 +250,7 @@
     <li><code>cultifolio.backupNudgeHidden</code>: the line suggesting a backup put away for this tab, where the device's own storage could not keep Not now. <code>storage-notice-hidden</code>: the plants list's storage notice dismissed.</li>
     <li>Two the framework writes in every tab: <code>sveltekit:scroll</code>, how far each page of the tab's history was scrolled, so Back returns there; and <code>sveltekit:snapshot</code>, what a page keeps for Back and Forward.</li>
     <li>The front page keeps which catalogue row or species tile was at the top of the screen and how far down, with the grouping and chip it was under, so Back returns to it; nothing of yours.</li>
+    <li>A species page keeps how far down it was, so Back stays there while its charts are drawn.</li>
   </ul>
   <p class="store">in IndexedDB, the collection itself:</p>
   <ul class="rules">

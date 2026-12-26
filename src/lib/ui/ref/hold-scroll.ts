@@ -3,7 +3,7 @@
  * parts (Late.svelte) and its growing panels after the router has put the page where it was left. The browser's scroll
  * anchoring then moved the reader down by the height of each part drawn above what was in view: 910 px for the year
  * panel, on every Back, so the second landed two sections on. The page is held where it was left instead, while the parts
- * come: anchoring off, and the place set again as the page grows, before it is painted. It lets go at the reader's first
+ * come: anchoring off, and the place set again as the page grows, where it was still too short for it. It lets go at the reader's first
  * touch, wheel, key or press, at any scroll that is not its own, when the page is left, and after three seconds.
  */
 let letGo: (() => void) | null = null;
@@ -17,7 +17,7 @@ export function holdScroll(y: number): void {
   // A page still too short for the place is at its own end; any other scroll away is somebody's.
   const moved = () => { if (Math.abs(scrollY - y) > 1 && scrollY < root.scrollHeight - innerHeight - 2) stop(); };
   const kinds = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
-  const grown = new ResizeObserver(put);
+  const grown = new ResizeObserver(() => requestAnimationFrame(() => { if (letGo === stop) put(); }));
   const stop = () => {
     letGo = null;
     clearTimeout(timer);
