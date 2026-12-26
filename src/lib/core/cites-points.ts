@@ -29,16 +29,22 @@ export function roundedFor(c: CitesLike): RoundedFor | null {
   return (['I', 'II', 'III'] as const).find((a) => apps.includes(a)) ?? (c.status === 'undecided' ? 'undecided' : null);
 }
 
-/** A few wild places: a climate on three cells or fewer; with no climate, one to three open records. */
-export const FEW_PLACES = { cells: 3, open: 3 } as const;
+/**
+ * A few wild places: a climate on three cells or fewer; with no climate, open records in three squares of 0.1 degree or fewer. Round 419
+ * counted the records themselves there, and four sheets from one hill are one place (round 420, the reviewer's reply 124).
+ */
+export const FEW_PLACES = { cells: 3, squares: 3 } as const;
 /** Once rounded for its few places a page stays so until it holds this much, so a record more does not turn it back and forth. */
 export const ENOUGH_PLACES = { records: 12, cells: 5 } as const;
-type Counted = { occurrences?: { nOpenInRange?: number; fewPlaces?: true }; climate?: { status?: string; cells?: number; records?: number } };
+type Counted = { occurrences?: { open?: ReadonlyArray<ReadonlyArray<unknown>>; fewPlaces?: true }; climate?: { status?: string; cells?: number; records?: number } };
+/** The distinct squares of 0.1 degree the open records fall in, as the map would show them rounded. */
+const squaresOf = (open: ReadonlyArray<ReadonlyArray<unknown>>): number => new Set(open.map((p) => `${roundDeg(p[0] as number)},${roundDeg(p[1] as number)}`)).size;
 export function fewPlaces(d: Counted | null | undefined): boolean {
   const o = d?.occurrences, c = d?.climate;
   if (o?.fewPlaces) return true; // kept from the build before (`keepFewPlaces`)
   if (c?.status === 'ok') return c.cells != null && c.cells <= FEW_PLACES.cells;
-  return (o?.nOpenInRange ?? 0) >= 1 && o!.nOpenInRange! <= FEW_PLACES.open;
+  const n = squaresOf(o?.open ?? []);
+  return n >= 1 && n <= FEW_PLACES.squares;
 }
 /** On a page just built: the mark that it stays rounded, where the build before was and this one, no longer of few places, does not yet hold enough. */
 export function keepFewPlaces(before: Counted | null | undefined, now: Counted): void {
@@ -81,7 +87,7 @@ export const withoutPosition = (t: string): string => t.replace(WRITTEN, '[…]'
 type Placed = {
   cites?: CitesLike;
   summary?: { text?: string };
-  occurrences?: { open?: ReadonlyArray<ReadonlyArray<unknown>>; pointsRounded?: unknown; nOpenInRange?: number; fewPlaces?: true };
+  occurrences?: { open?: ReadonlyArray<ReadonlyArray<unknown>>; pointsRounded?: unknown; fewPlaces?: true };
   centroid?: { lat: number; lon: number; how?: string };
   climate?: { status?: string; cells?: number; records?: number; cell?: string; at?: { lat: number; lon: number }; edge?: ReadonlyArray<readonly [number, number, unknown]> };
 };

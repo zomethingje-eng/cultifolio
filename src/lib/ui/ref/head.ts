@@ -9,6 +9,7 @@
  */
 import { TITLE_ROOM } from './head-site';
 import { clip } from '$core/text';
+import { cultigenOf } from '$core/cultigen';
 import { aLabel } from '$core/arch';
 import { licenceLabel, licenceTag, type LicenceTag } from '$core/licence';
 import { splitCommonsCredit } from '$dossier/photo-credit';
@@ -104,6 +105,8 @@ const fit = (lead: string, parts: Array<string | null | undefined>, max = 160): 
 /** The native range in Kew's words where it gives them, else the regions' names (WCVP either way). */
 const rangeOf = (h: HeadInput): string | null => {
   const a = h.kew?.area?.trim();
+  // A cultigen, or an artificial hybrid, is native nowhere (round 420): the line had read 'native to “as a cultigen from Peru”'.
+  if (cultigenOf(a)) return a!.length <= 60 ? `Kew gives its area “${a}” (WCVP)` : null;
   if (a && a.length <= 60) return `native to “${a}” (WCVP, in Kew's words)`;
   const ns = h.nativeNames ?? [];
   if (!ns.length) return null;

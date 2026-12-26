@@ -1,8 +1,8 @@
 /**
  * Round 419 (docs/REVIEW-ROUND-419.md): a plant this reference holds only a few wild places for has them shown and published rounded to
- * 0.1 degree, whatever CITES says: a climate on three grid cells or fewer, or, with no climate, one to three open records.
+ * 0.1 degree, whatever CITES says: a climate on three grid cells or fewer, or, with no climate, open records in three squares of 0.1 degree or fewer (round 420).
  *
- * - which pages, and which not: four cells, four records, no record at all;
+ * - which pages, and which not: four cells, four squares, no record at all;
  * - every place of the copy served and of the export on a tenth, the stored page and every figure as they were;
  * - the page's sentence, which says how few and nothing of rarity; where CITES lists the plant, its sentence alone;
  * - once rounded, a page stays so until it holds 12 records and five cells.
@@ -25,7 +25,7 @@ for (const q of BASE.occurrences.open) { q[0] = finer(q[0]); q[1] = finer(q[1]);
 for (const q of [BASE.centroid, BASE.climate.at]) { q.lat = finer(q.lat); q.lon = finer(q.lon); }
 BASE.cites = { status: 'none' };
 const page = (cells: number, records = 9) => ({ ...BASE, climate: { ...BASE.climate, cells, records } });
-const bare = (open: number) => ({ ...BASE, climate: { status: 'none' }, occurrences: { ...BASE.occurrences, open: BASE.occurrences.open.slice(0, open), nOpenInRange: open } });
+const bare = (open: number, squares = open) => ({ ...BASE, climate: { status: 'none' }, occurrences: { ...BASE.occurrences, open: Array.from({ length: open }, (_, i) => [10.0123 + (i % squares), 20.0123 + i / 10000 - (i % squares), 1990, 'CL', 'PRESERVED_SPECIMEN', 'by']), nOpenInRange: open } });
 const onTenth = (x: number) => Math.abs(x * 10 - Math.round(x * 10)) < 1e-9;
 const placesOf = (d: any): number[] => [...d.occurrences.open.flatMap((p: number[]) => p.slice(0, 2)), d.centroid.lat, d.centroid.lon, ...(d.climate.at ? [d.climate.at.lat, d.climate.at.lon] : [])];
 
@@ -33,6 +33,8 @@ describe('round 419: a few wild places are shown rounded', () => {
   it('which pages', () => {
     expect([1, 2, 3, 4, 40].map((n) => fewPlaces(page(n)))).toEqual([true, true, true, false, false]);
     expect([0, 1, 3, 4].map((n) => fewPlaces(bare(n)))).toEqual([false, true, true, false]);
+    // Round 420: with no climate the places are counted and not the records. On 72197919: FAILED (nine records in three squares were exact).
+    expect([[9, 3], [4, 1], [9, 4], [40, 2]].map(([n, q]) => fewPlaces(bare(n, q)))).toEqual([true, true, false, true]);
     // Many records in three cells are still three places.
     expect(fewPlaces(page(3, 500))).toBe(true);
     expect(fewPlaces(null)).toBe(false);
@@ -81,7 +83,7 @@ describe('round 419: a few wild places are shown rounded', () => {
   });
   it('/about/how says the rule and its limit, /about/formats the field', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8').replace(/\s+/g, ' ');
-    expect(how).toContain('A collected plant with four cells or more is shown exactly, unless CITES lists it.');
+    expect(how).toContain('A collected plant with four places or more is shown exactly, unless CITES lists it.');
     expect(how).toContain('until it holds 12 records and five cells');
     expect(readFileSync('src/routes/about/formats/+page.svelte', 'utf8')).toContain('undecided?, few? }');
   });

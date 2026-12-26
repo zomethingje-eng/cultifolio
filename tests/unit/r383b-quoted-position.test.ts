@@ -34,7 +34,7 @@ describe('r383b 2: what is no position', () => {
 });
 describe('r383b 3: only where the places are rounded', () => {
   it('a plant not listed keeps its text, and the stored page is not changed', () => {
-    const t = 'At 12.3456, 45.6789.', free = page(t, { status: 'none' }), kept = page(t);
+    const t = 'At 12.3456, 45.6789.', free = { ...page(t, { status: 'none' }), climate: { status: 'ok', cells: 9 } /* not of few places: rounds 419 and 420 */ }, kept = page(t);
     expect(text(asServed(free))).toBe(t); asServed(kept); expect(text(kept)).toBe(t);
   });
 });
