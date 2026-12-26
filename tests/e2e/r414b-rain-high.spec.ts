@@ -30,7 +30,7 @@ for (const [w, h] of [[360, 780], [390, 844], [1280, 900]] as const) test(`r414b
   for (const r of rows) expect(Math.max(...r) - Math.min(...r)).toBeLessThanOrEqual(1);
   expect(await fits(page)).toBe(true);
   await openSix(page, 'rain');
-  await expect(page.locator('#rain-gauges')).toContainText('At all 78 rain gauges we have read in the north of Chile, CHELSA gives more than the gauges average over 1981 to 2010');
+  await expect(page.locator('#rain-gauges')).toContainText("At all 78 rain gauges we have read from Chile's border with Peru to Caldera, CHELSA gives more than the gauges average over 1981 to 2010");
   await expect(page.locator('#rain-gauges + .psrc')).toContainText('read 26 December 2026');
   expect(await fits(page)).toBe(true);
 });

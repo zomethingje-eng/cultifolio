@@ -855,15 +855,15 @@
   </ul>
   </details>
   <h3 id="rain-gauges">Rain beside weather stations</h3>
-  <p class="sum">In the north of Chile, CHELSA's rain is more than the gauges average, at every rain gauge we have read, and mostly more than twice as much. Pages whose places lie there say "reads high" after the figure. No figure is changed.</p>
+  <p class="sum">From Chile's border with Peru to Caldera, CHELSA's rain is more than the gauges average, at every rain gauge we have read, and mostly more than twice as much. Pages whose places lie there say "reads high" after the figure. No figure is changed.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: rain beside weather stations</span></summary>
   <ul class="rules">
     <li>Each gauge's average yearly rain, 1981 to 2010, is set beside the climate cell it stands in, over the same years. A gauge is read where each month of the year has 15 years or more. The figures are those of Chile's water authority and weather service, as the <a href="https://www.cr2.cl/datos-de-precipitacion/">Center for Climate and Resilience Research (CR2)</a> compiled them in 2020, read on 26 December 2026.</li>
     <li>From the border with Peru to Pastos Grandes, 27.1° S, there are 78 such gauges. CHELSA gives more than twice the gauge at 69 of them, up to 71 times in the valley of Azapa by Arica, where the gauge averages 0.7&nbsp;mm a year and CHELSA gives 48&nbsp;mm.</li>
     <li>At the other nine it gives 1.4 to 1.9 times the gauge. All nine stand on the high plain behind Arica, north of 18.8° S and near 4,000&nbsp;m or above.</li>
-    <li>A page is marked where half or more of the cells its climate is read from lie in the north of Chile, from the border with Peru to 27.15° S. The strip ends at the last gauge that agrees: at the next, by Caldera's airport, CHELSA gives 1.6 times the gauge.</li>
-    <li>From 23.7° to 25.4° S, about 190&nbsp;km, no such gauge stands. The gauges on both sides agree, on the coast and inland, so the strip runs across.</li>
-    <li>Not judged: Peru, whose gauges we have not read, and Chile from Caldera's airport south, where CHELSA gives from 1.0 to 6.4 times the gauge as far as 28° S.</li>
+    <li>A page is marked where half or more of the cells its climate is read from lie in the north of Chile, from the border with Peru to 27.15° S. The strip ends at the last gauge that agrees.</li>
+    <li>From 23.7° to 25.4° S, about 190&nbsp;km, no such gauge stands. A gap is crossed only where the nearest gauges on both sides, at like heights, each show CHELSA at more than twice the gauge. Here they do, on the coast and inland. A page that is marked only because the gap is crossed says on its sheet how many of its cells lie there.</li>
+    <li>From Caldera's airport to 28° S there are seven more gauges, and they do not agree, so a page there has no mark. CHELSA gives 1.6 times the gauge at the airport, 1.3 at Copiapó, 2.5 at Elibor Campamento and at Los Loros, 6.4 at Jorquera, 1.0 at El Totoral and 3.5 at Lautaro. Peru is not judged: we have not read its gauges.</li>
     <li>How much less rain falls at a page's own places is not known, so its figure stays as CHELSA gives it. Filters and the order of a list use that figure too. The spreadsheet has the mark in a column of its own.</li>
   </ul>
   </details>

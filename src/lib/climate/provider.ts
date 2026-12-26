@@ -377,9 +377,9 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
       const ecoregions = o.ecoregions ? { ...tallyEcoregions(used.map((c) => c.id), o.ecoregions), map: o.ecoregions.label } : undefined;
       // Round 301: the same cells to the maps' fill (`ground.ts`), with the rule that places a point on them.
       opts?.onUsed?.(used.map((c) => c.id), (lat, lon) => cellOf(h, lat, lon).id);
-      // Round 414: what the stations of northern Chile say of CHELSA's rain where the cells lie among them, or that none stands there.
+      // Round 414: what the rain gauges of northern Chile say of CHELSA's rain where the cells lie among them.
       const gauges = opts?.gaugeLand ? gaugesOf(used, opts.gaugeLand) : null;
-      return { status: 'ok', cells: used.length, records, cell: typical.id, ...(chosen ? { chosen } : {}), ...(span ? { alike: span } : {}), ...(points.some((p) => p[2]) ? { admitted, ...(edge.length ? { edge } : {}) } : {}), at: { lat: +typical.lat.toFixed(3), lon: +typical.lon.toFixed(3) }, months, p10, p90, annualRain, extremes, extremesStatus, ...(hemispheres ? { hemispheres } : {}), ...(sea ? { seaCells: sea } : {}), landFraction: r2(landFraction), ...spreadOf(used), ...(gauges ? { gauges } : {}), ...(ecoregions ? { ecoregions } : {}), src };
+      return { status: 'ok', cells: used.length, records, cell: typical.id, ...(chosen ? { chosen } : {}), ...(span ? { alike: span } : {}), ...(points.some((p) => p[2]) ? { admitted, ...(edge.length ? { edge } : {}) } : {}), at: { lat: +typical.lat.toFixed(3), lon: +typical.lon.toFixed(3) }, months, p10, p90, annualRain, extremes, extremesStatus, ...(hemispheres ? { hemispheres } : {}), ...(sea ? { seaCells: sea } : {}), landFraction: r2(landFraction), ...spreadOf(used), ...gauges, ...(ecoregions ? { ecoregions } : {}), src };
     },
     async coarse(points): Promise<Climate> {
       // Round 108 (`$core/coarse`; docs/PLAN-108.md): each record placed only to within 30 km is read as an area, the mean

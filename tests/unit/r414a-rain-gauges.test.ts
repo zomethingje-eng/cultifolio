@@ -56,21 +56,26 @@ describe('r414a 1: the rule', () => {
   const at = (...lats: number[]) => lats.map((lat) => ({ lat, lon: -69 }));
   const all = () => true;
   it('half or more, up to the last gauge that agrees', () => {
-    expect(gaugesOf(at(-20, -21, -30, -31), all)).toBe('high');
+    expect(gaugesOf(at(-20, -21, -30, -31), all)).toEqual({ gauges: 'high' });
     expect(gaugesOf(at(-20, -30, -31), all)).toBeNull();
-    expect([gaugesOf(at(-24.5), all), gaugesOf(at(-27.125), all), gaugesOf(at(-27.175), all), gaugesOf(at(-16.9), all)]).toEqual(['high', 'high', null, null]);
+    expect([gaugesOf(at(-27.125), all), gaugesOf(at(-27.175), all), gaugesOf(at(-16.9), all)]).toEqual([{ gauges: 'high' }, null, null]);
+    // The stretch with no gauge: counted where the mark rests on it, and not where the page has half or more of its cells beside gauges.
+    expect([gaugesOf(at(-24.5), all), gaugesOf(at(-20, -24.5, -24.6, -30), all), gaugesOf(at(-20, -24.5), all)]).toEqual([{ gauges: 'high', gaugeGap: 1 }, { gauges: 'high', gaugeGap: 2 }, { gauges: 'high' }]);
     expect([gaugesOf(at(-20), () => false), gaugesOf([], all)]).toEqual([null, null]);
   });
   it("the map's own region: the stations' towns in, a town of Peru, of Bolivia and of Argentina out", () => {
     const land = gaugeLandOf(regionTester(JSON.parse(readFileSync(SHAPES_FILE, 'utf8')) as ShapesFile)).gaugeLand!;
-    const says = (lat: number, lon: number) => gaugesOf([{ lat, lon }], land);
+    const says = (lat: number, lon: number) => gaugesOf([{ lat, lon }], land)?.gauges ?? null;
     expect([says(-18.35, -70.33), says(-22.5, -68.9), says(-23.45, -70.44), says(-23.68, -68.07), says(-25.4, -70.48)]).toEqual(['high', 'high', 'high', 'high', 'high']); // Arica, Calama, Antofagasta, Peine, Taltal
     expect([says(-18.01, -70.25), says(-20.46, -66.83), says(-24.79, -65.41), says(-27.37, -70.33)]).toEqual([null, null, null, null]); // Tacna, Uyuni, Salta, Copiapó
     expect(gaugeLandOf(undefined)).toEqual({});
   });
   it('the words: a line on the card and the words on its sheet where it reads high', () => {
-    expect(gaugeWords({ gauges: 'high' })).toMatchObject({ card: HIGH_CARD, sheet: HIGH_SHEET });
-    expect(gaugeWords({})).toBeNull();
+    expect(gaugeWords({ gauges: 'high', cells: 25 })).toMatchObject({ card: HIGH_CARD, sheet: HIGH_SHEET });
+    const gap = gaugeWords({ gauges: 'high', gaugeGap: 13, cells: 25 })!.sheet;
+    expect(gap).toContain('behind Arica. 13 of the 25 grid cells here lie in a stretch of about 190 km where none of them stands; the nearest are to its north and to its south. So the rain here');
+    expect(gaugeWords({ gauges: 'high', gaugeGap: 8, cells: 8 })!.sheet).toContain('Arica. All 8 grid cells here lie');
+    expect(gaugeWords({ cells: 8 })).toBeNull();
   });
 });
 

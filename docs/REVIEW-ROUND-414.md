@@ -107,7 +107,9 @@ It was checked against two sources read the same day, the environment ministry's
 - A page is marked **high** where half or more of the cells its climate rests on lie in Chile North (the map's own region) and north of 27.15° S. CHELSA gives more than the gauge at all 78 gauges there, and more than twice it at 69.
 - The nine under twice stand on the high plain behind Arica, 17.6 to 18.8° S, at 3,980 m and up. No marked page has half its places there; Festuca chrysophylla has 30 of 79 and Polylepis tarapacana 13 of 36.
 - The strip ends at the last gauge that agrees, Pastos Grandes. At Caldera's airport CHELSA gives 1.6 times the gauge, and from there to 28° S 1.0 to 6.4.
-- No gauge stands from 23.7 to 25.4° S, about 190 km. The gauges on both sides agree, on the coast and inland, and the strip runs across. 12 of the 51 pages rest on that.
+- No gauge stands from 23.7 to 25.4° S, about 190 km. **A gap may be crossed where the nearest gauges on both sides, at like heights, each read more than twice too high** (reply 111): here 7.7 and 5.9 to the north, 3.3 and 3.5 to the south. At 400 km, in the first table, the two sides disagreed.
+- 12 of the 51 pages have the mark only because the gap is crossed. Their sheets say how many of their cells lie in it (`climate.gaugeGap`). Reply 111 gave them "None of them stands among these places"; at six of the 12 a gauge stands within 10 km of some of their places, near Taltal, so the page's own count is given in its stead.
+- If the strip stopped at 26.7° S, leaving out Caldera and Pastos Grandes, 3 of the 51 would lose the mark: Cristaria andicola, Fabiana bryoides and Nicotiana solanifolia. They keep it.
 - Nothing is said of Peru. No figure is changed.
 
 ## What the pages say

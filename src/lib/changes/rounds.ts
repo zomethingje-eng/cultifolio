@@ -121,7 +121,7 @@ export const ROUNDS: readonly Round[] = [
     date: '2026-12-26',
     reader: 'Rain in the north of Chile now says it reads high, because the rain gauges there catch less.',
     lines: [
-      'At all 78 rain gauges we have read from the border with Peru to 27.1° S, CHELSA gives more than the gauges average, and more than twice as much at 69.',
+      "At all 78 rain gauges we have read from Chile's border with Peru to Caldera, CHELSA gives more than the gauges average, and more than twice as much at 69.",
       '51 species with half or more of their places there say "reads high" after the rain, and why on its sheet.',
       'No figure is changed: how much less rain falls at those places is not known.'
     ]
