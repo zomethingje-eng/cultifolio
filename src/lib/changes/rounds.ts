@@ -117,6 +117,12 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 419,
+    date: '2026-12-26',
+    reader: 'Plants with few wild places are shown rounded to 0.1°.',
+    lines: ['Plants with few wild places are shown rounded to 0.1°.', 'On Today, the first day\'s short list says how many of its four things are left, in words.']
+  },
+  {
     n: 418,
     date: '2026-12-26',
     reader: 'More South African plants say where they grow and when they flower, in the words of published floras.',

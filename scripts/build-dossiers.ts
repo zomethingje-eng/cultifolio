@@ -326,6 +326,7 @@ import { stampOnBuild, restamp, dayNumber, type Changed } from '../src/lib/dossi
 import { PositionsTally, FIGURES, type Positions } from '../src/lib/dossier/positions';
 import { deriveFigures, FiguresTally } from '../src/lib/dossier/habitat-figures';
 import { tileCreditOf } from '../src/lib/ui/ref/head';
+import { keepFewPlaces } from '../src/lib/core/cites-points';
 import { pendingDropOf, dropsAsWritten, type PendingDrop } from '../src/lib/dossier/drops';
 import { referenceOf } from '../src/lib/dossier/reference';
 import { ownNames } from '../src/lib/dossier/own-names';
@@ -4347,6 +4348,8 @@ async function main() {
     // The habitat's hardiness and Köppen class, from the climate this page is written with (round eighty-seven; `habitat-figures.ts`).
     deriveFigures(d);
     figuresTally.add(d);
+    // A page shown rounded for its few wild places stays so until it holds enough (round 419; `$core/cites-points`).
+    keepFewPlaces(prevFile, d);
     d.changed = stampOnBuild(d, prevFile, sha1);
     if (offline && offlineWhy(d, RANGE_RULE)) offlineLeft++;
     if (d.occurrences.part && !notAgain) ownRead[d.occurrences.part]++;

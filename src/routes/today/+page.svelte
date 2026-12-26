@@ -839,6 +839,9 @@
      parts and the words, which pushed /today 87 px sideways at 320 px with 200% text (round 175; smoke-4's accessibility test). */
   .norhythm .chip { flex-wrap: wrap; row-gap: 0; }
   .norhythm .chip .muted { white-space: normal; }
+  /* The italic name is in the line with upright words here: until its face came, the stand-in's own height made the line 1 px taller, and
+     what follows moved up a pixel when it landed (round 419; r318b 6, WebKit, one load in five). The line's height is the upright's alone. */
+  .norhythm.row > a :global(i) { line-height: 0; }
   .restnc { border-left-color: var(--warm); }
   .restnc .linkish { min-height: var(--tap); margin-left: 4px; color: var(--accent); }
   /* The box's own target, a finger wide and tall, apart from the plant link (round sixty; the accessibility review, 6). */

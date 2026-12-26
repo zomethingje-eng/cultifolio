@@ -112,6 +112,8 @@ const ALLOWED: Array<[string, RegExp]> = [
   // an order: a change's place in the arrival order, a name's place among names
   // Round 395: the heat and rain sheets' two figures, and the map's biome against the climate read: the recorded places.
   ['geographic', / at one place\.|this is one place in it|the middle of the places' own yearly totals|The map draws these places as Mediterranean/],
+  // Round 419: the wild places a page holds records from.
+  ['geographic', /few wild places/],
   ['order', /ha(s|ve) no place in it|has a place, which came first|the plant's place among the plants|the matching name's place among|a marked stamp's place|places its own repair/],
   // a stored field's name, Kew's place_of_publication as the dossier keeps it (round eighty-seven, stage 2: elsewhere.published)
   ['field', /\{ place, volPage\?/],

@@ -10,6 +10,10 @@
  * changes. The page says beside the map which rule applied. Appendix III and "not decided" since round 377 (the reviewer's
  * reply 94): South Africa listed the whole genus Conophytum in Appendix III for the trade in it, and CITES lists the succulent
  * species of Euphorbia, which no source read here tells apart. "Not asked" rounds nothing.
+ *
+ * Round 419 (the reviewer's reply 120, the owner's yes): so too, for every plant, where this reference holds only a few wild
+ * places for it (`fewPlaces`). CITES names only the plants in trade. The
+ * page says how few the places are and nothing of rarity; where CITES lists the plant too, its sentence stands alone.
  */
 
 /** The step the points are rounded to, in degrees. */
@@ -25,8 +29,29 @@ export function roundedFor(c: CitesLike): RoundedFor | null {
   return (['I', 'II', 'III'] as const).find((a) => apps.includes(a)) ?? (c.status === 'undecided' ? 'undecided' : null);
 }
 
-/** Why a page's points are rounded, as it says beside its map (the reviewer's reply 94, 2). */
-export function roundedWords(r: { deg: number; appendix?: string }, c: CitesLike): string {
+/** A few wild places: a climate on three cells or fewer; with no climate, one to three open records. */
+export const FEW_PLACES = { cells: 3, open: 3 } as const;
+/** Once rounded for its few places a page stays so until it holds this much, so a record more does not turn it back and forth. */
+export const ENOUGH_PLACES = { records: 12, cells: 5 } as const;
+type Counted = { occurrences?: { nOpenInRange?: number; fewPlaces?: true }; climate?: { status?: string; cells?: number; records?: number } };
+export function fewPlaces(d: Counted | null | undefined): boolean {
+  const o = d?.occurrences, c = d?.climate;
+  if (o?.fewPlaces) return true; // kept from the build before (`keepFewPlaces`)
+  if (c?.status === 'ok') return c.cells != null && c.cells <= FEW_PLACES.cells;
+  return (o?.nOpenInRange ?? 0) >= 1 && o!.nOpenInRange! <= FEW_PLACES.open;
+}
+/** On a page just built: the mark that it stays rounded, where the build before was and this one, no longer of few places, does not yet hold enough. */
+export function keepFewPlaces(before: Counted | null | undefined, now: Counted): void {
+  const c = now.climate, enough = c?.status === 'ok' && (c.records ?? 0) >= ENOUGH_PLACES.records && (c.cells ?? 0) >= ENOUGH_PLACES.cells;
+  if (now.occurrences) delete now.occurrences.fewPlaces;
+  if (now.occurrences && !enough && !fewPlaces(now) && fewPlaces(before)) now.occurrences.fewPlaces = true;
+}
+/** What a page's places are rounded for, or null: its CITES line first, then its few places. */
+export const roundedWhy = (d: (Counted & { cites?: unknown }) | null | undefined): RoundedFor | 'few' | null => roundedFor(d?.cites as CitesLike) ?? (fewPlaces(d) ? 'few' : null);
+
+/** Why a page's points are rounded, as it says beside its map (the reviewer's reply 94, 2; the few places' words, replies 120 and 123). */
+export function roundedWords(r: { deg: number; appendix?: string; few?: true }, c: CitesLike): string {
+  if (r.few) return `This reference holds few wild places for this plant, so the points and the marker are shown rounded to ${r.deg}° (about 10\u00a0km), here and in this page's own data file.`;
   if (r.appendix) return `The points and the marker are shown rounded to ${r.deg}° (about 10\u00a0km), here and in the published file, because CITES lists ${c?.status === 'ok' ? 'this plant' : 'a subspecies or variety of this plant'} in Appendix ${r.appendix}${c?.status === 'ok' && c.atLeast && c.appendix === r.appendix ? ' at least' : ''}.`;
   const genus = /^CITES lists the succulent species of (\S+) \(/.exec(c?.detail ?? '')?.[1], so = `is not decided here, so its points are rounded to ${r.deg}°.`;
   // A page stored before the family's listing was read for it (Pelecyphora, `cites.ts` 4) is listed, by an Appendix it does not say.
@@ -56,24 +81,24 @@ export const withoutPosition = (t: string): string => t.replace(WRITTEN, '[…]'
 type Placed = {
   cites?: CitesLike;
   summary?: { text?: string };
-  occurrences?: { open?: ReadonlyArray<ReadonlyArray<unknown>>; pointsRounded?: unknown };
+  occurrences?: { open?: ReadonlyArray<ReadonlyArray<unknown>>; pointsRounded?: unknown; nOpenInRange?: number; fewPlaces?: true };
   centroid?: { lat: number; lon: number; how?: string };
-  climate?: { cell?: string; at?: { lat: number; lon: number }; edge?: ReadonlyArray<readonly [number, number, unknown]> };
+  climate?: { status?: string; cells?: number; records?: number; cell?: string; at?: { lat: number; lon: number }; edge?: ReadonlyArray<readonly [number, number, unknown]> };
 };
 /**
- * The dossier with every place in it rounded where `roundedFor` says so, else the same object. A copy: the
+ * The dossier with every place in it rounded where `roundedWhy` says so, else the same object. A copy: the
  * stored dossier is not changed. `pointsRounded` says on the copy that it was done, for the map's line, and that it need
  * not be done again.
  */
 export function withRoundedPoints<D>(d: D): D {
   const x = d as unknown as Placed;
-  const app = roundedFor(x?.cites);
+  const app = roundedWhy(x);
   if (!app || x.occurrences?.pointsRounded) return d;
-  const { occurrences: o, centroid: m, climate: c, summary: q } = x, at = c?.at && place(c.at);
+  const { occurrences: held, centroid: m, climate: c, summary: q } = x, { fewPlaces: _kept, ...o } = held ?? {}, at = c?.at && place(c.at);
   return {
     ...(d as object),
     ...(q?.text ? { summary: { ...q, text: withoutPosition(q.text) } } : {}),
-    ...(o ? { occurrences: { ...o, ...(o.open ? { open: o.open.map((p) => (typeof p[0] === 'number' && typeof p[1] === 'number' ? [roundDeg(p[0]), roundDeg(p[1]), ...p.slice(2)] : [...p])) } : {}), pointsRounded: { deg: CITES_ROUND_DEG, ...(app === 'undecided' ? { undecided: true } : { appendix: app }) } } } : {}),
+    ...(held ? { occurrences: { ...o, ...(o.open ? { open: o.open.map((p) => (typeof p[0] === 'number' && typeof p[1] === 'number' ? [roundDeg(p[0]), roundDeg(p[1]), ...p.slice(2)] : [...p])) } : {}), pointsRounded: { deg: CITES_ROUND_DEG, ...(app === 'few' ? { few: true } : app === 'undecided' ? { undecided: true } : { appendix: app }) } } } : {}),
     ...(m ? { centroid: { ...place(m), ...(m.how ? { how: `${m.how}; shown rounded to ${CITES_ROUND_DEG}°, as its points are` } : {}) } } : {}),
     ...(at ? { climate: { ...c, at, ...(c.cell ? { cell: `${at.lat},${at.lon}` } : {}), ...(c.edge ? { edge: c.edge.map(([a, b, how]) => [roundPlace(a), roundPlace(b), how]) } : {}) } } : {})
   } as D;

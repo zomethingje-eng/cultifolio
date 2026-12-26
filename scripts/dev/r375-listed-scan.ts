@@ -2,7 +2,7 @@
 // the page's exact figures in any number or text. Prints field names and counts, never a coordinate or a name. Nothing is written.
 //   node --import tsx scripts/dev/r375-listed-scan.ts <corpus dir> <i/n>
 import { readFileSync } from 'node:fs';
-import { asServed, roundedFor } from '../../src/lib/core/cites-points';
+import { asServed, roundedWhy } from '../../src/lib/core/cites-points';
 const [dir, shard] = process.argv.slice(2), [i, n] = shard.split('/').map(Number);
 const ix = JSON.parse(readFileSync(`${dir}/index.json`, 'utf8')), rows = (Array.isArray(ix) ? ix : (Object.values(ix).find(Array.isArray) as any[])) as Array<{ key: string }>;
 const decimals = (x: number) => (String(x).split('.')[1] ?? '').length;
@@ -12,7 +12,7 @@ for (let k = i; k < rows.length; k += n) {
   add('pages');
   const photos = (d.photos ?? []) as Array<{ place?: string }>; if (photos.some((p) => p.place)) add('pages with a photograph\'s words of place, stored');
   const s: any = asServed(d); if (JSON.stringify(s.photos ?? []).includes('"place"')) add('FOUND photos.place');
-  if (!roundedFor(d.cites)) continue;
+  if (!roundedWhy(d)) continue;
   add('listed');
   if (d.centroid && (d.occurrences?.open ?? []).some((p: unknown[]) => p[0] === d.centroid.lat && p[1] === d.centroid.lon)) add('listed, marker one open record');
   // Exact figures of three decimals and more: a shorter one is met by chance in a temperature.

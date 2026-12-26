@@ -8,6 +8,7 @@
   import { plantHref } from '$lib/db/links';
   import { backupReminder } from '$lib/ui/backup-reminder.svelte';
   import { sync } from '$lib/db/open';
+  import { leftWords } from '$lib/ui/grow/day-one';
 
   const growing = $derived(collection.ready ? collection.accessions.filter((a) => a.status === 'growing' && !a.deacc) : []);
   const noPhoto = $derived(growing.filter((a) => !collection.photos(a.id).length));
@@ -26,7 +27,7 @@
 
 {#if growing.length && left && backupReminder.since !== undefined}
   <div class="d1" id="day-one">
-    <p class="small"><b>For day one,</b> {left === 1 ? 'one thing' : `${left} things`} left of four; this list ends when they are done.</p>
+    <p class="small"><b>For day one,</b> {leftWords(left)}; this list ends when they are done.</p>
     <ul>
       {#each items as i (i.id)}
         <li class:done={i.done} data-item={i.id}>{#if i.done}<span aria-hidden="true">✓</span> <span>{i.text}</span><span class="vh"> (done)</span>{:else}<a href={i.href}>{i.text}</a>{#if i.more}<span class="muted"> · {i.more}</span>{/if}{/if}</li>
