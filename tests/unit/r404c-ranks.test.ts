@@ -69,12 +69,12 @@ describe('r404c 2 and 3: the words', () => {
 });
 
 describe('r404c 4: Compare', () => {
-  const NOT = 'not marked: one of these reads warm';
+  const NOT = 'Not marked as differing: one of these reads warm.'; // round 409's words, on a line of their own
   const rows = async (items: unknown[], width = 1000) => {
     const m = await mount('src/routes/compare/+page.svelte', { data: { items, missing: [], units: 'metric' } }, { viewport: { width, height: 844 } });
     try {
       await m.page.locator('.pairrow').first().waitFor();
-      return await m.page.locator('[role="row"]').evaluateAll((els) => els.map((e) => { const l = e.querySelector('.rowlab'); return l ? { t: (l.textContent ?? '').replace(/\s+/g, ' ').trim(), on: e.classList.contains('differs'), wide: [...l.querySelectorAll('.kinds, .dif')].some((x) => x.getBoundingClientRect().right > window.innerWidth) } : null; }).filter(Boolean)) as Array<{ t: string; on: boolean; wide: boolean }>;
+      return await m.page.locator('[role="row"]').evaluateAll((els) => els.map((e) => { const l = e.querySelector('.rowlab'); return l ? { t: (l.textContent ?? '').replace(/\s+/g, ' ').trim(), on: e.classList.contains('differs'), wide: [...l.querySelectorAll('.notes, .dif')].some((x) => x.getBoundingClientRect().right > window.innerWidth) } : null; }).filter(Boolean)) as Array<{ t: string; on: boolean; wide: boolean }>;
     } finally { await m.close(); }
   };
   const cold = (r: Awaited<ReturnType<typeof rows>>) => ['Average coldest night of the year', 'Lowest night on record', 'Cold floor (1 night in 100)'].map((x) => r.find((y) => y.t.startsWith(x))!);
@@ -86,12 +86,14 @@ describe('r404c 4: Compare', () => {
       const all = await rows([sea, other], width), c = cold(all);
       expect(c.map((r) => r.on)).toEqual([false, false, false]);
       expect(c.map((r) => r.t.includes(NOT))).toEqual(land.map((r) => r.on));
-      expect(all.filter((r) => r.t.includes('not marked')).length).toBe(land.filter((r) => r.on).length);
+      expect(all.filter((r) => r.t.includes('Not marked')).length).toBe(land.filter((r) => r.on).length);
       expect(all.some((r) => r.wide)).toBe(false);
     }
   }, 240_000);
-  it('says nothing where the figures are not apart, and says "some" of two', async () => {
-    expect(cold(await rows([sea, { ...sea, key: 'k1', slug: 'b-b' }])).some((r) => r.t.includes('not marked'))).toBe(false);
-    expect(cold(await rows([sea, as(OTHER, { landFraction: 0.5 })])).some((r) => r.t.includes('not marked: some of these read warm'))).toBe(true);
+  it('says nothing where the figures are not apart, and says "both" of two, "some" of three', async () => {
+    expect(cold(await rows([sea, { ...sea, key: 'k1', slug: 'b-b' }])).some((r) => r.t.includes('Not marked'))).toBe(false);
+    const sea2 = as(OTHER, { landFraction: 0.5 });
+    expect(cold(await rows([sea, sea2])).some((r) => r.t.includes('Not marked as differing: both of these read warm.'))).toBe(true); // "some of these" until round 409 (the reviewer's reply 107)
+    expect(cold(await rows([sea, sea2, { ...as(OTHER, { landFraction: 1 }), key: 'k3', slug: 'c-c', name: { ...full.name, scientific: 'Cus cus' } }])).some((r) => r.t.includes('Not marked as differing: some of these read warm.'))).toBe(true);
   }, 240_000);
 });

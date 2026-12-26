@@ -20,7 +20,7 @@ The reviewer's reply 107, on the words (all built):
 
 ## Tests
 
-`tests/unit/r409a-months-cookie.test.ts`, `tests/e2e/r409b-design-23.spec.ts`; `r374b 5`, `r407a 3` and `hooks` follow the new words and values.
+`tests/unit/r409a-months-cookie.test.ts`, `tests/e2e/r409b-design-23.spec.ts`; `r374b 5`, `r404c 4`, `r407a 3` and `hooks` follow the new words and values.
 
 ## For /changes
 
