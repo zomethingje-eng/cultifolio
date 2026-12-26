@@ -320,8 +320,8 @@ export const Climate = v.variant('status', [
      * has none, and its pages show the twelve monthly medians added, labelled as that (round sixty-three; REVIEW-TRIAGE-61).
      */
     annualRain: v.optional(v.object({ p10: v.number(), p90: v.number(), p50: v.optional(v.number()) })),
-    /** Round 414 (`$climate/rain-gauges`): `high` where stations show CHELSA's rain far too high at half or more of the cells; `none` where no gauge read stands among them. Absent: neither, or not asked. */
-    gauges: v.optional(v.picklist(['high', 'none'])),
+    /** Round 414 (`$climate/rain-gauges`): `high` where stations show CHELSA's rain too high at half or more of the cells. Absent: not so, or not asked. */
+    gauges: v.optional(v.literal('high')),
     extremes: v.optional(Extremes),
     /**
      * The daily extremes read at a POWER cell that is mostly sea (`landFraction` under a half): set aside here by the

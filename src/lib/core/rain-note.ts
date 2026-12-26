@@ -1,5 +1,5 @@
 /**
- * What a year's rain carries where stations show it far too high (round 414; `$climate/rain-gauges`): "reads high" after the
+ * What a year's rain carries where rain gauges show it too high (round 414; `$climate/rain-gauges`): "reads high" after the
  * figure wherever it is printed, as "reads warm" follows a low from a weather cell that is part sea (`low-note.ts`).
  */
 export const READS_HIGH = 'reads high';

@@ -1,10 +1,10 @@
-// Round 414: what the stations of northern Chile say of pages already built (`climate.gauges`), by the builder's own reading: each page's
+// Round 414: what the rain gauges of northern Chile say of pages already built (`climate.gauges`), by the builder's own reading: each page's
 // climate is read again from its own records' points (`r372-points.ts`) with its spot kept, and only that field is taken. Names and counts
 // only; no position is printed. A page whose records, cells or months do not come out as the page has them is left and named. Nothing is
 // asked of a source. Without --write it only counts; a second run writes nothing. --also=<key> takes a page whose records differ, for a reason its record gives.
 //   node --max-old-space-size=9000 --import tsx scripts/dev/r414-gauges.ts <corpus dir> <points.json> <climate dir> <out.json> [--write]
 import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
-import { GAUGE_AGAIN, type Gauges } from '../../src/lib/climate/rain-gauges';
+import { STRIP_SOUTH, type Gauges } from '../../src/lib/climate/rain-gauges';
 import { makeClimateProvider } from '../../src/lib/climate/provider';
 import { keptSpotOf } from '../../src/lib/climate/kept-spot';
 import { drawnLandOf, gaugeLandOf } from '../../src/lib/dossier/build';
@@ -18,7 +18,7 @@ const provider = makeClimateProvider({ grid: fileGridSource(`${clim}/climate.gri
 const pages = JSON.parse(readFileSync(list, 'utf8')) as Record<string, Array<[number, number]>>;
 const rows: Array<{ key: string; name: string; cells: number; same: boolean; g: Gauges | null; rain: number }> = [], n = { read: 0, written: 0, already: 0 };
 for (const [key, points] of Object.entries(pages)) {
-  const near = points.filter(([a, b]) => a <= -17 && a >= -GAUGE_AGAIN - 0.05 && b > -72 && b < -66);
+  const near = points.filter(([a, b]) => a <= -17 && a >= -STRIP_SOUTH - 0.05 && b > -72 && b < -66);
   if (!near.length || !existsSync(`${dir}/${key}.json`)) continue;
   const f = `${dir}/${key}.json`, d = JSON.parse(readFileSync(f, 'utf8')), c = d.climate;
   if (c?.status !== 'ok' || c.coarse) continue;
@@ -35,6 +35,6 @@ for (const [key, points] of Object.entries(pages)) {
   const tmp = `${f}.${process.pid}.tmp`; writeFileSync(tmp, JSON.stringify(d)); renameSync(tmp, f);
 }
 writeFileSync(out, JSON.stringify(rows));
-for (const g of ['high', 'none'] as const) { const x = rows.filter((r) => r.g === g); console.log(g, x.length, x.map((r) => r.name).sort().join('; ')); }
+{ const x = rows.filter((r) => r.g); console.log('high', x.length, x.map((r) => r.name).sort().join('; ')); }
 console.log('not as the page has it:', rows.filter((r) => !r.same).length, rows.filter((r) => !r.same && r.g).map((r) => `${r.name} (${r.g})`).join('; ') || 'none of them marked');
 console.log(write ? 'written' : 'counted only', JSON.stringify(n));

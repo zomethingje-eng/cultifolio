@@ -96,7 +96,7 @@ export interface IndexEntry {
   low?: number;
   /** Round 376 (the reviewer's reply 92): 1 where `low` was read in a weather cell part sea (`isPartSea`), which browse counts at the foot of its record-low filter. */
   sea?: 1;
-  /** Round 414: 1 where stations show `rain` to be far too high (`climate.gauges`), so it is said to read high wherever it is printed. */
+  /** Round 414: 1 where rain gauges show `rain` to be too high (`climate.gauges`), so it is said to read high wherever it is printed. */
   wet?: 1;
   /**
    * Round 412: the state or province and country `low` was read in (`climate.place`, Natural Earth's, the typical cell's), so

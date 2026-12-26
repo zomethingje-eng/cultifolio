@@ -1,16 +1,16 @@
 /**
- * Round 414 (docs/REVIEW-ROUND-414.md; the reviewer's replies 109 and 110): CHELSA's rain beside the gauges of northern
+ * Round 414 (docs/REVIEW-ROUND-414.md; the reviewer's replies 109 to 111): CHELSA's rain beside the gauges of northern
  * Chile. Proves:
  *
- * 1. The rule: half or more of the cells in the strip is `high`, in the ground with no gauge `none`; the strip ends at 23.9° S,
- *    the ground with none at 27.3° S; the map's own region is asked, so a town over the border is in neither.
+ * 1. The rule: half or more of the cells in the strip is `high`, and nothing else is; the strip ends at 27.15° S; the map's
+ *    own region is asked, so a town over the border is not in it.
  * 2. A search row, a Related tile, a browse row, the CSV, the genus sheet and the tracker's sheet say "reads high" after the
- *    rain; a page with no gauge among its places says it in none of them.
+ *    rain, and a page without the mark says it in none of them.
  * 3. The brief, the descriptions, the shared card, the season's sentences, "Another species", the reader's own location,
  *    a hybrid's parents and Compare's opening pairs say it too, and nothing of it on another page.
  * 4. A marked page has no place among the others' rain, and is not counted in it.
- * 5. The species page, drawn: the card's line and the sheet's sentences where it reads high; the sheet's alone where no
- *    gauge stands. Compare: under the marked plant's rain alone.
+ * 5. The species page, drawn: the card's line and the sheet's sentences where it reads high, and neither elsewhere. Compare:
+ *    under the marked plant's rain alone.
  *
  * On 7af2fb4f: 1 to 5 FAILED (no `$climate/rain-gauges`; the rain alone in each).
  */
@@ -20,7 +20,7 @@ import { _forgetIndex } from '$lib/server/dossiers';
 import { gaugesOf } from '$climate/rain-gauges';
 import { gaugeLandOf } from '$dossier/build';
 import { regionTester, SHAPES_FILE, type ShapesFile } from '$dossier/tdwg-shapes';
-import { gaugeWords, HIGH_CARD, HIGH_SHEET, NONE_SHEET } from '$core/rain-gauge-words';
+import { gaugeWords, HIGH_CARD, HIGH_SHEET } from '$core/rain-gauge-words';
 import { rowFigures } from '$lib/browse/row-words';
 import { rowRun } from '$lib/browse/row-run';
 import { pairLine } from '$lib/browse/compare-pairs';
@@ -48,31 +48,28 @@ import { mount, stopMounting } from './helpers/mount';
 
 const INDEX = JSON.parse(readFileSync('fixtures/dossiers/index.json', 'utf8')) as Array<{ key: string; slug: string }>;
 const raw = (slug: string) => JSON.parse(readFileSync(`fixtures/dossiers/s/v3/${INDEX.find((e) => e.slug === slug)!.key}.json`, 'utf8'));
-const dossier = (slug: string, gauges?: 'high' | 'none') => { const d = raw(slug); return parseDossier({ ...d, climate: { ...d.climate, ...(gauges ? { gauges } : {}) } }); };
+const dossier = (slug: string, gauges?: 'high') => { const d = raw(slug); return parseDossier({ ...d, climate: { ...d.climate, ...(gauges ? { gauges } : {}) } }); };
 const temp = (c: number) => `${c.toFixed(1)} °C`, mm = (n: number) => `${Math.round(n)} mm`;
 type C = { months: never; p10: never; p90: never; cells: number; records: number; extremes: never; annualRain: { p50: number } | null; at: { lat: number } };
 
 describe('r414a 1: the rule', () => {
   const at = (...lats: number[]) => lats.map((lat) => ({ lat, lon: -69 }));
   const all = () => true;
-  it('half or more, on either side of the last station that agrees', () => {
+  it('half or more, up to the last gauge that agrees', () => {
     expect(gaugesOf(at(-20, -21, -30, -31), all)).toBe('high');
     expect(gaugesOf(at(-20, -30, -31), all)).toBeNull();
-    expect(gaugesOf(at(-24, -26, -30, -31), all)).toBe('none');
-    expect([gaugesOf(at(-23.875), all), gaugesOf(at(-23.925), all), gaugesOf(at(-27.275), all), gaugesOf(at(-27.325), all)]).toEqual(['high', 'none', 'none', null]);
+    expect([gaugesOf(at(-24.5), all), gaugesOf(at(-27.125), all), gaugesOf(at(-27.175), all), gaugesOf(at(-16.9), all)]).toEqual(['high', 'high', null, null]);
     expect([gaugesOf(at(-20), () => false), gaugesOf([], all)]).toEqual([null, null]);
   });
   it("the map's own region: the stations' towns in, a town of Peru, of Bolivia and of Argentina out", () => {
     const land = gaugeLandOf(regionTester(JSON.parse(readFileSync(SHAPES_FILE, 'utf8')) as ShapesFile)).gaugeLand!;
     const says = (lat: number, lon: number) => gaugesOf([{ lat, lon }], land);
-    expect([says(-18.35, -70.33), says(-22.5, -68.9), says(-23.45, -70.44), says(-23.68, -68.07)]).toEqual(['high', 'high', 'high', 'high']); // Arica, Calama, Antofagasta, Peine
-    expect(says(-25.4, -70.48)).toBe('none'); // Taltal
-    expect([says(-18.01, -70.25), says(-20.46, -66.83), says(-24.79, -65.41), says(-29.9, -71.25)]).toEqual([null, null, null, null]); // Tacna, Uyuni, Salta, La Serena
+    expect([says(-18.35, -70.33), says(-22.5, -68.9), says(-23.45, -70.44), says(-23.68, -68.07), says(-25.4, -70.48)]).toEqual(['high', 'high', 'high', 'high', 'high']); // Arica, Calama, Antofagasta, Peine, Taltal
+    expect([says(-18.01, -70.25), says(-20.46, -66.83), says(-24.79, -65.41), says(-27.37, -70.33)]).toEqual([null, null, null, null]); // Tacna, Uyuni, Salta, Copiapó
     expect(gaugeLandOf(undefined)).toEqual({});
   });
-  it('the words: a line on the card where it reads high, the sheet for both', () => {
+  it('the words: a line on the card and the words on its sheet where it reads high', () => {
     expect(gaugeWords({ gauges: 'high' })).toMatchObject({ card: HIGH_CARD, sheet: HIGH_SHEET });
-    expect(gaugeWords({ gauges: 'none' })).toMatchObject({ card: null, sheet: NONE_SHEET });
     expect(gaugeWords({})).toBeNull();
   });
 });
@@ -103,14 +100,14 @@ describe('r414a 2: rows, tiles, files', () => {
     expect(page.near.map((s) => [s.slug, s.wet])).toEqual([['copiapoa-cinerea', 1]]);
   });
   it("the tracker's sheet of the species, and its month", () => {
-    const s = (g?: 'high' | 'none') => sheetOf(dossier('copiapoa-cinerea', g));
-    expect((['high', 'none', undefined] as const).map((g) => (s(g).climate as { gauges?: string }).gauges)).toEqual(['high', undefined, undefined]);
-    expect([habitatMonth(s('high'), 6, -30)!.high, habitatMonth(s('none'), 6, -30)!.high]).toEqual([true, undefined]);
+    const s = (g?: 'high') => sheetOf(dossier('copiapoa-cinerea', g));
+    expect((['high', undefined] as const).map((g) => (s(g).climate as { gauges?: string }).gauges)).toEqual(['high', undefined]);
+    expect([habitatMonth(s('high'), 6, -30)!.high, habitatMonth(s(), 6, -30)!.high]).toEqual([true, undefined]);
   });
 });
 
 describe('r414a 3: every sentence with the year of rain', () => {
-  const texts = (g?: 'high' | 'none') => {
+  const texts = (g?: 'high') => {
     const d = dossier('copiapoa-cinerea', g), c = d.climate as never as C;
     const brief = { name: 'Copiapoa cinerea', months: c.months, annualRain: c.annualRain, gauges: g ?? null, extremes: null, hardiness: null } as never;
     const head = { name: d.name, common: null, climate: { status: 'ok', months: c.months, records: c.records, extremes: null, annualRain: { p50: 72 }, gauges: g ?? null }, native: 1, photos: 0, summary: false } as never;
@@ -130,7 +127,7 @@ describe('r414a 3: every sentence with the year of rain', () => {
     expect(high.search.length).toBeLessThanOrEqual(160);
     expect(high.brief).toMatch(/ gets \d+\smm of rain a year[^.]* \(reads high\)/);
     expect(high.offer).toMatch(/mm of rain in the median year \(reads high\), and one is named/);
-    for (const g of ['none', undefined] as const) for (const [k, t] of Object.entries(texts(g))) expect(t, k).not.toContain('reads high');
+    for (const [k, t] of Object.entries(texts())) expect(t, k).not.toContain('reads high');
   });
   it('beside another plant and beside where the reader grows', () => {
     const c = dossier('copiapoa-cinerea').climate as never as { months: Array<{ tmax: number; tmin: number; precipMm: number }> };
@@ -141,7 +138,7 @@ describe('r414a 3: every sentence with the year of rain', () => {
     expect(mine()).toMatch(/its habitat's: 62 mm\.$/);
   });
   it("a hybrid's parents and Compare's opening pairs", () => {
-    expect([parentPage(dossier('copiapoa-cinerea', 'high')).figures.rainHigh, parentPage(dossier('copiapoa-cinerea', 'none')).figures.rainHigh]).toEqual([true, undefined]);
+    expect([parentPage(dossier('copiapoa-cinerea', 'high')).figures.rainHigh, parentPage(dossier('copiapoa-cinerea')).figures.rainHigh]).toEqual([true, undefined]);
     const p = (high?: true) => pairLine({ group: 'Two cacti', by: 'rain', a: { slug: 'a', name: 'A', v: 650 }, b: { slug: 'b', name: 'B', v: 50, ...(high ? { high } : {}) } }, 'metric').replaceAll('\u00a0', ' ');
     expect([p(), p(true)]).toEqual(['Two cacti: 650 mm of rain a year beside 50 mm', 'Two cacti: 650 mm of rain a year beside 50 mm (reads high)']);
   });
@@ -149,10 +146,10 @@ describe('r414a 3: every sentence with the year of rain', () => {
 
 describe('r414a 4: among the others', () => {
   it('a marked page has no place in rain, and keeps its others', () => {
-    const f = (g?: 'high' | 'none') => { const d = dossier('copiapoa-cinerea', g); return placesOf({ climate: { ...(d.climate as object), records: 40 } as never, upstream: d.upstream })!; };
+    const f = (g?: 'high') => { const d = dossier('copiapoa-cinerea', g); return placesOf({ climate: { ...(d.climate as object), records: 40 } as never, upstream: d.upstream })!; };
     expect(f('high').rain).toBeNull();
     expect(f('high').heat).toEqual(f().heat);
-    expect(f('none').rain).toBe(f().rain);
+    expect(f().rain).not.toBeNull();
   });
 });
 
@@ -173,20 +170,21 @@ async function page(x: object) {
 
 describe('r414a 5: drawn', () => {
   afterAll(() => stopMounting(), 60_000);
-  for (const g of ['high', 'none'] as const) it(`the species page, ${g}`, async () => {
-    const data = await page({ gauges: g });
+  for (const g of ['high', undefined] as const) it(`the species page, ${g ?? 'not marked'}`, async () => {
+    const data = await page(g ? { gauges: g } : {});
     expect(data.gauge?.card ?? null).toBe(g === 'high' ? HIGH_CARD : null);
     const m = await mount('src/routes/species/[slug]/+page.svelte', { data }, { answer: (r) => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }) });
     try {
       await m.page.locator('#target h1').first().waitFor();
       expect(await m.page.locator('#rain-high').allTextContents()).toEqual(g === 'high' ? [HIGH_CARD] : []);
       await m.page.locator('#six-btn-rain').click();
-      await expect.poll(() => m.page.locator('#rain-gauges').textContent()).toBe(g === 'high' ? HIGH_SHEET : NONE_SHEET);
+      await m.page.locator('dialog[open]').waitFor();
+      expect(await m.page.locator('#rain-gauges').allTextContents()).toEqual(g === 'high' ? [HIGH_SHEET] : []);
       expect(((await m.page.locator('section.brief .brieftext').first().textContent()) ?? '').includes('(reads high)')).toBe(g === 'high');
     } finally { await m.close(); }
   }, 240_000);
   it('Compare: under the marked plant alone', async () => {
-    const m = await mount('src/routes/compare/+page.svelte', { data: { items: [dossier('copiapoa-humilis', 'high'), dossier('copiapoa-cinerea', 'none')], missing: [], units: 'metric' } });
+    const m = await mount('src/routes/compare/+page.svelte', { data: { items: [dossier('copiapoa-humilis', 'high'), dossier('copiapoa-cinerea')], missing: [], units: 'metric' } });
     try {
       await expect.poll(() => m.page.locator('.pairrow.m-rain > .cell.fig:nth-child(2) .alk').allTextContents()).toEqual([HIGH_CARD]);
       expect(await m.page.locator('.pairrow.m-rain > .cell.fig:nth-child(3)').innerText()).not.toMatch(/high|gauge/i);

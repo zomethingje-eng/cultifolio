@@ -19,7 +19,7 @@ export type SheetMonth = { tmax: number; tmin: number; tmean: number; precipMm: 
  */
 export type SetAside = { minAbs: number; minP01?: number; lapseAppliedM?: number };
 export type SheetClimate =
-  | { status: 'ok'; cells: number; records: number; /** Round 376: where the weather cell is part sea (`isPartSea`). */ landFraction?: number; /** Round 414: `high` where stations show the rain far too high. */ gauges?: 'high'; at: { lat: number }; months: SheetMonth[]; p10: Pick<SheetMonth, 'tmin' | 'dli'>[]; p90: Pick<SheetMonth, 'tmin' | 'dli'>[]; extremes?: Ok['extremes']; /** Round 374: what the other typical places read, for the comparison on a plant's own page. */ alike?: Ok['alike']; extremesStatus?: Ok['extremesStatus']; extremesLapse?: SetAside }
+  | { status: 'ok'; cells: number; records: number; /** Round 376: where the weather cell is part sea (`isPartSea`). */ landFraction?: number; /** Round 414: `high` where rain gauges show the rain too high. */ gauges?: 'high'; at: { lat: number }; months: SheetMonth[]; p10: Pick<SheetMonth, 'tmin' | 'dli'>[]; p90: Pick<SheetMonth, 'tmin' | 'dli'>[]; extremes?: Ok['extremes']; /** Round 374: what the other typical places read, for the comparison on a plant's own page. */ alike?: Ok['alike']; extremesStatus?: Ok['extremesStatus']; extremesLapse?: SetAside }
   | { status: 'pending' | 'none' | 'refused'; detail?: string };
 export type Sheet = {
   /** The page's id (round seventy-eight). */

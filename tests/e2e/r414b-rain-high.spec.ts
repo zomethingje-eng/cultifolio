@@ -1,9 +1,9 @@
 /**
  * Round 414 (docs/REVIEW-ROUND-414.md), on the served pages of the second server (@files), where Copiapoa humilis stands for
- * a page whose rain the stations show too high and C. cinerea for one with no gauge among its places. Proves:
+ * a page whose rain the gauges show too high and C. cinerea for one that is not marked. Proves:
  *
  * 1. The Rain card's line, the row's six cards one height, nothing wider than the page; the sheet's sentences and sources.
- * 2. No gauge among its places: nothing on the card, the sentence on the sheet.
+ * 2. A page that is not marked: nothing on the card, nothing on the sheet.
  * 3. A genus's page and Compare say it after the marked plant's rain and not after the other's.
  * 4. /about/how has the rule where the card's line in it leads.
  *
@@ -30,16 +30,16 @@ for (const [w, h] of [[360, 780], [390, 844], [1280, 900]] as const) test(`r414b
   for (const r of rows) expect(Math.max(...r) - Math.min(...r)).toBeLessThanOrEqual(1);
   expect(await fits(page)).toBe(true);
   await openSix(page, 'rain');
-  await expect(page.locator('#rain-gauges')).toContainText('At all 11 weather stations we have read in the north of Chile, CHELSA gives more than twice what the gauges average');
+  await expect(page.locator('#rain-gauges')).toContainText('At all 78 rain gauges we have read in the north of Chile, CHELSA gives more than the gauges average over 1981 to 2010');
   await expect(page.locator('#rain-gauges + .psrc')).toContainText('read 26 December 2026');
   expect(await fits(page)).toBe(true);
 });
 
-test('r414b 2: no gauge among its places @files', async ({ page }) => {
+test('r414b 2: a page that is not marked @files', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await expect(page.locator('#rain-high')).toHaveCount(0);
   await openSix(page, 'rain');
-  await expect(page.locator('#rain-gauges')).toContainText('No rain gauge we have read stands among these places.');
+  await expect(page.locator('#rain-gauges')).toHaveCount(0);
 });
 
 test('r414b 3: a genus and Compare @files', async ({ page }) => {

@@ -112,7 +112,7 @@
     /** Round 108 (`$core/coarse`): the climate rests on records placed only to within `km` km, each read as an area. */
     coarse?: { km: number } | null;
     /** Round 414: what weather stations say of the rain: a line on the card where it reads high, and the sheet's sentences. */
-    gauge?: { card: string | null; sheet: string; src: string } | null;
+    gauge?: { card: string; sheet: string; src: string } | null;
     /** The record's own word for it (`climate.gauges`), given with the six figures; the words are the server's (`gauge`). */
     gauges?: string | null;
     /** Round 156: each source in full as the record holds it, and the day each was read (the record's upstream days). */
@@ -382,7 +382,7 @@
       {:else}{#each KEYS as k (k)}
         <div class="card m-{k}">
           <dt>{#if live}<button type="button" class="open" id="six-btn-{k}" aria-haspopup="dialog" onclick={() => toggle(k)}>{LABEL[k]}<span class="vh">: where this figure comes from</span></button>{:else}<a class="open" id="six-btn-{k}" href="#six-{k}">{LABEL[k]}</a>{/if}</dt>
-          <dd>{@render body(k)}<span class="what">{WHAT[k]}</span>{#if k === 'cold' && alikeLine}<span class="alk" id="cold-alike">{alikeLine}</span>{:else if k === 'rain' && gauge?.card}<span class="alk" id="rain-high">{gauge.card}</span>{/if}{@render bar(k)}{#if nm[k]}<span class="nm">{nm[k]}</span>{/if}<i class="src">{#if k === 'cold' && yl}{lowsFrom || `${yl.n} yearly lows`} · <span class="srcn">NASA POWER</span>{:else}{FROM[k]}{/if}</i></dd>
+          <dd>{@render body(k)}<span class="what">{WHAT[k]}</span>{#if k === 'cold' && alikeLine}<span class="alk" id="cold-alike">{alikeLine}</span>{:else if k === 'rain' && gauge}<span class="alk" id="rain-high">{gauge.card}</span>{/if}{@render bar(k)}{#if nm[k]}<span class="nm">{nm[k]}</span>{/if}<i class="src">{#if k === 'cold' && yl}{lowsFrom || `${yl.n} yearly lows`} · <span class="srcn">NASA POWER</span>{:else}{FROM[k]}{/if}</i></dd>
         </div>
       {/each}{/if}
     </dl>
