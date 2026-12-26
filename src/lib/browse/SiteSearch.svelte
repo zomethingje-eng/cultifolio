@@ -31,7 +31,7 @@
   import { NEAREST, NONE_NEAR } from './nearest-words';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { everydayName, namesTheHit } from '$core/search';
-  import { everydayHeading, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, GENUS_OF_NAME } from './everyday';
+  import { everydayHeading, everydayLeads, everydayWords, levelNote, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, GENUS_OF_NAME } from './everyday';
   import { units } from '$lib/ui/units.svelte';
   import { accNo, type Accession } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';
@@ -115,18 +115,21 @@
     // neither, so no row stands bare.
     // The English name shown is the one the words matched, else the page's own (round 355): "golden pothos" listed
     // Epipremnum aureum as "Devil's ivy", with nothing to say why.
-    const matched = why ? null : everydayName(answeredFor ?? typed, h);
+    const matched = why ? null : everydayName(everydayAs ?? answeredFor ?? typed, h);
     const figures = rowFigures(h, units.current) || h.family;
     const unsaid = !exact && !why && !namesTheHit(answeredFor ?? typed, h);
-    if (i === 0 && everyday) {
+    if (leads.has(h.slug)) {
       const name = matched ?? h.common;
       return { id: `${id}-s${i}`, group: 'everyday', label: h.name, sci: true, ...(name ? { name } : {}), sub: everydayCount(h.grown) || figures, href: `/species/${h.slug}`, exact, unsaid };
     }
-    return { id: `${id}-s${i}`, group: 'species', label: h.name, sci: true, sub: [why, matched ?? h.common, everydayCountOf(everyday, answeredFor ?? typed, h) || figures].filter(Boolean).join(' · '), href: `/species/${h.slug}${was ? `?was=${encodeURIComponent(was)}` : ''}`, exact, unsaid };
+    return { id: `${id}-s${i}`, group: 'species', label: h.name, sci: true, sub: [why, matched ?? h.common, everydayCountOf(everyday, everydayAs ?? answeredFor ?? typed, h) || figures].filter(Boolean).join(' · '), href: `/species/${h.slug}${was ? `?was=${encodeURIComponent(was)}` : ''}`, exact, unsaid };
   }
 
   /** The heading over the first species where an everyday name typed whole put it there (round 355), else null. */
   const everyday = $derived(species && answeredFor !== null ? everydayHeading(answeredFor, species, species) : null);
+  /** Round 412: the name it was read as, and the species under the heading: one, or all that hold the name equally. */
+  const everydayAs = $derived(species && answeredFor !== null ? everydayWords(answeredFor, species, species) : null);
+  const leads = $derived(new Set(species && answeredFor !== null ? everydayLeads(answeredFor, species, species.slice(0, 6)).map((h) => h.slug) : []));
 
   /**
    * Your plants (round 104; the second hand-off's round 9): matched here, in the browser, from the open collection, as the
@@ -175,7 +178,8 @@
     const kept = note === KEPT_HERE;
     // An everyday name's species before the browse rows (round 355: Enter on "pothos" opened the genus Pothos), but never
     // before a place spelt as typed.
-    const lead = everyday && !placeTyped(answeredFor ?? typed, browse) ? sp.splice(0, 1) : [];
+    const lead = sp.filter((o) => o.group === 'everyday');
+    sp.splice(0, sp.length, ...(placeTyped(answeredFor ?? typed, browse) ? lead.splice(0) : []), ...sp.filter((o) => o.group !== 'everyday'));
     // Nothing at all (round 366, Design's stage 6): two ways on, after the results page's row, which Enter still opens. The
     // example collection is not the visitor's own, so nothing is added to it from here.
     const none = note !== null && note === NONE(typed) ? [
@@ -191,7 +195,7 @@
    * The row Enter opens with nothing picked: that row, or the whole list where that row is a species whose names do not say
    * why it answers (`namesTheHit`; round 355, Design's amendment of 22 December 2026).
    */
-  const enterPick = $derived(options[firstPick]?.unsaid || (shared && options[firstPick]?.group !== 'mine') ? options.findIndex((o) => o.group === 'all') : firstPick);
+  const enterPick = $derived(options[firstPick]?.unsaid || ((shared || (leads.size > 1 && options[firstPick]?.group === 'everyday')) && options[firstPick]?.group !== 'mine') ? options.findIndex((o) => o.group === 'all') : firstPick);
   const shown = $derived(open && options.length > 0);
   const activeId = $derived(shown && active >= 0 && options[active] ? options[active].id : undefined);
 
@@ -219,6 +223,7 @@
       active = -1;
       answeredFor = text;
       if (shared) note = `“${text.trim()}” is an older name of more than one species here. Choose the one you mean.`;
+      else if (leads.size > 1 && everydayAs) note = levelNote(everydayAs);
       if (enterPending && text === q) { enterPending = false; enterNow(); }
     }, 120);
   }
@@ -265,7 +270,7 @@
   function onfocus() { focused = true; if (kept) { kept = false; ask(q); } recent = recentSearches(); pinned = pinnedViews(); pinsRead = collection.ready; open = true; }
   function onblur() { focused = false; setTimeout(() => { if (!focused) open = false; }, 120); }
 
-  const groupLabel = $derived<Record<Group, string>>({ mine: 'Your plants', pinned: 'Pinned', recent: 'Recent searches', everyday: everyday ?? '', browse: everyday && onlyThatGenus(answeredFor ?? '', browse) ? GENUS_OF_NAME : placed ? 'Places' : browse[0]?.near ? NEAREST : 'Browse', species: 'Species', all: '', clear: '' });
+  const groupLabel = $derived<Record<Group, string>>({ mine: 'Your plants', pinned: 'Pinned', recent: 'Recent searches', everyday: everyday ?? '', browse: everyday && onlyThatGenus(everydayAs ?? '', browse) ? GENUS_OF_NAME : placed ? 'Places' : browse[0]?.near ? NEAREST : 'Browse', species: 'Species', all: '', clear: '' });
   const groups = $derived.by(() => {
     const out: Array<{ g: Group; items: Array<{ o: Option; i: number }> }> = [];
     options.forEach((o, i) => { const last = out[out.length - 1]; const g = o.group === 'clear' ? 'recent' : o.group; if (last && last.g === g) last.items.push({ o, i }); else out.push({ g, items: [{ o, i }] }); });
@@ -321,7 +326,7 @@
       <div class="grp" role="group" aria-labelledby={groupLabel[grp.g] ? `${id}-g-${grp.g}` : undefined} aria-label={groupLabel[grp.g] ? undefined : 'More'}>
         {#if groupLabel[grp.g]}<div class="gh" id="{id}-g-{grp.g}" role="presentation">{groupLabel[grp.g]}</div>{/if}
         <!-- The note on the species rows, or, with none (not reached, or kept on this device), above the last row. -->
-        {#if note && (grp.g === 'species' || (grp.g === 'all' && !groups.some((x) => x.g === 'species')))}<p class="note" aria-hidden="true">{note}</p>{/if}
+        {#if note && (grp.g === (leads.size > 1 ? 'everyday' : 'species') || (grp.g === 'all' && !groups.some((x) => x.g === 'species')))}<p class="note" aria-hidden="true">{note}</p>{/if}
         {#each grp.items as { o, i } (o.id)}
           <a class="opt {o.group}" id={o.id} role="option" aria-selected={i === active} href={o.href || undefined} tabindex="-1"
             onmousedown={(e) => e.preventDefault()} onmousemove={() => (active = i)}

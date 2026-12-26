@@ -6,18 +6,38 @@
  * Design's heading was "Sold as". No source the site reads says what a plant is sold as, only that the name is one of its
  * English names, so the heading says that (rules 1 and 3).
  */
-import { holdsTheName, ledByEverydayName, type Searchable } from '$core/search';
+import { everydayLevel, holdsTheName, ledByEverydayName, type Searchable } from '$core/search';
 
 interface Answer { relaxed?: unknown; near?: unknown; narrow?: unknown }
 type Row = { kind?: string; label: string };
 const fmt = (n: number) => n.toLocaleString('en-GB');
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-/** The heading, or null: never for an answer to other words than those typed, or by a similar spelling. */
-export function everydayHeading(typed: string, a: Answer | null | undefined, hits: readonly Searchable[]): string | null {
-  if (a?.relaxed || a?.near === true || a?.narrow === true || !ledByEverydayName(typed, hits)) return null;
-  return `Everyday name “${typed.trim()}”`;
+/**
+ * The everyday name the first species is there by, or null: the words typed, or the name they were read as where nothing is
+ * spelt as typed (round 412: "pathos" is read as "Pothos", and gave the genus where "pothos" gives the houseplant). Never
+ * for a similar spelling of the species' own names, nor for a reading that left a typed word out (an author, a cultivar).
+ */
+export function everydayWords(typed: string, a: Answer | null | undefined, hits: readonly Searchable[]): string | null {
+  const r = a?.relaxed as { query?: unknown; left?: unknown } | null | undefined;
+  if (a?.near === true || a?.narrow === true || r?.left) return null;
+  const said = r ? (typeof r.query === 'string' && r.query.trim().split(/\s+/).length === typed.trim().split(/\s+/).length ? r.query.trim() : null) : typed.trim();
+  return said && ledByEverydayName(said, hits) ? said : null;
 }
+/** The heading over it, or null. */
+export function everydayHeading(typed: string, a: Answer | null | undefined, hits: readonly Searchable[]): string | null {
+  const said = everydayWords(typed, a, hits);
+  return said ? `Everyday name “${said}”` : null;
+}
+/** Round 412: the species that stand under the heading: the first, or all that hold the name equally (`everydayLevel`), which Enter then opens none of. */
+export function everydayLeads<T extends Searchable>(typed: string, a: Answer | null | undefined, hits: readonly T[]): T[] {
+  const said = everydayWords(typed, a, hits);
+  if (!said) return [];
+  const level = everydayLevel(said, hits);
+  return level.length ? level : [hits[0]];
+}
+/** What the box says where more than one stands there. */
+export const levelNote = (name: string): string => `“${name.trim()}” names more than one species here. Choose the one you mean.`;
 /** The count that orders everyday names, said as what it is: iNaturalist's observations, never plants grown. Empty where there is none. */
 export const everydayCount = (grown: unknown): string =>
   typeof grown === 'number' && grown > 0 ? `${fmt(grown)} observation${grown === 1 ? '' : 's'} marked cultivated on iNaturalist` : '';

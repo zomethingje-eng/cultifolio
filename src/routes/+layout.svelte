@@ -970,7 +970,7 @@
     .site-search.open .sheetrow { display: flex; align-items: center; gap: 8px; position: relative; }
     .site-search.open .sheetrow .btn { flex: none; min-height: var(--tap); }
     /* The list drops from under the field across the screen, not from under the bar, which the sheet covers. */
-    .site-search.open .sheetrow :global(.sitesearch .list) { position: absolute; top: calc(100% + 6px); left: calc(-1 * max(16px, env(safe-area-inset-left))); right: auto; width: 100vw; bottom: auto; max-height: calc(100dvh - 140px); }
+    .site-search.open .sheetrow :global(.sitesearch .list) { position: absolute; top: calc(100% + 6px); left: calc(-1 * max(16px, env(safe-area-inset-left))); right: auto; width: 100vw; bottom: auto; max-height: calc(100dvh - 140px); border-bottom: 1px solid var(--ink); } /* its lower edge, in ink (round 412): the page goes on under it */
     .site-search.open .sheethint { margin: 0; font-size: var(--fs-sm); color: var(--ink2); }
   }
   /* The places as words, plain, the current one in ink and underlined (round eighty-seven). */

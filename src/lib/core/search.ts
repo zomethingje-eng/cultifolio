@@ -1250,6 +1250,52 @@ export function ledByEverydayName(typed: string, hits: readonly Searchable[]): b
   return fit === 'whole' || (fit === 'longer' && (qs.length > 1 || genus));
 }
 
+/**
+ * When an everyday name of two words or more, shown whole by several species, opens none of them by Enter (round 412):
+ *
+ * 1. the first species' page is not headed by the name, another's is, and the first is recorded in cultivation fewer than
+ *    `small` times and less than `NAME_PLACE.times` as often as that other: a small count is thin evidence against the page
+ *    the reference itself heads so ("curry plant" is Bergera koenigii's second name, 2,132, and Helichrysum italicum's
+ *    headline, 293; "rose of sharon", 28,017, and "ponytail palm", 4,209, still open);
+ * 2. another species holds the name as high in its list, and the first is recorded less than `times` as often ("japanese
+ *    rose" heads Rosa rugosa, 8,349, and Kerria japonica, 5,274).
+ * 3. the first species shows it below its own headline and is recorded fewer than `small` times, and the headlines of
+ *    `headlines` species of one other genus end with it, `times` as many as any third genus's, the most recorded of them
+ *    at least one time in `share`: "air plant" is Kalanchoe
+ *    pinnata's second name, 2,768, and ends "Giant Airplant", "Upright airplant" and "Fuzzy air plant", all Tillandsia. The
+ *    search puts that genus's most recorded after the first (`genusWord`), so the answer holds what the rule was read from.
+ *
+ * The figures were read off the names shared in the index of 26 December 2026 (docs/REVIEW-ROUND-412.md).
+ */
+export const LEVEL_NAME = { small: 3000, times: 2, headlines: 3, share: 20 } as const;
+/** Whether the name a page is headed by ends with the words typed after another word, closed up or not ("Giant Airplant"). */
+const headlineEnds = (p: Prepared<unknown>, qs: string[]): boolean => p.headed && p.commonNames[0].some((_, i) => i > 0 && p.commonNames[0].slice(i).join('') === qs.join(''));
+/** Rule 3's species, the most recorded first; none where the rule does not hold. */
+function genusWord<P extends Prepared<unknown>>(first: P, others: readonly P[], qs: string[]): P[] {
+  if (qs.length < 2 || everydayFit(first, qs) !== 'whole' || placeOfName(first, qs) === 0 || grownOf(first) >= LEVEL_NAME.small) return [];
+  const by = new Map<string, P[]>();
+  for (const p of others) if (headlineEnds(p, qs)) { const g = p.nameWords[0]; by.set(g, [...(by.get(g) ?? []), p]); }
+  const [top, next] = [...by.values()].sort((a, b) => b.length - a.length);
+  if (!top || top.length < LEVEL_NAME.headlines || top.length < LEVEL_NAME.times * (next?.length ?? 0) || top[0].nameWords[0] === first.nameWords[0]) return [];
+  top.sort((a, b) => grownOf(b) - grownOf(a));
+  return grownOf(first) <= LEVEL_NAME.share * grownOf(top[0]) ? top.slice(0, LEVEL_NAME.headlines) : [];
+}
+/** The species an everyday name typed whole means equally, the first of the answer among them; none where one stands clear. */
+export function everydayLevel<T extends Searchable>(typed: string, hits: readonly T[]): T[] {
+  const qs = wholeReading(typed) ?? rankedWords(typed);
+  if (qs.length < 2 || !hits.length) return [];
+  const [first, ...rest] = prepare([...hits]);
+  if (everydayFit(first, qs) !== 'whole') return [];
+  const n = grownOf(first), at = placeOfName(first, qs), word = genusWord(first, rest.slice(0, LEVEL_NAME.headlines), qs);
+  const level = rest.filter((p) => {
+    if (word.includes(p)) return true;
+    if (everydayFit(p, qs) !== 'whole') return false;
+    const its = placeOfName(p, qs);
+    return (at !== 0 && its === 0 && n < LEVEL_NAME.small && n < NAME_PLACE.times * grownOf(p)) || (its === at && n < LEVEL_NAME.times * grownOf(p));
+  });
+  return level.length ? [first, ...level].map((p) => p.item as T) : [];
+}
+
 function collect<T>(prepared: Prepared<T>[], qs: string[], match: (q: string, w: string) => boolean, near = false, typed = '') {
   const hits: Array<{ p: Prepared<T>; g: number; d: number; o: number; c: number; t: [number, number, number, number]; k: number }> = [];
   for (const p of prepared) {
@@ -1386,5 +1432,7 @@ function collect<T>(prepared: Prepared<T>[], qs: string[], match: (q: string, w:
   const rest = hits.filter((h) => h !== first), at = rest.flatMap((h, i) => (placeOfName(h.p, qs) === null ? [] : [i]));
   const by = at.map((i) => rest[i]).sort((a, b) => grownOf(b.p) - grownOf(a.p));
   at.forEach((i, n) => { rest[i] = by[n]; });
-  return [first, ...rest];
+  // Round 412: where the phrase is another genus's word too, that genus's own stand next to the first (`everydayLevel`, 3).
+  const word = genusWord(first.p, rest.map((h) => h.p), qs);
+  return [first, ...word.map((p) => rest.find((h) => h.p === p)!), ...rest.filter((h) => !word.includes(h.p))];
 }
