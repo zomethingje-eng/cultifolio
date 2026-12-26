@@ -46,5 +46,5 @@
   p:last-child { margin: 0; }
   ul { margin: 0 0 8px; padding-left: 18px; }
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-  .linkish { background: none; border: 0; padding: 0; color: var(--ink3); font: inherit; text-decoration: underline; cursor: pointer; }
+  .linkish { color: var(--ink3); }
 </style>
