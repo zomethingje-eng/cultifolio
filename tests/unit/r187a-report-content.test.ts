@@ -35,7 +35,7 @@ describe('r187a: what a report carries', () => {
   it("1: a batch's germination from its record, and on the card", () => {
     const events = [ev('b1', '2026-09-15', 'germinate', { n: 17 }), ev('b1', '2026-09-26', 'germinate', { n: 23 })];
     const r = fromRecord({ kind: 'growing', draft: 'dbppppppppp', written: '2026-11-01', species: sp, batch: { ...batch, germinated: 23, lost: 2 }, events, setting: 'windowsill', hemisphere: 'north' });
-    expect(REPORT_FORMAT).toBe(4); // round 406
+    expect(REPORT_FORMAT).toBe(5); // round 406
     expect(r.germination).toEqual({ sown: 40, up: 23, firstDay: 14, lastDay: 25, treatment: 'soaked a night', bottomHeat: false, covered: true });
     expect(r.count).toEqual({ alive: 21 });
     expect(checkReport(r).ok).toBe(true);
@@ -111,7 +111,8 @@ describe('r187a: what a report carries', () => {
     expect(counts([{ grower: 'a', report: rep({ setting: 'windowsill' }) }, { grower: 'b', report: rep({ setting: 'lights' }) }, { grower: 'c', report: rep({}) }]).tiles[0]).toMatchObject({ value: null, note: 'no setting in more than one report' });
     expect(counts([{ grower: 'a', report: rep({ setting: 'windowsill' }) }, { grower: 'b', report: rep({ setting: 'windowsill' }) }, { grower: 'c', report: rep({}) }, { grower: 'd', report: rep({}) }]).tiles[0]).toMatchObject({ value: null, note: 'no one setting in more reports than another' });
     expect(t('Medium')).toMatchObject({ value: 'all mineral', holding: 2, of: 3, lostApart: 1 }); // the rotted batch's medium apart
-    expect(t('Coldest night come through')).toMatchObject({ value: -9, holding: 2, rid: 'r2', detail: 'under lights, from memory', basis: { record: 1, memory: 1 } });
+    expect(t('Coldest nights come through')).toMatchObject({ holding: 2, basis: { record: 1, memory: 1 } });
+    expect(t('Coldest nights come through').nights?.[0]).toEqual({ c: -9, rid: 'r2', detail: 'under lights, from memory' }); // round 411: each night listed, the lowest first
     expect(t('Germination')).toMatchObject({ value: 28, holding: 2, extra: { up: 28, sown: 60, sowings: 2, firstMin: 14, firstMax: 21 } });
     expect(t('First flowered')).toMatchObject({ value: null, holding: 1, note: 'one seed-raised plant says it' });
   });

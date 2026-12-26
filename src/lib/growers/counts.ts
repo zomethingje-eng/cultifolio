@@ -2,7 +2,12 @@
  * The counts across a species' live reports (round 139; GROWERS round 33 d). Every figure says what it is a count of
  * (rule 1): a tile counts only the reports that hold its field, and says how many that is, and (round 187) how many of
  * those are from records and how many from memory. Helpful marks are in no tile. The species page shows the tiles from
- * the third report (`SHOW_FROM`); below that, the cards alone. Pure.
+ * the third grower (`SHOW_FROM`; round 411: it was the third report, and three of one grower's made "counts across
+ * growers"); below that, the cards alone. Pure.
+ *
+ * Round 411: no middle is printed. "24 times a year, the middle of 2" was no grower's figure; Watered and First flowered
+ * give the least and the most, and how many reports say it. The coldest nights are listed, each with its own setting and
+ * what covered the plant, since the lowest alone read as a limit.
  *
  * Round 187 (the review hand-off's 65.9): no tile headlines a tie (three reports in three settings gave "In a greenhouse
  * and under lights and on a windowsill, 1 of 3"): a tie is said as one, and a value held by one report alone is never
@@ -13,6 +18,7 @@
  */
 import type { Report, Setting } from './report';
 import { SETTINGS, CAUSES } from './report-terms';
+import { ageWords } from './card';
 
 export const SHOW_FROM = 3;
 
@@ -24,7 +30,7 @@ export interface Posted {
   rid?: string;
 }
 
-export type TileName = 'Setting' | 'Medium' | 'Watered' | 'Longest held' | 'Coldest night come through' | 'Lost' | 'Germination' | 'First flowered';
+export type TileName = 'Setting' | 'Medium' | 'Watered' | 'Longest held' | 'Coldest nights come through' | 'Lost' | 'Germination' | 'First flowered';
 
 export interface Tile {
   /** The tile's name, as the page heads it. */
@@ -36,7 +42,7 @@ export interface Tile {
   of: number;
   /** The words under the figure, in the page's order: the values with their counts. */
   under: Array<{ label: string; n: number }>;
-  /** Watered's middle and range, Germination's up and sown and sowings, and the like. */
+  /** Watered's least and most, Germination's up and sown and sowings, and the like. */
   extra?: Record<string, number>;
   /** Round 187: of the reports holding the field, how many are from records and how many from memory (rule 7). */
   basis: { record: number; memory: number };
@@ -44,9 +50,8 @@ export interface Tile {
   note?: string;
   /** Round 187: lost plants holding the field, counted apart from the figure (Watered, Medium). */
   lostApart?: number;
-  /** Round 187: the coldest's own report and what it says beside the figure. */
-  rid?: string;
-  detail?: string;
+  /** Round 411: the coldest nights, each report's own, the lowest first. */
+  nights?: Array<{ c: number; detail: string; rid?: string }>;
 }
 
 const settingLabel = (s: Setting) => SETTINGS.find((x) => x.k === s)?.label ?? s;
@@ -68,10 +73,12 @@ function lead<T extends string>(counts: Array<{ k: T; n: number }>, what: string
   if (counts[1] && counts[1].n === counts[0].n) return { top: null, note: `no one ${what} in more reports than another` };
   return { top: counts[0].k };
 }
-const median = (xs: number[]): number => {
-  const s = [...xs].sort((a, b) => a - b), m = s.length >> 1;
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-};
+/** Round 411: the least and the most of several reports: "2 to 10 times a year", "3 to 8 years"; one figure where they are the same. */
+const timesRange = (xs: readonly number[]): string => { const a = Math.min(...xs), b = Math.max(...xs); return a === b ? `${a} time${a === 1 ? '' : 's'} a year` : `${a} to ${b} times a year`; };
+export function agesRange(xs: readonly number[]): string {
+  const a = Math.min(...xs), b = Math.max(...xs), lo = ageWords(a), hi = ageWords(b);
+  return lo === hi ? hi : a >= 12 || b < 12 ? `${lo.split(' ')[0]} to ${hi}` : `${lo} to ${hi}`;
+}
 /** Waterings a year, from a report: a format 3 report's count by month over its span; an older one's middle gap. */
 export function perYear(r: Report): number | null {
   if (r.waterings) {
@@ -102,22 +109,21 @@ export function counts(posted: readonly Posted[]): { reports: number; growers: n
 
   const watR = alive.map((r) => ({ r, y: perYear(r) })).filter((x): x is { r: Report; y: number } => x.y != null);
   const wat = watR.map((x) => x.y);
-  tiles.push({ name: 'Watered', value: wat.length >= 2 ? median(wat) : null, ...(wat.length === 1 ? { note: 'one living plant\'s record' } : {}), holding: wat.length, of: alive.length, under: [], extra: wat.length ? { min: Math.min(...wat), max: Math.max(...wat) } : undefined, basis: basisOf(watR.map((x) => x.r)), lostApart: all.filter((r) => r.status.state === 'lost' && perYear(r) != null).length });
+  tiles.push({ name: 'Watered', value: wat.length >= 2 ? timesRange(wat) : null, ...(wat.length === 1 ? { note: 'one living plant\'s record' } : {}), holding: wat.length, of: alive.length, under: [], extra: wat.length ? { min: Math.min(...wat), max: Math.max(...wat) } : undefined, basis: basisOf(watR.map((x) => x.r)), lostApart: all.filter((r) => r.status.state === 'lost' && perYear(r) != null).length });
 
   const heldR = all.filter((r) => r.status.ageMonths != null);
   tiles.push({ name: 'Longest held', value: heldR.length ? Math.max(...heldR.map((r) => r.status.ageMonths!)) : null, holding: heldR.length, of: n, under: [], basis: basisOf(heldR) });
 
   const coldP = posted.filter((p) => p.report.cold?.cameThrough).sort((a, b) => a.report.cold!.cameThrough!.lowC - b.report.cold!.cameThrough!.lowC);
-  const lowest = coldP[0];
-  const ct = lowest?.report.cold?.cameThrough;
+  const night = (p: Posted) => { const ct = p.report.cold!.cameThrough!; return { c: ct.lowC, detail: [settingLabel(p.report.setting), ct.roots ? `roots ${ct.roots}` : '', ct.outcome ? OUTCOME[ct.outcome] ?? ct.outcome : '', ct.cover ? `covered by: ${ct.cover}` : '', p.report.basis === 'memory' ? 'from memory' : ''].filter(Boolean).join(', '), ...(p.rid ? { rid: p.rid } : {}) }; };
   tiles.push({
-    name: 'Coldest night come through',
-    value: ct ? ct.lowC : null,
+    name: 'Coldest nights come through',
+    value: null,
     holding: coldP.length,
     of: n,
     under: [],
     basis: basisOf(coldP.map((p) => p.report)),
-    ...(lowest ? { detail: [settingLabel(lowest.report.setting), ct!.roots ? `roots ${ct!.roots}` : '', ct!.outcome ? OUTCOME[ct!.outcome] ?? ct!.outcome : '', lowest.report.basis === 'memory' ? 'from memory' : ''].filter(Boolean).join(', '), ...(lowest.rid ? { rid: lowest.rid } : {}) } : {})
+    nights: coldP.map(night)
   });
 
   const lost = all.filter((r) => r.kind === 'loss');
@@ -130,10 +136,10 @@ export function counts(posted: readonly Posted[]): { reports: number; growers: n
   const firsts = germ.map((r) => r.germination!.firstDay).filter((x): x is number => x != null);
   tiles.push({ name: 'Germination', value: germ.length ? up : null, holding: germ.length, of: all.filter((r) => r.subject === 'batch').length, under: [], extra: germ.length ? { up, sown, sowings: germ.length, ...(firsts.length ? { firstMin: Math.min(...firsts), firstMax: Math.max(...firsts) } : {}) } : undefined, basis: basisOf(germ) });
 
-  // Round 187 (65.9): the age at first flowering of plants raised from seed, the middle of those that say it.
+  // Round 187 (65.9): the age at first flowering of plants raised from seed, the least and the most of those that say it.
   const fl = all.filter((r) => r.raised === 'seed' && r.flowered?.ageMonths != null);
   const flAges = fl.map((r) => r.flowered!.ageMonths!);
-  tiles.push({ name: 'First flowered', value: flAges.length >= 2 ? median(flAges) : null, ...(flAges.length === 1 ? { note: 'one seed-raised plant says it' } : {}), holding: fl.length, of: all.filter((r) => r.raised === 'seed').length, under: [], extra: flAges.length ? { min: Math.min(...flAges), max: Math.max(...flAges) } : undefined, basis: basisOf(fl) });
+  tiles.push({ name: 'First flowered', value: flAges.length >= 2 ? agesRange(flAges) : null, ...(flAges.length === 1 ? { note: 'one seed-raised plant says it' } : {}), holding: fl.length, of: all.filter((r) => r.raised === 'seed').length, under: [], extra: flAges.length ? { min: Math.min(...flAges), max: Math.max(...flAges) } : undefined, basis: basisOf(fl) });
 
   return { reports: n, growers: new Set(posted.map((p) => p.grower)).size, tiles };
 }

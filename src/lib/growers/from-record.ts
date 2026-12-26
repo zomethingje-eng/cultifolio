@@ -7,12 +7,24 @@
 import type { Accession, Location, PlantEvent, Sowing } from '$lib/db/types';
 import { cameThrough } from '$core/cold';
 import { fromFlat, isSet, stepOf } from '$core/medium';
+import { raisedWords, sinceWords } from './card';
+import { CAUSES } from './report-terms';
 import { LICENCE, REPORT_FORMAT, SIZE_METRICS, type Cause, type Raised, type Report, type Setting, type SizeMetric } from './report';
 
 /** Round 187: `watered` is the waterings by month; `germination`, `fed`, `size` and `form` are new; `form` is left out unless the grower ticks it (`FORM_OPT_IN`). */
 export type Chip = 'raised' | 'since' | 'count' | 'setting' | 'light' | 'watered' | 'dryMonths' | 'floor' | 'coldest' | 'flowered' | 'medium' | 'evidence' | 'germination' | 'fed' | 'size' | 'form';
 /** The chips a report leaves out until the grower ticks them: the cultivar or field number names one plant more nearly. */
 export const FORM_OPT_IN: ReadonlySet<Chip> = new Set(['form']);
+
+const isDayed = (d: string | null | undefined): d is string => /^\d{4}-\d{2}-\d{2}$/.test(d ?? '');
+/** The log's dated lines up to a day, the acquisition's own line not one of them (round 411). */
+const logLines = (events: readonly PlantEvent[], written: string) => events.filter((e) => !(e as { _deleted?: boolean })._deleted && e.t !== 'acquire' && isDayed(e.d) && e.d <= written);
+/**
+ * Round 411: "From their record" is earned. One line of a spreadsheet with an acquired date gave "From their record: log of
+ * May 2015" where nothing had been logged. A log is lines on two different days or more, the acquisition not counted;
+ * with less, the report is from memory, and what the entry gives (its month, its space) is said as the entry's own.
+ */
+export const logEarns = (events: readonly PlantEvent[], written: string): boolean => new Set(logLines(events, written).map((e) => e.d)).size >= 2;
 
 export interface RecordInput {
   kind: 'growing' | 'loss';
@@ -140,10 +152,10 @@ export function fromRecord(x: RecordInput): Report {
   const subject = x.batch ? 'batch' : 'plant';
   const start = dayOf(x.batch?.sown ?? x.plant?.acquired);
   const ev = x.events.filter((e) => !(e as { _deleted?: boolean })._deleted);
-  // Round 173 (64.4): a plant's age is said only where its log holds a dated line up to the day written. An acquisition
+  const earned = logEarns(ev, x.written);
+  // Round 173 (64.4): a plant's age is said only where its log is one (round 411: `logEarns`). An acquisition
   // date typed into a record made a minute ago is the grower's word, kept as "Since"; it is not a record of eleven years.
-  const logged = ev.some((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d <= x.written);
-  const aged = !!start && (!!x.batch || logged);
+  const aged = !!start && (!!x.batch || earned);
   // Round 173: the grower's choice, else the space's path; never a guess ('indoors' stood in where the record could not say).
   // Null when neither says: the form asks before a preview, and `checkReport` refuses a report without one.
   const setting = (x.setting ?? settingAlong(x.path ?? (x.space ? [x.space] : []))) as Setting;
@@ -151,7 +163,8 @@ export function fromRecord(x: RecordInput): Report {
     format: REPORT_FORMAT,
     draft: x.draft,
     kind: x.kind,
-    basis: 'record',
+    basis: earned ? 'record' : 'memory',
+    ...(earned ? {} : { entry: true as const }),
     subject,
     species: { key: x.species.key, name: x.species.name },
     written: x.written,
@@ -178,7 +191,7 @@ export function fromRecord(x: RecordInput): Report {
   // the last, in place of the middle of the last six gaps on the day written, which was blind to the season. The dry
   // months are their own field, posted with or without waterings.
   const waterDays = ev.filter((e) => e.t === 'water' && /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d <= x.written).map((e) => e.d).sort();
-  if (waterDays.length && out('watered')) r.waterings = { byMonth: byMonth(waterDays), from: waterDays[0].slice(0, 7), to: waterDays[waterDays.length - 1].slice(0, 7) };
+  if (earned && waterDays.length && out('watered')) r.waterings = { byMonth: byMonth(waterDays), from: waterDays[0].slice(0, 7), to: waterDays[waterDays.length - 1].slice(0, 7) };
   const dry = x.plant?.restMonths?.length ? x.plant.restMonths : x.space?.dryMonths?.length ? x.space.dryMonths : null;
   if (dry && out('dryMonths')) r.dryMonths = [...new Set(dry)].filter((m) => m >= 1 && m <= 12).sort((a, b) => a - b);
   if (x.batch && out('germination')) {
@@ -210,13 +223,13 @@ export function fromRecord(x: RecordInput): Report {
   const flowers = ev.filter((e) => e.t === 'flower' && /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d <= x.written).sort((a, b) => (a.d < b.d ? -1 : 1));
   const flower = flowers[0];
   // Round 187 (65.10): and the months it has flowered in, with the years they were recorded in.
-  if (flower && out('flowered')) r.flowered = { ...(start ? { ageMonths: months(start, flower.d) } : {}), months: [...new Set(flowers.map((e) => Number(e.d.slice(5, 7))))].sort((a, b) => a - b), years: new Set(flowers.map((e) => e.d.slice(0, 4))).size };
+  if (flower && out('flowered')) r.flowered = { ...(start ? { ageMonths: months(start, flower.d) } : {}), months: [...new Set(flowers.map((e) => Number(e.d.slice(5, 7))))].sort((a, b) => a - b), ...(earned ? { years: new Set(flowers.map((e) => e.d.slice(0, 4))).size } : {}) };
   // Feeds in the twelve months up to the day written; a size, the measure most read, its first and latest readings.
   const yearAgo = `${Number(x.written.slice(0, 4)) - 1}${x.written.slice(4)}`;
   const feeds = ev.filter((e) => e.t === 'feed' && /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d > yearAgo && e.d <= x.written).length;
-  if (feeds && out('fed')) r.fed = { lastYear: feeds };
+  if (earned && feeds && out('fed')) r.fed = { lastYear: feeds };
   const size = sizeOf(ev, x.written);
-  if (size && out('size')) r.size = size;
+  if (earned && size && out('size')) r.size = size;
   const cultivar = (x.plant?.cultivar ?? x.batch?.cultivar)?.trim(), field = (x.plant?.fieldNumber ?? x.batch?.fieldNumber)?.trim();
   if ((cultivar || field) && out('form')) r.form = { ...(cultivar ? { cultivar: cultivar.slice(0, 80) } : {}), ...(field ? { field: field.slice(0, 40) } : {}) };
   const med = fromFlat(x.batch ?? x.plant);
@@ -229,8 +242,8 @@ export function fromRecord(x: RecordInput): Report {
   // or more; no day, no interval, nothing else from the log.
   // Round 173 (64.3): and what the log holds, its first and last dated lines and how many there are, so a record made
   // a minute ago with an old acquisition date says "no log yet", and an imported history keeps its span.
-  if (out('evidence')) {
-    const dated = ev.filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d <= x.written).map((e) => e.d).sort();
+  if (earned && out('evidence')) {
+    const dated = logLines(ev, x.written).map((e) => e.d).sort();
     const waterings = ev.filter((e) => e.t === 'water' && e.d <= x.written).length;
     const repots = ev.filter((e) => e.t === 'repot' && e.d <= x.written).length;
     r.evidence = { lines: dated.length, ...(dated.length ? { first: dated[0].slice(0, 7), last: dated[dated.length - 1].slice(0, 7) } : {}), ...(waterings ? { waterings } : {}), ...(repots ? { repots } : {}), ...(x.photos ? { photos: x.photos } : {}) };
@@ -239,4 +252,39 @@ export function fromRecord(x: RecordInput): Report {
   if (x.words?.trim()) r.words = x.words.trim().slice(0, 1500);
   if (x.photo) r.photo = { month: x.photo.month, ...(x.photo.caption?.trim() ? { caption: x.photo.caption.trim().slice(0, 80) } : {}) };
   return r;
+}
+
+/**
+ * Round 411: what a report from a plant's or batch's own page already holds, in a few words, for the one line over its
+ * closed fold: "acquired May 2015", "12 cm pot", "78 waterings". Read from the report as it stands, so a chip left out is
+ * not in it; all of it is listed again in the preview.
+ */
+export function heldItems(r: Report, temp: (c: number) => string): string[] {
+  const n = (x: number, one: string, many: string) => `${x.toLocaleString('en-GB')} ${x === 1 ? one : many}`;
+  const pot = r.medium?.pot?.trim();
+  const g = r.germination;
+  return [
+    sinceWords(r),
+    r.raised ? raisedWords(r.raised) : null,
+    g ? (g.up != null && g.sown != null ? `${g.up} of ${g.sown} up` : 'its germination') : null,
+    r.count?.alive != null ? `${r.count.alive} alive` : r.count?.lost != null ? `${r.count.lost} of ${r.count.of} lost` : null,
+    pot ? (/pot/i.test(pot) ? pot : /^\d+(?:[.,]\d+)?\s*(?:cm|mm|in|inch|inches|"|l|litres?)$/i.test(pot) ? `${pot} pot` : `pot ${pot}`) : r.medium ? 'its medium' : null,
+    r.waterings ? n(r.waterings.byMonth.reduce((a, b) => a + b, 0), 'watering', 'waterings') : null,
+    r.evidence?.repots ? n(r.evidence.repots, 'repot', 'repots') : null,
+    r.cold?.cameThrough ? `a night of ${temp(r.cold.cameThrough.lowC)}` : null,
+    r.cold?.floorC != null ? 'how cold the space gets' : null,
+    r.light ? 'its light' : null,
+    r.dryMonths ? 'its dry months' : null,
+    r.flowered ? 'its flowering' : null,
+    r.fed ? n(r.fed.lastYear, 'feed in the last year', 'feeds in the last year') : null,
+    r.size ? 'its size then and now' : null,
+    r.cause && typeof r.cause === 'string' ? `cause: ${CAUSES.find((c) => c.k === r.cause)?.label.toLowerCase() ?? r.cause}` : null,
+    r.evidence?.photos ? `a count of ${n(r.evidence.photos, 'photograph', 'photographs')}` : null
+  ].filter((x): x is string => !!x);
+}
+/** The line itself: the first four, and how many more there are, so none is left unsaid; null where the entry holds none. */
+export function heldLine(items: readonly string[]): string | null {
+  if (!items.length) return null;
+  const more = items.length - 4;
+  return `From your record: ${items.slice(0, 4).join(', ')}${more > 0 ? `, and ${more} more` : ''}.`;
 }

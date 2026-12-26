@@ -14,6 +14,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
+import { openFold } from './helpers/growers-page';
 
 test.use({ serviceWorkers: 'block' });
 let ev = 0;
@@ -51,6 +52,7 @@ test("r187b 2: a plant's report: waterings by month, dry months, the form when t
     ...['2023-06-02', '2024-06-20', '2024-07-01', '2025-06-15', '2026-06-03'].flatMap((d) => event('pk', d, 'water'))];
   await inject(page, rows, Date.now() - 86_400_000, 'r187bbbbbbbbb002');
   await page.goto('/plants/pk/report'); await ready(page);
+  await openFold(page);
   const chips = page.locator('#record-chips');
   await expect(chips.locator('[data-chip=watered]')).toContainText('Waterings by month, 5 waterings');
   await expect(chips.locator('[data-chip=dryMonths]')).toContainText('Kept dry Jan Feb Dec');

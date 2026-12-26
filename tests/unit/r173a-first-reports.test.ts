@@ -89,10 +89,10 @@ describe('r173a 3: the draft publishes nothing of the device', () => {
 });
 
 describe('r173a 4: the log as it is', () => {
-  it('a record made today, acquired in 2015, with no log: "no log yet", and no age', () => {
+  it('a record made today, acquired in 2015, with no log: from memory (round 411; it read "no log yet"), and no age', () => {
     const r = fromRecord({ ...base, plant: plant({ acquired: '2015-03-01' }), events: [], setting: 'greenhouse' });
-    expect(r.evidence).toEqual({ lines: 0 });
-    expect(evidenceLine(r)).toBe('no log yet');
+    expect(r).toMatchObject({ basis: 'memory', entry: true });
+    expect(evidenceLine(r)).toBeNull();
     expect(r.status.ageMonths).toBeUndefined();
     expect(stateChip(r)).toBe('Alive when written');
     expect(r.since).toBe('2015-03'); // the grower's word, said as theirs
@@ -101,7 +101,7 @@ describe('r173a 4: the log as it is', () => {
     const ev = (d: string): PlantEvent => ({ id: `w${d}`, acc: 'x', d, t: 'water' }) as PlantEvent;
     const r = fromRecord({ ...base, plant: plant({ acquired: '2015-03-01' }), events: [ev('2016-05-02'), ev('2024-08-09'), ev('2024-08-20')], setting: 'greenhouse' });
     expect(r.evidence).toMatchObject({ lines: 3, first: '2016-05', last: '2024-08' });
-    expect(evidenceLine(r)).toBe('log from May 2016 to Aug 2024 · 3 waterings');
+    expect(evidenceLine(r)).toBe('3 waterings · log from May 2016 to Aug 2024');
   });
 });
 

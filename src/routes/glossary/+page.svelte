@@ -116,8 +116,8 @@
     <dt>Grower's report</dt><dd>One grower's account of one plant or batch, from their record or from memory; a loss report is of a plant that died.</dd>
     <dt>Guide</dt><dd>A longer signed account of one species, or a group grown alike, by a named grower.</dd>
     <dt>Helpful</dt><dd>The one mark a reader can give a report: a count of presses, with no opposite.</dd>
+    <dt>Known to the editor</dt><dd>A mark on a grower the editor knows. It is not a count, and no judgment of what a report says.</dd>
     <dt>Medium</dt><dd>What a plant grows in. Its mineral share is how much of it, by volume, is mineral: all, most, half, some or none.</dd>
-    <dt>Recognised</dt><dd>A mark the editor gives a grower he knows: his own judgment, never a count.</dd>
   </dl>
   </section>
 

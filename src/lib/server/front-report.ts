@@ -10,13 +10,16 @@
  * unread), and its grower is still accepted (holding or blocking a grower leaves their reports live, so the list says
  * whether the grower stands). The newest such report is the card; where the newest stops qualifying, the next one is.
  * Read from the list the growers' pages already read, with each grower's first report and standing added there; nothing
- * new is stored. Null when the list is not read: the block then gives no count and no card, and says nothing it did not
+ * new is stored. Round 411: of the newest eight that qualify, the card is the one from a record first, then the longest
+ * held, then the newest (`sortItems`, 'record'): the newest alone could be the thinnest of them. Null when the list is not read: the block then gives no count and no card, and says nothing it did not
  * read.
  */
 import { lists, speciesCards } from './growers-read';
 import type { Card } from './growers-do';
 import type { Report } from '$lib/growers/report';
-import { cardTitle, kindTag, utcDay, basisChip, stateChip, settingWords, evidenceLine, factsLine, mediumWords, causeWords, cutWords, leadWords } from '$lib/growers/card';
+import { cardTitle, kindTag, utcDay, basisChip, stateChip, settingWords, evidenceLine, factsLine, mediumWords, causeWords, cutWords, leadWords, ownWords } from '$lib/growers/card';
+import { sortItems } from '$lib/growers/sort';
+import { FRONT_FROM } from '$lib/growers/limits';
 import type { Platform } from './dossiers';
 
 export type ListedReport = { rid: string; gid: string; key: string; posted: string; updated: string | null };
@@ -24,9 +27,13 @@ export type ListedGrower = { id: string; firstRid?: string | null; standing?: bo
 
 /** The newest first report among live ones, by the rule above; null where there is none. Pure, for the tests. */
 export function newestFirst(reports: ReadonlyArray<ListedReport>, growers: ReadonlyArray<ListedGrower>): ListedReport | null {
+  return firstReports(reports, growers)[0] ?? null;
+}
+/** Every report that qualifies, the newest first. */
+export function firstReports(reports: ReadonlyArray<ListedReport>, growers: ReadonlyArray<ListedGrower>): ListedReport[] {
   const by = new Map(growers.map((g) => [g.id, g]));
   const firsts = reports.filter((r) => { const g = by.get(r.gid); return !!g && g.standing === true && g.firstRid === r.rid && r.updated == null; });
-  return [...firsts].sort((a, b) => (a.posted < b.posted ? 1 : a.posted > b.posted ? -1 : 0))[0] ?? null;
+  return [...firsts].sort((a, b) => (a.posted < b.posted ? 1 : a.posted > b.posted ? -1 : 0));
 }
 
 /**
@@ -48,6 +55,7 @@ export type FrontCard = {
   facts: string[];
   medium: string | null;
   cause: string | null;
+  own: Array<{ ask: string; text: string }>;
   words: string | null;
 };
 
@@ -69,6 +77,7 @@ export function frontCard(c: Card, temp: (c: number) => string): FrontCard {
     facts: factsLine(r, temp),
     medium: mediumWords(r),
     cause: causeWords(r),
+    own: ownWords(r),
     words: leadWords(r) ? cutWords(leadWords(r)!).text : null
   };
 }
@@ -78,8 +87,10 @@ export type FrontReport = { n: number; card: FrontCard | null };
 export async function frontReport(platform: Platform, temp: (c: number) => string): Promise<FrontReport | null> {
   const l = await lists(platform).catch(() => null);
   if (!l) return null;
-  const r = newestFirst(l.reports, l.growers);
-  if (!r) return { n: l.reports.length, card: null };
-  const c = (await speciesCards(platform, r.key).catch(() => null))?.cards.find((x) => x.rid === r.rid) ?? null;
+  const firsts = firstReports(l.reports, l.growers).slice(0, FRONT_FROM);
+  if (!firsts.length) return { n: l.reports.length, card: null };
+  const read = await Promise.all([...new Set(firsts.map((r) => r.key))].map((k) => speciesCards(platform, k).catch(() => null)));
+  const rids = new Set(firsts.map((r) => r.rid));
+  const c = sortItems(read.flatMap((x) => x?.cards ?? []).filter((x) => rids.has(x.rid)), 'record')[0] ?? null;
   return { n: l.reports.length, card: c ? frontCard(c, temp) : null };
 }

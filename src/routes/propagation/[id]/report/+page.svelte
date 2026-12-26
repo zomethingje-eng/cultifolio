@@ -15,11 +15,11 @@
   // Round 189: ?kind=growing opens a given-up batch's growing report to change it.
   const loss = $derived(page.url.searchParams.get('kind') === 'loss' || (s?.status === 'failed' && page.url.searchParams.get('kind') !== 'growing'));
   const lost = $derived(s ? collection.sowingStats(s.id).lost : 0);
-  let sp = $state<{ key: string; name: string; slug: string } | null | 'none'>(null);
+  let sp = $state<{ key: string; name: string; slug: string; hasClimate: boolean } | null | 'none'>(null);
   $effect(() => {
     const b = s;
     if (!b) return;
-    void sheetForName(b.taxonName, b.taxonKey).then((x) => { sp = x && x !== 'none' ? { key: x.key, name: x.name?.scientific ?? b.taxonName, slug: x.page ?? x.slug } : 'none'; });
+    void sheetForName(b.taxonName, b.taxonKey).then((x) => { sp = x && x !== 'none' ? { key: x.key, name: x.name?.scientific ?? b.taxonName, slug: x.page ?? x.slug, hasClimate: x.climate?.status === 'ok' } : 'none'; });
   });
   $effect(() => {
     if (!s) return;
@@ -43,7 +43,7 @@
   {:else if sp === 'none'}
     <p class="empty">A report goes on a species page, and the reference holds no page for <i>{s.taxonName}</i>.</p>
   {:else}
-    <ReportForm batch={s} species={sp} kind={loss ? 'loss' : 'growing'} back={{ href: `/propagation/${encodeURIComponent(s.id)}`, label: 'Back to the batch' }} />
+    <ReportForm batch={s} species={sp} hasClimate={sp.hasClimate} kind={loss ? 'loss' : 'growing'} back={{ href: `/propagation/${encodeURIComponent(s.id)}`, label: 'Back to the batch' }} />
   {/if}
 {/if}
 

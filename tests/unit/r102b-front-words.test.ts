@@ -46,7 +46,7 @@ describe('r102b 1: the front page claims only what /about claims', () => {
     const pitch = front.slice(front.indexOf('<section class="frontpitch"'), front.indexOf('</section>', front.indexOf('<section class="frontpitch"')));
     // Round 271 (UX-5 part 3; amendment 1, the owner's ruling recorded with the rule 5 check: where a species has no native
     // range or is a cultigen its page says so, and the headline is not a break of rule 5).
-    expect(flat(pitch)).toContain('<span>Where each plant grows wild.</span> <span class="hg">How others grow it.</span> <span>A record of your own.</span>');
+    expect(flat(pitch)).toContain(/* round 411: each line a link, its words the same */ '<span><a href={browse}>Where each plant grows wild.</a></span> <span class="hg"><a href="/growers">How others grow it.</a></span> <span><a href="/plants">A record of your own.</a></span>');
     expect(pitch).toContain('the coldest nights in {nights} years. Every figure shows where it came from.'); // round 360: the line under the headline
     // The climate's own count of the whole, never a climate for every species (rule 5), is in "The reference": r102a 2,
     // r194b 1 and r263a 1 read it on the page.

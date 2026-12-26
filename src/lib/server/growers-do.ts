@@ -43,7 +43,8 @@ export type ReportState = 'waiting' | 'live' | 'held' | 'down' | 'withdrawn';
 export type PhotoState = 'waiting' | 'live' | 'down';
 /** The editor's reasons for taking a report down, which its author is shown (GROWERS 35 b). Round 193 (65.14): "a slip,
  *  please correct", for a slip or a test post, which its author may change and post again (it then waits to be read). */
-export const DOWN_REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'not about this plant', 'a copyright complaint', 'a slip, please correct'] as const;
+import { DOWN_REASONS } from '../growers/down-reasons';
+export { DOWN_REASONS };
 export { SLIP } from '../growers/slip';
 import { SLIP as SLIP_REASON } from '../growers/slip';
 export const FLAG_REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'wrong plant', 'other'] as const;

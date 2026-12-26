@@ -7,7 +7,7 @@
    * plant needs. The grower's words are text, never run and never made into a link.
    */
   import type { Report } from './report';
-  import { cardTitle, factsLine, stateChip, basisChip, kindTag, causeWords, cutWords, wordParts, stepWords, settingWords, evidenceLine, wateringsWords, wateringsSpan } from './card';
+  import { cardTitle, factsLine, stateChip, basisChip, kindTag, causeWords, cutWords, wordParts, ownWords, stepWords, settingWords, evidenceLine, wateringsWords, wateringsSpan } from './card';
   import { partLabel } from '$core/medium';
   import Helpful from './Helpful.svelte';
   import { utcDay } from './card';
@@ -55,7 +55,7 @@
     </div>
     <svelte:element this={`h${headingLevel}`} class="rtitle" id="report-{rid}-h"><i>{t.name}</i>{t.rest ? `, ${t.rest}` : ''}</svelte:element>
     {#if report.writtenAs}<p class="small muted">Written as <i>{report.writtenAs}</i>.</p>{/if}
-    <p class="rwho small">{#if link}<a href="/growers/{grower.id}">{grower.name}</a>{:else}<b>{grower.name}</b>{/if} <span class="faint">{grower.reports} report{grower.reports === 1 ? '' : 's'}</span>{#if tally && tally.total > 0}<span class="faint gtally">{' '}· marked helpful {tally.total.toLocaleString('en-GB')} time{tally.total === 1 ? '' : 's'}</span>{/if}{#if grower.recognised}{#if link}<a class="recog" href="/growers/{grower.id}#recognised" title="Recognised by the editor on {grower.recognised}: the editor's own judgment of a grower he knows, not a count">Recognised</a>{:else}<span class="recog" title="Recognised by the editor on {grower.recognised}: the editor's own judgment of a grower he knows, not a count">Recognised</span>{/if}{/if} · {where} · {day(updated ?? posted)}{#if updated && !full}{' '}(updated){/if}</p>
+    <p class="rwho small">{#if link}<a href="/growers/{grower.id}">{grower.name}</a>{:else}<b>{grower.name}</b>{/if} <span class="faint">{grower.reports} report{grower.reports === 1 ? '' : 's'}</span>{#if tally && tally.total > 0}<span class="faint gtally">{' '}· marked helpful {tally.total.toLocaleString('en-GB')} time{tally.total === 1 ? '' : 's'}</span>{/if}{#if grower.recognised}{#if link}<a class="recog" href="/growers/{grower.id}#recognised" title="Marked by the editor on {grower.recognised}: a grower the editor knows. Not a count, and no judgment of what a report says">Known to the editor</a>{:else}<span class="recog" title="Marked by the editor on {grower.recognised}: a grower the editor knows. Not a count, and no judgment of what a report says">Known to the editor</span>{/if}{/if} · {where} · <span title="The day in UTC">{day(updated ?? posted)}</span>{#if updated && !full}{' '}(updated){/if}</p>
     {#if evidenceLine(report)}<p class="revid small" id="report-{rid}-evidence"><b>From their record:</b> {evidenceLine(report)}</p>{/if}
     {#if report.waterings}
       <!-- Round 187 (65.8): the waterings counted by month of the year over the whole record, as twelve small bars, the
@@ -72,6 +72,7 @@
     {/if}
     {#if causeWords(report)}<p class="small"><b>What they think killed it:</b> {causeWords(report)}</p>{/if}
     {#each words as w}{#if w.ask}<p class="small rask"><b>{w.ask}</b></p>{/if}<p class="rwords" class:full>{w.text}</p>{/each}
+    {#each ownWords(report) as w (w.ask)}<p class="small rown"><b>{w.ask}:</b> {w.text}</p>{/each}
     {#if why}<p class="faint small rwhy">{why}</p>{/if}
     {#if helpful != null || (!full && link)}<p class="small rmore">{#if helpful != null}<Helpful {rid} count={helpful} growerId={grower.id} />{/if}{#if !full && link}<a href="/growers/report/{rid}" class="hit">Read the whole report ›</a>{/if}</p>{/if}
   </div>
@@ -104,6 +105,7 @@
   .mbar { display: inline-block; width: 72px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--warm) 38%, var(--sunk)); overflow: hidden; }
   .mbar i { display: block; height: 100%; background: var(--ink3); }
   .rmore { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .rown { overflow-wrap: anywhere; }
   .rwords { white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid var(--rule); padding-left: 10px; }
   .ownnote { background: var(--warm-soft); color: var(--warm-ink); border-radius: var(--r-sm); padding: 8px 10px; }
   @media (max-width: 600px) { .rcard.withphoto { grid-template-columns: 1fr; } .rphoto img { max-height: 200px; } }

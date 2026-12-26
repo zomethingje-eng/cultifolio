@@ -22,6 +22,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
 import { allowWrites } from './helpers/pace';
+import { openFold } from './helpers/growers-page';
 
 test.use({ serviceWorkers: 'block' });
 const plant = (id: string, o: Record<string, unknown>): Row[] => Object.entries({ taxonName: 'Copiapoa cinerea', status: 'growing', nameKind: 'species', ...o }).map(([f, v]) => ['accession', id, f, v] as Row);
@@ -45,6 +46,7 @@ test('r189b 1: a form left by a dashed chip comes back whole', async ({ page }) 
   await inject(page, plant('dk1', { acc: '2025-0189', acquired: '2025-01-05' }), Date.now() - 60 * DAY, 'r189bbbbbbbbb001');
   await page.goto('/plants/dk1/report'); await ready(page);
   await page.locator('#r-words').fill('Kept dry all winter and it did not mind.');
+  await openFold(page);
   await page.locator('#r-water').selectOption('rain');
   await page.locator('#r-usda').selectOption('8a');
   await expect(page.locator('#r-kept-hint')).toContainText('this report is kept as you left it');
@@ -114,6 +116,8 @@ test('r189b 3: a death recorded brings the loss offer into view, and its note in
   await page.locator('#loss-write').click();
   await expect(page.locator('#r-wrong')).toHaveValue('Soft at the base after a cold wet week.'); // round 406: the second box's
   await expect(page.locator('#r-words-note')).toContainText('Opened with the note on the Died line of your record');
+  await expect(page.locator('#r-held')).toContainText('cause: rot'); // round 411: said on the closed fold
+  await openFold(page);
   await expect(page.getByRole('button', { name: 'Rot', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 

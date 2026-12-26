@@ -30,9 +30,16 @@ export * from './report-terms';
  * does that the habitat's figures would not suggest, and `wrong`, what went wrong or was lost. And `stoodMonths`, how long
  * the plant has stood in its setting, as the grower answers it. A report of formats 1 to 3 has its one text in `words`,
  * whatever it is about, and is read and accepted as before.
+ *
+ * 5 since round 411, before any report was posted. A setting that moves with the seasons (`seasons`). The water and the
+ * light in the grower's own words (`waterWords`, `lightWords`). `asked`: 'how', where the species' page has no habitat
+ * climate and the first box asked how they grow it, so the card sets the words under the question they answer. What
+ * covered the plant on its coldest night (`cold.cameThrough.cover`). And `entry`, on a report from memory written from a
+ * plant's or batch's own page whose log is too thin to be called a record (`logEarns`, ./from-record): its month and its
+ * space are the entry's own, and are said so.
  */
-export const REPORT_FORMAT = 4;
-export const FORMATS = [1, 2, 3, 4] as const;
+export const REPORT_FORMAT = 5;
+export const FORMATS = [1, 2, 3, 4, 5] as const;
 export const LICENCE = 'CC-BY-4.0';
 
 export type ReportKind = 'growing' | 'loss';
@@ -44,10 +51,10 @@ export type SizeMetric = (typeof SIZE_METRICS)[number];
 
 /** A draft as the server takes it (round 173): "d" and 10 to 20 symbols of the grower alphabet (`$lib/growers/key`), so never a record's id, which is longer and holds the device's id. */
 export const DRAFT_SHAPE = /^d[abcdefghjkmnpqrstvwxyz23456789]{10,20}$/;
-export const LIMITS = { words: 1500, caption: 80, cause: 40, draft: 40, name: 120, key: 40 } as const;
+export const LIMITS = { words: 1500, caption: 80, cause: 40, draft: 40, name: 120, key: 40, /** Round 411: the water and the light, in the grower's words. */ short: 200, cover: 60 } as const;
 
 export interface Report {
-  format: 1 | 2 | 3 | 4;
+  format: 1 | 2 | 3 | 4 | 5;
   draft: string;
   kind: ReportKind;
   basis: Basis;
@@ -61,6 +68,8 @@ export interface Report {
   climate?: { koppen?: string; usda?: string };
   raised?: Raised;
   since?: string;
+  /** Round 411: from memory, and its month, pot and space are those of the plant's or batch's own entry in the app. */
+  entry?: true;
   count?: { alive?: number; lost?: number; of?: number };
   /** Round 187: `lostMonth`, the month a loss happened, YYYY-MM. */
   status: { state: 'alive' | 'lost'; ageMonths?: number; lostMonth?: string };
@@ -83,12 +92,17 @@ export interface Report {
   water?: Water;
   mounted?: true;
   sun?: { kind: Sun; pct?: number };
-  cold?: { cameThrough?: { lowC: number; roots?: string; outcome?: string }; floorC?: number };
+  /** Round 411: how often they water it, in summer and in winter, and where its light comes from, in their own words. */
+  waterWords?: string;
+  lightWords?: string;
+  cold?: { cameThrough?: { lowC: number; roots?: string; outcome?: string; /** Round 411. */ cover?: string }; floorC?: number };
   /** Round 187: and the months it has flowered in, with how many years they span. */
   flowered?: { ageMonths?: number; months?: number[]; years?: number };
   medium?: { step: string; pct?: number; parts?: string[]; other?: string; pot?: string; why?: string };
   cause?: Cause | { other: string };
   words?: string;
+  /** Round 411: 'how' where the first box asked how they grow it, as the page has no habitat figures to set it against. */
+  asked?: 'how';
   /** Round 406: what went wrong, or what they lost, in its own box. */
   wrong?: string;
   photo?: { month: string; caption?: string };
@@ -103,6 +117,8 @@ export { ALLOWED, NEVER };
 export const FORMAT_3: readonly (keyof Report)[] = ['waterings', 'dryMonths', 'germination', 'fed', 'size', 'form', 'mounted', 'water', 'sun'];
 /** Round 406: the fields new in format 4. */
 export const FORMAT_4: readonly (keyof Report)[] = ['wrong', 'stoodMonths'];
+/** Round 411: the fields new in format 5. */
+export const FORMAT_5: readonly (keyof Report)[] = ['waterWords', 'lightWords', 'asked', 'entry'];
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
@@ -143,7 +159,8 @@ export function checkReport(doc: unknown): { ok: true; report: Report } | { ok: 
   const sp = shape('species', d.species, { key: (x) => isText(x, LIMITS.key) && /^[a-z]\d+$/.test(x as string), name: (x) => isText(x, LIMITS.name) }, ['key', 'name']);
   if (sp) return bad('species', sp);
   if (!isDay(d.written)) return bad('written', 'a day, YYYY-MM-DD');
-  if (!oneOf(d.setting, SETTINGS.map((s) => s.k))) return bad('setting', 'one of the six settings');
+  if (!oneOf(d.setting, SETTINGS.map((s) => s.k))) return bad('setting', 'one of the settings');
+  if (d.setting === 'seasons' && (d.format as number) < 5) return bad('setting', "a setting that moves with the seasons is format 5's");
   if (!oneOf(d.hemisphere, ['north', 'south'])) return bad('hemisphere', 'north or south');
   if ('climate' in d) {
     // Round 187 (65.2): every setting from format 3; formats 1 and 2 as they were.
@@ -166,14 +183,18 @@ export function checkReport(doc: unknown): { ok: true; report: Report } | { ok: 
   if ((d.status as { lostMonth?: string }).lostMonth != null && ((d.format as number) < 3 || d.kind !== 'loss')) return bad('status', "the month lost is a loss report's, format 3");
   for (const k of FORMAT_3) if (k in d && (d.format as number) < 3) return bad(k, `${k} is format 3's`);
   for (const k of FORMAT_4) if (k in d && (d.format as number) < 4) return bad(k, `${k} is format 4's`);
+  for (const k of FORMAT_5) if (k in d && (d.format as number) < 5) return bad(k, `${k} is format 5's`);
+  if ('entry' in d && (d.entry !== true || d.basis !== 'memory')) return bad('entry', 'true, on a report from memory, or left out');
+  if ('asked' in d && (d.asked !== 'how' || !('words' in d))) return bad('asked', "'how', with the words it asked for, or left out");
   if ('stoodMonths' in d && !isInt(d.stoodMonths, 1, 1200)) return bad('stoodMonths', 'how long it has stood there is one month to a hundred years');
   if ((d.kind === 'loss') !== ((d.status as { state: string }).state === 'lost')) return bad('status', 'a loss report is of a plant lost, a growing report of one alive');
   if ('light' in d) { const l = shape('light', d.light, { hours: (x) => isNum(x, 0, 24), ppfd: (x) => isNum(x, 0, 3000) }); if (l || !Object.keys(d.light as object).length) return bad('light', l ?? 'an empty light is left out'); }
   if ('watered' in d && (d.format as number) >= 3) return bad('watered', 'format 3 counts waterings by month (waterings)');
   if ('watered' in d) { const w = shape('watered', d.watered, { medianDays: (x) => isNum(x, 0.5, 365), gaps: (x) => isInt(x, 3, 10_000), dryMonths: (x) => Array.isArray(x) && x.length > 0 && x.length <= 12 && x.every((m) => isInt(m, 1, 12)) }, ['medianDays', 'gaps']); if (w) return bad('watered', w); }
   if ('cold' in d) {
-    const c = shape('cold', d.cold, { cameThrough: (x) => !shape('cameThrough', x, { lowC: (y) => isNum(y, -60, 50), roots: (y) => oneOf(y, ['dry', 'damp', 'wet']), outcome: (y) => oneOf(y, ['unharmed', 'marked', 'diedback']) }, ['lowC']), floorC: (x) => isNum(x, -50, 50) });
+    const c = shape('cold', d.cold, { cameThrough: (x) => !shape('cameThrough', x, { lowC: (y) => isNum(y, -60, 50), roots: (y) => oneOf(y, ['dry', 'damp', 'wet']), outcome: (y) => oneOf(y, ['unharmed', 'marked', 'diedback']), cover: (y) => isText(y, LIMITS.cover) }, ['lowC']), floorC: (x) => isNum(x, -50, 50) });
     if (c || !Object.keys(d.cold as object).length) return bad('cold', c ?? 'an empty cold is left out');
+    if ((d.cold as { cameThrough?: { cover?: unknown } }).cameThrough?.cover != null && (d.format as number) < 5) return bad('cold', "what covered it is format 5's");
   }
   const monthList = (x: unknown) => Array.isArray(x) && x.length > 0 && x.length <= 12 && x.every((m) => isInt(m, 1, 12)) && new Set(x).size === x.length;
   if ('flowered' in d) {
@@ -212,7 +233,7 @@ export function checkReport(doc: unknown): { ok: true; report: Report } | { ok: 
   if ('mounted' in d && d.mounted !== true) return bad('mounted', 'true, or left out');
   if ('mounted' in d && 'medium' in d) return bad('mounted', 'mounted or no medium, or a medium: not both');
   if ('sun' in d) {
-    if (!SUN_SETTINGS.has(d.setting as Setting)) return bad('sun', 'only outdoors, in a greenhouse or a cold frame');
+    if (!SUN_SETTINGS.has(d.setting as Setting)) return bad('sun', 'only outdoors, in a greenhouse, a cold frame or outside in summer');
     const s = shape('sun', d.sun, { kind: (x) => oneOf(x, SUNS.map((y) => y.k)), pct: (x) => isInt(x, 1, 99) }, ['kind']);
     if (s) return bad('sun', s);
     if ((d.sun as { pct?: number; kind: string }).pct != null && (d.sun as { kind: string }).kind !== 'shade') return bad('sun', "a percentage is shade cloth's");
@@ -227,6 +248,7 @@ export function checkReport(doc: unknown): { ok: true; report: Report } | { ok: 
     if (!(oneOf(c, CAUSES.map((x) => x.k)) || !shape('cause', c, { other: (x) => isText(x, LIMITS.cause) }, ['other']))) return bad('cause', 'one of the causes, or a short word of the grower\'s own');
   }
   for (const k of ['words', 'wrong'] as const) if (k in d && !isText(d[k], LIMITS.words)) return bad(k, `plain text, ${LIMITS.words} characters at most`);
+  for (const k of ['waterWords', 'lightWords'] as const) if (k in d && !isText(d[k], LIMITS.short)) return bad(k, `plain text, ${LIMITS.short} characters at most`);
   if ('photo' in d) { const p = shape('photo', d.photo, { month: isMonth, caption: (x) => isText(x, LIMITS.caption) }, ['month']); if (p) return bad('photo', p); }
   if ('evidence' in d) {
     if ((d.format as number) < 2) return bad('evidence', 'the counts are format 2\'s');
@@ -237,6 +259,8 @@ export function checkReport(doc: unknown): { ok: true; report: Report } | { ok: 
     // Round 173: the log's span is its first and last line's months, both or neither, and only with lines to span.
     const ev = d.evidence as { lines?: number; first?: string; last?: string };
     if ((ev.first == null) !== (ev.last == null) || (ev.first != null && (!ev.lines || ev.first > ev.last!))) return bad('evidence', 'the log\'s first and last months go together, first not after last, with its lines');
+    // Round 411: a record is a log of two days or more; one line, or none, is written from memory.
+    if ((d.format as number) >= 5 && ev.lines != null && ev.lines < 2) return bad('evidence', 'a report from the record has lines on two days or more in its log');
   }
   if (d.licence !== LICENCE) return bad('licence', `the licence is ${LICENCE}`);
   return { ok: true, report: d as unknown as Report };

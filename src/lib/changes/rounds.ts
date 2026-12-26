@@ -115,6 +115,20 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 411,
+    date: '2026-12-26',
+    reader: "A grower's report can say how a plant is watered, where its light comes from, and that it goes outside for the summer.",
+    lines: [
+      'The report form has two short boxes more, on water and on light, each optional. From a plant with a record, everything the record holds is said in one line and stays folded until you open it.',
+      "\"From their record\" now needs a log with lines on two days or more, the day you got the plant not counted. With less, the report says from memory.",
+      'The preview shows the name, the date and the licence as everyone will see them, with a way to change the name.',
+      "A species page lists reports from a record first, then the longest held, then the newest, until your own conditions are read. The card near the top of the page says what the first three do.",
+      'The counts across reports start at the third grower and stand after the reports. None gives a middle, and each coldest night is listed with its setting and what covered the plant.',
+      'The posting terms give two reasons more why a report may be taken down: it could hurt a person or an animal, or it says too little to use.',
+      "The three lines of the front page's headline are links to where each is done."
+    ]
+  },
+  {
     n: 410,
     date: '2026-12-26',
     reader: 'A measurement saved unchanged stays exactly as it was, and an import cut off by closing its page has its own Undo.',

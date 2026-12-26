@@ -112,8 +112,11 @@ test('r360b 5: with scripts off, the words, the figures and the links are all th
 test('r360b 6: no sideways scroll from 320 px, and nothing moves as the fonts come @phone-only', async ({ browser, baseURL }) => {
   test.setTimeout(120_000);
   for (const width of [320, 360, 375, 390, 412, 430]) {
-    const at: Record<string, number[]> = {};
-    for (const fonts of ['web', 'fallback'] as const) {
+    const at: Record<string, number[]> = {}, free: Record<string, string> = {};
+    // The line under the search says how many growers' reports there are, and other tests post some beside this one: where
+    // the two readings had different lines, the first is taken again (round 411: one line more, 19 px, seen once).
+    for (const fonts of ['web', 'fallback', 'web'] as const) {
+      if (at[fonts] && free.web === free.fallback) continue;
       const ctx = await browser.newContext({ baseURL, viewport: { width, height: 844 }, locale: 'en-GB', serviceWorkers: 'block' });
       if (fonts === 'fallback') await ctx.route(/\.woff2(\?|$)/, (r) => r.abort());
       const p = await ctx.newPage();
@@ -122,6 +125,7 @@ test('r360b 6: no sideways scroll from 320 px, and nothing moves as the fonts co
       if (fonts === 'web') await p.evaluate(() => document.fonts.ready);
       expect(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${width} ${fonts}`).toBeLessThanOrEqual(0);
       at[fonts] = await p.evaluate(() => ['.frontsearch', '.tries', '#front-today'].map((s) => document.querySelector(s)!.getBoundingClientRect().top));
+      free[fonts] = await p.locator('.free').innerText();
       await ctx.close();
     }
     // Round 379: the proof numbers stand under today's plant now, so their place is the whole card's height and is not read here.

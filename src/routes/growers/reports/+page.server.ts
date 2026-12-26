@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { lists, speciesCards, tallies } from '$lib/server/growers-read';
-import { sortItems, sortOf } from '$lib/growers/sort';
+import { REPORT_SORTS, sortItems, sortOf } from '$lib/growers/sort';
 import { unitsFor } from '$lib/server/units';
 import { genusOf } from '$core/names';
 import { PAGE_SIZE, pageOf, pageParam } from '$lib/growers/paging';
@@ -15,7 +15,7 @@ import { countRender } from '$lib/browse/load.server';
  * Round 189's batch, round 191 (the review hand-off's 65.19): a species whose object does not answer is counted and said
  * ("Reports on 2 species could not be read just now"), never dropped without a word, and when none answers the page says
  * the reports could not be read, never "No reports yet" (rule 2). The list is paged at 50 (`?page=`): newest and oldest
- * read only the objects of the page's reports; Most helpful and a genus need every card, to order or to name the genus.
+ * read only the objects of the page's reports; Most helpful, From records first and a genus need every card, to order or to name the genus.
  * Each render is counted under the `render` bucket, as the browse pages are: a page past the address's allowance is a 429
  * in words.
  */
@@ -23,7 +23,7 @@ export const load: PageServerLoad = async ({ platform, url, cookies, request, se
   await countRender(platform, getClientAddress);
   setHeaders({ 'cache-control': 'no-store' });
   const units = unitsFor(cookies, request);
-  const sort = sortOf(url.searchParams.get('sort'));
+  const sort = sortOf(url.searchParams.get('sort'), 'newest', REPORT_SORTS);
   const page = pageParam(url.searchParams.get('page'));
   const species = url.searchParams.get('species');
   if (species && /^[a-z]\d+$/.test(species)) {
@@ -36,7 +36,7 @@ export const load: PageServerLoad = async ({ platform, url, cookies, request, se
   const genus = url.searchParams.get('genus')?.trim() || null;
   if (!l) return { units, species: null, genus, sort, page: 1, pages: 1, total: null, unread: 0, cards: null, tallies: {} };
   // The reports whose objects are read: the page's own, where the order needs nothing from the cards; else all.
-  const wholeList = sort === 'helpful' || !!genus;
+  const wholeList = sort === 'helpful' || sort === 'record' || !!genus;
   const listed = wholeList ? l.reports : pageOf(sortItems(l.reports, sort), page).items;
   const keys = [...new Set(listed.map((r) => r.key))];
   const read = new Map(await Promise.all(keys.map(async (k) => [k, (await speciesCards(platform, k))?.cards ?? null] as const)));

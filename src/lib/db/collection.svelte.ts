@@ -449,6 +449,11 @@ class Collection {
     const r = this.state.get(recKey('setting', GROWER_SETTING));
     return r && !r._deleted && typeof r.key === 'string' ? { key: r.key, name: typeof r.name === 'string' ? r.name : null, usda: typeof r.usda === 'string' ? r.usda : null, koppen: typeof r.koppen === 'string' ? r.koppen : null } : null;
   }
+  /** Round 411: the name the grower signs with, read before a key is made too: until the first post the preview said "You" and "Signed null". */
+  get growerName(): string | null {
+    const r = this.state.get(recKey('setting', GROWER_SETTING));
+    return r && !r._deleted && typeof r.name === 'string' && r.name ? r.name : null;
+  }
   /** Round 187 (65.2): the zone or climate class the grower states for their site, kept with their name, read before a key is made too. */
   get growerClimate(): { usda: string | null; koppen: string | null } {
     const r = this.state.get(recKey('setting', GROWER_SETTING));

@@ -8,6 +8,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import ReportCard from '$lib/growers/ReportCard.svelte';
   import SortLinks from '$lib/growers/SortLinks.svelte';
+  import { REPORT_SORTS } from '$lib/growers/sort';
   import { temp } from '$core/units';
   import type { Report } from '$lib/growers/report';
   let { data } = $props();
@@ -27,7 +28,8 @@
 <SiteHead title={data.species && name ? `Reports on ${name}` : "Growers' reports"} path="/growers/reports" description="Reports from growers on the plants they grow, each signed and dated with its basis. What a grower says is the grower's, never merged into the habitat's figures." />
 <PageHead title={data.species && name ? `Growers' reports on ${name}` : data.genus ? `Growers' reports on ${data.genus}` : "Growers' reports"} sub="Each is one grower's, signed and dated." />
 <p class="small"><a href="/growers" class="hit">How this works ›</a></p>
-{#if data.cards?.length}<SortLinks current={data.sort} params={{ species: data.species, genus: data.genus }} />{/if}
+{#if data.cards?.length}<SortLinks current={data.sort} sorts={REPORT_SORTS} params={{ species: data.species, genus: data.genus }} />{/if}
+{#if data.sort === 'record' && data.cards?.length}<p class="small muted" id="reports-order">Reports from a grower's own record first, then the longest held, then the newest.</p>{/if}
 {#if data.cards !== null && data.unread > 0}<p class="notice small" id="reports-unread">Reports on {data.unread} species could not be read just now; they are asked again on the next visit.</p>{/if}
 {#if data.cards === null}
   <p class="empty" id="reports-unread-all">The reports could not be read just now. They are asked again on the next visit.</p>

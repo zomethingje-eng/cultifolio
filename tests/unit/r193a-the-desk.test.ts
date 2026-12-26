@@ -25,7 +25,7 @@
  * a phone number); 11 FAILED (no such reason).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { DOWN_REASONS as SHARED } from '../../src/lib/growers/down-reasons';
 import { registryOp, growerReports, DOWN_REASONS, SLIP, type RegistryOp, type ReportIndex, type Grower, type LogEntry } from '$lib/server/growers-do';
 import { GROWER_REPORTS_MAX, NEW_GROWER_WAITING, WAITING_MAX, DESK_PAGE } from '$lib/growers/limits';
 
@@ -222,8 +222,7 @@ describe('10. the hold', () => {
 describe('11. a slip, please correct', () => {
   it('one list of reasons: the server\'s, the desk\'s and the posting terms\'', () => {
     expect(DOWN_REASONS).toContain(SLIP);
-    const listIn = (p: string) => JSON.parse(/const REASONS = (\[[^\]]+\])/.exec(readFileSync(p, 'utf8'))![1].replace(/'/g, '"')) as string[];
-    expect(listIn('src/routes/desk/+page.svelte')).toEqual([...DOWN_REASONS]);
-    expect(listIn('src/routes/about/posting/+page.svelte')).toEqual([...DOWN_REASONS]);
+    // Round 411: one list in one file, which the desk and the terms import; the terms' own words are r411b 7's.
+    expect(DOWN_REASONS).toBe(SHARED);
   });
 });
