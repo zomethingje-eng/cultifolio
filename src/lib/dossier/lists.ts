@@ -60,6 +60,7 @@ export const LIST_SETS_READ: readonly ListSet[] = ['open'];
  *   names   a row of "Names & registers"
  *   asked   the closed list "Lists asked for this page" at the foot of "The record": no card's section, drawn from all
  *   ground  the section "What it grows on" (`ListGround`)
+ *   flower  under "Flowering by month", where fewer than ten observations are counted (round 418)
  * Every spot is drawn by the page: `what` and `wild` since round 291; `life`, `traits`, `names`, `asked` and `ground`
  * since round 327 (round 305 put them on the page and tests/e2e/r297s-spots-filled.spec.ts proved each filled on a
  * served page, which is what changes a word here); `cold` since round 315. "How cold it gets" is the one section a
@@ -72,9 +73,9 @@ export const LIST_SETS_READ: readonly ListSet[] = ['open'];
  * This line is DATA-1's alone (the coordinator's ruling of 18 December 2026): a round that shows a card changes the
  * card's `shown` and never a word here.
  */
-export type ListSection = 'what' | 'wild' | 'life' | 'traits' | 'cold' | 'names' | 'asked' | 'ground';
+export type ListSection = 'what' | 'wild' | 'life' | 'traits' | 'cold' | 'names' | 'asked' | 'ground' | 'flower';
 export type ListDrawn = Readonly<Record<ListSection, 'drawn' | 'not yet drawn'>>;
-export const LIST_SECTIONS: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' };
+export const LIST_SECTIONS: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn', flower: 'drawn' };
 /**
  * Whether a table of spots keeps the reviewer's condition for the short credits (reply 12, point 12; the owner's
  * ruling of 17 December 2026): no row is drawn in any spot unless "Lists asked for this page" is drawn with it. A row
@@ -82,7 +83,7 @@ export const LIST_SECTIONS: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'd
  */
 export const sectionsSound = (drawn: ListDrawn): boolean => drawn.asked === 'drawn' || (Object.keys(drawn) as ListSection[]).every((s) => s === 'asked' || drawn[s] !== 'drawn');
 /** Every spot drawn: for a test, and for the session that builds a spot before the round that ships it. */
-export const LIST_SECTIONS_ALL: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' };
+export const LIST_SECTIONS_ALL: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn', flower: 'drawn' };
 /**
  * The spots that are lists of the page's own: their rows stand in the page's list (`what`: dl.whatlist; `traits` and
  * `names`: the list the page draws there). The rows of any other spot stand in a list `listSpots` writes around them.
@@ -100,11 +101,15 @@ export const LIST_NO_HOME: Readonly<Partial<Record<ListSection, string>>> = { co
  * What "Lists asked for this page" says, after "not shown: ", of a fact whose section this page does not draw (reply
  * 22, word for word). It is the state "not shown", never "taken": taken means the row is on the page.
  */
-export const noHomeWords = (section: ListSection): string => (LIST_NO_HOME[section] ? `this page has no "${LIST_NO_HOME[section]}" section, where it would stand` : 'this page has no section where it would stand');
+/** Round 418: a flowering time stands only where the counted months say little; the closed list says why it does not. */
+export const FLOWER_COUNTED = 'ten or more flowering observations are counted by month';
+/** The count under which a published flowering time is drawn (the reviewer's reply 118). */
+export const FLOWER_FEW = 10;
+export const noHomeWords = (section: ListSection): string => (section === 'flower' ? FLOWER_COUNTED : LIST_NO_HOME[section] ? `this page has no "${LIST_NO_HOME[section]}" section, where it would stand` : 'this page has no section where it would stand');
 /** A spot whose rows are lines, each a paragraph: under the four figures of "How cold it gets" stands a line, not a list. */
 const AS_LINES: ReadonlySet<ListSection> = new Set(['cold', 'names']);
 /** The spots whose rows are items of a list of the page's own that is no description list: the label in bold over its words. */
-const AS_ITEMS: ReadonlySet<ListSection> = new Set(['wild']);
+const AS_ITEMS: ReadonlySet<ListSection> = new Set(['wild', 'flower']);
 
 export interface ListFile { file: string; bytes: number; sha256: string }
 
@@ -216,6 +221,13 @@ export interface ListRowSpec {
    * its areas by continent).
    */
   creditFor?: { words: string; credit: string };
+  /**
+   * Round 418: the part of the entry that is the citation of the work the words are from, on a source that gathers many
+   * works. The row says the work's authors and year after the credit, and opens the whole citation in place (rule 4).
+   */
+  work?: number;
+  /** Round 418: words over this many characters show their first whole sentences up to it, the rest opened in place. */
+  sentences?: number;
 }
 
 /** A source's words in "Lists asked for this page" (reply 11, part 5). */
@@ -229,6 +241,11 @@ export interface ListAsked {
    * ultramafic rock under fewer than a tenth of its records"). Without it the line says "no entry".
    */
   none?: string;
+  /**
+   * Round 418: the whole line where the page has no entry, in place of "no entry: ...", for a source that leaves texts out by
+   * a rule: the line is the same whether there was no text or one was left out.
+   */
+  noneSays?: string;
   /**
    * Why nothing is drawn on a page the source holds, after "not shown: ": "the list gives it as free-standing". A source
    * with more than one such reason gives them in a list, and its reader says which by its place (`ListReader.quiet`).
@@ -382,6 +399,8 @@ export interface ListRow {
   order: number | undefined; card: ListCard; day: string;
   /** The row's list that opens (`ListRowSpec.fold`), or null. */
   fold?: ListRowSpec['fold'] | null;
+  /** Round 418: the citation of the work the words are from, and the length past which their later sentences open in place. */
+  work?: string; sentences?: number;
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -411,11 +430,11 @@ export function listState(entries: Record<string, ListEntry> | null, id: string)
  * `said` is the row in a few words (`ListRowSpec.fact`). Read by the rows and by the closed list, so the two agree
  * on what an entry would draw.
  */
-function takenRows(card: ListCard, fact: string): Array<{ spec: ListRowSpec; text: string; said: string }> {
-  const parts = fact.split('\n'), out: Array<{ spec: ListRowSpec; text: string; said: string }> = [];
+function takenRows(card: ListCard, fact: string): Array<{ spec: ListRowSpec; text: string; said: string; work: string | null }> {
+  const parts = fact.split('\n'), out: Array<{ spec: ListRowSpec; text: string; said: string; work: string | null }> = [];
   for (const spec of rowSpecs(card)) {
     const text = (spec.parts ? spec.parts.map((i) => parts[i] ?? '') : parts).filter(Boolean).join(' ');
-    if (text) out.push({ spec, text, said: spec.fact === undefined ? text : parts[spec.fact] ?? '' });
+    if (text) out.push({ spec, text, said: spec.fact === undefined ? text : parts[spec.fact] ?? '', work: (spec.work === undefined ? '' : parts[spec.work] ?? '') || null });
   }
   return out;
 }
@@ -432,9 +451,9 @@ export function listRows(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS):
   for (const card of cardsShown(s.cards, s.now, drawn)) {
     const { state, fact } = listState(s.entries, card.id);
     const specs = rowSpecs(card);
-    const row = (spec: ListRowSpec, text: string, fact = text): ListRow => ({ id: card.id + (spec.key ? `-${spec.key}` : ''), section: spec.section, label: spec.label, state, text, fact, form: spec.form ?? 'words', credit: (spec.creditFor && patternOf(spec.creditFor.words)?.test(text) ? spec.creditFor.credit : spec.credit) ?? null, order: spec.order, card, day: s.now.day, fold: spec.fold ?? null });
+    const row = (spec: ListRowSpec, text: string, fact = text, work: string | null = null): ListRow => ({ id: card.id + (spec.key ? `-${spec.key}` : ''), section: spec.section, label: spec.label, state, text, fact, form: spec.form ?? 'words', credit: (spec.creditFor && patternOf(spec.creditFor.words)?.test(text) ? spec.creditFor.credit : spec.credit) ?? null, order: spec.order, card, day: s.now.day, fold: spec.fold ?? null, ...(work ? { work } : {}), ...(spec.sentences ? { sentences: spec.sentences } : {}) });
     if (state === 'taken') {
-      for (const { spec, text, said } of takenRows(card, fact!)) out.push(row(spec, text, said));
+      for (const { spec, text, said, work } of takenRows(card, fact!)) out.push(row(spec, text, said, work));
       continue;
     }
     if (state === 'not-shown' || !card.none) continue;
@@ -506,6 +525,30 @@ export function foldedHtml(text: string, fold: ListRowSpec['fold'] | null): stri
   const rest = items.slice(fold.at).join(', ');
   return `${wordsHtml(head + items.slice(0, fold.at).join(', '))} <details class="ls-more"><summary>and ${items.length - fold.at} more.</summary><span class="ls-rest"> ${esc(rest.charAt(0).toUpperCase() + rest.slice(1))}.</span></details>`;
 }
+/** An abbreviation's full stop, which ends no sentence: "alt. 50 m", "L. tottum", "Mts. Sandstone". */
+const ABBREVIATED = /(?:^|[\s(])(?:alt|subsp|ssp|var|ca?|approx|Mts?|St|cf|e\.g|i\.e|p\.a|spp?|esp|incl|[A-Z])\.$/;
+/** A text's first whole sentences up to `max` characters (one at least), and the rest; no rest where it all fits. */
+export function firstSentences(text: string, max: number): [string, string] {
+  if (text.length <= max) return [text, ''];
+  let cut = 0;
+  for (const m of text.matchAll(/[.!?][)’”"']*\s+(?=[A-Z(“"'])/g)) {
+    const end = m.index + m[0].length;
+    if (ABBREVIATED.test(text.slice(0, m.index + 1))) continue;
+    if (cut && end > max) break;
+    cut = end;
+  }
+  return cut ? [text.slice(0, cut).trimEnd(), text.slice(cut)] : [text, ''];
+}
+/** A row's words with the sentences past the first ones opened in place (`ListRowSpec.sentences`). */
+function sentencesHtml(text: string, max: number): string {
+  const [first, rest] = firstSentences(text, max);
+  return rest ? `${wordsHtml(first)} <details class="ls-more"><summary>The rest of the text</summary><span class="ls-rest"> ${wordsHtml(rest)}</span></details>` : wordsHtml(text);
+}
+/** The work a row's words are from: its authors and year, the whole citation opened in place. */
+function workHtml(cite: string): string {
+  const m = /^(.{3,90}?\b(?:18|19|20)\d\d[a-z]?)\.\s+(.+)$/.exec(cite);
+  return `<details class="ls-more ls-cr"><summary>${esc(m ? m[1] : 'The work')}</summary><span class="ls-rest"> ${esc(m ? m[2] : cite)}</span></details>`;
+}
 /** A row's words where no markup is drawn (a section's closed line, the index's fact): each temperature in °C. */
 export const listPlain = (text: string): string => text.replace(TEMP_PAIR, '$1');
 
@@ -552,7 +595,7 @@ export function listRowHtml(r: ListRow, page: ListPage = { lifeform: null, wildP
     const figures = r.text.split('|').map((f) => f.split('=')).filter((f) => f.length === 3).map(([name, value, note]) => `<li>${esc(name)}<b>${esc(value)}</b>${esc(note)}</li>`).join('');
     return `${open}<ul>${figures}</ul><span class="ls-cr">${credit}</span>${close}`;
   }
-  return `${open}${foldedHtml(r.text, r.fold)}<span class="ls-cr"> · ${credit}</span>${close}`;
+  return `${open}${r.sentences ? sentencesHtml(r.text, r.sentences) : foldedHtml(r.text, r.fold)}<span class="ls-cr"> · ${credit}${r.work ? ' · ' : ''}</span>${r.work ? workHtml(r.work) : ''}${close}`;
 }
 
 /** A spot that is no list of the page's own holds its rows in a list of its own. */
@@ -576,7 +619,7 @@ export function askedLines(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS
     let says: string;
     if (lost) says = `not shown: ${noHomeWords(spots[0])}${accepted ? `; ${LIST_ACCEPTED_WORDS}` : ''}`;
     else if (state === 'taken') says = accepted ? `taken: ${LIST_ACCEPTED_WORDS}` : 'taken';
-    else if (state === 'none') says = why !== undefined && LIST_WHY[why] ? `no entry: ${LIST_WHY[why]}` : card.asked?.none ? `no entry: ${card.asked.none}` : 'no entry';
+    else if (state === 'none') says = card.asked?.noneSays ?? (why !== undefined && LIST_WHY[why] ? `no entry: ${LIST_WHY[why]}` : card.asked?.none ? `no entry: ${card.asked.none}` : 'no entry');
     else if (state === 'not-shown') {
       const q = card.asked?.quiet, own = why === undefined || why < NOT_SHOWN.own || why >= NOT_SHOWN.twoEntries ? undefined : typeof q === 'string' ? (why === NOT_SHOWN.own ? q : undefined) : q?.[why - NOT_SHOWN.own];
       const reason = own ?? (why === undefined ? undefined : LIST_WHY[why]);
@@ -608,10 +651,10 @@ export interface ListGround { html: string; closed: string; index: string; foot:
 export const GROUND_PHOTO_ALONE = false;
 
 /** What the species page draws in each of its spots: '' or null where it draws no element. */
-export interface ListSpots { what: string; wild: string; life: string; traits: string; cold: string; names: string; asked: string; ground: ListGround | null }
+export interface ListSpots { what: string; wild: string; life: string; traits: string; cold: string; names: string; asked: string; flower: string; ground: ListGround | null }
 
 export function listSpots(sets: ReadonlyArray<ListShown | null>, page: ListPage, drawn: ListDrawn = LIST_SECTIONS, photoAlone: boolean = GROUND_PHOTO_ALONE): ListSpots {
-  const out: ListSpots = { what: '', wild: '', life: '', traits: '', cold: '', names: '', asked: '', ground: null };
+  const out: ListSpots = { what: '', wild: '', life: '', traits: '', cold: '', names: '', asked: '', flower: '', ground: null };
   const ground: ListRow[] = [];
   // Round 315: a spot whose section this page does not draw holds nothing; the closed list says what was not shown.
   const homes = page.homes ?? {};
@@ -671,9 +714,10 @@ export const LIST_BUDGET = { row: 600, page: 6000 } as const;
 /**
  * Round 346 (D154): a row's own ceiling where the row passes reply 11's 600 B, set as the page's is (the heaviest plus a
  * margin; round 343's GROUND_ROW_BYTES holds the rock rows the same way). The Brazil row holds every vegetation type
- * since reply 56 (2), the rest opened in place: the heaviest 869 B. The build refuses a read with a row over its ceiling.
+ * since reply 56 (2), the rest opened in place: the heaviest 869 B. Round 418: the e-Flora's habitat row holds a work's own
+ * words whole and its citation, both opened in place past their first part: the heaviest 1,661 B. The build refuses a read with a row over its ceiling.
  */
-export const LIST_ROW_CEILING: Readonly<Record<string, number>> = { 'brazil-flora': 900 };
+export const LIST_ROW_CEILING: Readonly<Record<string, number>> = { 'brazil-flora': 900, 'eflora-habitat': 1750 };
 
 /**
  * Round 346: a card's row ceiling, as every check counts it: its own here, else the one its builder holds it to (the

@@ -26,6 +26,7 @@
 import type { ListCard } from './lists';
 import { BR_SUBSTRATE_TERMS, BR_VEGETATION_TERMS, DORMANCY_KEY, DORMANCY_TERMS, EIVE_TERMS, GLONAF_BY_CONTINENT, GLONAF_COUNTRY_TERMS, GLONAF_STRETCH_TERMS, GRIN_NAMES_NOTE, GRIN_NOTE, GRIN_TERMS, ORGAN_KEY, ORGAN_TERMS, SUPPORT_TERMS } from './list-terms';
 import { LIST_CARDS_UX4 } from './list-cards-ux4';
+import { LIST_CARDS_EFLORA } from './list-cards-eflora';
 
 /** GloNAF's second credit, on a row that counts its areas by continent (the reviewer's reply 12, 1a). */
 const GLONAF_CONTINENTS = { words: GLONAF_BY_CONTINENT, credit: '{GloNAF 2.02}, by Kew’s areas and continents' } as const;
@@ -254,4 +255,4 @@ const CARDS_DATA1: readonly ListCard[] = [
   }
 ];
 
-export const LIST_CARDS: readonly ListCard[] = [...CARDS_DATA1, ...LIST_CARDS_UX4];
+export const LIST_CARDS: readonly ListCard[] = [...CARDS_DATA1, ...LIST_CARDS_EFLORA, ...LIST_CARDS_UX4];

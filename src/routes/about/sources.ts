@@ -21,6 +21,8 @@ export const SOURCES = [
   'Howard et al. 2019',
   'Rosbakh et al. 2023',
   'Flora e Funga do Brasil',
+  // Round 418: where a South African plant grows and when it flowers, in one published work's words.
+  'e-Flora of South Africa',
   // Round 348: the second wave's GloNAF (L2), on round 313's area names.
   'GloNAF',
   'EIVE',

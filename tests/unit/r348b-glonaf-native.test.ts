@@ -77,7 +77,7 @@ group('r348b 4: every area native', () => {
     expect(glonaf.quiet!(nat('NOR'), page())).toBe(false);
     expect(card.asked?.quiet).toEqual(['every area it names Kew gives as native', 'every area it names Kew gives as native, in all or part']);
     const now = { v: 1 as const, set: 'open' as const, read: '2026-12-20-0badf00d', day: '2026-12-20', shards: 4, sources: [{ id: card.id, version: card.version }] };
-    const all = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' } as const;
+    const all = { what: 'drawn', wild: 'drawn', flower: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' } as const;
     expect(askedLines({ cards: [card], now, entries: { glonaf: NOT_SHOWN.own } }, all)[0]).toMatchObject({ state: 'not-shown', says: 'not shown: every area it names Kew gives as native' });
   });
   it('an invasive row whose areas are all native is not drawn; the naturalised row is', () => {
@@ -128,7 +128,7 @@ group('r348b 7: a country native in only some of its areas (reply 62)', () => {
     expect(glonaf.quiet!(nat('c:US', 'NOR'), page('FLA', 'NOR'))).toBe(1);
     expect(glonaf.quiet!(nat('NOR'), page('NOR'))).toBe(true);
     const now = { v: 1 as const, set: 'open' as const, read: '2026-12-20-0badf00d', day: '2026-12-20', shards: 4, sources: [{ id: card.id, version: card.version }] };
-    const all = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' } as const;
+    const all = { what: 'drawn', wild: 'drawn', flower: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' } as const;
     expect(askedLines({ cards: [card], now, entries: { glonaf: NOT_SHOWN.own + 1 } }, all)[0].says).toBe('not shown: every area it names Kew gives as native, in all or part');
   });
 });

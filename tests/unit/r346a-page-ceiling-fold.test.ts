@@ -27,9 +27,9 @@ const html = (n: number) => listRowHtml(listRows({ cards: [{ ...brazil, shown: t
 
 describe('r346a 1: the page\'s ceiling', () => {
   // Round 348 (reply 60, D161): 6,000 B, headroom for the planned lists; the heaviest page with GloNAF is 4,079 B.
-  it('6,000 bytes a page (3,600 before round 348), 600 a row, and the Brazil row 900', () => {
+  it('6,000 bytes a page (3,600 before round 348), 600 a row, the Brazil row 900 and the e-Flora\'s habitat row 1,750 (round 418)', () => {
     expect(LIST_BUDGET).toEqual({ row: 600, page: 6000 });
-    expect(LIST_ROW_CEILING).toEqual({ 'brazil-flora': 900 });
+    expect(LIST_ROW_CEILING).toEqual({ 'brazil-flora': 900, 'eflora-habitat': 1750 });
   });
   it('a row is counted against its own ceiling, as the read-back counts it: Brazil 900, the rock rows their builder\'s, else 600', () => {
     expect(rowCeiling('brazil-flora', GROUND_ROW_BYTES)).toBe(900);

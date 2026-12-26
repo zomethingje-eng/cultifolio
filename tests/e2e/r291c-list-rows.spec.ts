@@ -72,7 +72,9 @@ test('r291c 2: not matched, none and not asked draw no row, and never "none"', a
     const rest = await page.locator('main').evaluate((m) => { const c = m.cloneNode(true) as HTMLElement; c.querySelector('#lists-asked')?.remove(); return c.textContent ?? ''; });
     expect(rest.includes('Testus'), slug).toBe(false);
     expect(rest.includes('Seed dormancy'), slug).toBe(false);
-    await expect(page.locator('details#lists-asked'), slug).not.toContainText(/\bnone\b/);
+    // Round 418: but for the one sentence the reviewer wrote for a gathering of works (reply 119), which gives none as one of two reasons.
+    const asked = (await page.locator('details#lists-asked').textContent() ?? '').replace('no text shown: none is given, or it is left out by our rules', '');
+    expect(asked, slug).not.toMatch(/\bnone\b/);
   }
 });
 
@@ -81,7 +83,7 @@ test('r291c 3: /about/data lists the sources the read shows, from the same cards
   await ready(page);
   const table = page.getByRole('region', { name: 'The licences, part by part' }).locator('table');
   const rows = table.locator('tbody tr[id^="ls-row-"]');
-  await expect(rows).toHaveCount(11); // round 297 and r297s added made-up cards to the fixture; the cold spot's is among them since round 315 turned its word; round 333's test-unread is listed, not read
+  await expect(rows).toHaveCount(12); // round 297 and r297s added made-up cards to the fixture; the cold spot's is among them since round 315 turned its word; round 333's test-unread is listed, not read
   const first = table.locator('#ls-row-test-dormancy td');
   await expect(first.nth(0)).toHaveText('The seed dormancy class (a test source) (on the species page, joined when the page is served: in no species file)');
   await expect(first.nth(1)).toHaveText('Testus et al. 2020, a made-up source for the tests, version 2; read 17 December 2026');

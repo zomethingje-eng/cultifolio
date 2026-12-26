@@ -132,7 +132,7 @@ test('r297c 6: every card is on /about/data, a page a list does not cover says s
   await ready(page);
   const asked = page.locator('details#lists-asked');
   await asked.locator('summary').click();
-  await expect(asked.locator('tbody tr')).toHaveCount(10);
+  await expect(asked.locator('tbody tr')).toHaveCount(11);
   // This page draws "How cold it gets" and the soil's list holds no row of it: "no entry", and no line in the section.
   await expect(asked.locator('tr', { hasText: 'Soil, coldest month' })).toHaveText('Soil, coldest month · Testus et al. 2020no entry');
   await expect(page.locator('[data-fold="s-cold"] [data-ls]')).toHaveCount(0);
@@ -140,11 +140,11 @@ test('r297c 6: every card is on /about/data, a page a list does not cover says s
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await page.goto('/about/data');
   await ready(page);
-  await expect(page.locator('tbody tr[id^="ls-row-"]')).toHaveCount(11); // ten read, and round 333's test-unread, listed as not read
+  await expect(page.locator('tbody tr[id^="ls-row-"]')).toHaveCount(12); // eleven read (round 418's test-flora is the eleventh), and round 333's test-unread, listed as not read
   for (const id of ['test-lifeform', 'test-storage', 'test-soilcold', 'test-grin-names', 'test-substrate']) await expect(page.locator(`#ls-row-${id}`), id).toHaveCount(1);
   // Round 315: the read shows a list in "How cold it gets", a section a page may lack, so the data page says "not shown" has two kinds of reason.
   await expect(page.locator('#lists')).toContainText('for one of two kinds of reason');
-  await expect(page.locator('#lists')).toContainText('a line for "How cold it gets" on a page that draws no such section; the line says which.');
+  await expect(page.locator('#lists')).toContainText('a line for "How cold it gets" on a page that draws no such section, or a flowering time where ten or more flowering observations are counted; the line says which.');
   // This page draws no such section: the figure is nowhere in its HTML (r297s 3 holds the page that has the section).
   const html = await (await request.get('/species/hesperocyparis-lusitanica')).text();
   expect(html).not.toContain('id="ls-test-soilcold"');

@@ -216,7 +216,7 @@ describe('r291b 6: the fixture\'s source', () => {
     for (const c of f.cards) { expect(cardFaults(c, LIST_SECTIONS_ALL), c.id).toEqual([]); expect(c.source).toContain('made-up'); }
     expect(isListNow(f.now, 'open')).toBe(true);
     expect(cardsShown(f.cards, f.now).map((c) => c.id)).toEqual(f.cards.map((c) => c.id).filter((id) => id !== 'test-unread'));
-    expect(f.cards.length).toBe(11);
+    expect(f.cards.length).toBe(12); // round 418: test-flora
     // Round 333: one card the site is built to show and the read does not name: listed on /about/data as not read, drawn by on no page.
     expect(f.now.sources.map((s) => s.id)).not.toContain('test-unread');
     expect(listTable([{ cards: f.cards, now: f.now }]).filter((r) => !r.read).map((r) => [r.id, r.source])).toEqual([['test-unread', 'Testus et al. 2021, a made-up source for the tests, version 1; not yet read onto the site']]);

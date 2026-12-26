@@ -28,6 +28,7 @@ import { col, parseDelimited, readText, type Places, type Row } from './list-lib
 import { nameOrder } from '../../src/lib/browse/order';
 import type { ListReader, PageEntry } from './loader';
 import { LIST_READERS_UX4 } from './descriptions-ux4';
+import { LIST_READERS_EFLORA } from './eflora';
 import { unitName } from '../../src/lib/core/regions';
 import { BR_NOT_KNOWN, BR_SUBSTRATE, BR_VEGETATION, DORMANCY, EIVE_DIMS, GLONAF_COUNTRY, GLONAF_STRETCH, GRIN_ALONE_NOT_SHOWN, GRIN_LEFT_OUT, GRIN_POISON, GRIN_USES, ORGAN, ORGAN_QUIET, SUPPORT, SUPPORT_QUIET } from '../../src/lib/dossier/list-terms';
 import { NOT_SHOWN } from '../../src/lib/dossier/lists';
@@ -539,4 +540,4 @@ const eive: ListReader = {
   word: (facts) => (facts.length === 1 ? facts[0] : facts.length ? NOT_SHOWN.twoEntries : null)
 };
 
-export const LIST_READERS: readonly ListReader[] = [growthForm, storageOrgan, seedDormancy, grinUses, grinNames, brazilFlora, glonaf, eive, ...LIST_READERS_UX4];
+export const LIST_READERS: readonly ListReader[] = [growthForm, storageOrgan, seedDormancy, grinUses, grinNames, brazilFlora, glonaf, eive, ...LIST_READERS_EFLORA, ...LIST_READERS_UX4];

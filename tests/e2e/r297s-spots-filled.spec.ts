@@ -95,7 +95,7 @@ for (const width of [390, 1280]) {
       await page.locator('details#lists-asked > summary').click();
       for (const label of ['Seed dormancy', 'Naturalised', 'Growth form', 'Storage organ', 'Common names in a test list', 'Substrate']) await expect(page.locator('details#lists-asked'), label).toContainText(label);
       // Nine lines say taken: each of those rows is on the page. The tenth is the soil's, which this page has no section for (3).
-      await expect(page.locator('details#lists-asked tbody tr')).toHaveCount(10);
+      await expect(page.locator('details#lists-asked tbody tr')).toHaveCount(11); // round 418 added test-flora
       await expect(page.locator('details#lists-asked tbody tr[data-ls="taken"]')).toHaveCount(9);
     });
 
@@ -127,8 +127,8 @@ for (const width of [390, 1280]) {
       expect(at.text).toContain('Soil, coldest month median 9.6 °C49.3 °F across its 31 places');
       await page.locator('details#lists-asked > summary').click();
       const taken = page.locator('details#lists-asked tbody tr[data-ls="taken"]');
-      await expect(taken).toHaveCount(1);
-      await expect(taken).toContainText('Soil, coldest month');
+      await expect(taken).toHaveCount(2); // the soil's line, and round 418's test-flora
+      await expect(taken.first()).toContainText('Soil, coldest month');
     });
 
     test(`r297s 3c: the cold line in the reader's unit @phone`, async ({ browser }) => {

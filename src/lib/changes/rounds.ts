@@ -117,6 +117,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 418,
+    date: '2026-12-26',
+    reader: 'More South African plants say where they grow and when they flower, in the words of published floras.',
+    lines: [
+      'On 6,215 pages of South African plants, "Where it grows wild" says the habitat in one published work\'s own words, with the work named.',
+      'Where fewer than ten flowering observations are counted, the page gives the flowering time a flora states for its region, in southern hemisphere months.',
+      'A text that names a farm, a town or a mountain is left out, on every page: some said where the last plants of a rare species stand.'
+    ]
+  },
+  {
     n: 417,
     date: '2026-12-26',
     reader: 'A white page, and labels in ordinary letters where they were in capitals.',

@@ -30,6 +30,7 @@ import { showable } from '$lib/ui/ref/photos';
 import { heroOf } from '$dossier/dedupe';
 import { groundPhotoOf, groundPhotoHtml, groundPhotoSrc } from '$lib/ui/ref/ground-photo';
 import { coldSectionDrawn } from '$lib/ui/ref/cold-words';
+import { fewFlowering } from '$lib/ui/ref/flower-few';
 import type { Dossier } from '$dossier/schema';
 import { listRows, listRowHtml, type ListShown, type ListPage } from '$dossier/lists';
 
@@ -133,7 +134,7 @@ describe('r305a 2c: what the page tells lists.ts', () => {
   it('Kew\'s life form as the page draws it, whether it has a photograph for the section\'s head, and (round 315) whether it draws "How cold it gets"', async () => {
     for (const slug of ALL) {
       const data = await page(slug, 'none');
-      expect(how.page as ListPage, slug).toEqual({ lifeform: data.d.distribution.kew?.lifeform?.trim() || null, wildPhoto: !!groundPhotoOf(data.d), homes: { cold: coldSectionDrawn(data.d.climate) } });
+      expect(how.page as ListPage, slug).toEqual({ lifeform: data.d.distribution.kew?.lifeform?.trim() || null, wildPhoto: !!groundPhotoOf(data.d), homes: { cold: coldSectionDrawn(data.d.climate), flower: fewFlowering(data.d) } });
     }
     await page('copiapoa-cinerea', 'none');
     expect((how.page as ListPage).wildPhoto).toBe(true);

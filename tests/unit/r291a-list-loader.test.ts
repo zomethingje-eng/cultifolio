@@ -77,7 +77,7 @@ group('r291a 1: what a build takes', () => {
     // Round 297: a card shown in a spot the page does not draw yet is not sound, and a section that is no spot is refused by name.
     // `cold` was that spot until round 315 turned its word: the page draws all eight now, so the fault is asked with the table
     // as it was, and a build takes a card shown there.
-    expect(cardFaults(card({ section: 'cold' }), { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'not yet drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' })).toEqual(['shown in "cold", which the page does not draw yet']);
+    expect(cardFaults(card({ section: 'cold' }), { what: 'drawn', wild: 'drawn', flower: 'drawn', life: 'drawn', traits: 'drawn', cold: 'not yet drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' })).toEqual(['shown in "cold", which the page does not draw yet']);
     expect(describe([card({ section: 'cold' })], [reader()], 'open').map((x) => x.card.id)).toEqual(['test-class']);
     expect(() => describe([card({ section: 'attic' as never })], [reader()], 'open')).toThrow(/section "attic" is not one a row is drawn in/);
     expect(() => describe([card({ url: 'http://example.org/x' })], [reader()], 'open')).toThrow(/not an https address/);
@@ -96,8 +96,8 @@ group('r291a 2: the sources shown are the ones each round chose', () => {
     expect(describe(LIST_CARDS, LIST_READERS, 'open', LIST_CARDS.map((c) => c.id)).map((x) => x.reader.id)).toEqual(LIST_CARDS.map((c) => c.id));
     // Round 323: the ultramafic map is the first card shown (D108); each card's round adds its own id here. Round 346: six of
     // round 297's seven (D53, D147); GloNAF waits for round 313's area names, and GRIN's names card is not shown.
-    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
-    expect(describe(LIST_CARDS, LIST_READERS, 'open').map((x) => x.card.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
+    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', 'eflora-habitat', 'eflora-flowering', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
+    expect(describe(LIST_CARDS, LIST_READERS, 'open').map((x) => x.card.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', 'eflora-habitat', 'eflora-flowering', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
   });
   it('a shown card is named among /about\'s sources (rule 5)', () => {
     for (const c of LIST_CARDS.filter((x) => x.shown)) expect(SOURCES as readonly string[], c.id).toContain(c.name);
@@ -150,7 +150,7 @@ group('r291a 3: the four states', () => {
     // The page says it, in its line of the closed list.
     const c = card();
     const now = { v: 1 as const, set: 'open' as const, read: '2026-12-17-0badf00d', day: '2026-12-17', shards: 4, sources: [{ id: c.id, version: c.version }] };
-    const all = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' } as const;
+    const all = { what: 'drawn', wild: 'drawn', flower: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' } as const;
     expect(askedLines({ cards: [c], now, entries: { [c.id]: bare.entries.get('k1')! } }, all)[0].says).toBe('taken: matched by its accepted name; the same words are also an older name of another species');
     expect(askedLines({ cards: [c], now, entries: { [c.id]: bare.entries.get('k7')! } }, all)[0].says).toBe('taken');
   });

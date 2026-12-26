@@ -102,6 +102,10 @@ eighty-seven):
   EIVE 1.0, Ecological Indicator Values for Europe. Dengler et al. 2023,
     Vegetation Classification and Survey 4: 7-29.
     https://doi.org/10.5281/zenodo.7534792. CC BY 4.0.
+  e-Flora of South Africa, v1.42. South African National Biodiversity
+    Institute. https://ipt.sanbi.org.za/resource?r=flora_descriptions.
+    CC BY 4.0. Only texts whose own citation is marked CC BY are used, as
+    written, each with its work named beside it.
   CITES Appendices I, II and III (valid from 5 March 2026), CITES Secretariat,
     https://cites.org/eng/app/appendices.php: plant listings transcribed by
     hand (src/lib/dossier/cites-appendices.tsv). No Species+ or CITES

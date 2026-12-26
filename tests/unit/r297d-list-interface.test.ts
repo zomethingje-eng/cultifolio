@@ -72,8 +72,8 @@ describe('r297d 1: a shard\'s numbers draw no row', () => {
 });
 
 describe('r297d 2: the spots of the page', () => {
-  it('the page draws all eight (round 327 turned five, in the push that carried each spot\'s filled proof; round 315 turned `cold`)', () => {
-    expect(lists.LIST_SECTIONS).toEqual({ what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' });
+  it('the page draws all nine (round 418 added `flower`; round 327 turned five, in the push that carried each spot\'s filled proof; round 315 turned `cold`)', () => {
+    expect(lists.LIST_SECTIONS).toEqual({ what: 'drawn', wild: 'drawn', flower: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' });
     expect(lists.sectionsSound(lists.LIST_SECTIONS)).toBe(true);
     expect(Object.keys(lists.LIST_SECTIONS_ALL)).toEqual(Object.keys(lists.LIST_SECTIONS));
     expect(new Set(Object.values(lists.LIST_SECTIONS_ALL))).toEqual(new Set(['drawn']));
@@ -93,7 +93,7 @@ describe('r297d 2: the spots of the page', () => {
     }
   });
   it('no row is drawn in "asked", and a section that is no spot is refused by name', () => {
-    expect(cardFaults(card({ section: 'asked' }), lists.LIST_SECTIONS_ALL)).toEqual(['section "asked" is not one a row is drawn in (what, wild, life, traits, cold, names, ground)']);
+    expect(cardFaults(card({ section: 'asked' }), lists.LIST_SECTIONS_ALL)).toEqual(['section "asked" is not one a row is drawn in (what, wild, life, traits, cold, names, ground, flower)']);
     expect(cardFaults(card({ section: 'attic' as never }))[0]).toMatch(/^section "attic" is not one a row is drawn in/);
   });
 });
@@ -104,12 +104,12 @@ describe('r297d 3: what the page asks for', () => {
   it('listSpots: the two strings in what and wild, the empty string in a spot with no row, no ground, and what each list gave', () => {
     const s = lists.listSpots([page(cards, entries), null], { lifeform: 'tree', wildPhoto: true });
     expect(lists.listSpots([page(cards, entries), null], { lifeform: 'tree', wildPhoto: true }, BEFORE).asked).toBe('');
-    expect(Object.keys(s)).toEqual(['what', 'wild', 'life', 'traits', 'cold', 'names', 'asked', 'ground']);
+    expect(Object.keys(s).sort()).toEqual(['what', 'wild', 'flower', 'life', 'traits', 'cold', 'names', 'asked', 'ground'].sort()); // round 418: `flower`
     expect(s.what).toContain('id="ls-a-row"');
     expect(s.wild).toContain('id="ls-b-line"');
     expect([s.life, s.traits, s.cold, s.names, s.ground]).toEqual(['', '', '', '', null]);
     expect(s.asked).toMatch(/^<table class="ls-asked"><tbody>(<tr data-ls="taken">.*?<\/tr>){2}<\/tbody><\/table>/);
-    expect(lists.listSpots([], { lifeform: null, wildPhoto: false })).toEqual({ what: '', wild: '', life: '', traits: '', cold: '', names: '', asked: '', ground: null });
+    expect(lists.listSpots([], { lifeform: null, wildPhoto: false })).toEqual({ what: '', wild: '', flower: '', life: '', traits: '', cold: '', names: '', asked: '', ground: null });
   });
   it('listsHtml is those two, as it was', () => {
     const s = lists.listSpots([page(cards, entries)], { lifeform: null, wildPhoto: false });
@@ -128,8 +128,8 @@ describe('r297d 4: the UX-4 hand-off\'s file of its own', () => {
     const ux4 = ['soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic'];
     expect(LIST_CARDS_UX4.map((c) => c.id)).toEqual(ux4);
     expect(LIST_READERS_UX4.map((r) => r.id)).toEqual(ux4);
-    expect(LIST_CARDS.map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'grin-names', 'brazil-flora', 'glonaf', 'eive', ...ux4]);
+    expect(LIST_CARDS.map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'grin-names', 'brazil-flora', 'glonaf', 'eive', 'eflora-habitat', 'eflora-flowering', ...ux4]); // round 418: the e-Flora's two
     expect(LIST_READERS.map((r) => r.id).sort()).toEqual(LIST_CARDS.map((c) => c.id).sort());
-    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']); // rounds 323 to 326, 346
+    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', 'eflora-habitat', 'eflora-flowering', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']); // rounds 323 to 326, 346
   });
 });

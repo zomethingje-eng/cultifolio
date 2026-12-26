@@ -24,6 +24,7 @@ import type { Route } from '@playwright/test';
 import { _forgetIndex } from '$lib/server/dossiers';
 import { mount, stopMounting } from './helpers/mount';
 import { coldSectionDrawn, notDerived } from '$lib/ui/ref/cold-words';
+import { fewFlowering } from '$lib/ui/ref/flower-few';
 import { noHomeWords } from '$dossier/lists';
 
 afterAll(stopMounting, 60_000);
@@ -61,7 +62,7 @@ const fixtures = (async (u: string | URL) => {
   const f = p === '/s/v3/index.json' ? 'fixtures/dossiers/index.json' : p.startsWith('/s/v3/') ? `fixtures/dossiers${p}` : '';
   return f && existsSync(f) ? new Response(readFileSync(f), { headers: { 'content-type': 'application/json' } }) : new Response('{}', { status: 404 });
 }) as typeof fetch;
-type Data = Record<string, unknown> & { d: { climate: Parameters<typeof notDerived>[0] } };
+type Data = Record<string, unknown> & { d: { climate: Parameters<typeof notDerived>[0] } & Parameters<typeof fewFlowering>[0] };
 async function page(slug: string, read: typeof seen.read): Promise<Data> {
   seen.read = read;
   seen.homes.length = 0;
@@ -89,7 +90,7 @@ describe('r315a: one rule for "How cold it gets", told to the lists', () => {
   it('2. the load tells the lists the page\'s answer', async () => {
     for (const slug of ALL) {
       const d = await page(slug, 'none');
-      expect(seen.homes, slug).toEqual([{ cold: coldSectionDrawn(d.d.climate) }]);
+      expect(seen.homes, slug).toEqual([{ cold: coldSectionDrawn(d.d.climate), flower: fewFlowering(d.d) }]); // round 418: `flower`
     }
   });
   it('3. the soil card shown: a line where the section is, "not shown" and why where it is not', async () => {

@@ -60,8 +60,8 @@ group('r297a 1: seven descriptions, none shown', () => {
   // Round 323: the ultramafic map is shown (D108). Round 346: six of the seven are shown (D53, D147); GloNAF is not (it
   // waited for round 313's area names); round 348 shows it (L2). A build with no trial takes the shown cards and no other.
   it('all seven are shown (GloNAF since round 348), and a build with no trial takes the shown cards alone', () => {
-    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
-    expect(describe(LIST_CARDS, LIST_READERS, 'open').map((d) => d.card.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
+    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', 'eflora-habitat', 'eflora-flowering', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
+    expect(describe(LIST_CARDS, LIST_READERS, 'open').map((d) => d.card.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', 'eflora-habitat', 'eflora-flowering', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
   });
   it('each is sound, of the open set under an open licence, with its files\' sizes and sums and the day its licence was read', () => {
     for (const c of OWN) {
@@ -361,7 +361,7 @@ group('r297a 6: naturalised (GloNAF)', () => {
   it('the credit of a row counted by continent says so, on either row; a row of names keeps reply 11\'s credit', () => {
     const c = card('glonaf');
     const now = { v: 1 as const, set: 'open' as const, read: '2026-12-17-0badf00d', day: '2026-12-17', shards: 4, sources: [{ id: c.id, version: c.version }] };
-    const all = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' } as const;
+    const all = { what: 'drawn', wild: 'drawn', flower: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' } as const;
     const credits = (facts: string[]) => listRows({ cards: [{ ...c, shown: true }], now, entries: { glonaf: (r.word(facts) as string[]).join('\n') } }, all).map((x) => x.credit);
     expect(credits(['naturalised\u0001CAL', 'invasive\u0001CAL'])).toEqual(['{GloNAF 2.02}, by Kew’s areas', '{GloNAF 2.02}']);
     expect(credits([...many, ...many.map((m) => m.replace('naturalised', 'invasive'))])).toEqual(['{GloNAF 2.02}, by Kew’s areas and continents', '{GloNAF 2.02}, by Kew’s areas and continents']);

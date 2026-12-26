@@ -23,7 +23,7 @@ describe('r333a 1: the footer counts the table', () => {
   it('the stored number is the count of the rows (run scripts/source-count.ts after a change)', () => {
     expect(SOURCE_COUNT, 'src/lib/ui/source-count.json is stale: run `npx tsx scripts/source-count.ts` and commit the file').toBe(sourceCount());
     const inRows = new Set(LICENCE_ROWS.flatMap((r) => r.cards ?? []));
-    expect(sourceCount()).toBe(LICENCE_ROWS.filter((r) => !r.unused).length + shown.filter((c) => !inRows.has(c.id)).length);
+    expect(sourceCount()).toBe(LICENCE_ROWS.filter((r) => !r.unused).length + new Set(shown.filter((c) => !inRows.has(c.id)).map((c) => c.credit)).size);
   });
   it('a source no served page shows is a row and is not counted (rule 5)', () => {
     expect(LICENCE_ROWS.filter((r) => r.unused).map((r) => r.from)).toEqual(['National checklists, through GBIF']);
@@ -32,12 +32,12 @@ describe('r333a 1: the footer counts the table', () => {
   // Rounds 324 to 326: each card shown adds one, and a card taken back before the push takes it off (by the script, the
   // stale check above): the ultramafic map alone 22; with one more card 23, two 24, all three 25.
   // Round 346: six more, one of them GRIN's uses, whose source is the written row of GRIN's names (the same file): ten
-  // cards, nine new sources, 30. Round 348: GloNAF, 31.
+  // cards, nine new sources, 30. Round 348: GloNAF, 31. Round 418: the e-Flora of South Africa, two cards of one source, 32.
   it('today: 22 written rows, one of them unused, and the cards shown, one source each but GRIN\'s uses', () => {
     expect(LICENCE_ROWS.length).toBe(22);
-    expect(shown.map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
-    expect(SOURCE_COUNT).toBe(21 + shown.length - 1);
-    expect(SOURCE_COUNT).toBe(31);
+    expect(shown.map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', 'eflora-habitat', 'eflora-flowering', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
+    expect(SOURCE_COUNT).toBe(21 + shown.length - 2);
+    expect(SOURCE_COUNT).toBe(32);
   });
   it('a card a written row names as its own is of that row\'s source, and only GRIN\'s two are', () => {
     const named = LICENCE_ROWS.filter((r) => r.cards).map((r) => [r.id, r.cards]);

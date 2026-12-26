@@ -166,7 +166,7 @@ describe('r327a 3: /about/data on "not shown" (the reviewer\'s reply 22)', () =>
   }, SLOW);
   it('with a list in such a spot: two kinds of reason, the list\'s entry or the page\'s section', async () => {
     const p = await drawnWith(true);
-    expect(p).toContain(`Not shown: the list holds the plant and the page draws nothing of it, ${TWO}. The list's entry is one the site does not show: the list states only what the page does not draw, or its entry holds a term the site has no words for, or the list has the plant under two names whose entries differ. Or the page lacks the section the fact would stand in: a line for "How cold it gets" on a page that draws no such section; the line says which.`);
+    expect(p).toContain(`Not shown: the list holds the plant and the page draws nothing of it, ${TWO}. The list's entry is one the site does not show: the list states only what the page does not draw, or its entry holds a term the site has no words for, or the list has the plant under two names whose entries differ. Or the page lacks the section the fact would stand in: a line for "How cold it gets" on a page that draws no such section, or a flowering time where ten or more flowering observations are counted; the line says which.`);
     // Five states, each named once, in both.
     for (const word of ['Taken:', 'No entry:', 'Name not matched:', 'Not shown:', 'Not asked:']) expect(p.split(word).length - 1, word).toBe(1);
   }, SLOW);

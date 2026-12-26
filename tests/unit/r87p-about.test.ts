@@ -85,6 +85,7 @@ describe('r87p about 2: the sources are /about/how\'s table, row for row', () =>
     'Rosbakh et al. 2023': /^Rosbakh et al\. 2023 \(seed dormancy\)$/,
     'Flora e Funga do Brasil': /^Flora e Funga do Brasil$/,
     // Round 348: the second wave's GloNAF.
+    'e-Flora of South Africa': /^e-Flora of South Africa \(SANBI\)$/, // round 418
     GloNAF: /^GloNAF 2\.02 \(Global Naturalized Alien Flora\)$/,
     EIVE: /^EIVE 1\.0 \(Ecological Indicator Values for Europe\)$/,
     CHELSA: /^CHELSA/,
@@ -124,7 +125,7 @@ describe('r87p about 2: the sources are /about/how\'s table, row for row', () =>
       'USGS State Geologic Map Compilation': 'State Geologic Map Compilation',
       'SoilTemp (Lembrechts et al. 2022)': 'Lembrechts et al. 2022',
       'Taseski et al. 2019': 'Taseski et al. 2019', 'Howard et al. 2019': 'Howard, Folk, Beaulieu & Cellinese 2019', 'Rosbakh et al. 2023': 'Rosbakh et al. 2023',
-      'Flora e Funga do Brasil': 'Flora e Funga do Brasil', GloNAF: 'GloNAF, the Global Naturalized Alien Flora', EIVE: 'EIVE 1.0',
+      'Flora e Funga do Brasil': 'Flora e Funga do Brasil', GloNAF: 'GloNAF, the Global Naturalized Alien Flora', EIVE: 'EIVE 1.0', 'e-Flora of South Africa': 'e-Flora of South Africa',
       CHELSA: 'CHELSA', ETOPO: 'ETOPO 2022', 'NASA POWER': 'NASA POWER', 'Natural Earth': 'Natural Earth', iNaturalist: 'iNaturalist',
       'Wikimedia Commons': 'Wikimedia Commons', Wikidata: 'Wikidata', Wikipedia: 'Wikipedia',
       "Kew's extinction risk predictions": 'Bachman et al. 2024', 'CITES Appendices': 'The CITES Appendices', 'IUCN Red List of Threatened Species': 'The IUCN Red List of Threatened Species', ChromoDB: 'ChromoDB',

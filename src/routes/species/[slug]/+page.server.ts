@@ -53,6 +53,7 @@ import { ecoregionView, type EcoregionTable } from '$dossier/ecoregion-view';
 import ecoregionTable from '$dossier/ecoregions.json';
 import { ecoregionRow, ecoregionRowHtml, ecoregionWords, ecoregionHtml, mapAndClimate } from '$lib/ui/ref/ecoregion-words';
 import { describedBy } from '$lib/ui/ref/words';
+import { fewFlowering } from '$lib/ui/ref/flower-few';
 import { parentKeys, parentPage, elsewhereView } from '$lib/ui/ref/links-words';
 import { publishedHtml } from '$lib/ui/ref/published-html';
 import { regionOf, regionOfOrigin } from '$lib/browse/tdwg';
@@ -417,12 +418,13 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   const photo = groundPhotoOf(d);
   // Round 315: the page says which sections it draws by the rule its `{#if}` reads, so a fact whose section is not drawn
   // is drawn nowhere and the closed list says why (lists.ts, `noHomeWords`).
-  const spot = listSpots(lists, { lifeform: d.distribution.kew?.lifeform?.trim() || null, wildPhoto: !!photo, homes: { cold: coldSectionDrawn(d.climate) } });
+  const spot = listSpots(lists, { lifeform: d.distribution.kew?.lifeform?.trim() || null, wildPhoto: !!photo, homes: { cold: coldSectionDrawn(d.climate), flower: fewFlowering(d) } });
   const listRows = { what: spot.what, wild: spot.wild };
   const spots = {
     ...(spot.life ? { lifeRow: spot.life } : {}),
     ...(spot.traits ? { traitRows: spot.traits } : {}),
     ...(spot.cold ? { coldLine: spot.cold } : {}),
+    ...(spot.flower ? { flowerRows: spot.flower } : {}),
     ...(spot.names ? { namesRow: spot.names } : {}),
     ...(spot.asked ? { askedHtml: spot.asked } : {}),
     ...(spot.ground ? { ground: { html: (photo ? groundPhotoHtml(d) : '') + (spot.ground.html ? `<div class="glines">${spot.ground.html}</div>` : '') + spot.ground.foot, photo: !!photo, closed: spot.ground.closed, index: spot.ground.index } } : {})

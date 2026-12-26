@@ -14,5 +14,6 @@ import { listTableCards } from '$dossier/lists';
 export const sourceCount = (): number => {
   const rows = LICENCE_ROWS.filter((r) => !r.unused);
   const counted = new Set(rows.flatMap((r) => r.cards ?? []));
-  return rows.length + listTableCards(LIST_CARDS).filter((c) => !counted.has(c.id)).length;
+  // Round 418: two cards of one source (the e-Flora's habitat texts and its flowering times) are one source, by the credit.
+  return rows.length + new Set(listTableCards(LIST_CARDS).filter((c) => !counted.has(c.id)).map((c) => c.credit)).size;
 };

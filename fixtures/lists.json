@@ -1,5 +1,5 @@
 {
-  "_note": "Round 291's test source and entries, made up for the tests: Testus et al. 2020 is no publication and these are no plant's facts. The fixture corpus's species pages and /about/data read these in place of the bucket's read. Hesperocyparis lusitanica takes both rows; Copiapoa humilis is not matched for the first (it draws no row, and never \"none\"); Copiapoa cinerea has none; Refusia testii, which has no Kew name, is not asked; Welwitschia mirabilis is not in the read (not asked). Round 297 adds made-up cards and what they prove: test-form stands after test-dormancy in the cards and before it on the page, by its order alone; test-values is small figures with a credit of its own words and a link into the site, and a note for /about/data; test-range draws two rows from one entry of two parts; Copiapoa cinerea is held by test-form with nothing drawn (2) and is outside what test-storage covers (20); Copiapoa humilis's entry says why it is not matched (10) and that test-range is not shown (30); test-dormancy carries a made-up table of terms for /about/data. The filled-spot test (r297s, written in round 305's session) adds five cards, one for each further spot, and Hesperocyparis lusitanica takes a fact of each: test-lifeform (a row of the form under, as its spot takes), test-storage (which says what it covers), test-soilcold (a line with a temperature in both units, as the build writes it), test-grin-names, and test-substrate (two parts: the row's words, and the few words the closed line and the index say). Round 327: every spot is drawn but the cold one. Round 315 turns that spot's word, so test-soilcold is sound and on /about/data: Hesperocyparis lusitanica holds its figure and draws no \"How cold it gets\" (its closed list says not shown, with that reason), and Astrophytum asterias, which draws the section, holds a figure and shows it there. Round 333 adds test-unread, a card marked shown that the read does not name (a deploy comes before its read's upload): /about/data lists it and says it is not yet read onto the site, prints none of its notes, and no species page draws by it or names it.",
+  "_note": "Round 291's test source and entries, made up for the tests: Testus et al. 2020 is no publication and these are no plant's facts. The fixture corpus's species pages and /about/data read these in place of the bucket's read. Hesperocyparis lusitanica takes both rows; Copiapoa humilis is not matched for the first (it draws no row, and never \"none\"); Copiapoa cinerea has none; Refusia testii, which has no Kew name, is not asked; Welwitschia mirabilis is not in the read (not asked). Round 297 adds made-up cards and what they prove: test-form stands after test-dormancy in the cards and before it on the page, by its order alone; test-values is small figures with a credit of its own words and a link into the site, and a note for /about/data; test-range draws two rows from one entry of two parts; Copiapoa cinerea is held by test-form with nothing drawn (2) and is outside what test-storage covers (20); Copiapoa humilis's entry says why it is not matched (10) and that test-range is not shown (30); test-dormancy carries a made-up table of terms for /about/data. The filled-spot test (r297s, written in round 305's session) adds five cards, one for each further spot, and Hesperocyparis lusitanica takes a fact of each: test-lifeform (a row of the form under, as its spot takes), test-storage (which says what it covers), test-soilcold (a line with a temperature in both units, as the build writes it), test-grin-names, and test-substrate (two parts: the row's words, and the few words the closed line and the index say). Round 327: every spot is drawn but the cold one. Round 315 turns that spot's word, so test-soilcold is sound and on /about/data: Hesperocyparis lusitanica holds its figure and draws no \"How cold it gets\" (its closed list says not shown, with that reason), and Astrophytum asterias, which draws the section, holds a figure and shows it there. Round 333 adds test-unread, a card marked shown that the read does not name (a deploy comes before its read's upload): /about/data lists it and says it is not yet read onto the site, prints none of its notes, and no species page draws by it or names it. Round 418 adds test-flora, two rows of a gathering of works: a habitat text that folds after whole sentences and a flowering time, each with its work; Astrophytum asterias, with nine flowering observations, draws both; Copiapoa cinerea, with 52, holds a flowering time and draws none.",
   "cards": [
     {
       "id": "test-dormancy",
@@ -172,6 +172,27 @@
       "rows": [{"section": "ground", "label": "Substrate", "parts": [0], "fact": 1, "credit": "{Testus et al. 2020}"}]
     },
     {
+      "id": "test-flora",
+      "shown": true,
+      "set": "open",
+      "section": "wild",
+      "label": "In Testland",
+      "name": "Testus et al. 2020",
+      "part": "Where a plant grows and when it flowers, in one work's words (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "url": "https://example.org/testus-2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-26",
+      "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
+      "rows": [
+        {"key": "grows", "section": "wild", "label": "In Testland", "parts": [0], "work": 1, "sentences": 60, "credit": "{Testus et al. 2020}"},
+        {"key": "flowers", "section": "flower", "label": "Flowering time in Testland", "parts": [2], "work": 3, "credit": "{Testus et al. 2020}"}
+      ],
+      "asked": {"noneSays": "no text shown: none is given, or it is left out by our rules"}
+    },
+    {
       "id": "test-unread",
       "shown": true,
       "set": "open",
@@ -188,12 +209,12 @@
       "notes": ["A made-up note of a source that is not read: /about/data must not print it."]
     }
   ],
-  "now": {"v": 1, "set": "open", "read": "2026-12-17-0badf00d", "day": "2026-12-17", "shards": 256, "sources": [{"id": "test-dormancy", "version": "version 2"}, {"id": "test-naturalised", "version": "version 2"}, {"id": "test-form", "version": "version 2"}, {"id": "test-values", "version": "version 2"}, {"id": "test-range", "version": "version 2"}, {"id": "test-lifeform", "version": "version 2"}, {"id": "test-storage", "version": "version 2"}, {"id": "test-soilcold", "version": "version 2"}, {"id": "test-grin-names", "version": "version 2"}, {"id": "test-substrate", "version": "version 2"}]},
+  "now": {"v": 1, "set": "open", "read": "2026-12-17-0badf00d", "day": "2026-12-17", "shards": 256, "sources": [{"id": "test-dormancy", "version": "version 2"}, {"id": "test-naturalised", "version": "version 2"}, {"id": "test-form", "version": "version 2"}, {"id": "test-values", "version": "version 2"}, {"id": "test-range", "version": "version 2"}, {"id": "test-lifeform", "version": "version 2"}, {"id": "test-storage", "version": "version 2"}, {"id": "test-soilcold", "version": "version 2"}, {"id": "test-grin-names", "version": "version 2"}, {"id": "test-substrate", "version": "version 2"}, {"id": "test-flora", "version": "version 2"}]},
   "pages": {
     "k457911": {"test-dormancy": "physiological (PD)", "test-naturalised": "in 3 regions outside its native range", "test-form": "climber and hemiepiphyte", "test-values": "Moisture=5.5=higher: wetter ground|Nitrogen=4.4=higher: more fertile ground|Soil reaction=6.7=higher: more alkaline ground|Light=8.7=higher: more open sites|Temperature=7.7=higher: warmer sites", "test-range": "Bermuda, Channel Islands, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Victoria and 9 more areas\nChina South-Central", "test-lifeform": "tree", "test-storage": "none", "test-soilcold": "median {4.9\u00a0°C|40.8\u00a0°F} across its 83 places", "test-grin-names": "Mexican cypress; cedar of Goa", "test-substrate": "volcanic soils under 9 of its 12 places, limestone under 3\nvolcanic soils"},
     "k2735990": {"test-dormancy": 10, "test-range": 30},
-    "k2735933": {"test-form": 2, "test-storage": 20},
-    "k2664164": {"test-soilcold": "median {9.6\u00a0°C|49.3\u00a0°F} across its 31 places"},
+    "k2735933": {"test-form": 2, "test-storage": 20, "test-flora": "\n\nMar.-Apr., southern hemisphere\nTestus, A. 1999. A made-up flora."},
+    "k2664164": {"test-soilcold": "median {9.6\u00a0°C|49.3\u00a0°F} across its 31 places", "test-flora": "Made-up slopes, alt. 50 m. Second made-up sentence that is long enough to fold.\nTestus, A; Proba, B. 2001. A made-up flora of Testland. Testing Press.\nAug.-Nov., southern hemisphere\nTestus, A. 1999. A made-up flora."},
     "g999": {"test-dormancy": 1, "test-naturalised": 1}
   }
 }
