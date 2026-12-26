@@ -16,6 +16,7 @@ import type { Alike } from './alike';
 import { besideLine, rangeText, spanOf, within } from '$core/alike-words';
 import { isPartSea, seaWarning } from '../core/extremes';
 import type { Units } from '$core/units';
+import { rainTail } from '../core/rain-note';
 
 export type LensView = 'none' | 'outdoors' | 'greenhouse' | 'windowsill' | 'lights' | 'species';
 export const LENS_VIEWS: Array<{ k: LensView; label: string }> = [
@@ -166,12 +167,14 @@ export function speciesLines(o: {
   name: string; other: string; habitat: Array<{ tmax: number; tmin: number; precipMm: number }>; theirs: Array<{ tmax: number; tmin: number; precipMm: number }>;
   /** Round 395: each page's own year of rain, the figure its card shows (`yearRain`), and "from 3 records" where its lows rest on few. */
   yearMm: number; theirYearMm: number; from?: string; theirFrom?: string;
+  /** Round 414: stations show that page's rain far too high. */
+  high?: boolean; theirHigh?: boolean;
   floorC: number | null; theirFloorC: number | null; temp: (c: number) => string; mm: (n: number) => string;
 }): SpaceLine[] {
   const nights = (h: typeof o.habitat) => `${o.temp(Math.min(...h.map((m) => m.tmin)))} to ${o.temp(Math.max(...h.map((m) => m.tmin)))}`;
   const out: SpaceLine[] = [{ k: 'nights', text: `Average nights through the year: ${nights(o.theirs)} for ${o.other}; ${nights(o.habitat)} for ${o.name}.` }];
   if (o.floorC != null && o.theirFloorC != null) out.push({ k: 'floor', text: `Cold floors: ${o.temp(o.theirFloorC)} for ${o.other}${o.theirFrom ? `, ${o.theirFrom}` : ''}; ${o.temp(o.floorC)} for ${o.name}${o.from ? `, ${o.from}` : ''}.` });
-  out.push({ k: 'rain', text: `Rain a year: ${o.mm(o.theirYearMm)} for ${o.other}; ${o.mm(o.yearMm)} for ${o.name}.` });
+  out.push({ k: 'rain', text: `Rain a year: ${o.mm(o.theirYearMm)} for ${o.other}${rainTail(o.theirHigh)}; ${o.mm(o.yearMm)} for ${o.name}${rainTail(o.high)}.` });
   const warm = (h: typeof o.habitat) => o.temp(Math.max(...h.map((m) => m.tmax)));
   out.push({ k: 'days', text: `The warmest month's average day: ${warm(o.theirs)} for ${o.other}; ${warm(o.habitat)} for ${o.name}.` });
   return out;

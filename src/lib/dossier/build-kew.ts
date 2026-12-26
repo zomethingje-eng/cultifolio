@@ -46,7 +46,7 @@ import { viaSource, type RangeVia } from './range-via';
 import { ownNames, isOwnName, canonicalOf, type OwnNames } from './own-names';
 import { canonicalOfKew, sameTypeLabel, type SameTypeName } from './kew-rows';
 import { kewItemUrl, kewAskable, kewItemsOf, entityUrl } from './batch';
-import { regionsOf, readRecords, funnelOf, rangeTest, admissionRecord, apiDatasetsOf, ownShown, COMMONS_BELOW, commonsNotAsked, commonsNameCheck, kewIdOfPageKey, wideRangeWords, drawnLandOf, extremesUpstream, withPlace, withCoarse, defaultWords, noPlacedWords, extraOccurrences, extraKeyWords, READ_WORDS, noClimate, INAT_LEFT_TO_FILL, INAT_SETS_LEFT, type BuildResult, type BuildOptions, type EnvelopeOptions, type SkippableSource, type ClimateProvider } from './build';
+import { regionsOf, readRecords, funnelOf, rangeTest, admissionRecord, apiDatasetsOf, ownShown, COMMONS_BELOW, commonsNotAsked, commonsNameCheck, kewIdOfPageKey, wideRangeWords, gaugeLandOf, drawnLandOf, extremesUpstream, withPlace, withCoarse, defaultWords, noPlacedWords, extraOccurrences, extraKeyWords, READ_WORDS, noClimate, INAT_LEFT_TO_FILL, INAT_SETS_LEFT, type BuildResult, type BuildOptions, type EnvelopeOptions, type SkippableSource, type ClimateProvider } from './build';
 import { institutionWords, type PlaceIndex } from './clean';
 import type { ExtraKey, NoKeyLine } from './extra-keys';
 import type { Climate } from './schema';
@@ -383,7 +383,7 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
     else if (!verified || !boxes.length) climate = { status: 'none', detail: !verified ? 'native range not verified: no WCVP distribution with native status for this name, so records cannot be told from cultivation and no habitat climate is derived' : wideRangeWords(native) };
     else if (r.forClimate.length) {
       // Round 301: the maps' fill is told the cells the climate rests on and the records in them (`o.ground`).
-      const land: EnvelopeOptions = { ...drawnLandOf(native, o.regions), ...(o.keepSpot ? { keep: o.keepSpot } : {}), today: now().slice(0, 10) };
+      const land: EnvelopeOptions = { ...drawnLandOf(native, o.regions), ...gaugeLandOf(o.regions), ...(o.keepSpot ? { keep: o.keepSpot } : {}), today: now().slice(0, 10) };
       const sink = o.ground;
       const eo: EnvelopeOptions | undefined = sink ? { ...land, onUsed: (cells, cellOf) => sink({ page: pageId, cells, points: r.forClimate.map(([lat, lon], i) => ({ lat, lon, key: r.forClimateRec[i].key, rounded: r.forClimateRec[i].rounded, withheld: r.forClimateRec[i].withheld, values: r.forClimateRec[i].values, search: r.forClimateRec[i].search, cell: cellOf(lat, lon) })) }) } : land;
       climate = await withCoarse(withPlace(await (o.climate ?? noClimate).envelope(r.forClimate, eo), o.regions), r.forCoarse, o);

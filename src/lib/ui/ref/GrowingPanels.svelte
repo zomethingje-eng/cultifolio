@@ -22,8 +22,8 @@
   import { accNo, type Accession } from '$lib/db/types';
   import { readSite, showOnCharts, spaceFor, readSpaces, viewOf, holdingOf, openWhere, whereBus, type SpaceIn } from './lens-bus.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number };
-  let { months, lat, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, records = null, units, plants = [], slug = '' }: {
-    months: M[]; lat: number; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; annualMm?: number | null; /** Round 395: said with its lows where they are few. */ records?: number | null; units: Units;
+  let { months, lat, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, high = false, records = null, units, plants = [], slug = '' }: {
+    months: M[]; lat: number; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; annualMm?: number | null; /** Round 414: weather stations show that rain far too high. */ high?: boolean; /** Round 395: said with its lows where they are few. */ records?: number | null; units: Units;
     /** The reader's plants of this species: of several spaces of one kind, the one holding one is shown. */
     plants?: Accession[];
     /** The page's address name, so a space's page opened from here comes back to the year panel after Save. */
@@ -51,7 +51,7 @@
     return () => { gone = true; };
   });
   const sm = $derived(Array.isArray(siteData) ? siteData : null);
-  const outLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, from, habitatYearMm: annualMm, temp: (c) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
+  const outLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, from, habitatYearMm: annualMm, high, temp: (c) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
 
   // Setting the site here: the same store and the same bounds as Settings.
   let latIn = $state(''), lonIn = $state('');

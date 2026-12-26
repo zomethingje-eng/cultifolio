@@ -20,6 +20,7 @@
  */
 import { setAsideExtremes, type Dossier } from './schema';
 import { isPartSea } from '../core/extremes';
+import { isHigh } from '../core/rain-note';
 import { FEW_RECORDS, tooFewForZone } from '../core/few-records';
 import { sixAnswers } from '$lib/ui/ref/six-answers';
 import { sixPropsOf } from '$lib/ui/ref/six-props';
@@ -40,12 +41,12 @@ const mean = (xs: number[]): number | null => { const v = xs.filter(Number.isFin
  * the climate rests on fewer than 12 records: too few for a zone is too few for any place among the others.
  */
 export function figuresOf(d: Pick<Dossier, 'climate' | 'upstream'>): Record<Figure, number | null> | null {
-  const c = d.climate as { landFraction?: number | null; records?: number | null };
+  const c = d.climate as { landFraction?: number | null; records?: number | null; gauges?: string | null };
   if (tooFewForZone(c.records) != null) return null;
   const props = sixPropsOf({ climate: setAsideExtremes(d.climate), upstream: d.upstream });
   const six = props && sixAnswers(props);
   if (!six) return null;
-  return { cold: isPartSea(c.landFraction) ? null : (yearLowsOf(props.extremes?.lows)?.mean ?? null), heat: six.heat.warmest.mid, rain: six.rain.mm, light: mean(six.spark.light), air: mean(six.spark.air), ground: six.ground.range?.p50 ?? null };
+  return { cold: isPartSea(c.landFraction) ? null : (yearLowsOf(props.extremes?.lows)?.mean ?? null), heat: six.heat.warmest.mid, rain: isHigh(c) ? null : six.rain.mm, light: mean(six.spark.light), air: mean(six.spark.air), ground: six.ground.range?.p50 ?? null };
 }
 
 /** The cut points of one figure over every species that has it. */

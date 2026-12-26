@@ -47,8 +47,8 @@ describe('R2 1: the median year\'s rain is named as that', () => {
   });
   it('the plant page\'s season notes name it the same way', () => {
     const page = code('src/routes/plants/[acc]/+page.svelte');
-    expect(page).toContain('note: `${rain(y.annualMm, u)} of rain in the median year and a flat temperature curve');
-    expect(page).toContain("note: `${rain(y.annualMm, u)} of rain in the median year; the temperature rule's cooler six months");
+    expect(page).toContain('note: `${rain(y.annualMm, u)} of rain in the median year${y.high ? \' (reads high)\' : \'\'} and a flat temperature curve');
+    expect(page).toContain("note: `${rain(y.annualMm, u)} of rain in the median year${y.high ? ' (reads high)' : ''}; the temperature rule's cooler six months");
     expect(page).not.toMatch(/rain\(y\.annualMm, u\)\} a year/);
   });
 });

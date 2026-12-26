@@ -13,6 +13,7 @@
  * and Calliandra trinervia (147 mm beside 3,053 mm). Each pair names its figure (`by`): the rule's figure.
  */
 import { rain, rainSay, temp, type Units } from '$core/units';
+import { READS_HIGH } from '$core/rain-note';
 
 export type PairBy = 'rain' | 'low';
 export const COMPARE_PAIRS: ReadonlyArray<{ a: string; b: string; group: string; by: PairBy }> = [
@@ -22,7 +23,7 @@ export const COMPARE_PAIRS: ReadonlyArray<{ a: string; b: string; group: string;
 ];
 
 /** One species of a pair as its page gives it: its name and the pair's figure (rain a year, mm; or the record low, °C). */
-export type PairSide = { slug: string; name: string; v: number };
+export type PairSide = { slug: string; name: string; v: number; /** Round 414: weather stations show that rain far too high. */ high?: true };
 export type PairShown = { group: string; by: PairBy; a: PairSide; b: PairSide };
 
 /** The pair's link: "/compare?s=a,b", as the front page's "Compare these two →" and a shared link give it. */
@@ -31,6 +32,6 @@ export const pairHref = (p: Pick<PairShown, 'a' | 'b'>) => `/compare?s=${p.a.slu
 /** "Two cacti: 650 mm of rain a year beside 50 mm"; "Two pines: the coldest night on record 11.4 °C beside −51.0 °C". */
 export function pairLine(p: PairShown, u: Units): string {
   return p.by === 'rain'
-    ? `${p.group}: ${rainSay(p.a.v, u)} of rain a year beside ${rain(p.b.v, u)}`
+    ? `${p.group}: ${rainSay(p.a.v, u)} of rain a year${p.a.high ? ` (${READS_HIGH})` : ''} beside ${rain(p.b.v, u)}${p.b.high ? ` (${READS_HIGH})` : ''}`
     : `${p.group}: the coldest night on record ${temp(p.a.v, u, 1)} beside ${temp(p.b.v, u, 1)}`;
 }

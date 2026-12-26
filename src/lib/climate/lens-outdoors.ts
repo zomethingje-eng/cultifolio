@@ -11,6 +11,7 @@
  * said "not read" beside a night the reader had just given, which SetBeside compares).
  * It set the reader's average night against the habitat's 1-in-100 night before, which reassured when it should not.
  */
+import { rainTail } from '../core/rain-note';
 import type { SiteMonth } from './site-climate';
 import { dayLengths } from './day-length';
 
@@ -41,6 +42,8 @@ export function outdoorsLines(o: {
   temp: (c: number) => string; mm: (n: number) => string; dtemp?: (c: number) => string;
   /** Round 182 (68.15): the year's rain the page's card gives (the cells' own yearly totals' median), where the page holds it. */
   habitatYearMm?: number | null;
+  /** Round 414: weather stations show that rain far too high. */
+  high?: boolean;
 }): OutdoorsLine[] {
   const out: OutdoorsLine[] = [];
   const dtemp = o.dtemp ?? ((c: number) => o.temp(c).replace(/^-/, ''));
@@ -54,7 +57,7 @@ export function outdoorsLines(o: {
   const yDry = Math.min(...o.site.map((m) => m.precipMm)), yWet = Math.max(...o.site.map((m) => m.precipMm));
   const iDry = Math.min(...o.habitat.map((m) => m.precipMm)), iWet = Math.max(...o.habitat.map((m) => m.precipMm));
   const second = yDry > iWet ? ` Your driest month (${o.mm(yDry)}) is wetter than its wettest (${o.mm(iWet)}).` : yWet < iDry ? ` Your wettest month (${o.mm(yWet)}) is drier than its driest (${o.mm(iDry)}).` : '';
-  out.push({ k: 'rain', text: `Your rain a year: ${o.mm(yours)}; its habitat's: ${o.mm(its)}.${second}` });
+  out.push({ k: 'rain', text: `Your rain a year: ${o.mm(yours)}; its habitat's: ${o.mm(its)}${rainTail(o.high)}.${second}` });
   const yd = dayLengths(o.siteLat), id = dayLengths(o.habitatLat);
   const span = (d: number[]) => `${Math.min(...d).toFixed(1)} to ${Math.max(...d).toFixed(1)}\u00a0h`;
   out.push({ k: 'day', text: `Your day length: ${span(yd)} through the year; its habitat's: ${span(id)}.` });

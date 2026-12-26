@@ -31,7 +31,7 @@ describe('a month\'s mean of its lows is named as the labels name it (A3, visito
   it('the Climograph\'s description does not call a sum of monthly medians a median', () => {
     expect(code('src/lib/ui/Climograph.svelte')).not.toContain('of rain a year. Medians across the range');
     // And what it says instead, whole (round sixty-seven; triage-66 P4, R45-13).
-    expect(code('src/lib/ui/Climograph.svelte')).toContain('of rain in the median year (the twelve monthly medians added). Medians across the range, from CHELSA'); // round sixty-seven (N11)
+    expect(code('src/lib/ui/Climograph.svelte')).toContain('of rain in the median year (the twelve monthly medians added)${climate.rainNote ?? \'\'}. Medians across the range, from CHELSA'); // round sixty-seven (N11)
   });
 });
 

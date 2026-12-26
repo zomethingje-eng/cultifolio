@@ -13,6 +13,7 @@ import { aLabel } from '$core/arch';
 import { licenceLabel, licenceTag, type LicenceTag } from '$core/licence';
 import { splitCommonsCredit } from '$dossier/photo-credit';
 import { temp, rain, rainSay, ruleRain, METRIC, type Units } from '$core/units';
+import { isHigh, rainTail } from '$core/rain-note';
 import { yearRain } from '$climate/year-rain';
 
 export { OG_ALT, TITLE_ROOM, BRAND, brandTitle } from './head-site';
@@ -21,7 +22,7 @@ type M = { tmax: number; tmin: number; precipMm: number; dli?: number };
 export interface HeadInput {
   name: { scientific: string; family?: string | null };
   common?: string | null;
-  climate: { status: string; months?: M[]; records?: number; extremes?: { minP01: number; years: number } | null; annualRain?: { p50?: number | null } | null };
+  climate: { status: string; months?: M[]; records?: number; extremes?: { minP01: number; years: number } | null; annualRain?: { p50?: number | null } | null; gauges?: string | null };
   native: number;
   photos: number;
   summary: boolean;
@@ -121,7 +122,7 @@ export function climateOnlyDescription(h: HeadInput, u: Units = METRIC): string 
   const yr = yearRain(m, h.climate.annualRain);
   const dry = m.filter((x) => x.precipMm < 5).length;
   const wet = m.reduce((b, x, i) => (x.precipMm > m[b].precipMm ? i : b), 0), dri = m.reduce((b, x, i) => (x.precipMm < m[b].precipMm ? i : b), 0);
-  const rainPart = `${rainSay(yr.mm, u)} of rain ${yr.cells ? 'a year' : 'in the median year'}${dry ? `, ${dry} month${dry === 1 ? '' : 's'} under ${ruleRain(5, u)}` : ''}, wettest ${MONTH[wet]}, driest ${MONTH[dri]} (CHELSA)`;
+  const rainPart = `${rainSay(yr.mm, u)} of rain ${yr.cells ? 'a year' : 'in the median year'}${dry ? `, ${dry} month${dry === 1 ? '' : 's'} under ${ruleRain(5, u)}` : ''}, wettest ${MONTH[wet]}, driest ${MONTH[dri]} (CHELSA${rainTail(isHigh(h.climate))})`;
   const kc = h.kew?.climate?.trim();
   return fit(`${h.name.scientific} in habitat: `, [rainPart, kc ? `Kew: “${kc}” (WCVP)` : null, rangeOf(h)]);
 }
@@ -162,7 +163,7 @@ export function speciesDescription(h: HeadInput, u: Units = METRIC): string {
     // would pass 155 characters, so no figure is cut from its source.
     const night = c.extremes ? `cold floor ${temp(c.extremes.minP01, u, 1)}, 1 night in 100 at a typical spot (NASA POWER)` : `coldest month, mean nightly low ${temp(m[cold].tmin, u, 1)} (CHELSA)`;
     // The monthly medians added are the median year's total, and said so (round sixty-seven; triage-66 N11).
-    const wet = yr.cells ? `${rain(yr.mm, u)} of rain a year (median across the range, CHELSA)` : `${rain(yr.mm, u)} of rain in the median year (CHELSA)`;
+    const wet = yr.cells ? `${rain(yr.mm, u)} of rain a year (median across the range, CHELSA${rainTail(isHigh(c))})` : `${rain(yr.mm, u)} of rain in the median year (CHELSA)`;
     const light = dl.length ? `${Math.round(Math.min(...dl))}–${Math.round(Math.max(...dl))} DLI open-sky light (CHELSA)` : '';
     const n = c.records ?? 0;
     const parts = [night, wet, light, `from ${n.toLocaleString('en-US')} in-range record${n === 1 ? '' : 's'}`].filter(Boolean);

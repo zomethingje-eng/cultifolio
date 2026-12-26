@@ -37,6 +37,7 @@
   import { temp, rain as rainOf } from '$core/units';
   import { rowAbout, rowRun, readIn } from './row-run';
   import { lowTail } from '$core/low-note';
+  import { rainTail } from '$core/rain-note';
   import { SEASON_HEAD } from '$core/season-key';
   import { lowOrderWords } from './words';
   import { facetWords, type FacetKey } from './habitat-filters';
@@ -328,7 +329,7 @@
               <td data-label="Habitat climate" class:mut={!it.climateKnown} title={climateTitle(it.climate)}>{it.climateCell}</td>
               <td data-label="Record low" class="num" class:mut={!view.lows || it.low == null}>{!view.lows ? 'not in this index' : it.low == null ? (it.climateKnown ? 'not in the index' : it.climateCell) : `${lowWords(it.low)}${lowTail(it.rec, it.sea)}${readIn(it.lowIn)}`}</td>
               <td data-label="Coldest month's night" class="num" class:mut={it.night == null}>{it.night === undefined ? 'not in this index' : it.night === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : lowWords(it.night)}</td>
-              <td data-label="Rain a year" class="num" class:mut={it.rain == null}>{it.rain === undefined ? 'not in this index' : it.rain === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : rainOf(it.rain, units.current)}</td>
+              <td data-label="Rain a year" class="num" class:mut={it.rain == null}>{it.rain === undefined ? 'not in this index' : it.rain === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : `${rainOf(it.rain, units.current)}${rainTail(it.wet)}`}</td>
               <td data-label="Season" class:mut={!it.yr}>{it.yr === undefined ? 'not in this index' : it.yr === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : SEASON_HEAD[it.yr]}</td>
               <td data-label="Grown" class="num">{it.grown === null ? 'not counted' : fmt(it.grown)}</td>
               {#if mine}<td data-label="Yours">{mine.has(it.slug) ? 'you grow this' : ''}</td>{/if}
@@ -346,7 +347,7 @@
               <span class="nm"><SpeciesName name={it.name} /></span>
               {#if it.common}<span class="com">{it.common}</span>{/if}
               <span class="meta">{it.where}{#if it.only}{' · only here'}{/if}</span>
-              <span class="meta"><span title={climateTitle(it.climate)}>{it.climate}</span><span>{it.grown ? ` · ${fmt(it.grown)} grown` : ''}{it.low != null ? ` · record low ${lowWords(it.low)}${lowTail(it.rec, it.sea)}${readIn(it.lowIn)}` : it.night != null ? ` · coldest month's night ${lowWords(it.night)}${lowTail(it.rec, it.sea)}` : ''}{it.rain != null ? ` · ${rainOf(it.rain, units.current)} of rain a year` : ''}{it.yr ? ` · ${SEASON_HEAD[it.yr].charAt(0).toLowerCase()}${SEASON_HEAD[it.yr].slice(1)}` : ''}</span><!-- round 204: its own span, so an empty line hydrates (the text after an element, empty on the server, was a hydration mismatch on every browse page) --></span>
+              <span class="meta"><span title={climateTitle(it.climate)}>{it.climate}</span><span>{it.grown ? ` · ${fmt(it.grown)} grown` : ''}{it.low != null ? ` · record low ${lowWords(it.low)}${lowTail(it.rec, it.sea)}${readIn(it.lowIn)}` : it.night != null ? ` · coldest month's night ${lowWords(it.night)}${lowTail(it.rec, it.sea)}` : ''}{it.rain != null ? ` · ${rainOf(it.rain, units.current)} of rain a year${rainTail(it.wet)}` : ''}{it.yr ? ` · ${SEASON_HEAD[it.yr].charAt(0).toLowerCase()}${SEASON_HEAD[it.yr].slice(1)}` : ''}</span><!-- round 204: its own span, so an empty line hydrates (the text after an element, empty on the server, was a hydration mismatch on every browse page) --></span>
               {#if mine?.has(it.slug)}<span class="you">You grow this</span>{/if}
             </a>
             {#if it.credit}<span class="cred">{it.credit}</span>{/if}

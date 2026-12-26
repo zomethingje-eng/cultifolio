@@ -7,6 +7,7 @@ import type { Dossier, Flowering, Elsewhere, Parents, Cites } from '$dossier/sch
 import { notAskedWords, dayWords } from './source-words';
 import { FEW_RECORDS, FEW_CELLS } from '$core/few-records';
 import { lowNoteOf } from '$core/low-note';
+import { isHigh } from '$core/rain-note';
 import { MON3 } from '$core/months';
 import { yearRain } from '$climate/year-rain';
 import { floweringSearchUrl } from '$dossier/flowering-terms';
@@ -221,6 +222,8 @@ export type ParentFigures = {
   /** The year's rain, mm, and whether it is the median of the cells' totals or the monthly medians added. */
   rainMm: number | null;
   rainCells: boolean;
+  /** Round 414: stations show that rain far too high. */
+  rainHigh?: true;
   /** The lowest night in the daily series, °C, over `years` (NASA POWER), where the page shows one. */
   recordLow: number | null;
   years: number | null;
@@ -255,6 +258,7 @@ export function parentPage(d: Pick<Dossier, 'key' | 'slug' | 'name' | 'climate' 
       warmHigh: Math.max(...c.months.map((m) => m.tmax)),
       rainMm: yr.mm,
       rainCells: yr.cells,
+      ...(isHigh(c) ? { rainHigh: true as const } : {}),
       recordLow: c.extremes ? c.extremes.minAbs : null,
       years: c.extremes ? c.extremes.years : null,
       ...(c.extremes && lowNoteOf(c) ? { lowNote: lowNoteOf(c) } : {}),

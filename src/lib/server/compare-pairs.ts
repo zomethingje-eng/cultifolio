@@ -6,6 +6,7 @@
  */
 import { setAsideExtremes, type Dossier } from '$dossier/schema';
 import { recordLowOf, habitatYearOf } from '$dossier/index-entry';
+import { isHigh } from '$core/rain-note';
 import { signedName } from '$core/hybrids';
 import { COMPARE_PAIRS, type PairShown, type PairBy } from '$lib/browse/compare-pairs';
 
@@ -16,7 +17,7 @@ export async function pairsFrom(read: (slug: string) => Promise<Page | null>, pa
     const d = await read(slug).catch(() => null);
     if (!d) return null;
     const v = by === 'rain' ? habitatYearOf(d.climate).rain : recordLowOf(setAsideExtremes(d.climate));
-    return typeof v === 'number' ? { slug, name: signedName(d.key, d.name.scientific), v } : null;
+    return typeof v === 'number' ? { slug, name: signedName(d.key, d.name.scientific), v, ...(by === 'rain' && isHigh(d.climate as { gauges?: string }) ? { high: true as const } : {}) } : null;
   };
   const all = await Promise.all(pairs.map(async (p) => { const [a, b] = await Promise.all([side(p.a, p.by), side(p.b, p.by)]); return a && b ? { group: p.group, by: p.by, a, b } : null; }));
   return all.filter((x): x is PairShown => !!x);

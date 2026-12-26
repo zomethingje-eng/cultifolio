@@ -13,6 +13,7 @@ import { tiedMonths, monthNames, extremesWhyTag } from '$core/sheet';
 import { yearRain } from '$climate/year-rain';
 import { lapseCause } from '$core/lapse';
 import { lowNoteOf } from '$core/low-note';
+import { isHigh, rainTail } from '$core/rain-note';
 
 export interface CardInput {
   units?: Units;
@@ -36,6 +37,8 @@ export interface CardInput {
   extremesLapse?: { minAbs: number; minP01?: number; lapseAppliedM?: number } | null;
   /** The dossier's per-cell yearly totals; with their median the card shows it (round sixty-three). */
   annualRain?: { p50?: number | null } | null;
+  /** Round 414: what stations say of that rain. */
+  gauges?: string | null;
 }
 
 /** The widest line of a card's small print, in characters of 12 px type in its 400 px (about 6.6 px each, generously). */
@@ -75,7 +78,7 @@ export function climateCardSvg(c: CardInput): string {
     // sixty-two; outside review A3, visitor-words 3 and 11).
     ex ? ['Cold floor (1 night in 100)', temp(ex.minP01, u, 1), `record low ${temp(ex.minAbs, u, 1)} in ${ex.years} years at a typical spot${lowNoteOf(c) ? `, ${lowNoteOf(c)}` : ''} · NASA POWER`] : ['Coldest month, mean nightly low', temp(m[cold].tmin, u, 1), `${coldAt}, not a floor; ${extremesWhyTag(c.extremesStatus, c.extremesStatus === 'lapse' && c.extremesLapse ? lapseCause({ months: m, extremes: c.extremesLapse }) : null, u)} · CHELSA`],
     ['Warmest month, mean daily high', temp(m[hot].tmax, u), `${hotAt} · CHELSA`],
-    [yr.cells ? 'Rain a year (median across the range)' : 'Rain a year (sum of monthly medians)', `${rain(rainYear, u)}`, `${wetMonths === 0 ? 'no month' : `${wetMonths} month${wetMonths === 1 ? '' : 's'}`} of ${ruleRain(25, u)} or more in the median year · CHELSA`],
+    [yr.cells ? 'Rain a year (median across the range)' : 'Rain a year (sum of monthly medians)', `${rain(rainYear, u)}${rainTail(isHigh(c))}`, `${wetMonths === 0 ? 'no month' : `${wetMonths} month${wetMonths === 1 ? '' : 's'}`} of ${ruleRain(25, u)} or more in the median year · CHELSA`],
     dlis.length ? ['Open-sky light', `${Math.min(...dlis).toFixed(0)}–${Math.max(...dlis).toFixed(0)} DLI`, 'mol/m²/day, lowest to highest month · CHELSA'] : ['Cells', String(c.cells), `habitat grid cell${c.cells === 1 ? '' : 's'} read`]
   ];
   const g = climograph({ ...c.climate, extremes: ex ? { minAbs: ex.minAbs, maxP99: ex.maxP99, years: ex.years } : null }, 640, u);

@@ -103,7 +103,7 @@
         <li data-slug={r.slug}>
           <p class="who">{#if r.species}<a href="/species/{r.slug}#year-readout"><SpeciesName name={r.name} /></a>{:else}<SpeciesName name={r.name} />{/if}{' '}<span class="where">{r.where}</span></p>
           {#if r.hm}
-            <p class="figs">{r.hm.atName} there{lat == null && r.hm.south != null ? ` (${r.hm.south ? 'southern' : 'northern'} hemisphere)` : ''}: days <b class="heat">{temp(r.hm.m.tmax, u, 1)}</b>, nights <b class="cold">{temp(r.hm.m.tmin, u, 1)}</b>, rain <b class="rain">{rain(r.hm.m.precipMm, u)}</b></p>
+            <p class="figs">{r.hm.atName} there{lat == null && r.hm.south != null ? ` (${r.hm.south ? 'southern' : 'northern'} hemisphere)` : ''}: days <b class="heat">{temp(r.hm.m.tmax, u, 1)}</b>, nights <b class="cold">{temp(r.hm.m.tmin, u, 1)}</b>, rain <b class="rain">{rain(r.hm.m.precipMm, u)}</b>{r.hm.high ? ', reads high' : ''}</p>
             {#if r.hm.turn}<p class="turn">{r.hm.turn}</p>{/if}
           {:else}
             <p class="none">{why(r)}</p>

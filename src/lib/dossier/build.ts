@@ -21,6 +21,7 @@ import * as wm from './sources/wikimedia';
 import * as commons from './sources/commons';
 import { LITERATURE_OFF } from './sources/openalex';
 import { tdwgCode, tdwgLabel, TDWG3 } from './tdwg';
+import { GAUGE_REGION, GAUGE_REACH } from '../climate/rain-gauges';
 import { licenceTag, isOpen, licenceLabel } from '$core/licence';
 import { slugify, parseName } from '$core/names';
 import { gbifView, headWithKew, kewAskedWords } from './kew-heading';
@@ -63,6 +64,8 @@ export interface EnvelopeOptions {
    * on them, so the maps under a page's places (`ground.ts`) read the same cells. Not called for a coarse climate.
    */
   onUsed?: (cells: string[], cellOf: (lat: number, lon: number) => string) => void;
+  /** Round 414 (`$climate/rain-gauges`): whether a cell's centre lies in the region whose rain the stations speak of. Without it nothing is said of gauges. */
+  gaugeLand?: (lat: number, lon: number) => boolean;
   /** Round 372 (`$climate/kept-spot`): the spot the page has, kept while it still fits. */
   keep?: KeptSpot;
   /** Round 374: read the page at `keep` even where its nights are far from the middle, as the count of the built pages must; no build sets it. */
@@ -256,6 +259,9 @@ export function drawnLandOf(native: ReadonlyArray<{ code?: string }>, regions?: 
   const codes = native.flatMap((r) => (r.code ? [r.code] : []));
   return regions?.landIn && codes.length ? { drawnLand: (b) => regions.landIn(b, codes) } : undefined;
 }
+
+/** Round 414: the region the stations beside CHELSA's rain stand in, asked of the map's own shapes. */
+export const gaugeLandOf = (regions?: RegionTester): EnvelopeOptions => (regions?.hasShape?.(GAUGE_REGION) ? { gaugeLand: (lat, lon) => regions.reach(lat, lon, GAUGE_REGION, GAUGE_REACH) <= GAUGE_REACH } : {});
 
 /**
  * The climate's reason where Kew gives the range only as a region wider than TDWG's level-3 units (round eighty-six; the
@@ -680,7 +686,7 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   else if (!verified || !boxes.length) climate = { status: 'none', detail: !verified ? 'native range not verified: no WCVP distribution with native status for this name, so records cannot be told from cultivation and no habitat climate is derived' : wideRangeWords(native) };
   else if (forClimate.length) {
     // Round 301: the maps' fill is told the cells the climate rests on and the records in them (`o.ground`).
-    const land: EnvelopeOptions = { ...drawnLandOf(native, o.regions), ...(o.keepSpot ? { keep: o.keepSpot } : {}), today: now().slice(0, 10) };
+    const land: EnvelopeOptions = { ...drawnLandOf(native, o.regions), ...gaugeLandOf(o.regions), ...(o.keepSpot ? { keep: o.keepSpot } : {}), today: now().slice(0, 10) };
     const sink = o.ground;
     const eo: EnvelopeOptions | undefined = sink ? { ...land, onUsed: (cells, cellOf) => sink({ page: pageId, cells, points: forClimate.map(([lat, lon], i) => ({ lat, lon, key: recs.forClimateRec[i].key, rounded: recs.forClimateRec[i].rounded, withheld: recs.forClimateRec[i].withheld, values: recs.forClimateRec[i].values, search: recs.forClimateRec[i].search, cell: cellOf(lat, lon) })) }) } : land;
     climate = await withCoarse(withPlace(await (o.climate ?? noClimate).envelope(forClimate, eo), o.regions), recs.forCoarse, o);

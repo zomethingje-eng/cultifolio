@@ -29,6 +29,8 @@ export type HabitatMonth = {
   /** Whether the month was moved six months for the reader's hemisphere. */
   moved: boolean;
   m: SheetMonth;
+  /** Round 414: weather stations show this habitat's rain far too high. */
+  high?: true;
   /** The month's turn in the habitat's year, as a sentence, or null. */
   turn: string | null;
 };
@@ -60,7 +62,7 @@ export function habitatMonth(sheet: Pick<Sheet, 'climate' | 'habitatLat'>, reade
     else if (last) turns.push("the last month of its habitat's rains");
   }
   const turn = turns.length ? `${turns.map((t, k) => (k ? t : t[0].toUpperCase() + t.slice(1))).join('; ')}.` : null;
-  return { at, atName: MON[i], south: year.south, moved: shift !== 0, m: months[i], turn };
+  return { at, atName: MON[i], south: year.south, moved: shift !== 0, m: months[i], ...(sheet.climate.gauges === 'high' ? { high: true as const } : {}), turn };
 }
 
 /**

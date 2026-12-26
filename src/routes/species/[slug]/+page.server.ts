@@ -1,4 +1,5 @@
 import { ownSynonyms } from '$core/shown-names';
+import { gaugeWords } from '$core/rain-gauge-words';
 import { coverOf, openingOf } from '$lib/growers/guide';
 import { firstSentences } from '$core/text';
 /** Round 265 (UX-3's round 109, item 6): a guide's opening lines, its first two sentences whole, as the grower wrote them. */
@@ -244,7 +245,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   const kewNo = withKewLinks(key, d.ids, d.links as Record<string, string>);
   const shown: Omit<typeof d, 'occurrences'> & { occurrences: typeof occurrences } = { ...d, name: signed === d.name.scientific ? d.name : { ...d.name, scientific: signed }, ids: kewNo.ids, links: kewNo.links as typeof d.links, occurrences };
   // Related: the rest of the genus, and the species whose habitat climate is nearest (from the index; nothing computed here).
-  const card = (e: Pick<Card, 'key' | 'slug' | 'name' | 'family' | 'common' | 'thumb' | 'credit' | 'open' | 'climate'> & Partial<Pick<Card, 'low' | 'rec' | 'sea' | 'rain' | 'yr' | 'rd'>>) => ({ key: e.key, slug: e.slug, name: signedName(e.key, e.name), family: e.family, common: e.common, thumb: e.thumb, credit: e.credit, open: e.open, climate: e.climate, low: e.low, rec: e.rec, sea: e.sea, rain: e.rain, yr: e.yr, rd: e.rd });
+  const card = (e: Pick<Card, 'key' | 'slug' | 'name' | 'family' | 'common' | 'thumb' | 'credit' | 'open' | 'climate'> & Partial<Pick<Card, 'low' | 'rec' | 'sea' | 'rain' | 'wet' | 'yr' | 'rd'>>) => ({ key: e.key, slug: e.slug, name: signedName(e.key, e.name), family: e.family, common: e.common, thumb: e.thumb, credit: e.credit, open: e.open, climate: e.climate, low: e.low, rec: e.rec, sea: e.sea, rain: e.rain, wet: e.wet, yr: e.yr, rd: e.rd });
   const genus = genusOf(d.name.scientific);
   // The English names by the index's own rule, with the corpus's genera, so the page, its title and its JSON-LD show the name its tile shows (round sixty-one; decision 7).
   const names = englishNames(d.name.vernacular, { genus: d.name.scientific, genera: generaHeld(genera), older: [...(d.name.synonyms ?? []), ...(d.name.kew?.synonyms ?? [])], shared: d.name.shared, wiki: wikiOf(d.summary), page: d.slug }); // the names another species of the genus is given more often, as the index (round eighty-four, D9)
@@ -433,6 +434,8 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
      *  the server draws the bar as it stays; set by the page as it started, it pushed the search field aside. */
     trail: [...(d.name.family ? [{ label: d.name.family, href: `/family/${slugify(d.name.family)}` }] : []), { label: genus, href: `/genus/${slugify(genus)}` }, { label: d.name.scientific }],
     places,
+    /** Round 414: what the weather stations of northern Chile say of this page's rain: the card's line, the sheet's sentences and their sources. */
+    gauge: d.climate.status === 'ok' ? gaugeWords(d.climate) : null,
     ...spots,
     regionSlugs,
     growers,

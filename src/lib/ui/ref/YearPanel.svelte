@@ -13,6 +13,7 @@
   import { yearRain as yearRainOf } from '$climate/year-rain';
   import { fromRecords } from '$core/few-records';
   import { lowNoteOf } from '$core/low-note';
+  import { isHigh, rainTail } from '$core/rain-note';
   import { site as siteStore } from '$lib/ui/site.svelte';
   import type { SiteMonth } from '$climate/site-climate';
   import { readSite, siteReadNow, lensBus, spaceFor, readSpaces, lampOf, viewOf, holdingOf, openWhere, type SpaceIn } from './lens-bus.svelte';
@@ -31,8 +32,8 @@
   import HemiChoice from '$lib/ui/HemiChoice.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[]; south?: boolean } | null;
-  let { months, p10, p90, lat, shift = 0, ask = false, own = false, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, records = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom }: {
-    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; /** Round 380: the year can be moved and the reader has not said where they grow. */ ask?: boolean; /** Round 409: the reader last chose the habitat's own months. */ own?: boolean; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; /** Round 395: the records the climate rests on, said with its lows where they are few. */ records?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
+  let { months, p10, p90, lat, shift = 0, ask = false, own = false, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, high = false, records = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom }: {
+    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; /** Round 380: the year can be moved and the reader has not said where they grow. */ ask?: boolean; /** Round 409: the reader last chose the habitat's own months. */ own?: boolean; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; /** Round 395: the records the climate rests on, said with its lows where they are few. */ records?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; /** Round 414: weather stations show that rain far too high. */ high?: boolean; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
     /** Round 299: the lens bus's count when the page started. The panel's code arrives after the page's (Late.svelte), so
      *  a "Month by month on the year's charts" pressed before it is a send this panel has not seen, and is shown as it
      *  arrives (the coordinator's condition 3). Absent, the count at the panel's own start, as before. */
@@ -200,7 +201,7 @@
    * Its medians are drawn dashed, without bands, each species in its own season: where the typical cells lie in different
    * hemispheres its months are moved six, and the card says so.
    */
-  type Other = { name: string; slug: string; months: M[]; floorC: number | null; mm: number; from: string; lat: number };
+  type Other = { name: string; slug: string; months: M[]; floorC: number | null; mm: number; from: string; high?: boolean; lat: number };
   let spQ = $state('');
   let spHits = $state<Found[]>([]);
   let spOther = $state<Other | 'loading' | 'none' | 'unreached' | null>(null);
@@ -218,9 +219,9 @@
     try {
       const r = await fetch(`/api/dossier/${h.key}`);
       if (!r.ok) { spOther = 'unreached'; return; }
-      const j = (await r.json()) as { climate?: { status?: string; months?: M[]; records?: number; landFraction?: number | null; annualRain?: { p50?: number | null } | null; extremes?: { minP01?: number }; at?: { lat?: number } } };
+      const j = (await r.json()) as { climate?: { status?: string; months?: M[]; records?: number; landFraction?: number | null; annualRain?: { p50?: number | null } | null; gauges?: string | null; extremes?: { minP01?: number }; at?: { lat?: number } } };
       const c = j?.climate;
-      spOther = c?.status === 'ok' && Array.isArray(c.months) && c.months.length === 12 ? { name: h.name, slug: h.slug, months: c.months, floorC: c.extremes?.minP01 ?? null, mm: yearRainOf(c.months, c.annualRain).mm, from: lowNoteOf(c), lat: c.at?.lat ?? 0 } : 'none';
+      spOther = c?.status === 'ok' && Array.isArray(c.months) && c.months.length === 12 ? { name: h.name, slug: h.slug, months: c.months, floorC: c.extremes?.minP01 ?? null, mm: yearRainOf(c.months, c.annualRain).mm, from: lowNoteOf(c), high: isHigh(c), lat: c.at?.lat ?? 0 } : 'none';
     } catch { spOther = 'unreached'; }
   }
   const oth = $derived(lens === 'species' && spOther && typeof spOther === 'object' ? spOther : null);
@@ -231,7 +232,7 @@
   const oRain = $derived(ocol((m) => m.precipMm)), oDli = $derived(oth && oth.months.every((m) => m.dli != null) ? ocol((m) => m.dli) : null);
   const oDays = $derived(oth ? (() => { const d = dayLengths(oth.lat); return Array.from({ length: 12 }, (_, k) => d[(hm(k) + oS) % 12]); })() : null);
   const oRow = (k: string) => (k === 'day' ? oDays : k === 'rh' ? ocol((m) => m.rh) : k === 'vpd' ? ocol((m) => m.vpdKpa) : k === 'wind' ? ocol((m) => m.windMs) : k === 'cloud' ? ocol((m) => m.cloudPct) : null);
-  const spLines = $derived(oth ? speciesLines({ name, other: oth.name, habitat: months, theirs: oth.months, yearMm: annualMm ?? yearRainOf(months).mm, theirYearMm: oth.mm, from: lowNoteOf({ records, landFraction: land }), theirFrom: oth.from, floorC, theirFloorC: oth.floorC, temp: fmtT, mm: (n) => rain(n, units) }) : []);
+  const spLines = $derived(oth ? speciesLines({ name, other: oth.name, habitat: months, theirs: oth.months, yearMm: annualMm ?? yearRainOf(months).mm, theirYearMm: oth.mm, from: lowNoteOf({ records, landFraction: land }), theirFrom: oth.from, high, theirHigh: oth.high, floorC, theirFloorC: oth.floorC, temp: fmtT, mm: (n) => rain(n, units) }) : []);
   const KIND_WORD: Record<string, string> = { greenhouse: 'a greenhouse or cold frame', windowsill: 'a windowsill (or a room, shelf, bench or tray without a lamp)', lights: 'a room, shelf, bench or tray with a lamp' };
   const sm = $derived(Array.isArray(siteData) ? siteData : null);
   const sDay = $derived(sm ? sm.map((m) => T(m.tmax)) : null), sNight = $derived(sm ? sm.map((m) => T(m.tmin)) : null);
@@ -255,7 +256,7 @@
     if (lens === 'windowsill' && sp?.floorRoom && sp.floorC != null) out.push(ranged(ROOM_NIGHT, winterOnly(sp.floorC), (m) => m.tmin)); // its winter months alone (round 210; 80.4)
     return out.filter((x): x is string => !!x);
   });
-  const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, from: lowNoteOf({ records, landFraction: land }), habitatYearMm: annualMm, temp: (c) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
+  const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, from: lowNoteOf({ records, landFraction: land }), habitatYearMm: annualMm, high, temp: (c) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
 
   /**
    * Round 210 (the review hand-off's 80.3): with a comparison on, the reader's own figures for each month, printed where
@@ -546,7 +547,7 @@
         {#if sillT != null}{#each winterCols as w, k (k)}{#if w}<line x1={x(k) - cw / 2} x2={x(k) + cw / 2} y1={y(sillT, tSc, hT)} y2={y(sillT, tSc, hT)} class="heldline sill" />{/if}{/each}{/if}
         {#if coldBelow}{#each coldBelow as b, k (k)}{#if b}<rect x={x(k) - cw * 0.4} y={hT - 6 * u} width={cw * 0.8} height={5 * u} class="belowfloor" />{/if}{/each}{/if}
       </svg>
-      <p class="chartname">Rain, {rainUnit(units)}{#if (lens === 'outdoors' && sRain) || oRain}<span class="key ky"> · dashed bars: {lens === 'species' && oth ? oth.name : 'your location'}</span>{/if}</p>
+      <p class="chartname">Rain, {rainUnit(units)}{rainTail(high)}{#if (lens === 'outdoors' && sRain) || oRain}<span class="key ky"> · dashed bars: {lens === 'species' && oth ? oth.name : 'your location'}</span>{/if}</p>
       <svg viewBox="0 0 {W} {hR}" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
         <rect x={x(sel) - cw / 2} y="0" width={cw} height={hR} class="nowcol" />
         {#each rSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, rSc, hR)} y2={y(t, rSc, hR)} class="grid" /><text x={L - 6} y={y(t, rSc, hR) + 4 * u} text-anchor="end">{tickText(t / rK, rAx.step)}</text>{/each}

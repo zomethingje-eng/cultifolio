@@ -104,7 +104,7 @@ export function seasonAsk(year: Year | null | undefined, readerLat: number | nul
 /** Why the page offers nothing, in the habitat's terms (round 257; OUTSIDE 103, item 2): under 120 mm, or spread rain; null otherwise. */
 export function noOfferWords(year: Year | null | undefined, u: Units = 'metric'): string | null {
   if (!year) return null;
-  if (year.fog || year.none) return `Its habitat has no rainy season to read: ${rain(year.annualMm, u)} of rain in the median year, and one is named only from ${ruleRain(120, u)}. No months are offered from it.`;
+  if (year.fog || year.none) return `Its habitat has no rainy season to read: ${rain(year.annualMm, u)} of rain in the median year${year.high ? ' (reads high)' : ''}, and one is named only from ${ruleRain(120, u)}. No months are offered from it.`;
   if (year.spread) return `At its habitat 70% of the rain takes ${year.growMonths.length} months, so no short rainy season is read. No months are offered from it.`;
   return null;
 }

@@ -19,6 +19,7 @@ import { leadPhotoOf, type Lead } from '$lib/ui/ref/lead-figure';
 import type { BriefIn } from '$lib/ui/ref/brief';
 import { MON } from '$core/runs';
 import { lowNoteOf } from '$core/low-note';
+import { isHigh } from '$core/rain-note';
 
 const DAY = /^\d{4}-\d{2}-\d{2}/;
 
@@ -53,6 +54,8 @@ export interface Today {
   powerDay: string | null;
   rainMm: number;
   rainAcross: boolean;
+  /** Round 414: stations show that rain far too high. */
+  rainHigh?: true;
   /** GBIF's records read, where the page counted them (`funnel`, round 356; GBIF's own total is not what was read); those kept; whether they were tested against Kew's native range. */
   read: number | null;
   kept: number;
@@ -106,6 +109,7 @@ export function todayOf(d: Dossier, date: string, common: string | null = null):
     powerDay: DAY.exec(d.upstream['climate.extremes']?.at ?? d.upstream['climate']?.at ?? '')?.[0] ?? null,
     rainMm: rain.mm,
     rainAcross: rain.cells,
+    ...(isHigh(c) ? { rainHigh: true as const } : {}),
     read: d.occurrences.funnel?.read ?? null,
     kept: c.records,
     wild: !!d.distribution.native.length && d.occurrences.rangeTested !== false && !cultigen,

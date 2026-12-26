@@ -6,6 +6,7 @@
 import { sixAnswers } from './ref/six-answers';
 import { yearLowsOf } from './ref/cold-words';
 import { yearRain } from '$lib/climate/year-rain';
+import { isHigh } from '$core/rain-note';
 import type { SixProps } from './ref/six-props';
 import type { Alike } from '../climate/alike';
 import type { SourceSrc } from './ref/source-line';
@@ -31,6 +32,8 @@ export type PairSide = {
   coldRecord: number | null;
   warmHigh: number;
   rainMm: number;
+  /** Round 414: stations show that rain far too high. */
+  rainHigh?: true;
   light: { min: number; max: number } | null;
   /** The typical spot's place, as the species page names it ("Antofagasta, Chile"); null where the build named none. */
   place: string | null;
@@ -67,6 +70,7 @@ export function pairSide(slug: string, name: string, six: SixProps | null): Pair
     coldRecord: six.extremes?.minAbs ?? null,
     warmHigh: s.heat.warmest.mid,
     rainMm: yearRain(six.months, six.annualRain).mm,
+    ...(isHigh(six) ? { rainHigh: true as const } : {}),
     light: s.light ? { min: s.light.min, max: s.light.max } : null,
     place: six.spotPlace ?? null,
     src: six.src

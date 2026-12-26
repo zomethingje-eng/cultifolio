@@ -8,6 +8,7 @@
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
   import { markWords } from '$lib/ui/ref/photos';
   import { temp, rain } from '$core/units';
+  import { rainTail } from '$core/rain-note';
   import { units } from '$lib/ui/units.svelte';
   import YearChart from './YearChart.svelte';
   import type { Today } from '$lib/server/todays-plant';
@@ -49,7 +50,7 @@
   <ul class="figs" id="front-figs">
     <li class="heat"><b>{t(today.highC)}, a typical {today.month} day's high</b><span>median across the {n(today.places)} place{today.places === 1 ? '' : 's'} it grows wild · CHELSA, 1981 to 2010</span></li>
     <li class="cold"><b>{t(today.low.c)}, the coldest night on record{today.low.note ? `, ${today.low.note}` : ''}</b><span>in {today.low.year}, the lowest of {today.years} years of modelled nights at one typical spot · NASA POWER</span></li>
-    <li class="rain"><b>{rain(today.rainMm, units.current)} of rain in an average year</b><span>{today.turn && year ? `${year} · ` : ''}{today.rainAcross ? 'median across its range' : "the months' medians added"} · CHELSA 1981–2010</span></li>
+    <li class="rain"><b>{rain(today.rainMm, units.current)} of rain in an average year{rainTail(today.rainHigh)}</b><span>{today.turn && year ? `${year} · ` : ''}{today.rainAcross ? 'median across its range' : "the months' medians added"} · CHELSA 1981–2010</span></li>
   </ul>
   <p class="know"><b>How we know:</b> {today.read != null ? `${n(today.read)} published record${today.read === 1 ? '' : 's'} read` : 'Published records'} → {n(today.kept)} records kept{today.wild ? " inside Kew's native range" : ''}, in {n(today.places)} place{today.places === 1 ? '' : 's'} → the climate at those places → this chart</p>
   <p class="all">Every plant with a habitat climate has a page like this: {n(withClimate)} so far.</p>

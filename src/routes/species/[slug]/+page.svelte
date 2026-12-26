@@ -91,6 +91,7 @@
   import { drawNear, drawAll, keepForOffline } from '$lib/map/near';
   import { fewRecords, fewRecordsSentence, tooFewForZone, tooFewWords } from '$core/few-records';
   import { lowNoteOf, lowTail } from '$core/low-note';
+  import { isHigh, rainTail } from '$core/rain-note';
   import { coarseSentence } from '$core/coarse';
   import { rangeCaption, UNITS_NOTE } from '$lib/ui/ref/range-words';
   import { srcWords, count } from '$lib/ui/ref/src-words';
@@ -280,10 +281,12 @@
     const file = (d.name as { kew?: { file?: string } }).kew?.file;
     return { places: data.range?.places + asCultigen, kew: parts.join(', '), src: file ? `Kew, World Checklist of Vascular Plants, file of ${file}` : d.distribution.source };
   });
-  const headIn = $derived({ name: d.name, common: common[0] ?? null, climate: d.climate.status === 'ok' ? { status: 'ok', months: d.climate.months, records: d.climate.records, extremes: d.climate.extremes ?? null, annualRain: d.climate.annualRain ?? null } : { status: unchecked ? 'unchecked' : d.climate.status }, native: d.distribution.native.length, photos: photos.length, summary: !!d.summary, kew: (d.distribution.kew as { lifeform?: string | null; climate?: string | null; area?: string | null } | undefined) ?? null, nativeNames: data.range?.places ? [data.range.places] : [], synonyms, records: d.distribution.native.length && d.occurrences?.rangeTested !== false ? d.occurrences?.nOpenInRange : undefined }); // "in its range" only where a native range was tested (rule 3)
+  /** Round 414: weather stations show this habitat's rain far too high (`$climate/rain-gauges`). */
+  const rainHigh = $derived(isHigh(d.climate as { gauges?: string }));
+  const headIn = $derived({ name: d.name, common: common[0] ?? null, climate: d.climate.status === 'ok' ? { status: 'ok', months: d.climate.months, records: d.climate.records, extremes: d.climate.extremes ?? null, annualRain: d.climate.annualRain ?? null, gauges: d.climate.gauges ?? null } : { status: unchecked ? 'unchecked' : d.climate.status }, native: d.distribution.native.length, photos: photos.length, summary: !!d.summary, kew: (d.distribution.kew as { lifeform?: string | null; climate?: string | null; area?: string | null } | undefined) ?? null, nativeNames: data.range?.places ? [data.range.places] : [], synonyms, records: d.distribution.native.length && d.occurrences?.rangeTested !== false ? d.occurrences?.nOpenInRange : undefined }); // "in its range" only where a native range was tested (rule 3)
   // Round 114 (SPECIES 18 d): "Habitat in brief", and the title and description from the same figures.
   const headCommon = $derived(commonOf(headIn));
-  const briefIn = $derived({ name: d.name.scientific, months: d.climate.status === 'ok' ? d.climate.months : null, annualRain: d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null, extremes: extremesShown && d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, hardiness: extremesShown ? (d.hardiness ?? null) : null, kewClimate: (d.distribution as { kew?: { climate?: string } }).kew?.climate ?? null, native: data.range?.brief, src: d.climate.status === 'ok' ? d.climate.src : null, spot: d.climate.status === 'ok' ? (d.climate.place ?? null) : null, landFraction: extremesShown && d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, few, coarse, noZone: !!zoneWhy, tooFew: fewN });
+  const briefIn = $derived({ name: d.name.scientific, months: d.climate.status === 'ok' ? d.climate.months : null, annualRain: d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null, gauges: rainHigh ? 'high' : null, extremes: extremesShown && d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, hardiness: extremesShown ? (d.hardiness ?? null) : null, kewClimate: (d.distribution as { kew?: { climate?: string } }).kew?.climate ?? null, native: data.range?.brief, src: d.climate.status === 'ok' ? d.climate.src : null, spot: d.climate.status === 'ok' ? (d.climate.place ?? null) : null, landFraction: extremesShown && d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, few, coarse, noZone: !!zoneWhy, tooFew: fewN });
   // Round 115 (SPECIES 18 b): "What it is" in the header, and the chips.
   let whatOpen = $state(false);
   let namesOpen = $state(false);
@@ -640,7 +643,7 @@
   }
   // The site once loaded; before that (and on the server) the hemisphere cookie, so a southern grower never sees northern months first.
   const readerLat = $derived(readerLatOf(data.hemiLat));
-  const sheetIn = $derived({ readerLat, records: d.climate.status === 'ok' ? d.climate.records : null, landFraction: d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, scientific: d.name.scientific, climateStatus: unchecked ? ('unchecked' as const) : d.climate.status, family: d.name.family, months: d.climate.status === 'ok' ? d.climate.months : null, p10: d.climate.status === 'ok' ? d.climate.p10 : null, p90: d.climate.status === 'ok' ? d.climate.p90 : null, annualP10: d.climate.status === 'ok' ? (d.climate.annualRain?.p10 ?? null) : null, annualP90: d.climate.status === 'ok' ? (d.climate.annualRain?.p90 ?? null) : null, annualP50: d.climate.status === 'ok' ? (d.climate.annualRain?.p50 ?? null) : null, extremes: d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, extremesStatus: d.climate.status === 'ok' ? d.climate.extremesStatus : null, extremesLapse: d.climate.status === 'ok' ? (d.climate.extremesLapse ?? null) : null, lat: habitatLatOf(d), units: u, kew: d.distribution.kew ?? null });
+  const sheetIn = $derived({ readerLat, records: d.climate.status === 'ok' ? d.climate.records : null, landFraction: d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, scientific: d.name.scientific, climateStatus: unchecked ? ('unchecked' as const) : d.climate.status, family: d.name.family, months: d.climate.status === 'ok' ? d.climate.months : null, p10: d.climate.status === 'ok' ? d.climate.p10 : null, p90: d.climate.status === 'ok' ? d.climate.p90 : null, annualP10: d.climate.status === 'ok' ? (d.climate.annualRain?.p10 ?? null) : null, annualP90: d.climate.status === 'ok' ? (d.climate.annualRain?.p90 ?? null) : null, annualP50: d.climate.status === 'ok' ? (d.climate.annualRain?.p50 ?? null) : null, gauges: rainHigh ? 'high' : null, extremes: d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, extremesStatus: d.climate.status === 'ok' ? d.climate.extremesStatus : null, extremesLapse: d.climate.status === 'ok' ? (d.climate.extremesLapse ?? null) : null, lat: habitatLatOf(d), units: u, kew: d.distribution.kew ?? null });
   const sheet = $derived(cultivationSheet(sheetIn));
   // Round 201 (the review hand-off's 81; decision 10): searches of the sites where growers write, chosen by rule from Kew's family and words and the native range.
   const writeSites = $derived(growersSites({ family: d.name.family, lifeform: d.distribution.kew?.lifeform, climate: d.distribution.kew?.climate, native: d.distribution.native }, d.name.scientific));
@@ -728,7 +731,7 @@
   const gReports = $derived(data.growers?.cards?.length ?? 0);
   const gGuide = $derived(!!data.growers?.guide);
   /** Round 161 (the look hand-off's 55 d): the habitat's figures set beside three of the growers' tiles; none without a climate. */
-  const growHabitat = $derived(d.climate.status === 'ok' ? { rain: rain(d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0), u), fog: (d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0)) < FOG_RAIN_MM, low: d.climate.extremes ? `${temp(d.climate.extremes.minAbs, u, 1)}${lowTail(d.climate.records, isPartSea(d.climate.landFraction))}` : null, years: d.climate.extremes?.years ?? null , read: ((l) => (l ? sourceLineText(l) : undefined))(sourceLineOf(sixPropsOf(d)?.src)) } : null);
+  const growHabitat = $derived(d.climate.status === 'ok' ? { rain: rain(d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0), u), high: rainHigh, fog: (d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0)) < FOG_RAIN_MM, low: d.climate.extremes ? `${temp(d.climate.extremes.minAbs, u, 1)}${lowTail(d.climate.records, isPartSea(d.climate.landFraction))}` : null, years: d.climate.extremes?.years ?? null , read: ((l) => (l ? sourceLineText(l) : undefined))(sourceLineOf(sixPropsOf(d)?.src)) } : null);
   /** Round 160: the genus's species that hold a habitat climate, for the band on a page with none. */
   const genusClimate = $derived(data.genusClimate ? { name: genusName, n: data.genusClimate, href: '#s-related' } : null);
   const genusExcerpt = $derived(data.genusRecord?.summary ? firstSentences(data.genusRecord.summary.text, 3) : null);
@@ -1017,7 +1020,7 @@
       <FollowButton slug={d.slug} name={d.name.scientific} gbifKey={d.ids.gbif} />
       <CompareButton slug={d.slug} name={d.name.scientific} />
       {#if !sowFirst}{@render sow()}{/if}
-      {#if d.climate.status === 'ok'}<ShareCard input={{ units: u, name: d.name.scientific, family: d.name.family, origin: d.distribution.native.map((r) => unitName(r.name)), slug: d.slug, cells: d.climate.cells, areas: !!coarse, south: sheet.year?.south, records: d.climate.records, landFraction: d.climate.landFraction ?? null, climate: { months: d.climate.months, p10: d.climate.p10, p90: d.climate.p90, cells: d.climate.cells, extremes: d.climate.extremes ?? null }, extremesStatus: d.climate.extremesStatus ?? null, extremesLapse: d.climate.extremesLapse ?? null, annualRain: d.climate.annualRain ?? null }} />{/if}
+      {#if d.climate.status === 'ok'}<ShareCard input={{ units: u, name: d.name.scientific, family: d.name.family, origin: d.distribution.native.map((r) => unitName(r.name)), slug: d.slug, cells: d.climate.cells, areas: !!coarse, south: sheet.year?.south, records: d.climate.records, landFraction: d.climate.landFraction ?? null, climate: { months: d.climate.months, p10: d.climate.p10, p90: d.climate.p90, cells: d.climate.cells, extremes: d.climate.extremes ?? null }, extremesStatus: d.climate.extremesStatus ?? null, extremesLapse: d.climate.extremesLapse ?? null, annualRain: d.climate.annualRain ?? null, gauges: d.climate.gauges ?? null }} />{/if}
     </span>
   {/snippet}
   <div class="spgrid">
@@ -1087,7 +1090,7 @@
     <div class="sixw">
       {#if glance}
         <!-- Round 194: the six's figures by one reading of the record (`sixPropsOf`), as the front page draws its lead's. -->
-        <HabitatLine {...sixPropsOf(d)!} trust={trust} {source} places={data.places} recordHref="#s-facts" back="/species/{d.slug}" year={sheet.year} {readerLat} units={u} fewHref="#few-records" href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} besideHref="#set-beside" />
+        <HabitatLine {...sixPropsOf(d)!} trust={trust} {source} places={data.places} gauge={data.gauge} recordHref="#s-facts" back="/species/{d.slug}" year={sheet.year} {readerLat} units={u} fewHref="#few-records" href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} besideHref="#set-beside" />
       {:else}
         <!-- No habitat climate: the band says the state and why, in the Climate section's words (round 103; rule 2). -->
         <HabitatLine months={[]} units={u} state={d.climate.status === 'pending' ? 'pending' : 'none'} why={climWhy} genus={genusClimate} />
@@ -1275,14 +1278,14 @@
     {#if coarse}<p class="notice small" id="coarse-records">{coarseSentence(coarse, d.climate.records)} <a class="help" href="/about/how#coarse">The rule</a>.</p>{/if}<!-- round 108 -->
     {#if few}<p class="notice small" id="few-records">{fewRecordsSentence(few, kewArea)} <a class="help" href="/about/how#few">The rule</a>.</p>{/if}<!-- linked to its rule, as the other notices are (round eighty-six; review P's P11) -->
     <!-- Round 118 (SPECIES 19): the year panel, three charts and four thin rows on one month axis, Chart | Table, the halves. -->
-    <Late name="YearPanel" props={() => ({ months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, lat: okClimate().at.lat, shift: myShift, ask: askSide, own: ownMonths, floorC: okClimate().extremes?.minP01 ?? null, yearLowC: meanOfLows(okClimate().extremes?.lows), alike: okClimate().alike ?? null, land: okClimate().landFraction ?? null, annualMm: okClimate().annualRain?.p50 ?? null, records: okClimate().records, units: u, year: sheet.year ?? null, dossierKey: d.key, name: d.name.scientific, src: `CHELSA V2.1, 1981–2010; ${count(okClimate().cells)} ${coarse ? 'areas' : 'cells'}`, plants: mine, slug: d.slug, busFrom })} />
+    <Late name="YearPanel" props={() => ({ months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, lat: okClimate().at.lat, shift: myShift, ask: askSide, own: ownMonths, floorC: okClimate().extremes?.minP01 ?? null, yearLowC: meanOfLows(okClimate().extremes?.lows), alike: okClimate().alike ?? null, land: okClimate().landFraction ?? null, annualMm: okClimate().annualRain?.p50 ?? null, high: rainHigh, records: okClimate().records, units: u, year: sheet.year ?? null, dossierKey: d.key, name: d.name.scientific, src: `CHELSA V2.1, 1981–2010; ${count(okClimate().cells)} ${coarse ? 'areas' : 'cells'}`, plants: mine, slug: d.slug, busFrom })} />
     {#if glance && sheet.year}
       <!-- One line on whose months are shown (round 158). -->
       <p class="small muted yhemi" id="year-hemi">{#if !sheet.year.shiftable}The habitat's own months: it lies too near the equator, or its warmth changes too little, for them to be moved to your hemisphere.{:else if askSide}The habitat's own months ({sheet.year.south ? 'southern' : 'northern'} hemisphere){ownMonths ? ', as you last chose. "My months" above asks which hemisphere you grow in.' : '.'}{#if !ownMonths}{' '}<HemiChoice />{/if}{:else}{myShift && ownMonths ? `The habitat's own months (${sheet.year.south ? 'southern' : 'northern'} hemisphere), as you last chose. "My months" above moves the charts six months, into yours.` : myShift ? 'Your hemisphere is not the habitat\'s, so the charts are moved six months, into yours. "Its months" above shows the habitat\'s own, and "Show in my months" turned off does so in the folded chart.' : 'Your hemisphere is the habitat\'s, so its months are yours.'}{' '}{#if readerFrom === 'site'}Your hemisphere from your location.{:else if readerFrom === 'cookie'}Your hemisphere as this device keeps it.{:else if readerFrom === 'places'}Your hemisphere from your spaces.{:else}<HemiChoice />{/if}{/if}</p>
     {/if}
     <details class="figures" id="one-chart-fold">
       <summary>The year as one chart</summary>
-    <Late name="Climograph" props={() => ({ name: d.name.scientific, south: sheet.year?.south ?? null, shift: myShift, ask: askSide, own: ownMonths, climate: { areas: !!coarse, months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, cells: okClimate().cells, extremes: okClimate().extremes ?? null, lowNote: lowNoteOf(okClimate()) } })} /><!-- named: round fifty-eight; the accessibility review; its calendar named, round sixty -->
+    <Late name="Climograph" props={() => ({ name: d.name.scientific, south: sheet.year?.south ?? null, shift: myShift, ask: askSide, own: ownMonths, climate: { areas: !!coarse, months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, cells: okClimate().cells, extremes: okClimate().extremes ?? null, lowNote: lowNoteOf(okClimate()), rainNote: rainTail(rainHigh) } })} /><!-- named: round fifty-eight; the accessibility review; its calendar named, round sixty -->
     </details>
     {#if glance}
       <!-- The year's reading by the rain and temperature rules, and the months of rain, in a fold (round 158). -->
@@ -1447,7 +1450,7 @@
       {#await import('$lib/ui/ref/GrowingPanels.svelte')}
         <div class="gp-wait" aria-hidden="true"></div>
       {:then { default: GrowingPanels }}
-        <GrowingPanels months={d.climate.months} lat={d.climate.at.lat} floorC={d.climate.extremes?.minP01 ?? null} yearLowC={meanOfLows(d.climate.extremes?.lows)} alike={d.climate.alike ?? null} land={d.climate.landFraction ?? null} annualMm={d.climate.annualRain?.p50 ?? null} records={d.climate.records} units={u} plants={mine} slug={d.slug} />
+        <GrowingPanels months={d.climate.months} lat={d.climate.at.lat} floorC={d.climate.extremes?.minP01 ?? null} yearLowC={meanOfLows(d.climate.extremes?.lows)} alike={d.climate.alike ?? null} land={d.climate.landFraction ?? null} annualMm={d.climate.annualRain?.p50 ?? null} high={rainHigh} records={d.climate.records} units={u} plants={mine} slug={d.slug} />
       {/await}
     {/if}
     {#if sheetCards.length}

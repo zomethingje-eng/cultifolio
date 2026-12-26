@@ -10,8 +10,9 @@
 import { temp, rain, type Units } from '$core/units';
 import { SEASON_HEAD, isSeasonKey } from '$core/season-key';
 import { lowTail } from '$core/low-note';
+import { rainTail } from '$core/rain-note';
 
-export interface RowEntry { climate?: string; low?: number; /** Round 395: the records its climate rests on, said after the low where they are too few for a zone. */ rec?: number; /** Round 398: its weather cell is part sea (`IndexEntry.sea`), so the low reads warm. */ sea?: boolean | 1; rain?: number; yr?: unknown; origin?: readonly string[]; photos?: number }
+export interface RowEntry { climate?: string; low?: number; /** Round 395: the records its climate rests on, said after the low where they are too few for a zone. */ rec?: number; /** Round 398: its weather cell is part sea (`IndexEntry.sea`), so the low reads warm. */ sea?: boolean | 1; rain?: number; /** Round 414: stations show that rain far too high (`IndexEntry.wet`). */ wet?: boolean | 1; yr?: unknown; origin?: readonly string[]; photos?: number }
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
@@ -19,7 +20,7 @@ export function rowFigures(e: RowEntry, u: Units): string {
   if (e.climate === 'ok') {
     return [
       typeof e.low === 'number' ? `record low ${temp(e.low, u, 1)}${lowTail(e.rec, e.sea)}` : '',
-      typeof e.rain === 'number' ? `${rain(e.rain, u)} of rain a year` : '',
+      typeof e.rain === 'number' ? `${rain(e.rain, u)} of rain a year${rainTail(e.wet)}` : '',
       isSeasonKey(e.yr) ? lower(SEASON_HEAD[e.yr]) : ''
     ].filter(Boolean).join(' · ');
   }

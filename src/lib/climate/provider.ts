@@ -24,6 +24,7 @@ import { yearLows } from './year-lows';
 import { alikeSpan, atHeight, mostTypical, type Alike, type SquareLow, type TypicalPlace } from './alike';
 import { meanOfLows } from '$dossier/hardiness';
 import { quantile } from '$core/extremes';
+import { gaugesOf } from './rain-gauges';
 import { r1 } from '$core/num';
 import { areaRadiusM, coarseRegionOf, COARSE_KM, COARSE_NO_FLOOR } from '$core/coarse';
 
@@ -376,7 +377,9 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
       const ecoregions = o.ecoregions ? { ...tallyEcoregions(used.map((c) => c.id), o.ecoregions), map: o.ecoregions.label } : undefined;
       // Round 301: the same cells to the maps' fill (`ground.ts`), with the rule that places a point on them.
       opts?.onUsed?.(used.map((c) => c.id), (lat, lon) => cellOf(h, lat, lon).id);
-      return { status: 'ok', cells: used.length, records, cell: typical.id, ...(chosen ? { chosen } : {}), ...(span ? { alike: span } : {}), ...(points.some((p) => p[2]) ? { admitted, ...(edge.length ? { edge } : {}) } : {}), at: { lat: +typical.lat.toFixed(3), lon: +typical.lon.toFixed(3) }, months, p10, p90, annualRain, extremes, extremesStatus, ...(hemispheres ? { hemispheres } : {}), ...(sea ? { seaCells: sea } : {}), landFraction: r2(landFraction), ...spreadOf(used), ...(ecoregions ? { ecoregions } : {}), src };
+      // Round 414: what the stations of northern Chile say of CHELSA's rain where the cells lie among them, or that none stands there.
+      const gauges = opts?.gaugeLand ? gaugesOf(used, opts.gaugeLand) : null;
+      return { status: 'ok', cells: used.length, records, cell: typical.id, ...(chosen ? { chosen } : {}), ...(span ? { alike: span } : {}), ...(points.some((p) => p[2]) ? { admitted, ...(edge.length ? { edge } : {}) } : {}), at: { lat: +typical.lat.toFixed(3), lon: +typical.lon.toFixed(3) }, months, p10, p90, annualRain, extremes, extremesStatus, ...(hemispheres ? { hemispheres } : {}), ...(sea ? { seaCells: sea } : {}), landFraction: r2(landFraction), ...spreadOf(used), ...(gauges ? { gauges } : {}), ...(ecoregions ? { ecoregions } : {}), src };
     },
     async coarse(points): Promise<Climate> {
       // Round 108 (`$core/coarse`; docs/PLAN-108.md): each record placed only to within 30 km is read as an area, the mean

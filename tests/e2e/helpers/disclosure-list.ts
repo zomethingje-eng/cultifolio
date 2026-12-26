@@ -29,7 +29,7 @@ export const DISCLOSURES: Disclosure[] = [
   // Round 108: one more, the climate from records placed only to within 30 km (#coarse): 47.
   // Round 135: one more, the published papers' rules (#papers): 49.
   // Round 196: /about/how#coverage's fold, why coverage is thin, makes 51.
-  ...Array.from({ length: 51 }, (_, n) => ({ file: 'src/routes/about/how/+page.svelte', cls: 'full in-full', at: 'how', sel: `details.full.in-full >> nth=${n}` })),
+  ...Array.from({ length: 52 }, (_, n) => ({ file: 'src/routes/about/how/+page.svelte', cls: 'full in-full', at: 'how', sel: `details.full.in-full >> nth=${n}` })),
   ...Array.from({ length: 13 }, (_, n) => ({ file: 'src/routes/about/formats/+page.svelte', cls: 'full in-full', at: 'formats', sel: `details.full.in-full >> nth=${n}` })),
   // Round 210 (80): the rule-read cards fold under one line below Growing it's panels; a card is pressed with that fold open.
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'byrule', at: 'species', sel: 'details#year-by-rule' },

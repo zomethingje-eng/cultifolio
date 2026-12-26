@@ -49,6 +49,7 @@ export function columns(built: string | null): Column[] {
     { head: 'record_low_reads_warm', meaning: "yes where the weather cell the record low is read in is under 80% land: the sea keeps its nights warmer than the land's, so the low is likely too mild. Empty elsewhere", source: "As record_low_c, and the cell's share of land counted on NOAA's ETOPO 2022 map", asOf: b },
     { head: 'record_count', meaning: "The records the habitat climate rests on: GBIF records in the native range placed to within 10 km (or, where the page says so, 30 km). Empty where the page has no habitat climate, or the index was built before round 180", source: 'GBIF occurrence records, as the species page names the download', asOf: b },
     { head: 'rain_mm_year', meaning: "The rain a year in the habitat, whole millimetres, as the species page's rain card gives it. Empty where the page has no habitat climate", source: 'CHELSA V2.1, 1981–2010 (Karger et al.), CC0', asOf: b },
+    { head: 'rain_reads_high', meaning: "yes where weather stations show CHELSA's rain to be more than twice what falls: the north of Chile, to 23.9 degrees south, where all 11 stations read say so. Empty elsewhere", source: "As rain_mm_year, beside the normals of Chile's environment ministry and weather service", asOf: b },
     { head: 'rain_season', meaning: "The habitat year's season in the species page's words (Wet summers, Wet winters, Rain spread, Rainy season, Wet, freezing winters, Little rain, No season to read). Empty where the page has no habitat climate", source: 'Worked out from CHELSA V2.1 by the rule /about/how gives', asOf: b },
     // Round 202 (the review hand-off's 77.2 and 77.3): three columns more, each with its meaning, source and day (rule 1).
     { head: 'coldest_month_night_c', meaning: "The habitat's coldest month's mean nightly low, in degrees Celsius to a tenth: the lowest of the twelve monthly mean nights of the habitat's median year, as the species page's chart gives it. A month's mean, not a record low, and never merged with record_low_c. Empty where the page has no habitat climate, and the whole column where this build of the index holds none", source: 'CHELSA V2.1, 1981–2010 (Karger et al.), CC0', asOf: b },
@@ -64,7 +65,7 @@ export function browseCsv(p: Prepared, rows: readonly number[], built: string | 
   const t: BrowseTable = p.t;
   const out: string[] = [BOM + csvLine(columns(built).map((c) => c.head))];
   const nights = nightsOf(t);
-  const seas = new Set(t.sea ?? []);
+  const seas = new Set(t.sea ?? []), wets = new Set(t.wet ?? []);
   const grpOf = (i: number) => { const k = t.grp?.length === t.n ? LETTER_GROUP[t.grp[i]] : undefined; return k ? ARCH[k].lab : null; };
   const lifeOf = (i: number) => { const k = t.life?.length === t.n ? t.life[i] : -1; return k >= 0 ? t.lifes?.[k] ?? null : null; };
   for (const i of rows) {
@@ -85,6 +86,7 @@ export function browseCsv(p: Prepared, rows: readonly number[], built: string | 
       seas.has(i) && lowAt(p.lows, i) != null ? 'yes' : null,
       h.rec,
       h.rain,
+      wets.has(i) && h.rain != null ? 'yes' : null,
       h.yr ? SEASON_HEAD[h.yr] : null,
       lowAt(nights, i),
       grpOf(i),

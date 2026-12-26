@@ -41,6 +41,8 @@ export interface ViewItem {
   rec?: number;
   /** Round 398 (the reviewer's reply 103): its record low was read in a weather cell part sea, so it is said to read warm. */
   sea?: boolean;
+  /** Round 414: stations show its rain a year to be far too high, so it is said to read high. */
+  wet?: boolean;
   /** Round 202 (77.3): the habitat's coldest month's mean night, °C; null for none; absent where the table holds no such column. */
   night?: number | null;
   thumb?: string;

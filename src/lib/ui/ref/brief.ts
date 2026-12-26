@@ -24,6 +24,7 @@ import { temp, rain, rainSay, ruleRain, type Units } from '$core/units';
 import { usdaRead } from '$dossier/hardiness';
 import { tooFewWords } from '$core/few-records';
 import { lowNote } from '$core/low-note';
+import { isHigh, rainTail, READS_HIGH } from '$core/rain-note';
 import { yearLowsOf } from './cold-words';
 
 type Month = { tmax: number; tmin: number; precipMm: number };
@@ -31,6 +32,8 @@ export interface BriefIn {
   name: string;
   months: readonly Month[] | null;
   annualRain?: { p50?: number | null } | null;
+  /** Round 414: `high` where stations show that rain far too high; it is said at the figure. */
+  gauges?: string | null;
   /** The daily extremes as the page shows them (null where none are shown: not read, set aside, or failed). */
   extremes?: { minP01: number; minAbs: number; maxP99: number; years: number; frostDaysPerYear: number; frostNights?: number; lows?: { from: number; t: ReadonlyArray<number | null> } } | null;
   hardiness?: { usda?: { meanC: number } | null; rhs?: { band: string } | null } | null;
@@ -151,8 +154,8 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
     const dry = m.filter((x) => x.precipMm < 5).length;
     const how = across ? ' at the median across its range' : ', its monthly medians added';
     // Round 182 (68.21, 68.40): "inches" in full, and the dry-month rule's threshold in the reader's unit with its own figure.
-    if (!opened) { opener(); opened = true; say(' gets '); fig(`${rainSay(mm, u)}`); say(` of rain a year${how}`); }
-    else { say('Rain is '); fig(`${rainSay(mm, u)} a year`); say(how); }
+    if (!opened) { opener(); opened = true; say(' gets '); fig(`${rainSay(mm, u)}`); say(` of rain a year${how}${isHigh(b) ? ` (${READS_HIGH})` : ''}`); }
+    else { say('Rain is '); fig(`${rainSay(mm, u)} a year`); say(`${isHigh(b) ? ` (${READS_HIGH})` : ''}${how}`); }
     if (dry) say(`, and ${dry} month${dry === 1 ? '' : 's'} bring${dry === 1 ? 's' : ''} under ${ruleRain(5, u)}`);
     say('. ');
     src(chelsa);
@@ -219,7 +222,7 @@ export function briefDescription(b: BriefIn, u: Units): string | null {
     const across = b.annualRain?.p50 != null;
     const mm = across ? b.annualRain!.p50! : m.reduce((s, x) => s + x.precipMm, 0);
     // The monthly medians added are the median year's total, and said so (round sixty-seven; triage-66 N11).
-    wet = across ? `${rainSay(mm, u)} of rain a year (CHELSA)` : `${rainSay(mm, u)} of rain in the median year (CHELSA)`;
+    wet = across ? `${rainSay(mm, u)} of rain a year (CHELSA${rainTail(isHigh(b))})` : `${rainSay(mm, u)} of rain in the median year (CHELSA)`;
   }
   const line = (xs: Array<string | null>) => `${b.name} in habitat: ${xs.filter(Boolean).join('; ')}.`;
   const tries = [[head, coldFull, wet], [head, coldShort, wet], [head, coldFull], [head, coldShort], [head, wet], [head]];

@@ -49,6 +49,8 @@ export interface BrowseTable {
   low?: Array<number | null>;
   /** Round 376: the places whose record low was read in a weather cell part sea (`IndexEntry.sea`). Absent in a table written before. */
   sea?: number[];
+  /** Round 414: the places whose rain a year stations show to be far too high (`IndexEntry.wet`). Absent in a table written before. */
+  wet?: number[];
   /**
    * Round 412: where each record low was read (`IndexEntry.spot`): every state or province once, and each species' place in
    * it, -1 where none is held. Absent in a table written before, or of an index that holds none: the page says nothing of it.
@@ -120,10 +122,10 @@ const CLIMATE: Record<string, string> = { ok: 'o', none: 'n', pending: 'p', refu
 export const climateOfLetter = (c: string): string => ({ o: 'ok', n: 'none', p: 'pending', r: 'refused' })[c] ?? '';
 
 /** The table of an index, in its order. Pure: the build and the Worker write the same table of the same index. */
-export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbif' | 'slug' | 'name' | 'common' | 'family' | 'origin' | 'climate' | 'grown' | 'changed' | 'low' | 'sea' | 'spot' | 'rec' | 'rain' | 'yr' | 'night' | 'group' | 'life' | 'rd'> & Partial<Pick<IndexEntry, 'photos'>>>): BrowseTable {
+export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbif' | 'slug' | 'name' | 'common' | 'family' | 'origin' | 'climate' | 'grown' | 'changed' | 'low' | 'sea' | 'wet' | 'spot' | 'rec' | 'rain' | 'yr' | 'night' | 'group' | 'life' | 'rd'> & Partial<Pick<IndexEntry, 'photos'>>>): BrowseTable {
   const families: string[] = [], famAt = new Map<string, number>();
   const origins: string[] = [], orAt = new Map<string, number>();
-  const t: BrowseTable = { v: 1, n: index.length, name: [], key: [], gbif: [], slug: {}, common: [], families, family: [], origins, origin: [], climate: '', grown: [], changed: [], low: [], sea: [], rec: [], rain: [], yr: '', night: [], rd: [], rdTo: {}, grp: '', lifes: [], life: [] };
+  const t: BrowseTable = { v: 1, n: index.length, name: [], key: [], gbif: [], slug: {}, common: [], families, family: [], origins, origin: [], climate: '', grown: [], changed: [], low: [], sea: [], wet: [], rec: [], rain: [], yr: '', night: [], rd: [], rdTo: {}, grp: '', lifes: [], life: [] };
   let yr = '', grp = '', ph = '';
   const lifeAt = new Map<string, number>();
   const spots: string[] = [], spot: number[] = [], spAt = new Map<string, number>();
@@ -142,6 +144,7 @@ export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbi
     t.changed.push(typeof e.changed === 'number' && Number.isInteger(e.changed) && e.changed > 0 ? e.changed : 0);
     t.low!.push(typeof e.low === 'number' && Number.isFinite(e.low) ? Math.round(e.low * 10) / 10 : null);
     if (e.sea) t.sea!.push(i);
+    if (e.wet) t.wet!.push(i);
     if (e.spot) { let k = spAt.get(e.spot); if (k === undefined) { spAt.set(e.spot, (k = spots.length)); spots.push(e.spot); } spot.push(k); } else spot.push(-1);
     t.rec!.push(typeof e.rec === 'number' && Number.isInteger(e.rec) && e.rec > 0 ? e.rec : 0);
     t.rain!.push(typeof e.rain === 'number' && Number.isFinite(e.rain) && e.rain >= 0 ? Math.round(e.rain) : -1);
@@ -204,6 +207,7 @@ export function isBrowseTable(x: unknown, species?: number): x is BrowseTable {
     && !!t.slug && typeof t.slug === 'object'
     // Round eighty-seven (C5): the column is optional, a table written before has none; one present is whole.
     && (t.low === undefined || (Array.isArray(t.low) && t.low.length === n && t.low.every((x) => x === null || (typeof x === 'number' && Number.isFinite(x)))))
+    && (t.wet === undefined || (Array.isArray(t.wet) && t.wet.every((x) => Number.isInteger(x) && x >= 0 && x < n)))
     && (t.sea === undefined || (Array.isArray(t.sea) && t.sea.every((x) => Number.isInteger(x) && x >= 0 && x < n)))
     && (t.spot === undefined || (isInts(t.spot, n) && Array.isArray(t.spots)));
 }

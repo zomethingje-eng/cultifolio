@@ -534,9 +534,9 @@
     const shift = `shifted to ${from === 'space' ? 'this space' : from === 'site' ? 'your location' : from === 'choice' ? 'your hemisphere, as you said' : "your spaces' hemisphere"}: ${here}`;
     // The median year's total, named as that: the species page's glance card shows the median of the cells' own yearly
     // totals, a different figure (round sixty-three; the fix pass, R2 1).
-    if (y.none) return { label: 'No season to read', note: `${rain(y.annualMm, u)} of rain in the median year and a flat temperature curve (${deltaT(y.rangeT, u)} of range): no rainy season and no cooler half (CHELSA).` };
+    if (y.none) return { label: 'No season to read', note: `${rain(y.annualMm, u)} of rain in the median year${y.high ? ' (reads high)' : ''} and a flat temperature curve (${deltaT(y.rangeT, u)} of range): no rainy season and no cooler half (CHELSA).` };
     const same = !y.shiftable ? 'not shifted: no thermal season to reverse' : hereLat == null ? "the habitat's own months until you say which hemisphere you grow in" : (hereLat < 0) === y.south ? 'the same here' : shift;
-    if (y.fog) return { label: 'No rainy season to read', note: `${rain(y.annualMm, u)} of rain in the median year; the temperature rule's cooler six months ${home}, ${same} (CHELSA).` };
+    if (y.fog) return { label: 'No rainy season to read', note: `${rain(y.annualMm, u)} of rain in the median year${y.high ? ' (reads high)' : ''}; the temperature rule's cooler six months ${home}, ${same} (CHELSA).` };
     if (y.spread) return { label: 'Rain spread, no season', note: `70% of the rain takes ${y.growMonths.length} months, ${home} (CHELSA).` };
     if (y.flat) return { label: `Rain ${home}, flat temperature`, note: `a sharp rainy season in a temperature curve that moves ${deltaT(y.rangeT, u)}; ${same} (CHELSA).` };
     if (y.grow === 'even') return { label: `Rain ${home}, neither winter nor summer`, note: `the wet season sits at the year's mean temperature; ${same} (rain rule, CHELSA).` };
@@ -1622,7 +1622,7 @@
       <div class="mtiles">
         <div class="mt heat"><span>Days</span><b>{temp(thisMonth.m.tmax, u, 1)}</b></div>
         <div class="mt cold"><span>Nights</span><b>{temp(thisMonth.m.tmin, u, 1)}</b></div>
-        <div class="mt rain"><span>Rain</span><b>{rain(thisMonth.m.precipMm, u)}</b></div>
+        <div class="mt rain"><span>Rain</span><b>{rain(thisMonth.m.precipMm, u)}</b>{#if thisMonth.high}<span class="small faint">reads high</span>{/if}</div>
       </div>
       <p class="small muted">CHELSA V2.1, 1981–2010, the median month across the habitat's grid cells{#if dossier?.src?.climateDay}, {readWords(dossier.src.climateDay)}{/if}. <a class="tap" href="/species/{speciesHref}#year-readout">Its year at the habitat</a></p>
     </section>

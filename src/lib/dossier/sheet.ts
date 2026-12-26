@@ -19,7 +19,7 @@ export type SheetMonth = { tmax: number; tmin: number; tmean: number; precipMm: 
  */
 export type SetAside = { minAbs: number; minP01?: number; lapseAppliedM?: number };
 export type SheetClimate =
-  | { status: 'ok'; cells: number; records: number; /** Round 376: where the weather cell is part sea (`isPartSea`). */ landFraction?: number; at: { lat: number }; months: SheetMonth[]; p10: Pick<SheetMonth, 'tmin' | 'dli'>[]; p90: Pick<SheetMonth, 'tmin' | 'dli'>[]; extremes?: Ok['extremes']; /** Round 374: what the other typical places read, for the comparison on a plant's own page. */ alike?: Ok['alike']; extremesStatus?: Ok['extremesStatus']; extremesLapse?: SetAside }
+  | { status: 'ok'; cells: number; records: number; /** Round 376: where the weather cell is part sea (`isPartSea`). */ landFraction?: number; /** Round 414: `high` where stations show the rain far too high. */ gauges?: 'high'; at: { lat: number }; months: SheetMonth[]; p10: Pick<SheetMonth, 'tmin' | 'dli'>[]; p90: Pick<SheetMonth, 'tmin' | 'dli'>[]; extremes?: Ok['extremes']; /** Round 374: what the other typical places read, for the comparison on a plant's own page. */ alike?: Ok['alike']; extremesStatus?: Ok['extremesStatus']; extremesLapse?: SetAside }
   | { status: 'pending' | 'none' | 'refused'; detail?: string };
 export type Sheet = {
   /** The page's id (round seventy-eight). */
@@ -92,7 +92,7 @@ export function sheetOf(stored: Dossier, thumb?: string, credit?: string): Sheet
     centroid: d.centroid ? { lat: d.centroid.lat } : null,
     habitatLat: habitatLatOf(d), // round 180 (68): the climate's typical cell first, the map's marker only without a climate
     climate: c.status === 'ok'
-      ? { status: 'ok', cells: c.cells, records: c.records, ...(isPartSea(c.landFraction) ? { landFraction: c.landFraction } : {}), at: { lat: c.at.lat }, months: slimYear(c.months), p10: slimSpan(c.p10), p90: slimSpan(c.p90), ...(c.extremes ? { extremes: c.extremes } : {}), ...(c.extremes?.lows && c.alike ? { alike: c.alike } : {}), ...(c.extremesStatus && c.extremesStatus !== 'ok' ? { extremesStatus: c.extremesStatus } : {}), ...(c.extremesStatus === 'lapse' && c.extremesLapse ? { extremesLapse: { minAbs: c.extremesLapse.minAbs, minP01: c.extremesLapse.minP01, ...(c.extremesLapse.lapseAppliedM != null ? { lapseAppliedM: c.extremesLapse.lapseAppliedM } : {}) } } : {}) }
+      ? { status: 'ok', cells: c.cells, records: c.records, ...(isPartSea(c.landFraction) ? { landFraction: c.landFraction } : {}), ...(c.gauges === 'high' ? { gauges: 'high' as const } : {}), at: { lat: c.at.lat }, months: slimYear(c.months), p10: slimSpan(c.p10), p90: slimSpan(c.p90), ...(c.extremes ? { extremes: c.extremes } : {}), ...(c.extremes?.lows && c.alike ? { alike: c.alike } : {}), ...(c.extremesStatus && c.extremesStatus !== 'ok' ? { extremesStatus: c.extremesStatus } : {}), ...(c.extremesStatus === 'lapse' && c.extremesLapse ? { extremesLapse: { minAbs: c.extremesLapse.minAbs, minP01: c.extremesLapse.minP01, ...(c.extremesLapse.lapseAppliedM != null ? { lapseAppliedM: c.extremesLapse.lapseAppliedM } : {}) } } : {}) }
       : { status: c.status, ...(c.detail ? { detail: c.detail } : {}) },
     ...(srcOf(d) ? { src: srcOf(d) } : {})
   };

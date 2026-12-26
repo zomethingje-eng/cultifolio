@@ -25,10 +25,11 @@ if (!dir) { console.error('files-corpus: name the persist directory'); process.e
 if (existsSync(dir)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
 
 const FIX = 'fixtures/dossiers';
-const indexText = readFileSync(join(FIX, 'index.json'), 'utf8');
-const index = JSON.parse(indexText) as IndexEntry[];
+// Round 414: here alone, Copiapoa humilis stands for a page whose rain the stations show too high, and C. cinerea for one with no gauge among its places.
+const index = (JSON.parse(readFileSync(join(FIX, 'index.json'), 'utf8')) as IndexEntry[]).map((e) => (e.slug === 'copiapoa-humilis' ? { ...e, wet: 1 as const } : e));
+const indexText = JSON.stringify(index);
 // Round 374: here, and not in the fixtures the first server reads, Copiapoa cinerea holds what its other typical places read.
-const read = (f: string) => { const d = JSON.parse(readFileSync(f, 'utf8')); if (d.slug === 'copiapoa-cinerea') d.climate.alike = { squares: 12, read: 12, lo: 4.4, hi: 8.6, min: 3.1, max: 10.2 }; return JSON.stringify(d); };
+const read = (f: string) => { const d = JSON.parse(readFileSync(f, 'utf8')); if (d.slug === 'copiapoa-cinerea') d.climate.alike = { squares: 12, read: 12, lo: 4.4, hi: 8.6, min: 3.1, max: 10.2 }; const g = ({ 'copiapoa-humilis': 'high', 'copiapoa-cinerea': 'none' } as Record<string, string>)[d.slug]; if (g) d.climate.gauges = g; return JSON.stringify(d); };
 // Each species' sheet in its bucket, as the build files them (scripts/build-dossiers.ts, sheetBuckets): a plant's page
 // reads its species through these, so a corpus without them answers that the reference holds no page for it.
 // The six figures' places (round 361), tallied as the build tallies them; the fixture index read whole has no table.

@@ -29,6 +29,7 @@
   import { climateDetail } from '$lib/ui/ref/upstream';
   import { showable } from '$lib/ui/ref/photos';
   import { yearRain } from '$climate/year-rain';
+  import { HIGH_CARD } from '$core/rain-gauge-words';
   import { yearLowsOf } from '$lib/ui/ref/cold-words';
   import { PAIR_ROWS, pairSide } from '$lib/ui/front-pair';
   import { cardLine, spanOf, spansApart, spanText } from '$core/alike-words';
@@ -165,8 +166,8 @@
    * Round 371 (the reviewer's reply 81): the year the rain rule uses, the twelve monthly medians added, is said here, in the
    * rain row's working, where it is not the row's own figure; the older Rain and Seasons rows say no second total.
    */
-  const ruleYear = (c: C) => (c.rainYr?.cells && c.sheet.year && rain(c.sheet.year.annualMm, u) !== rain(c.rainYr.mm, u) ? `. The rain rule uses ${rain(c.sheet.year.annualMm, u)}, the twelve monthly medians added up; the two need not agree` : '');
-  const oneTotal = (t: string) => t.replace(/^Habitat rain .+? in the median year, w/, 'W').replace(/\([^()]+ in the median year\)/, `(one is named from ${ruleRain(120, u)} a year)`);
+  const ruleYear = (c: C) => (c.rainYr?.cells && c.sheet.year && rain(c.sheet.year.annualMm, u) !== rain(c.rainYr.mm, u) ? `. The rain rule uses ${rain(c.sheet.year.annualMm, u)}${c.sheet.year.high ? ' (reads high)' : ''}, the twelve monthly medians added up; the two need not agree` : '');
+  const oneTotal = (t: string) => t.replace(/^Habitat rain .+? in the median year, w/, 'W').replace(/\((?:[^()]|\([^()]*\))+ in the median year\)/, `(one is named from ${ruleRain(120, u)} a year)`);
   const working = (key: (typeof PAIR_ROWS)[number]['key'], c: C): string => {
     if (key === 'cold-typical') { const l = c.ex?.lows, yl = l ? yearLowsOf(l) : null; return l && yl ? `the lowest night of each year, averaged over ${yl.n} years, ${l.from} to ${l.from + l.t.length - 1}, at a typical spot in the range${isPartSea(c.land) ? `. ${seaWarning(c.land!).replace(/\.$/, '')}` : ''}` : ''; }
     if (key === 'cold-record') return c.ex ? `the lowest in ${c.ex.years} years, ${frostWording(c.ex, c.land)}` : '';
@@ -341,7 +342,7 @@
       {@const works = cols.map((c) => ({ c, t: working(r.key, c) })).filter((x) => x.t)}
       <div class="row pairrow {r.cls}" class:differs={differs[r.key]} role="row">
         <div class="rowlab" role="rowheader"><span class="rl">{r.label}</span> <span class="tail"><span class="src">· {r.src}</span>{#if differs[r.key]}<span class="dif">differs</span>{/if}{#if works.length}{' '}<details class="work"><summary class="hit">Working<span class="visually-hidden">: {r.label}</span></summary>{#each works as x (x.c.d.key)}<p><i>{x.c.d.name.scientific}</i>: {x.t}.</p>{/each}</details>{/if}</span>{@render notes(r.key === 'cold-typical' && pairCols.some((p) => spanOf(p?.alike)), !differs[r.key] && unmarked(r.key) ? readWarmIn(seaIn(r.key).n, seaIn(r.key).of) : '', !differs[r.key] && !unmarked(r.key) && r.key === 'rain' && rainKinds.size > 1)}</div>
-        {#each pairCols as p, i (cols[i].d.key)}{@const v = p ? r.cell(p, u) : null}<div class="cell fig" role="cell">{#if v}<b>{v}</b>{#if r.key === 'cold-typical' && p?.coldIsMean}{@const s = spanOf(p.alike)}<span class="alk">{p.seaLand != null ? readsWarm(p.seaLand) : s ? spanText(s, p.coldTypical, u) : cardLine(p.alike, u)}</span>{:else if r.key === 'cold-record' && p?.seaLand != null}<span class="alk">{readsWarm(p.seaLand)}</span>{/if}{#if cols[i].few}<span class="alk few">{cols[i].few}</span>{/if}{:else}<span class="muted small">{p ? r.none : climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
+        {#each pairCols as p, i (cols[i].d.key)}{@const v = p ? r.cell(p, u) : null}<div class="cell fig" role="cell">{#if v}<b>{v}</b>{#if r.key === 'cold-typical' && p?.coldIsMean}{@const s = spanOf(p.alike)}<span class="alk">{p.seaLand != null ? readsWarm(p.seaLand) : s ? spanText(s, p.coldTypical, u) : cardLine(p.alike, u)}</span>{:else if r.key === 'cold-record' && p?.seaLand != null}<span class="alk">{readsWarm(p.seaLand)}</span>{:else if r.key === 'rain' && p?.rainHigh}<span class="alk">{HIGH_CARD}</span>{/if}{#if cols[i].few}<span class="alk few">{cols[i].few}</span>{/if}{:else}<span class="muted small">{p ? r.none : climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
       </div>
     {/each}
     <!-- "not used", not "set aside": what it means (round fifty-eight; the accessibility review). -->
@@ -448,7 +449,7 @@
           <text x={l.endX + 17} y={l.labY + 4} class="endlab" fill={l.colour}>{shortName(l.c.d.name.scientific)}</text>
         {/each}
       </svg>
-      <figcaption class="small muted">{#each wet.lines as l, i (l.c.d.key)}{i ? ' · ' : ''}<span class="sw" class:sq={l.shape === 1} class:tri={l.shape === 2} style:background={l.colour}></span><i>{l.c.d.name.scientific}</i>{/each}. Rain in each month, in {u === 'us' ? 'inches' : 'millimetres'} (CHELSA). {calendar}</figcaption>
+      <figcaption class="small muted">{#each wet.lines as l, i (l.c.d.key)}{i ? ' · ' : ''}<span class="sw" class:sq={l.shape === 1} class:tri={l.shape === 2} style:background={l.colour}></span><i>{l.c.d.name.scientific}</i>{/each}. Rain in each month, in {u === 'us' ? 'inches' : 'millimetres'} (CHELSA).{#each wet.lines.filter((l) => l.c.d.climate.status === 'ok' && l.c.d.climate.gauges === 'high') as l (l.c.d.key)}{' '}<i>{shortName(l.c.d.name.scientific)}</i> reads high.{/each} {calendar}</figcaption>
     </figure>
     <details class="figs"><summary class="hit">The figures drawn<span class="visually-hidden">: rain by month</span></summary>
     <div class="scroll-x overtable" role="region" aria-label="Rain by month: the figures" tabindex="-1">

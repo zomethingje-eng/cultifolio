@@ -47,6 +47,7 @@
     readerLat = null,
     units,
     few = null,
+    gauge = null,
     fewHref = null,
     href = '#s-climate',
     besideHref = null,
@@ -110,6 +111,10 @@
     cells?: number | null;
     /** Round 108 (`$core/coarse`): the climate rests on records placed only to within `km` km, each read as an area. */
     coarse?: { km: number } | null;
+    /** Round 414: what weather stations say of the rain: a line on the card where it reads high, and the sheet's sentences. */
+    gauge?: { card: string | null; sheet: string; src: string } | null;
+    /** The record's own word for it (`climate.gauges`), given with the six figures; the words are the server's (`gauge`). */
+    gauges?: string | null;
     /** Round 156: each source in full as the record holds it, and the day each was read (the record's upstream days). */
     src?: { normals?: string; extremes?: string; elevation?: string; envelope?: string; climateDay?: string | null; extremesDay?: string | null } | null;
     /** Where the cold card's working is: "How cold it gets" where the page draws it. */
@@ -276,6 +281,7 @@
         <div class="pbody">
           <div class="plines">
             <p>{rainSay(yr.mm, units)} a year, {yr.cells ? 'median across the range' : 'monthly medians added'}{six.rain.p10 != null && six.rain.p90 != null ? `, ${rain(six.rain.p10, units)}–${rain(six.rain.p90, units)}` : ''}.</p>
+            {#if gauge}<p id="rain-gauges">{gauge.sheet}</p><p class="psrc">{gauge.src}</p>{/if}
             {#if yr.cells && addedMm != null && Math.abs(addedMm - yr.mm) > 0.1 * yr.mm}<p id="rain-added">The month-by-month year below adds to {rainSay(addedMm, units)}, the twelve monthly medians added. The figure above is the middle of the places' own yearly totals, so the two need not agree.</p>{/if}
             {#if season}<p>{season.head}, {season.months}{six.rain.dryMonths ? `; ${six.rain.dryMonths} month${six.rain.dryMonths === 1 ? '' : 's'} under ${ruleRain(5, units)}` : ''}.</p>{:else if six.rain.dryMonths}<p>{six.rain.dryMonths} month{six.rain.dryMonths === 1 ? '' : 's'} under {ruleRain(5, units)}.</p>{/if}
             {#if year}<p id="rain-rule">{year.fog ? `A rainy season is named only where the median year brings ${ruleRain(FOG_RAIN_MM, units)} or more, so none is named here.` : year.spread ? "The rainy season is the fewest months that hold 70% of the twelve typical months' rain. Here that takes eight or more, so none is named." : "The rainy season is the fewest months that hold 70% of the twelve typical months' rain."}</p>{/if}
@@ -376,7 +382,7 @@
       {:else}{#each KEYS as k (k)}
         <div class="card m-{k}">
           <dt>{#if live}<button type="button" class="open" id="six-btn-{k}" aria-haspopup="dialog" onclick={() => toggle(k)}>{LABEL[k]}<span class="vh">: where this figure comes from</span></button>{:else}<a class="open" id="six-btn-{k}" href="#six-{k}">{LABEL[k]}</a>{/if}</dt>
-          <dd>{@render body(k)}<span class="what">{WHAT[k]}</span>{#if k === 'cold' && alikeLine}<span class="alk" id="cold-alike">{alikeLine}</span>{/if}{@render bar(k)}{#if nm[k]}<span class="nm">{nm[k]}</span>{/if}<i class="src">{#if k === 'cold' && yl}{lowsFrom || `${yl.n} yearly lows`} · <span class="srcn">NASA POWER</span>{:else}{FROM[k]}{/if}</i></dd>
+          <dd>{@render body(k)}<span class="what">{WHAT[k]}</span>{#if k === 'cold' && alikeLine}<span class="alk" id="cold-alike">{alikeLine}</span>{:else if k === 'rain' && gauge?.card}<span class="alk" id="rain-high">{gauge.card}</span>{/if}{@render bar(k)}{#if nm[k]}<span class="nm">{nm[k]}</span>{/if}<i class="src">{#if k === 'cold' && yl}{lowsFrom || `${yl.n} yearly lows`} · <span class="srcn">NASA POWER</span>{:else}{FROM[k]}{/if}</i></dd>
         </div>
       {/each}{/if}
     </dl>

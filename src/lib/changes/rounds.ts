@@ -117,6 +117,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 414,
+    date: '2026-12-26',
+    reader: 'Rain in the far north of Chile now says it reads high, because the weather stations there catch far less.',
+    lines: [
+      'At all 11 stations we have read from Arica to Peine, CHELSA gives more than twice what the gauges average.',
+      '24 species with half or more of their places there say "reads high" after the rain, and why on its sheet.',
+      '25 more, with half or more of theirs between 23.9° and 27.3° S, say that no rain gauge we have read stands among their places.',
+      'No figure is changed: how much less rain falls at those places is not known.'
+    ]
+  },
+  {
     n: 413,
     date: '2026-12-26',
     reader: 'My plants finds sizes an error of ours changed, and puts them back if you say so.',

@@ -7,6 +7,7 @@
 import { SEASON_HEAD } from '$core/season-key';
 import type { ViewItem as Item } from './view';
 import { lowTail } from '$core/low-note';
+import { rainTail } from '$core/rain-note';
 
 export interface RunWords {
   /** Whether this build of the index holds record lows at all. */
@@ -26,7 +27,7 @@ export function rowAbout(it: Pick<Item, 'common' | 'family' | 'where' | 'only'>)
 }
 
 /** Line three: the figures as one run. */
-export function rowRun(it: Pick<Item, 'climateKnown' | 'climateCell' | 'low' | 'lowIn' | 'rec' | 'sea' | 'night' | 'rain' | 'yr' | 'grown'>, w: RunWords): string {
+export function rowRun(it: Pick<Item, 'climateKnown' | 'climateCell' | 'low' | 'lowIn' | 'rec' | 'sea' | 'night' | 'rain' | 'wet' | 'yr' | 'grown'>, w: RunWords): string {
   const out: string[] = [];
   const say = (label: string, v: number | null | undefined | string, words: (v: never) => string, lead = true) => {
     if (v === undefined) out.push(`${label} not in this index`);
@@ -36,7 +37,7 @@ export function rowRun(it: Pick<Item, 'climateKnown' | 'climateCell' | 'low' | '
   if (!it.climateKnown) out.push(`habitat climate ${it.climateCell}`);
   say('record low', w.lows ? it.low : undefined, (c: number) => `${w.low(c)}${lowTail(it.rec, it.sea)}${readIn(it.lowIn)}`);
   say("coldest month's night", it.night, (c: number) => w.low(c));
-  say('rain a year', it.rain, (mm: number) => `${w.rain(mm)} of rain a year`, false);
+  say('rain a year', it.rain, (mm: number) => `${w.rain(mm)} of rain a year${rainTail(it.wet)}`, false);
   say('season', it.yr, (k: keyof typeof SEASON_HEAD) => SEASON_HEAD[k].toLowerCase(), false);
   out.push(it.grown === null ? 'grown not counted' : `${w.fmt(it.grown)} grown`);
   if (w.yours) out.push('you grow this');

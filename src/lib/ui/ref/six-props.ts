@@ -21,6 +21,8 @@ export function sixPropsOf(d: Pick<Dossier, 'climate' | 'upstream'>) {
     landFraction: c.landFraction ?? null,
     spotPlace: c.place ?? null,
     annualRain: c.annualRain ?? null,
+    /** Round 414: what weather stations say of that rain (`$climate/rain-gauges`). */
+    gauges: c.gauges ?? null,
     records: c.records,
     cells: c.cells,
     few: fewRecords(c as { status: string; records?: number; cells?: number }),
