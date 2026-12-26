@@ -101,6 +101,14 @@ export function parseUnits(v: string | null | undefined): Units | null {
  * or a string. Blank either way is "not given", never zero (round twelve, 5).
  */
 export const blank = (v: unknown): boolean => v == null || v === '' || (typeof v === 'number' && Number.isNaN(v));
+/**
+ * A figure in an edit form is the stored one, turned to the reader's unit and rounded; saved as it stands, the rounding
+ * was written back (round 410: 4 mm, shown as 0.2 in, became 5.1 mm by a Save that touched nothing). Where what is typed
+ * is what was shown, the stored figure stays.
+ */
+export const keepStored = (stored: unknown, typed: number, shown: (v: number) => number, store: (v: number) => number): number =>
+  typeof stored === 'number' && shown(stored) === typed ? stored : store(typed);
+
 export const numberOrNull = (v: unknown): number | null => (blank(v) || Number.isNaN(Number(v)) ? null : Number(v));
 
 /**

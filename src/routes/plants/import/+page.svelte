@@ -32,9 +32,9 @@
   import type { Accession } from '$lib/db/types';
   import { commitImport, numbersSaid, parentsForNotes, placeKey, recordOf, type ImportResult } from '$lib/import/commit';
   import { fillsOf, fillWords, plantsOfDone } from '$lib/import/fill';
-  import { keepImport, forgetImport, markOpen, readOpen, openWords, type OpenImport, touchedWords, touchedIn, joinImports, undoneWords, type ImportMark, type ImportPart } from '$lib/import/undo';
+  import { keepImport, forgetImport, markOpen, readOpen, readImport, openWords, openDone, type OpenImport, touchedWords, touchedIn, joinImports, undoneWords, type ImportMark, type ImportPart } from '$lib/import/undo';
   import { changedHere } from '$lib/import/sheet-set';
-  import { planUpdate, alreadySaid, namesToAsk, commitUpdate, undoUpdate, joinUpdates, keepUpdate, forgetUpdate, type UpdateDone, type UpdateUndone } from '$lib/import/update';
+  import { planUpdate, alreadySaid, namesToAsk, commitUpdate, type Choice, undoUpdate, joinUpdates, keepUpdate, forgetUpdate, type UpdateDone, type UpdateUndone } from '$lib/import/update';
   import { backupReminder } from '$lib/ui/backup-reminder.svelte';
   import { sync } from '$lib/db/open';
   import { KEEP_SHORT } from '$lib/ui/keep-words';
@@ -427,6 +427,16 @@
   let updateBack = $state.raw<UpdateUndone | null>(null);
   /** Whether My plants can undo it too, for a day (round 401; the reviewer's reply 104). */
   let updateKept = $state(false);
+  /** How many of a list's choices are ticked. */
+  const takenOf = (xs: Choice[]) => xs.filter((c) => take.has(c.key)).length;
+  /** The choices that say the same of many plants, together: the same fields, the same value here, the same in the sheet (round 410). */
+  const grouped = (xs: Choice[]): Choice[][] => {
+    const by = new Map<string, Choice[]>();
+    for (const c of xs) { const k = JSON.stringify(c.changes.map((x) => [x.field, x.from, x.to])); (by.get(k) ?? by.set(k, []).get(k)!).push(c); }
+    return [...by.values()].sort((a, b) => b.length - a.length);
+  };
+  /** The lines whose plant this sheet changes, or would by a tick: said on their own line as a plant you have, not as "skipped". */
+  const differs = $derived(new Set(update && offerUpdate ? [...update.changed, ...update.kept, ...update.blanks].map((x) => x.line) : []));
   const plantsWord = (n: number) => (n === 1 ? '1 plant' : `${n} plants`);
   async function updatePlants() {
     const p = update;
@@ -498,7 +508,9 @@
   }
   /** An import this page was closed on, with plants still to add (round 403). */
   let cutShort = $state.raw<OpenImport | null>(null);
-  onMount(() => { void readOpen().then((m) => (cutShort = m)); });
+  // Once the collection is open, and once: what of it is in is counted there (round 410).
+  let openAsked = false;
+  $effect(() => { if (collection.ready && !openAsked) { openAsked = true; void readOpen((k) => collection.madeByKeys(k)).then((m) => { if (!adding) cutShort = m; }); } });
   /** Before a large import onto a device with plants, no sync and no backup in a week: Back up first (round 181; 75.6). */
   const backupFirst = $derived(plantsN >= 50 && collection.accessions.length > 0 && !sync.configured && !!backupReminder.since && (!backupReminder.since.last || Date.now() - Date.parse(backupReminder.since.last) > 7 * 86_400_000));
   /** The imported plants worked on since, once Undo is pressed and there are any: the grower says whether they stay (round 393). */
@@ -522,7 +534,7 @@
     try {
       const since = keep === 'all' || !mark ? [] : await touchedIn(mark, (x, m) => collection.touchedSince(x, m));
       if (keep === 'ask' && since.length) { touched = since; await tick(); document.getElementById('imp-undo-ask')?.focus(); return; }
-      undone = await collection.undoImport(ids.filter((id) => !since.includes(id)), mark?.places ?? result.placeIds ?? []); openSheet = null; stayed = since.length; touched = null; forgetImport(); status = `The import was undone: ${undone.plants} plants removed.`;
+      undone = await collection.undoImport(ids.filter((id) => !since.includes(id)), mark?.places ?? result.placeIds ?? []); openSheet = null; stayed = since.length; touched = null; forgetImport(); markOpen(null); cutShort = null; status = `The import was undone: ${undone.plants} plants removed.`;
     } catch (e) { status = `The import was not undone: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`; }
     finally { undoing = false; }
   }
@@ -626,23 +638,27 @@
     if (waterMsg) { document.getElementById('imp-watered')?.focus(); return; }
     adding = { done: 0, total: plantsN }; // in plants, as the button counts them
     status = `Adding ${plantsN} plant${plantsN === 1 ? '' : 's'}…`;
-    const open = plantsN && !PAGE_IN_DEMO ? { at: new Date().toISOString(), name: fileName || 'your list', done: 0, total: plantsN } : null;
-    markOpen(open);
+    const open = plantsN && !PAGE_IN_DEMO ? { at: new Date().toISOString(), name: fileName || 'your list', done: 0, total: plantsN, keys: live.flatMap((r) => r.importKeys ?? []), ...(lastWatered || live.some((r) => r.watered || r.repotted || r.mother) ? { after: true as const } : {}) } : null;
+    // The rest of a sheet whose page was closed part way (round 410): Undo covers what that press added as well as this one.
+    const halves = !covers && cutShort?.keys && !openDone(cutShort) && doneMarked.some((r) => r.importKeys?.some((k) => cutShort!.keys!.includes(k))) ? readImport(Date.now(), (x) => !!collection.accession(x)) : null;
     cutShort = null;
     try {
       // No page goes into the example collection (a full load) while the plants are added (round sixty-three, the fix pass; R1, 2).
       const p = plan;
       // The press before was of this sheet, and left lines of it: Undo then covers both. Of its plants, those this press
       // fills (they held nothing where the sheet gives something) and that nobody had worked on are noted first.
-      const before = openSheet !== null && openSheet === thisSheet() ? covers : null;
+      const before = openSheet !== null && openSheet === thisSheet() ? covers : halves ? { mark: halves, plants: halves.plants.flatMap((x) => collection.accession(x) ?? []) } : null;
+      const made: string[] = [];
+      const say = (n: number) => { if (open) markOpen({ ...open, done: n, places: made, ...(before ? { before: before.mark } : {}) }); };
+      say(0);
       if (!before) covers = null;
       const mine = new Set(before?.mark.plants);
       const toFill = fills.rows.flatMap((f) => f.plants.map((a) => a.id)).filter((id) => mine.has(id));
       const worked = toFill.length ? new Set(await touchedIn(before!.mark, (x, m) => collection.touchedSince(x, m))) : new Set<string>();
-      result = await keepWorking(() => commitImport(rows, checks, p, { makePlaces, skipPlaces: [...skipPlaces], fill: fills.rows, lastWatered: lastWatered || null, onProgress: (done, total, soFar) => {
+      result = await keepWorking(() => commitImport(rows, checks, p, { makePlaces, skipPlaces: [...skipPlaces], fill: fills.rows, lastWatered: lastWatered || null, onPlaces: (ids) => { made.splice(0, made.length, ...ids); say(0); }, onProgress: (done, total, soFar) => {
         adding = { done, total };
         if (!open || done >= total) return;
-        markOpen({ ...open, done });
+        say(done);
         // Undo covers what is in, should the page be closed now: it stood only once the import had ended.
         const part: ImportMark = { at: new Date().toISOString(), plants: soFar.added.map((a) => a.id), places: soFar.placeIds };
         keepImport(before ? joinImports(before.mark, part) : part);
@@ -705,7 +721,7 @@
 <!-- Always in the page, so what it says is announced when it changes: a status inserted with its text often is not (round sixty-one; the accessibility review, 2). -->
 <p class="sr" role="status" id="imp-status">{status}</p>
 
-{#if cutShort}<p class="small notice" id="imp-cut-short">{openWords(cutShort)} Open the same sheet again to finish it: the plants already in are left out, and only the rest are added. <button class="linkish" type="button" onclick={() => { markOpen(null); cutShort = null; }}>Put this away</button></p>{/if}
+{#if cutShort}<p class="small notice" id="imp-cut-short">{openWords(cutShort)}{' '}{#if openDone(cutShort)}<a href="/plants">My plants</a> has them, with Undo for a day.{:else}Open the same sheet again to finish it: the plants already in are left out, and only the rest are added.{/if} <button class="linkish" type="button" onclick={() => { markOpen(null); cutShort = null; }}>Put this away</button></p>{/if}
 
 {#if result}
   <div class="cult done" id="imp-done">
@@ -724,7 +740,7 @@
         {:else}<p class="bad">Stopped at line {result.failed.line}: {result.failed.error}. The lines before it were added; the rest, line {result.failed.line} with them, are still in the list below.</p>{/if}
       {/if}
       {#if !result.failed && laterN && sheet}<p id="imp-next-pass">{laterN === 1 ? 'One more line' : `${laterN} more lines`} of {fileName} {laterN === 1 ? 'is' : 'are'} still to come: <button class="linkish" type="button" onclick={() => review()}>check the next {laterN > MAX_ROWS ? MAX_ROWS : laterN}</button>.</p>{/if}
-      {#if undone}<p id="imp-undone">Undone: {undone.plants === 1 ? '1 plant' : `${undone.plants} plants`} removed{undone.places ? ` and ${undone.places === 1 ? '1 space' : `${undone.places} spaces`}` : ''}. {undone.plants ? 'Each is under No longer held, Removed, if you want one back. ' : ''}{#if undone.kept.length}{undone.kept.join(', ')} {undone.kept.length === 1 ? 'stays: something else is in it' : 'stay: something else is in them'}.{' '}{/if}{#if stayed}{stayed === 1 ? '1 plant' : `${stayed} plants`} worked on since the import {stayed === 1 ? 'stays' : 'stay'}.{' '}{/if}The numbers given are not given again.</p>
+      {#if undone}<p id="imp-undone">Undone: {undone.plants === 1 ? '1 plant' : `${undone.plants} plants`} removed{undone.places ? ` and ${undone.places === 1 ? '1 space' : `${undone.places} spaces`}` : ''}. {undone.plants ? 'Each is under No longer held, Removed, if you want one back. ' : ''}{#if undone.plants}<a href="/plants/gone#gone-removed">See what was removed</a>.{' '}{/if}{#if undone.kept.length}{undone.kept.join(', ')} {undone.kept.length === 1 ? 'stays: something else is in it' : 'stay: something else is in them'}.{' '}{/if}{#if stayed}{stayed === 1 ? '1 plant' : `${stayed} plants`} worked on since the import {stayed === 1 ? 'stays' : 'stay'}.{' '}{/if}The numbers given are not given again.</p>
       {:else}
       <p><a class="btn pri" href="/plants">{undone ? 'My plants' : 'See them on My plants'}</a> {#if result.added.length && !undone}<a class="btn" href="/labels?acc={result.added.map((a) => a.id).join(',')}">Labels for these</a>{/if} {#if undoN && !undone}<button class="btn" type="button" id="imp-undo" onclick={() => undoImport()} aria-disabled={undoing}>Undo this import</button>{/if}</p>
       {#if touched}{@const rest = undoN - touched.length}<p class="small notice" id="imp-undo-ask" tabindex="-1">{touchedWords((covers?.plants ?? []).filter((a) => touched?.includes(a.id)).map(accNo))} Undo would remove {touched.length === 1 ? 'it' : 'them'} too. {#if rest}<button class="btn small" type="button" id="imp-undo-keep" onclick={() => undoImport('keep')} aria-disabled={undoing}>Keep {touched.length === 1 ? 'it' : 'those'}, remove the other {rest}</button> {/if}<button class="btn small" type="button" id="imp-undo-all" onclick={() => undoImport('all')} aria-disabled={undoing}>Remove all {undoN}</button> <button class="linkish" type="button" onclick={() => (touched = null)}>Leave the import as it is</button></p>{/if}
@@ -870,26 +886,35 @@
       {/snippet}
       {#snippet changes()}{#each update.changed as u (u.id)}<li><b class="mono">{u.no}</b> <i>{u.name}</i>{u.line ? `, line ${u.line}` : `, of the same accession as ${u.via}`}
         <ul>{#each u.changes as c (c.field)}<li>{c.label}: <span class="val">{c.from}</span> <span aria-hidden="true">→</span> <span class="sr">changes to</span> <span class="val">{c.to}</span></li>{/each}{#each u.notes as x (x)}<li class="warn">{x[0].toUpperCase() + x.slice(1)}.</li>{/each}</ul></li>{/each}{/snippet}
+      {#snippet values(c: Choice)}{#each c.changes as x, i (x.field)}{i ? '; ' : ''}{x.label}, here <span class="val">{x.from}</span>{#if x.to !== 'blank'}, in the sheet <span class="val">{x.to}</span>{/if}{/each}{/snippet}
       {#snippet choices(id: string, list: typeof update.kept, label: string, why: string, all: string)}
+        {@const groups = grouped(list)}
         <div class="updpick" role="group" aria-labelledby="{id}-h">
           <p class="small updlab" id="{id}-h">{label}</p>
           <p class="small muted">{why}</p>
-          {#if list.length > 1}<label class="small check"><input type="checkbox" id="{id}-all" checked={list.every((c) => take.has(c.key))} onchange={(e) => tick1(list.map((c) => c.key), e.currentTarget.checked)} /> {all}</label>{/if}
-          <ul class="upd small" {id}>{#each list as c (c.key)}<li><label class="check"><input type="checkbox" checked={take.has(c.key)} onchange={(e) => tick1([c.key], e.currentTarget.checked)} /> <span><b class="mono">{c.no}</b> <i>{c.name}</i>: {#each c.changes as x, i (x.field)}{i ? '; ' : ''}{x.label}, here <span class="val">{x.from}</span>{#if x.to !== 'blank'}, in the sheet <span class="val">{x.to}</span>{/if}{/each}</span></label></li>{/each}</ul>
+          {#if groups.length > 1}<label class="small check"><input type="checkbox" id="{id}-all" checked={list.every((c) => take.has(c.key))} onchange={(e) => tick1(list.map((c) => c.key), e.currentTarget.checked)} /> {all}</label>{/if}
+          {#snippet one(c: Choice, vals: boolean)}<label class="check"><input type="checkbox" checked={take.has(c.key)} onchange={(e) => tick1([c.key], e.currentTarget.checked)} /> <span><b class="mono">{c.no}</b> <i>{c.name}</i>{#if vals}: {@render values(c)}{/if}</span></label>{/snippet}
+          {#snippet picks()}{#each groups as g (g[0].key)}<li>{#if g.length === 1}{@render one(g[0], true)}{:else}
+            <!-- The same field and the same two values on many plants are one line and one tick (round 410): 119 plants moved to one bench were 119 lines. -->
+            <label class="check"><input type="checkbox" checked={g.every((c) => take.has(c.key))} onchange={(e) => tick1(g.map((c) => c.key), e.currentTarget.checked)} /> <span><b>{plantsWord(g.length)}</b>: {@render values(g[0])}</span></label>
+            <details class="updfold"><summary class="small">Which {g.length}, one by one</summary><ul>{#each g as c (c.key)}<li>{@render one(c, false)}</li>{/each}</ul></details>{/if}</li>{/each}{/snippet}
+          {#if groups.length > 5}<details class="updfold" {id}><summary class="small">{list.length} of them, one by one</summary><ul class="upd small">{@render picks()}</ul></details>
+          {:else}<ul class="upd small" {id}>{@render picks()}</ul>{/if}
         </div>
       {/snippet}
       {#snippet leaves()}{#each update.left as x (x.lines[0])}<li>{x.lines.length === 1 ? 'Line' : 'Lines'} {x.lines.join(', ')} ({x.no}): {x.why}.</li>{/each}{/snippet}
       <section class="updbox" id="imp-update" aria-labelledby="imp-update-h">
         <h3 id="imp-update-h">Plants you already have</h3>
         {#if update.changed.length || update.same}<p class="small" id="imp-update-sum">{update.changed.length ? `${plantsWord(update.changed.length)} you have ${update.changed.length === 1 ? 'differs' : 'differ'} from this sheet, matched by your collection number. Nothing changes on ${update.changed.length === 1 ? 'it' : 'them'} until you press Update.${plantsN ? ` The ${plantsN === 1 ? 'new plant below is' : 'new plants below are'} added separately.` : ''}` : ''}{update.same ? `${update.changed.length ? ' ' : ''}${plantsWord(update.same)} ${update.same === 1 ? 'is' : 'are'} already the same.` : ''}</p>{/if}
-        {#if update.kept.length}{@render choices('imp-update-kept', update.kept, `Changed here since the import, so kept: ${update.kept.length}`, 'Your own value stays. Tick one to take the sheet’s instead.', 'Take the sheet’s value for all of them')}{/if}
-        {#if update.blanks.length}{@render choices('imp-update-blank', update.blanks, `Filled here, blank in your sheet: ${update.blanks.length}`, 'An import before 24 December 2026 could copy these from another line of its sheet. Tick what is not that plant’s, to clear it.', 'Clear all of them')}{/if}
         {#if update.changed.length}
           {@render fold('imp-update-list', update.changed.length, `What changes on ${update.changed.length === 1 ? 'the plant' : `the ${update.changed.length} plants`}`, changes)}
           <p class="small muted" id="imp-update-rule">A blank cell clears nothing you have not ticked. The number, name, status, log, photographs and papers of a plant are not changed.{update.makes.length ? ` New ${update.makes.length === 1 ? 'space' : 'spaces'} made for them: ${update.makes.map((p) => p.join(' › ')).join(', ')}.` : ''}</p>
         {/if}
-        {#if update.left.length && !checking}{@render fold('imp-update-not', update.left.length, `Not updated: ${update.left.length === 1 ? '1 number' : `${update.left.length} numbers`}`, leaves)}{/if}
         {#if update.changed.length}<button class="btn" class:pri={!plantsN && !fills.rows.length} type="button" id="imp-update-go" onclick={updatePlants} aria-disabled={updating || !!adding || checking}>{updating ? 'Updating…' : `Update ${plantsWord(update.changed.length)}`}</button>{/if}
+        <!-- What the grower may choose, after what the sheet changes and its button (round 410): the lists stood before both. -->
+        {#if update.kept.length}{@render choices('imp-update-kept', update.kept, takenOf(update.kept) ? `Changed here since the import: ${update.kept.length - takenOf(update.kept)} kept, ${takenOf(update.kept)} replaced by the sheet’s` : `Changed here since the import, so kept: ${update.kept.length}`, 'What you do not tick stays as it is here. Tick one to take the sheet’s value instead.', 'Take the sheet’s value for all of them')}{/if}
+        {#if update.blanks.length}{@render choices('imp-update-blank', update.blanks, `Filled here, blank in your sheet: ${takenOf(update.blanks) ? `${update.blanks.length - takenOf(update.blanks)} kept, ${takenOf(update.blanks)} cleared` : update.blanks.length}`, 'An import before 24 December 2026 could copy these from another line of its sheet. Tick what is not that plant’s, to clear it.', 'Clear all of them')}{/if}
+        {#if update.left.length && !checking}{@render fold('imp-update-not', update.left.length, `Not updated: ${update.left.length === 1 ? '1 number' : `${update.left.length} numbers`}`, leaves)}{/if}
       </section>
     {/if}
     {#if backupFirst}<p class="small notice" id="imp-backup-first">This device holds {collection.accessions.length} plants and {backupReminder.since?.last ? 'no backup from the last week' : 'no backup'}. <a href="/backup">Back up first</a>, so you can go back to the collection as it is. The import can also be undone from its done page, and from My plants for a day.</p>{/if}
@@ -913,7 +938,7 @@
           <span class="main">
             <input class="nm" type="text" value={r.name} aria-label="Name on line {r.line}" disabled={r.drop} onchange={(e) => rename(r, (e.currentTarget as HTMLInputElement).value)} />
             <span class="facts small">
-              {#if r.drop}<span class="muted">{r.already ? 'already imported: skipped' : r.changed ? `already imported, changed: left out${r.changedFrom ? ` (${r.changedFrom} here)` : ''}` : 'dropped'}</span>{:else}
+              {#if r.drop}<span class="muted">{r.already ? (differs.has(r.line) ? 'a plant you have: what differs is above' : 'already imported: skipped') : r.changed ? `already imported, changed: left out${r.changedFrom ? ` (${r.changedFrom} here)` : ''}` : 'dropped'}</span>{:else}
                 {#if nos.length}<span class="mono">{nos.length > 1 ? `${nos[0]} …${nos.length}` : nos[0]}{#if r.number && !r.numberUsed && !plan.byRow.get(r.key)?.kept}{' '}<span class="warn">({r.number.trim()} is taken: next free number)</span>{/if}</span>{/if}
                 {#if r.cultivar}<span>‘{r.cultivar}’</span>{/if}
                 {#if r.fieldNumber}<span class="fnchip">{r.fieldNumber}</span>{/if}
@@ -1007,7 +1032,7 @@
   .updbox p { margin: 0 0 6px; }
   .updbox .btn { min-height: var(--tap); margin-top: 4px; }
   .updlab { font-weight: 600; }
-  .updpick { margin: 0 0 8px; }
+  .updpick { margin: 14px 0 8px; }
   .updpick .check { display: flex; gap: 8px; align-items: flex-start; min-height: var(--tap); padding: 8px 0; }
   .upd { list-style: none; margin: 0 0 8px; padding: 0; overflow-wrap: anywhere; }
   .upd > li { padding: 4px 0; }

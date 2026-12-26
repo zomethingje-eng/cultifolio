@@ -59,8 +59,11 @@
   import TownSearch from '$lib/ui/TownSearch.svelte';
   import { LOCATION_WHY } from '$lib/weather/place';
   import type { Forecast, Alert } from '$lib/weather/forecast';
+  import { lowIsOver } from '$lib/weather/low-over';
   type Payload = { lat: number; lon: number; forecast: Forecast; alerts: Alert[]; alertsStatus: string; risk: { level: string; text: string }; attribution: string[] };
   let data = $state<Payload | null>(null);
+  /** The forecast's nights still to come. Read when the page is drawn and as its forecast is read again, as the bar's are. */
+  const nightsAhead = $derived(data?.forecast.days.filter((d) => !lowIsOver(d, nowMs)) ?? []);
   let err = $state('');
   let busy = $state(false);
 
@@ -752,7 +755,8 @@
         {/if}
         <p class="faint small">The forecast covers the next {data.forecast.hoursCovered} hours; a night at the end of it is partial. {data.attribution.join(' · ')}. Fetched {data.forecast.fetched.slice(0, 16).replace('T', ' ')} UTC for {data.lat}, {data.lon}.</p>
       </details>
-      {#if !PAGE_IN_DEMO && data.forecast.days.length}{@const lowest = data.forecast.days.reduce((b, d) => (d.tmin < b.tmin ? d : b))}<FrostPlants low={lowest.tmin} date={lowest.date} />{/if}
+      <!-- The nights still to come (round 410): in the morning after a frost it set the plants beside the night just gone, as the bar no longer does (round 403). -->
+      {#if !PAGE_IN_DEMO && nightsAhead.length}{@const lowest = nightsAhead.reduce((b, d) => (d.tmin < b.tmin ? d : b))}<FrostPlants low={lowest.tmin} date={lowest.date} />{/if}
     {/if}
     {#if site.current}
       <p class="small muted">Your location: {site.current.name ? site.current.name + ', ' : ''}{site.current.lat}, {site.current.lon} · <a href="/settings#site">change in Settings</a>.{#if watched.length}{' '}Watched spaces, each with its own forecast on its page: {#each watched as w, i}{i ? ', ' : ''}<a href="/places/{w.id}">{w.name}</a>{/each}.{/if}</p>

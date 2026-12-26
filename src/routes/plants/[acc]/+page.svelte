@@ -17,7 +17,7 @@
   import { site } from '$lib/ui/site.svelte';
   import { detailSentence } from '$lib/ui/ref/head';
   import { localDate, daysBetween } from '$core/dates';
-  import { temp, tempN, rain, deltaT, numberOrNull, fixed, mmToIn, inToMm, fToC, cToF, tempUnit } from '$core/units';
+  import { temp, tempN, rain, deltaT, keepStored, numberOrNull, fixed, mmToIn, inToMm, fToC, cToF, tempUnit } from '$core/units';
   import MediumFields from '$lib/ui/grow/MediumFields.svelte';
   import { emptyMedium, fromFlat, toFlat, isSet as mediumSet, hasMix, sameMedium, problem as mediumProblem, mediumLine, stepWords, shareOf, partLabel, type Medium } from '$core/medium';
   import { MON } from '$core/runs';
@@ -202,7 +202,8 @@
   /* ---- lengths ---- */
   // Lengths follow the grower's length units, not the temperature setting; stored in millimetres always, inches shown to one decimal (round fifty-eight; the grower review).
   const lu = $derived(prefs.lengthUnits);
-  const lenN = (mm: number) => (lu === 'in' ? fixed(mmToIn(mm), 1) : fixed(mm, mm === Math.round(mm) ? 0 : 1));
+  // Inches to two decimals, the last one only where it says something (round 410): a 4 mm seedling read 0.2 in.
+  const lenN = (mm: number) => (lu === 'in' ? fixed(mmToIn(mm), 2).replace(/0$/, '') : fixed(mm, mm === Math.round(mm) ? 0 : 1));
   const len = (mm: number) => `${lenN(mm)} ${lu}`;
   const toMm = (typed: number) => (lu === 'in' ? Math.round(inToMm(typed) * 10) / 10 : typed);
   /** A repot's pot size rides in `measures` as `pot`, in millimetres; it is not a size of the plant, so it is not in the measure form (round fifty-eight). */
@@ -944,6 +945,9 @@
   let correcting = $state<string | null>(null);
   const FORM_KINDS_OUT = ['audit', 'germinate', 'potup', 'loss', 'propagate', 'acquire'];
   const correctable = (e: PlantEvent) => !e.auto && !FORM_KINDS_OUT.includes(e.t);
+  const lowShown = (c: number) => Math.round((u === 'us' ? cToF(c) : c) * 10) / 10;
+  /** The line being corrected, as it is stored: a figure of it left as the form showed it is not rounded into another (round 410). */
+  const storedLine = (): { measures?: Record<string, number> | null; lowC?: number | null } | undefined => (correcting ? events.find((x) => x.id === correcting) : undefined);
   function openEdit(ev: PlantEvent) {
     clearDraft();
     kept = null;
@@ -959,7 +963,7 @@
     measures = out;
     epot = typeof ms[POT.k] === 'number' ? Number(lenN(ms[POT.k])) : '';
     const lc = (ev as { lowC?: number | null }).lowC;
-    elow = typeof lc === 'number' ? Math.round((u === 'us' ? cToF(lc) : lc) * 10) / 10 : '';
+    elow = typeof lc === 'number' ? lowShown(lc) : '';
     eroots = ((ev as { roots?: string | null }).roots) ?? '';
     eoutcome = ((ev as { outcome?: string | null }).outcome) ?? '';
     epollen = ev.pollen ?? null; escion = ev.scion ?? null; estock = ev.stock ?? null;
@@ -986,7 +990,7 @@
     const potN = et === 'repot' ? numberOrNull(epot) : null;
     // A cold night's lowest: typed in the reader's unit, stored in °C, checked as a space's floor is (round 138).
     const lowN = et === 'cold' ? numberOrNull(elow) : null;
-    const lowC = lowN == null ? null : Math.round((u === 'us' ? fToC(lowN) : lowN) * 100) / 100; // two decimals, as a space's floor: a figure typed in °F reads back as typed
+    const lowC = lowN == null ? null : keepStored(storedLine()?.lowC, lowN, lowShown, (n) => Math.round((u === 'us' ? fToC(n) : n) * 100) / 100); // two decimals, as a space's floor: a figure typed in °F reads back as typed
     if (et === 'cold' && lowC == null) { evmsg = 'Give the lowest it got down to.'; document.getElementById('ev-low')?.focus(); throw new Error(evmsg); }
     if (lowC != null && (lowC < LOW_RANGE.min || lowC > LOW_RANGE.max)) { evmsg = `${lowN}\u00a0${tempUnit(u)} is outside ${temp(LOW_RANGE.min, u)} to ${temp(LOW_RANGE.max, u)}; check the figure.`; document.getElementById('ev-low')?.focus(); throw new Error(evmsg); }
     // A repot into a new medium: what the group asks is answered first, never fixed (round 138).
@@ -995,9 +999,10 @@
     if (medNew && mediumProblem(medNew)) { evmsg = mediumProblem(medNew)!.text; document.getElementById('ev-med-ask')?.scrollIntoView({ block: 'center' }); throw new Error(evmsg); }
     if (potN != null && potN <= 0) { evmsg = `A pot of ${potN} ${lu} is no pot; leave the size blank if it was not measured.`; document.getElementById('ev-pot')?.focus(); throw new Error(evmsg); }
     const m: Record<string, number> = {};
+    const mmOf = (k: string, n: number) => keepStored(storedLine()?.measures?.[k], n, (v) => Number(lenN(v)), toMm);
     // A length is typed in the grower's length units and stored in millimetres (round forty, R2-2; round fifty-eight); heads and leaves are counts.
-    for (const [k, v] of Object.entries(measures)) { const n = numberOrNull(v); if (n != null) m[k] = MEASURES.find((x) => x.k === k)?.unit === 'mm' ? toMm(n) : n; } // a cleared box is no measurement, not 0
-    if (potN != null) m[POT.k] = toMm(potN); // the pot, in millimetres, beside the plant's own measures (round fifty-eight; the grower review)
+    for (const [k, v] of Object.entries(measures)) { const n = numberOrNull(v); if (n != null) m[k] = MEASURES.find((x) => x.k === k)?.unit === 'mm' ? mmOf(k, n) : n; } // a cleared box is no measurement, not 0
+    if (potN != null) m[POT.k] = mmOf(POT.k, potN); // the pot, in millimetres, beside the plant's own measures (round fifty-eight; the grower review)
     // Round 138: the medium is the line's own fields now, not words in its note (round fifty-eight put it there).
     const note = enote.trim();
     // A pollinate line with a pollen parent is a cross, this plant the seed parent; a graft line names the plants its scion

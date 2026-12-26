@@ -200,7 +200,7 @@ export function commitImport(rows: ImportRow[], checks: Map<string, NameCheck>, 
 /** A space path as the import's ticks key it: its segments, lower case, joined. */
 export const placeKey = (segs: string[]): string => segs.map((s) => s.trim().toLowerCase()).join('\0');
 
-async function commitNow(rows: ImportRow[], checks: Map<string, NameCheck>, plan: NumberPlan, opts: { makePlaces: boolean; /** Spaces the grower unticked, by `placeKey`: not made, and a plant under one gets no space, its name kept in the notes (round 181). */ skipPlaces?: string[]; /** Lines imported before whose plants hold fields empty that the sheet gives: filled, nothing overwritten (round 181; 75.1). */ fill?: Array<{ r: ImportRow; plants: Accession[] }>; /** Plants written so far, of all the plants to write. */ onProgress?: (done: number, total: number, soFar: ImportResult) => void; lastWatered?: string | null; thisYear?: number; chunk?: number }): Promise<ImportResult> {
+async function commitNow(rows: ImportRow[], checks: Map<string, NameCheck>, plan: NumberPlan, opts: { makePlaces: boolean; /** Spaces the grower unticked, by `placeKey`: not made, and a plant under one gets no space, its name kept in the notes (round 181). */ skipPlaces?: string[]; /** Lines imported before whose plants hold fields empty that the sheet gives: filled, nothing overwritten (round 181; 75.1). */ fill?: Array<{ r: ImportRow; plants: Accession[] }>; /** Plants written so far, of all the plants to write. */ onProgress?: (done: number, total: number, soFar: ImportResult) => void; /** Each space made, before any plant is. */ onPlaces?: (ids: string[]) => void; lastWatered?: string | null; thisYear?: number; chunk?: number }): Promise<ImportResult> {
   const t0 = performance.now();
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const todo = plan.order.map((k) => byKey.get(k)!).filter((r) => r && !r.drop);
@@ -225,6 +225,7 @@ async function commitNow(rows: ImportRow[], checks: Map<string, NameCheck>, plan
             const made = await collection.addLocation({ name, parentId: parent });
             result.placesMade++;
             result.placeIds.push(made.id);
+            opts.onPlaces?.(result.placeIds); // said as they are made: a page closed now leaves them here (round 410)
             parent = made.id;
           }
           hit = { id: parent! };

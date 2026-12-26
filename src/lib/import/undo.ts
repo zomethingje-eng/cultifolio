@@ -73,22 +73,61 @@ export function readImport(now: number, here: (id: string) => boolean): ImportMa
  * import running, is of one cut short. The sheet itself is not kept: opened again, its lines already in are left out.
  */
 export const OPEN_IMPORT = 'cultifolio.importOpen';
-export interface OpenImport { at: string; name: string; done: number; total: number }
+export interface OpenImport {
+  at: string; name: string; done: number; total: number;
+  /** The import key of every plant it was to add (hashes, no name): what is in is counted from the collection, not from the last count written (round 410). */
+  keys?: string[];
+  /** The spaces it has made so far. */
+  places?: string[];
+  /** The mark of the presses of this sheet before it, which its Undo covers too. */
+  before?: ImportMark;
+  /** The sheet gives waterings or repottings, or plants taken from others here: written after the plants. */
+  after?: true;
+  /** Its Undo has been offered once: not offered again after "Keep, and stop offering". */
+  offered?: true;
+}
 export function markOpen(m: OpenImport | null): void {
   try { if (m) localStorage.setItem(OPEN_IMPORT, JSON.stringify(m)); else localStorage.removeItem(OPEN_IMPORT); } catch { /* the import goes on; only the word on a cut-off one is lost */ }
 }
-/** The import cut short, or null: none, or one another tab is writing now (it holds the import's lock). */
-export async function readOpen(): Promise<OpenImport | null> {
+/**
+ * The import cut short, or null: none, or one another tab is writing now (it holds the import's lock).
+ *
+ * Round 410: counted from the collection. A page closed between a group of plants landing and the count of it being
+ * written said "stopped at 0 of 29" with all 29 in, and Undo beside it was the import before. `found` gives the plants
+ * those keys made (removed ones too, which were added), and when the last was written; Undo then covers exactly them.
+ */
+export async function readOpen(found?: (keys: string[]) => { all: number; plants: string[]; at: number }): Promise<OpenImport | null> {
   try {
     const m = JSON.parse(localStorage.getItem(OPEN_IMPORT) ?? 'null') as OpenImport | null;
     if (!m || typeof m.name !== 'string' || !Number.isInteger(m.done) || !Number.isInteger(m.total) || m.done >= m.total || !Number.isFinite(Date.parse(m.at))) return null;
+    if (m.keys !== undefined && !(Array.isArray(m.keys) && m.keys.every((k) => typeof k === 'string'))) return null;
     const held = (await navigator.locks?.query())?.held ?? [];
-    return held.some((l) => l.name === IMPORT_LOCK) ? null : m;
+    if (held.some((l) => l.name === IMPORT_LOCK)) return null;
+    if (!m.keys?.length || !found) return m;
+    const f = found(m.keys);
+    m.done = Math.min(f.all, m.total);
+    if (m.done >= m.total && Date.now() - Date.parse(m.at) > UNDO_MS) { markOpen(null); return null; } // all in, and the day over: nothing left to say
+    if (!m.offered && (f.plants.length || m.places?.length)) {
+      // Two seconds past the last plant: the rest of its own record is written with it, and is no work done since.
+      const part: ImportMark = { at: new Date(f.at ? f.at + 2000 : Date.parse(m.at)).toISOString(), plants: f.plants, places: m.places ?? [] };
+      if (part.plants.length || m.before) keepImport(m.before ? joinImports(m.before, part) : part);
+      markOpen({ ...m, offered: true });
+    }
+    return m;
   } catch { return null; }
 }
 /** The lock an import holds while it writes (`oneAtATime` in ./commit, which has the same name). */
 const IMPORT_LOCK = 'cultifolio-import';
-export const openWords = (m: OpenImport): string => `The import of ${m.name} stopped at ${m.done.toLocaleString('en-GB')} of ${m.total.toLocaleString('en-GB')} plants, when its page was closed.`;
+const count = (n: number) => n.toLocaleString('en-GB');
+const spaces = (m: OpenImport) => (m.places?.length ? ` ${m.places.length === 1 ? 'One space it made is' : `${m.places.length} spaces it made are`} here.` : '');
+export const openWords = (m: OpenImport): string => m.done >= m.total
+  ? `The import of ${m.name} finished: ${m.total === 1 ? 'its one plant is' : `all ${count(m.total)} plants are`} in, though its page was closed before it could say so.${m.after ? ' A watering, a repotting or a mother plant the sheet gives may not have been written: look at one of them.' : ''}`
+  : m.done === 0 && m.keys ? `The import of ${m.name} stopped before any of its ${count(m.total)} plants was added, when its page was closed.${spaces(m)}`
+  : `The import of ${m.name} stopped at ${count(m.done)} of ${count(m.total)} plants, when its page was closed.`;
+export const openDone = (m: OpenImport): boolean => m.done >= m.total;
+
+/** What Undo undoes, on its button: with two imports in a day, "Undo" alone did not say which (round 410). */
+export const undoLabel = (m: ImportMark, here: (id: string) => boolean): string => { const n = m.plants.filter(here).length; return `Undo the import of ${n === 1 ? '1 plant' : `${count(n)} plants`}`; };
 
 export function forgetImport(): void {
   try { localStorage.removeItem(LAST_IMPORT); } catch { /* nothing to forget */ }

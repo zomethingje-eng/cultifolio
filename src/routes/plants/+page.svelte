@@ -46,7 +46,7 @@
   import SelectMode from '$lib/ui/grow/SelectMode.svelte';
   import PlantsFoot from '$lib/ui/grow/PlantsFoot.svelte';
   import { backupReminder, hideNudge } from '$lib/ui/backup-reminder.svelte';
-  import { readOpen, openWords, type OpenImport, readImport, importedWords, forgetImport, touchedWords, touchedIn, readUpdate, endUpdate, updatedWords, undoneWords, LAST_UPDATE, type ImportMark, type UpdateMark } from '$lib/import/undo';
+  import { readOpen, openWords, openDone, markOpen, undoLabel, type OpenImport, readImport, importedWords, forgetImport, touchedWords, touchedIn, readUpdate, endUpdate, updatedWords, undoneWords, LAST_UPDATE, type ImportMark, type UpdateMark } from '$lib/import/undo';
   import { backupLine, firstLineDue } from '$lib/ui/backup-since';
   import InstallButton from '$lib/ui/InstallButton.svelte';
   import { isIos } from '$lib/ui/grow/ios';
@@ -377,6 +377,8 @@
   let undoAsk = $state(false);
   let undoBusy = $state(false);
   let undoMsg = $state('');
+  /** The message is of an import undone, so its plants have a page to be found on (round 410). */
+  let undoGone = $state(false);
   /** The import's plants worked on since, once Undo has found them: the question then names them and offers to keep them (round 393). */
   let undoTouched = $state<string[] | null>(null);
   // Before the list is drawn, not after it, so neither line pushes it down (round 401).
@@ -385,7 +387,8 @@
     void collection.accessions;
     const had = readImport(Date.now(), (x) => !!collection.accession(x)); // not read back from the state it sets: that would run this again without end
     lastImport = had;
-    if (had) void readOpen().then((m) => (cutShort = m));
+    // Asked whether or not an import is offered: the one cut short was said only beside an earlier one (round 410). It may set Undo's mark.
+    void readOpen((k) => collection.madeByKeys(k)).then((m) => { cutShort = m; if (m) lastImport = readImport(Date.now(), (x) => !!collection.accession(x)); });
     const u = readUpdate(Date.now()); // not read back from the state: an effect that reads what it sets never ends
     lastUpdate = u;
     if (!u && localStorage.getItem(LAST_UPDATE)) void updateCode().then((m) => m.forgetUpdate()); // the day has passed: the old values go with it
@@ -397,6 +400,7 @@
     undoBusy = true;
     try {
       const r = await (await updateCode()).undoKept($state.snapshot(lastUpdate));
+      undoGone = false;
       undoMsg = r ? `The update was undone: ${undoneWords(r)}` : 'The update was not undone: what it changed is not kept on this device any more.';
       lastUpdate = null;
     } catch (e) { undoMsg = `The update was not undone: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`; }
@@ -416,7 +420,10 @@
     try {
       const r = await collection.undoImport(keep === 'touched' ? lastImport.plants.filter((x) => !undoTouched?.includes(x)) : lastImport.plants, lastImport.places);
       forgetImport();
+      markOpen(null);
+      cutShort = null;
       lastImport = null;
+      undoGone = r.plants > 0;
       undoMsg = `The import was undone: ${r.plants === 1 ? '1 plant' : `${r.plants} plants`} removed${r.places ? ` and ${r.places === 1 ? '1 space' : `${r.places} spaces`}` : ''}; each plant is under No longer held, Removed.${r.kept.length ? ` ${r.kept.join(', ')} ${r.kept.length === 1 ? 'stays: something else is in it' : 'stay: something else is in them'}.` : ''}`;
     } catch (e) {
       undoMsg = `The import was not undone: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`;
@@ -576,16 +583,17 @@
 <!-- With the list, not before it: drawn as the collection opened, the search and the chips pushed "Opening your
      collection…" down under the reader for the moment the page waits for its notices (round eighty-four; P2). -->
 <!-- Outside the list's block: an undo that empties the list still says what it did (round 181). -->
-{#if undoMsg}<p class="small" id="imported-undone" role="status">{undoMsg}</p>{/if}
+{#if undoMsg}<p class="small" id="imported-undone" role="status">{undoMsg}{#if undoGone}{' '}<a href="/plants/gone#gone-removed">See what was removed</a>.{/if}</p>{/if}
 {#if wantMsg}<p class="small" id="want-added" role="status">{wantMsg.text}{#if wantMsg.undo}{' '}<button class="linkish" type="button" id="want-undo" onclick={wantMsg.undo}>Undo</button>{/if}</p>{/if}
 {#if exampleMsg}<p class="small" role="status" id="example-refused">{exampleMsg}</p>{/if}
+{#if cutShort}<p class="small notice" id="import-cut-short">{openWords(cutShort)} {#if openDone(cutShort)}<button class="linkish" type="button" id="import-cut-ok" onclick={() => { markOpen(null); cutShort = null; }}>Put this away</button>{:else}<a href="/plants/import">Finish it</a>.{/if}</p>{/if}
 {#if opened && collection.accessions.length}
 {#if lastImport}
   <!-- An import undone from here for a day (round 181; the review hand-off's 75.6), asked once more before it removes anything. -->
-  <p class="small notice" id="imported-undo">{importedWords(lastImport, (x) => !!collection.accession(x), localDate())}{#if cutShort}{' '}<span id="import-cut-short">{openWords(cutShort)} <a href="/plants/import">Finish it</a>.</span>{/if}
+  <p class="small notice" id="imported-undo">{importedWords(lastImport, (x) => !!collection.accession(x), localDate())}
     {#if undoAsk && undoTouched}{@const rest = lastImport.plants.filter((x) => !!collection.accession(x)).length - undoTouched.length}<span id="imported-undo-since">{touchedWords(undoTouched.map((x) => accNo(collection.accession(x)!)))} Undo would remove {undoTouched.length === 1 ? 'it' : 'them'} too.</span> {#if rest > 0}<button class="btn small" type="button" id="imported-undo-keep" onclick={() => undoLastImport('touched')} aria-disabled={undoBusy}>Keep {undoTouched.length === 1 ? 'it' : 'those'}, remove the other {rest}</button> {/if}<button class="btn small" type="button" id="imported-undo-yes" onclick={() => undoLastImport()} aria-disabled={undoBusy}>Remove all of them</button> <button class="btn small" type="button" id="imported-undo-none" onclick={() => { undoAsk = false; undoTouched = null; }}>Leave the import as it is</button>
     {:else if undoAsk}<span>Remove the plants it added{lastImport.places.length ? ', and the spaces it made if nothing else is in them' : ''}?</span> <button class="btn small" type="button" id="imported-undo-yes" onclick={() => undoLastImport()} aria-disabled={undoBusy}>Yes, undo it</button> <button class="btn small" type="button" onclick={() => (undoAsk = false)}>Keep them</button>
-    {:else}<button class="linkish" type="button" id="imported-undo-btn" onclick={askUndoImport} aria-disabled={undoBusy}>Undo</button> <button class="linkish" type="button" onclick={() => { forgetImport(); lastImport = null; }}>Keep, and stop offering</button>{/if}
+    {:else}<button class="linkish" type="button" id="imported-undo-btn" onclick={askUndoImport} aria-disabled={undoBusy}>{undoLabel(lastImport, (x) => !!collection.accession(x))}</button> <button class="linkish" type="button" onclick={() => { forgetImport(); lastImport = null; }}>Keep, and stop offering</button>{/if}
   </p>
 {/if}
 {#if lastUpdate}

@@ -524,6 +524,8 @@ export function readIdentCells(c: IdentCells, provenance: unknown): { fields: Id
   }
   const note = (c.deaccNote ?? '').trim();
   if (note) fields.deaccNote = note.slice(0, NOTE_MAX);
+  // One reason holds "sold" and "given away" (round 405); which of the two the sheet says is kept as the note (round 410).
+  else if (fields.deacc === 'given' && /^(sold|given away)$/i.test(why)) fields.deaccNote = why.toLowerCase() === 'sold' ? 'Sold.' : 'Given away.';
   return { fields, problems, kept };
 }
 

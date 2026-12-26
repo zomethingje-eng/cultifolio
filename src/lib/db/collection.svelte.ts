@@ -1366,6 +1366,22 @@ class Collection {
     this.eachStampOf(new Set(ids), (id, t) => { if (mark.until ? hlcCompare(t, mark.until) > 0 : hlcWall(t) > at) out.add(id); });
     return ids.filter((id) => out.has(id) && this.exists('accession', id) && !this.isRemoved('accession', id));
   }
+  /**
+   * The plants an import's keys made (round 410): how many, a removed one among them; those still here; and when the last
+   * was written. For an import whose page was closed before it could say so.
+   */
+  madeByKeys(keys: string[]): { all: number; plants: string[]; at: number } {
+    const want = new Set(keys), plants: string[] = [];
+    let all = 0, at = 0;
+    for (const a of this.allAccessions()) {
+      if (!a.importKey || !want.has(a.importKey)) continue;
+      all++;
+      const t = this.seen.get(`${recKey('accession', a.id)}\0importKey`);
+      if (t) at = Math.max(at, hlcWall(t));
+      if (!this.isRemoved('accession', a.id)) plants.push(a.id);
+    }
+    return { all, plants, at };
+  }
   /** Every stamp on these plants' records and on the lines and photographs filed under them. */
   private eachStampOf(ids: Set<string>, f: (id: string, stamp: string) => void): void {
     for (const [k, t] of this.seen) {

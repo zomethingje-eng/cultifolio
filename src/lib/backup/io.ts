@@ -107,7 +107,8 @@ export async function sizeUp(file: ReadBackup): Promise<Opened> {
   const { changes: current, unreadable } = await collection.exportLog();
   const merge = previewMerge(current, file.changes);
   const have = new Set(await photoBlobIds());
-  const papers = live(counts.state, 'photo').filter((r) => isAttachmentRecord(r)).map((r) => r.id);
+  // Every record, not `live`: a paper has no width or height, so `live` leaves it out, and none was ever counted (round 410).
+  const papers = [...counts.state.values()].filter((r) => isAttachmentRecord(r)).map((r) => r.id);
   const paper = new Set(papers), fresh = file.photoIds.filter((id) => !have.has(id));
   const newPapers = fresh.filter((id) => paper.has(id)).length, newPhotos = fresh.length - newPapers;
   const missingPixels = photosWithoutPixels(file, counts.state).filter((id) => !have.has(id));

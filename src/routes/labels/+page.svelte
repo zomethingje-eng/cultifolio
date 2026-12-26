@@ -205,6 +205,8 @@
   // The filter reads the place and the source too, and matches every word, as the plants list does: "Windowsill" and "Mesa" find their plants (round twenty-six, 15).
   const filtered = $derived.by(() => { const words = q.toLowerCase().split(/\s+/).filter(Boolean); return all.filter((a) => { const hay = `${a.no} ${a.taxonName} ${(a.rec as Partial<Accession>).knownAs ?? ''} ${a.cultivar ?? ''} ${a.fieldNumber ?? ''} ${a.locationId ? collection.locationName(a.locationId) : ''} ${a.sourceFrom ?? ''}`.toLowerCase(); return words.every((w) => hay.includes(w)); }); });
   const picked = $derived(all.filter((a) => chosen.has(a.id)));
+  /** Picked, and not among what the filter shows (round 410): Print prints them, and nothing on the page said so. */
+  const outside = $derived.by(() => { if (!q.trim()) return 0; const shown = new Set(filtered.map((a) => a.id)); return picked.filter((a) => !shown.has(a.id)).length; });
   /** Round 311: each picked plant's species sheet as the read line's row, kept as its care line is. */
   const careRead = $state<Record<string, ReturnType<typeof sheetReadRow>>>({});
   const careReadLine = $derived(listReadLine(LINE_SOURCES, spanOf(picked.flatMap((a) => (careRead[a.id] ? [careRead[a.id]] : [])))));
@@ -389,6 +391,7 @@
     <button class="chipbtn" id="lb-pick-plants" onclick={() => pickAll(true)}>Pick all shown</button>
     <button class="chipbtn" onclick={() => pickAll(false)}>Clear shown</button>
   </div>
+  {#if outside}<p class="small notice" id="lb-outside">{outside === 1 ? '1 picked is outside this filter, and prints too.' : `${outside} picked are outside this filter, and print too.`} <button class="linkish" type="button" id="lb-outside-clear" onclick={() => { const shown = new Set(filtered.map((a) => a.id)); chosen = new Set([...chosen].filter((x) => shown.has(x))); }}>Clear {outside === 1 ? 'it' : 'them'}</button></p>{/if}
   <div class="cult picklist">
     {#each plantsShown as a (a.id)}
       <label class="pick"><input type="checkbox" checked={chosen.has(a.id)} onchange={() => toggle(a.id)} /><span class="accno">{a.no}</span><span class="nm"><PlantName plant={a.rec} /></span>{#if a.fieldNumber}<span class="fnchip">{a.fieldNumber}</span>{/if}{#if a.locationId}<span class="faint">{collection.locationName(a.locationId)}</span>{/if}</label>

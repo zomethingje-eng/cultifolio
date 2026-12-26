@@ -1010,6 +1010,9 @@
      box nor the links. A long name ends in an ellipsis, as any trail's does. At 960 px and under the trail already fills what
      is left before the search button, whose place is the bar's end, so nothing beside it moves there. */
   @media (min-width: 961px) { #topbar .crumb.held { flex: 0 0 clamp(10rem, 18vw, 15rem); } } /* 240 px at 1280: a plant's "My plants › 2026-0001 · Copiapoa cinerea" whole, and the search box keeps room to read (at 22rem it kept 48 px) */
+  /* The example's chip beside a plant's trail (round 410): at 1024 px with a scroll bar the bar was 35 px too wide, Add off its
+     edge. In the example alone the trail is shorter there, and Sync and Add are their signs, as under 901 px. */
+  @media (min-width: 961px) and (max-width: 1100px) { :global(html[data-demo]) #topbar .crumb.held { flex-basis: 8rem; } :global(html[data-demo]) #topbar .iconbtn .iw { display: none; } }
   /* Labels and Settings, in the bar on a wide desktop only (round 105); "More" holds them everywhere. */
   /* Closer set where the bar is narrow (round eighty-four; P3). */
   @media (max-width: 960px) { #topbar .topseg { gap: 14px; } }

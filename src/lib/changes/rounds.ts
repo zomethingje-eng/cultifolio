@@ -115,6 +115,20 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 410,
+    date: '2026-12-26',
+    reader: 'A measurement saved unchanged stays exactly as it was, and an import cut off by closing its page has its own Undo.',
+    lines: [
+      'In inches, saving a measurement with only a note added changed its size a little: 4 mm became 5.1 mm. A size, pot or cold low you do not touch now stays.',
+      'Sizes in inches are shown to two decimals.',
+      'If you close the page while an import is running, My plants counts what is really in, and its Undo removes that import and no other.',
+      'Updating plants from a corrected sheet shows what changes first. The same change on many plants is one line with one tick.',
+      'Labels says when plants you picked are outside the filter, since they print too.',
+      'A sheet that says "sold" or "given away" keeps which, in the plant\'s note.',
+      'The morning after a frost, Today sets your plants beside the nights to come, not the one just gone.'
+    ]
+  },
+  {
     n: 409,
     date: '2026-12-26',
     reader: 'The months you last chose, yours or the habitat\'s own, are the ones the next species page opens in.',

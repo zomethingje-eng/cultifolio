@@ -168,6 +168,8 @@
     const all: Record<string, unknown> = { name: f.name.trim() || loc?.name, type: f.kind || null, indoor: f.indoor === '' ? null : f.indoor === 'yes', floorC: (() => { const v = num(f.floorC); return v == null ? null : units.current === 'us' ? +fToC(v).toFixed(2) : v; })(), floorHeld: num(f.floorC) == null ? null : f.floorHeld === 'held' ? true : loc?.floorHeld ? false : (loc?.floorHeld ?? null), floorRoom: num(f.floorC) == null ? null : f.floorHeld === 'room' ? true : loc?.floorRoom ? false : (loc?.floorRoom ?? null), ppfd: (() => { const v = num(f.ppfd); return v == null || lightIn !== 'lux' ? v : luxToPpfd(v); })(), lightHours: num(f.lightHours), lat: num(f.lat), lon: num(f.lon), altM: alt, waterDays: num(f.waterDays), dryMonths: f.dryMonths ? [...f.dryMonths].sort((x, y) => x - y) : null, notes: f.notes.trim() || null };
     const asOpened = { ...f, dryMonths: f.dryMonths ? f.dryMonths.join(',') : null };
     const touched = new Set(Object.keys(asOpened).filter((k) => (asOpened as Record<string, unknown>)[k] !== fOpen[k]));
+    // Its kind changed and its figure not: the figure as it is held, not as the box rounded it (round 410).
+    if (loc && !touched.has('floorC')) all.floorC = loc.floorC ?? null;
     const byForm: Record<string, string[]> = { name: ['name'], kind: ['type'], indoor: ['indoor'], floorC: ['floorC', 'floorHeld', 'floorRoom'], floorHeld: ['floorHeld', 'floorRoom', 'floorC'], ppfd: ['ppfd'], lightHours: ['lightHours'], lat: ['lat'], lon: ['lon'], altM: ['altM'], waterDays: ['waterDays'], dryMonths: ['dryMonths'], notes: ['notes'] };
     const write = new Set<string>();
     for (const k of touched) for (const fld of byForm[k] ?? []) write.add(fld);

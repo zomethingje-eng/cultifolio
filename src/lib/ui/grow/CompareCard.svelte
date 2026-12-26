@@ -76,6 +76,8 @@
    * the space's figure in the ink, as on the species page; no axis figures, since the sentences beside it carry them.
    */
   const MI = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  /** The lowest and the highest of a drawn line, in words (round 410: the light's curve had no figure at all). */
+  const spanOf = (v: number[]) => { const f = (x: number) => (series.b ? tempN(x, units) : x.toFixed(0)); const [a, b] = [f(Math.min(...v)), f(Math.max(...v))]; return `${a === b ? a : `${a} to ${b}`}\u00a0${series.unit}`; };
   const lineWord = $derived(series.line == null ? null : own != null ? `this space, ${space.floorHeld ? 'held at' : space.floorRoom ? 'the room at night' : 'coldest'} ${fmtT(own)}` : `this space, ${series.line.toFixed(1)}\u00a0mol/m²/day`);
   const path = (v: number[]) => v.map((y, k) => `${k ? 'L' : 'M'}${xx(k).toFixed(1)},${yy(y).toFixed(1)}`).join('');
 </script>
@@ -91,7 +93,7 @@
         {#each MI as m, k (k)}<text x={xx(k)} y={H + 11} class="mi">{m}</text>{/each}
       </svg>
       <figcaption class="cmpkey" id="cmp-key">
-        {#if series.b}<span><i class="k ka"></i>habitat days</span> <span><i class="k kb"></i>habitat nights</span>{:else}<span><i class="k ka light"></i>habitat light, mol/m²/day</span>{/if}
+        {#if series.b}<span><i class="k ka"></i>habitat days, {spanOf(series.a)}</span> <span><i class="k kb"></i>habitat nights, {spanOf(series.b)}</span>{:else}<span><i class="k ka light"></i>habitat light, {spanOf(series.a)}</span>{/if}
         {#if lineWord}<span><i class="k kl"></i>{lineWord}</span>{/if}
         <span class="muted" id="cmp-months">{whose}</span>
       </figcaption>

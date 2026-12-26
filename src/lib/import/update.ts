@@ -346,7 +346,7 @@ function blanksOf(r: ImportRow, a: Accession, u: PlantUpdate, ctx: UpdateCtx): C
   const have = a as unknown as Record<string, unknown>;
   const out = new Map<string, Choice>();
   for (const f of COPIED) {
-    if (blank(have[f]) || !ctx.blankCell(r, f) || (!r.recordId && ctx.changedHere?.(a, f))) continue;
+    if (blank(have[f]) || !ctx.blankCell(r, f) || (f === 'deaccNote' && r.ident?.deaccNote) || (!r.recordId && ctx.changedHere?.(a, f))) continue;
     const key = `blank|${a.id}|${unitOf(f)}`;
     (out.get(key) ?? out.set(key, { key, id: a.id, no: u.no, name: u.name, line: r.line, changes: [] }).get(key)!).changes.push(asSaid(a, f, null, ctx));
     if (ctx.take?.has(key)) put(u, a, f, null, ctx);
