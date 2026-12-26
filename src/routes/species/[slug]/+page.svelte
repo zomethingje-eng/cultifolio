@@ -29,6 +29,7 @@
   import Term from '$lib/ui/ref/Term.svelte';
   import Placeholder from '$lib/ui/Placeholder.svelte';
   import { replaceState, beforeNavigate } from '$app/navigation';
+  import { holdScroll, releaseScroll } from '$lib/ui/ref/hold-scroll';
   import { page } from '$app/state';
   import { motion } from '$lib/ui/focus';
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
@@ -623,7 +624,10 @@
   // An open notes draft with changes is not lost to a related-species tile, a tab-bar tap or a reload without asking: the
   // plant page's guard (round sixty-two; outside review A13). The keyed layout then makes the next species' page afresh.
   const myDirty = () => editingMy && myDraft.trim() !== myOpen.trim();
+  // Back to this page keeps the reader where they left it while its late parts are drawn (round 412).
+  export const snapshot = { capture: () => Math.round(scrollY), restore: holdScroll };
   beforeNavigate((nav) => {
+    releaseScroll();
     if (!myDirty() || nav.type === 'leave' || nav.willUnload) return;
     if (!confirm('Leave this page? What you typed here will be lost.')) nav.cancel();
   });
@@ -1083,7 +1087,7 @@
     <div class="sixw">
       {#if glance}
         <!-- Round 194: the six's figures by one reading of the record (`sixPropsOf`), as the front page draws its lead's. -->
-        <HabitatLine {...sixPropsOf(d)!} trust={trust} {source} places={data.places} recordHref="#s-facts" back="/species/{d.slug}" year={sheet.year} {readerLat} units={u} fewHref="#few-records" href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} />
+        <HabitatLine {...sixPropsOf(d)!} trust={trust} {source} places={data.places} recordHref="#s-facts" back="/species/{d.slug}" year={sheet.year} {readerLat} units={u} fewHref="#few-records" href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} besideHref="#set-beside" />
       {:else}
         <!-- No habitat climate: the band says the state and why, in the Climate section's words (round 103; rule 2). -->
         <HabitatLine months={[]} units={u} state={d.climate.status === 'pending' ? 'pending' : 'none'} why={climWhy} genus={genusClimate} />

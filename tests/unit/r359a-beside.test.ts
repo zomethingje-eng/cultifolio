@@ -91,9 +91,9 @@ describe('r359a 3: no yearly lows', () => {
 describe('r359a 4: light', () => {
   const say = (y: Partial<BesideYours>, o: { lamp?: boolean; h?: BesideHabitat } = {}) => sp(lightBeside({ name: 'Windowsill', yours: yours(y), habitat: o.h ?? SNAKE, lamp: o.lamp })?.text);
   it('with its hours: a day beside a day, and how the reading became one', () => {
-    expect(say({ ppfd: 120, lightHours: 12 })).toBe("Light at your windowsill, 5.2 mol/m²/day (120 µmol/m²/s held for 12 h), is 24.9 mol/m²/day less than the open sky gives in its habitat's darkest month (30.1 mol/m²/day).");
-    expect(say({ ppfd: 900, lightHours: 14 }, { lamp: true })).toMatch(/^Your lamp's light, 45\.4 mol\/m²\/day \(900 µmol\/m²\/s held for 14 h\), is 15\.3 mol\/m²\/day more than/);
-    expect(say({ ppfd: 100, lightHours: 10 }, { h: { ...SNAKE, darkest: 3.6 } })).toContain('is the same as the open sky gives');
+    expect(say({ ppfd: 120, lightHours: 12 })).toBe("Light at your windowsill comes to 5.2 mol/m²/day (120 µmol/m²/s held for 12 h). The open sky over its habitat gives 30.1 mol/m²/day in the darkest month. The two are 24.9 mol/m²/day apart. How much shade it has in the wild is not known, and one reading can miss changes through the day.");
+    expect(say({ ppfd: 900, lightHours: 14 }, { lamp: true })).toMatch(/^Your lamp's light comes to 45\.4 mol\/m²\/day \(900 µmol\/m²\/s held for 14 h\)\. .* The two are 15\.3 mol\/m²\/day apart\. How much shade it has in the wild is not known\.$/);
+    expect(say({ ppfd: 100, lightHours: 10 }, { h: { ...SNAKE, darkest: 3.6 } })).toContain('The two are the same.');
   });
   it('without its hours: the reading, and what the comparison needs; no hours are assumed', () => {
     expect(say({ ppfd: 120 })).toBe("Light at your windowsill: 120 µmol/m²/s when it was read. The habitat's figure is for a whole day, so setting the two side by side needs the hours of light a day.");

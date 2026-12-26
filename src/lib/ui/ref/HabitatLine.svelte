@@ -49,6 +49,7 @@
     few = null,
     fewHref = null,
     href = '#s-climate',
+    besideHref = null,
     state: cstate = 'ok',
     why = '',
     records = null,
@@ -98,6 +99,8 @@
     fewHref?: string | null;
     /** Where the full figures are: the year at the habitat, its chart and its folds. */
     href?: string;
+    /** Round 412: the box that sets the reader's own window beside these figures, where the page has it; the light's working links there. */
+    besideHref?: string | null;
     /** The habitat climate's state: its figures, or the state said as it is. */
     state?: 'ok' | 'none' | 'pending' | 'refused';
     /** For a state other than ok: the reason, a sentence of the page's own. */
@@ -287,6 +290,7 @@
             {#if six.light}<p>{six.light.min.toFixed(0)}–{six.light.max.toFixed(0)} <Term k="dli" />, lowest to highest month, under open sky: the open sky's light, not the shade a plant grows in.</p>{:else}<p>Not in this page's figures.</p>{/if}
             <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}</p>
             <p><a {href} class="hit">The year at the habitat ›</a></p>
+            {#if besideHref && six.light}<p><a href={besideHref} class="hit">Set your own window's light beside it ›</a></p>{/if}
           </div>
           {#if six.light}<svg class="pc" viewBox="0 0 240 56" aria-hidden="true"><path d={spark(six.spark.light)} /></svg>{/if}
         </div>
