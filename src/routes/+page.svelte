@@ -1182,7 +1182,7 @@
   {#if front}
     <!-- The front page (round 102): what the site is, first. Every count is the index's; every claim is /about's own. -->
     {#if frontIdle}
-      <Pitch nights={data.nights.n}>
+      <Pitch nights={data.nights.n} browse={data.groups ? '/browse' : undefined}>
         <!-- Round 280 (the layout-shift audit, 9): drawn from the first paint where the device's hint says a collection is kept
              (html[data-mine], app.html), its counts filled once the collection opens; it used to arrive over the search box. -->
         <p class="frontmine small" class:shown={hasMine} id="front-mine"><a href="/?view=mine">Your species</a>{#if hasMine}: {grownN} you grow{followingN ? `, ${followingN} following` : ''}{/if}. <a href="/plants">My plants</a></p>
