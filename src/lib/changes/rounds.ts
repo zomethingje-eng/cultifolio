@@ -117,6 +117,18 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 412,
+    date: '2026-12-26',
+    reader: 'A list of one region names it on every tile, and an everyday name two plants share now shows both.',
+    lines: [
+      'Search "curry plant" and both plants stand together, with how often each is recorded in cultivation. "Air plant" shows the tillandsias too. Enter opens the list, not one plant.',
+      'On Compare, a figure read from fewer than 12 records says so under it, and a month moved to your calendar has the habitat\'s own beside it.',
+      'The average coldest night says "reads warm" in the first sentence about a habitat, where the weather cell it is read in is part sea.',
+      'Your light beside a habitat\'s gives both figures first, then how far apart they are, and says what the comparison cannot know.',
+      'A family\'s page starts with its plants, and a list that is only one genus, family or region shares that page\'s own address.'
+    ]
+  },
+  {
     n: 409,
     date: '2026-12-26',
     reader: 'The months you last chose, yours or the habitat\'s own, are the ones the next species page opens in.',
