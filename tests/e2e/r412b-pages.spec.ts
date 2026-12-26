@@ -9,6 +9,7 @@
  * 5. /changes sends a reader who has an old import to Import, which does the check.
  * 6. Compare says how few records a figure rests on under each figure, and the habitat's month beside the reader's; the page
  *    is no wider than a phone.
+ * 8. Compare with one plant on a phone: the months' line is not under the search box (8 px of it was).
  * 7. The light's working links to the box that sets the reader's own window beside it, and closes on the way.
  *
  * On 92d3cb2f: each FAILED (the lens over the plants; the code second; no "Yours" there; a filtered address; no link; no
@@ -99,4 +100,10 @@ test('r412b 7: from the light\'s working to the reader\'s own window beside it @
   await sheet.getByRole('link', { name: "Set your own window's light beside it ›" }).click();
   await expect(sheet).toBeHidden();
   await expect(page.locator('#set-beside-h')).toBeInViewport();
+});
+
+test('r412b 8: Compare with one plant: the line on whose months stands clear of the search box over it @phone', async ({ page }) => {
+  await page.goto('/compare?s=copiapoa-cinerea'); await ready(page);
+  const gap = await page.evaluate(() => document.querySelector('#cmp-months')!.getBoundingClientRect().top - document.querySelector('#cmp-q')!.getBoundingClientRect().bottom);
+  expect(gap).toBeGreaterThanOrEqual(8);
 });

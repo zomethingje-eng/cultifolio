@@ -587,7 +587,8 @@
     .cmpwrap.under { display: flex; flex-direction: column; align-items: stretch; }
     .cmpwrap.under > :global(*) { min-width: 0; }
     .cmpwrap.under > .picker { order: 1; max-width: none; margin-top: 18px; }
-    #cmp-months { margin: -8px 0 0; font-size: var(--fs-sm); } /* closer under the heading's line, and one line of it with its "Change" (round 407): the five figures still end above the tab bar (r369b 2) */
+    #cmp-months { font-size: var(--fs-sm); }
+    .cmpwrap.under > #cmp-months { margin: -8px 0 0; } /* closer under the heading's line, and one line of it with its "Change" (round 407): the five figures still end above the tab bar (r369b 2) */
     .pairrow .rowlab { margin: 8px 0 3px; }
     /* The finger's 44 px stays; its room is the row's own, so five rows are on one screen (Design's reply 6). */
     .row.pairrow { row-gap: 4px; }
