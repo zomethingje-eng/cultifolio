@@ -9,7 +9,7 @@
  */
 import levels from './tdwg-levels.json';
 import { slugify } from '$core/names';
-import { unitName } from '$core/regions';
+import { unitName } from '$core/region-names';
 import { nameOrder } from './order';
 import { FORMER_NAMES, NAMES_2001 } from '$dossier/former-names';
 

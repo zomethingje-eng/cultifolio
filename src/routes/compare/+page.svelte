@@ -25,7 +25,7 @@
   import { temp, rain, ruleRain, ruleDeltaT } from '$core/units';
   import { photoCredit, detailSentence, shownAttribution } from '$lib/ui/ref/head';
   import { heroOf } from '$dossier/dedupe';
-  import { unitName } from '$core/regions';
+  import { unitName } from '$core/region-names';
   import { climateDetail } from '$lib/ui/ref/upstream';
   import { showable } from '$lib/ui/ref/photos';
   import { yearRain } from '$climate/year-rain';

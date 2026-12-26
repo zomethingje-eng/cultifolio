@@ -18,7 +18,7 @@ import { words as nameWords } from '$core/postings';
 import { speciesOf, nameParts } from '$core/names';
 import { isSeasonKey, type SeasonKey } from '$core/season-key';
 import { everydayName, type Searchable } from '$core/search';
-import { oneEdit } from '$core/regions';
+import { oneEdit } from '$core/region-names';
 
 /** A row of the list. `key` is the GBIF key a pick files (below 1: none). */
 export type PickerRow = {

@@ -33,7 +33,15 @@ None of the three lines was on the page. The table's "Species native here" gave 
 On a computer and on Android the box has the cursor when the page opens: the button, four letters, the row. An iPhone does not
 raise its keyboard for a page: one more press, in the box.
 
+## What a species page no longer sends
+
+Round 414 alone did not pass GitHub's gate: one of its sixteen machines built the species page a little larger than this PC does
+and met its ceiling (290 kB; the PC's build stood 57 bytes under it), so that machine's tests did not start. The cause was not
+round 414's few lines: every page that writes one region's name was sent the table of 369 regions' boxes with it, and never read
+it. The names' reading and writing now stand in a file of their own (`src/lib/core/region-names.ts`), and the species page's
+first download is 287,295 bytes where it was 296,903. The ceiling is as it was. Round 414 goes live with this round.
+
 ## Tests
 
-r415a (unit), r415b (browser); r396d 6; the disclosure list holds the two new folds; r163a, r271a, r273a, r273b, r309c, r309f
+r415a (unit; 6 holds which files load the regions' boxes), r415b (browser); r396d 6; the disclosure list holds the two new folds; r163a, r271a, r273a, r273b, r309c, r309f
 follow the pair and the section's new heading.

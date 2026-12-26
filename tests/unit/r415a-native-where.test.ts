@@ -9,7 +9,7 @@
  * New in this round: on f013ce07 none of these files is there.
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { liveRows, countryRow, type LiveCounts } from '$lib/browse/where-live';
 import { regionsTyped } from '$core/regions';
 import { nativeWords } from '$lib/browse/native-words';
@@ -98,4 +98,10 @@ it('r415a 5: what the box brings to the browser', () => {
   };
   walk('src/lib/browse/where-live.ts');
   expect([...seen].sort()).toEqual(['src/lib/browse/order.ts', 'src/lib/browse/place-names.ts', 'src/lib/browse/tdwg.ts', 'src/lib/browse/where-live.ts']);
+});
+
+/** 6. The table of 369 regions' boxes (`$core/regions`) is read where species are grouped by broad region, and by no other page. */
+it('r415a 6: who loads the regions\' boxes', () => {
+  const files = (readdirSync('src', { recursive: true }) as string[]).map((f) => `src/${f.replaceAll('\\', '/')}`).filter((f) => /\.(ts|svelte)$/.test(f));
+  expect(files.filter((f) => /from '\$core\/regions'/.test(readFileSync(f, 'utf8'))).sort()).toEqual(['src/lib/dossier/catalogue.ts', 'src/routes/+page.svelte', 'src/routes/api/search/+server.ts']);
 });

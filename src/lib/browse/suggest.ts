@@ -8,7 +8,7 @@
  * or more ($core/regions' `regionsTyped`, the search's `nearestGenus` for a genus); never by a guess at what was meant.
  */
 import { slugify, withoutSign } from '$core/names';
-import { regionsTyped } from '$core/regions';
+import { regionsTyped } from '$core/region-names';
 import { nearestGenus } from '$core/search';
 import { nameOrder } from './order';
 import { queryString, wholeCounts, countIn, facetsOf, EMPTY, GENUS_PAGE_MIN, type Prepared } from './engine';

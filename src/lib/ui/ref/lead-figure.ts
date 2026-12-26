@@ -25,7 +25,7 @@ import { showable } from '$lib/ui/ref/photos';
 import { photoAt, type PhotoSize } from '$dossier/photo-size';
 import { creditParts, licenceLink } from '$lib/ui/ref/head';
 import { rowOf } from '$lib/ui/ref/credit-days';
-import { unitName } from '$core/regions';
+import { unitName } from '$core/region-names';
 import { lowNoteOf } from '$core/low-note';
 
 export interface Lead {

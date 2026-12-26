@@ -5,7 +5,7 @@ import { wholeCounts } from '$lib/browse/engine';
 import { CONTINENTS, COUNTRIES, childrenOf, regionOf } from '$lib/browse/tdwg';
 import { countryRow, liveRows, begun } from '$lib/browse/where-live';
 import { builtWords } from '$lib/browse/sources';
-import { regionsTyped } from '$core/regions';
+import { regionsTyped } from '$core/region-names';
 import { nameOrder } from '$lib/browse/order';
 import { lastmodOf } from '$lib/server/sitemap';
 import type { PageServerLoad } from './$types';

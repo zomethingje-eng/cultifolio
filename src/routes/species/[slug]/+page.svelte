@@ -80,7 +80,7 @@
   import { PAGE_IN_DEMO } from '$lib/db/demo'; // round 280: the example's plants teach the device nothing
   import { addLeavesExample } from '$lib/ui/grow/example.svelte'; // in the example, an add leads out of it first (round sixty-seven; triage-66 V1)
   import { slugify, genusOf, speciesSlug, canonicalSynonym, parseName } from '$core/names';
-  import { unitName } from '$core/regions';
+  import { unitName } from '$core/region-names';
   import { onMount, untrack } from 'svelte';
   import { units } from '$lib/ui/units.svelte';
   import { site } from '$lib/ui/site.svelte';

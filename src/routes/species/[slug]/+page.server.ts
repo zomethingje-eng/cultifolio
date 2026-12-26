@@ -33,7 +33,7 @@ import { authorKey, plainlyAnother } from '$dossier/authors';
 import { regionSvg, worldSvg, mapPoints, mapFiles } from '$lib/map/still';
 import { cultigenOf } from '$core/cultigen';
 import { LABEL_AT } from '$lib/map/region-labels';
-import { unitName } from '$core/regions';
+import { unitName } from '$core/region-names';
 import { rangeSaid } from '$lib/ui/ref/identity-words';
 import { drawOnce } from '$lib/server/drawn';
 import { getRedList } from '$lib/server/redlist';

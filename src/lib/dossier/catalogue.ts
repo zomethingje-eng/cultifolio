@@ -1,6 +1,7 @@
 import type { IndexEntry } from '$dossier/index-entry';
 import type { PageId } from '$core/page-id';
-import { groupFor, unitName } from '$core/regions';
+import { groupFor } from '$core/regions';
+import { unitName } from '$core/region-names';
 import { slugify, genusOf, nameOrder } from '$core/names';
 import { worldSvg } from '$lib/map/still';
 import tdwg from '$dossier/tdwg3.json';
