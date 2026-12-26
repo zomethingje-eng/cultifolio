@@ -64,7 +64,7 @@ describe('r257b 2: months are offered only for wet summers or winters', () => {
     const dry = growingYear(mk([14, 15, 16, 17, 18, 19, 20, 20, 19, 17, 16, 15], [8, 6, 5, 8, 6, 5, 4, 4, 5, 6, 7, 8]) as never, -24)!;
     const spread = growingYear(mk([24, 24, 22, 19, 16, 13, 12, 13, 15, 18, 21, 23], [30, 32, 40, 30, 22, 18, 16, 20, 25, 30, 35, 30]) as never, -32)!;
     for (const y of [dry, spread, growingYear(YEARS.flat.m as never, 3), growingYear(YEARS.frozen.m as never, 49), growingYear(YEARS.even.m as never, 35)]) expect(suggestSeason(y, 52)).toBeNull();
-    expect(noOfferWords(dry)).toBe(`Its habitat has no rainy season to read: ${Math.round(dry.annualMm)} mm of rain in the median year, under the rule's 120 mm. No months are offered from it.`);
+    expect(noOfferWords(dry)).toBe(`Its habitat has no rainy season to read: ${Math.round(dry.annualMm)} mm of rain in the median year, and one is named only from 120 mm. No months are offered from it.`);
     expect(noOfferWords(spread)).toMatch(/^At its habitat 70% of the rain takes \d+ months, so no short rainy season is read\. No months are offered from it\.$/);
     expect(noOfferWords(growingYear(YEARS.summer.m as never, 25.5))).toBeNull();
   });

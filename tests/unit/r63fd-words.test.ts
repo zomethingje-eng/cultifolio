@@ -42,7 +42,7 @@ describe('R2 1: the median year\'s rain is named as that', () => {
     const dry = months.map((m) => ({ ...m, precipMm: 6 }));
     const { rows } = cultivationSheet({ scientific: 'Testus two', family: 'Aizoaceae', months: dry, lat: -30, annualP50: 90 } as never);
     const season = rows.find((x) => x.k === 'Its year')!;
-    expect(season.plain!.lead).toMatch(/^72\u00a0mm of rain in the median year, under the rule's 120\u00a0mm/);
+    expect(season.plain!.lead).toMatch(/^72\u00a0mm of rain in the median year, too little for a rainy season to be named \(one is named from 120\u00a0mm a year\)/);
     expect(season.short).toContain('(72\u00a0mm in the median year)');
   });
   it('the plant page\'s season notes name it the same way', () => {

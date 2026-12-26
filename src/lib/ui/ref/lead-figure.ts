@@ -26,12 +26,15 @@ import { photoAt, type PhotoSize } from '$dossier/photo-size';
 import { creditParts, licenceLink } from '$lib/ui/ref/head';
 import { rowOf } from '$lib/ui/ref/credit-days';
 import { unitName } from '$core/regions';
+import { lowNoteOf } from '$core/low-note';
 
 export interface Lead {
   slug: string;
   name: string;
   /** The lowest daily minimum, °C, and over how many years (NASA POWER, at the typical record's cell). */
   coldC: number;
+  /** Round 412: what that low carries (`lowNoteOf`); empty where nothing. */
+  note: string;
   years: number;
   /** Metres of elevation the cell's figures were corrected by (0: none). */
   lapseM: number;
@@ -73,6 +76,7 @@ export function leadOf(d: Pick<Dossier, 'slug' | 'name' | 'climate' | 'distribut
     slug: d.slug,
     name: d.name.scientific,
     coldC: c.extremes.minAbs,
+    note: lowNoteOf(c),
     years: c.extremes.years,
     lapseM: c.extremes.lapseAppliedM,
     records: c.records,

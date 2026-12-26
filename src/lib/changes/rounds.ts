@@ -34,6 +34,8 @@ export interface Round {
   reader: string;
   /** Round 405: where the round asks a reader to look at their own records, what to do; first on /changes. */
   check?: string;
+  /** Round 412: where a page of the site does that check, the way to it and what it shows. */
+  checkAt?: { href: string; label: string; text: string };
   /** Round 405: where the round moved, gave or took printed figures of species, one line of which and how many. */
   figures?: string;
 }
@@ -120,7 +122,7 @@ export const ROUNDS: readonly Round[] = [
     reader: 'The months you last chose, yours or the habitat\'s own, are the ones the next species page opens in.',
     lines: [
       'Choose "Its months" on one species page, or each habitat\'s own on Compare, and the next species page opens so too. It says whose months it shows, and "My months" gives you yours back.',
-      'On Compare, what a row\'s figures need said stands on its own line under the row\'s heading.',
+      'On Compare, each row\'s warnings stand on a line of their own under its heading.',
       'On a phone, a genus or region page says its count once less, so its plants start higher.'
     ]
   },
@@ -303,6 +305,7 @@ export const ROUNDS: readonly Round[] = [
     date: '2026-12-24',
     reader: 'A spreadsheet import now leaves an empty cell empty; it could give a plant the first plant\'s pot, collector or clone.',
     check: "If you imported a spreadsheet before 24 December 2026, check those plants against it: an empty cell could take the first plant's pot, collector, clone or another field.",
+    checkAt: { href: '/plants/import', label: 'Open the same sheet in Import', text: "and it does this check for the plants your sheet numbers: it lists each value filled here where the sheet's cell is blank, and clears only those you tick." },
     lines: [
       'It happened to plants added together, up to 50 at a time, where the first had a value and a later one had none.',
       'What could be copied: the pot, collector, clone, locality and date collected, ITF2 codes, earlier names, who identified the plant and when, your own fields, and the day, reason and note of a plant no longer held.',

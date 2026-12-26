@@ -16,7 +16,7 @@
 import { COARSE_KM } from './coarse';
 import { NO_GBIF_CLIMATE } from './no-gbif';
 import { frostWording } from './extremes';
-import { fromRecords } from './few-records';
+import { lowNoteOf } from './low-note';
 import { MON3 } from './months';
 import { MON, runs, forReader, sideUnknown, atHabitat } from './runs';
 export { runs, forReader };
@@ -361,15 +361,17 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
     const once = bare ? reader : !year.shiftable ? at : unsaid ? `${at} ${atHabitat(year)}` : reader;
     // The reader's months first, the habitat's once in brackets: one hemisphere per sentence (round fifty-eight).
     const yours = bare ? reader : unsaid ? `${at} ${atHabitat(year)}` : year.shiftable ? `${reader}${reader !== at ? ` (${at} at the habitat)` : ''}` : `${at} (the habitat's months, not shifted)`;
+    // Round 412: the rule said by what it asks, not "under 120 mm", which beside a year's own 78 mm read as another figure of it.
+    const FROM_120 = `The rain rule names a rainy season only from ${ruleRain(120, U)} a year,`;
     if (year.none) {
-      s = `Rain at the habitat is ${RAIN(year.annualMm)} in the median year (${ENV_YEAR}). Under ${ruleRain(120, U)} the rain rule reads no rainy season. The temperature curve moves ${DT(year.rangeT)} between the warmest and coldest month and the coolest six months are within a degree of the warmest six, so the temperature rule names no cooler half either.`;
+      s = `Rain at the habitat is ${RAIN(year.annualMm)} in the median year (${ENV_YEAR}). ${FROM_120} so it reads none here. The temperature curve moves ${DT(year.rangeT)} between the warmest and coldest month and the coolest six months are within a degree of the warmest six, so the temperature rule names no cooler half either.`;
       short = `Rain rule: no rainy season to read (${RAIN(year.annualMm)} in the median year); the temperature curve is flat (${DT(year.rangeT)} of range), so no cooler half is named.`;
-      lead = `${RAIN(year.annualMm)} of rain in the median year, under the rule's ${ruleRain(120, U)}, and an even temperature: no season to read.`;
+      lead = `${RAIN(year.annualMm)} of rain in the median year, too little for a rainy season to be named (one is named from ${ruleRain(120, U)} a year), and an even temperature: no season to read.`;
       closed = 'No rainy season read, and an even temperature';
     } else if (year.fog) {
-      s = `Rain at the habitat is ${RAIN(year.annualMm)} in the median year (${ENV_YEAR}). Under ${ruleRain(120, U)} the rain rule reads no rainy season. The temperature rule reads the cooler six months as ${at}. ${hemi}`;
+      s = `Rain at the habitat is ${RAIN(year.annualMm)} in the median year (${ENV_YEAR}). ${FROM_120} so it reads none here. The temperature rule reads the cooler six months as ${at}. ${hemi}`;
       short = `Rain rule: no rainy season to read (${RAIN(year.annualMm)} in the median year); the temperature rule's cooler six months are ${forYou}.`;
-      lead = `${RAIN(year.annualMm)} of rain in the median year, under the rule's ${ruleRain(120, U)}, so no rainy season is read; the cooler six months are ${yours}.`;
+      lead = `${RAIN(year.annualMm)} of rain in the median year, too little for a rainy season to be named (one is named from ${ruleRain(120, U)} a year); the cooler six months are ${yours}.`;
       closed = `No rainy season read; the cooler months are ${once}`;
     } else if (year.spread) {
       // What the rule reads: the rain is spread, so no short rainy season; eight wet months can still be a long one (round sixty; the round forty-two review).
@@ -439,7 +441,7 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
     const bits: string[] = [];
     if (ex) {
       const frost = frostWording(ex, input.landFraction);
-      bits.push(`Coldest: the 1st-percentile night over ${ex.years} years at a typical spot in the range${fromRecords(input.records) ? `, ${fromRecords(input.records)},` : ''} is ${T1(ex.minP01)}, the absolute minimum ${T1(ex.minAbs)}, ${frost} (NASA POWER daily minima). Warmest: the 99th-percentile day is ${T1(ex.maxP99)}.`);
+      bits.push(`Coldest: the 1st-percentile night over ${ex.years} years at a typical spot in the range${lowNoteOf(input) ? `, ${lowNoteOf(input)},` : ''} is ${T1(ex.minP01)}, the absolute minimum ${T1(ex.minAbs)}, ${frost} (NASA POWER daily minima). Warmest: the 99th-percentile day is ${T1(ex.maxP99)}.`);
     }
     const spread10 = p10 && p90 ? ` (across the grid cells of the range ${T1(p10[coldI].tmin)} to ${T1(p90[coldI].tmin)})` : '';
     // Every month that ties, as printed, for the coldest night and the warmest day (round sixty-one; visitor 5).

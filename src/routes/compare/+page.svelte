@@ -163,7 +163,7 @@
    * rain row's working, where it is not the row's own figure; the older Rain and Seasons rows say no second total.
    */
   const ruleYear = (c: C) => (c.rainYr?.cells && c.sheet.year && rain(c.sheet.year.annualMm, u) !== rain(c.rainYr.mm, u) ? `. The rain rule uses ${rain(c.sheet.year.annualMm, u)}, the twelve monthly medians added up; the two need not agree` : '');
-  const oneTotal = (t: string) => t.replace(/^Habitat rain .+? in the median year, w/, 'W').replace(/\([^()]+ in the median year\)/, `(under the rule's ${ruleRain(120, u)})`);
+  const oneTotal = (t: string) => t.replace(/^Habitat rain .+? in the median year, w/, 'W').replace(/\([^()]+ in the median year\)/, `(one is named from ${ruleRain(120, u)} a year)`);
   const working = (key: (typeof PAIR_ROWS)[number]['key'], c: C): string => {
     if (key === 'cold-typical') { const l = c.ex?.lows, yl = l ? yearLowsOf(l) : null; return l && yl ? `the lowest night of each year, averaged over ${yl.n} years, ${l.from} to ${l.from + l.t.length - 1}, at a typical spot in the range${isPartSea(c.land) ? `. ${seaWarning(c.land!).replace(/\.$/, '')}` : ''}` : ''; }
     if (key === 'cold-record') return c.ex ? `the lowest in ${c.ex.years} years, ${frostWording(c.ex, c.land)}` : '';
