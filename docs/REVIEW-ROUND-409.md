@@ -1,5 +1,7 @@
 # Round 409: a species page opens in the months last chosen; Compare's headings and a genus's count, tidied (26 December 2026)
 
+**Live 26 December 2026, 02:03 UTC** (25 December, 9:03 pm Eastern): main 92d3cb2f, version e00b568d-6892-4d7f-a19e-968ca5f2f8ea, live check 27 of 27, corpus 21e0746c5f955fb3 unchanged. GitHub's strict pass, 18 jobs, no retry.
+
 Design's reply 23, on rounds 402 to 407 as built. It holds nothing back; these are its four points.
 
 - **Whose months.** One choice for both pages. A species page already opened in the reader's months once their hemisphere was known, and forgot "Its months" on the next page. It now opens in the months last chosen there, on another species or on Compare.
