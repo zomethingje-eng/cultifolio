@@ -53,3 +53,5 @@ Back from Settings to a species page landed lower each time: 1658, 2568, 3478 px
 ## For /changes
 
 The entry of round 412 in `src/lib/changes/rounds.ts`.
+
+Live since 08:17 UTC on 26 December 2026 (3:17 am Eastern), rounds 410 to 412 together: main 786dfb04, version 917c23a0-a006-4e4e-8f06-07efe1baf96a, live check 27 of 27, corpus unchanged.

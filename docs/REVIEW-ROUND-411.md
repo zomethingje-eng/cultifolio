@@ -37,3 +37,5 @@ The species page's first download is 288 kB, of 290.
 ## For /changes
 
 The entry of round 411 in `src/lib/changes/rounds.ts`.
+
+Live since 08:17 UTC on 26 December 2026 (3:17 am Eastern), rounds 410 to 412 together: main 786dfb04, version 917c23a0-a006-4e4e-8f06-07efe1baf96a, live check 27 of 27, corpus unchanged.
