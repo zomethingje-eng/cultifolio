@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { KEW_LEFT_OUT } from '$lib/browse/native-words';
   import { OG_ALT } from '$lib/ui/ref/head';
   import { imgUrl } from '$core/img';
   import BrowseView from '$lib/browse/BrowseView.svelte';
@@ -79,7 +80,7 @@
 <!-- Round 412: the scheme's code and names for the region stand here too; "TDWG level-3 region CLM" was the second line a
      visitor read. Round 313 (D54, D57): the scheme's 2001 name, on the ten regions where it differs from Kew's, in its own spelling. -->
 <p class="src after" id="region-scheme">{`${r.label} is ${what}.${r.name !== r.label ? ` Kew writes "${r.name}".` : ''}`}{#if r.name2001}{' '}<span id="name-2001">The scheme’s 2001 edition names this area “{r.name2001}”.</span>{/if}</p>
-<p class="src" id="region-sources">{REGIONS_CITED_PAGE} Next door: regions whose outlines touch, read from those shapes (TDWG's own tables give no neighbours).</p>
+<p class="src" id="region-sources">{REGIONS_CITED_PAGE} {KEW_LEFT_OUT} Next door: regions whose outlines touch, read from those shapes (TDWG's own tables give no neighbours).</p>
 <Lens state={lens} total={f.total} here="native here" next={(data.next ?? []).map((x) => ({ key: x.key, label: x.label, slug: x.slug, n: x.n }))} below />
 
 <style>
@@ -99,4 +100,6 @@
   .src { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
   .src.after { margin-top: 16px; }
   @media (max-width: 899px) { .h1 { font-size: 1.875rem; } .figs { width: 100%; } }
+  /* Round 417: 24 px back, for the line the words over the plants take where a region's name is long (r416b 1: the first row of plants on a phone's first screen). */
+  @media (max-width: 699px) { .figs th, .figs td { padding-top: 3px; padding-bottom: 3px; } .jump { margin-top: 6px; } }
 </style>

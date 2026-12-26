@@ -49,7 +49,7 @@
 
 <style>
   .kop { margin: 28px 0 0; }
-  h2 { margin: 0 0 6px; font-size: var(--fs-head); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut); }
+  h2 { margin: 0 0 6px; font-size: var(--fs-head); font-weight: 600; color: var(--mut); }
   .cls { margin: 0 0 4px; font-size: var(--fs-base); }
   .cls b { font-size: var(--fs-xl); font-weight: 600; margin-right: 6px; }
   .cls span { color: var(--ink2); font-size: var(--fs-ui); }

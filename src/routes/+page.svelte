@@ -1507,7 +1507,7 @@
   @media (min-width: 701px) { .strip { grid-auto-columns: minmax(0, 1fr); grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: row; overflow: visible; } .ftile:nth-child(n + 7) { display: none; } }
   @media (min-width: 1000px) { .strip { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   .muted { color: var(--ink3); }
-  .grouptitle { font-size: var(--fs-head); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); margin: 22px 0 8px; }
+  .grouptitle { font-size: var(--fs-head); font-weight: 600; color: var(--mut); margin: 22px 0 8px; }
   .skeleton { margin-top: 22px; }
   .sk { background: var(--sunk); border-radius: var(--r); }
   .sk.head { height: 34px; width: 40%; max-width: 220px; margin-bottom: 12px; }

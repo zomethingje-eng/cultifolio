@@ -40,7 +40,7 @@ test('r415b 2: the place says whose word, not all, not advice; the first plant o
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/region/namibia'); await ready(page);
   const p = page.locator('#native-words');
-  await expect(p).toHaveText(/^Native to Namibia, by Kew's World Checklist\. Kew lists [\d,]+ species there; this reference has \d+ so far\. Native somewhere in Namibia, not everywhere in it\. The site says where each grows wild, not what to plant\.$/);
+  await expect(p).toHaveText(/^Native to Namibia, by Kew's World Checklist\. Kew lists [\d,]+ species still native there; this reference has \d+ so far\. Native somewhere in Namibia, not necessarily near you\. The site says where each grows wild, not what to plant\.$/);
   expect((await page.locator('ul.tiles li a').first().boundingBox())!.y).toBeLessThan(844 - 57);
 });
 
@@ -53,6 +53,14 @@ test('r415b 3: Enter: the one place, the rows of several, none', async ({ page }
   await expect(page.locator('#where-rows li')).toHaveCount(2);
   await q.press('Enter');
   await expect(page.locator('#where-rows a').first()).toBeFocused();
+  await expect(page).toHaveURL(/\/region$/);
+  // Round 417: a region larger than the place typed says so in a row, and is not opened until pressed.
+  await q.fill('Scotland');
+  await expect(page.locator('#where-rows a')).toHaveText(/^Great Britain\s+the region that takes in Scotland$/);
+  await q.press('Enter');
+  await expect(page.locator('#where-rows a')).toBeFocused();
+  await q.fill('uk');
+  await expect(page.locator('#where-rows a')).toHaveText([/without Northern Ireland$/, /^Ireland\s+takes in Northern Ireland$/]);
   await expect(page).toHaveURL(/\/region$/);
   // Round 416: a near spelling is a row to press; the word typed stays in the box.
   await q.fill('Pensylvania');

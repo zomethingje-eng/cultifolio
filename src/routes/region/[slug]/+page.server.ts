@@ -42,7 +42,7 @@ export const load: PageServerLoad = async ({ cookies, request, params, url, plat
     countries: countriesIn(r.code).map((x) => ({ name: x.name, n: w.countries.get(x.iso) ?? 0, href: `/browse${queryString({ ...EMPTY, r: [...x.regions] })}` })).filter((x) => x.n > 0),
     figures: figuresOf(answer),
     // Round 415: how many species Kew lists as native here (scripts/kew-region-counts.mjs), so the page says its list is not all of them.
-    native: nativeWords(r.label, (KEW.n as Record<string, number>)[r.code] ?? 0, figuresOf(answer).total),
+    native: nativeWords(r.label, (KEW.n as Record<string, number>)[r.code] ?? 0, figuresOf(answer).total, r.level < 3),
     lens: nativeNamesOf(p, r.code),
     next: (() => {
       const n = nextDoor(r.code);

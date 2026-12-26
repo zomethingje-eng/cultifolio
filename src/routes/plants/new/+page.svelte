@@ -532,11 +532,11 @@
   .form { max-width: 720px; }
   .sheet { padding: 6px 17px 14px; margin-top: 12px; }
   .field { margin: 12px 0; display: block; }
-  .field > span:first-child { display: block; font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; margin-bottom: 5px; }
+  .field > span:first-child { display: block; font-size: var(--fs-xs); color: var(--ink3); font-weight: 700; margin-bottom: 5px; }
   .field > span:first-child .faint { text-transform: none; letter-spacing: 0; font-weight: 400; }
   .field input[type='text'], .field input[type='date'], .field input[type='number'], .field select, .field textarea { width: 100%; font: inherit; font-size: 0.875rem; padding: 9px 12px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink); }
   /* The day and "Today" beside it on one line (round 380). */
-  .flab { display: block; font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; margin-bottom: 5px; }
+  .flab { display: block; font-size: var(--fs-xs); color: var(--ink3); font-weight: 700; margin-bottom: 5px; }
   .acqrow { display: flex; gap: 8px; align-items: stretch; }
   .acqrow input { flex: 1; min-width: 0; }
   .acqrow .btn { flex: none; min-height: var(--tap); }

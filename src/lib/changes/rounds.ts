@@ -117,6 +117,18 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 417,
+    date: '2026-12-26',
+    reader: 'A white page, and labels in ordinary letters where they were in capitals.',
+    lines: [
+      'In the light theme the page is white, where it was cream. The dark theme keeps its colours.',
+      'A label of three words or more, and every question on a form, is in ordinary letters. The six figures\' cards have a plain edge.',
+      'On the Regions page, "Scotland" or "Hong Kong" says which of Kew\'s regions takes it in before it opens. "United Kingdom" gives Ireland too, for Northern Ireland, and "Italy" gives Sicily.',
+      'Crimea, Western Sahara and the South China Sea\'s islands, whose country is disputed, are in no other country\'s total. Each keeps its own row and page.',
+      "A region's page says that Kew's number is of the species still native there."
+    ]
+  },
+  {
     n: 416,
     date: '2026-12-26',
     reader: "More plants are in a care group, each by Kew's own words for it.",

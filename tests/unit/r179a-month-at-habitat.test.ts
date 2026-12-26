@@ -146,7 +146,7 @@ describe('r179a the installed app', () => {
   it('shortcuts, the same id, and the pages\' own launch colour', () => {
     expect(manifest.id).toBe('/');
     expect(manifest.shortcuts.map((s) => [s.name, s.url])).toEqual([['Today', '/today'], ['Add a plant', '/plants/new'], ['My plants', '/plants'], ['Photo walk', '/plants/walk']]);
-    expect(manifest.theme_color).toBe('#faf8f3'); // round 268 (UX-5 2.1): the page's ground, paper, where it was white
+    expect(manifest.theme_color).toBe('#ffffff'); // round 268 (UX-5 2.1): the page's ground, paper, where it was white
   });
   it('opens Today from the front page on a device with a collection, decided before the page is painted', () => {
     const html = readFileSync('src/app.html', 'utf8');

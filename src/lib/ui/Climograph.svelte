@@ -172,7 +172,7 @@
   .mym[aria-pressed='true'] { background: var(--ink); color: var(--bg); font-weight: 600; }
   .mym:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (forced-colors: active) { .mym[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
-  .cal { margin: 0; font-size: var(--fs-sm); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; color: var(--mut); }
+  .cal { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--mut); }
   svg { width: 100%; height: auto; display: block; font-family: var(--ui); }
   .grid { stroke: var(--rule); stroke-width: 1; }
   .axis { stroke: var(--rule2); stroke-width: 1; }
@@ -180,7 +180,7 @@
   /* The chart's words at 11 units, which the drawing's width scales to the reader's text size (round eighty-five; P6). */
   .tick { fill: var(--ink3); font-size: 11px; text-anchor: end; font-family: var(--ui); font-variant-numeric: var(--figs); }
   .month { fill: var(--ink2); font-size: 11px; text-anchor: middle; letter-spacing: 0.04em; }
-  .panel { fill: var(--ink3); text-anchor: start; font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; font-weight: 700; }
+  .panel { fill: var(--ink3); text-anchor: start; font-size: 11px; font-weight: 700; }
   .zero { stroke: var(--bad); stroke-width: 1; stroke-dasharray: 4 3; opacity: 0.75; }
   .zerolab { fill: var(--bad); font-size: 11px; text-anchor: end; letter-spacing: 0.06em; text-transform: uppercase; }
   .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }

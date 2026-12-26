@@ -41,7 +41,7 @@
 
 <style>
   .since { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 10px 0 8px; margin: 0 0 14px; font-size: var(--fs-ui); }
-  .sec { margin: 0 0 6px; font-size: var(--fs-head); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut, var(--ink3)); }
+  .sec { margin: 0 0 6px; font-size: var(--fs-head); font-weight: 600; color: var(--mut, var(--ink3)); }
   .what { margin: 8px 0 2px; font-weight: 600; }
   ul { list-style: none; margin: 0; padding: 0; columns: 2 260px; column-gap: 24px; }
   li { padding: 3px 0; border-top: 1px solid var(--rule2, var(--rule)); break-inside: avoid; }

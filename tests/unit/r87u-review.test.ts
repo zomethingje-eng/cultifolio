@@ -296,7 +296,7 @@ describe('r87u M6: the head\'s colours and the shell are the look\'s', () => {
     expect(html).toContain(`<meta name="theme-color" content="${bg(css.slice(css.indexOf(':root {')))}" media="(prefers-color-scheme: light)" />`);
     expect(html).toContain(`<meta name="theme-color" content="${bg(css.slice(css.indexOf(":root[data-theme='dark'] {")))}" media="(prefers-color-scheme: dark)" />`);
     // Round 268 (UX-5 2.1): paper and the dark ground (#ffffff and #141615 before).
-    expect(html).toContain('content="#faf8f3" media="(prefers-color-scheme: light)"');
+    expect(html).toContain('content="#ffffff" media="(prefers-color-scheme: light)"');
     expect(html).toContain('content="#131614" media="(prefers-color-scheme: dark)"');
   });
   it('the shell is the top bar: the word on the ground over a rule in the ink, no old mark or greys', () => {

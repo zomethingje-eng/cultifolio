@@ -98,7 +98,7 @@
   .rtitle i { font-weight: 500; }
   .rwho a { font-weight: 600; }
   a.recog { text-decoration: none; }
-  .recog { display: inline-block; margin-left: 6px; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; background: var(--ink); color: var(--bg); border-radius: 3px; padding: 1px 5px; }
+  .recog { display: inline-block; margin-left: 6px; font-size: var(--fs-xs); font-weight: 700; background: var(--ink); color: var(--bg); border-radius: 3px; padding: 1px 5px; }
   .rfacts { color: var(--ink2); }
   .revid { margin: 4px 0; color: var(--ink2); } /* round 161: what stands behind a report from the record */
   .rmed { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--ink2); }

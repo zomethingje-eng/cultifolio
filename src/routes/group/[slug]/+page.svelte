@@ -31,7 +31,7 @@
   {#if f}
     <p class="sub">{fmt(f.total)} species in {fmt(f.families)} {f.families === 1 ? 'family' : 'families'} · {fmt(f.climate)} with a habitat climate · {f.grown === null ? 'grown, per iNaturalist: not counted' : `${fmt(f.grown)} grown, per iNaturalist${f.grownNotCounted ? `, ${fmt(f.grownNotCounted)} not counted` : ''}`}</p>
   {/if}
-  <p class="src">{GROUP_SOURCE} The group is the site's reading of growers' practice; it says nothing of what a plant needs. <a href="/about/how#archetypes">How the groups are taken</a>.</p>
+  <p class="src">{GROUP_SOURCE} The list is the site's reading of growers' practice, and the words are Kew's. Neither says what a plant needs. <a href="/about/how#archetypes">How the groups are taken</a>.</p>
 </header>
 
 {#if data.view}

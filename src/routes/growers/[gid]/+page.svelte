@@ -45,7 +45,7 @@
 <style>
   .gcounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 10px; margin: 12px 0 6px; }
   .gcounts div { border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 10px 12px; }
-  .gcounts dt { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink3); }
+  .gcounts dt { font-size: var(--fs-xs); color: var(--ink3); }
   .gcounts dd { margin: 4px 0 0; font-size: var(--fs-md, 1.1rem); font-weight: 600; }
   .gcounts dd .sub { font-size: var(--fs-sm); font-weight: 400; color: var(--ink3); }
 </style>

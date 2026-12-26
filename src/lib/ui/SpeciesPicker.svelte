@@ -876,7 +876,7 @@
   .menu li { display: block; width: 100%; box-sizing: border-box; min-height: 48px; text-align: left; padding: 0.7em 0.6em; border-radius: var(--r-sm); cursor: pointer; }
   .menu li:hover, .menu li.hi { background: var(--sunk); }
   /* The group's heading and its waiting line: small, and never a target. */
-  .menu li.grp { min-height: 0; padding: 0.45em 0.6em 0.1em; font-size: var(--fs-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink3); cursor: default; }
+  .menu li.grp { min-height: 0; padding: 0.45em 0.6em 0.1em; font-size: var(--fs-xs); color: var(--ink3); cursor: default; }
   .menu li.grp .grpsub { text-transform: none; letter-spacing: 0; }
   .menu li.wait { color: var(--ink3); cursor: default; }
   .menu li.grp:hover, .menu li.wait:hover { background: none; }

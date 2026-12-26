@@ -53,7 +53,7 @@
 
 <style>
   .nc { margin: 0 0 12px; }
-  .nch { font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); font-weight: 600; margin: 0 0 4px; }
+  .nch { font-size: var(--fs-xs); color: var(--ink3); font-weight: 600; margin: 0 0 4px; }
   ul { list-style: none; margin: 0; padding: 0; }
   li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-height: var(--tap); padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: var(--fs-md); }
   .to { color: var(--ink2); }

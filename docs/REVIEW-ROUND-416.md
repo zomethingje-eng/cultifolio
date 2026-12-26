@@ -45,3 +45,9 @@ Go keeps the word in the box and shows the names a typing error away, of countri
 ## Tests
 
 r416a (unit), r416b (browser); r415a and r415b hold the near spellings; r87c reads the links that are drawn.
+
+## Live
+
+Since 17:54 UTC on 26 December 2026 (12:54 pm Eastern): main 82d33c8a, version e29d5141-3d1e-4fcf-ac65-3eee4b917f6a, live check 27 of 27. The lists and
+filters since 18:23 UTC: corpus f79da452c274d323, 2,514 rows with another care group by the counts above, read field by field against the
+index before, and no other field moved.

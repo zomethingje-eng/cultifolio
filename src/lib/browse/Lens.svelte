@@ -83,7 +83,7 @@
 <style>
   .lens { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 8px 0 10px; margin: 14px 0 0; font-size: var(--fs-ui); }
   .hd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
-  .sec { margin: 0; font-size: var(--fs-head); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut, var(--ink3)); }
+  .sec { margin: 0; font-size: var(--fs-head); font-weight: 600; color: var(--mut, var(--ink3)); }
   .lead { margin: 6px 0; font-size: 1rem; display: grid; font-variant-numeric: tabular-nums; }
   /* The lead's room: the sentence and its unseen copy at the page's total share one cell, so the sentence, at a count no
      greater than the total, never takes more lines than the room held for it (round 204). */

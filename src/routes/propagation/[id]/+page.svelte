@@ -665,7 +665,7 @@
   .muted { color: var(--ink3); }
   .editform { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; padding: 14px 17px; margin-top: 16px; }
   .editform label { display: grid; gap: 4px; }
-  .editform label > span, .editform .lbl { font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
+  .editform label > span, .editform .lbl { font-size: var(--fs-xs); color: var(--ink3); font-weight: 700; }
   .editform label.row { display: flex; align-items: center; gap: 8px; align-self: end; font-size: var(--fs-md); }
   .editform input:not([type='radio']):not([type='checkbox']), .editform select, .editform textarea, .fields input:not([type='radio']):not([type='checkbox']) { width: 100%; /* not a tick box: round 170 */ font: inherit; font-size: 0.875rem; padding: 8px 11px; min-height: var(--tap); border: 1px solid var(--field-edge); border-radius: var(--r); background: var(--card); color: var(--ink); }
   .wide { grid-column: 1 / -1; }
@@ -690,7 +690,7 @@
   .cp th, .cp td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
   .cp th:first-child, .cp tbody th { text-align: left; padding-left: 0; font-weight: 600; }
   .cp.causes tbody th { white-space: normal; }
-  .cp thead th { font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); font-weight: 600; border-bottom: 1px solid var(--ink); }
+  .cp thead th { font-size: var(--fs-xs); color: var(--ink3); font-weight: 600; border-bottom: 1px solid var(--ink); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 640px) {
     .cp thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

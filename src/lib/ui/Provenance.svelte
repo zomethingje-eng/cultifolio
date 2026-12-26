@@ -27,7 +27,7 @@
 </script>
 
 <details class="prov">
-  <summary><span class="k">Where this page came from</span> <span class="faint small">built {dossier.built.slice(0, 10)}{#if changedSince(dossier)}, changed {changedSince(dossier)}{/if}</span><span class="op" aria-hidden="true">open</span></summary>
+  <summary><span class="k say">Where this page came from</span> <span class="faint small">built {dossier.built.slice(0, 10)}{#if changedSince(dossier)}, changed {changedSince(dossier)}{/if}</span><span class="op" aria-hidden="true">open</span></summary>
   <div class="rows">
     {#each rows as [src, u]}
       <div class="row"><span>{UPSTREAM_NAME[src] ?? src}{#if UPSTREAM_NAME[src]}{' '}<code class="faint">{src}</code>{/if}</span> <span class="pill {tone(u.status)}">{label[u.status] ?? u.status}</span>{#if u.asOf}<span class="faint small">as of {u.asOf}</span>{:else if askedDay(u)}<span class="faint small">asked {askedDay(u)}</span>{/if}<!-- a source read from a file (Kew's files, a GBIF download) is as of the file's day, not asked on the build's (round seventy-two, B1) --><!-- a source not asked has no day it was asked (round sixty-two; outside review A35) -->{#if detail(src, u.detail)}<span class="faint small">{detail(src, u.detail)}</span>{/if}</div>

@@ -8,12 +8,20 @@
  *
  * A region is a country's own when no other country is in it; its main one when more than half of the region's states
  * and provinces in `places` are the country's; otherwise one it shares (`also`).
+ *
+ * Round 417 (the reviewer's reply 115; the owner's decision on Crimea): a region whose country is disputed (`NEUTRAL`) is in
+ * neither side's row. Natural Earth's file gives each to the side that holds it, so "Russia, the whole country" counted Crimea,
+ * "Morocco" Western Sahara and "China" the Paracel and Spratly Islands. The site states neither side's claim (core/place-words):
+ * Kew names each as a region of its own, and it keeps that row and its page. Western Sahara has an ISO code of its own, so its row
+ * stays in the list of countries. A record's position is still read by the shapes file.
  */
+export const NEUTRAL: Readonly<Record<string, readonly string[]>> = { KRY: [], SCS: [], WSA: ['EH'] };
 export interface CountryRegions { own: string[]; main: string[]; also: string[] }
 
 export function countryTableOf(shapes: { countries: Record<string, readonly string[]>; places: Record<string, readonly string[]> }): Record<string, CountryRegions> {
   const out: Record<string, CountryRegions> = {};
-  for (const [r, cs] of Object.entries(shapes.countries)) {
+  for (const [r, held] of Object.entries(shapes.countries)) {
+    const cs = NEUTRAL[r] ?? held;
     const places = shapes.places[r] ?? [];
     for (const c of cs) {
       const x = (out[c] ??= { own: [], main: [], also: [] });

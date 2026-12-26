@@ -509,7 +509,7 @@
   .picklist { font-family: var(--ui); }
   .row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; }
   .field { display: grid; gap: 4px; }
-  .field > span { font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
+  .field > span { font-size: var(--fs-xs); color: var(--ink3); font-weight: 700; }
   .field select, .field input { font: inherit; font-size: var(--fs-md); padding: 7px 10px; min-height: var(--tap); border: 1px solid var(--field-edge); border-radius: var(--r); background: var(--card); color: var(--ink); }
   .field input { width: 5em; }
   .check { display: flex; align-items: center; gap: 6px; font-size: var(--fs-md); padding-bottom: 8px; }

@@ -77,7 +77,7 @@
 
 <style>
   .rmap { margin: 4px 0 0; font-variant-numeric: tabular-nums lining-nums; }
-  .sec { margin: 0 0 8px; font-size: var(--fs-head); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut, var(--ink3)); }
+  .sec { margin: 0 0 8px; font-size: var(--fs-head); font-weight: 600; color: var(--mut, var(--ink3)); }
   .frame { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; aspect-ratio: 12 / 5; background: var(--field, var(--bg)); }
   .map { display: block; width: 100%; height: 100%; }
   .sea { fill: var(--field, var(--bg)); }

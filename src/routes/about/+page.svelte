@@ -119,7 +119,7 @@
   section { border-top: 1px solid var(--rule); padding: 6px 0 2px; }
   section:first-child { border-top: 0; }
   /* Section heads as the look sets them (round eighty-seven): small, uppercase, the muted ink. */
-  h2 { margin: 14px 0 8px; font-family: var(--ui); font-size: var(--fs-head); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut, var(--ink3)); }
+  h2 { margin: 14px 0 8px; font-family: var(--ui); font-size: var(--fs-head); font-weight: 600; color: var(--mut, var(--ink3)); }
   p { margin: 0 0 12px; line-height: 1.6; }
   ul { margin: 0 0 12px; padding-left: 1.1rem; }
   li { margin: 4px 0; line-height: 1.5; }

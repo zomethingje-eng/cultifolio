@@ -867,7 +867,7 @@
   .accrow .nm { overflow-wrap: break-word; word-break: normal; }
   .accrow .nm :global(i) { overflow-wrap: break-word; }
   .firstways { display: grid; gap: 14px; margin: 4px 0 16px; }
-  .gets-h { margin: 8px 0 0; font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
+  .gets-h { margin: 8px 0 0; font-size: var(--fs-xs); color: var(--ink3); }
   .gets { margin: 0; display: grid; border-top: 1px solid var(--rule2); }
   .gets div { padding: 10px 0; border-bottom: 1px solid var(--rule2); font-size: var(--fs-md); }
   .gets dt { display: inline; font-weight: 600; }

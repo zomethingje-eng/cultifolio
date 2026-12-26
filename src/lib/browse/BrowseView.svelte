@@ -380,7 +380,7 @@
   .bv { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 16px; font-variant-numeric: tabular-nums lining-nums; }
   .phonebar { display: none; }
   .views.pv { display: none; }
-  .sec { margin: 18px 0 4px; font-size: var(--fs-head); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut, var(--ink3)); }
+  .sec { margin: 18px 0 4px; font-size: var(--fs-head); font-weight: 600; color: var(--mut, var(--ink3)); }
   .rail section:first-child .sec { margin-top: 0; }
   /* Round 202: each habitat or kind filter under its group's head, as mock 11 draws it. */
   .sub { margin: 10px 0 2px; font-size: var(--fs-small, 0.875rem); font-weight: 600; color: var(--ink); }

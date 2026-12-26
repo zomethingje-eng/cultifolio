@@ -186,7 +186,7 @@
   .fcwho span, .fckind { color: var(--mut); font-size: var(--fs-xs); }
   /* The grower's name a whole tap target (r247b): 44 px tall, its extra height taken back by the margins, so the line keeps its height. */
   .fcwho a { display: inline-flex; align-items: center; min-height: var(--tap); margin: -12px 0; }
-  .growers .frontcard .fckind { margin-top: 8px; letter-spacing: 0.08em; text-transform: uppercase; font-size: var(--fs-xs); }
+  .growers .frontcard .fckind { margin-top: 8px; font-size: var(--fs-xs); }
   .fctitle { margin: 2px 0 6px; font-family: var(--serif); font-weight: 400; font-size: 1.1875rem; line-height: 1.3; }
   .growers .frontcard .fcchips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .growers .frontcard .fcline { font-size: var(--fs-sm); color: var(--ink2); padding: 5px 0; border-top: 1px solid var(--rule2); }

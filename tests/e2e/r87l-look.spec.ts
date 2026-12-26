@@ -47,7 +47,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('/about/how'); await ready(page);
     const t = await tokens(page);
-    expect(t['--bg']).toEqual(scheme === 'light' ? [0xfa, 0xf8, 0xf3] : [0x13, 0x16, 0x14]); // round 268's paper and dark ground
+    expect(t['--bg']).toEqual(scheme === 'light' ? [0xff, 0xff, 0xff] : [0x13, 0x16, 0x14]); // round 417's white (round 268's paper before it), and round 268's dark ground
     expect(t['--link']).toEqual(scheme === 'light' ? [0x1d, 0x5c, 0x45] : [0x7f, 0xca, 0xa8]); // round 268's dark link
     for (const fg of ['--ink', '--ink2', '--mut', '--link', '--hov']) for (const bg of ['--bg', '--field', '--sunk']) expect(contrast(t[fg], t[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
     for (const bg of ['--bg', '--field']) expect(contrast(t['--edge'], t[bg]), `--edge on ${bg}`).toBeGreaterThanOrEqual(3);

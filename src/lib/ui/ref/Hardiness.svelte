@@ -113,8 +113,8 @@
   h2 { margin: 0 0 6px; font-family: var(--serif); font-size: var(--fs-2xl); font-weight: 400; line-height: 1.2; color: var(--ink); } /* round 157: a section title */
   .sub { margin: 0 0 16px; font-size: var(--fs-md); color: var(--ink3); max-width: 78ch; }
   .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
-  .htile { background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--card-sh); padding: 12px 14px; border-top: 3px solid var(--m-cold); min-width: 0; }
-  .tl { font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); font-weight: 600; }
+  .htile { background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--card-sh); padding: 12px 14px; border: 1px solid var(--rule); min-width: 0; }
+  .tl { border: 0; font-size: var(--fs-xs); color: var(--ink3); font-weight: 600; } /* round 417: the theme's .tl is a list with a rule at its top; this is a tile's label */
   .tv { font-size: var(--fs-tile); font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; margin-top: 4px; }
   .ty { font-size: var(--fs-xs); color: var(--ink3); margin-top: 2px; }
   .tv.small { font-size: var(--fs-base); font-weight: 400; line-height: 1.4; }

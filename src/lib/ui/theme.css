@@ -112,10 +112,10 @@
  * 4 px. --sunk is a placeholder's ground and a pressed row's, the one fill the look keeps.
  */
 :root {
-  --bg: #faf8f3; --ink: #1b1d1c; --ink2: #55534c; --mut: #6c695f; /* round 268: the board's #706d64 is 4.46:1 on --sunk; one step darker holds 4.5 everywhere (r87l 2) */
-  --rule: #e2ded3; --rule2: #ebe7de; --edge: #8f8b80; /* round 268: the board's #bdb9ad is 1.85:1; a control's edge holds 3:1 (WCAG 1.4.11, r87l 2) */ --kbd: #cfcbc1; --field: #fff;
+  --bg: #ffffff; --ink: #1b1d1c; --ink2: #55534c; --mut: #6c695f; /* round 268: the board's #706d64 is 4.46:1 on --sunk; one step darker holds 4.5 everywhere (r87l 2) */
+  --rule: #dcdddb; --rule2: #e8e9e7; --edge: #8a8c89; /* round 268: the board's #bdb9ad is 1.85:1; a control's edge holds 3:1 (WCAG 1.4.11, r87l 2) */ --kbd: #cdcecb; --field: #fff;
   --link: #1d5c45; --hov: #123d2e;
-  --card: #ffffff; --sunk: #f1eee6; --ink3: var(--mut); --line: var(--rule);
+  --card: #ffffff; --sunk: #f4f4f3; --ink3: var(--mut); --line: var(--rule);
   --accent: var(--link); --accent-soft: #eaf2ed; --on-accent: #fff;
   --warm: #a8702a; --warm-soft: #fbf1e8; --warnline: #e3cdb9; --warn: var(--warm);
   --cool: #3f6d8c; --cool-soft: #e4eef4;
@@ -145,7 +145,7 @@
   --fs-tile: 1.625rem; --fs-figure: 2rem; --fs-name: 3.125rem;
   /* Round 154: the bands a section sits on, the card, and the six measures' colours (each 4.5:1 or more as text on the
      card and on its band, in both themes; a colour never carries meaning alone). */
-  --band-plain: var(--bg); --band-sunk: var(--sunk); --band-cool: #f1f5f8; --band-green: #f2f5f0; --band-warm: #faf6ee;
+  --band-plain: var(--bg); --band-sunk: var(--sunk); --band-cool: #f1f5f8; --band-green: #f2f5f0; --band-warm: #ffffff; --tint-warm: #f4f4f3;
   --card-bg: #ffffff; --card-sh: none; --r-card: 14px; --r-ctl: 8px;
   --on-photo: #fff; /* round 271: words set over a photograph's darkened foot (the front page's hero), white in both themes */
   --m-cold: #2c6e9b; --m-heat: #b54d28; --m-rain: #1d7974; --m-light: #916412; --m-air: #63668f; --m-ground: #7c6046;
@@ -177,7 +177,7 @@
     --bad: #e08a76; --bad-soft: #31201c;
     --map-sea: #15201f; --map-land: #2e3630; --map-coast: #5b6862;
     --warm-ink: #e0b57c;
-    --band-cool: #172027; --band-green: #18201a; --band-warm: #221e17; --card-bg: #1b1f1c; --card-sh: none;
+    --band-cool: #172027; --band-green: #18201a; --band-warm: #221e17; --tint-warm: #221e17; --card-bg: #1b1f1c; --card-sh: none;
     --m-cold: #74b4e0; --m-heat: #ec8a66; --m-rain: #52c4bd; --m-light: #dcab4e; --m-air: #a6a9d6; --m-ground: #c6a084;
     color-scheme: dark;
   }
@@ -193,7 +193,7 @@
   --bad: #e08a76; --bad-soft: #31201c;
   --map-sea: #15201f; --map-land: #2e3630; --map-coast: #5b6862;
   --warm-ink: #e0b57c;
-  --band-cool: #172027; --band-green: #18201a; --band-warm: #221e17; --card-bg: #1b1f1c; --card-sh: none;
+  --band-cool: #172027; --band-green: #18201a; --band-warm: #221e17; --tint-warm: #221e17; --card-bg: #1b1f1c; --card-sh: none;
   --m-cold: #74b4e0; --m-heat: #ec8a66; --m-rain: #52c4bd; --m-light: #dcab4e; --m-air: #a6a9d6; --m-ground: #c6a084;
   color-scheme: dark;
 }
@@ -385,7 +385,7 @@ nav.tabs a.on { background: var(--ink); color: var(--bg); }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(206px, 1fr)); gap: 12px; margin: 16px 0; }
 .cards .card, .stat { padding: 15px 16px; }
 .cards > .card:only-child { grid-column: 1 / -1; }
-.card .lab { font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
+.card .lab { font-size: var(--fs-xs); color: var(--ink3); font-weight: 700; }
 .card .val { font-family: var(--mono); font-size: 1.625rem; font-weight: 500; letter-spacing: -0.02em; margin: 7px 0 2px; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .card .val .u { font-size: var(--fs-md); color: var(--ink3); margin-left: 2px; }
 .card .sub { font-size: var(--fs-md); color: var(--ink2); line-height: 1.5; }
@@ -529,7 +529,7 @@ details.why > .whybody { font-family: var(--ui); font-size: var(--fs-md); line-h
 
 /* forms */
 .field { margin: 14px 0; }
-.field > label, .field > .lbl, .field > span:first-child { display: block; font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; margin-bottom: 5px; }
+.field > label, .field > .lbl, .field > span:first-child { display: block; font-size: var(--fs-xs); color: var(--ink3); font-weight: 700; margin-bottom: 5px; }
 .field input, .field textarea, .field select { width: 100%; font: inherit; font-size: 0.875rem; padding: 9px 12px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink); }
 .field textarea { min-height: 84px; resize: vertical; line-height: 1.55; }
 /* A field is a tap target too: the add form's measured 41 to 43 px on a phone, against the 44 px token (round eighty; the phone review's 9). */
@@ -633,7 +633,7 @@ input[type='checkbox'], input[type='radio'] { width: 20px; height: 20px; accent-
 details > summary { cursor: pointer; min-height: var(--tap); }
 details.why > summary { min-height: var(--tap); }
 /* The small uppercase label, one style wherever it stands (it was seven classes with seven sizes and spacings). */
-.eyebrow, .kick, .card .lab, .toollab, .factgrid b, h2.sec, .field > label, .field > .lbl, .field > span:first-child, table.wx th, .tile .fam, .azrow .fam { font-size: var(--fs-xs); letter-spacing: 0.1em; font-weight: 700; color: var(--ink3); }
+.eyebrow, .kick, .card .lab, .toollab, .factgrid b, h2.sec, .field > label, .field > .lbl, .field > span:first-child, table.wx th, .tile .fam, .azrow .fam { font-size: var(--fs-xs); font-weight: 700; color: var(--ink3); }
 .azrow.accrow .fam { font-size: var(--fs-sm); letter-spacing: 0; font-weight: 400; color: var(--ink2); }
 /* Warm text reads on a warm ground. */
 .pill.warn, .pill.w { color: var(--warm-ink); }
@@ -760,13 +760,18 @@ p a, li a, .sub a, .small a, .muted a, .foot a, .secsub a, .mapcap a, .credits a
 .plain a, a.plain { text-decoration: none; }
 .plain a:hover, a.plain:hover { text-decoration: underline; text-underline-offset: 2px; }
 
-/* The section head, one style wherever it stands: 13 px, 600, capitals spaced .08em, in the muted ink. */
-.eyebrow, .kick, .toollab, .sechead { font-size: var(--fs-head); letter-spacing: 0.08em; font-weight: 600; color: var(--mut); text-transform: uppercase; font-family: var(--ui); }
+/* The section head, one style wherever it stands: 600, in the muted ink. Round 417 (Design's hand-off of 26 December 2026, the
+   owner's yes): capitals are for a label of one or two words alone (a page's kicker, a figure's name, a family, a date's month);
+   three words or a question are written as a sentence is. Labels read together (a form's, a row of tiles', a page's heads) are
+   all one way, so a set with one long label is written so throughout. tests/e2e/r417b walks the pages for it. */
+.eyebrow, .kick, .toollab, .sechead { font-size: var(--fs-head); font-weight: 600; color: var(--mut); font-family: var(--ui); }
+.kick, .toollab { text-transform: uppercase; }
+.k.say { text-transform: none; letter-spacing: 0; }
 /* Round 190 (the review hand-off's 76.1): a section's title on a tool page is 18 px, 600, in sentence case and the ink,
    one colour whether or not its section folds (a folded one 17 px); 12 px capitals are kept for the label above a figure. */
 .secrule h2, .secrule h4 { font-size: var(--fs-lg); letter-spacing: 0; font-weight: 600; color: var(--ink); text-transform: none; font-family: var(--ui); line-height: 1.3; }
 summary.secrule h2, summary.secrule h4 { font-size: 1.0625rem; color: var(--ink); }
-.card .lab, .factgrid b, .field > label, .field > .lbl, .field > span:first-child, table.wx th, .tile .fam, .azrow .fam { font-weight: 600; letter-spacing: 0.06em; color: var(--mut); }
+.card .lab, .factgrid b, .field > label, .field > .lbl, .field > span:first-child, table.wx th, .tile .fam, .azrow .fam { font-weight: 600; color: var(--mut); }
 /* Round 163 (the look hand-off's 57): a section's title is a real h2 at the section size everywhere, as on the species page
    (round 157); a label in capitals is the only use of capitals. */
 h2.sec { margin: var(--section-gap) 0 8px; font-family: var(--ui); font-size: var(--fs-2xl); font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--ink); }
@@ -975,7 +980,8 @@ footer.credits p { max-width: 90ch; }
 .field input:not([required]):placeholder-shown, .field textarea:not([required]):placeholder-shown, .searchbar:placeholder-shown { border-color: var(--edge); }
 .field input:focus, .field textarea:focus, .field select:focus, .searchbar:focus { border-color: var(--ink); }
 /* A label in small capitals: 12 px, 600, spaced a tenth of an em. */
-.eyebrow, .kick, .toollab, .sechead { font-size: 0.75rem; letter-spacing: 0.1em; font-weight: 600; }
+.eyebrow, .kick, .toollab, .sechead { font-size: 0.75rem; font-weight: 600; }
+.kick, .toollab { letter-spacing: 0.1em; }
 /* A figure is heavier than its label. */
 .card .val { font-weight: 600; }
 /* Headings: h1, h2 and a section's or a card's title in the upright serif at 400 (UX-5 2.2). A plant's name keeps its

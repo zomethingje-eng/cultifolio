@@ -20,7 +20,7 @@
 
 <style>
   .ccard { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--r-card, 14px); padding: 12px 14px; }
-  .hd { margin: 0 0 8px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+  .hd { margin: 0 0 8px; font-size: 0.75rem; font-weight: 600; color: var(--accent); }
   .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
   .figs div { min-width: 0; }
   dt { font-size: 0.8125rem; color: var(--ink2); }

@@ -6,26 +6,73 @@
  */
 import { regionFold, regionOf, level3Of, COUNTRIES, LEVEL3, type Country } from './tdwg';
 import { nameOrder } from './order';
-import { placesNamed, type Place, type Typed } from './place-names';
+import { placesNamed, EVERYDAY, type Place, type Typed } from './place-names';
 
 export interface LiveRow { label: string; said: string; n: number; href: string }
 export interface LiveCounts { region: (code: string) => number; country: (iso: string) => number }
 
+/** The country Kew counts by one region of the country's own name (Pakistan): its name typed is the region. */
+const twinOf = (code: string): Country | undefined => [...COUNTRIES.values()].find((c) => !c.shared && c.regions.length === 1 && c.regions[0] === code && regionFold(regionOf(code)!.label) === regionFold(c.name));
 /** The country a level-3 region is in, where one alone holds it or most of it. */
 const inCountry = (code: string): Country | undefined => [...COUNTRIES.values()].find((c) => !c.shared && c.regions.includes(code));
 
-/** Where a country's row goes: the region's own page where Kew counts it by one, else the browse view of its regions. */
+/**
+ * Round 417 (the reviewer's replies 114 and 115): a country's part that Kew counts in another region than the country's own. "United
+ * Kingdom" opened Great Britain with no word of Northern Ireland, and "Italy" nothing of Sicily. Which regions hold a part is the
+ * countries' table's own `also`; this gives each part's name, since the table says only that there is one. Every such region is
+ * here or in `PART_LEFT` (tests/unit/r415a holds both to the table), so a country cannot lose a part unsaid.
+ */
+export interface Part { code: string; part: string; unsaid?: true }
+export const PARTED: Readonly<Record<string, readonly Part[]>> = {
+  AU: [{ code: 'NFK', part: 'Lord Howe Island' }],
+  CO: [{ code: 'SWC', part: 'San Andrés and Providencia' }, { code: 'CPI', part: 'Malpelo' }],
+  CR: [{ code: 'CPI', part: 'Cocos Island' }],
+  ES: [{ code: 'MOR', part: 'Ceuta and Melilla' }],
+  GB: [{ code: 'IRE', part: 'Northern Ireland' }],
+  HN: [{ code: 'SWC', part: 'its Caribbean islands' }],
+  ID: [{ code: 'NWG', part: 'the west of New Guinea' }],
+  IN: [{ code: 'EHM', part: 'Sikkim and Arunachal Pradesh' }],
+  IT: [{ code: 'SIC', part: 'Sicily' }],
+  MM: [{ code: 'AND', part: 'the Coco Islands' }],
+  MY: [{ code: 'BOR', part: 'Sabah and Sarawak' }],
+  NI: [{ code: 'SWC', part: 'its Caribbean islands' }],
+  NL: [{ code: 'NLA', part: 'Bonaire' }, { code: 'LEE', part: 'Saba and St. Eustatius' }],
+  PG: [{ code: 'SOL', part: 'Bougainville' }],
+  // The places are named and no more: the site says neither that Pakistan is with them nor that it is without.
+  PK: [{ code: 'WHM', part: 'Azad Kashmir and the Northern Areas', unsaid: true }],
+  RU: [{ code: 'BLT', part: 'Kaliningrad' }],
+  TW: [{ code: 'CHS', part: 'Kinmen and Matsu' }],
+  VE: [{ code: 'LEE', part: 'Aves Island' }]
+};
+/** The regions of the table's `also` said nowhere, and why: Clipperton is no part of French Polynesia; the Channel Islands and the U.S. outlying islands are places of their own there. */
+export const PART_LEFT: Readonly<Record<string, readonly string[]>> = { PF: ['CPI'], GB: ['FRA'], UM: ['HAI', 'HAW', 'LIN'] };
+/** The small places beside a larger country in a region of Kew's, which take nothing from "the whole country" (Monaco, San Marino) or belong to it (Åland, Svalbard). */
+const SMALL: ReadonlySet<string> = new Set(['AD', 'AX', 'BV', 'GG', 'GI', 'IM', 'JE', 'MC', 'PM', 'SJ', 'SM', 'UM', 'VA']);
+/** Whether a region of this country's holds a neighbour's land too: Ukraine's with Moldova, Borneo. */
+const withOther = (r: string, iso: string) => [...COUNTRIES.values()].some((o) => o.iso !== iso && !SMALL.has(o.iso) && !PART_LEFT[o.iso]?.includes(r) && (o.also.includes(r) || (o.shared && o.regions.includes(r))));
+const takesMore = (c: Country) => c.regions.some((r) => withOther(r, c.iso));
+/** What a country's row of several regions is: the whole of it, or Kew's regions where they are more than the country, or less. */
+const COUNT = ['none', 'one', 'two', 'three', 'four'];
+function wholeSaid(c: Country): string {
+  const missing = (PARTED[c.iso] ?? []).filter((x) => !x.unsaid), parts = missing.map((x) => x.part), without = parts.length ? `without ${parts.join(', or ')}` : '';
+  if (!takesMore(c)) return without || 'the whole country';
+  return without ? `all but ${COUNT[missing.length] ?? missing.length} of the regions Kew counts it in: ${without}` : 'every region Kew counts it in';
+}
+/** Where a country's row goes. Kew counts it "as" a region only where the region is that country alone under another name; in one shared with a neighbour, "in" (reply 116).
+ * It goes to the region's own page where Kew counts it by one, else the browse view of its regions. */
 export function countryRow(c: Country, n: number): LiveRow {
   const one = c.regions.length === 1 ? regionOf(c.regions[0]) : undefined;
-  if (!one) return { label: c.name, said: c.shared ? `Kew counts it in ${c.regions.map((x) => regionOf(x)!.label).join(', ')}` : 'the whole country', n, href: `/browse?r=${c.regions.join(',')}` };
-  const same = regionFold(one.label) === regionFold(c.name);
-  return { label: c.name, said: same ? '' : c.shared ? `Kew counts it in ${one.label}` : `Kew counts it as ${one.label}`, n, href: `/region/${one.slug}` };
+  if (!one) return { label: c.name, said: c.shared ? `Kew counts it in ${c.regions.map((x) => regionOf(x)!.label).join(', ')}` : wholeSaid(c), n, href: `/browse?r=${c.regions.join(',')}` };
+  const same = regionFold(one.label) === regionFold(c.name), but = /without .*/.exec(wholeSaid(c))?.[0] ?? '';
+  return { label: c.name, said: same ? but : `Kew counts it ${c.shared || withOther(one.code, c.iso) ? 'in' : 'as'} ${one.label}${but && `, ${but}`}`, n, href: `/region/${one.slug}` };
 }
 function regionRow(code: string, n: number, via?: string): LiveRow {
   const r = regionOf(code)!;
   const home = r.level === 3 ? inCountry(code) : undefined;
-  const at = home && regionFold(home.name) !== regionFold(r.label) ? home.name : '';
-  const said = via && regionFold(via) !== regionFold(r.label) ? `the region that takes in ${via}` : r.level < 3 ? 'a wider region' : at;
+  // One of a country's regions that has the country's own name (Italy, beside Sardegna) says what it is without.
+  const others = home && home.regions.length > 1 && regionFold(home.name) === regionFold(r.label) ? home.regions.filter((x) => x !== code).map((x) => regionOf(x)!.label) : [];
+  const at = others.length ? (others.length < 3 ? `without ${others.join(' and ')}` : `Kew's region of that name, one of ${others.length + 1} there`) : home && regionFold(home.name) !== regionFold(r.label) && !withOther(code, home.iso) ? home.name : '';
+  const said = via && !EVERYDAY[regionFold(via)] && regionFold(via) !== regionFold(r.label) ? `the region that takes in ${via}` : r.level < 3 ? 'a wider region' : at;
   return { label: r.label, said, n, href: `/region/${r.slug}` };
 }
 
@@ -35,28 +82,41 @@ export const begun: Typed = (phrase, names) => {
   return f.length < 3 ? [] : names.filter((n) => ` ${regionFold(n)}`.includes(` ${f}`));
 };
 
+/** A row to open at once, unless its region is another or a larger one than the place typed. */
+const alone = (x: LiveRow) => (/^(the region that takes in|Kew counts it) /.test(x.said) ? null : x);
+
 /**
  * The rows for a typed word, and `one`, the place to open at once: the one place the word names, where that is one region.
- * Two places spelt the same ("Georgia") are both shown and neither is taken: the reader says which.
+ * Two places spelt the same ("Georgia") are both shown and neither is taken: the reader says which. Round 417: nor is a region
+ * opened that is larger than the place typed ("Scotland", "Hong Kong"): its row says what it takes in, and a press opens it.
  */
 export function liveRows(typed: string, counts: LiveCounts, read: Typed = begun, max = 16): { rows: LiveRow[]; one: LiveRow | null; more: number } {
   const { found, exact } = placesNamed(typed.slice(0, 80), read, 40);
   const codes = (pl: Place) => (pl.kind === 'country' ? [...pl.c.regions] : level3Of(pl.r.code));
-  const row = (pl: Place) => (pl.kind === 'country' ? countryRow(pl.c, counts.country(pl.c.iso)) : regionRow(pl.r.code, counts.region(pl.r.code), pl.via));
+  // A country Kew counts as one region of another name ("Czechia", in Czechia-Slovakia) comes as that region: the word typed is said.
+  const via = (pl: Place & { kind: 'region' }) => {
+    // Every country in the region, not the first alone: "Lebanon" opened Lebanon-Syria with no word, where "Syria" was told.
+    const home = pl.via || pl.r.level < 3 ? undefined : [...COUNTRIES.values()].find((c) => c.regions.includes(pl.r.code) && regionFold(c.name) === regionFold(typed));
+    return home?.name ?? pl.via;
+  };
+  const row = (pl: Place) => (pl.kind === 'country' ? countryRow(pl.c, counts.country(pl.c.iso)) : regionRow(pl.r.code, counts.region(pl.r.code), via(pl)));
   const shared = (pl: Place) => pl.kind === 'country' && pl.c.shared;
+  /** The row of the region that takes in the part of a country Kew counts elsewhere. */
+  const elsewhere = (pl: Place): LiveRow[] => { const c = pl.kind === 'country' ? pl.c : pl.r.level === 3 ? twinOf(pl.r.code) : undefined; return (c ? PARTED[c.iso] ?? [] : []).map((h) => ({ ...regionRow(h.code, counts.region(h.code)), said: `takes in ${h.part}` })); };
   if (exact.length === 1) {
-    const pl = exact[0], all = [...codes(pl)];
+    const pl = exact[0], all = [...codes(pl)], rest = elsewhere(pl);
     if (all.length > 1 && !shared(pl)) {
       const parts = all.map((c) => regionRow(c, counts.region(c))).sort((a, b) => nameOrder(a.label, b.label)).map((x) => ({ ...x, said: '' }));
-      return { rows: [{ ...row(pl), said: 'the whole of it' }, ...parts], one: null, more: 0 };
+      return { rows: [{ ...row(pl), said: row(pl).said === 'the whole country' ? 'the whole of it' : row(pl).said }, ...rest, ...parts], one: null, more: 0 };
     }
-    return { rows: [row(pl)], one: row(pl), more: 0 };
+    const first = pl.kind === 'region' && rest.length ? countryRow(twinOf(pl.r.code)!, counts.region(pl.r.code)) : row(pl);
+    return { rows: [first, ...rest], one: rest.length ? null : alone(first), more: 0 };
   }
   // The states and countries first; a wider region ("Northern Africa") only after them.
   const pool = exact.length ? exact : [...found.filter((pl) => pl.kind === 'country' || pl.r.level === 3), ...found.filter((pl) => pl.kind === 'region' && pl.r.level < 3)];
   const rows: LiveRow[] = [];
-  for (const pl of pool) { const x = row(pl); if (!rows.some((o) => o.href === x.href)) rows.push(x); }
-  return { rows: rows.slice(0, max), one: rows.length === 1 ? rows[0] : null, more: Math.max(0, rows.length - max) };
+  for (const pl of pool) for (const x of [row(pl), ...(exact.length ? elsewhere(pl) : [])]) { if (!rows.some((o) => o.href === x.href)) rows.push(x); }
+  return { rows: rows.slice(0, max), one: rows.length === 1 ? alone(rows[0]) : null, more: Math.max(0, rows.length - max) };
 }
 
 /**

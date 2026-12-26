@@ -355,7 +355,7 @@
   .list { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 80; background: var(--bg); border: 1px solid var(--edge, var(--field-edge)); border-radius: 4px; padding: 4px 0; max-height: min(70vh, 560px); overflow-y: auto; min-width: min(480px, 92vw); }
   .list[hidden] { display: none; }
   .grp + .grp { border-top: 1px solid var(--rule); margin-top: 4px; padding-top: 4px; }
-  .gh { padding: 4px 12px 2px; font-size: var(--fs-sm); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut, var(--ink3)); }
+  .gh { padding: 4px 12px 2px; font-size: var(--fs-sm); font-weight: 600; color: var(--mut, var(--ink3)); }
   .note { margin: 2px 12px 4px; font-size: var(--fs-head); color: var(--ink2); }
   .opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; padding: 6px 12px; color: var(--ink); text-decoration: none; cursor: pointer; }
   .opt[aria-selected='true'] { background: var(--rule2, var(--rule)); }

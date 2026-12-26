@@ -38,7 +38,7 @@
 
 <style>
   .recparts { margin: 18px 0 0; }
-  h3 { margin: 12px 0 4px; font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); font-weight: 600; }
+  h3 { margin: 12px 0 4px; font-size: var(--fs-xs); color: var(--mut); font-weight: 600; }
   ul { margin: 0; padding-left: 1.1rem; font-size: var(--fs-md); }
   li { margin: 2px 0; }
   .muted { color: var(--ink3); }

@@ -40,10 +40,14 @@ const SLUG = 'copiapoa-cinerea';
 /** The species r161a 1 reads with no report: the fixture's Refusia testii, which no file posts on. */
 const EMPTY = { slug: 'refusia-testii', name: 'Refusia testii' };
 const report = (o: Record<string, unknown>) => ({ format: 1, draft: `d${[...crypto.getRandomValues(new Uint8Array(14))].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join('')}`, kind: 'growing', basis: 'record', subject: 'plant', species: SPECIES, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 40 }, licence: 'CC-BY-4.0', ...o });
+/** The reports this file posted: its last test takes down these and no other's. Until round 417 it cleared the species, and with it
+ * r163a 2's report, which then never reached the front page (four fresh starts of four with the two files side by side). */
+const posted: string[] = [];
 async function postAccepted(request: APIRequestContext, g: { gid: string; token: string }, name: string, r: Record<string, unknown>) {
   const p = await (await request.post('/api/growers/post', { data: { ...g, name, report: r } })).json();
   expect(p.rid, JSON.stringify(p)).toBeTruthy();
   if (p.state !== 'live') await request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', act: 'accept', rid: p.rid } });
+  posted.push(p.rid);
   return p as { rid: string; key: string };
 }
 async function keyOf(request: APIRequestContext, slug: string, name: string) {
@@ -147,5 +151,5 @@ test('r161a 3: a relative\'s reports are pointed to, never shown or counted here
   await rel.getByRole('link', { name: 'See them ›' }).click();
   await expect(page.locator('h1')).toContainText("Growers' reports on Copiapoa");
   await expect(page.locator('main')).toContainText('Sample Grower One');
-  await noReports(request, SLUG, SPECIES.name);
+  for (const rid of posted) await answered(() => request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', act: 'take-down', rid, reason: 'not about this plant' } }));
 });

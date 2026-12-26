@@ -23,7 +23,8 @@ export type Place = { kind: 'country'; c: Country } | { kind: 'region'; r: Regio
 export const EVERYDAY: Readonly<Record<string, { country?: string; region?: string }>> = {
   usa: { country: 'US' }, us: { country: 'US' }, 'u s': { country: 'US' }, 'u s a': { country: 'US' }, 'united states of america': { country: 'US' },
   uk: { country: 'GB' }, 'u k': { country: 'GB' }, britain: { country: 'GB' },
-  canaries: { region: 'CNY' }
+  canaries: { region: 'CNY' },
+  crimea: { region: 'KRY' } // Kew's Krym is Crimea, whole: opened, not "the region that takes in" it
 };
 /** The score below which a place is one spelt as typed (its name, an everyday name or an other name of it, whole). */
 const EXACT = 1;

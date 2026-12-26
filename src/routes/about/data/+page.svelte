@@ -131,7 +131,7 @@
   .data { max-width: 72ch; }
   section { border-top: 1px solid var(--rule); padding: 6px 0 2px; }
   section:first-child { border-top: 0; }
-  h2 { margin: 14px 0 8px; font-family: var(--ui); font-size: var(--fs-head); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut, var(--ink3)); }
+  h2 { margin: 14px 0 8px; font-family: var(--ui); font-size: var(--fs-head); font-weight: 600; color: var(--mut, var(--ink3)); }
   p { margin: 0 0 12px; line-height: 1.6; }
   .citation { padding: 8px 0; border-top: 1px solid var(--rule2, var(--rule)); border-bottom: 1px solid var(--rule2, var(--rule)); }
   .tablewrap { overflow-x: auto; margin: 0 0 12px; }

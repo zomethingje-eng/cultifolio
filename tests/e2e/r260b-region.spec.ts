@@ -59,5 +59,5 @@ test('r260b-region 3: a care group\'s definition line stays in its head', async 
   const a = page.locator('main a[href^="/group/"]').first();
   test.skip(!(await a.count()), 'the fixture index holds no care groups');
   await a.click(); await ready(page);
-  await expect(page.locator('header.ehead .src')).toContainText("The group is the site's reading of growers' practice; it says nothing of what a plant needs.");
+  await expect(page.locator('header.ehead .src')).toContainText("The list is the site's reading of growers' practice, and the words are Kew's. Neither says what a plant needs.");
 });

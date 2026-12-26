@@ -24,6 +24,7 @@
  *   Earth's states and provinces as the shapes file places them ("Limpopo" is in Northern Provinces). A name that is a
  *   level-3 region's own or a country's is no alias.
  */
+import { countryTableOf } from '../../src/lib/browse/table-countries';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FORMER_NAMES } from '../../src/lib/dossier/former-names';
@@ -51,16 +52,7 @@ if (l3.length !== indexNames.length) throw new Error(`TDWG's table has ${l3.leng
 
 const display = new Intl.DisplayNames(['en'], { type: 'region' });
 const countries: Record<string, { name: string; own: string[]; main: string[]; also: string[] }> = {};
-for (const [r, cs] of Object.entries(shapes.countries)) {
-  const places = shapes.places[r] ?? [];
-  for (const c of cs) {
-    const x = (countries[c] ??= { name: display.of(c) ?? c, own: [], main: [], also: [] });
-    if (cs.length === 1) x.own.push(r);
-    else if (places.length && places.filter((p) => p.endsWith(`|${c}`)).length * 2 > places.length) x.main.push(r);
-    else x.also.push(r);
-  }
-}
-for (const x of Object.values(countries)) for (const k of ['own', 'main', 'also'] as const) x[k].sort();
+for (const [c, x] of Object.entries(countryTableOf(shapes))) countries[c] = { name: display.of(c) ?? c, ...x }; // round 417: the one rule, with its disputed regions in no country's row
 
 const own = new Set([...l3.map((r) => fold(r[1])), ...Object.values(countries).map((c) => fold(c.name)), ...FORMER_NAMES.map(([, n]) => fold(n))]);
 const aliases = new Map<string, { name: string; regions: Set<string>; from: Set<string> }>();
@@ -84,7 +76,7 @@ for (const [r, ps] of Object.entries(shapes.places)) for (const p of ps) alias(p
 
 const json = {
   source: "TDWG, World Geographical Scheme for Recording Plant Distributions, 2nd edition (Brummitt 2001): tblLevel1.txt to tblLevel4.txt and tblGazetteer.txt of github.com/tdwg/wgsrpd, 109-488-1-ED/2nd Edition, read 8 November 2026. Level-3 names as Kew's checklist writes them (fixtures/kew-area-names.txt: version 16, extracted 4 June 2026), but for Bouvet I., which has no row in Kew's file and keeps the scheme's name; round 313.",
-  countriesSource: "ISO 3166 countries of each level-3 region from scripts/tdwg3-shapes.json (Natural Earth 1:10m states and provinces, public domain, placed in TDWG's level-3 regions by TDWG's tables; round eighty). A region is a country's own when no other country is in it, its main one when more than half of the region's states and provinces are the country's. Names: Unicode CLDR English, by Intl.DisplayNames.",
+  countriesSource: "ISO 3166 countries of each level-3 region from scripts/tdwg3-shapes.json (Natural Earth 1:10m states and provinces, public domain, placed in TDWG's level-3 regions by TDWG's tables; round eighty). A region is a country's own when no other country is in it, its main one when more than half of the region's states and provinces are the country's. Krym and the South China Sea, whose country is disputed, are in no country's row, and Western Sahara is in its own alone (round 417). Names: Unicode CLDR English, by Intl.DisplayNames.",
   aliasesSource: "t: TDWG's level-3 table's spelling; 4: a TDWG level-4 unit; g: TDWG's gazetteer, its names with a level-3 code and their synonyms; n: Natural Earth's states and provinces as scripts/tdwg3-shapes.json places them.",
   l1, l2, l3,
   countries: Object.fromEntries(Object.entries(countries).sort(([a], [b]) => a.localeCompare(b))),

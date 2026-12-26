@@ -190,7 +190,7 @@
 <style>
   .walk { max-width: 720px; }
   .field { display: block; margin: 12px 0; }
-  .lab { display: block; font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); font-weight: 600; margin-bottom: 5px; }
+  .lab { display: block; font-size: var(--fs-xs); color: var(--ink3); font-weight: 600; margin-bottom: 5px; }
   .step { border-top: 1px solid var(--ink); padding-top: 12px; }
   .shot { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; align-items: center; }
   .pv { width: 160px; height: 160px; object-fit: cover; border-radius: 4px; background: var(--sunk); display: flex; align-items: center; justify-content: center; text-align: center; color: var(--ink3); font-size: var(--fs-sm); padding: 0; }

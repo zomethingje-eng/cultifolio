@@ -434,7 +434,7 @@
   .hline::before { content: ''; position: absolute; inset: 0 var(--bleed, calc(50% - 50vw)); background: var(--band-sunk); z-index: -1; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
   dl.six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 0; }
-  .card { position: relative; min-width: 0; display: flex; flex-direction: column; padding: 14px 16px 12px; background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--card-sh); border-top: 3px solid var(--mc); }
+  .card { position: relative; min-width: 0; display: flex; flex-direction: column; padding: 14px 16px 12px; background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--card-sh); }
   .card.on { outline: 2px solid var(--mc); outline-offset: -1px; }
   .m-cold { --mc: var(--m-cold); } .m-heat { --mc: var(--m-heat); } .m-rain { --mc: var(--m-rain); }
   .m-light { --mc: var(--m-light); } .m-air { --mc: var(--m-air); } .m-ground { --mc: var(--m-ground); }
@@ -490,7 +490,7 @@
      its panel (#six-cold), whose summary is then shown, as before; once started, the panel opens itself (onMount). */
   :global(html[data-js]) .sixpanel > summary, :global(html[data-ready]) .sixpanel > summary { display: none; } /* data-ready: should the first line fail before it marks */
   :global(html[data-js]:not([data-ready])) .sixpanel:target > summary { display: block; }
-  .sixpanel[open] { background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--card-sh); border-left: 3px solid var(--mc); padding: 14px 18px; margin: 0 0 4px; }
+  .sixpanel[open] { background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--card-sh); border: 1px solid var(--rule); padding: 14px 18px; margin: 0 0 4px; }
   .pbody { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: flex-start; }
   .plines { flex: 1 1 min(100%, 26rem); min-width: 0; }
   .plines p { margin: 0 0 6px; font-size: var(--fs-md); line-height: 1.45; color: var(--ink2); max-width: 66ch; }

@@ -7,7 +7,7 @@
   import { onMount } from 'svelte';
   import { afterNavigate, goto } from '$app/navigation';
   import type { LiveRow } from './where-live';
-  interface CountryLine { name: string; n: number; href: string; said: string; parts: Array<{ code: string; label: string; slug: string; n: number }> }
+  interface CountryLine { name: string; n: number; href: string; said: string; rest: Array<{ code: string; label: string; slug: string; n: number; part: string }>; parts: Array<{ code: string; label: string; slug: string; n: number }> }
   let { regions, countryN, countries, asked, found, near }: { regions: Record<string, number>; countryN: Record<string, number>; countries: CountryLine[]; asked: string; found: LiveRow[]; near: boolean } = $props();
   const fmt = (n: number) => n.toLocaleString('en-GB');
   // svelte-ignore state_referenced_locally
@@ -54,8 +54,9 @@
       {#each countries as x (x.name)}
         <li>{#if x.parts.length}<details class="wherein"><summary>{x.name} <span class="n">{fmt(x.n)}</span></summary>
             <ul class="plain">
-              <li><a href={x.href}>The whole of it</a> <span class="n">{fmt(x.n)}</span></li>
+              <li><a href={x.href}>{x.said ? x.said[0].toUpperCase() + x.said.slice(1) : 'The whole of it'}</a> <span class="n">{fmt(x.n)}</span></li>
               {#each x.parts as p (p.code)}<li><a href="/region/{p.slug}">{p.label}</a> <span class="n">{p.n ? fmt(p.n) : 'none here'}</span></li>{/each}
+              {#each x.rest as o (o.code)}<li><a href="/region/{o.slug}">{o.label} <span class="sd">takes in {o.part}</span></a> <span class="n">{fmt(o.n)}</span></li>{/each}
             </ul></details>
           {:else}<a href={x.href}>{x.name}{#if x.said}{' '}<span class="sd">{x.said}</span>{/if}</a> <span class="n">{fmt(x.n)}</span>{/if}</li>
       {/each}

@@ -72,7 +72,7 @@
 <style>
   .pins { margin: 18px 0; }
   .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; border-bottom: 1px solid var(--ink); padding-bottom: 4px; }
-  .sec { margin: 0; font-size: var(--fs-head); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut, var(--ink3)); }
+  .sec { margin: 0; font-size: var(--fs-head); font-weight: 600; color: var(--mut, var(--ink3)); }
   .kept { margin: 0; font-size: var(--fs-head); color: var(--mut, var(--ink3)); }
   ul { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums lining-nums; }
   li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 7px 0; border-bottom: 1px solid var(--rule2, var(--rule)); }

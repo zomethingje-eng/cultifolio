@@ -3,7 +3,7 @@ import { browseOf, corpusOf, countRender, canonicalSearch, toCanonical, BROWSE_C
 import { level3With } from '$lib/browse/counts';
 import { wholeCounts } from '$lib/browse/engine';
 import { CONTINENTS, COUNTRIES, childrenOf, regionOf } from '$lib/browse/tdwg';
-import { countryRow, liveRows, nearRows } from '$lib/browse/where-live';
+import { countryRow, liveRows, nearRows, PARTED } from '$lib/browse/where-live';
 import { builtWords } from '$lib/browse/sources';
 import { regionsTyped } from '$core/region-names';
 import { nameOrder } from '$lib/browse/order';
@@ -44,7 +44,7 @@ export const load: PageServerLoad = async ({ url, platform, fetch, setHeaders, g
     level3: level3With(w),
     continents: CONTINENTS.map((l1) => ({ ...node(l1.code, l1.label, l1.slug), regions: childrenOf(l1.code).map((l2) => ({ ...node(l2.code, l2.label, l2.slug), parts: childrenOf(l2.code).map((l3) => node(l3.code, l3.label, l3.slug)) })) })),
     // Round 415: a country Kew counts by several regions holds them, for its second press; one counted whole goes to its page.
-    countries: [...COUNTRIES.values()].map((x) => { const r = countryRow(x, w.countries.get(x.iso) ?? 0); return { name: x.name, n: r.n, href: r.href, said: r.said === 'the whole country' ? '' : r.said, parts: x.shared || x.regions.length < 2 ? [] : x.regions.map((c) => regionOf(c)!).map((c) => node(c.code, c.label, c.slug)).sort((a, b) => nameOrder(a.label, b.label)) }; }).filter((x) => x.n > 0).sort((a, b) => nameOrder(a.name, b.name)),
+    countries: [...COUNTRIES.values()].map((x) => { const r = countryRow(x, w.countries.get(x.iso) ?? 0); return { name: x.name, n: r.n, href: r.href, said: r.said === 'the whole country' ? '' : r.said, rest: (PARTED[x.iso] ?? []).map((h) => { const o = regionOf(h.code)!; return { ...node(o.code, o.label, o.slug), part: h.part }; }), parts: x.shared || x.regions.length < 2 ? [] : x.regions.map((c) => regionOf(c)!).map((c) => node(c.code, c.label, c.slug)).sort((a, b) => nameOrder(a.label, b.label)) }; }).filter((x) => x.n > 0).sort((a, b) => nameOrder(a.name, b.name)),
     built: builtWords(lastmodOf(c.manifest?.built))
   };
 };

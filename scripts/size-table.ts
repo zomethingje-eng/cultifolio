@@ -18,7 +18,7 @@ import { createInterface } from 'node:readline';
 import { unzipSync, strFromU8 } from 'fflate';
 import { kewLoader, type Kew } from './select-species-lib';
 import { readWorkbook } from './size/xlsx';
-import { NATIVE, nativeHere, matchName, applyWithheld, withheldOf, SOURCES, heightSentence, sentences, splitAuthor, tableLine, TABLE_HEAD, unitSlips, disagreements, SYNONYM_LEFT_OUT, type SizeRow, type SourceId, type Native, type SizePair } from './size/size-lib';
+import { NATIVE, nativeHere, matchName, applyWithheld, withheldOf, SOURCES, heightSentence, ccByMarked, sentences, splitAuthor, tableLine, TABLE_HEAD, unitSlips, disagreements, SYNONYM_LEFT_OUT, type SizeRow, type SourceId, type Native, type SizePair } from './size/size-lib';
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const DATA = arg('--data'), AUS = arg('--austraits'), BULK = arg('--bulk') ?? 'bulk', INDEX = arg('--index') ?? 'static/s/v3/index.json', OUT = arg('--out') ?? 'bulk/size';
@@ -192,9 +192,9 @@ function readEflora(): { cands: Cand[]; read: string; stats: { taxa: number; wit
     const list = morph.get(t[0]);
     if (!list) continue;
     stats.withMorph++;
-    // The first of its Morphology rows, in the file's order, that states a height.
+    // The first of its Morphology rows, in the file's order, that states a height and is marked [CC BY] (round 417).
     let got: { s: string; src: string; first: boolean } | null = null;
-    for (const d of list) { const s = heightSentence(d.text); if (s) { got = { s, src: d.src, first: sentences(d.text)[0] === s }; break; } }
+    for (const d of list) { if (!ccByMarked(refs.get(d.src))) continue; const s = heightSentence(d.text); if (s) { got = { s, src: d.src, first: sentences(d.text)[0] === s }; break; } }
     if (!got) continue;
     stats.withHeight++;
     if (got.first) stats.first++; else stats.later++;

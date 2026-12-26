@@ -35,7 +35,7 @@
 {/if}
 
 <style>
-  .moment { display: grid; gap: 8px; margin: 10px 0; padding: 10px 14px; border-radius: var(--r-card); background: var(--band-warm); }
+  .moment { display: grid; gap: 8px; margin: 10px 0; padding: 10px 14px; border-radius: var(--r-card); background: var(--tint-warm); }
   .moment p { margin: 0; font-size: var(--fs-md); color: var(--ink); }
   .mbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 28rem; }
   .mbtns .btn { justify-content: center; min-height: 44px; }

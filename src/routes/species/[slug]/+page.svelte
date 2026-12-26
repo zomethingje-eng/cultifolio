@@ -1839,7 +1839,7 @@
   .addw { display: inline-grid; }
   .addw > span, .addw::before { grid-area: 1 / 1; }
   .addw::before { content: 'Add one to my plants'; visibility: hidden; }
-  .gchip { margin-left: auto; display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--band-warm); color: var(--ink) !important; font-size: var(--fs-sm); font-weight: 600; text-decoration: none !important; box-shadow: 0 0 0 1px var(--rule); }
+  .gchip { margin-left: auto; display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--tint-warm); color: var(--ink) !important; font-size: var(--fs-sm); font-weight: 600; text-decoration: none !important; box-shadow: 0 0 0 1px var(--rule); }
   .gchip .gs { display: none; }
   .yougrow1 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin-left: 12px; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--band-sunk); color: var(--ink); font-size: var(--fs-sm); font-weight: 600; }
   .yougrow1 a { color: var(--ink); }
@@ -2006,7 +2006,7 @@
   /* "On this page": the acts set apart by a thin rule. */
   nav.tabs .otp { color: var(--ink3); font-size: var(--fs-sm); display: inline-flex; align-items: center; margin-right: 6px; white-space: nowrap; flex: none; }
   nav.tabs .actsep { flex: none; align-self: center; width: 1px; height: 18px; margin: 0 6px; background: var(--rule); }
-  nav.tabs .tabn { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--band-warm); color: var(--ink); font-size: var(--fs-xs); }
+  nav.tabs .tabn { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--tint-warm); color: var(--ink); font-size: var(--fs-xs); }
   @media (max-width: 700px) { nav.tabs .otp { display: none; } }
   /* Round 358 (stage 1 of the first-visit rework): under 700 px the sections' links are a row of chips that stays under the
      top bar while the page scrolls, over the rows (round 265 had taken the link row out). An open section's heading stands
@@ -2043,7 +2043,7 @@
     .species :global(.sfold > summary > h2.sec), .species :global(.sfold > summary > h2.hsec) { margin: 0; }
     .species :global(.sfold:not([open])) { margin-top: 0; }
   }
-  .actlab { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
+  .actlab { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--ink3); }
   /* What it is: the quotation at the left, the short list at the right. */
   .whatcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 48px; }
   /* Round 186 (71.14 c): with no summary the facts stand in two columns across the width, not one beside nothing. */
@@ -2108,7 +2108,7 @@
   .yougrow { display: block; font-size: var(--fs-xs); font-weight: 600; color: var(--accent); }
   /* Round 115: "What it is" in the secondary colour, under the page's own figures; the chips, small and ruled. */
   .chip a { font-weight: 600; color: var(--ink); }
-  .brief-h { margin: 0 0 3px; font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); font-weight: 700; font-family: var(--ui); }
+  .brief-h { margin: 0 0 3px; font-size: var(--fs-xs); color: var(--ink3); font-weight: 700; font-family: var(--ui); }
   .brieftext b { font-weight: 600; }
   .briefsrc { margin: 3px 0 0; font-size: var(--fs-xs); color: var(--mut); }
   /* Round 276: the Red List's line under the brief. */
@@ -2206,7 +2206,7 @@
   .byrule > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 14px; padding: 12px 0; min-height: 44px; box-sizing: border-box; font-family: var(--ui); }
   .byrule > summary::-webkit-details-marker { display: none; }
   .byrule > summary .t { font-weight: 600; color: var(--ink); }
-  .byrule-k { font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
+  .byrule-k { font-size: var(--fs-xs); color: var(--ink3); font-weight: 700; }
   .byrule-k::after { content: ' +'; }
   .byrule[open] > summary .byrule-k::after { content: ' –'; }
   .byrule > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r); }
@@ -2305,7 +2305,7 @@
     .gopen { display: block; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r-card); background: var(--card-bg); padding: 12px 14px; margin-top: 8px; }
     :global(.gfold > details.sfold[open] ~ .gopen) { display: none; }
     .gopen p { margin: 0 0 6px; }
-    .gcov { font-family: var(--ui); font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); }
+    .gcov { font-family: var(--ui); font-size: var(--fs-xs); font-weight: 600; color: var(--accent); }
     .gtitle { font-family: var(--serif); font-size: var(--fs-lg); font-weight: 400; }
   }
   /* Round 265 (item 7): the record's card. */

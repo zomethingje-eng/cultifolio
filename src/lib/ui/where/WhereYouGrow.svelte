@@ -239,7 +239,7 @@
 
 <style>
   .lead { margin: 0 0 12px; color: var(--ink2); }
-  .cap { margin: 14px 0 6px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink2); }
+  .cap { margin: 14px 0 6px; font-size: 0.6875rem; font-weight: 600; color: var(--ink2); }
   .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .row { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding-right: 40px !important; width: 100%; min-height: 56px; padding: 10px 14px; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 14px; cursor: pointer; }
   .row:hover { border-color: var(--ink2); }

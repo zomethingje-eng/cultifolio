@@ -65,7 +65,7 @@
 
 <style>
   .flower { margin: 10px 0 0; }
-  .fh { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 6px; font-size: var(--fs-head, 0.8125rem); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); }
+  .fh { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 6px; font-size: var(--fs-head, 0.8125rem); font-weight: 600; color: var(--mut); }
   .few { padding: 0 7px; border: 1.5px dashed var(--warm); border-radius: var(--r); color: var(--warm-ink); letter-spacing: 0.02em; text-transform: none; font-weight: 400; }
   .months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; max-width: 520px; border-bottom: 1px solid var(--ink); }
   .months li { display: flex; flex-direction: column; align-items: stretch; min-width: 0; text-align: center; }

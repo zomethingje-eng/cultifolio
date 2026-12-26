@@ -1991,7 +1991,7 @@
   .recfold > summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
   .recgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px 12px; padding-top: 6px; }
   .editform label { display: grid; gap: 4px; }
-  .editform label > span, .editform .lbl { font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
+  .editform label > span, .editform .lbl { font-size: var(--fs-xs); color: var(--ink3); font-weight: 700; }
   .editform label .hint { letter-spacing: 0; text-transform: none; font-weight: 400; } /* round 405: a sentence beside a label is not set in capitals */
   .editform input:not([type='radio']):not([type='checkbox']), .editform select, .fields input:not([type='radio']):not([type='checkbox']), .fields select, .fields textarea { width: 100%; font: inherit; font-size: 0.875rem; padding: 8px 11px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink); }
   .wide { grid-column: 1 / -1; }
@@ -1999,7 +1999,7 @@
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .measures { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
   .measures label { display: grid; gap: 3px; }
-  .measures .lab, .repot .lab { font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
+  .measures .lab, .repot .lab { font-size: var(--fs-xs); color: var(--ink3); font-weight: 700; }
   .repot label { display: grid; gap: 3px; } /* a repot's pot and medium (round fifty-eight; the grower review) */
   .fl { display: grid; gap: 3px; min-width: 0; } /* a field with its small name over it (round fifty-eight; the accessibility review) */
   /* The rhythm box and its word, not set as a label (round fifty-eight; the grower review). */

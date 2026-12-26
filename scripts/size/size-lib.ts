@@ -54,7 +54,7 @@ export const SOURCES: Record<SourceId, { name: string; version: string; licence:
     name: 'e-Flora of South Africa (SANBI)',
     version: 'v1.42 of 2023-07-26, dwca-flora_descriptions-v1.42.zip',
     licence: 'CC BY 4.0',
-    licenceRead: 'CC BY 4.0 in its eml.xml; each citation in reference.txt marked [CC BY]',
+    licenceRead: 'CC BY 4.0 in its eml.xml; the citations in reference.txt are marked one by one, and only a text whose own is marked [CC BY] is taken (7,409 of the 43,078 say "All rights reserved")',
     what: 'a Morphology description\'s sentence that states a height, quoted whole'
   }
 };
@@ -208,6 +208,13 @@ export function sentences(text: string): string[] {
   if (last) out.push(last);
   return out;
 }
+
+/**
+ * Whether an e-Flora text may be taken: its own citation is marked [CC BY] (the reviewer's reply 117 of 26 December 2026). Until round 417
+ * this file said that every citation was, and 708 sentences marked "All rights reserved" were in the trial's table with 29 of another mark
+ * or none. The table was never published. No mark, no text; [CC BY-SA] is not [CC BY].
+ */
+export const ccByMarked = (citation: string | undefined): boolean => !!citation && citation.includes('[CC BY]') && !/all rights reserved/i.test(citation);
 
 /** The e-Flora's sentence (the hand-off's item 5): the first sentence when it states a height, else the first that does; none when none does. */
 export function heightSentence(text: string): string | null {

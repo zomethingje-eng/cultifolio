@@ -51,7 +51,7 @@
 
 <style>
   .parents { margin: 10px 0 0; }
-  .ph3 { margin: 0 0 6px; font-size: var(--fs-head, 0.8125rem); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); }
+  .ph3 { margin: 0 0 6px; font-size: var(--fs-head, 0.8125rem); font-weight: 600; color: var(--mut); }
   .pt { width: 100%; border-collapse: collapse; font-size: var(--fs-md); }
   .pt thead th { text-align: left; font-weight: 600; font-size: var(--fs-sm); color: var(--mut); border-bottom: 1px solid var(--ink); padding: 4px 8px 4px 0; }
   .pt th[scope='row'] { text-align: left; font-weight: 400; padding: 6px 8px 6px 0; vertical-align: top; }

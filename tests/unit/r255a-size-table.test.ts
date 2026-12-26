@@ -16,7 +16,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { loadKew } from '../../scripts/select-species-lib';
-import { synonymRule, spellingPair, matchName, nativeHere, heightSentence, statesHeight, sentences, splitAuthor, tableLine, TABLE_HEAD, unitSlips, disagreements, metres, SYNONYM_LEFT_OUT, type SizeRow } from '../../scripts/size/size-lib';
+import { synonymRule, spellingPair, matchName, nativeHere, heightSentence, ccByMarked, statesHeight, sentences, splitAuthor, tableLine, TABLE_HEAD, unitSlips, disagreements, metres, SYNONYM_LEFT_OUT, type SizeRow } from '../../scripts/size/size-lib';
 
 const HEAD = 'plant_name_id|ipni_id|taxon_rank|taxon_status|family|genus_hybrid|genus|species_hybrid|species|infraspecific_rank|infraspecies|parenthetical_author|primary_author|publication_author|place_of_publication|volume_and_page|first_published|nomenclatural_remarks|geographic_area|lifeform_description|climate_description|taxon_name|taxon_authors|accepted_plant_name_id|basionym_plant_name_id|replaced_synonym_author|homotypic_synonym|parent_plant_name_id|powo_id|hybrid_formula|reviewed';
 const row = (id: string, rank: string, status: string, family: string, genus: string, name: string, authors: string, acc: string, parent = '', hybrid = '', homotypic = '') =>
@@ -110,6 +110,11 @@ describe('r255a 3: the e-Flora\'s sentence, quoted whole', () => {
   it('a flora\'s abbreviations do not end a sentence', () => {
     expect(sentences('Tree, ca. 8 m high, alt. 300 m. Bark grey.')).toEqual(['Tree, ca. 8 m high, alt. 300 m.', 'Bark grey.']);
   });
+});
+
+it('r417: only an e-Flora text whose own citation is marked [CC BY] is taken (reply 117)', () => {
+  expect(ccByMarked('An author. 2020. A work. [CC BY]')).toBe(true);
+  for (const c of ['An author. 2020. A work. [All rights reserved]', 'An author. 2020. A work. [CC BY-SA]', 'An author. 2020. A work.', '', undefined]) expect(ccByMarked(c), String(c)).toBe(false);
 });
 
 describe('r255a 4: the TRY figure is the file\'s', () => {

@@ -70,6 +70,7 @@ const ALLOWED: Array<[string, RegExp]> = [
   // round eighty-four's /about/how (A, rewritten for a grower): where a record or a weather cell is
   ['geographic', /records it has no place for|names a place but states no accuracy|a restricted record's place|Each place is counted once|at how many places|at one place in the range|the same place well enough|a plant with a place|Family and places are matched/],
   ['geographic', /facts about places/],
+  ['geographic', /A place typed under/], // round 417: the privacy page on the box that finds a region
   // Round 414 (the reviewer's reply 110): where a species' records stand, beside the weather stations
   ['geographic', /not known for these places|stands among (these|their) places|half or more of their places|Pages whose places lie there|at a page's own places|falls at those places|no gauge among its places/],
   ['geographic', /a word of a place|the places it grows/],

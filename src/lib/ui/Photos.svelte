@@ -89,7 +89,7 @@
   {/if}
 {:else}
   <div class="empty card">
-    <p class="k">No openly licensed photograph yet</p>
+    <p class="k say">No openly licensed photograph yet</p>
     <p class="muted">Photographs shown here must be CC0, public domain, CC BY or CC BY-SA so they can be shown to everyone. A photograph you add to your own plant stays on your device and in your sync; it is never shown here.</p>
   </div>
 {/if}
@@ -114,7 +114,7 @@
   /* Round 186 (the review hand-off's 71.8): on a wider screen four across, each row of a kind a whole rectangle. The first
      drawn large beside three in a six-column grid left an L-shaped hole; four a kind stays the owner's (round 136). */
   @media (min-width: 701px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .rowhead { margin: 14px 0 0; font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); font-weight: 600; }
+  .rowhead { margin: 14px 0 0; font-size: var(--fs-xs); color: var(--mut); font-weight: 600; }
   .credits { font-size: var(--fs-sm); margin: 0.45rem 0 0; line-height: 1.4; }
   .showall { margin: 10px 0 0; }
   .showall .btn { min-height: var(--tap); }

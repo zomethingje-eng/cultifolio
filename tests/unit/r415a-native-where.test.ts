@@ -6,14 +6,17 @@
  * 2. every row's address is a region of the scheme or a browse view, for every country;
  * 3. what a place's page says: whose word native is, that the list is not all, that it is not advice; none held is said so;
  * 4. Kew's counts are of the version the licences page names, and no region of the scheme with a count is unknown.
+ * Round 417 (the reviewer's reply 114): a region larger than the place typed is a row that says what it takes in, never opened
+ * for the reader; a country whose well-known part Kew counts elsewhere says so and gives that region a row; Kew's number is of the
+ * species still native there. On 82d33c8a "Scotland" opened Great Britain and "Italy" gave two rows alike, neither with Sicily.
  * New in this round: on f013ce07 none of these files is there.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
-import { liveRows, nearRows, countryRow, type LiveCounts } from '$lib/browse/where-live';
+import { liveRows, nearRows, countryRow, PARTED, PART_LEFT, type LiveCounts } from '$lib/browse/where-live';
 import { regionsTyped } from '$core/region-names';
-import { nativeWords } from '$lib/browse/native-words';
-import { COUNTRIES, regionBySlug, regionOf } from '$lib/browse/tdwg';
+import { nativeWords, KEW_LEFT_OUT } from '$lib/browse/native-words';
+import { COUNTRIES, aliases, regionBySlug, regionOf } from '$lib/browse/tdwg';
 import KEW from '$lib/browse/kew-region-counts.json';
 
 const counts: LiveCounts = { region: (c) => ({ OHI: 1788, GEO: 2100, TCS: 900, GRB: 1400 })[c] ?? 5, country: () => 9 };
@@ -38,7 +41,75 @@ describe('r415a 1: the box', () => {
     expect(rows('Canada')).toEqual(expect.arrayContaining(['Ontario', 'British Columbia']));
   });
   it('a country Kew counts under another name', () => {
-    expect(liveRows('United Kingdom', counts).one).toMatchObject({ label: 'United Kingdom', said: 'Kew counts it as Great Britain', href: '/region/great-britain' });
+    for (const w of ['United Kingdom', 'uk']) {
+      const r = liveRows(w, counts);
+      expect(r.one, w).toBeNull();
+      expect(r.rows.map((x) => [x.label, x.said, x.href]), w).toEqual([['United Kingdom', 'Kew counts it as Great Britain, without Northern Ireland', '/region/great-britain'], ['Ireland', 'takes in Northern Ireland', '/region/ireland']]);
+    }
+  });
+  it('r417: a larger region than the place typed is a row, not opened', () => {
+    for (const [w, label] of [['England', 'Great Britain'], ['Scotland', 'Great Britain'], ['Hong Kong', 'China Southeast'], ['Northern Ireland', 'Ireland'], ['Czech Republic', 'Czechia-Slovakia'], ['czechia', 'Czechia-Slovakia']] as const) {
+      const r = liveRows(w, counts);
+      expect(r.one, w).toBeNull();
+      expect(r.rows, w).toHaveLength(1);
+      expect(r.rows[0]).toMatchObject({ label });
+      expect(r.rows[0].said.toLowerCase()).toBe(`the region that takes in ${w}`.toLowerCase());
+    }
+    expect(liveRows('Monaco', counts)).toMatchObject({ one: null, rows: [{ said: 'Kew counts it in France' }] });
+    for (const w of ['Great Britain', 'Ireland', 'Turkey', 'canaries', 'Tasmania']) expect(liveRows(w, counts).one, w).not.toBeNull();
+  });
+  it('r417: a country without its part says so, and the part\'s region has a row', () => {
+    const it = liveRows('Italy', counts).rows.map((x) => [x.label, x.said]);
+    expect(it).toEqual([['Italy', 'without Sicily'], ['Sicilia', 'takes in Sicily'], ['Italy', 'without Sardegna']]);
+    expect(liveRows('Colombia', counts).rows.map((x) => [x.label, x.said])).toEqual([['Colombia', 'without San Andrés and Providencia, or Malpelo'], ['Southwest Caribbean', 'takes in San Andrés and Providencia'], ['Central American Pacific Is.', 'takes in Malpelo']]);
+    expect(liveRows('Pakistan', counts)).toMatchObject({ one: null, rows: [{ label: 'Pakistan', said: '' }, { label: 'West Himalaya', said: 'takes in Azad Kashmir and the Northern Areas' }] }); // the places named and no more
+    expect(rows('Malaysia')).toEqual(['Malaysia', 'Borneo']);
+    // Reply 115: every region that holds a part of a country with regions of its own is said, or named as left out; and none but those.
+    for (const c of COUNTRIES.values()) expect([...(PARTED[c.iso] ?? []).map((x) => x.code), ...(PART_LEFT[c.iso] ?? [])].sort(), c.name).toEqual([...c.also].sort());
+    for (const [iso, parts] of Object.entries(PARTED)) for (const p of parts) {
+      const c = COUNTRIES.get(iso)!;
+      const rs = liveRows(c.name, counts).rows;
+      if (!p.unsaid) { expect(rs[0].said, c.name).toMatch(/without /); expect(rs[0].said, c.name).toContain(p.part); }
+      expect(rs.some((x) => x.href === `/region/${regionOf(p.code)!.slug}` && x.said === `takes in ${p.part}`), c.name).toBe(true);
+    }
+    // Two rows of one name are told apart, for every country.
+    for (const c of COUNTRIES.values()) if (c.regions.length) {
+      const seen = liveRows(c.name, counts).rows.map((x) => `${x.label}|${x.said}`);
+      expect(new Set(seen).size, seen.join()).toBe(seen.length);
+      expect(seen.filter((x) => x === `${c.name}|`).length, seen.join()).toBeLessThan(seen.length > 1 && c.iso !== 'PK' ? 1 : 2);
+    }
+    // Each part by the scheme's own names, but the west of New Guinea, whose name there is a former one.
+    for (const [part, code] of [['Northern Ireland', 'IRE'], ['Sicily', 'SIC'], ['Sabah', 'BOR'], ['Sarawak', 'BOR'], ['Sikkim', 'EHM'], ['Arunachal Pradesh', 'EHM'], ['Bougainville', 'SOL'], ['Kaliningrad', 'BLT'], ['Lord Howe Island', 'NFK'], ['Malpelo I.', 'CPI'], ['Cocos I.', 'CPI'], ['Coco Is.', 'AND'], ['Azad Kashmir', 'WHM'], ['Northern Areas', 'WHM'], ['Ceuta', 'MOR'], ['Melilla', 'MOR'], ['Bonaire', 'NLA'], ['Saba', 'LEE'], ['St.Eustatius', 'LEE'], ['Aves I.', 'LEE'], ['Irian Jaya', 'NWG']]) expect(aliases().find((a) => a.name === part)?.regions, part).toEqual([code]);
+  });
+  it('r417: a region whose country is disputed is in no country\'s total, and keeps its own row (the owner, on Crimea)', () => {
+    for (const [code, names] of [['KRY', []], ['SCS', []], ['WSA', ['Western Sahara']]] as const) expect([...COUNTRIES.values()].filter((c) => [...c.regions, ...c.also].includes(code)).map((c) => c.name), code).toEqual(names);
+    for (const w of ['Crimea', 'Krym']) expect(liveRows(w, counts), w).toMatchObject({ one: { label: 'Krym', said: '', href: '/region/krym' }, rows: [{ label: 'Krym' }] });
+    expect(liveRows('Western Sahara', counts).one).toMatchObject({ href: '/region/western-sahara', said: '' });
+    expect(liveRows('Ukraine', counts).one).toMatchObject({ label: 'Ukraine', said: '', href: '/region/ukraine' });
+    expect(rows('Russia')).not.toContain('Krym');
+    expect(rows('Morocco')).toEqual(['Morocco']);
+  });
+  it('r417: "the whole country" where Kew\'s regions of it are its own; where they take in a neighbour\'s land, that is not said', () => {
+    const said = (w: string) => liveRows(w, counts).rows[0].said;
+    for (const w of ['Equatorial Guinea', 'Solomon Islands', 'Cook Islands']) expect(said(w), w).toBe('every region Kew counts it in');
+    expect(said('Indonesia')).toBe("all but one of the regions Kew counts it in: without the west of New Guinea");
+    expect(said('Papua New Guinea')).toBe("all but one of the regions Kew counts it in: without Bougainville");
+    for (const w of ['France', 'Canada', 'United States', 'Kiribati', 'Norway', 'South Africa']) expect(said(w), w).toMatch(/^the whole /);
+  });
+  it('r417: "as" only where the region is the country alone under another name; every country of a shared region is "in" it (reply 116)', () => {
+    const said = (w: string) => liveRows(w, counts).rows[0].said;
+    expect(said('India')).toBe('all but one of the regions Kew counts it in: without Sikkim and Arunachal Pradesh');
+    for (const [w, r] of [['Jordan', 'Palestine'], ['Israel', 'Palestine'], ['Moldova', 'Ukraine'], ['Malta', 'Sicilia'], ['Bhutan', 'East Himalaya'], ['Liechtenstein', 'Austria'], ['Latvia', 'Baltic States'], ['Estonia', 'Baltic States']]) expect(said(w), w).toBe(`Kew counts it in ${r}`);
+    expect(said('Malaysia')).toBe('Kew counts it in Malaya, without Sabah and Sarawak'); // with Singapore
+    for (const [w, r] of [['Tajikistan', 'Tadzhikistan'], ['Burkina Faso', 'Burkina'], ['Faroe Islands', 'Føroyar']]) expect(said(w), w).toBe(`Kew counts it as ${r}`);
+    // A shared region's own row names none of its countries.
+    for (const w of ['Palestine', 'Lebanon-Syria', 'Sudan-South Sudan', 'Austria', 'Ukraine', 'Baltic States']) expect(liveRows(w, counts).rows[0], w).toMatchObject({ label: w, said: '' });
+    // A country's name, typed, never opens a region that holds another country too, but where the region has the country's own name.
+    for (const c of COUNTRIES.values()) {
+      const one = liveRows(c.name, counts).one, slug = one && /^\/region\/(.+)$/.exec(one.href)?.[1], r = slug ? regionBySlug(slug)! : null;
+      if (!r || r.label === c.name) continue;
+      expect([...COUNTRIES.values()].filter((o) => o.regions.includes(r.code)).map((o) => o.name), `${c.name}: ${one!.said}`).toEqual([c.name]);
+    }
   });
   it('a word inside a name; a typing error is the server\'s', () => {
     expect(rows('carolina')).toEqual(['North Carolina', 'South Carolina']);
@@ -72,10 +143,12 @@ it('r415a 2: every country leads to a page of the site', () => {
 describe('r415a 3: the words at a place\'s head', () => {
   it('whose word it is, not all of them, not advice', () => {
     const w = nativeWords('Ohio', 2032, 1788);
-    expect(w).toEqual(["Native to Ohio, by Kew's World Checklist. Kew lists 2,032 species there; this reference has 1,788 so far.", 'Native somewhere in Ohio, not everywhere in it. The site says where each grows wild, not what to plant.']);
+    expect(w).toEqual(["Native to Ohio, by Kew's World Checklist. Kew lists 2,032 species still native there; this reference has 1,788 so far.", 'Native somewhere in Ohio, not necessarily near you. The site says where each grows wild, not what to plant.']);
   });
   it('none held is said, and Kew\'s number with it', () => {
-    expect(nativeWords('Bouvet I.', 0, 0).join(' ')).toContain('lists no species as native to Bouvet I. This reference has a page for none');
+    expect(nativeWords('Bouvet I.', 0, 0)).toEqual(["Kew's World Checklist lists no species as native to Bouvet I."]);
+    expect(nativeWords('Pacific', 90, 9, true)[1]).toContain('Native somewhere in this area, not necessarily near you.');
+    expect(KEW_LEFT_OUT).toBe("Species Kew marks extinct or doubtful in a region are not counted there. Kew's number includes the hybrids it names.");
     expect(nativeWords('X', 12, 0)[0]).toContain('lists 12 species');
   });
 });

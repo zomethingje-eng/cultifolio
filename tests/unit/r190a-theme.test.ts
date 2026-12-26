@@ -41,7 +41,8 @@ describe('r190a 1: a section title on a tool page', () => {
     expect(rule('h1, h2, h1.q, h2.q, h3.q, h2.sec, .secrule h2, .grouphead h2')).toMatchObject({ 'font-family': 'var(--serif)', 'font-style': 'normal', 'font-weight': '400', 'letter-spacing': '0' });
     expect(css).toMatch(/--fs-lg: 1\.125rem/);
     expect(rule('summary.secrule h2, summary.secrule h4')).toMatchObject({ 'font-size': '1.0625rem', color: 'var(--ink)' });
-    expect(rule('.eyebrow, .kick, .toollab, .sechead')).toMatchObject({ 'text-transform': 'uppercase', 'font-size': '0.75rem', 'letter-spacing': '0.1em', 'font-weight': '600' }); // round 268 (UX-5 2.2)
+    expect(rule('.eyebrow, .kick, .toollab, .sechead')).toMatchObject({ 'font-size': '0.75rem', 'font-weight': '600' }); // round 268 (UX-5 2.2)
+    expect(rule('.kick, .toollab')).toMatchObject({ 'text-transform': 'uppercase', 'letter-spacing': '0.1em' }); // round 417: capitals for a kicker of a word or two alone
   });
 });
 
