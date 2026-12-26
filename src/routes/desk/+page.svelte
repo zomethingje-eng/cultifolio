@@ -3,7 +3,7 @@
    * The editor's desk (round 140; GROWERS round 35 d): a page for the owner alone. Opened with the editor's passphrase,
    * asked once and kept on this device (`cultifolio.desk`), compared on the Worker with the hash the owner set there.
    * Waiting: first reports, photographs and held reports, each with Accept and Take down…. Flagged: what was flagged, by
-   * how many, with Keep and Take down…. Growers: found by name; hold, block, trust photographs, mark Recognised, and undo
+   * how many, with Keep and Take down…. Growers: found by name; hold, block, trust photographs, mark Known to the editor, and undo
    * each. Problems (round 145): what readers reported with a species page, each marked checked with what was found.
    * Every act goes to the desk's log with its day and its reason.
    *
@@ -24,7 +24,7 @@
   import { onMount } from 'svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import { desk, deskPassphrase, keepDeskPassphrase } from '$lib/growers/client';
-  import { cardTitle, factsLine, mediumWords, causeWords, wordParts, kindTag, utcDay, basisChip, evidenceLine } from '$lib/growers/card';
+  import { cardTitle, factsLine, mediumWords, causeWords, wordParts, ownWords, settingWords, kindTag, utcDay, basisChip, evidenceLine } from '$lib/growers/card';
   import { TRUST_OFFER_AFTER } from '$lib/growers/limits';
   import { tick } from 'svelte';
   import { units } from '$lib/ui/units.svelte';
@@ -32,7 +32,7 @@
   import type { Report } from '$lib/growers/report';
 
 
-  const REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'not about this plant', 'a copyright complaint', 'a slip, please correct'] as const;
+  import { DOWN_REASONS as REASONS } from '$lib/growers/down-reasons';
   type GrowerRow = { id: string; name: string; first: string; state: string; trustPhotos: boolean; photosOk?: number; recognised: string | null; pending?: string | null; sameName?: boolean; pendingSame?: boolean; guideName?: boolean };
   type Row = { rid: string; gid: string; key: string; state: string; photo: string | null; held: string | null; flags: string[]; flagsOther: number; hidden: boolean; posted: string; updated: string | null; said?: Array<{ reason: string; day: string }>; grower: GrowerRow | null; doc: Report | null; was?: { at: string; report: Report | null } | null };
   type Log = { at: string; act: string; rid?: string; gid?: string; reason?: string; pid?: string; from?: string; to?: string; n?: number };
@@ -205,7 +205,7 @@
       {#if r}
         {@const ti = cardTitle(r)}
         <h3><i>{ti.name}</i>{ti.rest ? `, ${ti.rest}` : ''}</h3>
-        <p class="small"><b>{row.grower?.name ?? 'A grower'}</b>{row.grower?.state === 'new' ? ' · new grower' : ''} · {r.setting} · {r.hemisphere}ern hemisphere · <span class="dbasis">{basisChip(r)}</span></p>
+        <p class="small"><b>{row.grower?.name ?? 'A grower'}</b>{row.grower?.state === 'new' ? ' · new grower' : ''} · {settingWords(r.setting)} · {r.hemisphere}ern hemisphere · <span class="dbasis">{basisChip(r)}</span></p>
         {#if evidenceLine(r)}<p class="small muted">Their record: {evidenceLine(r)}</p>{/if}
         {#if row.grower?.sameName}<p class="small bad">This name reads as another accepted grower's.</p>{/if}
         {#if row.grower?.guideName}<p class="small bad">This name reads as a guide's author.</p>{/if}
@@ -213,11 +213,13 @@
         {#if mediumWords(r)}<p class="small muted">Medium: {mediumWords(r)}</p>{/if}
         {#if causeWords(r)}<p class="small muted">Cause: {causeWords(r)}</p>{/if}
         {#each wordParts(r) as p}{#if p.ask}<p class="small muted">{p.ask}:</p>{/if}<p class="dwords">{p.text}</p>{/each}
+        {#each ownWords(r) as p (p.ask)}<p class="small muted">{p.ask}: {p.text}</p>{/each}
         {#if r.photo?.caption}<p class="small muted">Photograph: {r.photo.caption}</p>{/if}
         {#if row.was?.report}{@const w = row.was.report}
           <div class="dwas"><p class="small"><b>Before the change</b> of {row.updated ? utcDay(row.updated) : ''}, as posted on {utcDay(row.was.at)}:</p>
             {#if factsLine(w, t).join(' · ') !== factsLine(r, t).join(' · ')}<p class="small muted">{factsLine(w, t).join(' · ')}</p>{/if}
-            {#if w.words !== r.words || w.wrong !== r.wrong}{#each wordParts(w) as p}<p class="dwords">{p.text}</p>{:else}<p class="dwords">(no words)</p>{/each}{:else}<p class="small faint">The words are the same.</p>{/if}</div>
+            {#if w.words !== r.words || w.wrong !== r.wrong}{#each wordParts(w) as p}<p class="dwords">{p.text}</p>{:else}<p class="dwords">(no words)</p>{/each}{:else if w.waterWords === r.waterWords && w.lightWords === r.lightWords}<p class="small faint">The words are the same.</p>{/if}
+            {#if w.waterWords !== r.waterWords || w.lightWords !== r.lightWords}{#each ownWords(w) as p (p.ask)}<p class="small muted">{p.ask}: {p.text}</p>{:else}<p class="small muted">(nothing said of the water or the light)</p>{/each}{/if}</div>
         {/if}
       {:else}<p class="small muted">The document could not be read.</p>{/if}
       {#if row.state === 'held' && row.held}<p class="small muted">Held because its words contain {row.held}.</p>{/if}
@@ -300,7 +302,7 @@
           {#if g.state === 'blocked'}<button class="btn small" type="button" onclick={() => act('unblock', { gid: g.id })}>Unblock</button>{:else}<button class="btn small" type="button" id="block-{g.id}" onclick={() => { allFor = { gid: g.id, block: true }; allReason = REASONS[0]; }}>Block…</button>{/if}
           <button class="btn small" type="button" id="all-down-{g.id}" onclick={() => { allFor = { gid: g.id, block: false }; allReason = REASONS[0]; }}>Take down all…</button>
           <button class="btn small" type="button" onclick={() => act(g.trustPhotos ? 'untrust-photos' : 'trust-photos', { gid: g.id })}>{g.trustPhotos ? 'Stop trusting photographs' : 'Trust photographs'}</button>
-          <button class="btn small" type="button" onclick={() => act(g.recognised ? 'unrecognise' : 'recognise', { gid: g.id })}>{g.recognised ? 'Remove Recognised' : 'Mark Recognised'}</button>
+          <button class="btn small" type="button" onclick={() => act(g.recognised ? 'unrecognise' : 'recognise', { gid: g.id })}>{g.recognised ? 'No longer known to the editor' : 'Mark as known to the editor'}</button>
         </div>
         {#if allFor?.gid === g.id}
           <!-- Round 193 (65.6): Block took the grower's posts and left their live reports up; it now offers to take them down. -->

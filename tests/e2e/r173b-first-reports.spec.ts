@@ -19,6 +19,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
 import { chromiumOnly } from './helpers/engines';
+import { openFold } from './helpers/growers-page';
 
 const POSTS_WHY = "it posts to the growers' server, which every engine's run shares, so the reports are posted in one engine";
 
@@ -107,6 +108,7 @@ test('r173b 4: "Change it" loads what was posted; the photograph is kept, then r
   await page.locator('#acc-photo-file').setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: await jpeg(page) });
   await expect(page.locator('.phgrid .ph')).toHaveCount(1);
   await page.goto('/plants/c1/report'); await ready(page);
+  await openFold(page);
   await page.locator('.pchoice').first().click();
   await page.locator('#r-caption').fill('In its second summer');
   await page.locator('#r-words').fill('First text: pumice and a deep pot.');

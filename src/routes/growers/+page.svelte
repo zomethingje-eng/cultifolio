@@ -91,7 +91,7 @@
     <li>A grower's report is one grower's account of one plant or batch, built from their own record in the app ("from their record") or written from memory, and it says which. Losses count as much as successes.</li>
     <li>A guide is a longer account of one species, or a group grown alike, signed by a named grower and added by the editor.</li>
     <li>{FIRST_READ} Their later ones appear at once. A photograph waits for the editor, until the editor trusts that grower's photographs. Words with a web address, an email address or a phone number wait.</li>
-    <li>Nobody tests what a report says. There are no comments: a grower who sees it differently writes their own. Counts across growers start at the third report, and each says how many reports it counts.</li>
+    <li>Nobody tests what a report says. There are no comments: a grower who sees it differently writes their own. Counts across growers start at the third grower, and each says how many reports it counts.</li>
     <li>Everything here is the growers' own, open to reuse with credit under CC BY 4.0. Nothing here changes the habitat's figures on a species page.</li>
   </ul>
 {/snippet}
@@ -140,10 +140,10 @@
       <h3 class="holdsh">What a report holds</h3>
       <dl class="holds">
         <div><dt>One grower, one plant</dt><dd>built from their own record, or written from memory, and it says which</dd></div>
-        <div><dt>Where it grew</dt><dd>windowsill, greenhouse, outdoors or under lights, and for how long, if they say</dd></div>
+        <div><dt>Where it grew</dt><dd>windowsill, greenhouse, outdoors, under lights, or indoors in winter and outside in summer; and for how long, if they say</dd></div>
         <div><dt>What the figures would not suggest</dt><dd>what they do that you would not guess from the plant’s habitat</dd></div>
         <div><dt>What went wrong, or was lost</dt><dd>losses count as much as successes</dd></div>
-        <div><dt>Figures, where they add them</dt><dd>watering, light, cold nights, flowering, pot and mix</dd></div>
+        <div><dt>More, where they add it</dt><dd>watering, light, cold nights, flowering, pot and mix</dd></div>
       </dl>
       <p class="small" id="growers-first-read">{FIRST_READ}</p>
       <p><a class="btn pri" id="growers-first" href="#growers-write">Write the first</a></p>
@@ -178,7 +178,7 @@
   <h2 class="sec" id="growers-list">Growers, by their latest report</h2>
   <ul class="glist">
     {#each data.growers as g (g.id)}
-      <li><a href="/growers/{g.id}">{g.name}</a>{#if g.recognised} <a class="pill small plain" href="/growers/{g.id}#recognised" title="Recognised by the editor: whose judgment it is, on the grower's page">Recognised</a>{/if} <span class="faint small">· {g.reports} report{g.reports === 1 ? '' : 's'} · latest {utcDay(g.latest)}</span></li>
+      <li><a href="/growers/{g.id}">{g.name}</a>{#if g.recognised} <a class="pill small plain" href="/growers/{g.id}#recognised" title="A grower the editor knows: what the mark says is on the grower's page">Known to the editor</a>{/if} <span class="faint small">· {g.reports} report{g.reports === 1 ? '' : 's'} · latest {utcDay(g.latest)}</span></li>
     {/each}
   </ul>
 {/if}

@@ -71,13 +71,14 @@ export async function pagesOfKeys(platform: Platform, fetch: Fetch, keys: readon
 }
 
 /** The page at a species address (its own slug), or null. Throws the site's 503 when it cannot be read. */
-export async function pageOfSlug(platform: Platform, fetch: Fetch, slug: string): Promise<SpeciesPage | null> {
+export async function pageOfSlug(platform: Platform, fetch: Fetch, slug: string): Promise<(SpeciesPage & { hasClimate: boolean }) | null> {
   if (!slug) return null;
   const c = await corpusNow(platform, fetch);
   const key = await resolveSlug(platform, fetch, slug, c);
   if (!key) return null;
   const card = await lookupOf(c, platform, fetch).species(key);
-  return card && card.slug === slug ? page(card) : null;
+  // Round 411: whether its page draws a habitat climate, so the form asks about the habitat's figures only where there are any.
+  return card && card.slug === slug ? { ...page(card), hasClimate: card.climate === 'ok' } : null;
 }
 
 /** The page whose accepted name this is (any case), or null. Throws the site's 503 when it cannot be read. */

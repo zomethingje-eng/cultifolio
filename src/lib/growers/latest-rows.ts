@@ -4,17 +4,18 @@
  * Pure over a card as the registry hands it, so the words are tested apart from the page.
  */
 import type { Report } from './report';
-import { basisChip, leadWords, settingWords, utcDay } from './card';
+import { ageWords, basisChip, heldWords, leadWords, settingWords, stateChip, utcDay } from './card';
+import { SETTINGS } from './report-terms';
 
 export type LatestRow = { rid: string; species: string; tag: string; grower: string; where: string; day: string; opening: string | null };
 
 /** The opening line of a report's own words, as written: the first line, and of a long one its first sentence. */
-export function openingLine(words: string | undefined | null): string | null {
+export function openingLine(words: string | undefined | null, max = 160): string | null {
   const line = (words ?? '').split(/\r?\n/).map((l) => l.trim()).find(Boolean);
   if (!line) return null;
-  if (line.length <= 160) return line;
-  const m = /^.{20,160}?[.!?](?=\s|$)/.exec(line);
-  return m ? m[0] : `${line.slice(0, 157).replace(/\s+\S*$/, '')}…`;
+  if (line.length <= max) return line;
+  const m = new RegExp(`^.{20,${max}}?[.!?](?=\\s|$)`).exec(line);
+  return m ? m[0] : `${line.slice(0, max - 3).replace(/\s+\S*$/, '')}…`;
 }
 
 export function latestRow(c: { rid: string; report: unknown; grower: { name: string }; posted: string; updated: string | null }): LatestRow {
@@ -28,4 +29,17 @@ export function latestRow(c: { rid: string; report: unknown; grower: { name: str
     day: utcDay(c.updated ?? c.posted),
     opening: openingLine(leadWords(r))
   };
+}
+
+/** Round 411: a report as one line of the card in the middle of a species page: where and how long, alive or lost, from what, and its opening words. */
+export type GlanceLine = { rid: string; what: string; opening: string | null };
+export function glanceLine(c: { rid: string; report: unknown }): GlanceLine {
+  const r = c.report as Report;
+  const place = SETTINGS.find((s) => s.k === r.setting)?.label ?? r.setting;
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+  const lost = r.status.state === 'lost', m = r.status.ageMonths;
+  // The years held and the years in the place are two answers, never joined for the grower (round 406).
+  const long = r.stoodMonths ? null : r.subject === 'batch' || lost ? heldWords(r) : m ? `held ${ageWords(m)}` : null;
+  const state = lost && long?.startsWith('lost') ? null : stateChip(r).toLowerCase();
+  return { rid: c.rid, what: [cap(r.stoodMonths ? `${ageWords(r.stoodMonths)} ${place}` : place), long, state, basisChip(r).toLowerCase()].filter(Boolean).join(' · '), opening: openingLine(leadWords(r), 110) };
 }

@@ -14,3 +14,9 @@ export async function openWriting(page: Page): Promise<void> {
     if ((await d.count()) && !(await d.evaluate((e) => (e as HTMLDetailsElement).open))) await d.locator('> summary').click();
   }
 }
+/** Round 411: from a plant's record the report form's fold is closed until the grower opens it; a test that uses what is in it opens it first. */
+export async function openFold(page: Page): Promise<void> {
+  const d = page.locator('#r-figures');
+  await expect(d).toBeVisible();
+  if (!(await d.evaluate((x) => (x as HTMLDetailsElement).open))) await d.locator('> summary').click();
+}

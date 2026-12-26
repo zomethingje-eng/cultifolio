@@ -19,6 +19,8 @@ export type Stood = {
   until: string;
   /** A batch's word for its start; null for a plant. */
   batch: 'sown' | 'started' | null;
+  /** Round 411: a plant that moves with the seasons has not "stood there"; it has been grown so. */
+  seasons?: boolean;
 };
 
 export function stoodQuestion(x: Stood): string | null {
@@ -27,5 +29,5 @@ export function stoodQuestion(x: Stood): string | null {
   if (held == null || x.stoodMonths - held <= 12) return null;
   const month = isMonth(x.since) ? `${MON[Number(x.since.slice(5, 7)) - 1]} ${x.since.slice(0, 4)}` : null;
   const had = month ? (x.batch ? `they were ${x.batch} in ${month}` : `you got it in ${month}`) : `you held it ${held < 1 ? 'under a month' : ageWords(held)}`;
-  return `You say ${x.batch ? 'they' : 'it'} stood there ${ageWords(x.stoodMonths)}, and that ${had}. Which is right?`;
+  return `You say ${x.batch ? 'they' : 'it'} ${x.seasons ? `${x.batch ? 'were' : 'was'} grown so for` : 'stood there'} ${ageWords(x.stoodMonths)}, and that ${had}. Which is right?`;
 }

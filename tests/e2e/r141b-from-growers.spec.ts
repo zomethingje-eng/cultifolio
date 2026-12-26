@@ -3,7 +3,7 @@
  * a report's page, a grower's page and the lists, on the running Worker with growers posted and accepted through the API.
  *
  * - Nothing yet: one slim card, no tiles, no list.
- * - One or two live reports: the sentence ("Counts across growers appear here from the third report"), the cards, the
+ * - One or two live reports: the sentence ("Counts across growers appear here from the third grower", round 411), the cards, the
  *   guide's card and "How this works".
  * - Three or more: the tiles, each saying how many reports it counts; the cards newest first.
  * - A report's page: the words in full, the credit "© name, CC BY 4.0"; a withdrawn report's address says withdrawn.
@@ -91,7 +91,12 @@ test('r141b 2: one report: the sentence, the card, the guide and "How this works
   const a = await postAccepted(request, g, 'Sample Grower One', report({ raised: 'seed', since: '2023-05', medium: { step: 'all', parts: ['pumice', 'grit'], pot: '12 cm deep' }, watered: { medianDays: 12, gaps: 6, dryMonths: [11, 12, 1, 2] }, cold: { cameThrough: { lowC: -3, roots: 'dry', outcome: 'unharmed' }, floorC: 2 }, words: 'A deep pot of pumice and grit. Kept bone dry from November to February, it took a night of minus three in the greenhouse without a mark. The habitat figures suggest more summer rain than I give; mine rot when the roots stay wet.' }));
   await page.goto(`/species/${SLUG}`); await ready(page);
   await expect(page.locator('#growers-count')).toContainText('1 report from 1 grower.');
-  await expect(page.locator('#growers-count')).toContainText('Counts across growers appear here from the third report.');
+  await expect(page.locator('#growers-count')).toContainText('Counts across growers appear here from the third grower.');
+  // Round 411: one account is said to be one; the card near the top says what the report does, in the server's page.
+  await expect(page.locator('#growers-one')).toHaveText("One grower's account. Another may do the opposite.");
+  await expect(page.locator('#growers-card')).toContainText('1 report on this plant.');
+  await expect(page.locator('#growers-card .glines li')).toHaveText(['In a greenhouse · held 3 years · alive when written · from their record A deep pot of pumice and grit.']);
+  expect(await (await request.get(`/species/${SLUG}`)).text()).toContain('A deep pot of pumice and grit.</span>');
   const card = page.locator(`#report-${a.rid}`);
   await expect(card).toContainText('Welwitschia mirabilis, from seed, acquired May 2023 · in a greenhouse when written');
   await expect(card).toContainText('Alive when written');
@@ -118,8 +123,12 @@ test('r141b 3: three or more: the tiles say what they count; a withdrawn address
   await expect(tiles).toContainText('3 reports from 3 growers');
   // Round 187 (65.9): Watered counts living plants, in waterings a year (every 12 and every 20 days: 30 and 18 a year).
   await expect(tiles).toContainText('Watered, living plants');
-  await expect(tiles).toContainText('24 times a year');
-  await expect(tiles).toContainText('middle of 2 · range 18 to 30');
+  // Round 411: the least and the most, and no middle; the reports stand before the counts.
+  await expect(page.locator('#tile-watered')).toContainText('18 to 30 times a year');
+  await expect(page.locator('#tile-watered')).toContainText('in 2 records');
+  await expect(page.locator('#growers-one')).toHaveCount(0);
+  await expect(page.locator('#tile-coldest li')).toHaveText(['−3.0 °C in a greenhouse, roots dry, unharmed · its report']);
+  expect(await page.locator('#growers-tiles').evaluate((t) => [...document.querySelectorAll('.growers .rc')].every((c) => !!(c.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)))).toBe(true);
   await expect(tiles).toContainText('1 from memory'); // the loss, from memory, counted apart under the tiles that hold it
   await expect(tiles).toContainText('Lost');
   await expect(page.locator(`#report-${loss.rid}`)).toContainText('Loss report');

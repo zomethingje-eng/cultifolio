@@ -40,3 +40,5 @@ export const WITHDRAWN_TEXT_DAYS = 30;
 export const WITHDRAWN_TEXT_WORDS = `Its photograph is deleted at once; its text on the first post, withdrawal or editor's visit once ${WITHDRAWN_TEXT_DAYS} days have passed, so on a quiet site a little later.`;
 /** Round 173: the earlier texts a report keeps, the newest; an older one goes when a change would keep more. */
 export const REVISIONS_KEPT = 20;
+/** Round 411: how many of the newest first reports the front page chooses its one card among; each is one read of its species' reports. */
+export const FRONT_FROM = 8;

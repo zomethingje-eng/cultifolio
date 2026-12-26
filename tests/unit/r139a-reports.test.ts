@@ -42,7 +42,7 @@ describe('the report\'s format', () => {
     expect(checkReport(base({ licence: 'CC0' as never }))).toMatchObject({ ok: false, field: 'licence' });
   });
   it('the allow-list is the fields the type holds', () => {
-    expect([...ALLOWED].sort()).toEqual(['basis', 'climate', 'cold', 'count', 'cause', 'draft', 'evidence', 'flowered', 'format', 'hemisphere', 'kind', 'licence', 'light', 'medium', 'photo', 'raised', 'setting', 'since', 'species', 'status', 'subject', 'watered', 'words', 'written', /* round 187, format 3 */ 'waterings', 'dryMonths', 'germination', 'fed', 'size', 'form', 'mounted', 'water', 'sun', /* round 406, format 4 */ 'wrong', 'stoodMonths'].sort());
+    expect([...ALLOWED].sort()).toEqual(['basis', 'climate', 'cold', 'count', 'cause', 'draft', 'evidence', 'flowered', 'format', 'hemisphere', 'kind', 'licence', 'light', 'medium', 'photo', 'raised', 'setting', 'since', 'species', 'status', 'subject', 'watered', 'words', 'written', /* round 187, format 3 */ 'waterings', 'dryMonths', 'germination', 'fed', 'size', 'form', 'mounted', 'water', 'sun', /* round 406, format 4 */ 'wrong', 'stoodMonths', /* round 411, format 5 */ 'waterWords', 'lightWords', 'asked', 'entry'].sort());
   });
 });
 
@@ -178,9 +178,9 @@ describe('the counts', () => {
     const t = (n: string) => c.tiles.find((x) => x.name === n)!;
     // Round 187 (65.9): a tie is said as one, never headlined; Watered counts living plants, in waterings a year.
     expect(t('Setting')).toMatchObject({ value: null, note: 'no one setting in more reports than another' });
-    expect(t('Watered')).toMatchObject({ value: 91, holding: 3, of: 3, extra: { min: 37, max: 365 } });
+    expect(t('Watered')).toMatchObject({ value: '37 to 365 times a year' /* round 411: no middle */, holding: 3, of: 3, extra: { min: 37, max: 365 } });
     expect(t('Longest held')).toMatchObject({ value: 132, holding: 4 });
-    expect(t('Coldest night come through')).toMatchObject({ value: -2, holding: 1, detail: 'in a greenhouse' });
+    expect(t('Coldest nights come through')).toMatchObject({ holding: 1, nights: [{ c: -2, detail: 'in a greenhouse' }] }); // round 411: each listed
     expect(t('Lost')).toMatchObject({ value: 1, under: [{ label: 'Rot', n: 1 }] });
     expect(JSON.stringify(c)).not.toMatch(/helpful/i); // Helpful marks are in no tile
   });

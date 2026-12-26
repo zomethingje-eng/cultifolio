@@ -17,11 +17,11 @@
   // Round 189 (65.16): ?kind=growing opens a dead plant's growing report to change it; a dead plant is otherwise a loss report.
   const loss = $derived(page.url.searchParams.get('kind') === 'loss' || (a?.status === 'dead' && page.url.searchParams.get('kind') !== 'growing'));
   const death = $derived(a ? collection.events(a.id).filter((e) => e.t === 'death').sort((x, y) => (x.d < y.d ? 1 : -1))[0] : undefined);
-  let sp = $state<{ key: string; name: string; slug: string } | null | 'none'>(null);
+  let sp = $state<{ key: string; name: string; slug: string; hasClimate: boolean } | null | 'none'>(null);
   $effect(() => {
     const plant = a;
     if (!plant) return;
-    void sheetForName(plant.taxonName, plant.taxonKey).then((s) => { sp = s && s !== 'none' ? { key: s.key, name: s.name?.scientific ?? plant.taxonName, slug: s.page ?? s.slug } : 'none'; });
+    void sheetForName(plant.taxonName, plant.taxonKey).then((s) => { sp = s && s !== 'none' ? { key: s.key, name: s.name?.scientific ?? plant.taxonName, slug: s.page ?? s.slug, hasClimate: s.climate?.status === 'ok' } : 'none'; });
   });
   $effect(() => {
     if (!a) return;
@@ -45,7 +45,7 @@
   {:else if sp === 'none'}
     <p class="empty" id="report-no-page">A report goes on a species page, and the reference holds no page for <i>{a.taxonName}</i> under this name or its key. A plant filed under a page's name can be reported on.</p>
   {:else}
-    <ReportForm plant={a} species={sp} kind={loss ? 'loss' : 'growing'} lostOn={death?.d ?? a.deaccOn ?? null} lostCause={death?.cause ?? null} lostNote={death?.note ?? a.deaccNote ?? null} back={{ href: `/plants/${encodeURIComponent(a.id)}`, label: 'Back to the plant' }} />
+    <ReportForm plant={a} species={sp} hasClimate={sp.hasClimate} kind={loss ? 'loss' : 'growing'} lostOn={death?.d ?? a.deaccOn ?? null} lostCause={death?.cause ?? null} lostNote={death?.note ?? a.deaccNote ?? null} back={{ href: `/plants/${encodeURIComponent(a.id)}`, label: 'Back to the plant' }} />
   {/if}
 {/if}
 

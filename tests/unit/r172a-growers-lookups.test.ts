@@ -116,14 +116,14 @@ describe('the growers find a species through the lookups', () => {
     const { platform } = platformOf();
     expect(await pageOfKey(platform, noStatic, 'k2')).toEqual({ key: 'k2', slug: 'aloe-vera', name: 'Aloe vera' });
     expect(await pageOfKey(platform, noStatic, 'k77')).toBeNull();
-    expect(await pageOfSlug(platform, noStatic, 'aloe-ferox')).toEqual({ key: 'k4', slug: 'aloe-ferox', name: 'Aloe ferox' });
+    expect(await pageOfSlug(platform, noStatic, 'aloe-ferox')).toEqual({ key: 'k4', slug: 'aloe-ferox', name: 'Aloe ferox', hasClimate: true });
     expect(await pageOfSlug(platform, noStatic, 'aloe-nonesuch')).toBeNull();
     expect(await pageOfName(platform, noStatic, 'lithops LESLIEI')).toEqual({ key: 'k7', slug: 'lithops-lesliei', name: 'Lithops lesliei' });
   });
 
   it('the write page opens for a species on the files-read corpus; an address no page has is a 404; a lookup not read is a 503', async () => {
     let { platform } = platformOf();
-    expect(await settle(writeLoad(writeEv(platform, 'welwitschia-mirabilis')))).toEqual({ ok: { species: { key: 'k339841', name: 'Welwitschia mirabilis', slug: 'welwitschia-mirabilis' } } });
+    expect(await settle(writeLoad(writeEv(platform, 'welwitschia-mirabilis')))).toEqual({ ok: { species: { key: 'k339841', name: 'Welwitschia mirabilis', slug: 'welwitschia-mirabilis' }, hasClimate: true } });
     expect(await settle(writeLoad(writeEv(platform, 'welwitschia-nonesuch')))).toMatchObject({ status: 404 });
     _forgetIndex();
     const store = bucket();

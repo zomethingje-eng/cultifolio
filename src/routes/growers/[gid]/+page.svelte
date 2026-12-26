@@ -2,9 +2,9 @@
   import SiteHead from '$lib/ui/SiteHead.svelte';
   import { page } from '$app/state';
   /**
-   * A grower's page (round 141; GROWERS round 37): the name, Recognised where the editor gave it, one line of where they
+   * A grower's page (round 141; GROWERS round 37): the name, Known to the editor (`recognised` in the code) where the editor gave it, one line of where they
    * grow, five counts and only counts, their guides, then their reports, newest first. No levels, no titles earned by a
-   * number: the counts say what was posted, and Recognised says whose judgment it is.
+   * number: the counts say what was posted, and the mark says whom the editor knows.
    */
   import PageHead from '$lib/ui/PageHead.svelte';
   import ReportCard from '$lib/growers/ReportCard.svelte';
@@ -21,7 +21,7 @@
 
 <SiteHead title={`${data.g.grower.name}, a grower`} path="/growers/{page.params.gid}" description={`${data.g.grower.name}'s reports and guides on Cultifolio, each signed and dated with its basis. A grower's words are their own.`} />
 <PageHead title={data.g.grower.name} sub={[latest ? settingWords(latest.setting) : '', latest ? `${latest.hemisphere}ern hemisphere` : '', latest?.climate?.koppen ?? '', since ? `reporting since ${since}` : ''].filter(Boolean).join(' · ')} />
-{#if data.g.grower.recognised}<p class="small" id="recognised"><span class="pill">Recognised</span> Recognised by the editor on {data.g.grower.recognised}. It is the editor's own judgment of a grower he knows, not a count.</p>{/if}
+{#if data.g.grower.recognised}<p class="small" id="recognised"><span class="pill">Known to the editor</span> Marked by the editor on {data.g.grower.recognised}: a grower the editor knows. It is not a count, and no judgment of what a report says.</p>{/if}
 
 <dl class="gcounts" id="grower-counts">
   <div><dt>Reports</dt><dd>{data.g.counts.reports}</dd></div>

@@ -3,7 +3,7 @@
  * the document's reader and its checks (round 406, as round 368 set the two lists apart): a species page draws the cards
  * and never checks a report, and it loaded the whole of report.ts for these.
  */
-export type Setting = 'outdoors' | 'greenhouse' | 'coldframe' | 'windowsill' | 'lights' | 'indoors';
+export type Setting = 'outdoors' | 'greenhouse' | 'coldframe' | 'windowsill' | 'lights' | 'indoors' | 'seasons';
 export type Raised = 'seed' | 'cutting' | 'offset' | 'division' | 'graft' | 'bought';
 export type Cause = 'rot' | 'pests' | 'cold' | 'heat' | 'dry' | 'rooted' | 'scorch' | 'unsure';
 export type Water = 'rain' | 'ro' | 'tap' | 'well';
@@ -15,7 +15,9 @@ export const SETTINGS: ReadonlyArray<{ k: Setting; label: string; outside: boole
   { k: 'coldframe', label: 'in a cold frame', outside: true },
   { k: 'windowsill', label: 'on a windowsill', outside: false },
   { k: 'lights', label: 'under lights', outside: false },
-  { k: 'indoors', label: 'indoors', outside: false }
+  { k: 'indoors', label: 'indoors', outside: false },
+  // Round 411: a plant carried out in summer and in for the winter had no answer. Neither always outside nor always in.
+  { k: 'seasons', label: 'indoors in winter, outside in summer', outside: false }
 ];
 /**
  * The settings whose report may carry the sun (round 187): outdoors and under glass. Before round 187 these were also the
@@ -23,7 +25,8 @@ export const SETTINGS: ReadonlyArray<{ k: Setting; label: string; outside: boole
  * which tells a reader of a windowsill about winter light and heating too (65.2), so every setting may carry it.
  */
 export const CLIMATE_SETTINGS: ReadonlySet<Setting> = new Set(SETTINGS.filter((s) => s.outside).map((s) => s.k));
-export const SUN_SETTINGS = CLIMATE_SETTINGS;
+/** Round 411: and the plant that stands outside in summer: its sun is the summer's. */
+export const SUN_SETTINGS: ReadonlySet<Setting> = new Set([...CLIMATE_SETTINGS, 'seasons']);
 export const WATERS: ReadonlyArray<{ k: Water; label: string }> = [
   { k: 'rain', label: 'rainwater' },
   { k: 'ro', label: 'RO or distilled' },

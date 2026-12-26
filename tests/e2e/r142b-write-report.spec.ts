@@ -16,6 +16,7 @@ import { test, expect } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
 import { E2E_EDITOR } from './helpers/editor';
+import { openFold } from './helpers/growers-page';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -30,6 +31,7 @@ test('r142b 1: a report from a plant\'s record: chips, the first-time sheet, the
     ...[40, 30, 20, 10, 2].flatMap((n, i) => Object.entries({ acc: 'w1', d: day(n), t: 'water' }).map(([f, v]) => ['event', `wl${i}`, f, v] as Row))
   ], Date.now() - 86_400_000, 'r142bbbbbbbbb001');
   await page.goto('/plants/w1/report'); await ready(page);
+  await openFold(page);
   const chips = page.locator('#record-chips');
   await expect(chips.locator('[data-chip="watered"]')).toContainText('Waterings by month, 5 waterings'); // round 187 (65.8): counted by month, not the middle gap
   await expect(chips.locator('[data-chip="floor"]')).toContainText('Space no colder than 5.0 °C');

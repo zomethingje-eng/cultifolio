@@ -19,7 +19,7 @@ describe('the title, by rule', () => {
     const raised = RAISED.map((x) => cardTitle(r({ raised: x.k })).rest.split(' · ')[0]);
     expect(raised).toEqual(['from seed', 'from a cutting', 'from an offset', 'from a division', 'grafted', 'bought as a plant']);
     const settings = SETTINGS.map((x) => cardTitle(r({ setting: x.k })).rest);
-    expect(settings).toEqual(['outdoors when written', 'in a greenhouse when written', 'in a cold frame when written', 'on a windowsill when written', 'under lights when written', 'indoors when written']);
+    expect(settings).toEqual(['outdoors when written', 'in a greenhouse when written', 'in a cold frame when written', 'on a windowsill when written', 'under lights when written', 'indoors when written', /* round 411: a routine, not where it stood one day */ 'indoors in winter, outside in summer']);
     expect(cardTitle(r({ raised: 'seed', setting: 'lights', status: { state: 'alive', ageMonths: 6 } }))).toEqual({ name: 'Welwitschia mirabilis', rest: 'from seed · under lights when written' });
   });
   it('ages of 2 months, 11 months, 1 year and 11 years', () => {

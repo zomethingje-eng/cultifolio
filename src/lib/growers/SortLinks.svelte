@@ -1,10 +1,10 @@
 <script lang="ts">
   /**
-   * The order a list is read in (round 149): Newest, Oldest, Most helpful, as links (`?sort=`), so a list sorts without
+   * The order a list is read in (round 149): Newest, Oldest, Most helpful (round 411: and on the list of reports, From records first), as links (`?sort=`), so a list sorts without
    * a script and its address can be shared. The order in force is marked; the page's other parameters are kept.
    */
   import { SORTS, type SortBy } from './sort';
-  let { current, params = {}, id = 'sort-links' }: { current: SortBy; params?: Record<string, string | null>; id?: string } = $props();
+  let { current, params = {}, id = 'sort-links', sorts = SORTS }: { current: SortBy; sorts?: typeof SORTS; params?: Record<string, string | null>; id?: string } = $props();
   const href = (k: SortBy) => {
     const q = new URLSearchParams();
     for (const [a, b] of Object.entries(params)) if (b) q.set(a, b);
@@ -16,7 +16,7 @@
 
 <nav class="sortlinks" aria-label="Order" {id}>
   <span class="small muted">Order</span>
-  {#each SORTS as s (s.k)}<a class="plain" href={href(s.k)} aria-current={s.k === current ? 'true' : undefined} class:on={s.k === current} data-sort={s.k}>{s.label}</a>{/each}
+  {#each sorts as s (s.k)}<a class="plain" href={href(s.k)} aria-current={s.k === current ? 'true' : undefined} class:on={s.k === current} data-sort={s.k}>{s.label}</a>{/each}
 </nav>
 
 <style>

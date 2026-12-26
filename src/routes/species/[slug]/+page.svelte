@@ -845,7 +845,7 @@
   function growersLine(cards: Array<{ report: unknown }>): string | null {
     if (!cards.length) return null;
     const settings = [...new Set(cards.map((c) => settingWords(String((c.report as { setting?: string }).setting ?? ''))).filter(Boolean))];
-    return `${cards.length} report${cards.length === 1 ? '' : 's'}${settings.length ? ` · ${settings.join(', ')}` : ''}`;
+    return `${cards.length} report${cards.length === 1 ? '' : 's'}${settings.length ? ` · ${settings.join(' · ')}` : ''}`;
   }
   // Round 265 (item 7): the record's card. The records in the facts' own words, the sources that answered as the record
   // lists them (RecordParts' "Where each figure comes from"), and whether the editor's desk takes a problem.
@@ -1095,7 +1095,7 @@
   <!-- Round 358 (stage 1 of the first-visit rework, 4.3): what the site is, on a first visit, until "Got it". Under the
        six on a phone (Design's reply 2: the figures are what a first visit came for), under the name on a desktop. -->
   {#if stance}
-    <div class="stance" id="stance"><p>Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own. What growers did belongs in <a href="/growers">their own reports</a>, each signed.</p><button type="button" class="btn" onclick={gotIt}>Got it</button></div>
+    <div class="stance" id="stance"><p>Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own. What growers did belongs in {#if data.growers}<a href="#s-growers" id="stance-reports" onclick={(e) => goTab(e, document.getElementById('s-growers')?.offsetParent ? 's-growers' : 'growers-quiet')}>their own reports</a>{:else}<a href="/growers">their own reports</a>{/if}, each signed.</p><button type="button" class="btn" onclick={gotIt}>Got it</button></div>
   {/if}
   {#if glance || (!unchecked && d.climate.status !== 'refused')}
     {#if glance}
@@ -1125,7 +1125,7 @@
     {#if d.key && data.growers}{@const gn = data.growers.cards?.length ?? 0}
       <!-- Round 358 (4.7): what growers have written of this plant, in one card before the verbs; the section is below. -->
       <!-- Round 379 (Design's reply 14, 3): with nothing written yet, one line on a phone. What is written comes with the page, so neither turns into the other as it opens. -->
-      <div class="gcard" class:none={data.growers.cards !== null && !gn && !data.growers.guide} id="growers-card"><div><h2 class="gch">From growers</h2><p>{#if data.growers.cards === null}The reports could not be loaded.{:else if gn}{gn} {gn === 1 ? 'report' : 'reports'} on this plant, signed and dated.{:else if data.growers.guide}A grower's guide, and no report yet.{:else}<span class="gwide">Reports are just opening. None for this plant yet.</span><span class="gslim">: none for this plant yet.{' '}</span>{/if}</p></div>{#if gn || data.growers.guide}<a class="btn" href="#s-growers">Read {gn === 1 && !data.growers.guide ? 'it' : 'them'}</a>{:else if data.growers.cards !== null}<a class="btn" href="/growers/write?species={d.slug}">Write the first</a>{/if}</div>
+      <div class="gcard" class:none={data.growers.cards !== null && !gn && !data.growers.guide} id="growers-card"><div><h2 class="gch">From growers</h2><p>{#if data.growers.cards === null}The reports could not be loaded.{:else if gn}{gn === 1 ? '1 report on this plant.' : `${gn} reports on this plant.`}{:else if data.growers.guide}A grower's guide, and no report yet.{:else if data.growers.relatives}{@const rel = data.growers.relatives}<span class="gwide">None on this plant yet.{' '}</span><span class="gslim">:{' '}</span><a href={rel.href} id="growers-card-genus">{`${rel.n} ${rel.n === 1 ? 'report' : 'reports'} on other ${rel.genus} ›`}</a><span class="gslim">.{' '}</span>{:else}<span class="gwide">Reports are just opening. None for this plant yet.</span><span class="gslim">: none for this plant yet.{' '}</span>{/if}</p>{#if data.growers.lines.length}<!-- Round 411: what the first three say, worked out by the server; it said only that they are signed and dated. --><ul class="glines">{#each data.growers.lines as l (l.rid)}<li><b>{l.what}</b>{#if l.opening}{' '}<span>{l.opening}</span>{/if}</li>{/each}</ul>{/if}</div>{#if gn || data.growers.guide}<a class="btn" href="#s-growers">Read {gn === 1 && !data.growers.guide ? 'it' : 'them'}</a>{:else if data.growers.cards !== null}<a class="btn" href="/growers/write?species={d.slug}">Write the first</a>{/if}</div>
     {/if}
     <!-- The one filled button, the reader's own plants beside it, and the other verbs as quiet links (round fifty, 3; round 156). -->
     <div class="acts">
@@ -2337,6 +2337,9 @@
   .gcard > div { flex: 1 1 14rem; min-width: 0; }
   .gch { margin: 0 0 2px; font-size: var(--fs-lg); font-weight: 600; }
   .gcard p { margin: 0; font-size: var(--fs-md); color: var(--ink2); }
+  .glines { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+  .glines b { font-weight: 600; }
+  .glines span { color: var(--ink2); }
   /* Round 379 (Design's reply 14, 3): the phone's own order. The quoted sentence is three lines at most: the cut's ellipsis
      (`.pqdots`) is laid over the third line's end only where the sentence is taller than three, by its own height, so no
      script measures it; `.pqroom` keeps the source's room at the sentence's end. Design's reply 15: a sentence that fills three

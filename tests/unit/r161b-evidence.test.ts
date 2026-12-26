@@ -26,14 +26,15 @@ const build = (o: Partial<Parameters<typeof fromRecord>[0]> = {}) => fromRecord(
 describe('r161b: the counts behind a report from the record', () => {
   it('counts waterings and repots up to the day written, and the photographs held, in format 2', () => {
     const r = build();
-    expect(REPORT_FORMAT).toBe(4); // round 187: format 3, which keeps the counts; round 406: format 4, which does too
+    expect(REPORT_FORMAT).toBe(5); // rounds 187, 406 and 411: formats 3, 4 and 5 keep the counts
     expect(r.format).toBe(REPORT_FORMAT);
     expect(r.evidence).toEqual({ lines: 5, first: '2025-04', last: '2026-10', waterings: 4, repots: 1, photos: 3 }); // the watering of 18 December is after the day written
     expect(checkReport(r).ok).toBe(true);
   });
-  it('a count of none is left out, and a record with no log says so', () => {
+  it('a count of none is left out, and a plant with no log is reported from memory (round 411)', () => {
     expect(build({ photos: 0 }).evidence).toEqual({ lines: 5, first: '2025-04', last: '2026-10', waterings: 4, repots: 1 });
-    expect(build({ events: [], photos: 0 }).evidence).toEqual({ lines: 0 }); // no log: said, not left out
+    expect(build({ events: [], photos: 0 }).evidence).toBeUndefined();
+    expect(build({ events: [], photos: 0 }).basis).toBe('memory');
   });
   it('the grower may leave them out', () => {
     expect('evidence' in build({ leaveOut: new Set(['evidence']) })).toBe(false);
@@ -52,8 +53,8 @@ describe('r161b: the counts behind a report from the record', () => {
     expect(checkReport(r1).ok).toBe(true);
     expect(evidenceLine(r1)).toBeNull();
   });
-  it('the card\'s line: the span of the log, then the counts, each in its number', () => {
-    expect(evidenceLine(build())).toBe('log from Apr 2025 to Oct 2026 · 4 waterings · 1 repot · 3 photographs');
+  it('the card\'s line: the counts, each in its number, then the span of the log (round 411; the span led)', () => {
+    expect(evidenceLine(build())).toBe('4 waterings · 1 repot · 3 photographs · log from Apr 2025 to Oct 2026');
     expect(evidenceLine({ ...build(), basis: 'memory' } as Report)).toBeNull();
   });
 });

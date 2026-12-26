@@ -6,7 +6,7 @@
  *    every field of the fold is still there once it is opened by one press.
  * 2. Either box alone goes on to the preview; none, with no figure, is refused and the first box takes the focus.
  * 3. A figure refused inside the closed fold opens it and takes the focus.
- * 4. From a plant's record the fold is open with what the record holds.
+ * 4. From a plant's record the fold is closed, with what the record holds in one line (round 411; it was open).
  * 5. A form kept before this round, with one box, comes back: a growing one in the first box, a loss in the second.
  * 6. The preview's title joins the years to the place only once the grower has answered.
  *
@@ -73,18 +73,17 @@ test('r406b 3: a figure refused inside the closed fold opens it and takes the fo
   await expect(page.locator('#report-form')).toBeVisible();
 });
 
-test('r406b 4: from a plant\'s record the fold is open with what the record holds', async ({ page }) => {
+test('r406b 4: from a plant\'s record the fold is closed and says what the record holds (round 411; it stood open)', async ({ page }) => {
   await page.goto('/plants'); await ready(page);
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
   await inject(page, Object.entries({ acc: '2015-0406', taxonName: 'Copiapoa cinerea', status: 'growing', nameKind: 'species', acquired: '2015-09-10' }).map(([f, v]) => ['accession', 'sf1', f, v] as Row), Date.now() - 86_400_000, 'r406bbbbbbbbb004');
   await page.goto('/plants/sf1/report'); await ready(page);
-  await expect(fold(page)).toHaveAttribute('open', '');
-  await expect(page.locator('#record-chips [data-chip=since]')).toContainText('Acquired Sep 2015');
-  await expect(page.locator('#report-form')).toContainText('From your record');
-  // The grower may close it, and it stays closed.
-  await fold(page).locator('summary').click();
+  await expect(page.locator('#r-held')).toHaveText('From your record: acquired Sep 2015.');
+  await expect(fold(page)).not.toHaveAttribute('open', '');
   await page.locator('#r-words').fill('Watered weekly in summer.');
   await expect(fold(page)).not.toHaveAttribute('open', '');
+  await fold(page).locator('summary').click();
+  await expect(page.locator('#record-chips [data-chip=since]')).toContainText('Acquired Sep 2015');
 });
 
 test('r406b 5: a form kept before round 406 comes back, its one text in the box it answers', async ({ page }) => {

@@ -14,5 +14,5 @@ export const load: PageServerLoad = async ({ url, platform, fetch }) => {
   if (!slug.trim()) redirect(303, '/growers#growers-write');
   const e = await pageOfSlug(platform, fetch, slug);
   if (!e) error(404, 'No species page has this address.');
-  return { species: { key: e.key as string, name: e.name, slug: e.slug } };
+  return { species: { key: e.key as string, name: e.name, slug: e.slug }, hasClimate: e.hasClimate };
 };
