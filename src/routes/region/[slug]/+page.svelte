@@ -39,9 +39,6 @@
 <Crumbs parts={[{ label: 'Regions', href: '/region' }, ...data.line, { label: r.label }]} />
 <header class="ehead">
   <h1 class="h1">{r.label}</h1>
-  <p class="sub">{what}{r.name !== r.label ? ` · Kew writes "${r.name}"` : ''}</p>
-  <!-- Round 313 (D54, D57): the scheme's 2001 name, on the ten regions where it differs from Kew's, in its own spelling. -->
-  {#if r.name2001}<p class="sub" id="name-2001">The scheme’s 2001 edition names this area “{r.name2001}”.</p>{/if}
   <table class="figs">
     <tbody>
       <tr><th scope="row">Species native here</th><td>{fmt(f.total)}</td></tr>
@@ -78,13 +75,15 @@
 {/if}
 <!-- Round 260 (the UX hand-off's 94.7): the regions' sources below the results, as browse's own are, so a phone reaches
      the first plant on its first screen; moved, not shortened. -->
-<p class="src after" id="region-sources">{REGIONS_CITED_PAGE} Next door: regions whose outlines touch, read from those shapes (TDWG's own tables give no neighbours).</p>
+<!-- Round 412: the scheme's code and names for the region stand here too; "TDWG level-3 region CLM" was the second line a
+     visitor read. Round 313 (D54, D57): the scheme's 2001 name, on the ten regions where it differs from Kew's, in its own spelling. -->
+<p class="src after" id="region-scheme">{`${r.label} is ${what}.${r.name !== r.label ? ` Kew writes "${r.name}".` : ''}`}{#if r.name2001}{' '}<span id="name-2001">The scheme’s 2001 edition names this area “{r.name2001}”.</span>{/if}</p>
+<p class="src" id="region-sources">{REGIONS_CITED_PAGE} Next door: regions whose outlines touch, read from those shapes (TDWG's own tables give no neighbours).</p>
 <Lens state={lens} total={f.total} here="native here" next={(data.next ?? []).map((x) => ({ key: x.key, label: x.label, slug: x.slug, n: x.n }))} below />
 
 <style>
   .ehead { border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
   .h1 { margin: 10px 0 0; font-size: 2.75rem; font-weight: 400; line-height: 1.15; }
-  .sub { margin: 4px 0 0; color: var(--ink2); }
   .figs { margin: 12px 0 0; border-collapse: collapse; font-size: var(--fs-base); min-width: min(100%, 360px); }
   .figs th { text-align: left; font-weight: 400; color: var(--mut, var(--ink3)); padding: 5px 24px 5px 0; border-top: 1px solid var(--rule); }
   .figs td { text-align: right; padding: 5px 0; border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums lining-nums; }

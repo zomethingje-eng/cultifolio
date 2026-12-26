@@ -17,7 +17,7 @@ const slides = (page: Page) => page.evaluate(() => { window.scrollTo(300, window
 
 test('r404d 1: the order by the record low says where a low is read @phone', async ({ page }) => {
   await page.goto('/region/chile-north?sort=low'); await ready(page);
-  await expect(page.locator('#bv-low-order')).toHaveText("Each record low is read at one typical spot in the species' range. That spot can be outside Chile North.");
+  await expect(page.locator('#bv-low-order')).toHaveText('These are plants native to Chile North, in the order of a low read anywhere in their range: at one typical spot, which can be outside Chile North.');
   expect(await slides(page)).toBe(0);
   await page.goto('/region/chile-north'); await ready(page);
   await expect(page.locator('#bv-low-order')).toHaveCount(0);

@@ -17,13 +17,16 @@ export interface RunWords {
   yours: boolean;
 }
 
+/** After a low in the order by it: ", read in Ontario, Canada" (round 412); nothing where the index holds no place. */
+export const readIn = (place?: string): string => (place ? `, read in ${place}` : '');
+
 /** Line two: the English name, the family and the native range, as their cells say them. */
 export function rowAbout(it: Pick<Item, 'common' | 'family' | 'where' | 'only'>): string {
   return [it.common, it.family, it.where ? `${it.where}${it.only ? ' · only here' : ''}` : ''].filter(Boolean).join(' · ');
 }
 
 /** Line three: the figures as one run. */
-export function rowRun(it: Pick<Item, 'climateKnown' | 'climateCell' | 'low' | 'rec' | 'sea' | 'night' | 'rain' | 'yr' | 'grown'>, w: RunWords): string {
+export function rowRun(it: Pick<Item, 'climateKnown' | 'climateCell' | 'low' | 'lowIn' | 'rec' | 'sea' | 'night' | 'rain' | 'yr' | 'grown'>, w: RunWords): string {
   const out: string[] = [];
   const say = (label: string, v: number | null | undefined | string, words: (v: never) => string, lead = true) => {
     if (v === undefined) out.push(`${label} not in this index`);
@@ -31,9 +34,9 @@ export function rowRun(it: Pick<Item, 'climateKnown' | 'climateCell' | 'low' | '
     else out.push(lead ? `${label} ${words(v as never)}` : words(v as never));
   };
   if (!it.climateKnown) out.push(`habitat climate ${it.climateCell}`);
-  say('record low', w.lows ? it.low : undefined, (c: number) => `${w.low(c)}${lowTail(it.rec, it.sea)}`);
+  say('record low', w.lows ? it.low : undefined, (c: number) => `${w.low(c)}${lowTail(it.rec, it.sea)}${readIn(it.lowIn)}`);
   say("coldest month's night", it.night, (c: number) => w.low(c));
-  say('rain a year', it.rain, (mm: number) => `${w.rain(mm)} a year`, false);
+  say('rain a year', it.rain, (mm: number) => `${w.rain(mm)} of rain a year`, false);
   say('season', it.yr, (k: keyof typeof SEASON_HEAD) => SEASON_HEAD[k].toLowerCase(), false);
   out.push(it.grown === null ? 'grown not counted' : `${w.fmt(it.grown)} grown`);
   if (w.yours) out.push('you grow this');

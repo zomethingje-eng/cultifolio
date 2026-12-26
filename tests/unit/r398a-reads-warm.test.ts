@@ -52,7 +52,7 @@ describe('r398a 1: the words', () => {
 
 describe('r398a 2: rows and tiles', () => {
   it('a search row and a Related tile; the card keeps the mark only with a low', () => {
-    expect(rowFigures({ climate: 'ok', low: 6.7, sea: 1, rain: 50 }, 'metric')).toBe('record low 6.7\u00a0°C, reads warm · 50\u00a0mm a year');
+    expect(rowFigures({ climate: 'ok', low: 6.7, sea: 1, rain: 50 }, 'metric')).toBe('record low 6.7\u00a0°C, reads warm · 50\u00a0mm of rain a year');
     expect(figuresOf({ low: 6.7, sea: 1 } as never)).toEqual({ low: 6.7, sea: 1 });
     expect(figuresOf({ sea: 1 } as never)).toEqual({});
   });

@@ -21,7 +21,7 @@ describe('r256a: the small faults', () => {
     expect(rowAbout({ common: 'Gray copiapoa', family: 'Cactaceae', where: 'Chile North', only: true })).toBe('Gray copiapoa · Cactaceae · Chile North · only here');
     expect(rowAbout({ family: 'Cactaceae', where: 'Chile North' })).toBe('Cactaceae · Chile North');
     const known = { climateKnown: true, climateCell: 'known', low: -0.5, night: 8, rain: 552, yr: 'winter' as const, grown: 60488 };
-    expect(rowRun(known, w)).toBe('record low −0.5 °C · coldest month\'s night 8.0 °C · 552 mm a year · wet winters · 60,488 grown');
+    expect(rowRun(known, w)).toBe('record low −0.5 °C · coldest month\'s night 8.0 °C · 552 mm of rain a year · wet winters · 60,488 grown');
     expect(rowRun(known, { ...w, yours: true })).toMatch(/ · you grow this$/);
     // A climate and no record low: the label and the cell's words.
     expect(rowRun({ ...known, low: null }, w)).toMatch(/^record low not in the index · /);

@@ -72,8 +72,8 @@ describe('r395a 3: said where the zone stood', () => {
 
 describe('r395a 4: the lows say how few', () => {
   it('a search row and a Related tile: the card carries the count only where it is few', () => {
-    expect(rowFigures({ climate: 'ok', low: -7.5, rec: 4, rain: 62 }, 'metric')).toBe('record low −7.5\u00a0°C from 4 records · 62\u00a0mm a year');
-    expect(rowFigures({ climate: 'ok', low: -7.5, rec: 12, rain: 62 }, 'us')).toBe('record low 18.5\u00a0°F · 2.4\u00a0in a year');
+    expect(rowFigures({ climate: 'ok', low: -7.5, rec: 4, rain: 62 }, 'metric')).toBe('record low −7.5\u00a0°C from 4 records · 62\u00a0mm of rain a year');
+    expect(rowFigures({ climate: 'ok', low: -7.5, rec: 12, rain: 62 }, 'us')).toBe('record low 18.5\u00a0°F · 2.4\u00a0in of rain a year');
     expect(figuresOf({ low: 1, rec: 4 } as never)).toEqual({ low: 1, rec: 4 });
     expect(figuresOf({ low: 1, rec: 40 } as never)).toEqual({ low: 1 });
   });

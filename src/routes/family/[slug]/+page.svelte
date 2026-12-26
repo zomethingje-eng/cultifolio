@@ -38,12 +38,13 @@
     <p class="near plain"><span class="lbl">Most native to:</span> {#each data.regions as r, i (r.code)}{#if i}<span aria-hidden="true">{" · "}</span>{/if}<a href={r.href}>{r.label}</a> <span class="n">{fmt(r.n)}</span>{/each}</p>
   {/if}
   {#if data.guide}<p class="small" id="family-guide">The guide: <a href="/guides/{data.guide.name}">{data.guide.title}</a>, by {data.guide.by}.</p>{/if}
-  <Lens state={lens} total={f.total} here="of the family here" />
 </header>
 
 <BrowseView view={data.view} heading={false} {lens} />
 <!-- Round 260 (the UX hand-off's 94.7): the sources below the results, as on a region's page; "Most native to" stays. -->
 <p class="src after" id="family-sources">A species counts in every region it is native to. {RANGE_SOURCE}{#if f.climate < f.total}{' '}<a href="/about/how#coverage" id="family-coverage">Why {fmt(f.total - f.climate)} have no habitat climate</a>.{/if}</p>
+<!-- Round 412: the reader's own collection after the plants, as round 407 set it on a genus's and a region's page. -->
+<Lens state={lens} total={f.total} here="of the family here" below />
 
 <style>
   .ehead { border-bottom: 1px solid var(--rule); padding-bottom: 12px; }

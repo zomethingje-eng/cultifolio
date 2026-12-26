@@ -5,7 +5,7 @@
  *    among its own; a species with none follows those, A to Z. The pages of a long list, the CSV and the genus sheet
  *    are in the one order, the count is of the results, and a jump to a band is to the ranked ones. The order by the
  *    coldest month's night, and every other, is as it was.
- * 2. The line by the list says where a low is read, names the region of a region's page, and counts those that follow;
+ * 2. The line by the list says where a low is read (in round 412's words), names the region of a region's page, and counts those that follow;
  *    it is drawn in that order alone, and never on the map.
  *
  * On a0e3518d, read from its code and not run there: each FAILS (a low from 3 records stood first; no such line).
@@ -70,10 +70,11 @@ describe('r404a 1: the order', () => {
 
 describe('r404a 2: the line', () => {
   const S = "Each record low is read at one typical spot in the species' range.";
+  const T = (there: string) => `These are plants native to ${there}, in the order of a low read anywhere in their range: at one typical spot, which can be outside ${there}.`;
   it('the words', () => {
     expect(lowOrderWords([], false, 0, 5)).toBe(S);
-    expect(lowOrderWords(['Angola'], false, 312, 900)).toBe(`${S} That spot can be outside Angola. The 312 that read warm or rest on fewer than 12 records come after the others.`);
-    expect(lowOrderWords(['Angola', 'Namibia'], false, 1, 9)).toBe(`${S} That spot can be outside the regions chosen. The one that reads warm or rests on fewer than 12 records comes after the others.`);
+    expect(lowOrderWords(['Angola'], false, 312, 900)).toBe(`${T('Angola')} The 312 that read warm or rest on fewer than 12 records come after the others.`);
+    expect(lowOrderWords(['Angola', 'Namibia'], false, 1, 9)).toBe(`${T('the regions chosen')} The one that reads warm or rests on fewer than 12 records comes after the others.`);
     expect(lowOrderWords(['Angola'], true, 0, 9)).toBe(S);
     expect(lowOrderWords([], false, 2, 2)).toBe(`${S} All of these read warm or rest on fewer than 12 records.`);
   });
@@ -85,7 +86,7 @@ describe('r404a 2: the line', () => {
       const html = render(BrowseView, { props: { view, heading: false } as never }).body;
       return /<p[^>]*id="bv-low-order"[^>]*>([^<]*)<\/p>/.exec(html)?.[1] ?? null;
     };
-    expect(await line('?sort=low')).toBe(`${S} That spot can be outside Chile North. The one that reads warm or rests on fewer than 12 records comes after the others.`);
+    expect(await line('?sort=low')).toBe(`${T('Chile North')} The one that reads warm or rests on fewer than 12 records comes after the others.`);
     expect(await line('?sort=low&view=list')).toContain('outside Chile North');
     for (const s of ['', '?sort=az', '?sort=night', '?sort=low&view=map']) expect(await line(s)).toBeNull();
   });

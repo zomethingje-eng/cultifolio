@@ -35,7 +35,7 @@
   import { GROWN_WORDS, RANGE_SOURCE, GROWN_SOURCE, CLIMATE_SOURCE, LOW_SOURCE, NIGHT_SOURCE, GROUP_SOURCE, LIFE_SOURCE } from './sources';
   import { units } from '$lib/ui/units.svelte';
   import { temp, rain as rainOf } from '$core/units';
-  import { rowAbout, rowRun } from './row-run';
+  import { rowAbout, rowRun, readIn } from './row-run';
   import { lowTail } from '$core/low-note';
   import { SEASON_HEAD } from '$core/season-key';
   import { lowOrderWords } from './words';
@@ -110,7 +110,7 @@
     goto(href, { replaceState: true, noScroll: true, keepFocus: true });
   }
   async function share(e: MouseEvent) {
-    const url = location.href;
+    const url = new URL(view.shareHref, location.href).href;
     if (navigator.share && matchMedia('(hover: none)').matches) { e.preventDefault(); try { await navigator.share({ url, title: document.title }); } catch { /* closed */ } return; }
     if (navigator.clipboard) { e.preventDefault(); try { await navigator.clipboard.writeText(url); copied = true; setTimeout(() => (copied = false), 2500); } catch { /* the link itself stays */ } }
   }
@@ -278,7 +278,7 @@
       <span class="acts">
         <PinButton state={pinState} />
         {@render actions?.()}
-        <a href={view.base + view.qs} onclick={share}>{copied ? 'Link copied' : 'Share link'}</a>
+        <a href={view.shareHref} onclick={share}>{copied ? 'Link copied' : 'Share link'}</a>
         <a href={view.csv} download>Download CSV</a>
         <a href={view.sources} download>Its columns and sources</a>
       </span>
@@ -326,7 +326,7 @@
               <td data-label="Family">{it.family ?? ''}</td>
               <td data-label="Native to">{it.where}{#if it.only}<span class="only"> · only here</span>{/if}</td>
               <td data-label="Habitat climate" class:mut={!it.climateKnown} title={climateTitle(it.climate)}>{it.climateCell}</td>
-              <td data-label="Record low" class="num" class:mut={!view.lows || it.low == null}>{!view.lows ? 'not in this index' : it.low == null ? (it.climateKnown ? 'not in the index' : it.climateCell) : `${lowWords(it.low)}${lowTail(it.rec, it.sea)}`}</td>
+              <td data-label="Record low" class="num" class:mut={!view.lows || it.low == null}>{!view.lows ? 'not in this index' : it.low == null ? (it.climateKnown ? 'not in the index' : it.climateCell) : `${lowWords(it.low)}${lowTail(it.rec, it.sea)}${readIn(it.lowIn)}`}</td>
               <td data-label="Coldest month's night" class="num" class:mut={it.night == null}>{it.night === undefined ? 'not in this index' : it.night === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : lowWords(it.night)}</td>
               <td data-label="Rain a year" class="num" class:mut={it.rain == null}>{it.rain === undefined ? 'not in this index' : it.rain === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : rainOf(it.rain, units.current)}</td>
               <td data-label="Season" class:mut={!it.yr}>{it.yr === undefined ? 'not in this index' : it.yr === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : SEASON_HEAD[it.yr]}</td>
@@ -346,7 +346,7 @@
               <span class="nm"><SpeciesName name={it.name} /></span>
               {#if it.common}<span class="com">{it.common}</span>{/if}
               <span class="meta">{it.where}{#if it.only}{' · only here'}{/if}</span>
-              <span class="meta"><span title={climateTitle(it.climate)}>{it.climate}</span><span>{it.grown ? ` · ${fmt(it.grown)} grown` : ''}{it.low != null ? ` · record low ${lowWords(it.low)}${lowTail(it.rec, it.sea)}` : it.night != null ? ` · coldest month's night ${lowWords(it.night)}${lowTail(it.rec, it.sea)}` : ''}{it.rain != null ? ` · ${rainOf(it.rain, units.current)} a year` : ''}{it.yr ? ` · ${SEASON_HEAD[it.yr].charAt(0).toLowerCase()}${SEASON_HEAD[it.yr].slice(1)}` : ''}</span><!-- round 204: its own span, so an empty line hydrates (the text after an element, empty on the server, was a hydration mismatch on every browse page) --></span>
+              <span class="meta"><span title={climateTitle(it.climate)}>{it.climate}</span><span>{it.grown ? ` · ${fmt(it.grown)} grown` : ''}{it.low != null ? ` · record low ${lowWords(it.low)}${lowTail(it.rec, it.sea)}${readIn(it.lowIn)}` : it.night != null ? ` · coldest month's night ${lowWords(it.night)}${lowTail(it.rec, it.sea)}` : ''}{it.rain != null ? ` · ${rainOf(it.rain, units.current)} of rain a year` : ''}{it.yr ? ` · ${SEASON_HEAD[it.yr].charAt(0).toLowerCase()}${SEASON_HEAD[it.yr].slice(1)}` : ''}</span><!-- round 204: its own span, so an empty line hydrates (the text after an element, empty on the server, was a hydration mismatch on every browse page) --></span>
               {#if mine?.has(it.slug)}<span class="you">You grow this</span>{/if}
             </a>
             {#if it.credit}<span class="cred">{it.credit}</span>{/if}

@@ -9,7 +9,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { withRain, holdsFigure } from '$lib/browse/rain-words';
+import { holdsFigure } from '$lib/browse/rain-words';
 import { rowFigures } from '$lib/browse/row-words';
 import { placeWords } from '$lib/weather/place';
 import { heightFact, recordsFact, rainTicks, metres } from '$lib/ui/compare-facts';
@@ -20,9 +20,8 @@ const copiapoa = JSON.parse(readFileSync('fixtures/dossiers/s/v3/k2735933.json',
 const NB = '\u00a0';
 
 it('r396b 1: a row says what the figure is of, and the sources only where a figure is', () => {
-  const row = withRain(rowFigures({ climate: 'ok', low: 4.4, rain: 1166, yr: 'winter' }, 'us'));
+  const row = rowFigures({ climate: 'ok', low: 4.4, rain: 1166, yr: 'winter' }, 'us');
   expect(row).toBe(`record low 39.9${NB}°F · 45.9${NB}in of rain a year · wet winters`);
-  expect(withRain(row)).toBe(row);
   expect(holdsFigure(row)).toBe(true);
   expect(holdsFigure('Cactaceae')).toBe(false);
   expect(holdsFigure(undefined)).toBe(false);

@@ -96,6 +96,12 @@ export interface IndexEntry {
   low?: number;
   /** Round 376 (the reviewer's reply 92): 1 where `low` was read in a weather cell part sea (`isPartSea`), which browse counts at the foot of its record-low filter. */
   sea?: 1;
+  /**
+   * Round 412: the state or province and country `low` was read in (`climate.place`, Natural Earth's, the typical cell's), so
+   * a list in the order of the record low can say it: first in Angola's list stood a low read in Ontario. Written only with
+   * `low`; absent where the dossier names no place, and in an index built before.
+   */
+  spot?: string;
   /** Round 382: 1 where the page's records are from a download of their own (`occurrences.part`): one of the most recorded species, read again and no longer in part. */
   part?: 1;
   /**
@@ -1026,6 +1032,12 @@ export function kewAuthorsOf(rec: HomonymRecord | undefined, n: string): string[
 export function recordLowOf(climate: { status?: string; extremes?: { minAbs?: unknown } | null } | null | undefined): number | undefined {
   const m = climate?.status === 'ok' ? climate.extremes?.minAbs : undefined;
   return typeof m === 'number' && Number.isFinite(m) ? Math.round(m * 10) / 10 : undefined;
+}
+
+/** Where that low was read (`spot`; round 412): the typical cell's place as the dossier holds it, only where there is a low. */
+export function lowSpotOf(climate: { status?: string; extremes?: { minAbs?: unknown } | null; place?: unknown } | null | undefined): string | undefined {
+  const at = typeof climate?.place === 'string' ? climate.place.trim() : '';
+  return at && recordLowOf(climate) !== undefined ? at : undefined;
 }
 
 /**

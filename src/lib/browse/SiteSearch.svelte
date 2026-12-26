@@ -25,7 +25,7 @@
   import { openPin } from './pinned.svelte';
   import type { Suggestion } from './suggest';
   import { rowFigures } from './row-words';
-  import { withRain, holdsFigure, FIGURE_SOURCES } from './rain-words';
+  import { holdsFigure, FIGURE_SOURCES } from './rain-words';
   import { placeSentence, noPlaceWords, unreadWords } from './place-sentence';
   import { knownName, botanicalUnder } from '$lib/ui/plant-label';
   import { NEAREST, NONE_NEAR } from './nearest-words';
@@ -116,7 +116,7 @@
     // The English name shown is the one the words matched, else the page's own (round 355): "golden pothos" listed
     // Epipremnum aureum as "Devil's ivy", with nothing to say why.
     const matched = why ? null : everydayName(answeredFor ?? typed, h);
-    const figures = withRain(rowFigures(h, units.current)) || h.family;
+    const figures = rowFigures(h, units.current) || h.family;
     const unsaid = !exact && !why && !namesTheHit(answeredFor ?? typed, h);
     if (i === 0 && everyday) {
       const name = matched ?? h.common;
