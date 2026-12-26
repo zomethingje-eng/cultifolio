@@ -46,7 +46,7 @@ export type PhotoState = 'waiting' | 'live' | 'down';
 import { DOWN_REASONS } from '../growers/down-reasons';
 export { DOWN_REASONS };
 export { SLIP } from '../growers/slip';
-import { SLIP as SLIP_REASON } from '../growers/slip';
+import { sentBack } from '../growers/slip';
 export const FLAG_REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'wrong plant', 'other'] as const;
 
 /** `refused` (round 244): the last new name the editor refused, so a post that carries it again does not put it back before the editor. */
@@ -503,7 +503,7 @@ async function post(s: Storage, o: Extract<RegistryOp, { op: 'post' }>): Promise
   // replaces it at the same address, as the form says ("Posting replaces it at the same address"), and so keeps its
   // photograph when the grower keeps it: until this round it was posted as a new report, the slip left down, and a kept
   // photograph refused as "no-photo". Any other report taken down, posted again, is a new report, as before.
-  const slip = !!prev && prev.state === 'down' && prev.reason === SLIP_REASON;
+  const slip = !!prev && prev.state === 'down' && sentBack(prev.reason);
   const replaced = !!prev && (slip || (prev.state !== 'withdrawn' && prev.state !== 'down'));
   const rid = replaced ? prev!.rid : o.rid;
   // Round 193 (65.6): the ceiling counts the reports waiting, held or live, so a withdrawal or a take-down gives its place back

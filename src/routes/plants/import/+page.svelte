@@ -32,7 +32,7 @@
   import type { Accession } from '$lib/db/types';
   import { commitImport, numbersSaid, parentsForNotes, placeKey, recordOf, type ImportResult } from '$lib/import/commit';
   import { fillsOf, fillWords, plantsOfDone } from '$lib/import/fill';
-  import { keepImport, forgetImport, markOpen, readOpen, readImport, openWords, openDone, type OpenImport, touchedWords, touchedIn, joinImports, undoneWords, type ImportMark, type ImportPart } from '$lib/import/undo';
+  import { keepImport, forgetImport, markOpen, readOpen, readImport, openWords, openDone, missingAfter, type AfterPlants, type OpenImport, touchedWords, touchedIn, joinImports, undoneWords, type ImportMark, type ImportPart } from '$lib/import/undo';
   import { changedHere } from '$lib/import/sheet-set';
   import { planUpdate, alreadySaid, namesToAsk, commitUpdate, type Choice, undoUpdate, joinUpdates, keepUpdate, forgetUpdate, type UpdateDone, type UpdateUndone } from '$lib/import/update';
   import { backupReminder } from '$lib/ui/backup-reminder.svelte';
@@ -631,6 +631,18 @@
     const hit = resolvePlace(r.placePath, nodes);
     return 'id' in hit ? collection.locationName(hit.id) : pathMade(r.placePath) ? `${splitPath(r.placePath).join(' › ')} (new)` : `${r.placePath}: not made, so no space; its name goes in the notes`;
   };
+  /** What the sheet gives that is written after the plants, by the plants' places in the import's keys (round 413). */
+  function afterOf(xs: ImportRow[]): { after?: AfterPlants } {
+    const after: AfterPlants = { watered: [], repotted: [], mothers: [] };
+    let i = 0;
+    for (const r of xs) for (const _ of r.importKeys ?? []) {
+      if (r.watered || lastWatered) after.watered.push(i);
+      if (r.repotted) after.repotted.push(i);
+      if (r.mother) after.mothers.push(i);
+      i++;
+    }
+    return after.watered.length || after.repotted.length || after.mothers.length ? { after } : {};
+  }
   async function add() {
     if (!plan || adding || updating || (!live.length && !fills.rows.length) || checking) return;
     undone = null;
@@ -638,7 +650,7 @@
     if (waterMsg) { document.getElementById('imp-watered')?.focus(); return; }
     adding = { done: 0, total: plantsN }; // in plants, as the button counts them
     status = `Adding ${plantsN} plant${plantsN === 1 ? '' : 's'}…`;
-    const open = plantsN && !PAGE_IN_DEMO ? { at: new Date().toISOString(), name: fileName || 'your list', done: 0, total: plantsN, keys: live.flatMap((r) => r.importKeys ?? []), ...(lastWatered || live.some((r) => r.watered || r.repotted || r.mother) ? { after: true as const } : {}) } : null;
+    const open = plantsN && !PAGE_IN_DEMO ? { at: new Date().toISOString(), name: fileName || 'your list', done: 0, total: plantsN, keys: live.flatMap((r) => r.importKeys ?? []), ...afterOf(live) } : null;
     // The rest of a sheet whose page was closed part way (round 410): Undo covers what that press added as well as this one.
     const halves = !covers && cutShort?.keys && !openDone(cutShort) && doneMarked.some((r) => r.importKeys?.some((k) => cutShort!.keys!.includes(k))) ? readImport(Date.now(), (x) => !!collection.accession(x)) : null;
     cutShort = null;
@@ -721,7 +733,7 @@
 <!-- Always in the page, so what it says is announced when it changes: a status inserted with its text often is not (round sixty-one; the accessibility review, 2). -->
 <p class="sr" role="status" id="imp-status">{status}</p>
 
-{#if cutShort}<p class="small notice" id="imp-cut-short">{openWords(cutShort)}{' '}{#if openDone(cutShort)}<a href="/plants">My plants</a> has them, with Undo for a day.{:else}Open the same sheet again to finish it: the plants already in are left out, and only the rest are added.{/if} <button class="linkish" type="button" onclick={() => { markOpen(null); cutShort = null; }}>Put this away</button></p>{/if}
+{#if cutShort}<p class="small notice" id="imp-cut-short">{openWords(cutShort, missingAfter(cutShort, (k) => collection.heldByKey(k)))}{' '}{#if openDone(cutShort)}<a href="/plants">My plants</a> has them, with Undo for a day.{:else}Open the same sheet again to finish it: the plants already in are left out, and only the rest are added.{/if} <button class="linkish" type="button" onclick={() => { markOpen(null); cutShort = null; }}>Put this away</button></p>{/if}
 
 {#if result}
   <div class="cult done" id="imp-done">
@@ -910,6 +922,9 @@
           {@render fold('imp-update-list', update.changed.length, `What changes on ${update.changed.length === 1 ? 'the plant' : `the ${update.changed.length} plants`}`, changes)}
           <p class="small muted" id="imp-update-rule">A blank cell clears nothing you have not ticked. The number, name, status, log, photographs and papers of a plant are not changed.{update.makes.length ? ` New ${update.makes.length === 1 ? 'space' : 'spaces'} made for them: ${update.makes.map((p) => p.join(' › ')).join(', ')}.` : ''}</p>
         {/if}
+        <!-- Round 413 (Design's reply 24): what the grower changed here since is said right over the button, whichever way it goes, so
+             a tick below changes the words and moves nothing. The ticks start unticked: the newer fact is the grower's. -->
+        {#if update.changed.length && update.kept.length}{@const over = takenOf(update.kept)}{@const all = update.kept.length}<p class="small" id="imp-update-over">{#if over}<b>{over === all ? '' : `${over} of the `}{all === 1 ? 'The one value' : `${over === all ? 'All ' : ''}${all} values`} you changed here since the import will be replaced by the sheet’s.</b> Choose below.{:else}{all === 1 ? 'The one value' : `The ${all} values`} you changed here since the import {all === 1 ? 'stays as it is' : 'stay as they are'}. Choose below to take the sheet’s.{/if}</p>{/if}
         {#if update.changed.length}<button class="btn" class:pri={!plantsN && !fills.rows.length} type="button" id="imp-update-go" onclick={updatePlants} aria-disabled={updating || !!adding || checking}>{updating ? 'Updating…' : `Update ${plantsWord(update.changed.length)}`}</button>{/if}
         <!-- What the grower may choose, after what the sheet changes and its button (round 410): the lists stood before both. -->
         {#if update.kept.length}{@render choices('imp-update-kept', update.kept, takenOf(update.kept) ? `Changed here since the import: ${update.kept.length - takenOf(update.kept)} kept, ${takenOf(update.kept)} replaced by the sheet’s` : `Changed here since the import, so kept: ${update.kept.length}`, 'What you do not tick stays as it is here. Tick one to take the sheet’s value instead.', 'Take the sheet’s value for all of them')}{/if}

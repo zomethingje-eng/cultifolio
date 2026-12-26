@@ -108,13 +108,19 @@ test('r410b 3: many plants moved alike are one line and one tick @phone', async 
   const box = page.locator('#imp-update');
   expect(await box.evaluate((b) => { const y = (q: string) => b.querySelector(q)!.getBoundingClientRect().y; return y('#imp-update-list') < y('#imp-update-go') && y('#imp-update-go') < y('#imp-update-kept'); })).toBe(true);
   await expect(box.locator('#imp-update-go')).toHaveText('Update 1 plant');
+  // Round 413 (Design's reply 24): right over the button, what becomes of the values changed here; a tick changes its words and moves nothing.
+  const over = box.locator('#imp-update-over');
+  await expect(over).toHaveText('The 12 values you changed here since the import stay as they are. Choose below to take the sheet’s.');
+  expect(await over.evaluate((e) => e.nextElementSibling?.id)).toBe('imp-update-go');
   await expect(box.locator('#imp-update-kept > li')).toHaveCount(1);
   await expect(box.locator('#imp-update-kept > li > label')).toHaveText('12 plants: Space, here Greenhouse, in the sheet Bench 1');
   await expect(box.locator('#imp-update-kept-h')).toHaveText('Changed here since the import, so kept: 12');
   await box.locator('#imp-update-kept details > summary').click();
   await box.locator('#imp-update-kept details li').first().getByRole('checkbox').check();
   await expect(box.locator('#imp-update-kept-h')).toHaveText('Changed here since the import: 11 kept, 1 replaced by the sheet’s');
+  await expect(over).toHaveText('1 of the 12 values you changed here since the import will be replaced by the sheet’s. Choose below.');
   await box.locator('#imp-update-kept > li > label').getByRole('checkbox').check();
+  await expect(over).toHaveText('All 12 values you changed here since the import will be replaced by the sheet’s. Choose below.');
   await expect(box.locator('#imp-update-go')).toHaveText('Update 12 plants');
   await expect(page.locator('main')).not.toContainText('already imported: skipped');
   if (process.env.R410_SHOT) await page.screenshot({ path: `${process.env.R410_SHOT}-box-${info.project.name}.png`, fullPage: true });

@@ -81,11 +81,36 @@ export interface OpenImport {
   places?: string[];
   /** The mark of the presses of this sheet before it, which its Undo covers too. */
   before?: ImportMark;
-  /** The sheet gives waterings or repottings, or plants taken from others here: written after the plants. */
-  after?: true;
+  /**
+   * The sheet gives waterings or repottings, or plants taken from others here: written after the plants. Round 413 (the
+   * reviewer's reply 108): the keys of the plants it gives each for, by their place in `keys`, so what is missing is
+   * looked for and said by number; it said "look at one of them", and one that is right says nothing of the rest.
+   */
+  after?: AfterPlants | true;
   /** Its Undo has been offered once: not offered again after "Keep, and stop offering". */
   offered?: true;
 }
+/** What a sheet gives that is written after the plants: the lines giving it, as places in the import's keys. */
+export interface AfterPlants { watered: number[]; repotted: number[]; mothers: number[] }
+/** Of those, what no plant here holds yet: the plants' numbers. */
+export interface AfterMissing { watered: string[]; repotted: string[]; mothers: string[] }
+export function missingAfter(m: OpenImport, holds: (key: string) => { no: string; watered: boolean; repotted: boolean; mother: boolean } | null): AfterMissing | null {
+  if (!m.after || m.after === true || !m.keys) return null;
+  const look = (at: number[], has: 'watered' | 'repotted' | 'mother') => at.flatMap((i) => { const p = holds(m.keys![i]); return p && !p[has] ? [p.no] : []; });
+  return { watered: look(m.after.watered, 'watered'), repotted: look(m.after.repotted, 'repotted'), mothers: look(m.after.mothers, 'mother') };
+}
+const named = (what: string, nos: string[]): string[] => (nos.length ? [`${what} (${nos.slice(0, 12).join(', ')}${nos.length > 12 ? ` and ${count(nos.length - 12)} more` : ''})`] : []);
+/** The end of the sentence on an import whose page was closed: what the sheet gives and these plants lack, or that they have it all. */
+function afterWords(m: OpenImport, missing: AfterMissing | null): string {
+  if (!m.after) return '';
+  if (!missing) return ' A watering, a repotting or a mother plant the sheet gives may not have been written: look at the last ones it added.';
+  return notWritten(missing) || ' What the sheet gives of waterings, repottings and mother plants is in too.';
+}
+function notWritten(missing: AfterMissing): string {
+  const parts = [...named('the last watering of ' + plantsOf(missing.watered), missing.watered), ...named('the last repotting of ' + plantsOf(missing.repotted), missing.repotted), ...named('the mother plant of ' + plantsOf(missing.mothers), missing.mothers)];
+  return parts.length ? ` Not written, though the sheet gives it: ${parts.join('; ')}.` : '';
+}
+const plantsOf = (nos: string[]): string => (nos.length === 1 ? '1 plant' : `${count(nos.length)} plants`);
 export function markOpen(m: OpenImport | null): void {
   try { if (m) localStorage.setItem(OPEN_IMPORT, JSON.stringify(m)); else localStorage.removeItem(OPEN_IMPORT); } catch { /* the import goes on; only the word on a cut-off one is lost */ }
 }
@@ -120,10 +145,10 @@ export async function readOpen(found?: (keys: string[]) => { all: number; plants
 const IMPORT_LOCK = 'cultifolio-import';
 const count = (n: number) => n.toLocaleString('en-GB');
 const spaces = (m: OpenImport) => (m.places?.length ? ` ${m.places.length === 1 ? 'One space it made is' : `${m.places.length} spaces it made are`} here.` : '');
-export const openWords = (m: OpenImport): string => m.done >= m.total
-  ? `The import of ${m.name} finished: ${m.total === 1 ? 'its one plant is' : `all ${count(m.total)} plants are`} in, though its page was closed before it could say so.${m.after ? ' A watering, a repotting or a mother plant the sheet gives may not have been written: look at one of them.' : ''}`
+export const openWords = (m: OpenImport, missing: AfterMissing | null = null): string => m.done >= m.total
+  ? `The import of ${m.name} finished: ${m.total === 1 ? 'its one plant is' : `all ${count(m.total)} plants are`} in, though its page was closed before it could say so.${afterWords(m, missing)}`
   : m.done === 0 && m.keys ? `The import of ${m.name} stopped before any of its ${count(m.total)} plants was added, when its page was closed.${spaces(m)}`
-  : `The import of ${m.name} stopped at ${count(m.done)} of ${count(m.total)} plants, when its page was closed.`;
+  : `The import of ${m.name} stopped at ${count(m.done)} of ${count(m.total)} plants, when its page was closed.${missing ? notWritten(missing) : ''}`;
 export const openDone = (m: OpenImport): boolean => m.done >= m.total;
 
 /** What Undo undoes, on its button: with two imports in a day, "Undo" alone did not say which (round 410). */

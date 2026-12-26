@@ -54,7 +54,7 @@
   import ReportCard from './ReportCard.svelte';
   import { ageWords, settingWords, raisedWords, sinceWords, utcDay } from './card';
   import { growerKeys, postingOpen, sendReport, myReports, EXAMPLE_NO_POST } from './client';
-  import { SLIP } from './slip';
+  import { sentBack } from './slip';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { nameProblem, cleanName, draftFor } from './key';
   import { processImage } from '$lib/photo/process';
@@ -291,7 +291,7 @@
     const rid = typeof kept?.rid === 'string' ? kept.rid : null;
     if (!rid || was || (!memory && kept?.reportKind !== kind)) return; // from memory the kind is the report's own (round 191)
     void myReports().then((r) => {
-      const m = r?.body.reports?.find((x) => x.rid === rid && x.state !== 'withdrawn' && (x.state !== 'down' || x.reason === SLIP)); // round 193: a slip sent back opens to be corrected
+      const m = r?.body.reports?.find((x) => x.rid === rid && x.state !== 'withdrawn' && (x.state !== 'down' || sentBack(x.reason))); // round 193: a slip sent back opens to be corrected
       if (!m?.report) return;
       const p = m.report;
       was = { rid, posted: m.posted, report: p, photo: !!p.photo };

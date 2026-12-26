@@ -11,7 +11,7 @@
    * is not shown while the loss offer asks the same thing.
    */
   import { collection } from '$lib/db/open';
-  import { SLIP } from './slip';
+  import { SLIP, sentBack } from './slip';
   import { myReports, withdrawReport } from './client';
   import { toast } from '$lib/ui/toast.svelte';
   import { lossAnswered } from './moments';
@@ -61,9 +61,9 @@
       {#if confirm}<button class="linkish" type="button" id="report-withdraw-yes" onclick={withdraw}>Withdraw it? Press again</button>{:else}<button class="linkish" type="button" id="report-withdraw" onclick={() => (confirm = true)}>Withdraw it</button>{/if}
     {:else if at.state === 'withdrawn'}
       <a href={href}>Write it again</a>
-    {:else if at.reason === SLIP}
+    {:else if sentBack(at.reason)}
       <!-- Round 193 (65.14): a slip the editor sent back is the author's to correct; posted again, it waits to be read. -->
-      <a href={href} id="report-correct">Correct it</a>
+      <a href={href} id="report-correct">{at.reason === SLIP ? 'Correct it' : 'Add to it'}</a>
     {/if}
   </p>
 {:else if rid && at === 'unread'}

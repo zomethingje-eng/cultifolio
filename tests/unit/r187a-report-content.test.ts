@@ -108,12 +108,12 @@ describe('r187a: what a report carries', () => {
     ]);
     const t = (k: string) => c.tiles.find((x) => x.name === k)!;
     expect(t('Setting')).toMatchObject({ value: 'in a greenhouse', under: [{ label: 'in a greenhouse', n: 2 }, { label: 'under lights', n: 1 }, { label: 'on a windowsill', n: 1 }] });
-    expect(counts([{ grower: 'a', report: rep({ setting: 'windowsill' }) }, { grower: 'b', report: rep({ setting: 'lights' }) }, { grower: 'c', report: rep({}) }]).tiles[0]).toMatchObject({ value: null, note: 'no setting in more than one report' });
-    expect(counts([{ grower: 'a', report: rep({ setting: 'windowsill' }) }, { grower: 'b', report: rep({ setting: 'windowsill' }) }, { grower: 'c', report: rep({}) }, { grower: 'd', report: rep({}) }]).tiles[0]).toMatchObject({ value: null, note: 'no one setting in more reports than another' });
+    expect(counts([{ grower: 'a', report: rep({ setting: 'windowsill' }) }, { grower: 'b', report: rep({ setting: 'lights' }) }, { grower: 'c', report: rep({}) }]).tiles[0]).toMatchObject({ value: null, note: 'no setting from more than one grower' });
+    expect(counts([{ grower: 'a', report: rep({ setting: 'windowsill' }) }, { grower: 'b', report: rep({ setting: 'windowsill' }) }, { grower: 'c', report: rep({}) }, { grower: 'd', report: rep({}) }]).tiles[0]).toMatchObject({ value: null, note: 'no one setting from more growers than another' });
     expect(t('Medium')).toMatchObject({ value: 'all mineral', holding: 2, of: 3, lostApart: 1 }); // the rotted batch's medium apart
     expect(t('Coldest nights come through')).toMatchObject({ holding: 2, basis: { record: 1, memory: 1 } });
     expect(t('Coldest nights come through').nights?.[0]).toEqual({ c: -9, rid: 'r2', detail: 'under lights, from memory' }); // round 411: each night listed, the lowest first
     expect(t('Germination')).toMatchObject({ value: 28, holding: 2, extra: { up: 28, sown: 60, sowings: 2, firstMin: 14, firstMax: 21 } });
-    expect(t('First flowered')).toMatchObject({ value: null, holding: 1, note: 'one seed-raised plant says it' });
+    expect(t('First flowered')).toMatchObject({ value: null, holding: 1, note: 'recorded by one grower' });
   });
 });

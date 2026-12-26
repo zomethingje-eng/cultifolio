@@ -123,6 +123,6 @@ test('r411b 6: "their own reports" on a first visit leads to this plant\'s own @
 
 test('r411b 7: the terms give the two new reasons and promise no time', async ({ page }) => {
   await page.goto('/about/posting');
-  await expect(page.locator('.terms')).toContainText('it could hurt a person or an animal; it says too little to use: where, how long, or what you do;');
+  await expect(page.locator('.terms')).toContainText('it could hurt a person or an animal; it says too little to use, such as nothing of what you do or what happened;');
   await expect(page.locator('#one-person')).toHaveText('One person reads them, by hand, and there is no set time.');
 });

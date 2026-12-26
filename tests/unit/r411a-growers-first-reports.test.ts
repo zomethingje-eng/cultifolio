@@ -155,6 +155,6 @@ describe('12: why the editor may take a report down', () => {
   it('one list, with harm and too little to use', () => {
     expect(SERVER).toBe(DOWN_REASONS);
     expect(DOWN_REASONS).toContain('it could hurt a person or an animal');
-    expect(DOWN_REASONS).toContain('it says too little to use: where, how long, or what you do');
+    expect(DOWN_REASONS).toContain('it says too little to use, such as nothing of what you do or what happened');
   });
 });

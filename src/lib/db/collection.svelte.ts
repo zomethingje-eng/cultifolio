@@ -1387,6 +1387,15 @@ class Collection {
     }
     return { all, plants, at };
   }
+  /** Changes stored and not applied here (held for the clock, or parked): a reading of the log leaves them out (round 413). */
+  get unapplied(): ReadonlySet<string> { return new Set([...this.heldStamps, ...this.parkedStamps]); }
+  /** The plant here an import's line made, and which of the things an import writes after its plants it has (round 413). */
+  heldByKey(key: string): { no: string; watered: boolean; repotted: boolean; mother: boolean } | null {
+    const a = this.accessions.find((x) => x.importKey === key);
+    if (!a) return null;
+    const ev = this.events(a.id);
+    return { no: accNo(a), watered: ev.some((e) => e.t === 'water'), repotted: ev.some((e) => e.t === 'repot'), mother: !!a.motherAcc || /^Taken from: /m.test(a.notes ?? '') };
+  }
   /** Every stamp on these plants' records and on the lines and photographs filed under them. */
   private eachStampOf(ids: Set<string>, f: (id: string, stamp: string) => void): void {
     for (const [k, t] of this.seen) {

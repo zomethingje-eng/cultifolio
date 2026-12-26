@@ -3,6 +3,14 @@
   "from": "2026-11-30",
   "entries": [
     {
+      "day": "2026-12-26",
+      "page": null,
+      "what": "In My plants, a size kept on this device could change when its log line was saved again in inches with only a note added: 4 mm became 5.1 mm. From round 203 on 4 December 2026. Fixed on 26 December; My plants now lists the sizes its log shows were changed so, and puts them back if you say so.",
+      "whose": "site",
+      "done": "fixed",
+      "round": 413
+    },
+    {
       "day": "2026-12-25",
       "page": null,
       "what": "Where a rainy winter has freezing nights, a species page and Compare named each freezing month as the month after it: February, March and January for December to February. 2,537 pages said so, from round 72 on 16 October 2026. The charts and the figures were right.",

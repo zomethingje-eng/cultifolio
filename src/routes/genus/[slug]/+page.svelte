@@ -19,6 +19,16 @@
   const yours = $derived(lens.mine?.size ?? 0);
   const s = $derived(data.record?.status === 'ok' ? data.record.summary : null);
   const excerpt = $derived(s ? firstSentences(s.text, 4) : null);
+  // On a phone the quotation stands in three lines with "more" (round 413; Design's reply 24): whole, it stood 223 px tall and
+  // kept the plants off the first screen. Cut at a word by the server, so nothing moves as the page starts; a wide screen, a
+  // browser with no script and one too old to say which it is have it whole.
+  const PHONE_HEAD = 105;
+  const cut = $derived.by(() => {
+    const t = excerpt?.text ?? '';
+    const at = t.length > PHONE_HEAD + 45 ? t.lastIndexOf(' ', PHONE_HEAD) : -1;
+    return at > 0 ? { head: t.slice(0, at), rest: t.slice(at) } : { head: t, rest: '' };
+  });
+  let open = $state(false);
   const rev = $derived(summaryRevision(s as never, null));
   const refused = $derived(data.record && ['refused', 'error', 'skipped'].includes(data.record.status as string) ? ((data.record.status as string) === 'error' || /^error\b/.test(data.record.detail ?? '') ? 'error' : (data.record.status as string) === 'skipped' ? 'skipped' : 'refused') : null);
   const title = $derived(`${data.genus}: ${fmt(f.total)} species · Cultifolio`);
@@ -49,7 +59,7 @@
   {#if s}
     <section class="about">
       <h2 class="sec">About the genus</h2>
-      <blockquote><p>{excerpt?.text}{#if excerpt?.more}{' '}<a href={s.url} rel="noopener">More on Wikipedia</a>{/if}</p></blockquote>
+      <blockquote><p class:open>{cut.head}{#if cut.rest}<span class="dots" aria-hidden="true">…</span><span class="rest" id="genus-rest">{cut.rest}</span>{/if}{#if excerpt?.more}{' '}<a class="rest" href={s.url} rel="noopener">More on Wikipedia</a>{/if}{#if cut.rest}{' '}<button type="button" class="linkish hit more" id="genus-more" aria-expanded={open} aria-controls="genus-rest" onclick={() => (open = !open)}>{open ? 'less' : 'more'}</button>{/if}</p></blockquote>
       <p class="src">Quoted from <a href={s.url} rel="noopener">Wikipedia, "{s.title}"</a>{summaryWhat(s)}{#if rev.rev}, {#if rev.href}<a href={rev.href} rel="noopener">revision {rev.rev}</a>{:else}revision {rev.rev}{/if}{/if}{#if rev.day}, read {rev.day}{/if}, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">{s.licence}</a>.</p>
     </section>
   {:else if refused}
@@ -101,6 +111,12 @@
   .sec { margin: 0 0 6px; } /* round 163: the site's section title (theme.css), not a label in capitals */
   blockquote { margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--ink); }
   blockquote p { margin: 0; }
+  .dots, .more { display: none; }
+  @media (max-width: 700px) and (scripting: enabled) {
+    .more { display: inline; }
+    p:not(.open) > .rest { display: none; }
+    p:not(.open) > .dots { display: inline; }
+  }
   .rg { width: 100%; border-collapse: collapse; font-size: var(--fs-ui); }
   .rg th { text-align: left; font-weight: 400; padding: 4px 0; border-top: 1px solid var(--rule2, var(--rule)); }
   .rg td { text-align: right; padding: 4px 0; border-top: 1px solid var(--rule2, var(--rule)); font-variant-numeric: tabular-nums lining-nums; color: var(--ink2); }

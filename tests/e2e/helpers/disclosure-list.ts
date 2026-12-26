@@ -84,6 +84,7 @@ export const DISCLOSURES: Disclosure[] = [
   // Round 405: /changes folds its rounds by month, one `<details>` in the source, every month closed as the page opens (round 412).
   { file: 'src/routes/changes/+page.svelte', cls: 'month', at: 'changes', sel: 'details.month >> nth=1' },
   // Round 399: what a corrected sheet changes on the plants here, or leaves, folded past five of them.
+  { file: 'src/lib/ui/grow/RoundedSizes.svelte', cls: '', at: 'import-sheet', sel: '#sizes-rounded details', unreached: 'drawn once the log shows more than three sizes our rounding changed; pressed by r413c 3' },
   { file: 'src/routes/plants/import/+page.svelte', cls: 'updfold', at: 'import-sheet', sel: 'details.updfold', unreached: 'drawn once a sheet differs from more than five plants held; pressed by r399b-import-update 2' },
   { file: 'src/routes/plants/import/+page.svelte', cls: 'updfold', at: 'import-sheet', sel: '.updpick li > details.updfold', unreached: 'drawn once a sheet and the plants held differ alike on more than one plant; pressed by r410b 3' },
   { file: 'src/routes/plants/import/+page.svelte', cls: 'updfold', at: 'import-sheet', sel: '.updpick > details.updfold', unreached: 'drawn once a sheet differs in more than five ways from what was changed here' },

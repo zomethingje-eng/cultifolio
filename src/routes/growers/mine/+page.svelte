@@ -9,7 +9,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import { collection } from '$lib/db/open';
   import { myReports, withdrawReport } from '$lib/growers/client';
-  import { SLIP } from '$lib/growers/slip';
+  import { SLIP, sentBack } from '$lib/growers/slip';
   import { utcDay, shareTitle } from '$lib/growers/card';
   import { toast } from '$lib/ui/toast.svelte';
   import type { Report } from '$lib/growers/report';
@@ -68,12 +68,12 @@
   {:else if collection.grower?.name}<p class="small" id="mine-name">Signed <b>{collection.grower.name}</b>.</p>{/if}
   <ul class="mine" id="mine-list">
     {#each list as m (m.rid)}
-      {@const ch = m.state === 'down' && m.reason !== SLIP ? null : changeHref(m)}
+      {@const ch = m.state === 'down' && !sentBack(m.reason) ? null : changeHref(m)}
       <li data-rid={m.rid}>
         <a class="mt" href="/growers/report/{m.rid}">{m.report ? shareTitle(m.report) : 'A report'}</a>
         <span class="small">{STATE[m.state] ?? m.state}{m.state === 'down' && m.reason ? `: ${m.reason}` : ''} · posted {utcDay(m.posted)}{m.updated ? ` · changed ${utcDay(m.updated)}` : ''}{m.report?.basis === 'memory' ? ' · from memory' : ''}</span>
-        {#if m.state === 'down' && m.reason === SLIP && ch}
-          <span class="small acts"><a href={ch} id="mine-correct-{m.rid}">Correct it</a> <span class="faint">posted again, it waits to be read</span></span>
+        {#if m.state === 'down' && sentBack(m.reason) && ch}
+          <span class="small acts"><a href={ch} id="mine-correct-{m.rid}">{m.reason === SLIP ? 'Correct it' : 'Add to it'}</a> <span class="faint">posted again, it waits to be read</span></span>
         {:else if m.state !== 'down'}
           <span class="small acts">
             {#if ch}<a href={ch}>{m.state === 'withdrawn' ? 'Write it again' : 'Change it'}</a>{:else}<span class="faint">Changed from the device that holds its record</span>{/if}

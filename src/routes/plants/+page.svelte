@@ -12,6 +12,8 @@
   import { localDate, daysBetween } from '$core/dates';
   import { accNo, sowNo, type Accession } from '$lib/db/types';
   import { focusNext } from '$lib/ui/focus';
+  import RoundedSizes from '$lib/ui/grow/RoundedSizes.svelte';
+  import { findRoundedSizes, type RoundedSize } from '$lib/db/rounded-sizes';
   import { toast } from '$lib/ui/toast.svelte';
   import { kindOf } from '$lib/db/types';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
@@ -46,7 +48,7 @@
   import SelectMode from '$lib/ui/grow/SelectMode.svelte';
   import PlantsFoot from '$lib/ui/grow/PlantsFoot.svelte';
   import { backupReminder, hideNudge } from '$lib/ui/backup-reminder.svelte';
-  import { readOpen, openWords, openDone, markOpen, undoLabel, type OpenImport, readImport, importedWords, forgetImport, touchedWords, touchedIn, readUpdate, endUpdate, updatedWords, undoneWords, LAST_UPDATE, type ImportMark, type UpdateMark } from '$lib/import/undo';
+  import { readOpen, openWords, openDone, missingAfter, markOpen, undoLabel, type OpenImport, readImport, importedWords, forgetImport, touchedWords, touchedIn, readUpdate, endUpdate, updatedWords, undoneWords, LAST_UPDATE, type ImportMark, type UpdateMark } from '$lib/import/undo';
   import { backupLine, firstLineDue } from '$lib/ui/backup-since';
   import InstallButton from '$lib/ui/InstallButton.svelte';
   import { isIos } from '$lib/ui/grow/ios';
@@ -231,7 +233,14 @@
   let persistWaited = $state(false);
   /** What the backup line says is on this device (round 365). */
   const holds = $derived({ plants: collection.accessions.length, batches: collection.sowings.length });
-  const settled = $derived(backupReminder.known && example.settled && estimateRead);
+  /** Sizes this site's rounding changed (round 413), read once from the log of the few lines that could hold one; the list waits for it as for the other notices. */
+  let rounded = $state.raw<RoundedSize[]>([]), roundedRead = $state(PAGE_IN_DEMO), roundedAsked = false;
+  $effect(() => {
+    if (!collection.ready || PAGE_IN_DEMO || roundedAsked) return;
+    roundedAsked = true;
+    void untrack(findRoundedSizes).then((x) => { rounded = x; }, () => {}).finally(() => { roundedRead = true; });
+  });
+  const settled = $derived(backupReminder.known && example.settled && estimateRead && roundedRead);
   $effect(() => {
     if (!collection.ready || (settled && namesIn)) return;
     const t = setTimeout(() => (persistWaited = true), 400);
@@ -586,8 +595,9 @@
 {#if undoMsg}<p class="small" id="imported-undone" role="status">{undoMsg}{#if undoGone}{' '}<a href="/plants/gone#gone-removed">See what was removed</a>.{/if}</p>{/if}
 {#if wantMsg}<p class="small" id="want-added" role="status">{wantMsg.text}{#if wantMsg.undo}{' '}<button class="linkish" type="button" id="want-undo" onclick={wantMsg.undo}>Undo</button>{/if}</p>{/if}
 {#if exampleMsg}<p class="small" role="status" id="example-refused">{exampleMsg}</p>{/if}
-{#if cutShort}<p class="small notice" id="import-cut-short">{openWords(cutShort)} {#if openDone(cutShort)}<button class="linkish" type="button" id="import-cut-ok" onclick={() => { markOpen(null); cutShort = null; }}>Put this away</button>{:else}<a href="/plants/import">Finish it</a>.{/if}</p>{/if}
+{#if cutShort}<p class="small notice" id="import-cut-short">{openWords(cutShort, missingAfter(cutShort, (k) => collection.heldByKey(k)))} {#if openDone(cutShort)}<button class="linkish" type="button" id="import-cut-ok" onclick={() => { markOpen(null); cutShort = null; }}>Put this away</button>{:else}<a href="/plants/import">Finish it</a>.{/if}</p>{/if}
 {#if opened && collection.accessions.length}
+{#if rounded.length}<RoundedSizes sizes={rounded} />{/if}
 {#if lastImport}
   <!-- An import undone from here for a day (round 181; the review hand-off's 75.6), asked once more before it removes anything. -->
   <p class="small notice" id="imported-undo">{importedWords(lastImport, (x) => !!collection.accession(x), localDate())}

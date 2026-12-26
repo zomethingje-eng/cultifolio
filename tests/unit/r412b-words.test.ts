@@ -62,8 +62,8 @@ it('r412b 4: light: both figures, the gap, and what is not known', () => {
 });
 
 it('r412b 5: the check an old import needs is a link to Import', () => {
-  const r = ROUNDS.find((x) => x.checkAt)!;
-  expect(r.checkAt!.href).toBe('/plants/import');
+  const r = ROUNDS.find((x) => x.checkAt?.href === '/plants/import')!;
+  expect(r.check).toContain('If you imported a spreadsheet before 24 December 2026');
   expect(ROUNDS.find((x) => x.n === 409)!.lines.join(' ')).toContain("each row's warnings stand on a line of their own under its heading");
 });
 

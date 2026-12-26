@@ -117,6 +117,20 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 413,
+    date: '2026-12-26',
+    reader: 'My plants finds sizes an error of ours changed, and puts them back if you say so.',
+    check: 'If you saved a line of a plant\'s log again in inches between 4 and 26 December 2026, a size on it may have changed: 4 mm became 5.1 mm.',
+    checkAt: { href: '/plants', label: 'Open My plants', text: 'and it lists each one your log shows, with what it was. Nothing is changed unless you press.' },
+    lines: [
+      'A size, a height or a pot our rounding changed is known from the log, which keeps the value before. Each is listed on My plants, with one button to put them back and one Undo.',
+      "The counts across growers' reports need two growers for every figure, and each says how many it has. One grower's two plants are no longer a range.",
+      'An import whose page was closed names the plants whose watering, repotting or mother plant was not written.',
+      'Updating from a corrected sheet says, right over its button, whether values you changed here stay or are replaced.',
+      "On a phone, a genus's opening paragraph is three lines with \"more\", so its plants come sooner."
+    ]
+  },
+  {
     n: 412,
     date: '2026-12-26',
     reader: 'A list of one region names it on every tile, and an everyday name two plants share now shows both.',

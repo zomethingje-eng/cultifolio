@@ -164,7 +164,7 @@ describe('the counts', () => {
   it('at one, and the tiles shown only from the third', () => {
     const c = counts([posted('g1', { medium: { step: 'all', parts: ['pumice'] } })]);
     // Round 187 (65.9): a value held by one report alone is never the headline.
-    expect(c.tiles.find((t) => t.name === 'Medium')).toMatchObject({ value: null, note: 'no medium in more than one report', holding: 1, of: 1 });
+    expect(c.tiles.find((t) => t.name === 'Medium')).toMatchObject({ value: null, note: 'recorded by one grower' /* round 413 */, holding: 1, of: 1 });
     expect(SHOW_FROM).toBe(3);
   });
   it('at many, each tile counting only the reports holding its field; a tie shows both', () => {
@@ -177,10 +177,10 @@ describe('the counts', () => {
     expect(c).toMatchObject({ reports: 4, growers: 3 });
     const t = (n: string) => c.tiles.find((x) => x.name === n)!;
     // Round 187 (65.9): a tie is said as one, never headlined; Watered counts living plants, in waterings a year.
-    expect(t('Setting')).toMatchObject({ value: null, note: 'no one setting in more reports than another' });
+    expect(t('Setting')).toMatchObject({ value: null, note: 'no one setting from more growers than another' });
     expect(t('Watered')).toMatchObject({ value: '37 to 365 times a year' /* round 411: no middle */, holding: 3, of: 3, extra: { min: 37, max: 365 } });
     expect(t('Longest held')).toMatchObject({ value: 132, holding: 4 });
-    expect(t('Coldest nights come through')).toMatchObject({ holding: 1, nights: [{ c: -2, detail: 'in a greenhouse' }] }); // round 411: each listed
+    expect(t('Coldest nights come through')).toMatchObject({ holding: 1, nights: [], note: 'recorded by one grower' }); // round 413: one grower's is no count across growers
     expect(t('Lost')).toMatchObject({ value: 1, under: [{ label: 'Rot', n: 1 }] });
     expect(JSON.stringify(c)).not.toMatch(/helpful/i); // Helpful marks are in no tile
   });

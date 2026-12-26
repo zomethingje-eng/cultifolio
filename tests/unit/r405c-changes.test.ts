@@ -11,7 +11,7 @@ import { it, expect } from 'vitest';
 import { ROUNDS, byMonth } from '$lib/changes/rounds';
 
 it('r405c 1: the two short lists', () => {
-  expect(ROUNDS.filter((r) => r.check)[0].n).toBe(392);
+  expect(ROUNDS.filter((r) => r.check).slice(0, 2).map((r) => r.n)).toEqual([413, 392]);
   expect(ROUNDS.filter((r) => r.figures).map((r) => r.n)).toEqual(expect.arrayContaining([391, 395, 398, 401]));
   for (const r of ROUNDS) for (const t of [r.check, r.figures]) if (t) { expect(t).toMatch(/^[A-Z][^—!]*\.$/); expect(t.split(/\s+/).length, `round ${r.n}`).toBeLessThanOrEqual(40); }
 });

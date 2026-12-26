@@ -24,7 +24,7 @@
   h1 span { display: block; }
   /* A finger's 44 px, laid behind the three lines, so a press on one line is never the next one's. */
   h1 { isolation: isolate; }
-  h1 a { display: block; width: fit-content; position: relative; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; text-decoration-color: var(--rule); }
+  h1 a { display: block; width: fit-content; position: relative; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-skip-ink: auto; text-decoration-color: var(--rule); }
   h1 a::after { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 50%; height: var(--tap); transform: translateY(-50%); }
   h1 a:hover { text-decoration-color: currentColor; }
   /* To 1,099 px (round 396; the outside review's C 30): from 1,000 to 1,057 px the first line ran under the plant's card. */

@@ -70,7 +70,7 @@ describe('r404a 1: the order', () => {
 
 describe('r404a 2: the line', () => {
   const S = "Each record low is read at one typical spot in the species' range.";
-  const T = (there: string) => `These are plants native to ${there}, in the order of a low read anywhere in their range: at one typical spot, which can be outside ${there}.`;
+  const T = (there: string) => `These are plants native to ${there}, in the order of their record low. Each low is read at one typical spot in the plant's whole range, which can be outside ${there}.`;
   it('the words', () => {
     expect(lowOrderWords([], false, 0, 5)).toBe(S);
     expect(lowOrderWords(['Angola'], false, 312, 900)).toBe(`${T('Angola')} The 312 that read warm or rest on fewer than 12 records come after the others.`);

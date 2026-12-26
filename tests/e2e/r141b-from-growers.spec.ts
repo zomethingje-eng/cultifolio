@@ -93,7 +93,7 @@ test('r141b 2: one report: the sentence, the card, the guide and "How this works
   await expect(page.locator('#growers-count')).toContainText('1 report from 1 grower.');
   await expect(page.locator('#growers-count')).toContainText('Counts across growers appear here from the third grower.');
   // Round 411: one account is said to be one; the card near the top says what the report does, in the server's page.
-  await expect(page.locator('#growers-one')).toHaveText("One grower's account. Another may do the opposite.");
+  await expect(page.locator('#growers-one')).toHaveText("One grower's account. Another may do otherwise.");
   await expect(page.locator('#growers-card')).toContainText('1 report on this plant.');
   await expect(page.locator('#growers-card .gthree li')).toHaveText(['In a greenhouse · held 3 years · alive when written · from their record A deep pot of pumice and grit.']);
   expect(await (await request.get(`/species/${SLUG}`)).text()).toContain('A deep pot of pumice and grit.</span>');
@@ -125,9 +125,11 @@ test('r141b 3: three or more: the tiles say what they count; a withdrawn address
   await expect(tiles).toContainText('Watered, living plants');
   // Round 411: the least and the most, and no middle; the reports stand before the counts.
   await expect(page.locator('#tile-watered')).toContainText('18 to 30 times a year');
-  await expect(page.locator('#tile-watered')).toContainText('in 2 records');
+  await expect(page.locator('#tile-watered')).toContainText('by 2 growers');
   await expect(page.locator('#growers-one')).toHaveCount(0);
-  await expect(page.locator('#tile-coldest li')).toHaveText(['−3.0 °C in a greenhouse, roots dry, unharmed · its report']);
+  // Round 413: a tile needs two growers; one grower's coldest night stands in that grower's report.
+  await expect(page.locator('#tile-coldest')).toContainText('Recorded by one grower');
+  await expect(page.locator('#tile-coldest li')).toHaveCount(0);
   expect(await page.locator('#growers-tiles').evaluate((t) => [...document.querySelectorAll('.growers .rc')].every((c) => !!(c.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)))).toBe(true);
   await expect(tiles).toContainText('1 from memory'); // the loss, from memory, counted apart under the tiles that hold it
   await expect(tiles).toContainText('Lost');

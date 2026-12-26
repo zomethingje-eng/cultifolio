@@ -35,7 +35,7 @@ describe('the single-tap check covers every <details> in the source', () => {
     const unreached = DISCLOSURES.filter((d) => d.unreached);
     // Round 214: More's two disclosures, drawn only before the page starts, are pressed by r214b.
     // Round 273: Growers' three, drawn once a report is live, are pressed by r273b 1 after it posts one.
-    expect(unreached.map((d) => d.sel)).toEqual(['details.bardet', 'details.tabdet', 'details#growers-pick', 'details#growers-frommem', 'details#growers-how', 'details#evidence-fold[open]', 'details#lit-other', 'details#six-cold', 'details.updfold', '.updpick li > details.updfold', '.updpick > details.updfold', '#frost-nocold', 'details.sfold:not(.opener)', 'details.sfold.opener', '#clock-ahead details', 'details.orow', 'details.terms-closed']); // round 327: details#lists-asked is pressed on the fixture read's page; round 358: the six figures' workings, drawn only before the script runs
+    expect(unreached.map((d) => d.sel)).toEqual(['details.bardet', 'details.tabdet', 'details#growers-pick', 'details#growers-frommem', 'details#growers-how', 'details#evidence-fold[open]', 'details#lit-other', 'details#six-cold', '#sizes-rounded details', 'details.updfold', '.updpick li > details.updfold', '.updpick > details.updfold', '#frost-nocold', 'details.sfold:not(.opener)', 'details.sfold.opener', '#clock-ahead details', 'details.orow', 'details.terms-closed']); // round 327: details#lists-asked is pressed on the fixture read's page; round 358: the six figures' workings, drawn only before the script runs
     for (const d of unreached) expect(d.unreached!.length).toBeGreaterThan(40);
   });
   it('the spec presses every listed disclosure through the list', () => {
