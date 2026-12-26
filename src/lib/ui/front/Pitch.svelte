@@ -34,7 +34,8 @@
   .frontwhat { margin: 14px 0 0; font-size: 1.125rem; line-height: 1.5; color: var(--ink2); max-width: 40rem; }
   @media (max-width: 640px) {
     .frontpitch { padding: 14px 0 6px; }
-    .frontkick { font-size: 0.6875rem; max-width: 20rem; }
+    /* 17rem: out of capitals (round 417) the line is 290 px in the web face and 309 to 322 in the others, so 20rem was one line or two. */
+    .frontkick { font-size: 0.6875rem; max-width: 17rem; text-wrap: balance; }
     /* Each part one line: 13.8em at the longest, sized to the screen so it keeps 7% of its box free in every face. */
     h1 { font-size: min(1.75rem, calc((100vw - 47px) * 0.066)); margin-top: 6px; }
     /* Four lines' room, whether a face sets the last word on the third or the fourth, so nothing under it moves. */

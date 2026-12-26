@@ -17,7 +17,7 @@ and the reviewer's reply 114. One round, one push, on top of round 416. No figur
    stood on a cream band between two grey ones; in grey it would run into both, so its band is white. A report keeps the rule at its left:
    it marks a grower's own words.
 
-First screens, before and after: the front page's plant card begins at 526 px on a phone (543), 84 px on a computer (84); a species
+First screens, before and after: the front page's plant card begins at 543 px on a phone (543), 84 px on a computer (84); a species
 page's six figures at 588 and 469 (the same); Ohio's first row of names ends at 762 px
 (786 in round 416): the longer sentences take one more line where a region's name is long, so the head's table and link give back 24 px on
 a phone.
@@ -60,6 +60,12 @@ Round 255's trial table quoted 4,983 of its sentences, and `size-lib.ts` said ea
 "All rights reserved" and 29 have another mark or none. The trial's table is on the PC alone. Every sentence was looked for in the repository's
 4,402 text files, in its species' page file and in that species' file of the Zenodo deposit of 24 December: none is in any. The reader now refuses a text whose own
 citation is not marked [CC BY], and the line says so. No page changes.
+
+## What GitHub's machines found (8407a44d, not a pass)
+
+r360b 6 and r69p P4 in WebKit: out of capitals, the line over the front page's headline was one line in the web face and two before it
+arrived, and what follows moved 17 px. On a phone it is held to 17rem, two lines in every face, as it was. The PC's run had not had these
+two files in WebKit.
 
 ## A test that passed on its retry
 
