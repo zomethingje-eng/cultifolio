@@ -14,8 +14,9 @@ import { temp, rain, type Units } from '$core/units';
 import { isPartSea } from '$core/extremes';
 
 /** The pair (UX-5 part 3, item 7): fixed, as the lead species is. Round 396 (the reviewer's reply 100): Rhipsalis baccifera, for
- *  Astrophytum asterias, whose climate is read from 7 records; no example rests on fewer than 12 (r396d). */
-export const FRONT_PAIR = ['rhipsalis-baccifera', 'copiapoa-cinerea'] as const;
+ *  Astrophytum asterias, whose climate is read from 7 records; no example rests on fewer than 12 (r396d). Round 415 (its reply 111):
+ *  Opuntia basilaris for Copiapoa cinerea, whose rain reads high: no example carries a mark on a figure it prints. */
+export const FRONT_PAIR = ['rhipsalis-baccifera', 'opuntia-basilaris'] as const;
 
 /** One species' five figures, in °C and mm; null where its page shows none. */
 export type PairSide = {

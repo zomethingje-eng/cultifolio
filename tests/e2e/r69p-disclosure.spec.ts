@@ -57,6 +57,12 @@ const setups: Record<string, (page: Page) => Promise<Page>> = {
     await page.click('#imp-check'); await expect(page.locator('#imp-columns')).toBeVisible();
     return page;
   },
+  regions: async (page) => { await page.goto('/region'); await ready(page); return page; },
+  'regions-list': async (page) => {
+    await setups.regions(page);
+    await page.locator('details.wherelist').evaluate((d) => { (d as HTMLDetailsElement).open = true; });
+    return page;
+  },
   // Round 204: a genus page's lens, for a collection with a plant growing.
   lens: async (page) => {
     await page.goto('/plants'); await ready(page);

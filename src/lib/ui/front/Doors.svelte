@@ -72,11 +72,11 @@
     </div>
   </div>
   <div class="grp">
-    <div class="gh"><h3>I am choosing a plant</h3><p>Find plants by the place they come from, or by a habitat like yours.</p></div>
+    <div class="gh"><h3>I am choosing a plant</h3><p>Find plants by the place they come from, or by a habitat like yours. Or start with what is <a href="/region#where" id="front-native">native where you live</a>.</p></div>
     <div class="ds">
       <a class="d" href="/browse">
         <span class="pic" aria-hidden="true">{#each groups.slice(0, 3) as g (g.label)}<span class="row"><span>{g.label}</span><span>{n(g.n)}</span></span>{/each}</span>
-        {@render door('Find plants by place or habitat', `Filter ${n(total)} species by record low, rain, season or region. ${regions != null && families != null ? `${n(regions)} regions, ${n(families)} families, a map, a spreadsheet.` : 'A map, a spreadsheet.'}`, `Filter ${n(total)} species by cold, rain or region.`)}
+        {@render door('Find plants by place or habitat', `Filter ${n(total)} species by record low, rain, season or region. ${regions != null && families != null ? `${n(regions)} regions, ${n(families)} families, a map, a spreadsheet.` : 'A map, a spreadsheet.'}`, 'What is native where you live, or by cold, rain or region.')}
       </a>
       <a class="d" id="front-pair-compare" href={pair ? pairHref(pair[0].slug, pair[1].slug) : '/compare'}>
         <span class="pic two" aria-hidden="true">{#if pair}{#each pair as p (p.slug)}<span><span class="sci"><SpeciesName name={p.name} /></span><span>{p.coldRecord != null ? `${t(p.coldRecord)} record low${lowTail(null, p.seaLand != null)}` : ''}</span><span>{rain(p.rainMm, u)} of rain a year{rainTail(p.rainHigh)}</span></span>{/each}{@render figsrc()}{/if}</span>

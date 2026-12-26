@@ -8,6 +8,8 @@
  *    are taken from the fifty (`exampleNames`);
  * 3. the plant under the search, Welwitschia mirabilis, a fixed choice;
  * 4. /api/dossier says why a page gives no zone (`whyNoZone`), for few records and for a part-sea cell.
+ * 6. Round 415 (the reviewer's reply 111): no example carries a mark on a figure it prints: not "reads high" on its rain
+ *    (Copiapoa cinerea's stood in the pair), nor "reads warm" on its record low, where the corpus is on this PC.
  * On 47006675: 1 FAILED on astrophytum-asterias, 2 on the species of 11 records.
  */
 import { whyNoLow } from '$lib/ui/grow/no-low';
@@ -39,6 +41,13 @@ describe('r396d: no example rests on few records', () => {
     const by = new Map(ix.map((e) => [e.slug, e.rec ?? 0]));
     for (const s of EXAMPLES) expect(by.get(s), s).toBeGreaterThanOrEqual(FEW_RECORDS);
   });
+  it.skipIf(!existsSync('static/s/v3/index.json'))('6. no example carries a mark on a figure it prints, where the corpus is here', () => {
+    const ix = JSON.parse(readFileSync('static/s/v3/index.json', 'utf8')) as Array<{ slug: string; wet?: 1; sea?: 1 }>;
+    if (ix.length < 1000) return;
+    const by = new Map(ix.map((e) => [e.slug, e]));
+    for (const s of EXAMPLES) { expect(by.get(s)?.wet, `${s}: reads high`).toBeUndefined(); expect(by.get(s)?.sea, `${s}: reads warm`).toBeUndefined(); }
+  });
+  it('6. the pair names no species of the ground where rain reads high', () => expect(EXAMPLES).not.toContain('copiapoa-cinerea'));
   it('2. the fifty, and the search\'s examples from them', () => {
     const pool = todayPool([row('a', { rec: 11 }), row('b', { rec: 12 }), row('c')] as never);
     expect(pool.map((p) => p.slug)).toEqual(['b', 'c']);

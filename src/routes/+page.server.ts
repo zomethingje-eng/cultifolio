@@ -17,7 +17,6 @@ import { frontPicks, todayPoolOf, todaysPlant, utcDay } from '$lib/server/todays
 import { genusOf, slugify } from '$core/names';
 import { POWER_YEARS } from '$climate/power';
 import { SOURCE_COUNT } from '$lib/ui/footer-sources';
-import { regionOf } from '$lib/browse/tdwg';
 import { changedLately, latestReaders } from '$lib/changes/rounds';
 import type { PageServerLoad } from './$types';
 
@@ -115,15 +114,15 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
   const date = utcDay(day);
   const todayList = catalogue ? null : await todayPoolOf(c, platform, fetch).catch(() => null);
   const today = catalogue ? null : await todaysPlant(frontPicks([...fromDay(todayList ?? [], day).slice(0, 4), ...(todayList?.length ? [] : (startersDay ?? [])).slice(0, 4), ...(todayList?.length ? [] : featured)]), date, readLead);
-  // The search's example names: everyday names from the same list, one genus of the day's starters, and the first native
-  // region of today's plant that has a page.
+  // The search's example names: everyday names from the same list, one genus of the day's starters, and last the way to
+  // the reader's own place.
   const named = catalogue ? [] : exampleNames(todayList?.length ? todayList : (startersDay ?? []).flatMap((s) => (s.common ? [{ slug: s.slug, name: s.name, common: s.common }] : [])), day, today?.slug ?? null);
   const exGenus = (startersDay ?? featured).map((s) => genusOf(s.name)).filter((g) => !named.some((n) => genusOf(n.name) === g));
-  const exRegion = today?.regionCodes.map((code) => regionOf(code)).find((r) => !!r?.slug) ?? null;
   const examples = [
     ...named.map((n) => ({ label: n.common, href: `/species/${n.slug}` })),
     ...(exGenus.length ? [{ label: exGenus[day % exGenus.length], href: `/genus/${slugify(exGenus[day % exGenus.length])}`, sci: true }] : []),
-    ...(exRegion ? [{ label: `plants native to ${exRegion.label}`, href: `/region/${exRegion.slug}`, place: true }] : [])
+    // Round 415 (Design's reply 25): the way to the plants native to a reader's own place, where an example region stood.
+    ...(browsable ? [{ label: 'Native where you live', href: '/region#where', place: true }] : [])
   ] as Array<{ label: string; href: string; sci?: boolean; place?: boolean }>;
   const counts = browsable ? await browseCounts(c, platform, fetch).catch(() => null) : null;
   const rowsOf = (b: 'family' | 'origin' | 'genus') => (by === b && chip === 'all' ? Promise.resolve(rows.length) : catalogueRows(platform, fetch, b, 'all', c).then((r) => r.cat.rows.length, () => null));

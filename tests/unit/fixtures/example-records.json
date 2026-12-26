@@ -1,5 +1,5 @@
 {
- "read": "2026-12-24",
+ "read": "2026-12-26",
  "species": {
   "calliandra-californica": {
    "records": 516,
@@ -9,9 +9,9 @@
    "records": 126,
    "cells": 78
   },
-  "copiapoa-cinerea": {
-   "records": 146,
-   "cells": 54
+  "opuntia-basilaris": {
+   "records": 1461,
+   "cells": 1443
   },
   "pinus-caribaea": {
    "records": 134,

@@ -3,6 +3,8 @@ import { browseView, corpusOf, figuresOf, hasBrowse, countRender, canonicalSearc
 import { wholeCounts, queryString, nativeNamesOf, EMPTY } from '$lib/browse/engine';
 import { nextDoor } from '$lib/browse/neighbours';
 import { regionBySlug, regionByFormerSlug, regionOf, codeOf, lineOf, childrenOf, countriesIn, level3Of, name2001 } from '$lib/browse/tdwg';
+import KEW from '$lib/browse/kew-region-counts.json';
+import { nativeWords } from '$lib/browse/native-words';
 import { unitsFor } from '$lib/server/units';
 import type { PageServerLoad } from './$types';
 
@@ -39,6 +41,8 @@ export const load: PageServerLoad = async ({ cookies, request, params, url, plat
     parts: childrenOf(r.code).map((x) => link(x.code)),
     countries: countriesIn(r.code).map((x) => ({ name: x.name, n: w.countries.get(x.iso) ?? 0, href: `/browse${queryString({ ...EMPTY, r: [...x.regions] })}` })).filter((x) => x.n > 0),
     figures: figuresOf(answer),
+    // Round 415: how many species Kew lists as native here (scripts/kew-region-counts.mjs), so the page says its list is not all of them.
+    native: nativeWords(r.label, (KEW.n as Record<string, number>)[r.code] ?? 0, figuresOf(answer).total),
     lens: nativeNamesOf(p, r.code),
     next: (() => {
       const n = nextDoor(r.code);

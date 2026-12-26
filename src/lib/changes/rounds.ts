@@ -117,6 +117,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 415,
+    date: '2026-12-26',
+    reader: 'Native where you live: name your state, province or country and see its plants.',
+    lines: [
+      'The front page leads to a box on the Regions page. Type "Ohio", and one press opens the plants native there.',
+      "A region's page says how many species Kew lists as native there, and how many this reference has so far.",
+      'Compare\'s first pair is now Rhipsalis baccifera and Opuntia basilaris.'
+    ]
+  },
+  {
     n: 414,
     date: '2026-12-26',
     reader: 'Rain in the north of Chile now says it reads high, because the rain gauges there catch less.',

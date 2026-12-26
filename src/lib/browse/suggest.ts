@@ -13,8 +13,8 @@ import { nearestGenus } from '$core/search';
 import { nameOrder } from './order';
 import { queryString, wholeCounts, countIn, facetsOf, EMPTY, GENUS_PAGE_MIN, type Prepared } from './engine';
 import { GROUPS, GROUP_SLUG, groupTitle, groupsTyped, LIFE_WORD } from './habitat-filters';
-import { COUNTRIES, LEVEL3, REGIONS, regionOf, regionFold, aliases, level3Of, type Country, type Region } from './tdwg';
-import { FORMER_NAMES } from '$dossier/former-names';
+import { regionOf, regionFold, level3Of } from './tdwg';
+import { placesNamed, placesOf, placeSpelt, placeCodes, type Place } from './place-names';
 import { placeSentence, type PlaceSentence } from './place-sentence';
 
 export type SuggestKind = 'combined' | 'genus' | 'family' | 'country' | 'region' | 'group' | 'life';
@@ -40,82 +40,8 @@ export const ALL_PLACES = 80;
 const fold = regionFold;
 const fmt = (n: number) => n.toLocaleString('en-GB');
 
-type Place = { kind: 'country'; c: Country } | { kind: 'region'; r: Region; via?: string };
-
-/**
- * Everyday names of countries and regions (round 184, the review hand-off's 68.28): "USA" opened Usak, a province of
- * Turkey, and "US", "UK" and "Canaries" found nothing, though "United States", "Great Britain" and "Canary Islands" did.
- * Each points at what its full name already opens: a country by its ISO code, a region by its TDWG code.
- */
-export const EVERYDAY: Readonly<Record<string, { country?: string; region?: string }>> = {
-  usa: { country: 'US' }, us: { country: 'US' }, 'u s': { country: 'US' }, 'u s a': { country: 'US' }, 'united states of america': { country: 'US' },
-  uk: { country: 'GB' }, 'u k': { country: 'GB' }, britain: { country: 'GB' },
-  canaries: { region: 'CNY' }
-};
-/** The score below which a place is one spelt as typed (its name, an everyday name or an other name of it, whole). */
-const EXACT = 1;
-const placeCodes = (pl: Place) => (pl.kind === 'country' ? [...pl.c.regions] : [pl.r.code]);
+export { EVERYDAY, placeSpelt } from './place-names';
 const placeName = (pl: Place) => (pl.kind === 'country' ? pl.c.name : pl.r.label);
-
-/**
- * The places a phrase names, the nearest first: a name spelt as typed, then one begun so, then one whose words are begun
- * or one typing error away (`regionsTyped`), then an other name of a region ("Limpopo"). A country and a region that
- * hold the same level-3 regions (Mexico, both) are one row: the region's page.
- */
-let folded: { countries: Array<[string, Country]>; regions: Array<[string, Region]>; former: Array<[string, Region]>; aliases: Array<[string, ReturnType<typeof aliases>[number]]>; labels: string[] } | null = null;
-const places = () => (folded ??= {
-  countries: [...COUNTRIES.values()].filter((c) => c.regions.length).map((c) => [fold(c.name), c]),
-  regions: [...REGIONS.values()].sort((a, b) => b.level - a.level).map((r) => [fold(r.label), r]),
-  // Round 313: a region's former name ("Yugoslavia", "Turkey") offers the region, shown under its name now.
-  former: FORMER_NAMES.flatMap(([code, name]) => { const r = regionOf(code); return r ? [[fold(name), r] as [string, Region]] : []; }),
-  aliases: aliases().filter((a) => a.regions.length <= 3).map((a) => [fold(a.name), a]),
-  labels: LEVEL3.map((r) => r.label)
-});
-/** Whether the last `placesOf` found a place spelt as typed (read straight after the call). */
-let lastExact = false;
-/** The places the last `placesOf` found spelt as typed, in its order. */
-let exactPlaces: Place[] = [];
-/**
- * Whether the words are a place spelt as typed: a country, a TDWG region, an everyday name or an other name of one,
- * whole (round 184, 68.2). The species search reads it too, so "Atacama" is never retried as the genus Atalaya.
- */
-export function placeSpelt(phrase: string): boolean {
-  placesOf(phrase);
-  return lastExact;
-}
-function placesOf(phrase: string): Place[] {
-  const f = fold(phrase);
-  lastExact = false;
-  exactPlaces = [];
-  const P = places();
-  if (f.length < 2) return [];
-  const scored: Array<{ pl: Place; score: number; order: number }> = [];
-  let order = 0;
-  const add = (pl: Place, score: number) => scored.push({ pl, score, order: order++ });
-  const every = EVERYDAY[f];
-  if (every?.country) { const c = COUNTRIES.get(every.country); if (c) add({ kind: 'country', c }, 0); }
-  if (every?.region) { const r = regionOf(every.region); if (r) add({ kind: 'region', r, via: phrase.trim() }, 0); }
-  for (const [x, c] of P.countries) if (x === f || (f.length >= 3 && x.startsWith(f))) add({ kind: 'country', c }, x === f ? 0 : 1);
-  for (const [x, r] of P.regions) if (x === f || (f.length >= 3 && x.startsWith(f))) add({ kind: 'region', r }, x === f ? 0 : 1);
-  for (const [x, r] of P.former) if (x === f || (f.length >= 3 && x.startsWith(f))) add({ kind: 'region', r }, x === f ? 0 : 1);
-  for (const name of regionsTyped(phrase, P.labels)) { const r = LEVEL3.find((x) => x.label === name); if (r) add({ kind: 'region', r }, 2); }
-  // An other name begun so only from four letters: "usa" began "Usak" (round 184, 68.28). One spelt whole is exact.
-  if (f.length >= 3) for (const [x, a] of P.aliases) if (x === f || (f.length >= 4 && x.startsWith(f))) for (const code of a.regions) { const r = regionOf(code); if (r) add({ kind: 'region', r, via: a.name }, x === f ? 0.5 : 3); }
-  scored.sort((a, b) => a.score - b.score || a.order - b.order);
-  lastExact = scored.some((x) => x.score < EXACT);
-  const out: Place[] = [];
-  const seen = new Set<string>();
-  for (const { pl, score } of scored) {
-    const set = [...placeCodes(pl).flatMap((c) => level3Of(c))].sort().join(',');
-    if (seen.has(set)) continue;
-    seen.add(set);
-    // Of a country and a region with the same regions, the region's page (it has its own figures), named as the country is.
-    const twin = pl.kind === 'country' ? scored.find((x) => x.pl.kind === 'region' && !x.pl.via && [...level3Of(x.pl.r.code)].sort().join(',') === set) : undefined;
-    out.push(twin ? twin.pl : pl);
-    if (score < EXACT) exactPlaces.push(twin ? twin.pl : pl);
-  }
-  return out.slice(0, 4);
-}
 
 /** Per table: the genera's and families' names folded, and their counts, made once. */
 const taxaHeld = new WeakMap<Prepared, { genera: string[]; families: string[]; genus: Int32Array; family: Int32Array; climate: Int32Array }>();
@@ -190,8 +116,8 @@ function kindRows(p: Prepared, text: string): Suggestion[] {
  */
 function sentenceRows(p: Prepared, s: PlaceSentence, max: number): Suggestion[] {
   const w = wholeCounts(p);
-  const found = placesOf(s.place);
-  const lead = exactPlaces.length ? [...exactPlaces] : found.slice(0, 3);
+  const { found, exact } = placesNamed(s.place, regionsTyped, 4);
+  const lead = exact.length ? exact : found.slice(0, 3);
   const out: Suggestion[] = [];
   const add = (x: Omit<Suggestion, 'place'>) => { if (x.n && !out.some((o) => o.href === x.href)) out.push({ ...x, place: true }); };
   if (s.taxon && !/\s/.test(s.taxon)) {
@@ -243,7 +169,7 @@ export function suggest(p: Prepared, q: string, max = MAX): Suggestion[] {
   if (words.length >= 2) {
     for (const [t, pl] of [[words[0], words.slice(1).join(' ')], [words[words.length - 1], words.slice(0, -1).join(' ')]] as const) {
       const taxa = taxaOf(p, t, counts, w).filter((x) => x.kind === 'family' || x.n >= 1);
-      const places = placesOf(pl);
+      const places = placesOf(pl, regionsTyped);
       if (taxa.length !== 1 || !places.length) continue;
       const tx = taxa[0];
       const made: Array<{ place: Place; n: number }> = [];
@@ -265,8 +191,8 @@ export function suggest(p: Prepared, q: string, max = MAX): Suggestion[] {
   // The whole query as one name: a genus, a family, a place. A place spelt as typed ("Tibet", "Atacama", "California")
   // comes first and no genus is guessed for it; a genus that only begins with the letters comes after it (round 184,
   // 68.2: "Tibet" opened Tibetiodes, "California" Salicornia by a guess two letters off, since Enter takes the first row).
-  const placeRows = placesOf(text);
-  const exactPlace = lastExact;
+  const placeRows = placesOf(text, regionsTyped);
+  const exactPlace = placeSpelt(text);
   const one = words.length === 1 ? taxaOf(p, words[0], counts, w, exactPlace) : [];
   const taxonRows: Suggestion[] = [];
   const placeOut: Suggestion[] = [];

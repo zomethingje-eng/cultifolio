@@ -19,7 +19,7 @@ test.use({ serviceWorkers: 'block' });
 
 test('r163a 1: a section title is an h2 at the section size; a card, a control and a chip in the one look', async ({ page }) => {
   await page.goto('/region'); await ready(page);
-  const h = page.locator('main h2#by-country.sec'); // the page's own section title (Browse's rail keeps its labels)
+  const h = page.locator('main h2#where-h.sec'); // the page's own section title (Browse's rail keeps its labels)
   await expect(h).toBeVisible();
   const got = await h.evaluate((el) => {
     const cs = getComputedStyle(el);

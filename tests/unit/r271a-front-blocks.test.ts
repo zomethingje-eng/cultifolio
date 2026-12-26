@@ -147,8 +147,8 @@ describe('r271a 2: the pair\'s figures are the species page\'s own', () => {
     expect(p.place).toBe('Tamaulipas, Mexico');
   });
   it('the fixed pair, and Compare\'s address for it', () => {
-    expect(FRONT_PAIR).toEqual(['rhipsalis-baccifera', 'copiapoa-cinerea']);
-    expect(pairHref(...FRONT_PAIR)).toBe('/compare?s=rhipsalis-baccifera,copiapoa-cinerea');
+    expect(FRONT_PAIR).toEqual(['rhipsalis-baccifera', 'opuntia-basilaris']);
+    expect(pairHref(...FRONT_PAIR)).toBe('/compare?s=rhipsalis-baccifera,opuntia-basilaris');
   });
   it('a page with no habitat climate gives no side', () => {
     expect(pairSide('x', 'X', null)).toBeNull();

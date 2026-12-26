@@ -2,7 +2,7 @@
  * Compare's three pairs (round 273; UX-5 5.3): an empty /compare offers "Or start with a pair", each two species and the
  * one figure that sets them apart. The figures are read from each species' own page as it is now, never written here.
  *
- * The first is the front page's pair (UX-5 §3; since round 396 Rhipsalis baccifera and Copiapoa cinerea, a fixed choice like the
+ * The first is the front page's pair (UX-5 §3; since round 415 Rhipsalis baccifera and Opuntia basilaris, a fixed choice like the
  * featured species). The other two were picked by one rule, stated on /about/how#compare-pairs and in
  * docs/REVIEW-ROUND-273.md: of the species with a habitat climate, photographed eight times or more and recorded in
  * cultivation at least 100 times (the index's `grown`), two of one genus; the second pair the two whose coldest night on
@@ -17,7 +17,7 @@ import { READS_HIGH } from '$core/rain-note';
 
 export type PairBy = 'rain' | 'low';
 export const COMPARE_PAIRS: ReadonlyArray<{ a: string; b: string; group: string; by: PairBy }> = [
-  { a: 'rhipsalis-baccifera', b: 'copiapoa-cinerea', group: 'Two cacti', by: 'rain' },
+  { a: 'rhipsalis-baccifera', b: 'opuntia-basilaris', group: 'Two cacti', by: 'rain' },
   { a: 'pinus-caribaea', b: 'pinus-sibirica', group: 'Two pines', by: 'low' },
   { a: 'calliandra-californica', b: 'calliandra-trinervia', group: 'Two calliandras', by: 'rain' }
 ];
