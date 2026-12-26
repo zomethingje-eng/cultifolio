@@ -82,15 +82,16 @@
   .n { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
   .note { margin: 8px 0 0; font-size: var(--fs-sm); color: var(--mut); max-width: 80ch; }
   .wherelist { margin-top: 6px; }
-  .wherelist > summary { display: flex; align-items: center; width: fit-content; color: var(--link); font-size: var(--fs-ui); }
+  .wherelist > summary { display: flex; align-items: center; gap: 8px; width: fit-content; color: var(--link); font-size: var(--fs-ui); list-style: none; }
+  .wherelist > summary::-webkit-details-marker { display: none; }
   .countries { columns: 4 220px; column-gap: 32px; margin-top: 8px; font-size: var(--fs-ui); }
   .countries li { border-top: 1px solid var(--rule2); break-inside: avoid; }
   .countries li:not(:has(details)) { display: flex; gap: 8px; align-items: center; min-height: 32px; }
   .countries li a { flex: 1; min-width: 0; }
   .wherein > summary { display: flex; align-items: center; gap: 8px; min-height: 32px; list-style: none; }
   .wherein > summary::-webkit-details-marker { display: none; }
-  .wherein > summary::before { content: '›'; content: '›' / ''; color: var(--accent); font-weight: 600; }
-  .wherein[open] > summary::before { transform: rotate(90deg); }
+  .wherelist > summary::before, .wherein > summary::before { content: '›'; content: '›' / ''; color: var(--accent); font-weight: 600; }
+  .wherelist[open] > summary::before, .wherein[open] > summary::before { transform: rotate(90deg); }
   .wherein > summary .n { margin-left: auto; }
   .wherein > ul { padding-left: 16px; }
   @media (max-width: 899px), (pointer: coarse) { .countries li:not(:has(details)), .wherein > summary { min-height: var(--tap); } .countries li:not(:has(details)) a { min-height: var(--tap); display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; } }

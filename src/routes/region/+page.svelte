@@ -61,5 +61,6 @@
   .foot { margin-top: 24px; padding-top: 10px; border-top: 1px solid var(--rule); }
   @media (max-width: 899px) { .l3 li a { min-height: 44px; display: flex; align-items: center; } .h1 { font-size: 1.75rem; } }
   /* Round 186 (the review hand-off's 71.11): on any touch screen every region's link is a 44 px row, the headings' too. */
+  @media (max-width: 899px), (pointer: coarse) { .l3 li { align-items: center; } }
   @media (pointer: coarse) { .l3 li a { min-height: 44px; display: flex; align-items: center; } .l2 a, .sec a { display: inline-flex; align-items: center; min-height: 44px; } }
 </style>
