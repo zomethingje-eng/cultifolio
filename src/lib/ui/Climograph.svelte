@@ -14,13 +14,14 @@
    * `ask`: the year can be moved and the reader has not said where they grow (round 380; the reviewer's reply 91): the
    * button is drawn, and pressing it asks which hemisphere before it shows anyone's months but the habitat's.
    */
-  let { climate, id = 'climograph', name, south = null, shift = 0, ask = false }: { climate: ClimoInput; id?: string; name?: string; south?: boolean | null; shift?: number; ask?: boolean } = $props();
-  let mine = $state(true);
+  let { climate, id = 'climograph', name, south = null, shift = 0, ask = false, own = false }: { climate: ClimoInput; id?: string; name?: string; south?: boolean | null; shift?: number; ask?: boolean; /** Round 409: the reader last chose the habitat's own months. */ own?: boolean } = $props();
+  let picked = $state<boolean | null>(null); // this chart's own switch, once pressed
+  const mine = $derived(picked ?? !own);
   let asking = $state(false);
   /** Once answered here, the button stays: a reader in the habitat's own hemisphere has their answer in the line beside it. */
   let kept = $state(false);
-  const press = () => { if (ask) asking = !asking; else mine = !mine; };
-  const answered = () => { asking = false; kept = true; mine = true; document.getElementById(`${id}-mym`)?.focus(); };
+  const press = () => { if (ask) asking = !asking; else picked = !mine; };
+  const answered = () => { asking = false; kept = true; picked = true; document.getElementById(`${id}-mym`)?.focus(); };
   const by = $derived(mine ? shift : 0);
   const cin = $derived(by ? { ...climate, months: inMyMonths(climate.months, by), p10: inMyMonths(climate.p10, by), p90: inMyMonths(climate.p90, by) } : climate);
   const calendar = $derived(mine && !ask && !shift && kept && south != null ? `Your months and the habitat's, ${south ? 'southern' : 'northern'} hemisphere` : by && south != null ? `Your months, ${south ? 'northern' : 'southern'} hemisphere: the habitat's moved by six` : `Habitat months${south == null ? '' : `, ${south ? 'southern' : 'northern'} hemisphere`}`);

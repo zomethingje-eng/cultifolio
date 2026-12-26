@@ -99,14 +99,17 @@ describe('the species page cache (round forty-three, 3)', () => {
     // a browser language is read into the units before the key is made, so en-US is the `us` copy above, not a sixth
     const us = await handle({ event: w.event('/species/copiapoa-cinerea', {}, { 'accept-language': 'en-US' }), resolve: () => w.page() } as never);
     expect(us.headers.get('x-cultifolio-page')).toBe('held');
+    // and one who last chose the habitat's own months, on either side (round 409)
+    const own = await handle({ event: w.event('/species/copiapoa-cinerea', { 'cultifolio.hemi': 'sh' }), resolve: () => w.page() } as never);
+    expect(own.headers.get('x-cultifolio-page')).not.toBe('held');
     // a query the page never reads, and a hemisphere cookie that is neither value, share the plain copy rather than minting one
     const x = await handle({ event: w.event('/species/copiapoa-cinerea?x=1&check=5'), resolve: () => w.page() } as never);
     expect(x.headers.get('x-cultifolio-page')).toBe('held');
     const odd = await handle({ event: w.event('/species/copiapoa-cinerea', { 'cultifolio.hemi': 'x&u=us' }), resolve: () => w.page() } as never);
     expect(odd.headers.get('x-cultifolio-page')).toBe('held');
-    expect(w.renders()).toBe(3);
+    expect(w.renders()).toBe(4);
     await Promise.all(w.waited);
-    expect(w.store.size).toBe(3);
+    expect(w.store.size).toBe(4);
   });
   it('a page reached by an old name (`?was=`) is rendered every time and never stored: the query is anyone\'s to write, and each spelling minted a copy (round forty-nine, 2)', async () => {
     const w = world();

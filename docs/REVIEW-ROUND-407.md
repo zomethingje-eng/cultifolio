@@ -1,5 +1,7 @@
 # Round 407: the plants first on a genus and a region, Compare's months, the phone's bar in sight (25 December 2026)
 
+**Live 25 December 2026, 23:34 UTC** (6:34 pm Eastern): main 0ef5ebd5, version 719c101b-3552-4660-814e-97fc8d2704b4, live check 27 of 27, corpus 21e0746c5f955fb3 unchanged. GitHub's strict pass, 18 jobs, no retry.
+
 Design's reply 22, its items 3, 4 and 5. (Items 1 and 2, the growers' report form, are round 406.)
 
 ## Genus and region pages

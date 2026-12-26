@@ -68,7 +68,7 @@ test('r374b 4: the comparison inside the span and outside it, the box within a l
 test('r374b 5: Compare gives the span under the figure @files', async ({ page }) => {
   await page.goto('/compare?s=copiapoa-cinerea,copiapoa-humilis'); await ready(page);
   await expect(page.getByText('4 to 9\u00a0°C', { exact: true })).toBeVisible();
-  await expect(page.getByText('under each figure, what its typical places read')).toHaveCount(1);
+  await expect(page.getByText('Under each figure: what its typical places read.')).toHaveCount(1);
   expect(await fits(page)).toBe(true);
 });
 

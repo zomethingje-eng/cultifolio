@@ -31,8 +31,8 @@
   import HemiChoice from '$lib/ui/HemiChoice.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[]; south?: boolean } | null;
-  let { months, p10, p90, lat, shift = 0, ask = false, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, records = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom }: {
-    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; /** Round 380: the year can be moved and the reader has not said where they grow. */ ask?: boolean; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; /** Round 395: the records the climate rests on, said with its lows where they are few. */ records?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
+  let { months, p10, p90, lat, shift = 0, ask = false, own = false, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, records = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom }: {
+    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; /** Round 380: the year can be moved and the reader has not said where they grow. */ ask?: boolean; /** Round 409: the reader last chose the habitat's own months. */ own?: boolean; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; /** Round 395: the records the climate rests on, said with its lows where they are few. */ records?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
     /** Round 299: the lens bus's count when the page started. The panel's code arrives after the page's (Late.svelte), so
      *  a "Month by month on the year's charts" pressed before it is a send this panel has not seen, and is shown as it
      *  arrives (the coordinator's condition 3). Absent, the count at the panel's own start, as before. */
@@ -71,7 +71,7 @@
     ro.observe(el);
     return () => ro.disconnect();
   });
-  let mine = $state(true);
+  const mine = $derived(!own);
   /**
    * Round 380 (the reviewer's reply 91): with no location or hemisphere said the charts are in the habitat's own months, and
    * "My months" asks which hemisphere before it moves them. The two buttons stay once drawn, so an answer that moves
@@ -80,8 +80,8 @@
   let asking = $state(false);
   let kept = $state(false);
   $effect(() => { if (ask) kept = true; });
-  /** Round 407: the choice is kept (`site.setMonths`), and Compare opens in it. */
-  const choose = (m: boolean) => { mine = m; siteStore.setMonths(m ? 'mine' : 'habitat'); };
+  /** Round 407: the choice is kept (`site.setMonths`), and Compare opens in it; round 409: so does the next species page. */
+  const choose = (m: boolean) => { siteStore.setMonths(m ? 'mine' : 'habitat'); };
   const pressMine = () => { if (ask) asking = !asking; else choose(true); };
   const answered = () => { asking = false; choose(true); document.getElementById('yp-mine')?.focus(); };
   /** The 10th–90th span is shown only where it differs from the median, as the month table showed it (rounds 61 to 117). */
@@ -140,7 +140,7 @@
     void readSite(c).then((r) => { if (!gone) siteData = r; });
     return () => { gone = true; };
   });
-  $effect(() => { if (lens !== 'none' && lens !== 'species') mine = true; });
+  $effect(() => { siteStore.held = lens !== 'none' && lens !== 'species'; return () => { siteStore.held = false; }; });
 
   /**
    * The views that read the reader's spaces (round 127; SPECIES 20): Greenhouse, Windowsill, Under lights. A space's kind

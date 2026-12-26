@@ -45,6 +45,8 @@ class SiteStore {
   hemi = $state<Hemi | null>(null);
   /** Theirs, unless they last chose the habitat's. */
   months = $state<Whose>('mine');
+  /** A comparison open on a species page is drawn in the reader's own months while it is open, whatever they chose (round 409). */
+  held = $state(false);
   loaded = $state(false);
   load() {
     if (this.loaded || !browser) return;
@@ -66,8 +68,8 @@ class SiteStore {
     if (sampleTab()) return; // the hemisphere cookie is the device's: never written from the sample (round sixty-one; the records review, 17)
     try {
       const v = s ? s.lat < 0 ? 's' : 'n' : this.hemi;
-      const put = (path: string, on: boolean) => { document.cookie = `cultifolio.hemi=${on ? v : ''}; path=${path}; max-age=${on ? 31536000 : 0}; samesite=lax${secureAttr()}`; };
-      put('/species', !!v);
+      const put = (path: string, on: boolean, own = '') => { document.cookie = `cultifolio.hemi=${on ? v + own : ''}; path=${path}; max-age=${on ? 31536000 : 0}; samesite=lax${secureAttr()}`; };
+      put('/species', !!v, this.months === 'habitat' ? 'h' : ''); // round 409: and whose months, since the page reads the side for more than its charts
       // Round 407: Compare's own copy, there only while its months are the reader's: with none the server draws each
       // habitat's own, so the page is in the calendar last chosen from its first paint, either way.
       put('/compare', !!v && this.months === 'mine');
@@ -95,7 +97,7 @@ class SiteStore {
     writeSetting(HEMI_KEY, 'collection', h);
     this.writeCookie(this.current);
   }
-  /** Whose months, as last chosen: kept on this device, and in Compare's copy of the cookie. */
+  /** Whose months, as last chosen: kept on this device, and in both copies of the cookie. */
   setMonths(w: Whose) {
     this.months = w;
     writeSetting(MONTHS_KEY, 'device', w);

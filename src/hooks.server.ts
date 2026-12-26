@@ -1,6 +1,7 @@
 import { type Handle, type HandleFetch, type HandleServerError, type RequestEvent } from '@sveltejs/kit';
 import { hasBrowse } from '$lib/browse/load.server';
 import { unitsFor } from '$lib/server/units';
+import { HEMI_VALUES, readHemi } from '$lib/ui/cookie';
 import { building, version } from '$app/environment';
 import { corpusNow } from '$lib/server/dossiers';
 import { catalogueRows, homeWindow, byOf, chipOf } from '$lib/server/catalogue';
@@ -172,7 +173,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     const c = event.platform?.caches?.default;
     const corpus = c ? (await corpusNow(event.platform, event.fetch).catch(() => undefined /* the corpus not read: no key to drop, the copy lives out its minute */))?.corpus : undefined;
     if (!c || !corpus) return;
-    await Promise.all(['metric', 'us'].flatMap((u) => ['', 'n', 's'].map((h) => c.delete(new Request(`https://cache.cultifolio/page?v=${encodeURIComponent(version)}&c=${encodeURIComponent(corpus)}&p=${encodeURIComponent(page)}&q=&u=${u}&h=${h}`)).catch(() => false /* a copy not dropped lives out its minute */))));
+    await Promise.all(['metric', 'us'].flatMap((u) => ['', ...HEMI_VALUES].map((h) => c.delete(new Request(`https://cache.cultifolio/page?v=${encodeURIComponent(version)}&c=${encodeURIComponent(corpus)}&p=${encodeURIComponent(page)}&q=&u=${u}&h=${h}`)).catch(() => false /* a copy not dropped lives out its minute */))));
   };
   const policy = (r: Response) => {
     r.headers.set('referrer-policy', 'no-referrer');
@@ -196,10 +197,10 @@ export const handle: Handle = async ({ event, resolve }) => {
   if (cache && held) {
     // The key carries everything the rendering reads from the request, and nothing else: the build (a page held across a
     // deploy named chunks that were gone, round forty-nine, 2), the path, the queries the page reads, the units, and
-    // (where the page reads it) the hemisphere cookie as one of its two values. A query the page never reads (`?x=1`,
+    // (where the page reads it) the hemisphere cookie as one of its four values. A query the page never reads (`?x=1`,
     // a tracking tag, a check's timestamp, the search typed into `?q=`) is the same page, so it shares the copy rather
     // than minting one.
-    const hemi = held.hemi ? event.cookies.get('cultifolio.hemi') : undefined;
+    const hemi = held.hemi ? readHemi(event.cookies.get('cultifolio.hemi')).key : '';
     // One load for the whole request: the key's corpus, the home query's rows and the page's own load all read it, where
     // each loaded on its own and a refresh between them stored one corpus's page under the other's id (round fifty-nine;
     // three reviews). A load that fails leaves the page to load for itself, unheld.
@@ -208,7 +209,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     if (q !== null) {
       // And the corpus: a page held across an upload showed the old corpus for its minute (round fifty-two, 5).
       const corpus = event.locals.corpus!.corpus;
-      key = new Request(`https://cache.cultifolio/page?v=${encodeURIComponent(version)}&c=${encodeURIComponent(corpus)}&p=${encodeURIComponent(path)}&q=${encodeURIComponent(q)}&u=${unitsFor(event.cookies, event.request)}&h=${hemi === 'n' || hemi === 's' ? hemi : ''}`);
+      key = new Request(`https://cache.cultifolio/page?v=${encodeURIComponent(version)}&c=${encodeURIComponent(corpus)}&p=${encodeURIComponent(path)}&q=${encodeURIComponent(q)}&u=${unitsFor(event.cookies, event.request)}&h=${hemi}`);
       // A cache that fails to answer is a page rendered, not a 500 (round forty-nine, 2).
       const hit = await cache.match(key).catch(() => undefined);
       if (hit) {

@@ -115,6 +115,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 409,
+    date: '2026-12-26',
+    reader: 'The months you last chose, yours or the habitat\'s own, are the ones the next species page opens in.',
+    lines: [
+      'Choose "Its months" on one species page, or each habitat\'s own on Compare, and the next species page opens so too. It says whose months it shows, and "My months" gives you yours back.',
+      'On Compare, what a row\'s figures need said stands on its own line under the row\'s heading.',
+      'On a phone, a genus or region page says its count once less, so its plants start higher.'
+    ]
+  },
+  {
     n: 407,
     date: '2026-12-25',
     reader: "A genus's and a region's page show their plants first, and Compare can draw the year in your months.",

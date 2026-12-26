@@ -1,5 +1,7 @@
 # Round 406: a report is two questions and Post, and its title says only what the grower said (25 December 2026)
 
+**Live 25 December 2026, 23:34 UTC** (6:34 pm Eastern): main 0ef5ebd5, version 719c101b-3552-4660-814e-97fc8d2704b4, live check 27 of 27, corpus 21e0746c5f955fb3 unchanged. GitHub's strict pass, 18 jobs, no retry.
+
 Design's reply 22, items 1 and 2. The site had no reports, and the form asked about 21 things over several screens before its last box. A report's title set the years a plant had been held beside the setting chosen today, "windowsill, eleven years", with "Alive at 11 years" above it, though nobody had said where it spent them.
 
 ## The form

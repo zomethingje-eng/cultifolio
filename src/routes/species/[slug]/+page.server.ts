@@ -22,6 +22,7 @@ import { holdsTheName } from '$core/search';
 import { genusOf, slugify, canonicalSynonym, ranksClash } from '$core/names';
 import { isPageId, type PageId } from '$core/page-id';
 import { hybridOf, signedName, withKewLinks } from '$core/hybrids';
+import { readHemi } from '$lib/ui/cookie';
 import { unitsFor } from '$lib/server/units';
 import { englishNames, shownNames, generaOf, mergedNamesOf, wikiOf } from '$dossier/index-entry';
 import { addressGenus } from '$lib/ui/ref/notes';
@@ -424,6 +425,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     ...(spot.ground ? { ground: { html: (photo ? groundPhotoHtml(d) : '') + (spot.ground.html ? `<div class="glines">${spot.ground.html}</div>` : '') + spot.ground.foot, photo: !!photo, closed: spot.ground.closed, index: spot.ground.index } } : {})
   };
   const rlv = redListView(redList, { prediction: d.risk?.status === 'ok', cites: !!d.cites && ['ok', 'none', 'undecided'].includes(d.cites.status) });
+  const hemi = readHemi(cookies.get('cultifolio.hemi'));
   return {
     /** Round 388: the top bar's trail, the page's family and genus, each its browse page (round 184), and its name. Named here, so
      *  the server draws the bar as it stays; set by the page as it started, it pushed the search field aside. */
@@ -478,7 +480,9 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     range: rangeSaid(d.distribution.native.map((r) => unitName(r.name)), d.distribution.kew),
     units: unitsFor(cookies, request),
     // The grower's hemisphere, when their site has been saved on this device: seeds the months before the site store loads.
-    hemiLat: cookies.get('cultifolio.hemi') === 's' ? -1 : cookies.get('cultifolio.hemi') === 'n' ? 1 : null,
+    hemiLat: hemi.lat,
+    /** Round 409: the reader last chose each habitat's own months. */
+    ownMonths: hemi.own,
     d: sent,
     genusRecord,
     siblings,

@@ -245,7 +245,7 @@
   {:else}{@render rail()}{/if}
 
   <div class="main">
-    <div class="head">
+    <div class="head" class:said={!heading}>
       {#if heading}<h1 class="count"><span class="num">{fmt(view.total)}</span> species</h1>{:else}<h2 class="count" tabindex="-1"><span class="num">{fmt(view.total)}</span> species</h2>{/if}
       <p class="title">{view.title}</p>
     </div>
@@ -460,6 +460,9 @@
   .fixes li { border-top: 1px solid var(--rule2, var(--rule)); padding: 7px 0; display: flex; gap: 10px; }
   .foot { margin: 22px 0 0; padding-top: 10px; border-top: 1px solid var(--rule); font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
   .sci, .bv :global(.sciname) { font-family: var(--serif); }
+  /* Round 409 (Design's reply 23): on a phone the bar right above says the same count, and the page's own heading the rest: the
+     heading is kept for a screen reader and for the focus "Show all" gives it. On paper the bar is not printed, so it shows. */
+  @media screen and (max-width: 899px) { .head.said { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
   @media (max-width: 899px) {
     .bv { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 8px; }
     .phonebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; position: sticky; top: var(--bar-h, 0px); z-index: 5; background: var(--bg); padding: 6px 0; border-bottom: 1px solid var(--rule); }

@@ -326,18 +326,20 @@
     <!-- Round 369 (Design's hand-off of 22 December, stage 7): the five figures lead the table, in the species page's names
          (PAIR_ROWS). Round 370 (Design's reply 6, the reviewer's reply 78): each names its source and is marked by the fixed
          rules, and holds the working of the older row that gave the same figure again, which is gone. -->
-    {#snippet warm()}{' '}<span class="kinds">not marked: {seaCols > 1 ? 'some of these read' : 'one of these reads'} warm</span>{/snippet}
+    <!-- Round 409 (Design's reply 23): what a row's figures need said stands on its own line under its heading, a sentence each;
+         in the heading the notes ran on from the source and from each other. -->
+    {#snippet notes(span: boolean, warm: boolean, kinds: boolean)}{#if span || warm || kinds}<span class="notes">{#if span}Under each figure: what its typical places read.{/if}{#if warm}{' '}Not marked as differing: {seaCols > 1 ? 'some of these read' : 'one of these reads'} warm.{/if}{#if kinds}{' '}Figures of different kinds, not compared.{/if}</span>{/if}{/snippet}
     {#each PAIR_ROWS as r (r.key)}
       {@const works = cols.map((c) => ({ c, t: working(r.key, c) })).filter((x) => x.t)}
       <div class="row pairrow {r.cls}" class:differs={differs[r.key]} role="row">
-        <div class="rowlab" role="rowheader"><span class="rl">{r.label}</span> <span class="tail"><span class="src">· {r.src}</span>{#if r.key === 'cold-typical' && pairCols.some((p) => spanOf(p?.alike))}<span class="kinds">under each figure, what its typical places read</span>{/if}{#if differs[r.key]}<span class="dif">differs</span>{:else if unmarked(r.key)}{@render warm()}{:else if r.key === 'rain' && rainKinds.size > 1}<span class="kinds">figures of different kinds, not compared</span>{/if}{#if works.length}{' '}<details class="work"><summary class="hit">Working<span class="visually-hidden">: {r.label}</span></summary>{#each works as x (x.c.d.key)}<p><i>{x.c.d.name.scientific}</i>: {x.t}.</p>{/each}</details>{/if}</span></div>
+        <div class="rowlab" role="rowheader"><span class="rl">{r.label}</span> <span class="tail"><span class="src">· {r.src}</span>{#if differs[r.key]}<span class="dif">differs</span>{/if}{#if works.length}{' '}<details class="work"><summary class="hit">Working<span class="visually-hidden">: {r.label}</span></summary>{#each works as x (x.c.d.key)}<p><i>{x.c.d.name.scientific}</i>: {x.t}.</p>{/each}</details>{/if}</span>{@render notes(r.key === 'cold-typical' && pairCols.some((p) => spanOf(p?.alike)), !differs[r.key] && unmarked(r.key), !differs[r.key] && !unmarked(r.key) && r.key === 'rain' && rainKinds.size > 1)}</div>
         {#each pairCols as p, i (cols[i].d.key)}{@const v = p ? r.cell(p, u) : null}<div class="cell fig" role="cell">{#if v}<b>{v}</b>{#if r.key === 'cold-typical' && p?.coldIsMean}{@const s = spanOf(p.alike)}<span class="alk">{p.seaLand != null ? readsWarm(p.seaLand) : s ? spanText(s, p.coldTypical, u) : cardLine(p.alike, u)}</span>{:else if r.key === 'cold-record' && p?.seaLand != null}<span class="alk">{readsWarm(p.seaLand)}</span>{/if}{:else}<span class="muted small">{p ? r.none : climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
       </div>
     {/each}
     <!-- "not used", not "set aside": what it means (round fifty-eight; the accessibility review). -->
     <div class="row" class:differs={differs.cold} role="row">
       <!-- The figure's own name, as on the species page's glance row (round sixty-one; visitor 1). -->
-      <div class="rowlab" role="rowheader">{coldKinds.has('mean') ? (coldKinds.has('night') ? 'Cold floor (1 night in 100), or coldest month, mean nightly low' : 'Coldest month, mean nightly low') : 'Cold floor (1 night in 100)'}{#if differs.cold}<span class="dif">differs</span>{:else if unmarked('cold')}{@render warm()}{:else if coldKinds.size > 1}<span class="kinds">figures of different kinds, not compared</span>{/if}</div>
+      <div class="rowlab" role="rowheader">{coldKinds.has('mean') ? (coldKinds.has('night') ? 'Cold floor (1 night in 100), or coldest month, mean nightly low' : 'Coldest month, mean nightly low') : 'Cold floor (1 night in 100)'}{#if differs.cold}<span class="dif">differs</span>{/if}{@render notes(false, !differs.cold && unmarked('cold'), !differs.cold && !unmarked('cold') && coldKinds.size > 1)}</div>
       {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if c.ex}<b>{temp(c.ex.minP01, u, 1)}</b><span>cold floor, 1 night in 100 colder at a typical spot in the range (NASA POWER)</span>{#if isPartSea(c.land)}<span class="alk">{readsWarm(c.land!)}</span>{/if}{:else if c.cold}<b>{temp(c.cold.v, u, 1)}</b><span>coldest month's mean nightly low, {c.cold.mo} (CHELSA), not a floor; {extremesWhyTag(c.d.climate.status === 'ok' ? c.d.climate.extremesStatus : null, c.d.climate.status === 'ok' && c.d.climate.extremesLapse ? lapseCause({ months: c.d.climate.months, extremes: c.d.climate.extremesLapse }) : null, u)}</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
     </div>
     <!-- Round 396 (the outside review's C 29): how high, and from how many records. -->
@@ -482,13 +484,13 @@
   .head .cell { padding: 0 0 12px; overflow: hidden; }
   .head .hero { width: 100%; aspect-ratio: 4 / 3; max-height: 240px; background: var(--sunk); } /* the box is there whether the photograph is or not, so the names line up; at most 240 px, so the first figures are on a laptop's first screen (review-w W11) */
   .head img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .rowlab .dif, .rowlab .kinds { margin-left: 8px; letter-spacing: 0.04em; text-transform: none; font-weight: 600; }
+  .rowlab .dif { margin-left: 8px; letter-spacing: 0.04em; text-transform: none; font-weight: 600; }
   .rowlab .dif { color: var(--warm-ink); }
-  .rowlab .kinds { color: var(--ink3); font-weight: 500; }
   .rowlab .src { letter-spacing: 0; text-transform: none; font-weight: 500; white-space: nowrap; }
   /* Round 371 (Design's reply 8): the source, "differs" and Working keep together, so Working ends the label's last line on every row. */
+  .rowlab .notes { display: block; margin-top: 2px; font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink3); }
   .tail { white-space: nowrap; }
-  .tail .kinds, .work p { white-space: normal; }
+  .work p { white-space: normal; }
   .work { display: inline-block; margin-left: 8px; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--ink2); }
   .work[open] { display: block; margin-left: 0; }
   .work summary { cursor: pointer; font-weight: 500; text-decoration: underline; list-style: none; }

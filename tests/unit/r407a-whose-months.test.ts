@@ -57,7 +57,7 @@ describe('r407a 3: the choice is kept', () => {
     site.setMonths('habitat');
     expect(store.get('cultifolio.months')).toBe('habitat');
     expect(last('/compare')).toMatch(/^cultifolio\.hemi=;.*max-age=0/);
-    expect(last('/species')).toMatch(/^cultifolio\.hemi=s;/); // a species page opens in the reader's months, as before
+    expect(last('/species')).toMatch(/^cultifolio\.hemi=sh;/); // round 409: a species page opens so too, and still knows the side
     site.setMonths('mine');
     expect(last('/compare')).toMatch(/^cultifolio\.hemi=s;/);
     vi.unstubAllGlobals();
