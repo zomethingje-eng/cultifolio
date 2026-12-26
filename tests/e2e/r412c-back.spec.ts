@@ -25,7 +25,8 @@ test('r412c 1: Back from Settings lands at the year, every time @phone', async (
   if (!(await section.evaluate((d) => (d as HTMLDetailsElement).open !== false))) await section.locator('> summary').click();
   await expect(page.locator('#growing-panels')).toBeAttached();
   await page.locator('#year-panel').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 300));
-  await expect.poll(async () => (await within(page)).year).toBe(300);
+  // WebKit scrolls by whole pixels: 301 there. Where it landed is what each Back is held to.
+  await expect.poll(async () => Math.abs((await within(page)).year - 300)).toBeLessThanOrEqual(1);
   const left = await within(page);
   for (const n of [1, 2, 3]) {
     await page.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<a id="r412-go" href="/settings">Settings</a>'); const a = document.getElementById('r412-go')!; a.click(); a.remove(); });

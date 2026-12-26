@@ -45,6 +45,10 @@ test('r412b 2: a region\'s code at the foot of its page @phone', async ({ page }
 
 test('r412b 3: "Yours" beside a genus\'s count, on the device alone, and nothing moves @phone', async ({ page, context }) => {
   await grower(page);
+  // The room is kept on a device the app has seen grow a plant (`cultifolio.growing`). The plant above was put straight into
+  // the store, so My plants opens it once first; without that the hint came after the paint, on an iPhone's engine alone.
+  await page.goto('/plants'); await ready(page);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('cultifolio.growing'))).toBe('1');
   let release!: () => void;
   const gate = new Promise<void>((r) => (release = r));
   await page.route(/\/api\/entries\?/, async (r) => { await gate; await r.continue(); });

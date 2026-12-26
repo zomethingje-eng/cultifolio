@@ -93,7 +93,7 @@
   .h1 { margin: 10px 0 0; font-size: 2.75rem; font-weight: 400; line-height: 1.1; }
   .h1 i, .sec i { font-family: var(--serif); }
   .sub { margin: 6px 0 0; color: var(--ink2); }
-  .yours { display: none; float: right; min-width: 5.5em; min-height: 1lh; margin-left: 12px; text-align: right; font-weight: 600; }
+  .yours { display: none; float: right; min-width: 5.5em; height: calc(1lh - 2px); white-space: nowrap; margin-left: 12px; text-align: right; font-weight: 600; } /* a set height, under one line: filled, the bold words stood a hair taller than the empty mark on an iPhone, and the second line wrapped (25 px) */
   :global(html[data-growing='1']) .yours { display: block; }
   .about { margin-top: 14px; max-width: 44rem; }
   .jump { margin: 10px 0 0; font-size: var(--fs-ui); }
