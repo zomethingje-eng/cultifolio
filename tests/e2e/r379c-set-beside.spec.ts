@@ -37,7 +37,7 @@ const KINDS: Array<[string, Record<string, unknown>, RegExp, string]> = [
   ['a coldest night', { name: 'Windowsill', type: 'windowsill', floorC: 8 }, /warmer than the average coldest night/, 'year'],
   ['a room at night', { name: 'Windowsill', type: 'windowsill', floorC: 13, floorRoom: true }, /^Your room at night/, 'night'],
   ['two figures and a long name', { name: 'Upstairs bathroom window', type: 'windowsill', floorC: -12.4, ppfd: 296, lightHours: 8 }, /colder than the average coldest night/, 'year both long'],
-  ['a day of light', { name: 'Windowsill', type: 'windowsill', ppfd: 296, lightHours: 8 }, /^Light at your windowsill, /, 'light'],
+  ['a day of light', { name: 'Windowsill', type: 'windowsill', ppfd: 296, lightHours: 8 }, /^Light at your windowsill comes to .* apart\. /, 'light'],
   ['a light reading', { name: 'Windowsill', type: 'windowsill', ppfd: 296 }, /when it was read/, 'reading'],
   ['a lamp', { name: 'Shelf', type: 'shelf', lightHours: 14 }, /^Your lamp is on/, 'lamp']
 ];

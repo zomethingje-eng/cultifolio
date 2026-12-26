@@ -12,6 +12,7 @@ import { webcrypto } from 'node:crypto';
 import { newVaultKey } from '../../src/lib/sync/crypto';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
+import { openFold } from './helpers/growers-page';
 import { E2E_EDITOR } from './helpers/editor';
 
 test.use({ serviceWorkers: 'block' });
@@ -56,6 +57,8 @@ test('r143b 2: after a death the offer is made once; Not now is remembered', asy
   await page.locator('#loss-write').click();
   await expect(page).toHaveURL(/\/plants\/x1\/report\?kind=loss/);
   await expect(page.locator('#loss-recorded')).toContainText('Recorded: died 2026-11-20, rot.');
+  await expect(page.locator('#r-held')).toContainText('cause: rot');
+  await openFold(page); // round 411: the rest of the form is closed over what the record holds
   await expect(page.getByRole('button', { name: 'Rot', exact: true })).toHaveAttribute('aria-pressed', 'true'); // the death line's cause, exactly a cause
   await page.goto('/plants/x1'); await ready(page);
   await page.locator('#loss-not-now').click();

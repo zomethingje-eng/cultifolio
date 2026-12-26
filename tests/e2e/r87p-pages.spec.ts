@@ -73,12 +73,16 @@ test('r87p 3: /changes lists the rounds, newest first, each with its date and it
   expect(ROUNDS.map((r) => `${r.date} ${r.n}`)).toEqual([...ROUNDS].sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n).map((r) => `${r.date} ${r.n}`));
   await expect(heads).toHaveCount(ROUNDS.length);
   expect(ROUNDS.map((r) => r.n)).toEqual(expect.arrayContaining([80, 81, 82, 84, 85, 86, 87, 91, 92, 93, 95, 98, 99, 100, 102, 103, 104, 105, 106, 107, 108, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 144, 145, 148, 149, 155, 156, 161, 163, 164, 166, 168, 169, 170, 172, 173])); // every round with an entry on 3 December 2026
+  // Read in one question (round 412): asked one at a time, three for every round, some seven hundred took WebKit on a slow
+  // runner past the test's ninety seconds at the eighty-fifth.
+  const read = await heads.evaluateAll((hs) => hs.map((h) => ({ said: h.textContent!, day: h.querySelector('time')!.getAttribute('datetime'), words: h.querySelector('time')!.textContent!.trim() })));
   for (const [k, r] of ROUNDS.entries()) {
-    await expect(heads.nth(k)).toContainText(`Round ${r.n}`);
-    await expect(heads.nth(k).locator('time')).toHaveAttribute('datetime', r.date);
-    await expect(heads.nth(k).locator('time')).toHaveText(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
+    expect(read[k].said).toContain(`Round ${r.n}`);
+    expect(read[k].day, `round ${r.n}`).toBe(r.date);
+    expect(read[k].words, `round ${r.n}`).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
   }
-  for (const n of [80, 81, 82, 84, 85, 86, 87, 91, 92, 93, 95, 98, 99, 100, 102, 103, 104, 105, 106, 107, 108, 111, 112, 113, 114, 115, 116, 117])await expect(page.locator(`#round-${n} a[href$="docs/REVIEW-ROUND-${n}.md"]`)).toHaveCount(1);
+  const links = await page.locator('article.changes section a[href]').evaluateAll((as) => as.map((a) => ({ at: a.closest('section')!.id, href: a.getAttribute('href')! })));
+  for (const n of [80, 81, 82, 84, 85, 86, 87, 91, 92, 93, 95, 98, 99, 100, 102, 103, 104, 105, 106, 107, 108, 111, 112, 113, 114, 115, 116, 117]) expect(links.filter((a) => a.at === `round-${n}` && a.href.endsWith(`docs/REVIEW-ROUND-${n}.md`)), `round ${n}'s record`).toHaveLength(1);
   await expect(page.locator('#round-83')).toHaveCount(0);
   // The one row of links, on every about page, the page being read marked.
   for (const [path, label] of [['/about', 'About'], ['/about/questions', 'Questions'], ['/about/how', 'How it is made'], ['/about/formats', 'Formats'], ['/about/data', 'The data'], ['/changes', 'Changes'], ['/about/corrections', 'Corrections']]) {

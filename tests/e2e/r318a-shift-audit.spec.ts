@@ -559,7 +559,8 @@ for (const [n, plants, wrong, why] of [[13, 2, '5', 'too high'], [14, 3, '1', 't
     const right = await growersAt(page, 'none');
     const g = await growersAt(page, wrong);
     expect(g.rows, 'the list at rest').toBe(plants);
-    expect(g.now, 'at rest, where it stands with no count').toBe(right.now);
+    // Each is a whole pixel of a place that may end in a half (WebKit, 1065 and 1066 in one run): a pixel, never a line.
+    expect(Math.abs(g.now - right.now), 'at rest, where it stands with no count').toBeLessThanOrEqual(1);
     expect(Math.abs(g.now - g.first!), 'the form\'s move, no more than before this round (the whole block)').toBeLessThanOrEqual(g.block);
     await expect.poll(() => gn(page), { message: 'the layout put the count right' }).toBe(String(plants));
   });

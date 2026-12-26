@@ -61,6 +61,9 @@ for (const p of PAGES) {
 
 test("r407b 3: the lens moves nothing over it; Yours goes up to the plants and says so there; Show all gives them back @phone", async ({ page }) => {
   await grower(page);
+  // My plants once more, so the device holds what the app writes where a plant grows (round 412: "Yours" has its room by it).
+  await page.goto('/plants'); await ready(page);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('cultifolio.growing'))).toBe('1');
   await page.setViewportSize({ width: 390, height: 664 });
   let release!: () => void;
   const gate = new Promise<void>((r) => (release = r));

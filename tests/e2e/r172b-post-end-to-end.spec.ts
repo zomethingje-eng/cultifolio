@@ -15,6 +15,7 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
+import { openFold } from './helpers/growers-page';
 import { cuttableNetwork, type Cut } from './helpers/cut';
 import { controlledBy } from './helpers/controlled';
 import { chromiumOnly } from './helpers/engines';
@@ -66,6 +67,7 @@ test.describe('on a corpus read through its files', () => {
     await page.locator('#acc-photo-file').setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: await jpeg(page) });
     await expect(page.locator('.phgrid .ph')).toHaveCount(1);
     await page.goto('/plants/f1/report'); await ready(page);
+    await openFold(page);
     await page.locator('.pchoice').first().click();
     await page.locator('#r-words').fill('Pumice, a deep pot, watered weekly in summer.');
     await page.locator('#r-setting').selectOption('windowsill'); // a plant with no space: the form asks (round 173)

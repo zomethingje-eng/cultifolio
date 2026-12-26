@@ -31,7 +31,7 @@ test('r263a 1: with scripts off the home page serves its opening line (round 271
 
 test('r263a 2: "open source" is the one link in the line under the search, and goes where "the source" goes', async ({ page }) => {
   await page.goto('/'); await ready(page);
-  const links = page.locator('.under .free a'); // round 360: the line is under the examples
+  const links = page.locator('.under .free a:not(#front-reports)'); // round 360: the line is under the examples; round 411: beside the count of reports, once one is live
   await expect(links).toHaveCount(1);
   await expect(links).toHaveText('open source');
   // Round 271: "the source" ("Open, private, free") left the page with its block; the link goes where it went.
