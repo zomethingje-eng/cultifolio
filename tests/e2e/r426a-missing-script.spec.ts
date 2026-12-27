@@ -59,6 +59,38 @@ test('r426a 3: a script that never comes: the page says so, and that the plants 
     await expect(page.locator('#shell')).toHaveCount(0);
   } finally { d.close(); }
 });
+/**
+ * Round 428. A page left while it was loading: Firefox says the files it still waited for failed, the page mended itself and opened
+ * again, and the next page never came (r67h offline 3 on GitHub, 27 December 2026: "NS_BINDING_ABORTED").
+ * On b7c24fce: FAILED in Firefox (My plants asked for twice).
+ */
+test('r426a 5: a page left while its scripts are on the way does not open again', async ({ page, baseURL }) => {
+  const asked: string[] = [];
+  let left = () => {}, wanted = () => {};
+  const leaving = new Promise<void>((k) => { left = k; }), script = new Promise<void>((k) => { wanted = k; });
+  const s = http.createServer(async (q, r) => {
+    const u = q.url ?? '';
+    if (!u.startsWith('/_app/')) asked.push(u);
+    if (/\/entry\/app\./.test(u)) { wanted(); await leaving; }
+    if (u === '/about/data') { left(); await new Promise((k) => setTimeout(k, 1500)); } // a slow answer: the page before has the time to open again
+    try {
+      const x = await fetch(baseURL + u, { redirect: 'manual' }), b = Buffer.from(await x.arrayBuffer());
+      const h: Record<string, string> = {};
+      for (const k of ['content-type', 'cache-control', 'content-security-policy']) { const v = x.headers.get(k); if (v) h[k] = v; }
+      r.writeHead(x.status, h); r.end(b);
+    } catch { r.writeHead(502); r.end(); /* the browser left while the page was still asking */ }
+  });
+  await new Promise<void>((ok) => s.listen(0, '127.0.0.1', ok));
+  try {
+    const at = `http://127.0.0.1:${(s.address() as AddressInfo).port}`;
+    await page.goto(`${at}/plants`, { waitUntil: 'commit' });
+    await script;
+    await page.evaluate(() => { location.href = '/about/data'; });
+    await expect(page).toHaveURL(`${at}/about/data`, { timeout: 15_000 });
+    await ready(page);
+    expect(asked.filter((u) => u === '/plants')).toHaveLength(1);
+  } finally { s.closeAllConnections(); s.close(); }
+});
 test('r426a 4: the server never says a missing build file may be kept', async ({ request }) => {
   const r = await request.get('/_app/immutable/entry/not-there.js');
   expect(r.status()).toBe(404);
