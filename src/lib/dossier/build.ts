@@ -50,6 +50,8 @@ import { isCoarse, coarseRegionOf } from '../core/coarse';
 import { withLeftOut } from '../core/names-rule';
 import { leaveOutNames, carriedLeftOut } from './names-left-out';
 import { unevenWords } from './uneven';
+import { inRangePlaces, type InRangePlaces } from '$core/cites-points';
+import { INAT_GBIF_DATASET } from './flowering-gbif';
 import { notesRuleFor, notesTally, notesWords, notesClimateWords, type NotesFile, type NotesRule, type NotesTally } from './notes-left-out';
 
 /**
@@ -292,7 +294,7 @@ export const INAT_LEFT_TO_FILL = 'not asked: this build left iNaturalist to the 
 export const INAT_SETS_LEFT = "not asked: this build left iNaturalist to the daily fill (--fill inat), which asks for the photographs once the page's taxon is known";
 
 /** `uneven`: why this reading of the records weighs some regions far more than others (`uneven.ts`, round 382); the builder holds such a page. `uncounted`: the GBIF keys read to the cap for which the page has no count to say (`uncountedOf`, round 397). */
-export type BuildResult = { ok: true; dossier: Dossier; uneven?: string; uncounted?: number[] } | { ok: false; reason: 'name-unresolved' | 'higher-rank-only' | 'backbone-refused'; detail?: string };
+export type BuildResult = { ok: true; dossier: Dossier; uneven?: string; uncounted?: number[]; /** Round 421: every in-range place counted, open and restricted; undefined where the records were not read. Asked of both builders. */ inRange: InRangePlaces | undefined } | { ok: false; reason: 'name-unresolved' | 'higher-rank-only' | 'backbone-refused'; detail?: string };
 
 const u = <T,>(v: T | null | undefined): T | undefined => (v == null ? undefined : v);
 
@@ -1093,7 +1095,7 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   leaveOutNames(dossier, now());
   // Never publish something the schema will refuse to serve.
   const uneven = unevenWords([{ key, boxes: asked.boxes }, ...extra.boxes], restrictedShiftKm);
-  return { ok: true, dossier: parseDossier(dossier, o.held), ...(uneven ? { uneven } : {}), ...(uncounted.length ? { uncounted } : {}) };
+  return { ok: true, dossier: parseDossier(dossier, o.held), ...(uneven ? { uneven } : {}), ...(uncounted.length ? { uncounted } : {}), inRange: occ.status === 'ok' || occ.status === 'none' ? inRangePlaces(allPts, recs.placed) : undefined };
 }
 
 /**
@@ -1125,6 +1127,14 @@ export function placedForClimate(r: Pick<gbif.GbifOccurrence, 'decimalLatitude' 
 }
 
 /**
+ * Whether a record may say in how many places a plant grows (round 421, the reviewer's reply 126): not where its dataset says it is placed
+ * worse than 10 km, which is also how iNaturalist gives a point it has hidden (moved inside a 0.2 degree cell, some 30 km stated), nor
+ * where iNaturalist states nothing. Another's record that states nothing is counted: most herbarium sheets state none.
+ */
+export const saysWhere = (r: Pick<gbif.GbifOccurrence, 'coordinateUncertaintyInMeters' | 'datasetKey'>): boolean =>
+  r.coordinateUncertaintyInMeters != null ? r.coordinateUncertaintyInMeters <= 10_000 : r.datasetKey !== INAT_GBIF_DATASET;
+
+/**
  * The records of a page read against its range (round seventy-nine, the merge: one reading for a page with a GBIF key
  * and a page without one, whose records come from the keys Kew's synonymy gives it): planted and garden records left
  * out, one record a three-decimal coordinate, each tested against the range's boxes, the open ones kept for the map, the
@@ -1144,6 +1154,8 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
   /** Why each open record is in range (round eighty-five; `Admission`), by its place in `open`. */
   const openHow: Admission[] = [];
   const restrictedInRange: Array<[number, number]> = [];
+  /** The in-range places of records that may say where (`saysWhere`), open and restricted. */
+  const placed: Array<[number, number]> = [];
   /** In-range coordinates precise enough to read climate at (uncertainty under 10 km, or unstated), each with why it is in range. */
   const forClimate: Array<[number, number, Admission]> = [];
   /** Round 301: each of `forClimate`'s records by its GBIF id, and whether it says its coordinates were rounded or withheld. */
@@ -1274,6 +1286,7 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
       if (!r.downloadDoi) apiDatasets.set(dsKey, (apiDatasets.get(dsKey) ?? 0) + 1);
       if (isOpen(tag)) { open.push([lat, lon, r.year ?? null, r.countryCode ?? null, r.basisOfRecord ?? null, tag!]); openHow.push(how); }
       else restrictedInRange.push([lat, lon]);
+      if (saysWhere(r)) placed.push([lat, lon]);
       // A record with no stated accuracy is not a precise one: it enters the climate figures only when it is a human
       // observation with coordinates to three decimals or better (about a hundred metres), the way a phone records them;
       // a herbarium sheet placed at a locality's centre with no figure stays out, as the de-duplication above already
@@ -1330,7 +1343,7 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
       if (said && typeof said === 'object' ? said.how : said) { notesT.outIn++; notesT.byIn.set(w, (notesT.byIn.get(w) ?? 0) + 1); }
     }
   }
-  return { open, openHow, restrictedInRange, forClimate, forClimateRec, forCoarse, nOutside, nVague, datasets, apiDatasets, nInstitution, institutionKinds, openPts, allPts, restrictedShiftKm, centroid, nDefault, nInRangeRecords, admitted, notes: notesT, nRead, nLiving, nIntroduced };
+  return { open, openHow, restrictedInRange, placed, forClimate, forClimateRec, forCoarse, nOutside, nVague, datasets, apiDatasets, nInstitution, institutionKinds, openPts, allPts, restrictedShiftKm, centroid, nDefault, nInRangeRecords, admitted, notes: notesT, nRead, nLiving, nIntroduced };
 }
 
 /**

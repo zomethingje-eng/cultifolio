@@ -30,27 +30,51 @@ export function roundedFor(c: CitesLike): RoundedFor | null {
 }
 
 /**
- * A few wild places: a climate on three cells or fewer; with no climate, open records in three squares of 0.1 degree or fewer. Round 419
- * counted the records themselves there, and four sheets from one hill are one place (round 420, the reviewer's reply 124).
+ * A few wild places: a climate on three grid cells or fewer, or in-range records that all fall in three squares of 0.1 degree or
+ * fewer, with a climate or without. Round 419 counted records where there is no climate, and four sheets from one hill are one place
+ * (round 420, the reviewer's reply 124); a square counted on one grid splits a place its line runs through, and the open records are
+ * not all the records (round 421, reply 125). So the squares are counted on four grids and the least is taken, over every in-range
+ * record the build reads, open or restricted. No dossier holds the restricted ones, so the build says what it counted
+ * (`occurrences.fewPlaces`, never served); a page with none in range is counted here, from its own points.
  */
 export const FEW_PLACES = { cells: 3, squares: 3 } as const;
 /** Once rounded for its few places a page stays so until it holds this much, so a record more does not turn it back and forth. */
-export const ENOUGH_PLACES = { records: 12, cells: 5 } as const;
-type Counted = { occurrences?: { open?: ReadonlyArray<ReadonlyArray<unknown>>; fewPlaces?: true }; climate?: { status?: string; cells?: number; records?: number } };
-/** The distinct squares of 0.1 degree the open records fall in, as the map would show them rounded. */
-const squaresOf = (open: ReadonlyArray<ReadonlyArray<unknown>>): number => new Set(open.map((p) => `${roundDeg(p[0] as number)},${roundDeg(p[1] as number)}`)).size;
+export const ENOUGH_PLACES = { records: 12, squares: 5 } as const;
+type Counted = { occurrences?: { open?: ReadonlyArray<ReadonlyArray<unknown>>; nRestrictedInRange?: number; fewPlaces?: boolean }; climate?: { status?: string; cells?: number } };
+/**
+ * What a build counted of its in-range records, every licence: how many it `read`, how many `records` of those may say where the plant is,
+ * and the fewest squares of 0.1 degree that hold them. A record placed worse than 10 km may not, nor one iNaturalist hides, whose point it
+ * moves at random inside a 0.2 degree cell: hidden records of one hill would look like several places (the reviewer's reply 126).
+ */
+export type InRangePlaces = { read: number; records: number; squares: number };
+type Places = ReadonlyArray<ReadonlyArray<unknown>>;
+/** The squares of 0.1 degree the places fall in, on the grid moved `n` of a square north and `e` east; half and half is the nearest tenth, as the map rounds. */
+const squaresOn = (places: Places, n: number, e: number): number => new Set(places.map((p) => `${Math.floor((p[0] as number) * 10 + n + 1e-9)},${Math.floor((p[1] as number) * 10 + e + 1e-9)}`)).size;
+/** The fewest squares of 0.1 degree that hold the places, on the plain grid and on it moved half a square north, east and both. */
+export const leastSquares = (places: Places): number => Math.min(squaresOn(places, 0, 0), squaresOn(places, 0.5, 0), squaresOn(places, 0, 0.5), squaresOn(places, 0.5, 0.5));
+export const inRangePlaces = (read: Places, placed: Places): InRangePlaces => ({ read: read.length, records: placed.length, squares: leastSquares(placed) });
+const few = (n: number): boolean => n >= 1 && n <= FEW_PLACES.squares;
 export function fewPlaces(d: Counted | null | undefined): boolean {
-  const o = d?.occurrences, c = d?.climate;
-  if (o?.fewPlaces) return true; // kept from the build before (`keepFewPlaces`)
-  if (c?.status === 'ok') return c.cells != null && c.cells <= FEW_PLACES.cells;
-  const n = squaresOf(o?.open ?? []);
-  return n >= 1 && n <= FEW_PLACES.squares;
+  const o = d?.occurrences, c = d?.climate, ok = c?.status === 'ok';
+  if (ok && c.cells != null && c.cells <= FEW_PLACES.cells) return true;
+  if (o?.fewPlaces != null) return o.fewPlaces;
+  const open = o?.open ?? [];
+  // Restricted records no build has counted yet: by its cells where there is a climate, else by the open ones, as round 420 did.
+  if (o?.nRestrictedInRange) return !ok && few(squaresOn(open, 0.5, 0.5));
+  return few(leastSquares(open));
 }
-/** On a page just built: the mark that it stays rounded, where the build before was and this one, no longer of few places, does not yet hold enough. */
-export function keepFewPlaces(before: Counted | null | undefined, now: Counted): void {
-  const c = now.climate, enough = c?.status === 'ok' && (c.records ?? 0) >= ENOUGH_PLACES.records && (c.cells ?? 0) >= ENOUGH_PLACES.cells;
-  if (now.occurrences) delete now.occurrences.fewPlaces;
-  if (now.occurrences && !enough && !fewPlaces(now) && fewPlaces(before)) now.occurrences.fewPlaces = true;
+/**
+ * On a page just built: what its records say, where the page as stored would not say it. True where they are in few places, or where the
+ * build before was rounded and this one does not hold enough; false where the open ones alone are in few places and all of them are not.
+ * With no count (`all`), the occurrences are the build before's, and so is their mark.
+ */
+export function markFewPlaces(before: Counted | null | undefined, now: Counted, all: InRangePlaces | undefined): void {
+  const o = now.occurrences;
+  if (!o || !all) return;
+  delete o.fewPlaces;
+  // Read, and none of them placed well enough to say where: a few places, and never exact for that.
+  const is = (all.read > 0 && all.squares <= FEW_PLACES.squares) || (fewPlaces(before) && !(all.records >= ENOUGH_PLACES.records && all.squares >= ENOUGH_PLACES.squares));
+  if (is !== fewPlaces(now)) o.fewPlaces = is;
 }
 /** What a page's places are rounded for, or null: its CITES line first, then its few places. */
 export const roundedWhy = (d: (Counted & { cites?: unknown }) | null | undefined): RoundedFor | 'few' | null => roundedFor(d?.cites as CitesLike) ?? (fewPlaces(d) ? 'few' : null);
@@ -87,9 +111,9 @@ export const withoutPosition = (t: string): string => t.replace(WRITTEN, '[…]'
 type Placed = {
   cites?: CitesLike;
   summary?: { text?: string };
-  occurrences?: { open?: ReadonlyArray<ReadonlyArray<unknown>>; pointsRounded?: unknown; fewPlaces?: true };
+  occurrences?: { open?: ReadonlyArray<ReadonlyArray<unknown>>; pointsRounded?: unknown; fewPlaces?: boolean };
   centroid?: { lat: number; lon: number; how?: string };
-  climate?: { status?: string; cells?: number; records?: number; cell?: string; at?: { lat: number; lon: number }; edge?: ReadonlyArray<readonly [number, number, unknown]> };
+  climate?: { status?: string; cells?: number; cell?: string; at?: { lat: number; lon: number }; edge?: ReadonlyArray<readonly [number, number, unknown]> };
 };
 /**
  * The dossier with every place in it rounded where `roundedWhy` says so, else the same object. A copy: the

@@ -131,6 +131,7 @@ describe('the builder reads their records into the page, which keeps no GBIF key
     expect(d.ids.gbif).toBeUndefined();
     expect(f.asked.every((u) => u.includes('taxonKey=5599083'))).toBe(true); // never a name asked
     expect(d.occurrences.nOpenInRange).toBe(3);
+    expect((r as { inRange?: { records: number } }).inRange?.records).toBe(3 + d.occurrences.nRestrictedInRange); // round 421: every in-range place counted
     expect(d.occurrences.rangeTested).toBe(true);
     expect(d.occurrences.keys).toEqual([{ key: 5599083, name: 'Abelia parvifolia Hemsl.', kew: "Kew's file holds it as Abelia parvifolia Hemsl. (accepted)", n: 3, from: 'api' }]);
     expect(asked).toHaveLength(3);

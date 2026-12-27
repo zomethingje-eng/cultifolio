@@ -1,17 +1,17 @@
 /**
  * Round 419 (docs/REVIEW-ROUND-419.md): a plant this reference holds only a few wild places for has them shown and published rounded to
- * 0.1 degree, whatever CITES says: a climate on three grid cells or fewer, or, with no climate, open records in three squares of 0.1 degree or fewer (round 420).
+ * 0.1 degree, whatever CITES says: a climate on three grid cells or fewer, or records that all fall in three squares of 0.1 degree or fewer (rounds 420 and 421; r421a).
  *
  * - which pages, and which not: four cells, four squares, no record at all;
  * - every place of the copy served and of the export on a tenth, the stored page and every figure as they were;
  * - the page's sentence, which says how few and nothing of rarity; where CITES lists the plant, its sentence alone;
- * - once rounded, a page stays so until it holds 12 records and five cells.
+ * - once rounded, a page stays so until it holds 12 records and five squares.
  *
  * On f18fbc6c: FAILED (no `fewPlaces`; a page of three cells that CITES does not list was served as stored).
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { asServed, fewPlaces, keepFewPlaces, roundedWhy, roundedWords } from '$core/cites-points';
+import { asServed, fewPlaces, leastSquares, markFewPlaces, roundedWhy, roundedWords } from '$core/cites-points';
 import { buildBundle } from '../../scripts/export-corpus-lib';
 import { sheetOf } from '$dossier/sheet';
 import { leftWords } from '$lib/ui/grow/day-one';
@@ -63,8 +63,9 @@ describe('round 419: a few wild places are shown rounded', () => {
     expect(roundedWhy({ ...page(3), cites: { status: 'ok', appendix: 'II' } })).toBe('II');
     expect(listed.occurrences.pointsRounded).toEqual({ deg: 0.1, appendix: 'II' });
   });
-  it('once rounded it stays so until it holds 12 records and five cells', () => {
-    const next = (before: any, now: any) => { const d = structuredClone(now); keepFewPlaces(before, d); return d; };
+  it('once rounded it stays so until it holds 12 records and five squares', () => {
+    // The records a build read: by default as many places as cells.
+    const next = (before: any, now: any, all = { read: 99, records: now.climate.records ?? now.occurrences.open.length, squares: now.climate.cells ?? leastSquares(now.occurrences.open) }) => { const d = structuredClone(now); markFewPlaces(before, d, all); return d; };
     const four = next(page(3), page(4, 30));
     expect(four.occurrences.fewPlaces).toBe(true);
     expect(roundedWhy(four)).toBe('few');
@@ -78,13 +79,13 @@ describe('round 419: a few wild places are shown rounded', () => {
   });
   it('the builder marks a page as it writes it', () => {
     const src = readFileSync('scripts/build-dossiers.ts', 'utf8');
-    expect(src.indexOf('keepFewPlaces(prevFile, d);')).toBeGreaterThan(0);
-    expect(src.indexOf('keepFewPlaces(prevFile, d);')).toBeLessThan(src.indexOf('d.changed = stampOnBuild(d, prevFile, sha1);'));
+    expect(src.indexOf('markFewPlaces(prevFile, d, notAgain ? undefined : r.inRange);')).toBeGreaterThan(0);
+    expect(src.indexOf('markFewPlaces(prevFile, d, notAgain ? undefined : r.inRange);')).toBeLessThan(src.indexOf('d.changed = stampOnBuild(d, prevFile, sha1);'));
   });
   it('/about/how says the rule and its limit, /about/formats the field', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8').replace(/\s+/g, ' ');
     expect(how).toContain('A collected plant with four places or more is shown exactly, unless CITES lists it.');
-    expect(how).toContain('until it holds 12 records and five cells');
+    expect(how).toContain('until it holds 12 records and five such places');
     expect(readFileSync('src/routes/about/formats/+page.svelte', 'utf8')).toContain('undecided?, few? }');
   });
   it("Today's day-one list counts what is left of its four in words", () => {

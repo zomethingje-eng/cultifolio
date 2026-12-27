@@ -187,8 +187,11 @@ export const Occurrences = v.object({
    * the page's CITES line says Appendix `appendix`, or that its listing is `undecided` (round 377), or because the page holds `few` wild places (round 419). Never written to a stored dossier, which keeps the exact points.
    */
   pointsRounded: v.optional(v.object({ deg: v.number(), appendix: v.optional(v.picklist(['I', 'II', 'III'])), undecided: v.optional(v.literal(true)), few: v.optional(v.literal(true)) })),
-  /** Round 419: stored on a page that was rounded for its few wild places and does not yet hold enough to be shown exactly (`keepFewPlaces`); never served. */
-  fewPlaces: v.optional(v.literal(true)),
+  /**
+   * Whether the page's in-range records, open and restricted, fall in few places, where its own points and climate would not say it so
+   * (`markFewPlaces`; rounds 419 and 421): true, and the copy served is rounded and carries `pointsRounded` instead of it; false, and it is exact.
+   */
+  fewPlaces: v.optional(v.boolean()),
   /** In-range records too vaguely placed (over 10 km) to read climate at; they stay on the map. */
   nVague: v.optional(v.number()),
   /**

@@ -326,7 +326,8 @@ import { stampOnBuild, restamp, dayNumber, type Changed } from '../src/lib/dossi
 import { PositionsTally, FIGURES, type Positions } from '../src/lib/dossier/positions';
 import { deriveFigures, FiguresTally } from '../src/lib/dossier/habitat-figures';
 import { tileCreditOf } from '../src/lib/ui/ref/head';
-import { keepFewPlaces } from '../src/lib/core/cites-points';
+import { markFewPlaces } from '../src/lib/core/cites-points';
+import { PLACES_LIST, placesFillCounts, placesFillLine, placesFillOf, placesLine, withListedMark } from '../src/lib/dossier/places-fill';
 import { pendingDropOf, dropsAsWritten, type PendingDrop } from '../src/lib/dossier/drops';
 import { referenceOf } from '../src/lib/dossier/reference';
 import { ownNames } from '../src/lib/dossier/own-names';
@@ -510,8 +511,14 @@ const groundFill = fill === 'ground';
  * the records, and only where the derivation without the notes file is the page's.
  */
 const notesFill = fill === 'notes-left-out';
+/**
+ * `--fill few-places` (round 421; `src/lib/dossier/places-fill.ts`): the mark that a plant's records, open and restricted, fall in few
+ * places, on the pages `--keys` names, from the same derivation as round 283's fill; with `--count` it writes a list and no page, and
+ * `--from <list>` writes that list's marks.
+ */
+const placesFill = fill === 'few-places';
 /** The fills that derive each page as the dry run does and write no dry-run list. */
-const derivedFill = ecoFill || groundFill || notesFill;
+const derivedFill = ecoFill || groundFill || notesFill || placesFill;
 const dryRun = args.includes('--dry-run') || derivedFill;
 const rederive = args.includes('--rederive') || offline;
 /**
@@ -3267,6 +3274,22 @@ function writeIndexFromDisk(): void {
   if (!fixtures) writeStamp('.', corpusDir, index.length, CODE_ROOT);
 }
 
+/** `--fill few-places --from <list>` (round 421): the marks a `--count` listed, on the pages that still count the records it did. */
+function placesFromList(file: string | undefined): void {
+  if (!file || !existsSync(file)) { console.error(`--from <list>: ${file ?? 'no file named'} is not there. Nothing was written.`); process.exitCode = 2; return; }
+  let written = 0, held = 0, moved = 0, gone = 0;
+  const lines = readFileSync(file, 'utf8').split('\n').filter(Boolean);
+  for (const line of lines) {
+    const path = `${outDir}/${dossierPath(line.split('\t')[0] as Parameters<typeof dossierPath>[0])}`;
+    if (!existsSync(path)) { gone++; continue; }
+    const to = withListedMark(JSON.parse(readFileSync(path, 'utf8')) as Dossier, line);
+    if (to === 'moved') moved++;
+    else if (!to) held++;
+    else { writeAtomic(path, JSON.stringify(to)); written++; }
+  }
+  console.log(`--fill few-places --from ${file}: ${lines.length} pages listed, ${written} written with a mark, ${held} as they are, ${moved} left (their records are no longer those counted), ${gone} no longer here.`);
+}
+
 /**
  * `--grow N` (round 110, docs/PLAN-110.md): the day's growth of the species list, asking nothing. The next species of
  * scripts/species-queue.txt (written by scripts/select-species.ts) not yet listed are appended to scripts/species-added.txt,
@@ -3318,6 +3341,7 @@ async function main() {
   if (args.includes('--grow')) return growStep();
   if (args.includes('--rekey')) return rekeyFromV2();
   if (args.includes('--keep-list')) return keepList();
+  if (fill === 'few-places' && args.includes('--from')) return placesFromList(args[args.indexOf('--from') + 1]);
   if (fill === 'openalex') return fillLiterature();
   if (fill === 'inat') return fillPhotos();
   if (fill === 'gbif') return fillGbifPhotos();
@@ -3652,6 +3676,7 @@ async function main() {
     if (notesFill && (!offline || !bulkDir || !gridDir || upload || args.includes('--walk') || args.some((x) => x.startsWith('--offline-ask')) || !climateEcoMap)) { console.error('--fill notes-left-out derives each page as the dry run does, sends nothing and writes only what rests on the records: run it as npm run dossier -- --fill notes-left-out --offline --bulk bulk --grid climate [--keys <file>] (no --walk, no --upload, no --offline-ask; the ecoregion grid present, so a written climate keeps its tally): nothing done'); process.exit(2); }
     if (ecoFill && (!offline || !bulkDir || !gridDir || upload || args.includes('--walk') || args.some((x) => x.startsWith('--offline-ask')) || !climateEcoMap)) { console.error(`--fill ecoregions derives each page as the dry run does, sends nothing and writes only its tally: run it as npm run dossier -- --fill ecoregions --offline --bulk bulk --grid climate [--keys <file>] (no --walk, no --upload, no --offline-ask)${gridDir && !climateEcoMap ? `; no ecoregion grid: ${bulkDir ?? '<bulk>'}/ecoregions/ecoregions-005.u16 (scripts/ecoregion-grid.ts), or --ecoregions <dir>` : ''}`); process.exit(2); }
     if (groundFill && (!offline || !bulkDir || !gridDir || upload || args.includes('--walk') || args.some((x) => x.startsWith('--offline-ask')))) { console.error('--fill ground derives each page as the dry run does, sends nothing and writes only its tally file: run it as npm run dossier -- --fill ground --offline --bulk bulk --grid climate [--rounded <round 300 file>[,<file>]] [--ultramafic-cover scripts/ground/ultramafic-cover.txt] [--withheld-table scripts/ground/withheld-table.tsv] [--tally <file>] [--keys <file>] (no --walk, no --upload, no --offline-ask)'); process.exit(2); }
+    if (placesFill && !keysFile) { console.error('--fill few-places names its pages: npm run dossier -- --fill few-places --offline --bulk bulk --keys <file> [--count]'); process.exit(2); }
     if (dryRun && (!offline || !bulkDir || upload || args.includes('--walk'))) { console.error('--dry-run derives as the walk does and writes nothing: run it as npm run dossier -- --dry-run --offline --bulk bulk [--grid climate] [--keys <file>] [--shapes-before <file>] (no --walk, no --upload)'); process.exit(2); }
     let file = keysFile ?? args.find((a) => !a.startsWith('--'));
     // Several files of lines at once (round eighty-one, review B8): `--keys a.txt,b.txt` builds the pages of both in one
@@ -3960,6 +3985,9 @@ async function main() {
   if (ecoFill) console.log(`  --fill ecoregions: each page derived as the dry run derives it (nothing sent, no cache written); its tally (${climateEcoMap}) written only where the derived climate's cells, records and typical cell are the page's`);
   const ecoCounts = ecoFillCounts();
   const notesCounts = notesFillCounts();
+  const placesCounts = placesFillCounts();
+  let placesWritten = 0;
+  if (placesFill && args.includes('--count')) writeFileSync(PLACES_LIST, '');
   // Round 301: the maps' readers, from bulk\data1 (or --ground <dir>); the records with rounded coordinates, from round
   // 300's file. Without that file the rock maps are not read (their pages are "not asked" for them): the soil, read at the
   // cells, needs no record's own point.
@@ -4138,7 +4166,7 @@ async function main() {
     const prevPath = existsSync(path) ? path : legacyPath && existsSync(legacyPath) ? legacyPath : null;
     // Round 382: a reading that weighs some regions far more than others is not written (a fill writes no climate, and goes on).
     const heldFor = (why: string | undefined): boolean => {
-      if (!why || ground || notesFill || ecoFill) return false;
+      if (!why || derivedFill) return false;
       const p = { name: d.name.scientific, key: String(d.key), why };
       if (through.has(p.key)) { const had = letPages.find((x) => x.key === p.key); if (had) had.why += `; ${why}`; else letPages.push(p); say(throughSaid(p)); return false; }
       heldPages.push(p);
@@ -4284,6 +4312,17 @@ async function main() {
       built++;
       continue;
     }
+    if (placesFill) {
+      const own = prevFile && prevPath === path ? (JSON.parse(readFileSync(path, 'utf8')) as typeof d) : null;
+      const f = own ? placesFillOf(own, d, r.inRange) : { why: 'not derived' as const };
+      placesCounts[f.why]++;
+      if ('page' in f && f.page) placesWritten++;
+      if (args.includes('--count')) { if (own && r.inRange && f.why !== 'records differ') appendFileSync(PLACES_LIST, placesLine(String(d.key), ('page' in f && f.page) || own) + '\n'); }
+      else if ('page' in f && f.page) writeAtomic(path, JSON.stringify(f.page));
+      say(`· ${d.name.scientific} [${d.key}]: ${f.why}`);
+      built++;
+      continue;
+    }
     if (ecoFill) {
       ecoCounts.read++;
       const f = prevFile && prevPath === path ? ecoregionFillOf(JSON.parse(readFileSync(path, 'utf8')) as typeof d, d.climate) : { why: 'no climate' as const };
@@ -4348,8 +4387,8 @@ async function main() {
     // The habitat's hardiness and Köppen class, from the climate this page is written with (round eighty-seven; `habitat-figures.ts`).
     deriveFigures(d);
     figuresTally.add(d);
-    // A page shown rounded for its few wild places stays so until it holds enough (round 419; `$core/cites-points`).
-    keepFewPlaces(prevFile, d);
+    // Whether its records fall in few places, by every one of them, and that it stays rounded until it holds enough (rounds 419 and 421).
+    markFewPlaces(prevFile, d, notAgain ? undefined : r.inRange);
     d.changed = stampOnBuild(d, prevFile, sha1);
     if (offline && offlineWhy(d, RANGE_RULE)) offlineLeft++;
     if (d.occurrences.part && !notAgain) ownRead[d.occurrences.part]++;
@@ -4383,6 +4422,12 @@ async function main() {
   if (notesFill) {
     console.log(`\n${notesFillLine(notesCounts, notesFile?.sha256 ?? '')}`);
     if (answerStats) console.log(answerLine(answerStats));
+    if (offlineStats) for (const l of offlineWords(offlineStats)) console.log(`  ${l}`);
+    sayUnreadable();
+    return;
+  }
+  if (placesFill) {
+    console.log(`\n${placesFillLine(placesCounts, placesWritten, args.includes('--count'))}`);
     if (offlineStats) for (const l of offlineWords(offlineStats)) console.log(`  ${l}`);
     sayUnreadable();
     return;

@@ -59,6 +59,7 @@ import { answeredWords } from './api-answers';
 import { sampleOf, uncountedOf } from './sample';
 import { leaveOutNames } from './names-left-out';
 import { unevenWords } from './uneven';
+import { inRangePlaces } from '$core/cites-points';
 import { notesRuleFor, notesWords, notesClimateWords, type NotesFile } from './notes-left-out';
 
 /** One species of Kew's file as this route reads it (`scripts/kew-species-load.ts` gives it). */
@@ -318,6 +319,7 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
   let occurrences: Dossier['occurrences'] = { open: [], nOpenInRange: 0, nRestrictedInRange: 0, nOutsideRange: 0, nVague: 0, rangeTested: false, restrictedShiftKm: null, thin: true, datasets: [] };
   let centroid: Dossier['centroid'] | undefined;
   let boxesRead: Parameters<typeof unevenWords>[0] = [];
+  let inRange: ReturnType<typeof inRangePlaces> | undefined;
   let uncounted: number[] = []; // round 397
   let climate: Climate = { status: 'pending', detail: unread ? uncheckedClimate(whyNot) : NO_GBIF_CLIMATE };
   if (unread) occurrences.unread = unread;
@@ -354,6 +356,7 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
       const notesSaid = notesWords(r.notes, o.notes?.list);
       if (notesSaid) upstream['gbif.occurrences'].detail = [upstream['gbif.occurrences'].detail, notesSaid].filter(Boolean).join('; ');
     }
+    if (occ.status === 'ok' || occ.status === 'none') inRange = inRangePlaces(r.allPts, r.placed);
     occurrences = {
       open: r.open,
       nOpenInRange: r.open.length,
@@ -533,7 +536,7 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
   // Round 308: the names rule over the page's names, as `buildDossier` runs it (`$dossier/names-left-out`).
   leaveOutNames(dossier, now());
   const uneven = unevenWords(boxesRead, occurrences.restrictedShiftKm);
-  return { ok: true, dossier: parseDossier(dossier, o.held), ...(uneven ? { uneven } : {}), ...(uncounted.length ? { uncounted } : {}) };
+  return { ok: true, dossier: parseDossier(dossier, o.held), ...(uneven ? { uneven } : {}), ...(uncounted.length ? { uncounted } : {}), inRange };
 }
 
 /**
