@@ -70,7 +70,7 @@ export const citeWords = (cite: string): string => cite.replace(/\s*\[CC BY\]\.?
 
 // ---- the place rule -------------------------------------------------------------------------------------------------
 
-// Round 429: the rule stands in `src/lib/core/place-rule.ts`, one rule for this reader and for Kew's words on a page with rounded points.
+// Round 427: the rule stands in `src/lib/core/place-rule.ts`, one rule for this reader and for Kew's words on a page with rounded points.
 export { namesAPlace };
 /** The archive's ordinary words: written without a capital in its descriptions (three times; once for a word that starts a sentence), or the name of a genus or a family it holds. */
 export function ordinaryWords(texts: Iterable<string>, groups: Iterable<string>): (word: string, starts?: boolean) => boolean {

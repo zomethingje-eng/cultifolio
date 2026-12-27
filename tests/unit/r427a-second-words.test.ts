@@ -1,5 +1,5 @@
 /**
- * Round 429, a part (the reviewer's reply 131 on entry 107, items 1, 3 and 6; the owner's yes of 27 December 2026). Proves:
+ * Round 427, a part (the reviewer's reply 131 on entry 107, items 1, 3 and 6; the owner's yes of 27 December 2026). Proves:
  *
  * 1. CHELSA's crossings of freezing: no line where half the range's cells or more hold no figure; where fewer are blank, how many
  *    hold one and the median there; where every cell does, the line as it was. Where the page's own nights show no frost, the line
@@ -29,7 +29,7 @@ import { buildBundle } from '../../scripts/export-corpus-lib';
 const says = (s: string | null) => s?.replace(/\u00a0/g, ' ').replace(/[\u2018\u2019]/g, "'").replace(/\u2013/g, '-') ?? null;
 const six = (p10: number, p50: number, p90: number, cells: number) => ({ p10, p50, p90, cells });
 
-describe('r429a: the crossings of freezing', () => {
+describe('r427a: the crossings of freezing', () => {
   const at = (o: object) => says(chelsaCold({ cells: 20, frost: true, units: 'metric', ...o }));
   it('half the cells or more hold no figure: no line, of whatever else it says', () => {
     expect(at({ freeze: six(1, 12, 20, 10) })).toBeNull();
@@ -62,7 +62,7 @@ const T = [24, 26, 29, 31, 30, 26, 25, 24.5, 25, 25, 24.5, 24], R = [2, 2, 5, 15
 const NIGHT = [13, 15, 18, 21, 22, 21, 20, 20, 20, 19, 16, 14];
 const year = (night = NIGHT) => T.map((tmean, i) => ({ tmean, tmin: night[i], tmax: tmean + 6, precipMm: R[i] }));
 
-describe('r429a: a tropical rainy season cooler than the dry months', () => {
+describe('r427a: a tropical rainy season cooler than the dry months', () => {
   const m = year() as never;
   it('is a rainy season, not wet winters, on the page, in the index and beside the chart', () => {
     const y = growingYear(m, 14)!;
@@ -99,7 +99,7 @@ describe('r429a: a tropical rainy season cooler than the dry months', () => {
   });
 });
 
-describe("r429a: Kew's words where the points are rounded", () => {
+describe("r427a: Kew's words where the points are rounded", () => {
   const at = (...codes: string[]) => codes.map((code) => ({ code, name: code }));
   const CN = at('CHC'), ZA = at('CPP');
   it('a bracket that names a place narrower than a province goes whole', () => {

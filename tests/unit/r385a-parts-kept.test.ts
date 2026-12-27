@@ -39,7 +39,7 @@ describe('round 385: the parts a rebuild keeps', () => {
     expect(lostWords(figuresOf([], 'x', { type: 500 }), { type: 5 })).toMatch(/1 parts of a page .*: type 500 before, 5 now$/);
     expect(lostWords(figuresOf([], 'x'), { type: 5 })).toContain('not run');
     const plan = readFileSync('scripts/corpus-plan-daily.txt', 'utf8');
-    expect(plan).toMatch(/dossier --fill types --bulk bulk\r?\n(?:#.*\r?\n|redlist\r?\n|dossier --fill [^\n]*\n)*dossier --index/); // round 429: steps between them
+    expect(plan).toMatch(/dossier --fill types --bulk bulk\r?\n(?:#.*\r?\n|redlist\r?\n|dossier --fill [^\n]*\n)*dossier --index/); // round 427: steps between them
     expect(plan).toContain('expect let PL /the parts check: ([\\d,]+) parts of a page held by fewer pages/');
     expect(plan).toMatch(/expect PL = 0/);
   });

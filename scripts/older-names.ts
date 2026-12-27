@@ -1,5 +1,5 @@
 /**
- * The names GBIF holds under a page's older names: which to read, and GBIF's answers (round 429; the reviewer's reply 131,
+ * The names GBIF holds under a page's older names: which to read, and GBIF's answers (round 427; the reviewer's reply 131,
  * part 5). `--fill older-names` of the builder writes them onto the pages, by the rule of `src/lib/dossier/older-names.ts`.
  *
  *   npx tsx scripts/older-names.ts --bulk bulk            # makes the list, then asks GBIF what it has not been asked

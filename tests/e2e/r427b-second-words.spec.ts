@@ -1,5 +1,5 @@
 /**
- * Round 429, a part (the reviewer's reply 131, items 1 and 6): what only the drawn page shows.
+ * Round 427, a part (the reviewer's reply 131, items 1 and 6): what only the drawn page shows.
  *
  * 1. "How cold it gets": the crossings of freezing are drawn with how many of the range's cells hold a count where some hold none, not
  *    drawn where half or more hold none, and stand beside a page's "no frost" with the words that its nights are another source's.
@@ -39,18 +39,18 @@ async function humilis(page: Page, change: (c: Climate) => void) {
   await expect(page.locator('h1.sci')).toContainText('Copiapoa humilis');
 }
 
-test('r429b 1: the crossings of freezing, counted in part of the range @phone', async ({ page }) => {
+test('r427b 1: the crossings of freezing, counted in part of the range @phone', async ({ page }) => {
   await humilis(page, (c) => { c.cells = 20; c.extremes.frostNights = 0; c.freezeThaw = { p10: 1, p50: 12, p90: 20, cells: 14 }; });
   await expect(page.locator('#cold-chelsa')).toHaveText("In 14 of the range’s 20 cells CHELSA counts crossings of 0 °C, freezing or thawing: 12.0 a year there, the median. CHELSA V2.1, 1981–2010. The nights above are read at one spot, by another source.");
 });
 
-test('r429b 2: half the cells with no count, no line @phone', async ({ page }) => {
+test('r427b 2: half the cells with no count, no line @phone', async ({ page }) => {
   await humilis(page, (c) => { c.cells = 20; c.freezeThaw = { p10: 1, p50: 12, p90: 20, cells: 10 }; });
   await expect(page.locator('#cold-floor')).toBeVisible();
   await expect(page.locator('#cold-chelsa')).toHaveCount(0);
 });
 
-test('r429b 3: a tropical rainy season cooler than the dry months @phone', async ({ page }) => {
+test('r427b 3: a tropical rainy season cooler than the dry months @phone', async ({ page }) => {
   const T = [24, 26, 29, 31, 30, 26, 25, 24.5, 25, 25, 24.5, 24], R = [2, 2, 5, 15, 40, 180, 260, 280, 220, 120, 20, 5], N = [13, 15, 18, 21, 22, 21, 20, 20, 20, 19, 16, 14];
   await humilis(page, (c) => {
     c.at = { ...(c.at as object), lat: 14 };

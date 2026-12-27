@@ -133,7 +133,7 @@ export function namesSource(d: {
     const own = new Set(wd.flatMap((v) => String(v.name ?? '').split(/[;,]/)).map(plainName).filter(Boolean));
     return shown.some((n) => own.has(plainName(n))) ? { item, day } : { item, day, hidden: [...new Set(wd.map((v) => String(v.name ?? '')).filter(Boolean))] };
   }
-  // A name GBIF holds under an older name is said by its own line (`older-name-line.ts`, round 429).
+  // A name GBIF holds under an older name is said by its own line (`older-name-line.ts`, round 427).
   if (d.ids.gbif != null || rec?.status === 'none' || rec?.status === 'ok' || d.name.vernacular.some((v) => v.under)) return null;
   if (!rec) return { word: 'not read', unchecked: "Wikidata's common names were not read for this page" };
   // In a reader's words, with one word for one state (round eighty-five; outside review A's 16d and 16g): the build's log

@@ -1,5 +1,5 @@
 /**
- * Round 429 (the owner's choice of 27 December 2026, the reviewer's reply 131, 4): a plant grown as a food can be recorded where
+ * Round 427 (the owner's choice of 27 December 2026, the reviewer's reply 131, 4): a plant grown as a food can be recorded where
  * it was planted, and its records are read as wild ones. Which plants: those whose GRIN Taxonomy line, as this page shows it,
  * names the class "human food". GRIN records a use and not a history, so nothing is said of how long it has been grown. A
  * page whose uses are not shown (GRIN holds a poison class of the plant) has no line and no note. Long-grown garden plants can

@@ -38,7 +38,7 @@ for (let i = 1; i < kl.length; i++) {
 }
 
 type D = { key: string; name: { scientific: string; kew?: { entry: string } }; ids: { wikidata?: string }; elsewhere?: { wikidata?: { item: string; unanswered?: string; ids: Array<{ p: string; v: string }> } } };
-// The pages on disk, not the index's (round 429): the daily plan matches the day's new pages before the index is written.
+// The pages on disk, not the index's (round 427): the daily plan matches the day's new pages before the index is written.
 const index = readdirSync(corpus).filter((f) => /^[gk]\d+\.json$/.test(f)).map((f) => ({ key: f.slice(0, -5) }));
 const shards = new Map<string, Record<string, RedListEntry>>();
 const n: Record<string, number> = {};

@@ -1,9 +1,9 @@
 /**
- * What CHELSA says of a habitat's cold across the range (round 137, SPECIES 24; round 429, the reviewer's reply 131, 1): the days
+ * What CHELSA says of a habitat's cold across the range (round 137, SPECIES 24; round 427, the reviewer's reply 131, 1): the days
  * a year snow covers the ground, and the times a year the temperature crosses freezing, each only where it is not zero.
  *
  * CHELSA gives no figure for the crossings in a cell the temperature never crosses in, and gives none in others for reasons it does
- * not say. Until round 429 the page gave the median of the cells that hold one as the range's own: "12.0 times a year", where in most
+ * not say. Until round 427 the page gave the median of the cells that hold one as the range's own: "12.0 times a year", where in most
  * cells it never happens. Now: no line where half the cells or more hold no figure; where fewer than half are blank, how many hold one
  * and the median there; where every cell holds one, the median across the range with its 10th to 90th percentile, as before.
  *

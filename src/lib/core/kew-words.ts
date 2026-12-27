@@ -1,5 +1,5 @@
 /**
- * Kew's own words for a range, on a page whose points are rounded (round 429; the reviewer's reply 131, 3). Kew's `geographic_area` is a
+ * Kew's own words for a range, on a page whose points are rounded (round 427; the reviewer's reply 131, 3). Kew's `geographic_area` is a
  * list of regions ("China (S. Yunnan)"), and now and then it names a hill, a town or a small island, which is finer than the 10 km the
  * page's points are rounded to and gives back what the rounding left out. On such a page a bracket that names a place narrower than a province
  * is quoted as "(…)", and a place so narrow outside the brackets is left out the same way. On every other page the words are whole.

@@ -60,7 +60,7 @@ export interface SeasonSuggestion {
   season: Season;
   rest: number[];
   rule: 'rain';
-  /** Round 429: the habitat's rainy season is called neither winter nor summer (`Year.grow` 'rainy'); `season` is then the half of the reader's own year that holds most of it. */
+  /** Round 427: the habitat's rainy season is called neither winter nor summer (`Year.grow` 'rainy'); `season` is then the half of the reader's own year that holds most of it. */
   rainy?: true;
   /** The months it grows in, for the reader, as the species page says them. */
   grow: number[];
@@ -70,7 +70,7 @@ export interface SeasonSuggestion {
 
 /**
  * What the plant's page offers from the habitat's year: where the rain rule reads wet winters or wet summers, or the tropics'
- * rainy season that is cooler than the dry months (round 429: until then said as wet winters, with the same months), the months
+ * rainy season that is cooler than the dry months (round 427: until then said as wet winters, with the same months), the months
  * outside the rain, in the reader's hemisphere (as Today has read a habitat's dry season since round fifty-four).
  * Nothing otherwise (round 257; OUTSIDE 99 and 103): under 120 mm a year (the temperature rule's cooler half is the
  * habitat's, not a season of the plant's), rain spread over eight months or more (it says nothing against a long rainy

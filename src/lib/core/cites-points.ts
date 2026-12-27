@@ -141,7 +141,7 @@ export function withRoundedPoints<D>(d: D): D {
 
 type KewWords = { area?: string } | null | undefined;
 /**
- * Kew's words for the range on a page whose points are rounded (round 429; the reviewer's reply 131, 3): a place narrower than a province is
+ * Kew's words for the range on a page whose points are rounded (round 427; the reviewer's reply 131, 3): a place narrower than a province is
  * left out of them, in the page's own range, in those of its subspecies and varieties, and where the climate's reason quotes them.
  */
 function withKewWordsShown<D>(d: D): D {
@@ -160,7 +160,7 @@ function withKewWordsShown<D>(d: D): D {
 
 /**
  * The dossier as it is served and published (round 375): `withRoundedPoints`, no photograph's words of place, and on a page with
- * rounded points no place in Kew's words narrower than a province (round 429). The stored dossier is not changed.
+ * rounded points no place in Kew's words narrower than a province (round 427). The stored dossier is not changed.
  */
 export function asServed<D>(d: D): D {
   const rounded = withRoundedPoints(d), r = roundedWhy(d as never) ? withKewWordsShown(rounded) : rounded, photos = (r as { photos?: ReadonlyArray<{ place?: string }> } | null)?.photos;

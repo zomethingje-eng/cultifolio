@@ -164,7 +164,7 @@ const repeatsGenus = (name: string, genera: ReadonlySet<string>) => {
 /** The genera of a species' own names (Kew's, and its older ones): "Thaumatophyllum" for Philodendron bipinnatifidum. */
 const ownGenera = (names: readonly string[]) => new Set(names.map((n) => n.replace(/^×\s*/, '').split(/\s+/)[0]?.toLowerCase().replace(/[^a-z]/g, '')).filter((w): w is string => !!w));
 
-/** Why a name is no English name of a species, by the rule above, or nothing where it may be one: one reading a species, for Wikidata's names and for the names read under an older name (round 429). */
+/** Why a name is no English name of a species, by the rule above, or nothing where it may be one: one reading a species, for Wikidata's names and for the names read under an older name (round 427). */
 export function nameRefusal(scope: WdNameScope): (name: string) => string | undefined {
   const own = new Set([scope.scientific, ...(scope.synonyms ?? [])].map((n) => nameKey(binomialOf(n))).filter(Boolean));
   const genera = new Set([...(scope.genera ?? []), ...ownGenera(scope.synonyms ?? [])]);
@@ -288,7 +288,7 @@ export async function fillWikidataNames(store: Store, f: JsonFetcher, o: { keyed
     names.set(d.name.scientific.toLowerCase(), d.key);
     if (d.ids?.gbif == null) { c.keyless++; want.push({ file, item: d.ids?.wikidata }); continue; }
     if (!o.keyed) continue;
-    // Round 429: a name GBIF holds under an older name (`under`) stands in only while no source gives the page one of its own.
+    // Round 427: a name GBIF holds under an older name (`under`) stands in only while no source gives the page one of its own.
     const gbifOnly = (d.name.vernacular ?? []).filter((v) => !fromWikidata(v) && !v.under);
     if (en(gbifOnly, { genus: d.name.scientific }).common) {
       // GBIF gives it an English name now: Wikidata's, taken by an earlier run, go.

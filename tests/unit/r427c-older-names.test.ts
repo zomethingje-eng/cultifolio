@@ -1,5 +1,5 @@
 /**
- * Round 429 (the reviewer's reply 131, part 5): the English names GBIF holds under an older name of the plant. Proves:
+ * Round 427 (the reviewer's reply 131, part 5): the English names GBIF holds under an older name of the plant. Proves:
  *
  * 1. The list: a page with no English name of its own and a Kew entry; the entry's own name and its homotypic synonyms at
  *    species rank, matched to GBIF's usages by exact name and author; never a synonym on another type, another author's
@@ -40,7 +40,7 @@ const SCOPE = { genera: new Set(['eriobotrya', 'photinia', 'mespilus']) };
 const take = (d: OlderPage, answers: Array<[number, OlderAnswer]>, list: UsageRow[] = LIST) => { const c = olderCounts(); return { changed: applyOlderNames(d, usagesByPage(list).get(d.key), new Map(answers), SCOPE, c), c }; };
 const both = [answer(3024146, [['Loquat', 'eng', 'A'], ['Loquat', 'eng', 'B'], ['Néflier du Japon', 'fra', 'A']]), answer(3024200, [['Loquat', 'eng', 'A'], ['Japanese medlar', 'eng', 'C']])];
 
-describe('r429c: the list', () => {
+describe('r427c: the list', () => {
   it('1: the names of one type, at species rank, by exact name and author', async () => {
     const scientific = 'Eriobotrya japonica';
     expect(listPage({ key: 'k1', ids: {}, name: { scientific, vernacular: [{ name: 'Loquat', lang: 'eng' }] } })).toBeNull();
@@ -59,7 +59,7 @@ describe('r429c: the list', () => {
   });
 });
 
-describe('r429c: the rule', () => {
+describe('r427c: the rule', () => {
   it("2: the loquat's page takes Loquat, and says the name it was given under", () => {
     const d = loquat([{ name: 'Néflier', lang: 'fra' }]);
     const { changed, c } = take(d, both);
@@ -138,9 +138,9 @@ describe('r429c: the rule', () => {
   });
 });
 
-describe('r429c: asking GBIF', () => {
+describe('r427c: asking GBIF', () => {
   it('5: only what has no answer, a line as each comes', async () => {
-    const bulk = mkdtempSync(join(tmpdir(), 'r429c-'));
+    const bulk = mkdtempSync(join(tmpdir(), 'r427c-'));
     mkdirSync(join(bulk, 'older-names'));
     writeFileSync(answersFile(bulk), JSON.stringify({ k: 1, s: 'ok', at: AT, rows: [] }) + '\n{"k":2,"s":"o');
     const asked: string[] = [];
@@ -162,7 +162,7 @@ describe('r429c: asking GBIF', () => {
   });
 });
 
-describe('r429c: the page', () => {
+describe('r427c: the page', () => {
   const text = (h: string) => h.replace(/<[^>]+>/g, '');
   it('6: each name with the name it was given under, once', () => {
     const d = loquat();

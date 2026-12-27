@@ -1,5 +1,5 @@
 /**
- * `--fill wild-extinct --bulk <dir> [--dry-run]` (round 429; the owner's choice of 27 December 2026, the reviewer's reply 131,
+ * `--fill wild-extinct --bulk <dir> [--dry-run]` (round 427; the owner's choice of 27 December 2026, the reviewer's reply 131,
  * 2): a plant IUCN's Red List gives as Extinct in the Wild is given no habitat climate. Its records are of planted plants, or
  * of places where it no longer grows, and a climate read from them was shown as a habitat's on ten pages.
  *

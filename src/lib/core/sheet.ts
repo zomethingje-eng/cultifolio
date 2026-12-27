@@ -115,7 +115,7 @@ export interface Row {
 export interface Year {
   /**
    * What the rain rule read: a wet season in the cooler ('winter') or the warmer part of the year ('summer'), or neither ('even'); 'cool'
-   * when there was no rainy season to read and the temperature rule named the cooler half instead. 'rainy' (round 429; the reviewer's
+   * when there was no rainy season to read and the temperature rule named the cooler half instead. 'rainy' (round 427; the reviewer's
    * reply 131, 6): in the tropics, a wet season on average cooler than the dry months whose coldest month is a dry one: not a winter.
    */
   grow: 'winter' | 'summer' | 'even' | 'cool' | 'rainy';
@@ -425,7 +425,7 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
       lead = `Wet winters: the rain comes ${yours}, with nights below freezing.`;
       closed = `Wet winters, ${once}, nights below freezing`;
     } else if (year.grow === 'rainy') {
-      // Round 429 (the reviewer's reply 131, 6): "cooler than the rest of the year" would be contradicted by the page's own chart, where a dry month is the coldest.
+      // Round 427 (the reviewer's reply 131, 6): "cooler than the rest of the year" would be contradicted by the page's own chart, where a dry month is the coldest.
       s = `The rain rule reads a rainy season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, on average cooler than the dry months (wet-season mean ${T1(year.wetT)} against a yearly mean of ${T1(year.meanT)}). The habitat is in the tropics and its coldest nights are in a dry month, so the rule does not call it winter. ${hemi}`;
       short = `Rain rule: a rainy season, ${forYou}, on average cooler than the dry months.`;
       lead = `A rainy season, ${yours}, on average cooler than the dry months.`;

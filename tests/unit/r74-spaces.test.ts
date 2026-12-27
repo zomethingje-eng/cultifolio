@@ -56,7 +56,7 @@ const ALLOWED: Array<[string, RegExp]> = [
   // geographic: where a species grows, a weather cell, the forecast's point, a map's subject
   ['geographic', /a (year|month) no place has/],
   ['geographic', /in the same place/],
-  ['geographic', /a place narrower than a province/], // round 429: what Kew's words for a range leave out on a page with rounded points
+  ['geographic', /a place narrower than a province/], // round 427: what Kew's words for a range leave out on a page with rounded points
   ['geographic', /climate\.place/], // round eighty-five: the dossier's field for the typical cell's province and country
   ['geographic', /the coordinates are not a place on Earth/],
   ['geographic', /No weather alerts are read for this place/],
@@ -71,7 +71,7 @@ const ALLOWED: Array<[string, RegExp]> = [
   // round eighty-four's /about/how (A, rewritten for a grower): where a record or a weather cell is
   ['geographic', /records it has no place for|names a place but states no accuracy|a restricted record's place|Each place is counted once|at how many places|at one place in the range|the same place well enough|a plant with a place|Family and places are matched/],
   ['geographic', /facts about places/],
-  ['geographic', /or of places where it no longer grows/], // round 429: a plant extinct in the wild (the reviewer's words)
+  ['geographic', /or of places where it no longer grows/], // round 427: a plant extinct in the wild (the reviewer's words)
   ['geographic', /A place typed under/], // round 417: the privacy page on the box that finds a region
   // Round 414 (the reviewer's reply 110): where a species' records stand, beside the weather stations
   ['geographic', /not known for these places|stands among (these|their) places|half or more of their places|Pages whose places lie there|at a page's own places|falls at those places|no gauge among its places/],

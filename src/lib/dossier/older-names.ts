@@ -1,5 +1,5 @@
 /**
- * `--fill older-names --bulk <dir> [--dry-run]` (round 429; the reviewer's reply 131, part 5): the English names GBIF holds
+ * `--fill older-names --bulk <dir> [--dry-run]` (round 427; the reviewer's reply 131, part 5): the English names GBIF holds
  * under a page's older name, for a page with no English name of its own.
  *
  * GBIF files a plant's common names under the name they were given with. Where GBIF holds Kew's accepted name as a

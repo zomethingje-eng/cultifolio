@@ -81,7 +81,7 @@
  *   npx tsx scripts/build-dossiers.ts --fill wikidata-names     # English common names for every page without a GBIF key, from its own Wikidata item (P1843),
  *                                                                # two hundred items a query; --keyed also for keyed pages with no English name from GBIF; then the index
  *   npx tsx scripts/build-dossiers.ts --fill older-names --bulk bulk [--ask] [--dry-run]
- *                                                                # round 429: for a page with no English name, those GBIF holds under its Kew name or
+ *                                                                # round 427: for a page with no English name, those GBIF holds under its Kew name or
  *                                                                # a homotypic one (bulk/older-names/, made and asked by scripts/older-names.ts, or here
  *                                                                # with --ask); each says the name it was given under; no index (--index after)
  *   npx tsx scripts/build-dossiers.ts --fill summaries          # every stored summary under another title proved again, or dropped; those set aside asked again
@@ -2085,7 +2085,7 @@ function inatOwnerStep(): void {
   }
   console.log(`  ${read} pages read: ${off} held another page's iNaturalist taxon${dryRun ? ' (dry run: nothing written)' : ', taken off'} with ${photos} photographs; ${open} not decided`);
 }
-/** `--fill wild-extinct --bulk <dir> [--dry-run]` (round 429; `src/lib/dossier/wild-extinct-fill.ts`): no habitat climate where the matched Red List says Extinct in the Wild. Offline; opens only those pages. */
+/** `--fill wild-extinct --bulk <dir> [--dry-run]` (round 427; `src/lib/dossier/wild-extinct-fill.ts`): no habitat climate where the matched Red List says Extinct in the Wild. Offline; opens only those pages. */
 function wildExtinctStep(): void {
   if (!bulkDir) { console.error('--fill wild-extinct needs --bulk <dir>'); process.exit(2); }
   const root = `${bulkDir}/redlist-out`, nowFile = `${root}/${REDLIST_NOW}`;
@@ -2724,7 +2724,7 @@ async function fillWikidataNamesStep(): Promise<void> {
 }
 
 /**
- * `--fill older-names --bulk <dir> [--ask] [--dry-run]` (round 429; the reviewer's reply 131, part 5): the English names GBIF
+ * `--fill older-names --bulk <dir> [--ask] [--dry-run]` (round 427; the reviewer's reply 131, part 5): the English names GBIF
  * holds under a page's own Kew name or a homotypic one, for a page with no English name of its own (`older-names.ts`).
  * Offline from `<bulk>/older-names/`; `--ask` (the daily plan's) first makes the list of names again for the pages on disk
  * and asks GBIF those it has not answered, the day's new pages' among them. After `--fill wikidata-names`, whose names
@@ -4340,7 +4340,7 @@ async function main() {
     // The fills' fields (round eighty-seven, stage 2; `links-carry.ts`): flowering while the taxon is the same, the
     // other registers while the item is, Kew's citation and a hybrid's parents as they were (read again below with --bulk).
     carryLinks(prevFile, d);
-    // Round 429: the English names read under an older name, while the page gains none of its own.
+    // Round 427: the English names read under an older name, while the page gains none of its own.
     carryOlderNames(prevFile, d);
     // Round 137: the papers the OpenAlex fill wrote, while the name is the one it searched for (a walk would leave none).
     carryTitleLiterature(prevFile, d);

@@ -207,7 +207,7 @@ describe('the page and the about pages', () => {
     expect(sp).not.toContain('after the slash');
     expect(sp).not.toContain('see under the name');
     expect(sp).not.toContain('id="regions-fold"');
-    const hard = flat(render(Hardiness, { props: { hardiness: null, extremesShown: true, units: 'metric', extremes: W.extremes as never, cells: 486 /* round 429: the range's cells, which the crossings are held against */, snowDays: { p50: 12, p10: 0, p90: 150, cells: 486 } as never, freezeThaw: { p50: 40.2, p10: 10, p90: 120.8, cells: 486 } as never } }).body);
+    const hard = flat(render(Hardiness, { props: { hardiness: null, extremesShown: true, units: 'metric', extremes: W.extremes as never, cells: 486 /* round 427: the range's cells, which the crossings are held against */, snowDays: { p50: 12, p10: 0, p90: 150, cells: 486 } as never, freezeThaw: { p50: 40.2, p10: 10, p90: 120.8, cells: 486 } as never } }).body);
     expect(hard).not.toMatch(/\)\.The /); // "(10th to 90th percentile 0 to 150).The temperature crosses 0 °C"
     expect(hard).toContain('. The temperature crosses 0');
     expect(readFileSync('src/lib/ui/ref/HabitatLine.svelte', 'utf8')).not.toContain('>Habitat in short<');

@@ -89,7 +89,7 @@ export async function refetchNames(dir: string, f: JsonFetcher, opts: { now?: ()
     const at = now().toISOString();
     const truncated = r.status === 'ok' ? r.truncated : undefined;
     // The names a `--fill wikidata-names` run took from Wikidata stay (round eighty): GBIF's own are what is asked afresh.
-    // So do those a `--fill older-names` run read under an older name (round 429); that fill takes them off once GBIF gives the page its own.
+    // So do those a `--fill older-names` run read under an older name (round 427); that fill takes them off once GBIF gives the page its own.
     const wd = (d.name.vernacular as Array<{ source?: string; under?: unknown }>).filter((v) => fromWikidata(v as { source: string }) || v.under);
     d.name.vernacular = [...(r.status === 'ok' ? r.data : []), ...wd];
     d.upstream = d.upstream ?? {};

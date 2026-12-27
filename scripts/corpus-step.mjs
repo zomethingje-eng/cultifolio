@@ -538,7 +538,7 @@ export async function run({ root = process.cwd(), argv = [], exec = spawnExec, f
         if (interrupted) break;
         result = { status: 'done' };
       } else if (step.kind === 'redlist') {
-        // Round 429 (the reviewer's reply 131, 7): the day's new pages matched to the read of IUCN's list the site holds, by the
+        // Round 427 (the reviewer's reply 131, 7): the day's new pages matched to the read of IUCN's list the site holds, by the
         // same rule as every other (scripts/redlist-build.ts), and the matched read sent to the bucket. Nothing is asked of
         // IUCN. It goes up before the corpus: a page not yet live is asked for by no one. One that stops fails nothing: the
         // pages say "not asked", as they did, until the next day's.

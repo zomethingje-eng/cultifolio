@@ -1,5 +1,5 @@
 /**
- * Where a page's English names came from when GBIF holds them under an older name of the plant (round 429; the reviewer's
+ * Where a page's English names came from when GBIF holds them under an older name of the plant (round 427; the reviewer's
  * reply 131, part 5: "Loquat, given under Mespilus japonica"): the name each was given under, linked to GBIF's entry for
  * it, once on the page, where its names' sources are given ("Names & registers"). Drawn by the server, so the page's
  * script carries nothing of it. '' where the page shows no such name and holds none.

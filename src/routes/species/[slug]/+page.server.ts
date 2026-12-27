@@ -422,7 +422,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // is drawn nowhere and the closed list says why (lists.ts, `noHomeWords`).
   const spot = listSpots(lists, { lifeform: d.distribution.kew?.lifeform?.trim() || null, wildPhoto: !!photo, homes: { cold: coldSectionDrawn(d.climate), flower: fewFlowering(d) } });
   const listRows = { what: spot.what, wild: spot.wild };
-  // Round 429: the English names GBIF holds under an older name of the plant, with that name, among the names' sources.
+  // Round 427: the English names GBIF holds under an older name of the plant, with that name, among the names' sources.
   const commonNames = shownNames(names, d.slug);
   const namesRow = olderNameHtml(d, commonNames) + spot.names;
   const spots = {
@@ -451,7 +451,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     /** Round 276: the page's IUCN Red List entry (the category, the year, the link; never in the dossier or JSON-LD). */
     redList: rlv,
     redListHtml: redListHtml(rlv),
-    /** Round 429 (the reviewer's reply 131): why a plant extinct in the wild has no climate; and, over a climate, that the plant is a food by GRIN. */
+    /** Round 427 (the reviewer's reply 131): why a plant extinct in the wild has no climate; and, over a climate, that the plant is a food by GRIN. */
     ...(wildWhy ? { wildWhy } : {}),
     ...(food ? { food } : {}),
     /** Round 395: how many the source counts in cultivation, a fact of The record; null where the index holds no

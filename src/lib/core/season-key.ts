@@ -15,7 +15,7 @@ export function seasonKey(year: Year): SeasonKey {
   if (year.fog) return 'fog';
   if (year.spread) return 'spread';
   if (year.flat) return 'flat';
-  if (year.grow === 'even' || year.grow === 'rainy') return 'even'; // round 429: one head for both, "Rainy season"
+  if (year.grow === 'even' || year.grow === 'rainy') return 'even'; // round 427: one head for both, "Rainy season"
   if (year.frozen) return 'frozen';
   return year.grow === 'winter' ? 'winter' : 'summer';
 }

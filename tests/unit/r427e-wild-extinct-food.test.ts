@@ -1,5 +1,5 @@
 /**
- * Round 429 (the reviewer's reply 131, 2, 4 and 7): no habitat climate on a plant IUCN gives as Extinct in the Wild, with a
+ * Round 427 (the reviewer's reply 131, 2, 4 and 7): no habitat climate on a plant IUCN gives as Extinct in the Wild, with a
  * reason in the file that names no list; a line over the climate of a plant GRIN records as a food; and the day's new pages
  * matched to the Red List by the daily plan.
  *
@@ -69,7 +69,7 @@ describe('3. the daily plan', () => {
     expect(s.slice(i, i + 3)).toEqual(['redlist', 'dossier --fill wild-extinct --bulk bulk', 'dossier --index']);
   });
   const go = async (matched: boolean, code: number) => {
-    const root = mkdtempSync(join(tmpdir(), 'r429e-'));
+    const root = mkdtempSync(join(tmpdir(), 'r427e-'));
     mkdirSync(join(root, 'static/s/v3'), { recursive: true }); mkdirSync(join(root, 'scripts')); mkdirSync(join(root, 'bulk/redlist-out/s/redlist'), { recursive: true });
     writeFileSync(join(root, 'scripts/corpus-plan.txt'), 'redlist\n');
     if (matched) writeFileSync(join(root, 'bulk/redlist-out/s/redlist/now.json'), JSON.stringify({ v: 1, version: '2026-2', day: '2026-12-15', shards: 256 }));
