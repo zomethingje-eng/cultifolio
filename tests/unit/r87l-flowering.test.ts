@@ -128,8 +128,10 @@ describe('the strip on the page', () => {
     expect(south.state === 'read' && south.months.map((m) => m.n)).toEqual(months);
     expect(south.state === 'read' && south.south).toBe(true);
     expect(floweringMonthsWords(true)).toBe('Calendar months, as each plant was observed; not moved to your hemisphere. The habitat lies south of the equator, where these months fall in the other season.');
+    // Round 426: the typical spot's side, not the side most of the climate's records are on: the two differ on 421 pages, which
+    // name the spot north of the equator and said the habitat lies south of it.
     const both = floweringView({ ids: { inat: 7 }, flowering: { taxon: 7, months, read: 'x' }, climate: okClimate(5, 'south') as never });
-    expect(both.state === 'read' && both.south).toBe(true);
+    expect(both.state === 'read' && both.south).toBe(false);
     const north = floweringView({ ids: { inat: 7 }, flowering: { taxon: 7, months, read: 'x' }, climate: okClimate(40) as never });
     expect(north.state === 'read' && north.south).toBe(false);
   });

@@ -1,5 +1,5 @@
 /** Words the browse pages share (round eighty-seven). */
-export const REGIONS_CITED_PAGE = "Regions: TDWG's World Geographical Scheme for Recording Plant Distributions, 2nd edition (Brummitt 2001); countries' regions as round eighty's shapes assign Natural Earth's states and provinces (public domain).";
+export const REGIONS_CITED_PAGE = "Regions: TDWG's World Geographical Scheme for Recording Plant Distributions, 2nd edition (Brummitt 2001); their shapes on this site are put together from Natural Earth's states and provinces (public domain).";
 /**
  * Round 404: the line by a list in the order "coldest record low first". A low is read at one typical spot anywhere in the
  * range, which a region's page does not show, and those that read warm or rest on too few records for a zone have no rank

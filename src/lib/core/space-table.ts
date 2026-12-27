@@ -98,12 +98,12 @@ function rowOf(id: string, c: Extract<SheetClimate, { status: 'ok' }>, m: Measur
     const at = tiedMonths(c.months.map((x) => x.tmin), false, (v) => tempN(v, u, 1));
     return { id, figure: theirs(pair.itsC, u), sub: monthNames(at, at.length > 1 ? 'short' : 'long'), said: cold(from), off: from, sea: false };
   }
-  const s = spanOf(h.alike), sea = h.seaLand != null;
+  const s = spanOf(h.alike, pair.itsC), sea = h.seaLand != null;
   const figure = theirs(pair.itsC, u);
   if (!s) return { id, figure, sub: h.from ?? null, said: cold(from), off: from, sea };
   // In tenths, as the rule reads them, so no row says "colder" of a figure its own span seems to hold.
   const sub = `${s.most ? 'most ' : ''}${rangeText(s.lo, s.hi, u, 1)}${h.from ? `, ${h.from}` : ''}`; // round 395: "from 3 records", where they are few
-  if (within(h.alike, yours, u)) return { id, figure, sub, said: `within what ${s.most ? 'most of ' : ''}its typical places read`, off: 0, sea };
+  if (within(h.alike, yours, u, pair.itsC)) return { id, figure, sub, said: `within what ${s.most ? 'most of ' : ''}its typical places read`, off: 0, sea };
   return { id, figure, sub, said: cold(from), off: from < 0 ? apart(yours, s.lo, u) : apart(yours, s.hi, u), sea };
 }
 

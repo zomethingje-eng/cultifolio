@@ -77,6 +77,8 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['geographic', /among a place's maps|Commons files as a place/],
   // Round 277 (UX-4's 112): the ecoregions' unit, a cell of the climate grid holding a wild record
   ['geographic', /a tenth of its places|a tenth of the page's places|The unit is the place|the page's places|places it holds|with the places|counted by place|a tenth of the places|holding the most places|counts the places its wild records|prefers or needs a place/],
+  // Round 426: the same unit where each ecoregion holds a single one.
+  ['geographic', /one of its places|^ of its places, /],
   // Round 301 (DATA-1's track C): the maps under a page's places, a cell of the climate grid holding a wild record
   ['geographic', /places' cells held only rounded records|not a measurement at these places|[Mm]apped rock under its places/],
   // Round 297 (for round 301's cards): why a page is not asked, said of the same unit, the page's places

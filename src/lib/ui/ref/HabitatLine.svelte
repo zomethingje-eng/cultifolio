@@ -317,12 +317,12 @@
           <div class="plines">
             {#if six.ground.range}
               <!-- Round 137 (SPECIES 24): the median across the cells read, with its 10th to 90th percentile. -->
-              <p id="ground-range">{elev(six.ground.range.p50)}, the median elevation across {six.ground.range.cells} cells, 10th to 90th percentile {elev(six.ground.range.p10)} to {elev(six.ground.range.p90)}.</p>
+              <p id="ground-range">{elev(six.ground.range.p50)}, the median elevation across {six.ground.range.cells.toLocaleString('en-GB')} cells, 10th to 90th percentile {elev(six.ground.range.p10)} to {elev(six.ground.range.p90)}.</p>
             {:else if six.ground.m != null}<p>{elev(six.ground.m)}, the elevation of the typical cell.</p>{/if}
             <!-- Round 186 (71.16): what is not read of the ground is said here, in its panel, not on the card or the line of sources. -->
             {#if groundUnread}<p id="ground-unread">{groundUnread}</p>{/if}
             <!-- Round 257 (OUTSIDE 101, 1): the line names the figure's own source; the typical cell's elevation is said, as that cell's, under "The grid cell and the correction". -->
-            <p class="psrc" id="ground-src">{elevSrc}{six.ground.range ? ` across ${six.ground.range.cells} cells` : ", the typical cell's mean"}{read(src?.climateDay)}</p>
+            <p class="psrc" id="ground-src">{elevSrc}{six.ground.range ? ` across ${six.ground.range.cells.toLocaleString('en-GB')} cells` : ", the typical cell's mean"}{read(src?.climateDay)}</p>
             <p><a href="#ground" class="hit">Where it grows wild ›</a></p>
           </div>
         </div>

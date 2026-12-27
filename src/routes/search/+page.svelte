@@ -103,7 +103,7 @@
           {/each}
         </ul>
         {#if readLine}<p class="note small" id="read-line">{readLine}</p>{/if}
-        {#if more}<p class="more"><a href="/search?q={encodeURIComponent(data.q)}&at={data.at + data.page}">The next {fmt(Math.min(data.page, total - data.at - hits.length))}</a></p>{/if}
+        {#if more}<p class="more"><a href="/search?q={encodeURIComponent(data.q)}&at={data.at + data.page}">{total - data.at - hits.length === 1 ? 'The last one' : `The next ${fmt(Math.min(data.page, total - data.at - hits.length))}`}</a></p>{/if}
       {:else if a.held}
         <p class="note" id="search-held">No name in the reference is spelt “{data.q}”. It has {fmt(a.held.n)} species of <i>{a.held.genus}</i>: <a href="/genus/{a.held.slug}">{a.held.n === 1 ? 'that one' : 'all of them'}</a>. The reference lists species (<a href="/about/how#list">which ones</a>), so a cultivar or a trade name has no page of its own. You can still <a href={addHref} onclick={(e) => addLeavesExample(e, addHref)}>add it as a plant</a>. Its record works without a species page.</p>
       {:else if !a.narrow}

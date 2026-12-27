@@ -4,7 +4,7 @@
   import BrowseView from '$lib/browse/BrowseView.svelte';
   import Crumbs from '$lib/browse/Crumbs.svelte';
   import { photoAt } from '$dossier/photo-size';
-  import { firstSentences } from '$core/text';
+  import { firstSentences, debrisWords } from '$core/text';
   import { summaryRevision, summaryWhat } from '$lib/ui/ref/credit-days';
   import { notAnswered } from '$lib/ui/ref/upstream';
   import { RANGE_SOURCE } from '$lib/browse/sources';
@@ -69,7 +69,7 @@
     <section class="about">
       <h2 class="sec">About the genus</h2>
       <blockquote><p class:open>{cut.head}{#if cut.rest}<span class="dots" aria-hidden="true">…</span><span class="rest" id="genus-rest">{cut.rest}</span>{/if}{#if excerpt?.more}{' '}<a class="rest" href={s.url} rel="noopener">More on Wikipedia</a>{/if}{#if cut.rest}{' '}<button type="button" class="linkish hit more" id="genus-more" aria-expanded={open} aria-controls="genus-rest" onclick={() => (open = !open)}>{open ? 'less' : 'more'}</button>{/if}</p></blockquote>
-      <p class="src">Quoted from <a href={s.url} rel="noopener">Wikipedia, "{s.title}"</a>{summaryWhat(s)}{#if rev.rev}, {#if rev.href}<a href={rev.href} rel="noopener">revision {rev.rev}</a>{:else}revision {rev.rev}{/if}{/if}{#if rev.day}, read {rev.day}{/if}, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">{s.licence}</a>.</p>
+      <p class="src">Quoted from <a href={s.url} rel="noopener">Wikipedia, "{s.title}"</a>{summaryWhat(s)}{#if rev.rev}, {#if rev.href}<a href={rev.href} rel="noopener">revision {rev.rev}</a>{:else}revision {rev.rev}{/if}{/if}{#if rev.day}, read {rev.day}{/if}, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">{s.licence}</a>{#if s.removed?.length}, {debrisWords(s.removed)}{/if}.</p>
     </section>
   {:else if refused}
     <section class="about">

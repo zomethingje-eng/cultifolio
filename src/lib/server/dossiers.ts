@@ -12,7 +12,7 @@ import { asServed } from '$core/cites-points';
 import { mended } from '$dossier/served-mends';
 import { aboutGenus } from '$dossier/quote-about';
 import { withoutUnfoundedZone, markedInPart } from '$dossier/read-in-part';
-import { parseDossier, dossierPath, genusPath, GenusRecord, DOSSIER_V, type Dossier } from '$dossier/schema';
+import { parseDossier, dossierPath, genusPath, GenusRecord, cutSummary, DOSSIER_V, type Dossier } from '$dossier/schema';
 import { heldNamesOf } from '$dossier/photo-kind';
 import { manifestPath, productPath, isManifest, isFileHash, hasLookups, hasSearchFiles, SHORT_HITS, type Manifest } from '$dossier/manifest';
 import { indexMaps, synonymKey, sharedOrder } from '$dossier/lookups';
@@ -563,7 +563,9 @@ export async function getGenus(platform: Platform, fetch: Fetch, slug: string, h
     // Round 399: a quotation that is not about the plant genus (the novel's, on Dracula's page) is not shown. One the fill
     // took since is held to the fuller rule there, with the genus's family and species to read it by (round 400).
     const { summary, ...g } = r.output;
-    return !summary || (g.at ?? '') >= '2026-12-25T04:50' || aboutGenus(summary.text, g.genus) ? r.output : { ...g, status: 'none' as const };
+    if (summary && (g.at ?? '') < '2026-12-25T04:50' && !aboutGenus(summary.text, g.genus)) return { ...g, status: 'none' as const };
+    // Round 426: what is not the article's prose is taken out of a genus's quotation as of a species' ("Ficus ( or ) is a genus").
+    return summary ? { ...r.output, summary: { ...summary, ...cutSummary(summary) } } : r.output;
   };
   const store = platform?.env?.STORE;
   if (store) {

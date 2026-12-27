@@ -463,7 +463,7 @@
       <label class="small lensspace" for="lens-sp-q">Another species</label>
       <input id="lens-sp-q" type="search" autocomplete="off" placeholder="A species' name" bind:value={spQ} oninput={() => { if (spOther && typeof spOther === 'object' && spQ !== spOther.name) spOther = null; }} aria-controls="lens-sp-hits" />
       {#if spHits.length}
-        <ul class="lenshits" id="lens-sp-hits">{#each spHits as h (h.key)}<li><button type="button" class="linkish" onclick={() => pickOther(h)}>{h.name}</button>{#if h.common}<span class="small muted"> · {h.common}</span>{/if}</li>{/each}</ul>
+        <ul class="lenshits" id="lens-sp-hits">{#each spHits as h (h.key)}<li><button type="button" class="linkish" onclick={() => pickOther(h)}>{h.name}</button>{#if h.common}{' '}<span class="small muted">· {h.common}</span>{/if}</li>{/each}</ul>
       {/if}
       <div role="status">
         {#if spOther === 'loading'}<p class="muted">Reading its page…</p>

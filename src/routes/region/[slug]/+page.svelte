@@ -81,7 +81,7 @@
 <!-- Round 412: the scheme's code and names for the region stand here too; "TDWG level-3 region CLM" was the second line a
      visitor read. Round 313 (D54, D57): the scheme's 2001 name, on the ten regions where it differs from Kew's, in its own spelling. -->
 <p class="src after" id="region-scheme">{`${r.label} is ${what}.${r.name !== r.label ? ` Kew writes "${r.name}".` : ''}`}{#if r.name2001}{' '}<span id="name-2001">The scheme’s 2001 edition names this area “{r.name2001}”.</span>{/if}</p>
-<p class="src" id="region-sources">{REGIONS_CITED_PAGE} {KEW_LEFT_OUT} Next door: regions whose outlines touch, read from those shapes (TDWG's own tables give no neighbours).</p>
+<p class="src" id="region-sources">{REGIONS_CITED_PAGE} {KEW_LEFT_OUT} Next door: regions whose outlines touch on this site's map (TDWG's own tables give no neighbours).</p>
 <Lens state={lens} total={f.total} here="native here" next={(data.next ?? []).map((x) => ({ key: x.key, label: x.label, slug: x.slug, n: x.n }))} below />
 
 <style>

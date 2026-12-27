@@ -1,7 +1,7 @@
 /**
  * Corrections (round 145; GROWERS 44 b): the public end of the log (rule 6). A dated list the editor keeps as a file in
  * the repo (corrections/corrections.json), read into the build and shown at /about/corrections: the page, what was wrong,
- * whose error it was (the source's, named, or this site's) and what was done (reported to the source; fixed in round N;
+ * whose error it was (the source's, named, or this site's) and what was done (reported to the source; fixed, with the round whose record is linked;
  * left, with the reason). An entry that does not hold is refused by the unit tests, and left out here, never guessed at.
  */
 export type Correction = { day: string; page: string | null; what: string; whose: 'source' | 'site'; source?: string; done: 'reported' | 'fixed' | 'left' | 'withheld'; round?: number; reason?: string; withheld?: Withheld; against?: string[] };
@@ -50,7 +50,10 @@ export function readCorrections(raw: unknown): Corrections {
 const file = import.meta.glob('/corrections/corrections.json', { import: 'default', eager: true }) as Record<string, unknown>;
 export const corrections = (): Corrections => readCorrections(file['/corrections/corrections.json']);
 
+/** A hand list's reason as the page says it: a bracket naming the list's own papers (a finding, a ruling, a decision) is the record's, not a reader's (round 426: "(finding 67.3)" was on the page). */
+export const reasonShown = (why: string) => why.replace(/\s*\((?:findings?\b|the owner's\b)[^()]*\)/g, '');
+
 /** What was done, in the page's words. */
-export const doneWords = (c: Correction) => (c.done === 'reported' ? `reported to ${c.source ?? 'the source'}` : c.done === 'fixed' ? `fixed in round ${c.round}` : c.done === 'withheld' ? `kept off the page: ${c.reason} (${(c.against ?? []).join('; ')})` : `left: ${c.reason}`);
+export const doneWords = (c: Correction) => (c.done === 'reported' ? `reported to ${c.source ?? 'the source'}` : c.done === 'fixed' ? 'fixed' : c.done === 'withheld' ? `kept off the page: ${c.reason} (${(c.against ?? []).join('; ')})` : `left: ${c.reason}`);
 /** Whose it was, in the page's words: a withheld figure is the source's figure, not called its error (rule 3: two sources disagree). */
 export const whoseWords = (c: Correction) => (c.whose === 'site' ? "This site's error" : c.done === 'withheld' ? `${c.source}'s figure` : `${c.source}'s error`);
