@@ -85,7 +85,7 @@ export function careParts(input: SheetInput, o: NoteOpts = {}): string[] {
     else if (year.fog) bits.push(`cooler six months ${months}`);
     else if (year.spread) bits.push('rain spread, no short season');
     else if (year.flat) bits.push(`rain ${months}, flat T`);
-    else if (year.grow === 'even') bits.push(`rain ${months}`);
+    else if (year.grow === 'even' || year.grow === 'rainy') bits.push(`rain ${months}`);
     else bits.push(`${year.grow} rain ${months}`);
   }
   const m = input.months && input.months.length === 12 ? input.months : null;

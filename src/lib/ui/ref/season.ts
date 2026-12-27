@@ -25,7 +25,7 @@ export function seasonStrip(year: Year | null, months: Array<{ precipMm: number 
   const toReader = (m: number) => (flip ? ((m + 5) % 12) + 1 : m);
   const shaded = new Set(!year.none && !year.spread ? forReader(year, readerLat) : []);
   const dry = new Set(months.map((x, i) => (x.precipMm < 5 ? toReader(i + 1) : 0)).filter(Boolean));
-  const shadeIs = year.none || year.spread ? null : year.fog ? 'the cooler six months' : year.flat ? 'the rainy season (even temperatures)' : year.grow === 'even' ? 'the rainy season' : year.frozen ? 'the rainy season (nights below freezing)' : `the rainy season: wet ${year.grow === 'winter' ? 'winters' : 'summers'}`;
+  const shadeIs = year.none || year.spread ? null : year.fog ? 'the cooler six months' : year.flat ? 'the rainy season (even temperatures)' : year.grow === 'even' || year.grow === 'rainy' ? 'the rainy season' : year.frozen ? 'the rainy season (nights below freezing)' : `the rainy season: wet ${year.grow === 'winter' ? 'winters' : 'summers'}`;
   return {
     cells: Array.from({ length: 12 }, (_, i) => ({ m: i + 1, on: shaded.has(i + 1), dry: dry.has(i + 1) })),
     shadeIs: shaded.size ? shadeIs : null,
@@ -46,7 +46,7 @@ export function seasonWords(year: Year, readerLat: number | null | undefined): {
   if (year.fog) return { head: 'Little rain', months: `cooler half ${months}, ${whose}`, rule: 'CHELSA' };
   if (year.spread) return { head: 'Rain spread', months: 'over eight months or more', rule: 'CHELSA' };
   if (year.flat) return { head: 'Rainy season', months: `${months}, ${whose}; even warmth`, rule: 'CHELSA' };
-  if (year.grow === 'even') return { head: 'Rainy season', months: `${months}, ${whose}`, rule: 'CHELSA' };
+  if (year.grow === 'even' || year.grow === 'rainy') return { head: 'Rainy season', months: `${months}, ${whose}`, rule: 'CHELSA' };
   if (year.frozen) return { head: 'Wet, freezing winters', months: `${months}, ${whose}`, rule: 'CHELSA' };
   return { head: year.grow === 'winter' ? 'Wet winters' : 'Wet summers', months: `${months}, ${whose}`, rule: 'CHELSA' };
 }

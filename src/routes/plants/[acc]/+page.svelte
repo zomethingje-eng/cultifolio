@@ -540,6 +540,7 @@
     if (y.spread) return { label: 'Rain spread, no season', note: `70% of the rain takes ${y.growMonths.length} months, ${home} (CHELSA).` };
     if (y.flat) return { label: `Rain ${home}, flat temperature`, note: `a sharp rainy season in a temperature curve that moves ${deltaT(y.rangeT, u)}; ${same} (CHELSA).` };
     if (y.grow === 'even') return { label: `Rain ${home}, neither winter nor summer`, note: `the wet season sits at the year's mean temperature; ${same} (rain rule, CHELSA).` };
+    if (y.grow === 'rainy') return { label: `Rain ${home}`, note: `a rainy season, on average cooler than the dry months; ${same} (rain rule, CHELSA).` };
     return { label: `${y.grow === 'winter' ? 'Winter' : 'Summer'} rain ${home}`, note: `${same} (rain rule, CHELSA).` };
   });
   /** Why no growing season is suggested, for the plant's growing-season line (round eighty-seven, t3): the reading's own reason, or why there is no reading. */
