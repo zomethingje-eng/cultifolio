@@ -41,11 +41,11 @@ const N1 = ['nig', 'ger'].join(''), N2 = ['nig', 'ga'].join('');
 describe('r308a 1: the rule', () => {
   it('every spelling the scan found, in any case, alone or inside a compound', () => {
     for (const n of ['Kaffir lime', 'KAFFIR FIG', 'kaffir-boxthorn', 'Kaffirboom', 'Cape Kaffirboom', 'Small Kaffir Tree', 'Kaffer-pruim', 'rooikafferlelie', 'Kafir corn', 'Kaffre', 'Caffre bread', 'Caffer melon',
-      'Squawroot', 'squaw-root', 'Golden squaw-weed', 'Squaw carpet', 'SQUAW CURRANT', `${N1}head`, `Black ${N2}`, 'Lis des Cafres, Glaïeul écarlate', 'Oreille cafre', 'Maïs cafre', 'sorgo-cafre'])
+      'Squawroot', 'squaw-root', 'Golden squaw-weed', 'Squaw carpet', 'SQUAW CURRANT', "black fellow's yam", 'Blackfellow yam', 'Black-fellows bread', `${N1}head`, `Black ${N2}`, 'Lis des Cafres, Glaïeul écarlate', 'Oreille cafre', 'Maïs cafre', 'sorgo-cafre'])
       expect(slurName(n), n).toBe(true);
   });
   it('not the words the wider probe found that are not the word, nor "Käfer", nor a longer word holding "cafre"', () => {
-    for (const n of ['squash', 'Summer squash', 'Honiggras', 'snakefern', 'cickafark', 'Käferblume', 'Kaffee', 'Kaffeestrauch', 'cafreal', 'Escafre', 'McCafferty\'s oak', 'Caffrey\'s lily', 'Makrut lime', 'Ice plant', 'Hottentot-fig', 'Bastard toadflax', 'Bushman\'s poison', 'Gypsywort', 'Rice Paddy Herb', '', '   '])
+    for (const n of ['squash', 'Summer squash', 'Black yam', 'fellow yam', 'Honiggras', 'snakefern', 'cickafark', 'Käferblume', 'Kaffee', 'Kaffeestrauch', 'cafreal', 'Escafre', 'McCafferty\'s oak', 'Caffrey\'s lily', 'Makrut lime', 'Ice plant', 'Hottentot-fig', 'Bastard toadflax', 'Bushman\'s poison', 'Gypsywort', 'Rice Paddy Herb', '', '   '])
       expect(slurName(n), n).toBe(false);
     expect(slurName(undefined)).toBe(false);
     expect(slurName(42)).toBe(false);

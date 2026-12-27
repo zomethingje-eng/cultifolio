@@ -7,7 +7,8 @@
  * after one); "cafre", the same word in French, Portuguese and Spanish, and the older English "caffre" and "caffer", each
  * as a whole word or its plural, so a longer word that happens to hold the letters is not caught (a surname such as
  * Caffrey or McCafferty, which the re-scan of 20 December found among the corpus's authors and photographers); "squaw"
- * at the start of a word; and the two forms of the word beginning with "n", anywhere. Any case. Accents are not folded:
+ * at the start of a word; "black fellow", in one word or two, with its plural and possessive (the owner's decision of 27
+ * December 2026, on a name GBIF holds for an Australian plant); and the two forms of the word beginning with "n", anywhere. Any case. Accents are not folded:
  * a German name holding "Käfer" (beetle) is not the word.
  *
  * Where it is asked: the builder, as it gathers a page's common names from GBIF and Wikidata (`leaveOutNames`,
@@ -30,6 +31,8 @@ const WORDS: readonly RegExp[] = [
   new RegExp(`${EDGE_BEFORE}(?:cafre|caffre|caffer)s?${EDGE_AFTER}`, 'iu'),
   // "squaw", at the start of a word.
   new RegExp(`${EDGE_BEFORE}squaw`, 'iu'),
+  // "black fellow", one word or two, hyphened or not, with what ends it ("fellow's", "fellows").
+  new RegExp(`${EDGE_BEFORE}black[\\s\\p{Pd}]*fellow`, 'iu'),
   // The two forms of the word beginning with "n", anywhere.
   /nigg(?:er|a)/iu
 ];
