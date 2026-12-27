@@ -30,8 +30,8 @@ const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m
 const line = scripts.find((s) => s.includes("' Fallback '")) ?? '';
 
 describe('r265c 1: where the line stands, and the CSP', () => {
-  it('a second inline line, before %sveltekit.head%', () => {
-    expect(scripts.length).toBe(2);
+  it('an inline line of its own (round 426 added a third, for scripts that do not arrive), before %sveltekit.head%', () => {
+    expect(scripts.length).toBe(3);
     expect(html.indexOf(`<script>${line}</script>`)).toBeGreaterThan(0);
     expect(html.indexOf(`<script>${line}</script>`)).toBeLessThan(html.indexOf('%sveltekit.head%'));
   });

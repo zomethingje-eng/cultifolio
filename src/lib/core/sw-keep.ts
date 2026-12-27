@@ -260,6 +260,16 @@ export const PRECACHE_FILE_MS = 30_000;
 export const PRECACHE_ALL_MS = 40_000;
 
 /**
+ * A file asked for, and asked for again past the browser's own cache where the answer is "not found" (round 426). A browser
+ * that met a deploy in its few seconds could keep such an answer for a year (src/lib/server/missing.ts); asked plainly, it
+ * gave that answer back to the worker at every install and every request, and the file was never had.
+ */
+export async function askPastCache(ask: (init?: RequestInit) => Promise<Response>): Promise<Response> {
+  const r = await ask();
+  return r.status === 404 || r.status === 410 ? ask({ cache: 'reload' }) : r;
+}
+
+/**
  * The install's files, each on its own and each within `ms` (round 243). Round 243's gate and round 242's both saw
  * WebKit's first worker still "installing" 65 s after the page asked for it, under the full run's load, where its retry
  * took 2.4 s: the install waited on every one of its two hundred files with no limit, so one request that never answered

@@ -17,7 +17,7 @@
  * for one (a plant's page reads its species from the sheet buckets).
  */
 import { build, files, version } from '$service-worker';
-import { pruneOnActivate, sweepPrevious, capCache, isSpeciesEntry, carryList, saveCarry, carryOver, keepFiles, SPECIES_KEEP, CORPUS_KEEP, precacheAll, within, INSTALL_MS } from '$core/sw-keep';
+import { pruneOnActivate, sweepPrevious, capCache, isSpeciesEntry, carryList, saveCarry, carryOver, keepFiles, SPECIES_KEEP, CORPUS_KEEP, precacheAll, askPastCache, within, INSTALL_MS } from '$core/sw-keep';
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -83,7 +83,7 @@ self.addEventListener('install', (e) => {
     within(
       caches.open(CACHE).then(async (c) => {
         // Each within PRECACHE_FILE_MS (round 243): one request that never answered held the install open (`precacheAll`).
-        const failed = await precacheAll(c, PRECACHE, (p, signal) => fetch(p, { signal }));
+        const failed = await precacheAll(c, PRECACHE, (p, signal) => askPastCache((init) => fetch(p, { signal, ...init })));
         if (failed.length) console.warn(`service worker: ${failed.length} of ${PRECACHE.length} files not cached at install`, failed.slice(0, 5));
       }),
       INSTALL_MS,
@@ -109,7 +109,7 @@ self.addEventListener('message', (e) => {
   // its maps would otherwise open offline without them. Only this build's map files are fetched (`keepFiles`).
   else if (e.data && typeof e.data === 'object' && (e.data as { type?: unknown }).type === 'keep-maps') {
     const files = (e.data as { files?: unknown }).files;
-    if (Array.isArray(files)) e.waitUntil(caches.open(CACHE).then((c) => keepFiles(c, files, (u) => fetch(u), location.origin, (p) => FILES.has(p))).catch(() => { /* kept the next time the page is read */ }));
+    if (Array.isArray(files)) e.waitUntil(caches.open(CACHE).then((c) => keepFiles(c, files, (u) => askPastCache((init) => fetch(u, init)), location.origin, (p) => FILES.has(p))).catch(() => { /* kept the next time the page is read */ }));
   }
 });
 
@@ -170,7 +170,7 @@ function carryOnce(e: FetchEvent) {
   const now = Date.now();
   if (now - lastCarry < 60_000) return;
   lastCarry = now;
-  carrying = carryOver(caches, CACHE, (u) => fetch(u), location.origin, SPECIES_BUILD, (p) => FILES.has(p))
+  carrying = carryOver(caches, CACHE, (u) => askPastCache((init) => fetch(u, init)), location.origin, SPECIES_BUILD, (p) => FILES.has(p))
     .then((r) => { if (!r.left) carryMaybe = false; }, (err) => console.warn('service worker: the species pages read before the update were not read again this time', err))
     .finally(() => { carrying = null; });
   try {
@@ -250,7 +250,7 @@ self.addEventListener('fetch', (e) => {
         // Offline, one not kept is a network error, as a bucket's is (below), not a rejected answer: a region's map file
         // a page asked for offline was the page's error in Safari's engine (round eighty-seven, the owner's second predeploy).
         let r: Response;
-        try { r = await fetch(request); } catch { return Response.error(); }
+        try { r = await askPastCache((init) => fetch(request, init)); } catch { return Response.error(); }
         if (r.ok && r.type === 'basic') e.waitUntil(cache.put(request, r.clone()).catch(() => { /* the file was answered; one not kept (storage full) is fetched again next time it is asked for */ }));
         return r;
       }
@@ -261,7 +261,7 @@ self.addEventListener('fetch', (e) => {
       if (url.pathname.startsWith(IMMUTABLE)) {
         const kept = await oldCopy(request);
         if (kept) return kept;
-        return fetch(request);
+        return askPastCache((init) => fetch(request, init));
       }
       if (request.mode === 'navigate') {
         // The path is normalised once, doubled slashes collapsed and a trailing one stripped, before anything is matched:

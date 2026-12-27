@@ -84,7 +84,12 @@ const config = {
         // taken away at the start (the species page's 264 px shift at 390 px); r61h-csp-hash fails if the line and its hash differ.
         // The second hash is Svelte's own `this.__e=event` on images and iframes, which lets a load or error that fires
         // before hydration be replayed after it; `unsafe-hashes` is what lets a hash cover an attribute handler.
-        'script-src': ['self', 'sha256-xX/VdDg3KmQCHjA7inLjMj9dTOXyyllps2L3X5iHuko=', 'sha256-DbTEuivjlW4kQvCJBhhUMJhiG3hDEsBiMVC1jIAfi1s=', 'unsafe-hashes', 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I=', 'sha256-DzwFKWS9Q33U02+H3NULDgahUpWt7ZoStdRzJEtWzNs='],
+        // Round 426: the hash after it is app.html's third line. Where a script of the build does not arrive, it asks for each file the
+        // page needs, those they import included, again past the browser's cache (a "not found" kept from a deploy's few seconds is
+        // answered from there for a year: src/lib/server/missing.ts), up to five times 2.5 s apart, and then opens the page again, once
+        // a minute at most. Where a file still does not come, the shell says so (the shell's own rule had not shown it since a style
+        // came to stand between the box and it: `~`, not `+`, in app.html). It touches no page that has started, but the error page.
+        'script-src': ['self', 'sha256-xX/VdDg3KmQCHjA7inLjMj9dTOXyyllps2L3X5iHuko=', 'sha256-DbTEuivjlW4kQvCJBhhUMJhiG3hDEsBiMVC1jIAfi1s=', 'unsafe-hashes', 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I=', 'sha256-DzwFKWS9Q33U02+H3NULDgahUpWt7ZoStdRzJEtWzNs=', 'sha256-OQEkLkGv1MNuaDOnE+2+RPQI7MlPXD5/6ZA0DHZDihw='],
         'style-src': ['self', 'unsafe-inline'],
         // Round 111: the reference's photographs are served from the site's own copies (img.cultifolio.com, the bucket
         // cultifolio-img; docs/PLAN-109.md), so no page asks iNaturalist or GBIF for an image; Wikimedia Commons' until its
