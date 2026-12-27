@@ -22,3 +22,7 @@ An outside review's findings, each held against the code, the live site and ever
 12. **My plants.** "Newest first" ordered by number and is "Highest number"; "Longest unwatered" says how many plants have no watering recorded; selecting leaves one list, not two.
 13. **The keyboard.** The install bar came before everything on the page and is reached last, standing where it did. On a plant's page between about 480 and 700 px the site's name read "Cultif": the mark stands alone up to 700 px.
 14. **/about/how** gave up examples and side remarks in its search section, and the item on the phone's magnifier, to hold these rules within its size.
+
+/about/how also lost nine sentences that described a screen and no method, for the same reason.
+
+**Tests.** r426a, r426c, r426e and r427b in Chromium, WebKit and Firefox; the budget specs in WebKit; 47 older specs in Chromium. One older test failed there, rightly: the Questions page gave the mountain stations' errors in both units and /about/how, which it links, in one. Both give both now.

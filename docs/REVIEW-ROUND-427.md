@@ -11,5 +11,6 @@ The second half of round 426's findings, those that change what a page says of a
 5. **English names under an older name.** A page with none takes those GBIF holds under the page's own Kew name, or under a name Kew gives as the same type, at species rank, and says which. `scripts/older-names.ts` makes the list and asks; `--fill older-names`, in the daily plan. The names go up after this code.
 6. **"Wet winters" in the tropics.** Where the wet months are the cooler ones and the coldest nights fall in a dry month, the page says "Rainy season", on average cooler than the dry months: 260 of 299 tropical pages. The rows, the filter and the CSV follow when the index is next written.
 7. **The Red List on newer pages.** The day's new pages are matched to the read the site holds, by the same rule, in the daily plan (`redlist`). Nothing is asked of IUCN. 3,000 pages said it was not asked.
+8. **"Black fellow"** joins the list of words that keep a name off the pages and out of the search (`src/lib/core/names-rule.ts`; the owner's decision of 27 December 2026), before the names of item 5 go up. GBIF holds one name with it.
 
 The reviewer's item 3 in the first form, no state or province on a rounded page, was the owner's choice and was taken back by the owner the same day.
