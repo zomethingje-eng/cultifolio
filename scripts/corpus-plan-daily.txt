@@ -13,6 +13,9 @@ dossier --fill elsewhere
 # Round 242: the English names of the pages GBIF gives none, from each page's Wikidata item (the new pages of the day
 # among them), by the rule of src/lib/dossier/wikidata-names.ts; a query not answered carries on in the next run.
 daily dossier --fill wikidata-names --keyed
+# Round 429: for a page still with no English name, those GBIF holds under its own Kew name or one Kew gives as the same
+# type (src/lib/dossier/older-names.ts). GBIF is asked only the names it has not been asked, the day's new pages' for the most part.
+daily dossier --fill older-names --bulk bulk --ask
 daily dossier --fill inat
 # Round 399: an iNaturalist taxon two pages hold stays with the page whose name it is (offline); and the article on each
 # genus the day's pages brought, read as the plant's (it was asked by hand until now, and 1,709 genera had not been).
@@ -21,6 +24,10 @@ daily dossier --fill genus
 daily dossier --fill bhl
 daily dossier --fill openalex --bulk bulk
 dossier --fill types --bulk bulk
+# Round 429: the day's pages matched to the Red List the site holds (nothing asked of IUCN), and no habitat climate on a page it
+# gives as Extinct in the Wild.
+redlist
+dossier --fill wild-extinct --bulk bulk
 dossier --index
 review Read the grow line ("grow: G species added … T to build"), the build's last line ("B built, K kept of T; index now N species") and drops.txt if one was written, the fills' lines (iNaturalist's, BHL's: "U not answered"), and the index's ("index: I species"). Stop, and paste the end of corpus-step.log back, if the build built fewer than it was given, if BHL says more than a few hundred "not answered", or if the index holds fewer species than the day before.
 expect let T /; ([\d,]+) to build/

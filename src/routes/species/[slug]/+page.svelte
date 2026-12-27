@@ -672,6 +672,7 @@
   const extinctIn = $derived((d.distribution.extinct ?? []).map((r) => unitName(r.name)).join(', '));
   const extinctWhy = $derived(extinctOnly ? `Kew's World Checklist records it as extinct in ${extinctIn} and lists no region where it is native, so there is no habitat to read.` : '');
   const climWhy = $derived(
+    data.wildWhy ? data.wildWhy :
     extinctOnly && d.climate.status !== 'ok' && d.climate.status !== 'pending' ? extinctWhy
     : d.climate.status === 'pending' ? 'It has not been derived yet. This is not a refusal.'
     : d.climate.status === 'refused' ? sentence(climDetail, 'A source did not answer when this page was built')
@@ -1274,10 +1275,10 @@
   <section class="sband b-plain yearsec">
   <!-- Round 158 (the look hand-off's 52): "The year at the habitat", its subtitle naming the source, its period and the
        count of cells; the units switch is in the panel's one toolbar. -->
-  <Fold id="s-climate" line={lines.year} picture={yearStrip} anchors={['one-chart-fold', 'year-lines', 'climate-class-fold', 'climate-sub', 'coarse-records', 'few-records', 'year-hemi']}>{#snippet heading()}The year at the habitat{/snippet}
+  <Fold id="s-climate" line={lines.year} picture={yearStrip} anchors={['one-chart-fold', 'year-lines', 'climate-class-fold', 'climate-sub', 'coarse-records', 'few-records', 'food-note', 'year-hemi']}>{#snippet heading()}The year at the habitat{/snippet}
     <p class="secsub" id="climate-sub">The median of each month across the range, with the 10th to 90th percentile shaded. CHELSA V2.1, 1981–2010 · {d.climate.cells.toLocaleString('en-GB')} {coarse ? 'areas' : 'cells'}.</p>
     {#if coarse}<p class="notice small" id="coarse-records">{coarseSentence(coarse, d.climate.records)} <a class="help" href="/about/how#coarse">The rule</a>.</p>{/if}<!-- round 108 -->
-    {#if few}<p class="notice small" id="few-records">{fewRecordsSentence(few, kewArea)} <a class="help" href="/about/how#few">The rule</a>.</p>{/if}<!-- linked to its rule, as the other notices are (round eighty-six; review P's P11) -->
+    {#if few}<p class="notice small" id="few-records">{fewRecordsSentence(few, kewArea)} <a class="help" href="/about/how#few">The rule</a>.</p>{/if}{#if data.food}<p class="notice small" id="food-note">{data.food} <a class="help" href="/about/how#food">The rule</a>.</p>{/if}<!-- linked to its rule, as the other notices are (round eighty-six; review P's P11) -->
     <!-- Round 118 (SPECIES 19): the year panel, three charts and four thin rows on one month axis, Chart | Table, the halves. -->
     <Late name="YearPanel" props={() => ({ months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, lat: okClimate().at.lat, shift: myShift, ask: askSide, own: ownMonths, floorC: okClimate().extremes?.minP01 ?? null, yearLowC: meanOfLows(okClimate().extremes?.lows), alike: okClimate().alike ?? null, land: okClimate().landFraction ?? null, annualMm: okClimate().annualRain?.p50 ?? null, high: rainHigh, records: okClimate().records, units: u, year: sheet.year ?? null, dossierKey: d.key, name: d.name.scientific, src: `CHELSA V2.1, 1981–2010; ${count(okClimate().cells)} ${coarse ? 'areas' : 'cells'}`, plants: mine, slug: d.slug, busFrom })} />
     {#if glance && sheet.year}

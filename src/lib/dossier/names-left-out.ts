@@ -48,7 +48,7 @@ export const carriedLeftOut = (u: { detail?: string } | undefined | null): numbe
 
 /** How many names a page's records say the rule left out, all sources together (the index step's line). */
 export const leftOutOnPage = (upstream: Record<string, { detail?: string } | undefined> | undefined): number =>
-  leftOutOf(upstream?.['gbif.vernacular']?.detail) + leftOutOf(upstream?.['wikidata.names']?.detail);
+  leftOutOf(upstream?.['gbif.vernacular']?.detail) + leftOutOf(upstream?.['wikidata.names']?.detail) + leftOutOf(upstream?.['gbif.older-names']?.detail);
 
 /** What `--fill names-rule` read and did. */
 export interface NamesRuleCounts { read: number; pages: number; rows: number; gbif: number; wikidata: number; unreadable: string[] }

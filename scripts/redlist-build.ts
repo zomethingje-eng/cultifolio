@@ -4,7 +4,7 @@
  *
  *   node --import tsx scripts/redlist-build.ts <bulk dir> <version> <corpus dir: static/s/v3> <out dir>
  *
- * For each page of the corpus's index: its IUCN id from its own Wikidata item (P627, read as the page's "Elsewhere"
+ * For each species file of the corpus: its IUCN id from its own Wikidata item (P627, read as the page's "Elsewhere"
  * reads it), its names from Kew's rows under its entry (`pageNames`), matched by `matchRedList` (src/lib/dossier/redlist.ts)
  * and stored as `entryOf` gives: the category in IUCN's words, the year of the assessment, the link, and "assessed as".
  * Writes <out>/s/redlist/<version>/<00..ff>.json (256 shards by the page key) and then <out>/s/redlist/now.json, which
@@ -12,7 +12,7 @@
  * file, the CSV, the Atom feed, a deposit or JSON-LD: IUCN's permission is for the page only. Reads no token and asks no
  * one: the answers are already on disk. Prints counts only.
  */
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { redListIndex, matchRedList, entryOf, pageNames, redListShardOf, redListShardPath, REDLIST_NOW, REDLIST_SHARDS, type RedListAssessment, type RedListCategoryRow, type RedListEntry, type RedListShard, type RedListNow, type KewNameRow } from '../src/lib/dossier/redlist';
 
@@ -38,7 +38,8 @@ for (let i = 1; i < kl.length; i++) {
 }
 
 type D = { key: string; name: { scientific: string; kew?: { entry: string } }; ids: { wikidata?: string }; elsewhere?: { wikidata?: { item: string; unanswered?: string; ids: Array<{ p: string; v: string }> } } };
-const index = JSON.parse(readFileSync(join(corpus, 'index.json'), 'utf8')) as Array<{ key: string }>;
+// The pages on disk, not the index's (round 429): the daily plan matches the day's new pages before the index is written.
+const index = readdirSync(corpus).filter((f) => /^[gk]\d+\.json$/.test(f)).map((f) => ({ key: f.slice(0, -5) }));
 const shards = new Map<string, Record<string, RedListEntry>>();
 const n: Record<string, number> = {};
 const inc = (k: string) => (n[k] = (n[k] ?? 0) + 1);

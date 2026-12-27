@@ -80,6 +80,10 @@
  *                                                                # says how; one refused, replaced or newly found is left as it is and listed in rebuild-wd.txt for --keys
  *   npx tsx scripts/build-dossiers.ts --fill wikidata-names     # English common names for every page without a GBIF key, from its own Wikidata item (P1843),
  *                                                                # two hundred items a query; --keyed also for keyed pages with no English name from GBIF; then the index
+ *   npx tsx scripts/build-dossiers.ts --fill older-names --bulk bulk [--ask] [--dry-run]
+ *                                                                # round 429: for a page with no English name, those GBIF holds under its Kew name or
+ *                                                                # a homotypic one (bulk/older-names/, made and asked by scripts/older-names.ts, or here
+ *                                                                # with --ask); each says the name it was given under; no index (--index after)
  *   npx tsx scripts/build-dossiers.ts --fill summaries          # every stored summary under another title proved again, or dropped; those set aside asked again
  *                                                                # (a record that names its proof, or a title set aside, is settled and not asked: add --again after a rule changes)
  *   npx tsx scripts/build-dossiers.ts --fill gbif-basis         # every stored GBIF photograph not on iNaturalist's hosts read again from its record; one not from a
@@ -121,6 +125,7 @@
  *                                                                # round 344: occurrences.sample, the keys a page read from the download whose records
  *                                                                # there exceed 2,000, with the download's count; offline, no cache; no index (--index after)
  *   npx tsx scripts/build-dossiers.ts --fill cultigens --bulk bulk [--dry-run]
+ *   npx tsx scripts/build-dossiers.ts --fill wild-extinct --bulk bulk [--dry-run]
  *                                                                # round eighty-six (review D's D1): every page Kew lists only as a cultigen says so and
  *                                                                # reads no habitat climate; offline, from wcvp_names.csv
  *   npx tsx scripts/build-dossiers.ts --fill gbif-media-day --bulk bulk [--dry-run]
@@ -223,6 +228,8 @@ import { loadKewNames, kewFileDay } from './kew-names-load';
 import { signEntries } from '../src/lib/core/hybrids';
 import { rdOf, rdFaults } from '../src/lib/dossier/read-day';
 import { fillWikidataNames } from '../src/lib/dossier/wikidata-names';
+import { fillOlderNames, olderNamesLine, carryOlderNames } from '../src/lib/dossier/older-names';
+import { olderSources } from './older-names';
 import { fillKewNames, KewNamesIndex } from '../src/lib/dossier/kew-names';
 import { fillNamesRule, namesRuleLine, leftOutOnPage } from '../src/lib/dossier/names-left-out';
 import { slurName } from '../src/lib/core/names-rule';
@@ -312,6 +319,8 @@ import { keptAnswers, answerLine, type AnswerStats } from '../src/lib/dossier/ap
 import { mediaDay, type MediaDayCounts, type MediaDayPage } from '../src/lib/dossier/media-day';
 import { giveUp, ownerOf, taxonNameOf, type OwnerPage } from '../src/lib/dossier/inat-owner';
 import { genusAnswer, GENERA_PER_ASK, genusLeads, genusPassedBy, type GenusKnown } from '../src/lib/dossier/genus-fill';
+import { REDLIST_NOW, redListShardPath, type RedListNow, type RedListShard } from '../src/lib/dossier/redlist';
+import { applyWildExtinct, extinctInWild, type WildExtinctPage } from '../src/lib/dossier/wild-extinct-fill';
 import { applyCultigen, entryOfPage, type CultigenCounts, type CultigenPage } from '../src/lib/dossier/cultigen-fill';
 import { cultigenOf } from '../src/lib/core/cultigen';
 import { wcvpRow } from '../src/lib/dossier/bulk';
@@ -2076,6 +2085,27 @@ function inatOwnerStep(): void {
   }
   console.log(`  ${read} pages read: ${off} held another page's iNaturalist taxon${dryRun ? ' (dry run: nothing written)' : ', taken off'} with ${photos} photographs; ${open} not decided`);
 }
+/** `--fill wild-extinct --bulk <dir> [--dry-run]` (round 429; `src/lib/dossier/wild-extinct-fill.ts`): no habitat climate where the matched Red List says Extinct in the Wild. Offline; opens only those pages. */
+function wildExtinctStep(): void {
+  if (!bulkDir) { console.error('--fill wild-extinct needs --bulk <dir>'); process.exit(2); }
+  const root = `${bulkDir}/redlist-out`, nowFile = `${root}/${REDLIST_NOW}`;
+  if (!existsSync(nowFile)) { console.error(`  no ${nowFile}: run scripts/redlist-build.ts first; nothing done`); process.exit(2); }
+  const now = JSON.parse(readFileSync(nowFile, 'utf8')) as RedListNow, keys: string[] = [];
+  for (let i = 0; i < now.shards; i++) {
+    const shard = JSON.parse(readFileSync(`${root}/${redListShardPath(now.version, i.toString(16).padStart(2, '0'))}`, 'utf8')) as RedListShard;
+    for (const [k, e] of Object.entries(shard.pages)) if (extinctInWild(e)) keys.push(k);
+  }
+  const store = diskStore(), at = new Date().toISOString();
+  let off = 0, gone = 0;
+  for (const k of keys.sort()) {
+    let d: Dossier;
+    try { d = store.read<Dossier>(`${k}.json`); } catch { gone++; continue; }
+    if (!applyWildExtinct(d as unknown as WildExtinctPage, at, dryRun)) continue;
+    off++; if (!dryRun) store.write(`${k}.json`, d);
+    console.log(`    ${d.name.scientific}: habitat climate ${dryRun ? 'would be ' : ''}taken off`);
+  }
+  console.log(`  ${keys.length} pages Extinct in the Wild on the Red List (version ${now.version}): ${off} ${dryRun ? 'would lose' : 'lost'} their habitat climate, ${keys.length - off - gone} had none, ${gone} not on disk`);
+}
 async function fillKewNamesStep(keys?: Set<PageId>, index = true): Promise<void> {
   if (!bulkDir) { console.error('--fill kew-names needs --bulk <dir> with wcvp_names.csv'); process.exit(2); }
   const all = diskStore();
@@ -2691,6 +2721,23 @@ async function fillWikidataNamesStep(): Promise<void> {
   console.log(`  ${c.taken} pages given English names from Wikidata (${c.shown} of them now show one; the others only a generic noun, which is searched and not shown); ${c.none} whose item holds none the rule takes; ${c.noItem} with no item taken, each saying why; ${c.written} dossiers written${c.lines.length ? `:\n${c.lines.map((l) => `    ${l}`).join('\n')}` : '.'}`);
   if (c.unchecked) { unfinished(); console.log(`  ${c.unchecked} pages not checked: Wikidata did not answer (${c.failed}); they are left as they were; run --fill wikidata-names again.`); }
   writeIndexFromDisk();
+}
+
+/**
+ * `--fill older-names --bulk <dir> [--ask] [--dry-run]` (round 429; the reviewer's reply 131, part 5): the English names GBIF
+ * holds under a page's own Kew name or a homotypic one, for a page with no English name of its own (`older-names.ts`).
+ * Offline from `<bulk>/older-names/`; `--ask` (the daily plan's) first makes the list of names again for the pages on disk
+ * and asks GBIF those it has not answered, the day's new pages' among them. After `--fill wikidata-names`, whose names
+ * come first. No index: the plan's own follows.
+ */
+async function fillOlderNamesStep(): Promise<void> {
+  if (!bulkDir) { console.error('--fill older-names needs --bulk <dir>, the folder with older-names/'); process.exit(2); }
+  const bulk = bulkDir;
+  let failed = 0;
+  const c = await fillOlderNames(diskStore(), async (pages) => { const s = await olderSources(bulk, pages, { ask: args.includes('--ask') && !offline, dry: dryRun }); failed = s.failed; return s; }, dryRun);
+  if (c.lines.length) console.log(c.lines.map((l) => `    ${l}`).join('\n'));
+  console.log(olderNamesLine(c, dryRun));
+  if (failed) { unfinished(); console.log(`  ${failed} names not answered by GBIF; their pages are left as they were; run --fill older-names --ask again.`); }
 }
 
 /** `--fill summaries` (round sixty-nine; triage-68 M3, R46-12; round seventy, triage-69 A1): every stored summary under another title proved again by `summary-proof.ts`, or dropped; those set aside asked again; then the index. */
@@ -3355,6 +3402,7 @@ async function main() {
   if (fill === 'inat-urls') return fillInatUrlsStep();
   if (fill === 'wikidata') return fillWikidataStep();
   if (fill === 'wikidata-names') return fillWikidataNamesStep();
+  if (fill === 'older-names') return fillOlderNamesStep();
   if (fill === 'summaries') return fillSummaries();
   if (fill === 'commons-kind') return fillCommonsKindStep();
   if (fill === 'genus') return fillGenera();
@@ -3374,6 +3422,7 @@ async function main() {
   if (fill === 'gbif-infra') return fillGbifInfraStep();
   if (fill === 'gbif-media-day') return fillMediaDayStep();
   if (fill === 'cultigens') return fillCultigensStep();
+  if (fill === 'wild-extinct') { wildExtinctStep(); return; } // no index: the plan's own follows
   if (fill === 'sources') return fillSourcesStep();
   if (fill === 'flowering') return fillFloweringStep();
   if (fill === 'flowering-gbif') return fillFloweringGbifStep();
@@ -3383,7 +3432,7 @@ async function main() {
   if (fill === 'types') return fillTypesStep();
   if (fill === 'commons-record') return fillCommonsRecordStep();
   if (fill === 'notes-not-checked') return fillNotesNotCheckedStep();
-  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, notes-not-checked, area-names, commons-record, openalex, inat, inat-ids, inat-owner, inat-restore, inat-urls, wikidata, wikidata-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, names-rule, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
+  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, notes-not-checked, area-names, commons-record, openalex, inat, inat-ids, inat-owner, inat-restore, inat-urls, wikidata, wikidata-names, older-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, names-rule, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
   if (args.includes('--list-rebuild')) return listRebuild();
   if (args.includes('--list-extra-keys')) return listExtraKeysStep();
   // Round eighty (A): the default points from the dossiers on disk, and the pages that hold one, for --keys.
@@ -4291,6 +4340,8 @@ async function main() {
     // The fills' fields (round eighty-seven, stage 2; `links-carry.ts`): flowering while the taxon is the same, the
     // other registers while the item is, Kew's citation and a hybrid's parents as they were (read again below with --bulk).
     carryLinks(prevFile, d);
+    // Round 429: the English names read under an older name, while the page gains none of its own.
+    carryOlderNames(prevFile, d);
     // Round 137: the papers the OpenAlex fill wrote, while the name is the one it searched for (a walk would leave none).
     carryTitleLiterature(prevFile, d);
     // Round 283: the fill takes the derived tally alone, onto the page as it is on disk (read again here: what the build

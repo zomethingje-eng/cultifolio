@@ -44,6 +44,8 @@ import '$lib/server/late-ssr';
 import { groundPhotoHtml, groundPhotoOf } from '$lib/ui/ref/ground-photo';
 import { coldSectionDrawn } from '$lib/ui/ref/cold-words';
 import { redListView, redListHtml } from '$dossier/redlist';
+import { wildExtinctWhy } from '$dossier/wild-extinct-fill';
+import { foodNote } from '$dossier/food-note';
 import { GROWN_DAY } from '$lib/browse/sources';
 import { koppenOf } from '$dossier/koppen';
 import { yearRain } from '$climate/year-rain';
@@ -55,6 +57,7 @@ import { describedBy } from '$lib/ui/ref/words';
 import { fewFlowering } from '$lib/ui/ref/flower-few';
 import { parentKeys, parentPage, elsewhereView } from '$lib/ui/ref/links-words';
 import { publishedHtml } from '$lib/ui/ref/published-html';
+import { olderNameHtml } from '$lib/ui/ref/older-name-line';
 import { regionOf, regionOfOrigin } from '$lib/browse/tdwg';
 import type { PageServerLoad } from './$types';
 
@@ -379,7 +382,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // close-up below is. A page with a photograph draws none.
   const leadMark = !shown.photos.length && shown.distribution.boxes.length ? mapOf('lead-map', describedBy(regionSvg(shown.distribution.boxes, points, shown.centroid, `Native range of ${shown.name.scientific}, with its openly licensed records`, labelled, false, LABEL_AT), 'leadmap-caption')) : null;
   const map: { regionMark: string | null; worldMark: string | null; leadMark?: string; mapFiles?: string[] } = { regionMark, worldMark, ...(leadMark ? { leadMark } : {}), ...(asHtml ? {} : { mapFiles: mapFiles(shown.distribution.boxes, points, shown.centroid) }) };
-  const sent = asHtml ? { ...shown, name: { ...shown.name, vernacular: shown.name.vernacular.filter((v) => v.source === 'Wikidata') } } : shown;
+  const sent = asHtml ? { ...shown, name: { ...shown.name, vernacular: shown.name.vernacular.filter((v) => v.source === 'Wikidata' || v.under) } } : shown;
   // Round 141 (GROWERS 36): the growers' live reports, one object read, in the HTML the server sends; null when it did
   // not answer, which the section says. The guide that covers the species most exactly, from the repo's guides.
   // Round 197 (the review hand-off's 79.3): the species' object and its genus's live reports by species asked together, each
@@ -419,17 +422,21 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // is drawn nowhere and the closed list says why (lists.ts, `noHomeWords`).
   const spot = listSpots(lists, { lifeform: d.distribution.kew?.lifeform?.trim() || null, wildPhoto: !!photo, homes: { cold: coldSectionDrawn(d.climate), flower: fewFlowering(d) } });
   const listRows = { what: spot.what, wild: spot.wild };
+  // Round 429: the English names GBIF holds under an older name of the plant, with that name, among the names' sources.
+  const commonNames = shownNames(names, d.slug);
+  const namesRow = olderNameHtml(d, commonNames) + spot.names;
   const spots = {
     ...(spot.life ? { lifeRow: spot.life } : {}),
     ...(spot.traits ? { traitRows: spot.traits } : {}),
     ...(spot.cold ? { coldLine: spot.cold } : {}),
     ...(spot.flower ? { flowerRows: spot.flower } : {}),
     ...(spot.brief ? { briefRows: spot.brief } : {}),
-    ...(spot.names ? { namesRow: spot.names } : {}),
+    ...(namesRow ? { namesRow } : {}),
     ...(spot.asked ? { askedHtml: spot.asked } : {}),
     ...(spot.ground ? { ground: { html: (photo ? groundPhotoHtml(d) : '') + (spot.ground.html ? `<div class="glines">${spot.ground.html}</div>` : '') + spot.ground.foot, photo: !!photo, closed: spot.ground.closed, index: spot.ground.index } } : {})
   };
   const rlv = redListView(redList, { prediction: d.risk?.status === 'ok', cites: !!d.cites && ['ok', 'none', 'undecided'].includes(d.cites.status) });
+  const wildWhy = wildExtinctWhy(d.climate, redList), food = foodNote(d.climate.status === 'ok', lists);
   const hemi = readHemi(cookies.get('cultifolio.hemi'));
   return {
     /** Round 388: the top bar's trail, the page's family and genus, each its browse page (round 184), and its name. Named here, so
@@ -444,6 +451,9 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     /** Round 276: the page's IUCN Red List entry (the category, the year, the link; never in the dossier or JSON-LD). */
     redList: rlv,
     redListHtml: redListHtml(rlv),
+    /** Round 429 (the reviewer's reply 131): why a plant extinct in the wild has no climate; and, over a climate, that the plant is a food by GRIN. */
+    ...(wildWhy ? { wildWhy } : {}),
+    ...(food ? { food } : {}),
     /** Round 395: how many the source counts in cultivation, a fact of The record; null where the index holds no
      *  count (the species list does not count every species, and none is never said of it). */
     grown: me?.grown ? [`${me.grown.toLocaleString('en-GB')} observation${me.grown === 1 ? '' : 's'}`, `marked captive or cultivated on iNaturalist, counted ${GROWN_DAY}`] : null,
@@ -464,7 +474,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     /** A hybrid of the list: its parents as Kew's file states them, and whether its links are Kew's own numbers (round eighty-one, H). */
     hybrid: hybrid ? { parents: hybrid.parents ?? null, kewLinked: kewNo.kew } : null,
     /** English common names, the index's choice first (round sixty-one; decision 7); a name the hand list sets back never the lead nor among the three shown first (round 314: `shownNames`). */
-    commonNames: shownNames(names, d.slug),
+    commonNames,
     /** The old name this page was reached by, when the address was a synonym the backbone resolved (round thirty, R2-8). */
     was: shownWas,
     /** The other species of the reference that hold the old name too: the line then says so, and never that GBIF accepts this species as it (round seventy; triage-69 F1). */
