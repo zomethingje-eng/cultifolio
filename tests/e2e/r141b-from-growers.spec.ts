@@ -95,7 +95,7 @@ test('r141b 2: one report: the sentence, the card, the guide and "How this works
   // Round 411: one account is said to be one; the card near the top says what the report does, in the server's page.
   await expect(page.locator('#growers-one')).toHaveText("One grower's account. Another may do otherwise.");
   await expect(page.locator('#growers-card')).toContainText('1 report on this plant.');
-  await expect(page.locator('#growers-card .gthree li')).toHaveText(['In a greenhouse · held 3 years · alive when written · from their record A deep pot of pumice and grit.']);
+  await expect(page.locator('#growers-card .gthree li')).toHaveText(["In a greenhouse · held 3 years · alive when written · from their record · by Sample Grower One, one grower's account A deep pot of pumice and grit."]);
   expect(await (await request.get(`/species/${SLUG}`)).text()).toContain('A deep pot of pumice and grit.</span>');
   const card = page.locator(`#report-${a.rid}`);
   await expect(card).toContainText('Welwitschia mirabilis, from seed, acquired May 2023 · in a greenhouse when written');
@@ -128,11 +128,12 @@ test('r141b 3: three or more: the tiles say what they count; a withdrawn address
   await expect(page.locator('#tile-watered')).toContainText('by 2 growers');
   await expect(page.locator('#growers-one')).toHaveCount(0);
   // Round 413: a tile needs two growers; one grower's coldest night stands in that grower's report.
-  await expect(page.locator('#tile-coldest')).toContainText('Recorded by one grower');
-  await expect(page.locator('#tile-coldest li')).toHaveCount(0);
+  // Round 424: and is not drawn without them; the one loss is in the line of counts.
+  await expect(page.locator('#tile-coldest, #tile-lost, #tile-medium')).toHaveCount(0);
+  await expect(page.locator('#growers-tally')).toHaveText('3 reports from 3 growers, 1 lost');
+  await expect(page.locator('#growers-card .gthree li b')).toHaveText([/by Sample Grower (One|Two)$/, /by Sample Grower (One|Two)$/, /by Sample Grower Three$/]);
   expect(await page.locator('#growers-tiles').evaluate((t) => [...document.querySelectorAll('.growers .rc')].every((c) => !!(c.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)))).toBe(true);
   await expect(tiles).toContainText('1 from memory'); // the loss, from memory, counted apart under the tiles that hold it
-  await expect(tiles).toContainText('Lost');
   await expect(page.locator(`#report-${loss.rid}`)).toContainText('Loss report');
   await page.locator('#growers-tiles').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'test-results/r141b-state3.png', fullPage: false });

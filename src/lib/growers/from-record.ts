@@ -17,12 +17,20 @@ export type Chip = 'raised' | 'since' | 'count' | 'setting' | 'light' | 'watered
 export const FORM_OPT_IN: ReadonlySet<Chip> = new Set(['form']);
 
 const isDayed = (d: string | null | undefined): d is string => /^\d{4}-\d{2}-\d{2}$/.test(d ?? '');
-/** The log's dated lines up to a day, the acquisition's own line not one of them (round 411). */
-const logLines = (events: readonly PlantEvent[], written: string) => events.filter((e) => !(e as { _deleted?: boolean })._deleted && e.t !== 'acquire' && isDayed(e.d) && e.d <= written);
+/**
+ * Round 424: a line the importer wrote from a sheet: the last watering and the last repotting a spreadsheet gives, and the
+ * last watering given for the whole sheet. Known by the note it wrote (src/lib/import/commit.ts), which the grower may
+ * change, and the line is then their own.
+ */
+export const fromSheet = (e: { note?: string | null }): boolean => /^(?:into .+, )?as given in the imported sheet$|^as given when the plant was imported$/.test(e.note?.trim() ?? '');
+/** The log's dated lines up to a day, the acquisition's own line not one of them (round 411), nor a sheet's (round 424). */
+const logLines = (events: readonly PlantEvent[], written: string) => events.filter((e) => !fromSheet(e) && !(e as { _deleted?: boolean })._deleted && e.t !== 'acquire' && isDayed(e.d) && e.d <= written);
 /**
  * Round 411: "From their record" is earned. One line of a spreadsheet with an acquired date gave "From their record: log of
  * May 2015" where nothing had been logged. A log is lines on two different days or more, the acquisition not counted;
  * with less, the report is from memory, and what the entry gives (its month, its space) is said as the entry's own.
+ * Round 424: nor does a sheet's line count: a list with a last watering and a last repotting made every plant on it a
+ * "record" the moment it was imported. The counts that stand behind a report leave them out too.
  */
 export const logEarns = (events: readonly PlantEvent[], written: string): boolean => new Set(logLines(events, written).map((e) => e.d)).size >= 2;
 
@@ -190,7 +198,7 @@ export function fromRecord(x: RecordInput): Report {
   // Round 187 (65.8): the waterings counted by month of the year over the whole record, with the months of the first and
   // the last, in place of the middle of the last six gaps on the day written, which was blind to the season. The dry
   // months are their own field, posted with or without waterings.
-  const waterDays = ev.filter((e) => e.t === 'water' && /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d <= x.written).map((e) => e.d).sort();
+  const waterDays = ev.filter((e) => e.t === 'water' && !fromSheet(e) && /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d <= x.written).map((e) => e.d).sort();
   if (earned && waterDays.length && out('watered')) r.waterings = { byMonth: byMonth(waterDays), from: waterDays[0].slice(0, 7), to: waterDays[waterDays.length - 1].slice(0, 7) };
   const dry = x.plant?.restMonths?.length ? x.plant.restMonths : x.space?.dryMonths?.length ? x.space.dryMonths : null;
   if (dry && out('dryMonths')) r.dryMonths = [...new Set(dry)].filter((m) => m >= 1 && m <= 12).sort((a, b) => a - b);
@@ -244,8 +252,8 @@ export function fromRecord(x: RecordInput): Report {
   // a minute ago with an old acquisition date says "no log yet", and an imported history keeps its span.
   if (earned && out('evidence')) {
     const dated = logLines(ev, x.written).map((e) => e.d).sort();
-    const waterings = ev.filter((e) => e.t === 'water' && e.d <= x.written).length;
-    const repots = ev.filter((e) => e.t === 'repot' && e.d <= x.written).length;
+    const waterings = ev.filter((e) => e.t === 'water' && !fromSheet(e) && e.d <= x.written).length;
+    const repots = ev.filter((e) => e.t === 'repot' && !fromSheet(e) && e.d <= x.written).length;
     r.evidence = { lines: dated.length, ...(dated.length ? { first: dated[0].slice(0, 7), last: dated[dated.length - 1].slice(0, 7) } : {}), ...(waterings ? { waterings } : {}), ...(repots ? { repots } : {}), ...(x.photos ? { photos: x.photos } : {}) };
   }
   if (x.kind === 'loss' && x.cause) r.cause = x.cause;

@@ -101,7 +101,7 @@ export interface Report {
   medium?: { step: string; pct?: number; parts?: string[]; other?: string; pot?: string; why?: string };
   cause?: Cause | { other: string };
   words?: string;
-  /** Round 411: 'how' where the first box asked how they grow it, as the page has no habitat figures to set it against. */
+  /** Round 411: 'how' where the first box asked how they grow it, and what happened (round 424: on every plant); absent, it asked what the habitat's figures would not suggest. */
   asked?: 'how';
   /** Round 406: what went wrong, or what they lost, in its own box. */
   wrong?: string;

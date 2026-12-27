@@ -22,6 +22,7 @@
   import { replaceState, afterNavigate } from '$app/navigation';
   import { page } from '$app/state';
   import { prefs } from '$lib/ui/prefs.svelte';
+  import ReportNews from '$lib/growers/ReportNews.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import ToggleGroup from '$lib/ui/ToggleGroup.svelte';
   import { entriesFor, entriesOr, isUnreached } from '$lib/ui/index.svelte';
@@ -562,6 +563,7 @@
   {#if !firstVisit}<a class="btn pri" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add a plant</a>{/if}
   <PlantsMenu />
 </PageHead>
+<ReportNews />
 <!-- Round 274 (UX-5 6.1): one line to Today, only when Today has something to look at, counted as Today counts it. -->
 {#if look}<a class="tline" id="look-today" href="/today"><span><b>{look.n} to look at today</b> · {lookWhere(look, (id) => collection.location(id)?.name ?? collection.locationName(id))}</span><span class="arr" aria-hidden="true">→</span></a>{/if}
 {#if side}

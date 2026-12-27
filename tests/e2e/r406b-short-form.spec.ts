@@ -43,7 +43,7 @@ test('r406b 1: on a phone the two boxes and the way to Post are within two scree
   expect(await bottom('#r-preview')).toBeLessThan(844 * 2);
   await expect(page.locator('#m-floor')).toBeHidden();
   await fold(page).locator('summary').click();
-  for (const id of ['m-raised', 'm-since', 'm-age', 'm-floor', 'm-cold', 'm-dry', 'm-flower', 'r-mounted', 'r-med', 'r-water', 'r-usda', 'r-koppen', 'm-photo']) await expect(page.locator(`#${id}`), id).toBeVisible();
+  for (const id of ['m-raised', 'm-since', 'm-floor', 'm-cold', 'm-dry', 'm-flower', 'r-mounted', 'r-med', 'r-water', 'r-usda', 'r-koppen', 'm-photo']) await expect(page.locator(`#${id}`), id).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -109,7 +109,7 @@ test('r406b 6: the title joins the years to the place only once the grower has a
   await page.locator('#r-words').fill('Watered weekly in summer.');
   await fold(page).locator('summary').click();
   await page.locator('#m-since').fill('2015-09');
-  await page.locator('#m-age').fill('11');
+  await expect(page.locator('#m-age')).toHaveCount(0); // round 424: the years held are not asked beside the month it was got
   let card = await toCard(page);
   await expect(card.locator('.rtitle')).toHaveText('Copiapoa cinerea, acquired Sep 2015 · on a windowsill when written');
   await expect(card).toContainText('Alive when written');

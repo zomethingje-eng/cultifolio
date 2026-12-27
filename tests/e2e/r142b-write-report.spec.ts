@@ -34,7 +34,7 @@ test('r142b 1: a report from a plant\'s record: chips, the first-time sheet, the
   await openFold(page);
   const chips = page.locator('#record-chips');
   await expect(chips.locator('[data-chip="watered"]')).toContainText('Waterings by month, 5 waterings'); // round 187 (65.8): counted by month, not the middle gap
-  await expect(chips.locator('[data-chip="floor"]')).toContainText('Space no colder than 5.0 °C');
+  await expect(chips.locator('[data-chip="floor"]')).toContainText('Space no colder than 5 °C');
   await expect(chips.locator('a[data-chip="coldest"]')).toContainText('A cold night'); // dashed: not in the record
   await expect(chips.locator('[data-chip="raised"]')).toContainText('From seed');
   // Left out: the space's floor.
@@ -83,14 +83,14 @@ test('r142b 2: a report from memory: the chips by hand, and nothing written to a
   await page.locator('#m-setting').selectOption('windowsill');
   await page.locator('#r-figures > summary').click(); // round 406: the figures are in one fold
   await page.locator('#m-raised').selectOption('seed');
-  await page.locator('#m-age').fill('2');
+  await page.locator('#m-since').fill('2024-12');
   await page.locator('#r-words').fill('Grew it two years on a sunny sill, deep pot, gritty mix.');
   await page.getByRole('radio', { name: 'Northern' }).click();
   await page.locator('#r-preview').click();
   await page.locator('#g-name').fill('Memory Writer');
   await page.locator('#g-name-go').click();
   await expect(page.locator('#report-preview .rcard')).toContainText('From memory');
-  await expect(page.locator('#report-preview .rcard')).toContainText('Welwitschia mirabilis, from seed · on a windowsill when written');
+  await expect(page.locator('#report-preview .rcard')).toContainText('Welwitschia mirabilis, from seed, acquired Dec 2024 · on a windowsill when written');
   await page.locator('#r-post').click();
   await expect(page.locator('#report-posted')).toContainText('Posted.');
 });

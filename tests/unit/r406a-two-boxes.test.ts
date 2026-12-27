@@ -143,7 +143,7 @@ describe('5. the form as served', () => {
     expect(h.match(/<details/g)).toHaveLength(1);
     expect(/<details[^>]*>/.exec(h)![0]).not.toContain('open');
     const end = h.indexOf('</details>');
-    for (const id of ['m-raised', 'm-since', 'm-age', 'm-floor', 'm-cold', 'm-dry', 'm-flower', 'r-mounted', 'r-med', 'r-water', 'r-usda', 'r-koppen', 'r-zone-hint', 'm-photo']) { expect(at(id), id).toBeGreaterThan(at('r-figures')); expect(at(id), id).toBeLessThan(end); }
+    for (const id of ['m-raised', 'm-since', 'm-floor', 'm-cold', 'm-dry', 'm-flower', 'r-mounted', 'r-med', 'r-water', 'r-usda', 'r-koppen', 'r-zone-hint', 'm-photo']) { expect(at(id), id).toBeGreaterThan(at('r-figures')); expect(at(id), id).toBeLessThan(end); }
     expect(at('r-preview')).toBeGreaterThan(end);
   });
 });

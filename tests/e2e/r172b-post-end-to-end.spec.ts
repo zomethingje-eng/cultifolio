@@ -46,7 +46,7 @@ test.describe('on a corpus read through its files', () => {
     await page.locator('#m-setting').selectOption('windowsill');
     await page.locator('#r-figures > summary').click(); // round 406: the figures are in one fold
     await page.locator('#m-raised').selectOption('seed');
-    await page.locator('#m-age').fill('2');
+    await page.locator('#m-since').fill('2024-12');
     await page.locator('#r-words').fill('Two years on a sunny sill, deep pot, gritty mix.');
     await page.getByRole('radio', { name: 'Northern' }).click();
     await page.locator('#r-preview').click();
@@ -119,7 +119,7 @@ test('r172b 4: after posting, a full load of the species page shows the author\'
   await page.locator('#m-setting').selectOption('greenhouse');
   await page.locator('#r-figures > summary').click(); // round 406: the figures are in one fold
   await page.locator('#m-raised').selectOption('seed');
-  await page.locator('#m-age').fill('3');
+  await page.locator('#m-since').fill('2023-12');
   await page.locator('#r-words').fill('Three years in a cold greenhouse, mineral mix, dry in winter.');
   await page.getByRole('radio', { name: 'Southern' }).click();
   await page.locator('#r-preview').click();

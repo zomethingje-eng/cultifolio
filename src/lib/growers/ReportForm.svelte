@@ -47,12 +47,13 @@
   import { fromRecord, heldItems, heldLine, settingAlong, batchAlive, FORM_OPT_IN, type Chip } from './from-record';
   import { WATERS, SUNS, SUN_SETTINGS, type Water, type Sun } from './report';
   import { germinationWords, sizeWords } from './card';
+  import { SEEN, seenOf } from './news';
   import { stoodQuestion } from './stood';
   import { checkReport, LIMITS, REPORT_FORMAT, CAUSES, SETTINGS, RAISED, NEVER, type Report, type Setting, type Raised, type Cause } from './report';
   import { fromFlat, isSet, toFlat, problem as mediumProblem, type Medium } from '$core/medium';
   import MediumFields from '$lib/ui/grow/MediumFields.svelte';
   import ReportCard from './ReportCard.svelte';
-  import { ageWords, settingWords, raisedWords, sinceWords, utcDay } from './card';
+  import { ageWords, plainDegrees, settingWords, raisedWords, sinceWords, utcDay } from './card';
   import { growerKeys, postingOpen, sendReport, myReports, EXAMPLE_NO_POST } from './client';
   import { sentBack } from './slip';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
@@ -72,7 +73,10 @@
     lostNote?: string | null;
     /** Round 191 (65.12): a report from memory being changed, by its draft id, from My reports. */
     memDraft?: string | null;
-    /** Round 411: whether the species' page draws a habitat climate; without one the first box asks how they grow it. */
+    /**
+     * Round 411: whether the species' page draws a habitat climate. Round 424: the first box asks how they grow it on every
+     * plant (a beginner has no figures to set an answer against); with a climate, a line under it says the figures may be spoken to.
+     */
     hasClimate?: boolean;
     back: { href: string; label: string };
   } = $props();
@@ -80,7 +84,7 @@
   const subjectId = $derived(plant?.id ?? batch?.id ?? null);
   const memory = $derived(!subjectId);
   const u = $derived(units.current);
-  const t = (c: number) => temp(c, u, 1);
+  const t = plainDegrees((c) => temp(c, u, 1));
 
   /* ---- the draft: one id for every later change to this report (GROWERS 33 a) ---- */
   // Round 173 (the review hand-off's 64.3): a plant's or a batch's draft is a keyed hash of the record's id and the kind
@@ -145,6 +149,12 @@
   let mRaised = $state<Raised | ''>('');
   let mSince = $state('');
   let mAge = $state<string | number | null>('');
+  /**
+   * Round 424: how long it was held in years, asked beside how long it has stood there and when it was got, was one question
+   * three times. The month it was got is asked; the years only where a report or a draft already gives them, so that a
+   * change keeps them.
+   */
+  let ageGiven = $state(false);
   let mAlive = $state(untrack(() => kind === 'growing'));
   /** Round 189 (65.4): from memory, unticking "Still alive" makes it a loss report. */
   const kindNow = $derived<'growing' | 'loss'>(memory ? (kind === 'loss' || !mAlive ? 'loss' : 'growing') : kind);
@@ -155,7 +165,7 @@
   let mDry = $state<number[]>([]);
   let mFlower = $state<number[]>([]);
   const toggleMonth = (xs: number[], m: number) => (xs.includes(m) ? xs.filter((x) => x !== m) : [...xs, m].sort((a, b) => a - b));
-  const toC = (v: string | number | null) => { const n = numberOf(v); return n == null ? null : Math.round((u === 'us' ? fToC(n) : n) * 10) / 10; };
+  const toC = (v: string | number | null) => { const n = numberOf(v); return n == null ? null : u === 'us' ? Math.round(fToC(n) * 100) / 100 : Math.round(n * 10) / 10; }; // round 424: 20 °F kept to a tenth of a degree Celsius came back as 19.9 °F
   const memCold = $derived.by(() => { const f = toC(mFloor), l = toC(mCold); return f != null || l != null ? { cold: { ...(f != null ? { floorC: f } : {}), ...(l != null ? { cameThrough: { lowC: l } } : {}) } } : {}; });
   /** One photograph from the device, from memory (65.4): made again here, so nothing of the file's metadata goes with it. */
   let mPhotoMonth = $state('');
@@ -164,7 +174,7 @@
   let medium = $state<Medium>(untrack(() => fromFlat(plant ?? batch)));
   // Round 189 (65.5): a loss report opens with the death line's note, said as from the record; the grower's to change.
   const fromNote = untrack(() => kind === 'loss' && !!lostNote?.trim());
-  // Round 406: two boxes; `words` is the first (what the figures would not suggest), `wrong` the second, where the note goes.
+  // Round 406: two boxes; `words` is the first (round 424: how they grow it, and what happened), `wrong` the second, where the note goes.
   let words = $state('');
   let wrong = $state(untrack(() => (kind === 'loss' && lostNote?.trim() ? lostNote.trim().slice(0, 1500) : '')));
   /** Round 406: how long it has stood where it grows, in years as the grower types it; never worked out from the record. */
@@ -198,7 +208,7 @@
     if (out.kind === 'loss' && cause) out.cause = cause === 'other' ? (causeOther.trim() ? { other: causeOther.trim().slice(0, 40) } : undefined) : cause; else delete out.cause;
     if (!out.cause) delete out.cause;
     if (words.trim()) out.words = words.trim().slice(0, 1500); else delete out.words;
-    if (out.words && !hasClimate) out.asked = 'how';
+    if (out.words) out.asked = 'how';
     if (waterWords.trim()) out.waterWords = waterWords.trim().slice(0, LIMITS.short);
     if (lightWords.trim()) out.lightWords = lightWords.trim().slice(0, LIMITS.short);
     if (out.cold?.cameThrough && cover.trim()) out.cold = { ...out.cold, cameThrough: { ...out.cold.cameThrough, cover: cover.trim().slice(0, LIMITS.cover) } };
@@ -318,6 +328,7 @@
         // Round 191 (65.12): a report from memory opened from My reports: its fields as posted, each the grower's to change.
         const inU = (c: number | undefined) => (c == null ? '' : u === 'us' ? Math.round(cToF(c) * 10) / 10 : c);
         mSetting = p.setting; mRaised = p.raised ?? ''; mSince = p.since ?? ''; mAge = p.status.ageMonths != null ? Math.round((p.status.ageMonths / 12) * 10) / 10 : '';
+        ageGiven = mAge !== '';
         mAlive = p.status.state === 'alive'; mLost = p.status.lostMonth ?? '';
         mFloor = inU(p.cold?.floorC); mCold = inU(p.cold?.cameThrough?.lowC);
         mDry = [...(p.dryMonths ?? [])]; mFlower = [...(p.flowered?.months ?? [])];
@@ -363,6 +374,7 @@
     mRaised = (str(f.mRaised) ?? '') as Raised | '';
     mSince = str(f.mSince) ?? '';
     mAge = numOrText(f.mAge);
+    ageGiven = mAge !== '';
     if (typeof f.mAlive === 'boolean') mAlive = f.mAlive;
     mLost = str(f.mLost) ?? '';
     mFloor = numOrText(f.mFloor);
@@ -548,6 +560,8 @@
       const had = collection.settingRecord(POSTED)?.keys;
       const keys = Array.isArray(had) ? (had as string[]) : [];
       if (!keys.includes(species.key)) await collection.put('setting', POSTED, { keys: [...keys, species.key] });
+      // Round 424: the state the writer is told on the next screen, so the pages' line of news does not tell it again.
+      if (r.body.rid) await collection.put('setting', SEEN, { states: { ...seenOf(collection.settingRecord(SEEN)), [r.body.rid]: r.body.state ?? 'waiting' } });
       // What was set here is written to the plant (GROWERS 38).
       if (plant && isSet(medium)) await collection.put('accession', plant.id, toFlat(medium));
       posted = { state: r.body.state ?? 'waiting', first: !!r.body.first, photo: r.body.photo ?? null, slug: species.slug ?? null, held: r.body.held ?? null };
@@ -594,7 +608,7 @@
   <form class="rform" id="report-form" oninvalidcapture={refused} onsubmit={(e) => { e.preventDefault(); void toPreview(); }}>
     {#if restoredDraft}<p class="small kept" id="r-draft-back">Your draft{restoredDay ? ` from ${restoredDay}` : ''} is back, as you left it. <button class="linkish" type="button" id="r-start-again" onclick={startAgain}>Start again</button></p>{/if}
     <div class="sechead"><span class="eyebrow">{report.basis === 'memory' ? 'From memory' : 'From your record'}</span><span class="faint small">said on the report's face</span></div>
-    {#if !memory && report.basis === 'memory'}<p class="faint small" id="r-why-memory">A report is from your record once {batch ? "the batch's" : "the plant's"} log holds lines on two days or more, the day you got it not counted. What your entry does hold is said as your own record's.</p>{/if}
+    {#if !memory && report.basis === 'memory'}<p class="faint small" id="r-why-memory">A report is from your record once {batch ? "the batch's" : "the plant's"} log holds lines on two days or more. The day you got it does not count, nor does a last watering or repotting that an imported sheet brought. What your entry does hold is said as your own record's.</p>{/if}
     {#if was}<p class="small" id="r-changing">You are changing the report posted on {utcDay(was.posted)}. Posting replaces it at the same address.</p>{/if}
     <div class="memgrid first">
       {#if memory}
@@ -610,7 +624,8 @@
       <label class="check"><input id="m-alive" type="checkbox" bind:checked={mAlive} /> Still alive</label>
     {/if}
     {#if nothingUp}<p class="small" id="r-nothing-up">Nothing in this batch is recorded as up yet, so a growing report has no plants to speak of. <a href="/propagation/{encodeURIComponent(batch!.id)}">Record its germination</a>, or, if none came up, write a loss report.</p>{/if}
-    {@render box('r-words', hasClimate ? `What ${past ? 'did' : 'do'} you do that the habitat's figures would not suggest?` : `How ${past ? 'did' : 'do'} you grow it, and what happened?`)}
+    {@render box('r-words', `How ${past ? 'did' : 'do'} you grow ${batch ? 'them' : 'it'}, and what happened?`)}
+    {#if hasClimate}<p class="faint small" id="r-words-habitat">If you {past ? 'did' : 'do'} anything the habitat's figures on the plant's page would not suggest, say that too.</p>{/if}
     {#if fromNote}<p class="faint small" id="r-words-note">Opened with the note on the Died line of your record. It is yours to change; nothing is sent until you post.</p>{/if}
     {@render box('r-wrong', 'What went wrong, or what did you lose?')}
     <!-- Round 189 (65.23): the hemisphere stays a choice, kept with the name you sign with; a wrong tap can be undone.
@@ -640,7 +655,7 @@
           <div class="memgrid">
             <label class="field"><span>How it was raised <span class="faint">(optional)</span></span><select id="m-raised" bind:value={mRaised}><option value="">Not said</option>{#each RAISED as r (r.k)}<option value={r.k}>{cap(r.label)}</option>{/each}</select></label>
             <label class="field"><span>When you got it <span class="faint">(optional)</span></span><input id="m-since" type="month" bind:value={mSince} /></label>
-            <label class="field"><span>How long held, in years <span class="faint">(optional)</span></span><input id="m-age" type="number" inputmode="decimal" min="0" max="100" step="0.5" bind:value={mAge} /></label>
+            {#if ageGiven}<label class="field"><span>How long held, in years <span class="faint">(as you gave it before)</span></span><input id="m-age" type="number" inputmode="decimal" min="0" max="100" step="any" bind:value={mAge} /></label>{/if}
             {#if kindNow === 'loss'}<label class="field"><span>The month it was lost <span class="faint">(optional)</span></span><input id="m-lost" type="month" max={today.slice(0, 7)} bind:value={mLost} /></label>{/if}
             <label class="field"><span>Its winter minimum, in {tempUnit(u)} <span class="faint">(optional)</span></span><input id="m-floor" type="number" step="0.5" min={u === 'us' ? -58 : -50} max={u === 'us' ? 122 : 50} bind:value={mFloor} /></label>
             <label class="field"><span>The coldest night it came through, in {tempUnit(u)} <span class="faint">(optional)</span></span><input id="m-cold" type="number" step="0.5" min={u === 'us' ? -76 : -60} max={u === 'us' ? 122 : 50} bind:value={mCold} /></label>

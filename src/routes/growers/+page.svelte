@@ -9,13 +9,13 @@
    * the picture of what one is. My reports where this device holds a grower's key. Each empty list says the next step.
    */
   import { onMount } from 'svelte';
-  import { goto } from '$app/navigation';
   import PageHead from '$lib/ui/PageHead.svelte';
   import ReportCard from '$lib/growers/ReportCard.svelte';
   import { utcDay } from '$lib/growers/card';
+  import SpeciesForReport from '$lib/growers/SpeciesForReport.svelte';
+  import ReportNews from '$lib/growers/ReportNews.svelte';
   import { FIRST_READ } from '$lib/growers/first-read';
   import { collection } from '$lib/db/open';
-  import { sheetForName } from '$lib/ui/index.svelte';
   import { accNo } from '$lib/db/types';
   import { temp } from '$core/units';
   import type { Report } from '$lib/growers/report';
@@ -40,21 +40,6 @@
   onMount(() => { const t = setTimeout(() => (pastCeiling = true), OPEN_CEILING_MS); return () => clearTimeout(t); });
   const held = $derived(!mounted || (hinted && !collection.ready && !collection.failed && !pastCeiling));
   const hasKey = $derived(mounted && collection.ready && !!collection.grower?.key);
-  let spName = $state('');
-  let spMsg = $state('');
-  let finding = $state(false);
-  async function fromMemory(e: SubmitEvent) {
-    e.preventDefault();
-    spMsg = '';
-    const n = spName.trim();
-    if (!n) { spMsg = 'Type the species, as its page names it.'; return; }
-    finding = true;
-    try {
-      const s = await sheetForName(n, null);
-      if (s && s !== 'none') { await goto(`/growers/write?species=${encodeURIComponent(s.page ?? s.slug)}`); return; }
-      spMsg = s === null ? 'The reference could not be asked just now; try again.' : 'No species page has this name. Find it with the search, then choose Write from memory on its page.';
-    } finally { finding = false; }
-  }
 </script>
 
 <SiteHead title="Growers" path="/growers" description="Growers who post on Cultifolio, each with the reports and guides they signed and dated. A grower's words are their own." />
@@ -79,11 +64,7 @@
   {/if}
 {/snippet}
 {#snippet memoryForm()}
-  <form class="frommem" id="growers-memory" onsubmit={fromMemory}>
-    <label class="field"><span>Or from memory, for a plant you grew: the species</span><input id="growers-species" type="text" autocomplete="off" spellcheck="false" bind:value={spName} placeholder="Lithops lesliei" /></label>
-    <button class="btn" type="submit" disabled={finding}>Write from memory</button>
-  </form>
-  {#if spMsg}<p class="small" role="status" id="growers-species-msg">{spMsg} {#if spMsg.startsWith('No species')}<a href="/search?q={encodeURIComponent(spName.trim())}" class="hit">Search for it ›</a>{/if}</p>{/if}
+  <SpeciesForReport />
   {#if hasKey}<p class="small" id="growers-my-reports"><a href="/growers/mine" class="hit">My reports ›</a> every report this device's key has posted, with Change and Withdraw.</p>{/if}
 {/snippet}
 {#snippet howRules()}
@@ -91,7 +72,7 @@
     <li>A grower's report is one grower's account of one plant or batch, built from their own record in the app ("from their record") or written from memory, and it says which. Losses count as much as successes.</li>
     <li>A guide is a longer account of one species, or a group grown alike, signed by a named grower and added by the editor.</li>
     <li>{FIRST_READ} Their later ones appear at once. A photograph waits for the editor, until the editor trusts that grower's photographs. Words with a web address, an email address or a phone number wait.</li>
-    <li>Nobody tests what a report says. There are no comments: a grower who sees it differently writes their own. Counts across growers start at the third grower, and each says how many reports it counts.</li>
+    <li>Nobody tests what a report says. There are no comments: a grower who sees it differently writes their own. Counts across growers begin at the third grower. Each figure needs two of them, and one grower's plants count as one grower.</li>
     <li>Everything here is the growers' own, open to reuse with credit under CC BY 4.0. Nothing here changes the habitat's figures on a species page.</li>
   </ul>
 {/snippet}
@@ -101,6 +82,7 @@
 {:else}
   <PageHead title="Growers" sub="What people who grow these plants have recorded and written, signed and dated." />
 {/if}
+<ReportNews />
 {#if !data.open}<p class="notice" id="growers-not-yet">Growers' reports are not being taken yet. This is how they will work once posting opens.</p>{/if}
 
 {#if reading}
@@ -141,7 +123,7 @@
       <dl class="holds">
         <div><dt>One grower, one plant</dt><dd>built from their own record, or written from memory, and it says which</dd></div>
         <div><dt>Where it grew</dt><dd>windowsill, greenhouse, outdoors, under lights, or indoors in winter and outside in summer; and for how long, if they say</dd></div>
-        <div><dt>What the figures would not suggest</dt><dd>what they do that you would not guess from the plant’s habitat</dd></div>
+        <div><dt>How they grow it, and what happened</dt><dd>in their own words, with anything they do that the plant’s habitat would not suggest</dd></div>
         <div><dt>What went wrong, or was lost</dt><dd>losses count as much as successes</dd></div>
         <div><dt>More, where they add it</dt><dd>watering, light, cold nights, flowering, pot and mix</dd></div>
       </dl>
@@ -212,9 +194,6 @@
   :global(html[data-growing-n='8']:not([data-sealed])) .mineheld li,
   :global(html[data-growing-n='9']:not([data-sealed])) .mineheld li { display: list-item; }
   :global(html[data-growing-n='9']:not([data-sealed])) .mineheld .hmore { display: block; }
-  .frommem { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin: 8px 0; }
-  .frommem .field { flex: 1 1 16rem; }
-  .frommem .btn { min-height: var(--tap); }
   .sechead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .rows { list-style: none; margin: 0 0 8px; padding: 0; }
   .rows li { border-top: 1px solid var(--rule); }

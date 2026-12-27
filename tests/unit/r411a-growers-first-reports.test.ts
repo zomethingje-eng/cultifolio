@@ -144,10 +144,11 @@ describe('8: counts without a middle', () => {
 });
 
 describe('10: a report as one line of the species page\'s card', () => {
-  it('its setting, how long, alive or lost, from what, and its opening words', () => {
-    expect(glanceLine({ rid: 'a', report: r({ stoodMonths: 168, words: 'Dry from October.\nMore.' }) })).toEqual({ rid: 'a', what: '14 years indoors in winter, outside in summer · alive when written · from memory', opening: 'Dry from October.' });
-    expect(glanceLine({ rid: 'b', report: r({ basis: 'record', setting: 'greenhouse', status: { state: 'alive', ageMonths: 60 }, words: undefined }) })).toMatchObject({ what: 'In a greenhouse · held 5 years · alive when written · from their record', opening: null });
-    expect(glanceLine({ rid: 'c', report: r({ kind: 'loss', setting: 'outdoors', status: { state: 'lost', lostMonth: '2026-01' } }) }).what.toLowerCase()).toContain('lost');
+  it('its setting, how long, alive or lost, from what, by whom (round 424), and its opening words', () => {
+    const grower = { name: 'Ana' };
+    expect(glanceLine({ rid: 'a', grower, report: r({ stoodMonths: 168, words: 'Dry from October.\nMore.' }) })).toEqual({ rid: 'a', what: '14 years indoors in winter, outside in summer · alive when written · from memory · by Ana', opening: 'Dry from October.' });
+    expect(glanceLine({ rid: 'b', grower, report: r({ basis: 'record', setting: 'greenhouse', status: { state: 'alive', ageMonths: 60 }, words: undefined }) })).toMatchObject({ what: 'In a greenhouse · held 5 years · alive when written · from their record · by Ana', opening: null });
+    expect(glanceLine({ rid: 'c', grower, report: r({ kind: 'loss', setting: 'outdoors', status: { state: 'lost', lostMonth: '2026-01' } }) }).what.toLowerCase()).toContain('lost');
   });
 });
 
