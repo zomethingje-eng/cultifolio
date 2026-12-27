@@ -83,7 +83,7 @@ test('r426a 5: a page left while its scripts are on the way does not open again'
   await new Promise<void>((ok) => s.listen(0, '127.0.0.1', ok));
   try {
     const at = `http://127.0.0.1:${(s.address() as AddressInfo).port}`;
-    await page.goto(`${at}/plants`, { waitUntil: 'commit' });
+    await page.goto(`${at}/plants`, { waitUntil: 'commit' }); // before the start, on purpose: it is left while it loads
     await script;
     await page.evaluate(() => { location.href = '/about/data'; });
     await expect(page).toHaveURL(`${at}/about/data`, { timeout: 15_000 });
