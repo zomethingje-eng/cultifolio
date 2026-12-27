@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { buildCardFiles } from '$dossier/lookups';
 import { indexLookup } from '$lib/server/lookup';
-import { rowFigures } from '$lib/browse/row-words';
+import { tileLines } from '$lib/browse/row-words';
 import { climateWord, climateTitle } from '$lib/browse/climate-words';
 import YearPanel from '$lib/ui/ref/YearPanel.svelte';
 import HabitatLine from '$lib/ui/ref/HabitatLine.svelte';
@@ -38,8 +38,8 @@ describe('r186a 1: a similar habitat\'s tile has its figures', () => {
     expect(Object.keys(all['#k2'])).not.toContain('low');
     const card = await indexLookup([near, bare]).species('k1' as never);
     expect(card).toMatchObject({ low: -2.4, rain: 512, yr: 'summer' });
-    expect(rowFigures(card as never, 'metric')).toMatch(/^record low −?2\.4\u00a0°C · 512\u00a0mm of rain a year · /);
-    expect(rowFigures((await indexLookup([near, bare]).species('k2' as never)) as never, 'metric')).toBe('');
+    expect(tileLines(card as never, 'metric')).toEqual([expect.stringMatching(/^−2\.4\u00a0°C · record low$/), expect.stringMatching(/^512\u00a0mm of rain a year · /)]); // round 425: a line each, the figure first
+    expect(tileLines((await indexLookup([near, bare]).species('k2' as never)) as never, 'metric')).toEqual([]);
   });
 });
 

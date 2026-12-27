@@ -35,11 +35,12 @@ export const LIST_CARDS_EFLORA: readonly ListCard[] = [
     ...base,
     id: 'eflora-habitat',
     source: `${SOURCE}: habitat texts from published works, each named on its page`,
-    section: 'wild',
+    // Round 425 (Design's reply 30): moved, whole, from "Where it grows wild" to under "Habitat in brief", where a reader looks for it.
+    section: 'brief',
     order: 35,
     label: 'Habitat in South Africa',
     part: 'Where a plant native to South Africa grows, in the words of one published work',
-    rows: EFLORA_AREAS.map((a, i) => ({ key: a.id, section: 'wild' as const, order: 35, label: a.grows, parts: [i * 2], work: i * 2 + 1, sentences: EFLORA_HABITAT_FOLD, credit: CREDIT })),
+    rows: EFLORA_AREAS.map((a, i) => ({ key: a.id, section: 'brief' as const, order: 35, label: a.grows, parts: [i * 2], work: i * 2 + 1, sentences: EFLORA_HABITAT_FOLD, credit: CREDIT })),
     asked: { name: 'Habitat · e-Flora of South Africa', covers: OUTSIDE, noneSays: NOTHING },
     notes: ['One text a page. A work on the whole of South Africa or southern Africa, or a revision of the plant’s group, comes before a flora of one region, and that before any other paper; within each, the newest. The words are the work’s own. A text that says only an altitude, or how widespread the plant is, is not shown, nor one that names anywhere narrower than a region, on any page. Where no text is shown, "Lists asked for this page" says one thing, whatever the reason.']
   },

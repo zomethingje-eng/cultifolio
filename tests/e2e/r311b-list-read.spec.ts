@@ -45,7 +45,7 @@ test('r311b 2: a species page\'s strip says when its tiles\' figures were read o
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const strips = page.locator('.relstrip');
   expect(await strips.count()).toBe(2);
-  await expect(page.locator('.relstrip .rfig')).toHaveCount(1);
+  await expect(page.locator('.relstrip :has(> .rfig)')).toHaveCount(1); // round 425: a tile's figures are a line each
   const lines = page.locator('#near-read, #siblings-read');
   await expect(lines).toHaveCount(1);
   await expect(lines).toContainText('read 20 September 2026');

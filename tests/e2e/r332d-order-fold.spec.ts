@@ -29,19 +29,19 @@ test('r332d 1: at 390 px the order is one line that opens @phone', async ({ page
   await sum.click();
   await expect(fold).toHaveAttribute('open', '');
   const links = fold.locator('a');
-  await expect(links).toHaveText(['A–Z', 'coldest record low first', "coldest month's night first"]);
+  await expect(links).toHaveText(['A–Z', "coldest month's nights, coldest first", 'record low, coldest first']);
   for (const b of await links.evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height))) expect(b).toBeGreaterThanOrEqual(44);
   await expect(fold.locator('a[aria-current]')).toHaveText('A–Z');
-  await fold.getByRole('link', { name: 'coldest record low first' }).click();
+  await fold.getByRole('link', { name: 'record low, coldest first' }).click();
   await expect(page).toHaveURL(/sort=low/);
   await ready(page);
-  await expect(page.locator('.bv details.sortd summary')).toHaveText('Order: coldest record low first');
+  await expect(page.locator('.bv details.sortd summary')).toHaveText('Order: record low, coldest first');
 });
 
 test('r332d 2: at 1280 px the order line is as it was, and no fold', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/browse?view=list'); await ready(page);
   await expect(page.locator('.bv .sort.wide-sort')).toBeVisible();
-  await expect(page.locator('.bv .sort.wide-sort')).toHaveText("Order: A–Z coldest record low first coldest month's night first (most grown is not counted in this build)");
+  await expect(page.locator('.bv .sort.wide-sort')).toHaveText("Order: A–Z coldest month's nights, coldest first record low, coldest first (most grown is not counted in this build)");
   await expect(page.locator('.bv details.sortd')).toBeHidden();
 });

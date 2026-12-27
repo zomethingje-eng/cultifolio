@@ -26,20 +26,20 @@ test('r202b 1: Habitat and Kind of plant first in the rail, the new three held, 
   await page.goto('/browse'); await ready(page);
   const heads = await page.locator('#bv-rail h2').allInnerTexts();
   expect(heads.slice(0, 3).map((h) => h.trim().toLowerCase())).toEqual(['habitat', 'kind of plant', 'native to']);
-  for (const [key, head] of [['night', "Habitat's coldest month, mean night"], ['group', 'Care group'], ['life', "Kew's life form"]]) {
+  for (const [key, head] of [['night', "Habitat's coldest month, mean night"], ['group', 'Plant group'], ['life', "Kew's life form"]]) {
     const box = page.locator(`#bv-filter-${key}`);
     await expect(box.locator('h3')).toHaveText(head);
     await expect(box).not.toContainText('Not in this build of the index');
     expect(await box.locator('input').count()).toBeGreaterThan(0);
   }
-  await expect(page.locator('.sort')).toContainText("coldest month's night first");
+  await expect(page.locator('.sort')).toContainText("coldest month's nights, coldest first");
 });
 
 test('r202b 2: the care groups\' pages', async ({ page, request }) => {
   await page.goto('/group'); await ready(page);
-  await expect(page.locator('h1')).toHaveText('Care groups');
+  await expect(page.locator('h1')).toHaveText('Plant groups');
   await expect(page.locator('#groups-not-held')).toHaveCount(0);
-  await expect(page.locator('p.lead')).toHaveText('8 groups; 4 of the 5 species are in none.');
+  await expect(page.locator('p.lead').last()).toHaveText('8 groups; 4 of the 5 species are in none.');
   await expect(page.locator('table.fl tbody tr')).toHaveCount(8);
   await expect(page.locator('table.fl tbody a').first()).toHaveAttribute('href', '/group/cacti-and-succulents');
   await expect(page.locator('table.fl tbody tr').first().locator('td')).toHaveText('1');
@@ -62,5 +62,5 @@ test('r202b 3: an address asking for the three keeps its spelling, and narrows t
   expect(await page.locator('.pills').count()).toBeGreaterThan(0);
   await expect(page.locator('table.list tbody tr')).toHaveCount(1);
   await expect(page.locator('table.list tbody tr').first()).toContainText('Copiapoa cinerea');
-  await expect(page.locator('table.list td[data-label="Coldest month\'s night"]').first()).not.toHaveText('not in this index');
+  await expect(page.locator('table.list td[data-label="Coldest month\'s nights, average"]').first()).not.toHaveText('not in this index');
 });

@@ -5,7 +5,7 @@
  */
 import type { Report } from './report';
 import { ageWords, basisChip, heldWords, leadWords, settingWords, sinceWords, stateChip, utcDay } from './card';
-import { orderReports } from './sort';
+import { orderReports, sortItems } from './sort';
 import { SETTINGS } from './report-terms';
 
 export type LatestRow = { rid: string; species: string; tag: string; grower: string; where: string; day: string; opening: string | null };
@@ -48,7 +48,12 @@ export function glanceLine(c: { rid: string; report: unknown; grower: { name: st
   const by = `by ${c.grower.name}${alone ? ", one grower's account" : ''}`;
   return { rid: c.rid, what: [cap(r.stoodMonths ? `${ageWords(r.stoodMonths)} ${place}` : place), long, state, basisChip(r).toLowerCase(), by].filter(Boolean).join(' · '), opening: openingLine(leadWords(r), 110) };
 }
-/** The card's lines: the first three in the records-first order, one a grower before anyone has a second. */
+/**
+ * The card's lines: the first three in the records-first order, one a grower before anyone has a second. Round 425 (the reviewer's
+ * reply 128): where a plant was lost, the newest such report is one of the three, in the third's place if it was not among them.
+ */
 export function glanceLines(cards: ReadonlyArray<{ rid: string; report: unknown; grower: { id: string; name: string }; posted: string; updated: string | null }>): GlanceLine[] {
-  return orderReports(cards, 'record').slice(0, 3).map((c) => glanceLine(c, cards.length === 1));
+  const three = orderReports(cards, 'record').slice(0, 3), lost = sortItems(cards.filter((c) => (c.report as Report).status.state === 'lost'), 'newest')[0];
+  if (lost && !three.includes(lost)) three[2] = lost;
+  return three.map((c) => glanceLine(c, cards.length === 1));
 }

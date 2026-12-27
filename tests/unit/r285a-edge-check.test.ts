@@ -71,7 +71,7 @@ describe('the check in front of the site (round 285)', () => {
     const li = /<li id="edge-check">(.*?)<\/li>/s.exec(page)?.[1] ?? '';
     const text = li.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
     expect(text).toContain(EDGE_CHECK.cookie);
-    for (const said of ['/browse', "genus's", "family's", "region's", "care group's", 'with a filter in its address']) expect(text, said).toContain(said);
+    for (const said of ['/browse', "genus's", "family's", "region's", "plant group's", 'with a filter in its address']) expect(text, said).toContain(said);
     expect(text).toContain('may first be checked by Cloudflare');
     // Round 396: said as what this site asks for, since Cloudflare may check a browser it takes for a program anywhere.
     expect(text).toContain('This site asks for the check on those views alone, and not for a filter chosen inside the app');

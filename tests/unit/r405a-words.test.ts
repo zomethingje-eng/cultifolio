@@ -51,7 +51,7 @@ describe('r405a 1: a wide range in Kew’s words', () => {
 it('r405a 2: the lowest hundredth, for each of the six', () => {
   expect(placeWords('rain', { at: 0, n: 56012 })).toBe('Fewer than 1 in 100 species with a habitat climate here are drier. 56,012 species counted.');
   expect(placeWords('cold', { at: 0.4, n: 9 })).toBe('Fewer than 1 in 100 species with a habitat zone here have colder coldest nights. 9 species counted.');
-  expect(placeWords('light', { at: 0, n: 9 })).toContain('are dimmer, by their yearly average.');
+  expect(placeWords('light', { at: 0, n: 9 })).toContain('are dimmer under open sky, by their yearly average.');
   expect(placeWords('rain', { at: 1, n: 9 })).toMatch(/^Wetter than 1 in 100 /);
   expect(placeWords('rain', { at: 99, n: 9 })).toMatch(/^Wetter than 99 in 100 /);
 });

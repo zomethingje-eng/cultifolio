@@ -12,6 +12,7 @@ import type { Alike } from '../climate/alike';
 import type { SourceSrc } from './ref/source-line';
 import { temp, rain, type Units } from '$core/units';
 import { isPartSea } from '$core/extremes';
+import { NO_LOW } from '$core/low-note';
 
 /** The pair (UX-5 part 3, item 7): fixed, as the lead species is. Round 396 (the reviewer's reply 100): Rhipsalis baccifera, for
  *  Astrophytum asterias, whose climate is read from 7 records; no example rests on fewer than 12 (r396d). Round 415 (its reply 111):
@@ -49,7 +50,7 @@ export type PairSide = {
  */
 export const PAIR_ROWS: ReadonlyArray<{ key: 'cold-typical' | 'cold-record' | 'warm-high' | 'rain' | 'light'; cls: string; label: string; src: string; cell: (p: PairSide, u: Units) => string | null; none: string }> = [
   { key: 'cold-typical', cls: 'm-cold', label: 'Average coldest night of the year', src: 'NASA POWER', cell: (p, u) => (p.coldTypical != null && p.coldIsMean ? temp(p.coldTypical, u, 1) : null), none: 'no yearly lows on this page' },
-  { key: 'cold-record', cls: 'm-cold', label: 'Lowest night on record', src: 'NASA POWER', cell: (p, u) => (p.coldRecord != null ? temp(p.coldRecord, u, 1) : null), none: 'no record low on this page' },
+  { key: 'cold-record', cls: 'm-cold', label: 'Lowest night on record', src: 'NASA POWER', cell: (p, u) => (p.coldRecord != null ? temp(p.coldRecord, u, 1) : null), none: NO_LOW },
   { key: 'warm-high', cls: 'm-heat', label: 'Typical daily high in the warmest month', src: 'CHELSA', cell: (p, u) => temp(p.warmHigh, u, 1), none: '' },
   { key: 'rain', cls: 'm-rain', label: 'Rain in an average year', src: 'CHELSA', cell: (p, u) => rain(p.rainMm, u), none: '' },
   { key: 'light', cls: 'm-light', label: 'Daily light under open sky, darkest to brightest month', src: 'CHELSA', cell: (p) => (p.light ? `${p.light.min.toFixed(0)}–${p.light.max.toFixed(0)} DLI` : null), none: 'no light figure on this page' }

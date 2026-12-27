@@ -4,7 +4,7 @@
   import BrowseView from '$lib/browse/BrowseView.svelte';
   import Crumbs from '$lib/browse/Crumbs.svelte';
   import { photoAt } from '$dossier/photo-size';
-  import { GROUP_SOURCE } from '$lib/browse/sources';
+  import { GROUP_SOURCE, GROUP_WHAT } from '$lib/browse/sources';
   let { data } = $props();
   const fmt = (n: number) => n.toLocaleString('en-GB');
   const f = $derived(data.figures);
@@ -25,19 +25,19 @@
   {#if data.view?.share}<meta property="og:image" content={imgUrl(photoAt(data.view.share.src, 'medium'))} /><meta property="og:image:alt" content={data.view.share.alt} />{:else}<meta property="og:image" content="https://cultifolio.com/og.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={OG_ALT} />{/if}
 </svelte:head>
 
-<Crumbs parts={[{ label: "Care groups", href: '/group' }, { label: data.title }]} />
+<Crumbs parts={[{ label: "Plant groups", href: '/group' }, { label: data.title }]} />
 <header class="ehead">
   <h1 class="h1">{data.title}</h1>
   {#if f}
     <p class="sub">{fmt(f.total)} species in {fmt(f.families)} {f.families === 1 ? 'family' : 'families'} · {fmt(f.climate)} with a habitat climate · {f.grown === null ? 'grown, per iNaturalist: not counted' : `${fmt(f.grown)} grown, per iNaturalist${f.grownNotCounted ? `, ${fmt(f.grownNotCounted)} not counted` : ''}`}</p>
   {/if}
-  <p class="src">{GROUP_SOURCE} The list is the site's reading of growers' practice, and the words are Kew's. Neither says what a plant needs. <a href="/about/how#archetypes">How the groups are taken</a>.</p>
+  <p class="src">{GROUP_WHAT} {GROUP_SOURCE} <a href="/about/how#archetypes">How the groups are taken</a>.</p>
 </header>
 
 {#if data.view}
   <BrowseView view={data.view} heading={false} />
 {:else}
-  <p class="note" id="group-not-held">This build of the index holds no care groups, so none is listed here; each species page names its own.</p>
+  <p class="note" id="group-not-held">This build of the index holds no plant groups, so none is listed here; each species page names its own.</p>
 {/if}
 
 <style>

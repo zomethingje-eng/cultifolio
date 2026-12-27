@@ -15,6 +15,9 @@
 .wgflower :not(.ls-w) + .ls-w { margin-top: 10px; }
 .wgflower .ls-w + :not(.ls-w) { margin-top: 0; padding-top: 10px; border-top: 1px solid var(--rule); }
 div.ls-cr { margin-top: 2px; }
+/* Round 425: a flora's words under "Habitat in brief", one rule between the two and none after. */
+#flora-brief { max-width: 66ch; margin-top: 14px; border-top: 1px solid var(--rule); }
+#flora-brief .ls-w { border: 0; }
 .ls-w > b { display: block; font-size: var(--fs-sm); font-weight: 400; color: var(--ink3); }
 .ls-cr { font-size: var(--fs-sm); color: var(--ink3); }
 .ls-cr a { color: inherit; }

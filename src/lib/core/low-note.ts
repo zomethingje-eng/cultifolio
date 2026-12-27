@@ -14,3 +14,19 @@ export const lowNote = (records: number | null | undefined, sea: boolean): strin
 export const lowNoteOf = (c: { records?: number | null; landFraction?: number | null }): string => lowNote(c.records, isPartSea(c.landFraction));
 /** After a low in a row or a tile: " from 3 records, reads warm" or ", reads warm"; nothing where neither holds. */
 export const lowTail = (records: number | null | undefined, sea?: boolean | 1): string => `${fromRecords(records) ? ` ${fromRecords(records)}` : ''}${sea ? `, ${READS_WARM}` : ''}`;
+
+/** Round 425 (the reviewer's reply 128): where a page has a habitat climate and no record low; Compare says the same. */
+export const NO_LOW = 'no record low on this page';
+/**
+ * Round 425 (Design's replies 30 and 31, the reviewer's 128 and 129): the cold a tile and a list's row say, a line each: the same
+ * figure first on every one, the coldest month's nights, an average, which every page with a habitat climate has; under it the
+ * record low, always, or that the page has none. The figure leads its line, so the numbers stand one under the other. Before, a
+ * tile gave the low where there was one and the month's nights where there was not: two kinds of cold side by side. An index
+ * written before it held the nights gives the low alone. "reads warm" is of the weather cell the low is read in, so it stands
+ * after the low only; "from 3 records" is of both. A search row, for finding a plant, gives the low alone (`rowFigures`).
+ */
+export function coldLines(e: { night?: number | null; low?: number | null; rec?: number | null; sea?: boolean | 1 }, t: (c: number) => string, after = ''): string[] {
+  const said = (c: number, what: string, note: string) => `${t(c)} · ${what}${note ? `, ${note}` : ''}`;
+  const low = e.low != null ? `${said(e.low, 'record low', lowNote(e.rec, !!e.sea))}${after}` : '';
+  return e.night != null ? [said(e.night, "coldest month's nights, average", lowNote(e.rec, false)), low || NO_LOW] : low ? [low] : [];
+}

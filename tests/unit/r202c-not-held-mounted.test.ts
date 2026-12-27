@@ -26,20 +26,20 @@ describe('r202c: an index without the night, the care groups and the life forms,
   it('1. the new three said as not held, and no order by the night', async () => {
     const m = await mount('src/lib/browse/BrowseView.svelte', { view: await viewAt('') });
     try {
-      for (const [key, head] of [['night', "Habitat's coldest month, mean night"], ['group', 'Care group'], ['life', "Kew's life form"]]) {
+      for (const [key, head] of [['night', "Habitat's coldest month, mean night"], ['group', 'Plant group'], ['life', "Kew's life form"]]) {
         const box = m.page.locator(`#bv-filter-${key}`);
         expect((await box.locator('h3').textContent())!.trim()).toBe(head);
         expect(await box.textContent()).toContain(NOT_HELD);
         expect(await box.locator('input').count()).toBe(0);
       }
-      expect(await m.page.locator('.sort').textContent()).not.toContain("coldest month's night first");
+      expect(await m.page.locator('.sort').textContent()).not.toContain("coldest month's nights, coldest first");
     } finally { await m.close(); }
   });
   it("2. the care groups' pages say this index holds none", async () => {
     const all = await groupsLoad(eventFor(before(), '/group'));
     let m = await mount('src/routes/group/+page.svelte', { data: all });
     try {
-      expect(await m.page.locator('#groups-not-held').textContent()).toContain('This build of the index holds no care groups');
+      expect(await m.page.locator('#groups-not-held').textContent()).toContain('This build of the index holds no plant groups');
       expect(await m.page.locator('table.fl tbody tr').count()).toBe(8);
       expect(await m.page.locator('table.fl tbody a').first().getAttribute('href')).toBe('/group/cacti-and-succulents');
     } finally { await m.close(); }
@@ -58,7 +58,7 @@ describe('r202c: an index without the night, the care groups and the life forms,
     const m = await mount('src/lib/browse/BrowseView.svelte', { view: asked });
     try {
       expect(await m.page.locator('.pills').count()).toBe(0);
-      expect((await m.page.locator('table.list td[data-label="Coldest month\'s night"]').first().innerText()).trim()).toBe('not in this index');
+      expect((await m.page.locator('table.list td[data-label="Coldest month\'s nights, average"]').first().innerText()).trim()).toBe('not in this index');
     } finally { await m.close(); }
   });
 });

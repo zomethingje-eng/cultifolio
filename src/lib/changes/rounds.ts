@@ -117,6 +117,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 425,
+    date: '2026-12-27',
+    reader: 'Every tile gives the same cold figure first, with the record low under it.',
+    lines: [
+      "A species' tile gives the average of the coldest month's nights, then the record low, or says that the page has none. Both still order and filter a list. A search row gives the record low and the rain.",
+      'Where a flora says in words where a South African plant grows, its words now stand near the top of the page, under "Habitat in brief".',
+      'The light figure says that it is the light over open ground, with no shade from other plants or rocks counted.',
+      '"Care groups" are now "Plant groups": the groups growers sort plants into. None says what a plant needs.'
+    ]
+  },
+  {
     n: 424,
     date: '2026-12-27',
     reader: "Growers' reports are easier to write and to read, each grower heard once before anyone twice.",

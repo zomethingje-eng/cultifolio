@@ -99,7 +99,7 @@ function kindRows(p: Prepared, text: string): Suggestion[] {
   const k = kinds(p), out: Suggestion[] = [];
   for (const g of groupsTyped(text)) {
     const n = k.groups.get(g) ?? 0;
-    if (n) out.push({ kind: 'group', label: groupTitle(g), sub: `care group · ${fmt(n)} species`, href: `/group/${GROUP_SLUG[g]}`, n });
+    if (n) out.push({ kind: 'group', label: groupTitle(g), sub: `plant group · ${fmt(n)} species`, href: `/group/${GROUP_SLUG[g]}`, n });
   }
   // Kew's word only as typed, whole: a description is Kew's, and the row says so.
   const word = text.toLowerCase().trim();

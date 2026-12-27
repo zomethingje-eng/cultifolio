@@ -80,8 +80,8 @@ describe('r395a 4: the lows say how few', () => {
   it('a browse row on a phone', () => {
     const w = { lows: true, low: temp, rain: mm, fmt: String, yours: false };
     const it0 = { climateKnown: true, climateCell: '', low: 2, night: 3, rain: 62, yr: 'winter' as const, grown: null };
-    expect(rowRun({ ...it0, rec: 4 }, w)).toMatch(/^record low 2\.0 °C from 4 records · coldest month's night 3\.0 °C · /);
-    expect(rowRun(it0, w)).toMatch(/^record low 2\.0 °C · /);
+    expect(rowRun({ ...it0, rec: 4 }, w)).toEqual([expect.stringMatching(/^3\.0.°C · coldest month's nights, average, from 4 records$/), expect.stringMatching(/^2\.0.°C · record low, from 4 records$/), expect.any(String)]);
+    expect(rowRun(it0, w)).toEqual([expect.stringMatching(/^3\.0.°C · coldest month's nights, average$/), expect.stringMatching(/^2\.0.°C · record low$/), expect.any(String)]);
   });
   it('the greenhouse sentence, on the species page and a plant\'s own', () => {
     const yours = { floorC: 5, ppfd: null, lightHours: null };

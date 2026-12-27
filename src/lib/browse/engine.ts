@@ -375,7 +375,7 @@ const BIT: Record<FacetKey, number> = { cold: 32, rain: 64, season: 128, night: 
 /** How many of Kew's life form's words the rail shows before "every word" (`more=l`). */
 export const LIFE_SHOWN = 12;
 /** The fixes' words for a filter loosened. */
-const ANY: Record<FacetKey, string> = { cold: "Any habitat's record low", night: "Any coldest month's night", rain: "Any habitat's rain a year", season: "Any habitat's season", group: "Any care group, or none", life: "Any of Kew's life forms" };
+const ANY: Record<FacetKey, string> = { cold: "Any habitat's record low", night: "Any coldest month's nights", rain: "Any habitat's rain a year", season: "Any habitat's season", group: "Any plant group, or none", life: "Any of Kew's life forms" };
 export interface Choice { slug: string; name: string; n: number; on: boolean }
 export interface RegionChoice {
   code: string;

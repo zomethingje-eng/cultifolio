@@ -3,7 +3,7 @@
   import { chosenWords, IN_PART, ONE_IN_FORTY } from '$lib/ui/ref/sourcing';
   import { imgUrl, imgSrcset, imgHosts, leadImgUrl, phoneImgUrl, LEAD_PHONE_Q80 } from '$core/img';
   import '$lib/ui/lists.css'; // round 305: the list sources' rows' styles (ls-*), filled by round 297
-  import { rowFigures } from '$lib/browse/row-words';
+  import { tileLines } from '$lib/browse/row-words';
   import RelRead from '$lib/ui/ref/RelRead.svelte';
   import { leadQ80 } from '$dossier/img-wanted';
   import FromGrowers from '$lib/growers/FromGrowers.svelte';
@@ -944,7 +944,7 @@
     <span class="rf" class:common={!!c.common}>{c.common ?? c.family ?? ''}</span>
     {#if grownSlugs.has(c.slug)}<span class="yougrow">You grow this</span>{/if}
     <!-- Round 186 (the review hand-off's 71.4): a similar habitat's tile prints its figures, as a search row does (rule 3: figures, no verdict). -->
-    {#if d.climate.status === 'ok' && c.climate === 'ok' && rowFigures(c, u)}<span class="rfig">{rowFigures(c, u)}</span>{/if}
+    {#if d.climate.status === 'ok'}{#each tileLines(c, u) as l (l)}<span class="rfig">{l}</span>{/each}{/if}
     <!-- Round 160: on a page with no habitat climate, each relative says whether it holds one; no figure of theirs is shown here (rule 3). -->
     {#if d.climate.status !== 'ok'}<span class="rclim" class:has={c.climate === 'ok'}>{c.climate === 'ok' ? 'habitat climate' : 'no habitat climate'}</span>{/if}
     {#if c.thumb && tileCredit(c)}<span class="rc">{tileCredit(c)}</span>{/if}
@@ -1153,6 +1153,7 @@
     {/if}
     {#if brief}<section class="brief" aria-labelledby="brief-h"><h2 id="brief-h" class="brief-h">Habitat in brief</h2>{#snippet runsOf(rs: typeof brief.runs)}{#each rs as r, i (i)}{#if r.i}<i>{r.t}</i>{:else if r.b}<b>{r.t}</b>{:else}{r.t}{/if}{/each}{/snippet}{#if briefParts?.rest.length}<!-- Round 265 (item 3): under 700 px the first sentence, whole, then "more": a checkbox laid over its word, so the word is
          what a finger and the keyboard reach (no script, no flash). --><p class="brieftext">{@render runsOf(briefParts.first)}<span class="brest">{' '}{@render runsOf(briefParts.rest)}</span>{' '}<label class="briefml"><input type="checkbox" id="brief-more" class="briefmore" aria-label="Show the rest of the brief" /><span aria-hidden="true">more</span></label></p>{:else}<p class="brieftext">{@render runsOf(brief.runs)}</p>{/if}<p class="briefsrc">{brief.sources.join(' · ')}</p></section>{/if}
+    {#if data.briefRows}<div id="flora-brief">{@html data.briefRows}</div>{/if}<!-- round 425 -->
     <!-- Round 276 (UX-4's 111): the Red List's line under the brief, its words the server's (`redListView`). -->
     {#if redListTaken}<p class="rlbrief" id="redlist-brief">{redListTaken.brief} <a href="#conservation">The record</a>{redListTaken.briefRest}</p>{/if}
   </div>

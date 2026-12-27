@@ -63,8 +63,8 @@ describe('r412a 2: where a low was read', () => {
     expect(await html('?sort=low')).not.toContain(', read in ');
   });
   it('3: the rain is said to be rain', async () => {
-    expect(await html('')).toMatch(/ · \d+\u00a0mm of rain a year/);
-    expect(await html('?view=list')).toMatch(/ · \d+\u00a0mm of rain a year · /);
+    expect(await html('')).toMatch(/>\d+\u00a0mm of rain a year/);
+    expect(await html('?view=list')).toMatch(/>\d+\u00a0mm of rain a year · /);
   });
 });
 

@@ -59,8 +59,8 @@ describe('r398a 2: rows and tiles', () => {
   it('a browse row on a phone', () => {
     const w = { lows: true, low: temp, rain: mm, fmt: String, yours: false };
     const at = { climateKnown: true, climateCell: '', low: 2, night: 3, rain: 62, yr: 'winter' as const, grown: null };
-    expect(rowRun({ ...at, sea: true }, w)).toMatch(/^record low 2\.0 °C, reads warm · coldest month's night 3\.0 °C · /);
-    expect(rowRun(at, w)).not.toContain('warm');
+    expect(rowRun({ ...at, sea: true }, w)).toEqual([expect.stringMatching(/^3\.0.°C · coldest month's nights, average$/), expect.stringMatching(/^2\.0.°C · record low, reads warm$/), expect.any(String)]);
+    expect(rowRun(at, w).join(' ')).not.toContain('warm');
   });
   it('every reader of the index hands it on: browse, the CSV, the genus sheet, a species page\'s nearest climates', async () => {
     const c = fixtureWithout([]);

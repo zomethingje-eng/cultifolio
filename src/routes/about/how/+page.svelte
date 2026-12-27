@@ -64,7 +64,7 @@
     <a href="#extremes">Extremes</a>
     <a href="#year">Seasons</a>
     <a href="#floor">Cold floor</a>
-    <a href="#archetypes">Care groups</a>
+    <a href="#archetypes">Plant groups</a>
     <a href="#notes">The figures at the top</a>
     <a href="#at-home">At home</a>
     <a href="#related">Similar climate</a>
@@ -847,7 +847,7 @@
     <li>The page draws both on a chart, the median as a line and the span as a band, and prints them in a table. It states how many cells and records they rest on. The chart's legend says the band is across habitat cells, not across years.</li>
     <li>The chart is drawn in the habitat's own months, and says so with the habitat's hemisphere. It shades the three months around the coldest month as the cold quarter, a mark for the eye and not a rule the sheet uses.</li>
     <li>The yearly rain's span is the 10th and 90th percentile of each cell's own yearly total. It is never a sum of monthly percentiles, which would be a year no cell has.</li>
-    <li>Radiation is CHELSA's daily mean shortwave flux, taken to a daily total and converted to a daily light integral (DLI). PAR is taken as 45% of shortwave at 4.6&nbsp;µmol per joule, so 1&nbsp;MJ/m²/day is about 2.07&nbsp;mol/m²/day, a unit a grower can compare with a window or a lamp.</li>
+    <li>Radiation is CHELSA's daily mean shortwave flux, taken to a daily total and converted to a daily light integral (DLI). PAR is taken as 45% of shortwave at 4.6&nbsp;µmol per joule, so 1&nbsp;MJ/m²/day is about 2.07&nbsp;mol/m²/day, a unit a grower can compare with a window or a lamp. The terrain is counted on a grid of about 1&nbsp;km. Anything smaller is not, nor shade from other plants or rocks.</li>
   </ul>
   </details>
   <h3 id="koppen">Climate class</h3>
@@ -1046,7 +1046,7 @@
     <li>The floor is the 1st-percentile night at a typical spot in the range, from NASA POWER.</li>
     <li>When no extremes are on file, no floor is read. That is when none were read, the source refused or was not asked, the weather cell is mostly sea, or they were set aside (<a href="#set-aside">above</a>).</li>
     <li>The coldest month's mean nightly low in the median year, from CHELSA, is shown in its place, named so. A line says it is not a floor, since a month's mean of its lows is warmer than the nights a floor is read from. A label prints neither.</li>
-    <li>Nothing stands in for a floor: the care groups carry no figure.</li>
+    <li>Nothing stands in for a floor: the plant groups carry no figure.</li>
   </ul>
   </details>
   <p class="tocback"><a href="#contents">Contents</a></p>
@@ -1054,9 +1054,9 @@
 
   <!-- ─────────────────────────── Archetypes ─────────────────────────── -->
   <section aria-labelledby="archetypes">
-  <h2 id="archetypes">Care groups</h2>
-  <p class="sum">The app keeps a small table of care groups, such as "cactus or succulent". A page takes its group where Kew's own description of the species agrees, or from Kew's words alone where they name one of three groups. A group gives no figure and no advice.</p>
-  <details class="full in-full"><summary>The rules in full<span class="sr">: care groups</span></summary>
+  <h2 id="archetypes">Plant groups</h2>
+  <p class="sum">The app keeps a small table of plant groups, such as "cactus or succulent". A page takes its group where Kew's own description of the species agrees, or from Kew's words alone where they name one of three groups. A group gives no figure and no advice.</p>
+  <details class="full in-full"><summary>The rules in full<span class="sr">: plant groups</span></summary>
   <ul class="rules">
     <li>The groups: cactus or succulent; bulb, tuber or caudex; tropical foliage plant; orchid; epiphyte; fern or moss; carnivorous plant; temperate garden plant. They are resolved species, then genus, then family.</li>
     <li>Most of the table lists whole genera, and a genus can hold more than one kind of plant. So a page takes its listing only where Kew's own description of the species (its life form and climate, shown as "Kew's description") agrees.</li>
@@ -1368,15 +1368,15 @@
     <li>Opening a pin from the front page or the search box opens its changes, each species by name; one taken from the view that the reference no longer holds is counted, not named. From then on the pin counts from the view's species of that day. That it was opened from a pin is carried by the move itself, never in the address or the browser's storage.</li>
     <li>At most fifty views are pinned; past that, Pin says so.</li>
     <li>On a region's, a genus's or a family's page, a collection with a growing plant shows which of the page's species you grow now and which of your plants belong there. Your plants are matched in this browser against the reference's entries for their species, asked by hash group. Yours and Not yours filter the page's results in this tab; neither is in the address or in any request. On a region's or a genus's page the lens stands below the results and the regions, and on a family's above the results. Its frame is drawn at once and holds its room while your plants are matched, so nothing on the page moves when it fills; which of your plants belong, and next door on a region's page, are under "Your plants here".</li>
-    <li>The search box at the top of every page and the front page's large box are one search. Its Your plants rows are matched in this browser from your collection, by number, field number, name and species, and nothing of them is sent. A species row's figures are the index's: the record low, the rain a year and the season, as the species page reads them. A genus with no habitat climate says so once, on its row.</li>
+    <li>The search box at the top of every page and the front page's large box are one search. Its Your plants rows are matched in this browser from your collection, by number, field number, name and species, and nothing of them is sent. A species row's figures are the index's: the record low and the rain a year, as the species page reads them. A genus with no habitat climate says so once, on its row.</li>
     <li>A plant filed under another page's name counts as that page's. A plant filed under its genus alone counts on its genus's page only.</li>
     <li>The map picker draws every TDWG level-3 region on the world map from this site's own files, and ticks a region by a press on it, by its keyboard, as the picker says, or by its list. Its files are fetched when it is opened.</li>
     <li>The results map shows how many of a view's species are native to each region, in steps its legend names. A region the view is filtered by holds every result and is drawn apart. Its files are fetched when the map is near the screen, and once the page is idle, so a printed page holds it.</li>
     <li>A region's page names the regions next door: those whose outlines in the shapes file touch it, a corner of one within 0.022 degrees (about 2.4&nbsp;km) of the other's outline, minor islands left out. Three regions have no outline there (Cocos (Keeling) Is., Christmas I., the South China Sea), and their pages say none was worked out.</li>
     <li>The list's record low is the index's: the lowest night in NASA POWER's daily series at the habitat's typical spot, as the species page gives it. An index built without it says "not in this index" and offers no order by it.</li>
-    <li>A browse view opens in its default order: the species with a habitat climate first, then the most grown, then the alphabet, so its first tiles show what a page here holds. Its other orders are most grown alone, the alphabet, the coldest record low first and the coldest month's night first. In an order by a cold figure, the species the index holds no such figure for follow, A to Z, and the page says how many. By the record low, the lows that read warm or rest on fewer than 12 records come after the others, in the same order among themselves, since such a low has no rank. The page says how many they are, and that a low is read at one spot in the range, which can lie outside the region shown. Each row in that order names the province or state its low was read in, where the index holds it. Where nothing is counted as grown, the default is the alphabet.</li>
-    <li id="browse-filters">Six filters sit first in the rail. Under Habitat: the habitat's record low, the coldest month's mean night, the rain a year and the season, each in bands, in your units. Under Kind of plant: the care group and Kew's life form, by the words Kew's descriptions use. Ticks within one filter are any of; the filters together, all of. Each choice says how many species ticking it gives.</li>
-    <li>Each filter is named as the habitat's figure, or as Kew's words, never as what a plant can take. The record low and the coldest month's night are two figures of two sources (NASA POWER's daily series, CHELSA's monthly means), never merged: where records are placed only to 30&nbsp;km a page has no record low, and the night stands apart.</li>
+    <li>A browse view opens in its default order: the species with a habitat climate first, then the most grown, then the alphabet, so its first tiles show what a page here holds. Its other orders are most grown alone, the alphabet, the coldest month's nights and the record low, each coldest first. In an order by a cold figure, the species the index holds no such figure for follow, A to Z, and the page says how many. By the record low, the lows that read warm or rest on fewer than 12 records come after the others, in the same order among themselves, since such a low has no rank. The page says how many they are, and that a low is read at one spot in the range, which can lie outside the region shown. Each row in that order names the province or state its low was read in, where the index holds it. Where nothing is counted as grown, the default is the alphabet.</li>
+    <li id="browse-filters">Six filters sit first in the rail. Under Habitat: the habitat's record low, the coldest month's mean night, the rain a year and the season, each in bands, in your units. Under Kind of plant: the plant group and Kew's life form, by the words Kew's descriptions use. Ticks within one filter are any of; the filters together, all of. Each choice says how many species ticking it gives.</li>
+    <li>Each filter is named as the habitat's figure, or as Kew's words, never as what a plant can take. The record low and the coldest month's nights are two figures of two sources (NASA POWER's daily series, CHELSA's monthly means), never merged. A tile or a list's row gives the nights' average first, then the record low or that the page has none.</li>
     <li>A species the index holds no such figure for is in no band: each filter says how many species have none, and a tick leaves them out, never reading them as warm or dry. An index built without a column offers no such filter and says so.</li>
     <li>A list of more than one page can be jumped within: by first letter in A to Z, by band in a cold order.</li>
     <li>Names on the browse pages are in one alphabet, English at base strength: accents and case are not differences, Æ is read as Ae, and numbers as numbers.</li>

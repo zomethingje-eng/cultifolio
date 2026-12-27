@@ -29,7 +29,7 @@
 <PageHead title={data.species && name ? `Growers' reports on ${name}` : data.genus ? `Growers' reports on ${data.genus}` : "Growers' reports"} sub="Each is one grower's, signed and dated." />
 <p class="small"><a href="/growers" class="hit">How this works ›</a></p>
 {#if data.cards?.length}<SortLinks current={data.sort} sorts={REPORT_SORTS} params={{ species: data.species, genus: data.genus }} />{/if}
-{#if data.sort === 'record' && data.cards?.length}<p class="small muted" id="reports-order">Each grower's first report before anyone's second. Within that, a grower's own record first, then reports with their words, then the longest held, then the newest.</p>{/if}
+{#if data.sort === 'record' && data.cards?.length}<p class="small muted" id="reports-order">Each grower's first report before anyone's second. Within that, a grower's own record first, then reports with their words, then the longest held, then the newest. Where a plant was lost, the newest such report is among the three on the species page.</p>{/if}
 {#if data.cards !== null && data.unread > 0}<p class="notice small" id="reports-unread">Reports on {data.unread} species could not be read just now; they are asked again on the next visit.</p>{/if}
 {#if data.cards === null}
   <p class="empty" id="reports-unread-all">The reports could not be read just now. They are asked again on the next visit.</p>

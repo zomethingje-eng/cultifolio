@@ -2,7 +2,7 @@
  * Round 418 (docs/REVIEW-ROUND-418.md): a gathering of published works on a species page as served, on the fixture's made-up
  * card test-flora (no plant's facts, no real work):
  *
- * 1. On Astrophytum asterias, with nine flowering observations: the habitat text stands in "Where it grows wild" under the
+ * 1. On Astrophytum asterias, with nine flowering observations: the habitat text stands under "Habitat in brief" (round 425; in "Where it grows wild" until then) under the
  *    head naming its area, its first whole sentence shown and the rest opened by a press; the work beside it opens its whole
  *    citation. Both are in the page as sent, so they need no script.
  * 2. The flowering time stands under "Flowering by month", between the counted months and the small print on how they were counted.
@@ -31,8 +31,6 @@ test('r418b 1: both rows are in the page as sent, the flowering time after the c
 test('r418b 2: a long text shows its first sentence and opens the rest; the work opens its citation; nothing runs over the edge @phone', async ({ page }) => {
   await page.goto(PAGE);
   await page.locator('html[data-ready]').waitFor({ state: 'attached' });
-  const head = page.locator('[data-fold="s-habitat"] > summary');
-  if (await head.count() && !(await page.locator('#ls-test-flora-grows').isVisible())) await head.click();
   const row = page.locator('#ls-test-flora-grows');
   await expect(row).toBeVisible();
   await expect(row.locator('b').first()).toHaveText('Habitat in Testland');

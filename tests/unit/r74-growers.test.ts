@@ -28,7 +28,7 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['src/lib/core/cites-points.ts', /CITES lists the succulent species of/], // round 377: CITES's own listing, "Euphorbia spp. (succulent species only)"
   ['src/lib/core/search.ts', /^(bulb|cactus|succulent)$/],
   // Round eighty-four: /about/how rewritten as lists; the same facts, each pattern its own.
-  ['src/routes/about/how/+page.svelte', /care groups, such as "cactus or succulent"|The groups: cactus or succulent; bulb, tuber or caudex;/],
+  ['src/routes/about/how/+page.svelte', /plant groups, such as "cactus or succulent"|The groups: cactus or succulent; bulb, tuber or caudex;/],
   ['src/routes/about/how/+page.svelte', /"Succulent" or "semisucculent" for a cactus or succulent\. A geophyte, bulb, corm, tuber or caudex for a bulb, tuber or caudex\.|Groundsel would be "a cactus or succulent" by its genus, Senecio, and bitter melon "a bulb, tuber or caudex"/],
   ['src/routes/about/how/+page.svelte', /The list: bulb, buttercup, cactus,|shrub, snowdrop, succulent, sumac|lily, daisy, palm, fern, cactus or orchid|"Pariette Cactus"/],
   ['src/routes/about/how/+page.svelte', /of 173 collector genera taken whole: the cacti, the mesembs, the stapeliads and caudiciforms, the winter-growing bulbs and their like/],

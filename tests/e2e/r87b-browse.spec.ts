@@ -175,7 +175,7 @@ test('r87b 7: the list gives each record low the index holds, and orders by it',
   const lows = (await cells.allInnerTexts()).map((t) => t.replace(/\s/g, ' ')); // the figure and its unit stand apart by the site's unit space
   expect(lows.filter((t) => t === '4.0 °C')).toHaveLength(2);
   expect(lows).not.toContain('not in this index');
-  await expect(page.locator('.bv .sort')).toContainText('coldest record low first');
+  await expect(page.locator('.bv .sort')).toContainText('record low, coldest first');
   // The column's footnote is in its header's tip, a button.
   await page.getByRole('button', { name: 'About Record low' }).click();
   await expect(page.getByRole('note')).not.toContainText('This build of the index has no record lows');

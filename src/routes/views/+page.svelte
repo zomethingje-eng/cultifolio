@@ -10,7 +10,7 @@
     night: "no coldest month's night",
     rain: 'no rain a year',
     season: 'no season',
-    group: 'no care group',
+    group: 'no plant group',
     life: "no life form of Kew's"
   };
   const desc = "Ready-made views of Cultifolio's plant reference: each a browse address, named by the rule that made it, with the species it gives today.";

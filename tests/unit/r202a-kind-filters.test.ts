@@ -132,7 +132,7 @@ describe('r202a 3: Lithops and the record low', () => {
     // The component's scoped class names set aside, so the words and the structure are read.
     const html = render(BrowseView, { props: { view: r.view } as never }).body.replace(/<!--[^]*?-->/g, '').replace(/ class="[^"]*"/g, '');
     expect(html).toContain('2 species have no record low here: not counted here.');
-    expect(html).toContain('<a href="#bv-filter-night">Use the coldest month\'s night instead</a>');
+    expect(html).toContain('<a href="#bv-filter-night">Use the coldest month\'s nights instead</a>');
     expect(html).toMatch(/<h2 id="bv-habitat">Habitat<\/h2>[^]*<h2 id="bv-kind">Kind of plant<\/h2>[^]*<h2 id="bv-native">Native to<\/h2>/);
     expect(html).toContain('Coldest month\'s night');
     expect(html).toContain('3.1\u00a0°C');
@@ -164,7 +164,7 @@ describe('r202a 5: the search', () => {
   it('"carnivorous" offers the care group before the genus begun so', () => {
     const rows = suggest(p, 'carnivorous');
     expect(rows[0]).toMatchObject({ kind: 'group', label: 'Carnivorous plants', href: `/group/${GROUP_SLUG.carnivore}`, n: 1 });
-    expect(rows[0].sub).toBe('care group · 1 species');
+    expect(rows[0].sub).toBe('plant group · 1 species');
     expect(groupsTyped('orchids')).toEqual(['orchid']);
     expect(groupsTyped('carn')).toEqual(['carnivore']);
     expect(groupsTyped('ca')).toEqual([]);
@@ -225,14 +225,14 @@ describe('r202a 8: the words', () => {
     const x = q({ night: ['m5'], group: ['carnivore'], life: ['geophyte'] });
     const t = titleOf(p, x);
     expect(t).toMatch(/habitat's coldest month, mean night above [−-]10\u00a0°C, to [−-]5\u00a0°C/);
-    expect(t).toContain('care group carnivorous plant');
+    expect(t).toContain('plant group carnivorous plant');
     expect(t).toContain('Kew\'s life form with “geophyte”');
     expect(t + pillsOf(p, x).map((y) => y.label).join(' ')).not.toMatch(/hardy|tolerat/i);
   });
   it('/about/how says the filters, the orders and the groups\' pages', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
     expect(how).toContain('<li id="browse-filters">Six filters sit first in the rail.');
-    expect(how).toContain("the coldest record low first and the coldest month's night first");
+    expect(how).toContain("the alphabet, the coldest month's nights and the record low, each coldest first");
     expect(how).toContain('<a href="/group">/group</a>');
   });
 });

@@ -361,7 +361,7 @@ group('r297a 6: naturalised (GloNAF)', () => {
   it('the credit of a row counted by continent says so, on either row; a row of names keeps reply 11\'s credit', () => {
     const c = card('glonaf');
     const now = { v: 1 as const, set: 'open' as const, read: '2026-12-17-0badf00d', day: '2026-12-17', shards: 4, sources: [{ id: c.id, version: c.version }] };
-    const all = { what: 'drawn', wild: 'drawn', flower: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' } as const;
+    const all = { what: 'drawn', wild: 'drawn', flower: 'drawn', brief: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' } as const;
     const credits = (facts: string[]) => listRows({ cards: [{ ...c, shown: true }], now, entries: { glonaf: (r.word(facts) as string[]).join('\n') } }, all).map((x) => x.credit);
     expect(credits(['naturalised\u0001CAL', 'invasive\u0001CAL'])).toEqual(['{GloNAF 2.02}, by Kew’s areas', '{GloNAF 2.02}']);
     expect(credits([...many, ...many.map((m) => m.replace('naturalised', 'invasive'))])).toEqual(['{GloNAF 2.02}, by Kew’s areas and continents', '{GloNAF 2.02}, by Kew’s areas and continents']);

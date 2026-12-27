@@ -21,7 +21,7 @@ const NB = '\u00a0';
 
 it('r396b 1: a row says what the figure is of, and the sources only where a figure is', () => {
   const row = rowFigures({ climate: 'ok', low: 4.4, rain: 1166, yr: 'winter' }, 'us');
-  expect(row).toBe(`record low 39.9${NB}°F · 45.9${NB}in of rain a year · wet winters`);
+  expect(row).toBe(`record low 39.9${NB}°F · 45.9${NB}in of rain a year`);
   expect(holdsFigure(row)).toBe(true);
   expect(holdsFigure('Cactaceae')).toBe(false);
   expect(holdsFigure(undefined)).toBe(false);

@@ -6,7 +6,7 @@
  */
 import { SEASON_HEAD } from '$core/season-key';
 import type { ViewItem as Item } from './view';
-import { lowTail } from '$core/low-note';
+import { coldLines } from '$core/low-note';
 import { rainTail } from '$core/rain-note';
 
 export interface RunWords {
@@ -26,20 +26,19 @@ export function rowAbout(it: Pick<Item, 'common' | 'family' | 'where' | 'only'>)
   return [it.common, it.family, it.where ? `${it.where}${it.only ? ' · only here' : ''}` : ''].filter(Boolean).join(' · ');
 }
 
-/** Line three: the figures as one run. */
-export function rowRun(it: Pick<Item, 'climateKnown' | 'climateCell' | 'low' | 'lowIn' | 'rec' | 'sea' | 'night' | 'rain' | 'wet' | 'yr' | 'grown'>, w: RunWords): string {
-  const out: string[] = [];
-  const say = (label: string, v: number | null | undefined | string, words: (v: never) => string, lead = true) => {
-    if (v === undefined) out.push(`${label} not in this index`);
-    else if (v === null) { if (it.climateKnown) out.push(`${label} not in the index`); }
-    else out.push(lead ? `${label} ${words(v as never)}` : words(v as never));
-  };
+/** Line three on: the figures, the cold a line each as a tile says it (round 425; Design's reply 31), the rest as one run. */
+export function rowRun(it: Pick<Item, 'climateKnown' | 'climateCell' | 'low' | 'lowIn' | 'rec' | 'sea' | 'night' | 'rain' | 'wet' | 'yr' | 'grown'>, w: RunWords): string[] {
+  const cold = coldLines({ ...it, low: w.lows ? it.low : null }, w.low, readIn(it.lowIn)), out: string[] = [];
+  // Without the nights the low's line stands alone; a figure the index lacks is said with its label.
+  if (it.night != null && !w.lows) cold[1] = 'record low not in this index';
+  const lacks = (label: string, v: unknown) => { if (v === undefined) out.push(`${label} not in this index`); else if (v === null && it.climateKnown) out.push(`${label} not in the index`); };
   if (!it.climateKnown) out.push(`habitat climate ${it.climateCell}`);
-  say('record low', w.lows ? it.low : undefined, (c: number) => `${w.low(c)}${lowTail(it.rec, it.sea)}${readIn(it.lowIn)}`);
-  say("coldest month's night", it.night, (c: number) => w.low(c));
-  say('rain a year', it.rain, (mm: number) => `${w.rain(mm)} of rain a year${rainTail(it.wet)}`, false);
-  say('season', it.yr, (k: keyof typeof SEASON_HEAD) => SEASON_HEAD[k].toLowerCase(), false);
+  if (it.night == null) { lacks('record low', w.lows ? it.low : undefined); lacks("coldest month's nights", it.night); }
+  lacks('rain a year', it.rain);
+  if (it.rain != null) out.push(`${w.rain(it.rain)} of rain a year${rainTail(it.wet)}`);
+  lacks('season', it.yr);
+  if (it.yr != null) out.push(SEASON_HEAD[it.yr].toLowerCase());
   out.push(it.grown === null ? 'grown not counted' : `${w.fmt(it.grown)} grown`);
   if (w.yours) out.push('you grow this');
-  return out.join(' · ');
+  return [...cold, out.join(' · ')];
 }

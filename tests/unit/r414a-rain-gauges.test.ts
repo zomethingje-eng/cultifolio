@@ -85,8 +85,8 @@ describe('r414a 2: rows, tiles, files', () => {
     expect(figuresOf({ rain: 50, wet: 1 } as never)).toEqual({ rain: 50, wet: 1 });
     expect(figuresOf({ wet: 1 } as never)).toEqual({});
     const w = { lows: true, low: temp, rain: mm, fmt: String, yours: false }, r = { climateKnown: true, climateCell: '', low: 2, night: 3, rain: 62, yr: 'winter' as const, grown: null };
-    expect(rowRun({ ...r, wet: true }, w)).toContain('62 mm of rain a year, reads high · ');
-    expect(rowRun(r, w)).not.toContain('high');
+    expect(rowRun({ ...r, wet: true }, w).join(' ')).toContain('62 mm of rain a year, reads high · ');
+    expect(rowRun(r, w).join(' ')).not.toContain('high');
   });
   it('every reader of the index hands it on: browse, the CSV, the genus sheet, the nearest climates', async () => {
     const c = fixtureWithout([]);

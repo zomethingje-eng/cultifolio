@@ -248,8 +248,8 @@ describe('r297b 5: the fixture holds each for the browser', () => {
 });
 
 describe('r297b 6: a spot the page does not draw yet', () => {
-  it('the page draws all nine (round 418: `flower`), each word turned in the push that carried its spot\'s filled proof (r297s); `cold` with round 315, which gave the page one rule for its section; the table keeps the short credits\' condition', () => {
-    expect(LIST_SECTIONS).toEqual({ what: 'drawn', wild: 'drawn', flower: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' });
+  it('the page draws all ten (round 425: `brief`; round 418: `flower`), each word turned in the push that carried its spot\'s filled proof (r297s); `cold` with round 315, which gave the page one rule for its section; the table keeps the short credits\' condition', () => {
+    expect(LIST_SECTIONS).toEqual({ what: 'drawn', wild: 'drawn', flower: 'drawn', brief: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' });
     expect(LIST_SECTIONS).toEqual(LIST_SECTIONS_ALL);
     // The spot whose section a page may lack is `cold` alone: the one the page tells the lists of (`ListPage.homes`).
     expect(Object.keys(LIST_NO_HOME)).toEqual(['cold']);
@@ -279,7 +279,7 @@ describe('r297b 6: a spot the page does not draw yet', () => {
     }
   });
   it('no row is drawn in "asked", and a section that is no spot is refused by name', () => {
-    expect(cardFaults(card({ section: 'asked' }), LIST_SECTIONS_ALL)).toEqual(['section "asked" is not one a row is drawn in (what, wild, life, traits, cold, names, ground, flower)']);
+    expect(cardFaults(card({ section: 'asked' }), LIST_SECTIONS_ALL)).toEqual(['section "asked" is not one a row is drawn in (what, wild, life, traits, cold, names, ground, flower, brief)']);
     expect(cardFaults(card({ section: 'attic' as never }))[0]).toMatch(/^section "attic" is not one a row is drawn in/);
   });
   it('the seven sources\' own cards are sound with every spot drawn, as they will be shown', () => {

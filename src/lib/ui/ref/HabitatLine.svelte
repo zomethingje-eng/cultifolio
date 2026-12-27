@@ -293,7 +293,7 @@
     {:else if k === 'light'}
         <div class="pbody">
           <div class="plines">
-            {#if six.light}<p>{six.light.min.toFixed(0)}–{six.light.max.toFixed(0)} <Term k="dli" />, lowest to highest month, under open sky: the open sky's light, not the shade a plant grows in.</p>{:else}<p>Not in this page's figures.</p>{/if}
+            {#if six.light}<p>{six.light.min.toFixed(0)}–{six.light.max.toFixed(0)} <Term k="dli" />, lowest to highest month, under open sky.</p>{:else}<p>Not in this page's figures.</p>{/if}
             <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}</p>
             <p><a {href} class="hit">The year at the habitat ›</a></p>
             {#if besideHref && six.light}<p><a href={besideHref} class="hit">Set your own window's light beside it ›</a></p>{/if}
@@ -342,7 +342,7 @@
 {/snippet}
 {#snippet bar(k: K)}{@const p = places?.of[k]}{#if p}<span class="pbar" aria-hidden="true"><span style:left="{p.at}%"></span></span><span class="vh">{p.words}</span>{/if}{/snippet}
 {#snippet working(k: K)}
-  {#if k === 'rain'}<p id="rain-pot">Rain where it grows wild, not a measure for a pot.</p>{/if}
+  {#if k === 'rain'}<p id="rain-pot">Rain where it grows wild, not a measure for a pot.</p>{:else if k === 'light'}<p id="light-open">Light over open ground where it grows wild. It does not count shade from other plants or rocks.</p>{/if}<!-- round 425 -->
   {#if places?.of[k]}<p class="among" id="among-{k}">{places.of[k]!.words}</p>{/if}
   {@render steps(k)}
   {@render facts(k)}

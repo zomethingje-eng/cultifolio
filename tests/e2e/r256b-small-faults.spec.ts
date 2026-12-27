@@ -86,7 +86,7 @@ test('r256b 4: browse\'s list: inside its column at 1280 px; three lines a speci
   }
   const none = rows.filter({ hasText: 'habitat climate ' });
   if (await none.count()) {
-    const run = await none.first().locator('.figs').innerText();
+    const run = await none.first().locator('.figs').first().innerText();
     const words = run.match(/^habitat climate ([a-z ]+?)(?: · |$)/)![1];
     expect(run.split(words).length - 1, run).toBe(1);
   }

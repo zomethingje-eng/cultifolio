@@ -424,6 +424,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     ...(spot.traits ? { traitRows: spot.traits } : {}),
     ...(spot.cold ? { coldLine: spot.cold } : {}),
     ...(spot.flower ? { flowerRows: spot.flower } : {}),
+    ...(spot.brief ? { briefRows: spot.brief } : {}),
     ...(spot.names ? { namesRow: spot.names } : {}),
     ...(spot.asked ? { askedHtml: spot.asked } : {}),
     ...(spot.ground ? { ground: { html: (photo ? groundPhotoHtml(d) : '') + (spot.ground.html ? `<div class="glines">${spot.ground.html}</div>` : '') + spot.ground.foot, photo: !!photo, closed: spot.ground.closed, index: spot.ground.index } } : {})

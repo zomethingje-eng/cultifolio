@@ -21,18 +21,19 @@ describe('r256a: the small faults', () => {
     expect(rowAbout({ common: 'Gray copiapoa', family: 'Cactaceae', where: 'Chile North', only: true })).toBe('Gray copiapoa · Cactaceae · Chile North · only here');
     expect(rowAbout({ family: 'Cactaceae', where: 'Chile North' })).toBe('Cactaceae · Chile North');
     const known = { climateKnown: true, climateCell: 'known', low: -0.5, night: 8, rain: 552, yr: 'winter' as const, grown: 60488 };
-    expect(rowRun(known, w)).toBe('record low −0.5 °C · coldest month\'s night 8.0 °C · 552 mm of rain a year · wet winters · 60,488 grown');
-    expect(rowRun(known, { ...w, yours: true })).toMatch(/ · you grow this$/);
-    // A climate and no record low: the label and the cell's words.
-    expect(rowRun({ ...known, low: null }, w)).toMatch(/^record low not in the index · /);
+    const said = (x: Parameters<typeof rowRun>[0], how = w) => rowRun(x, how).map((l) => l.replace(/\u00a0/g, ' ').replace(/\u2212/g, '-')); // round 425: the cold a line each, the figure first
+    expect(said(known)).toEqual(["8.0 °C · coldest month's nights, average", '-0.5 °C · record low', '552 mm of rain a year · wet winters · 60,488 grown']);
+    expect(said(known, { ...w, yours: true }).at(-1)).toMatch(/ · you grow this$/);
+    // A climate and no record low: the page has none (round 425).
+    expect(said({ ...known, low: null }).slice(0, 2)).toEqual(["8.0 °C · coldest month's nights, average", 'no record low on this page']);
     // No record lows in this index at all.
-    expect(rowRun(known, { ...w, lows: false })).toMatch(/^record low not in this index · /);
+    expect(said(known, { ...w, lows: false }).slice(0, 2)).toEqual(["8.0 °C · coldest month's nights, average", 'record low not in this index']);
     // Columns this index lacks.
-    expect(rowRun({ ...known, night: undefined, rain: undefined, yr: undefined }, w)).toBe('record low −0.5 °C · coldest month\'s night not in this index · rain a year not in this index · season not in this index · 60,488 grown');
+    expect(said({ ...known, night: undefined, rain: undefined, yr: undefined })).toEqual(['-0.5 °C · record low', "coldest month's nights not in this index · rain a year not in this index · season not in this index · 60,488 grown"]);
     // No habitat climate: the cell's words once, not four times.
     const none = { climateKnown: false, climateCell: 'not checked', low: null, night: null, rain: null, yr: null, grown: null };
-    expect(rowRun(none, w)).toBe('habitat climate not checked · grown not counted');
-    expect(rowRun(none, w).match(/not checked/g)).toHaveLength(1);
+    expect(said(none)).toEqual(['habitat climate not checked · grown not counted']);
+    expect(said(none).join(' ').match(/not checked/g)).toHaveLength(1);
   });
 
   it('2. a shown scroller is a containing block; a hidden one is not', () => {

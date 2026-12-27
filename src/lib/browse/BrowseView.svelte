@@ -36,7 +36,7 @@
   import { units } from '$lib/ui/units.svelte';
   import { temp, rain as rainOf } from '$core/units';
   import { rowAbout, rowRun, readIn } from './row-run';
-  import { lowTail } from '$core/low-note';
+  import { lowTail, coldLines, NO_LOW } from '$core/low-note';
   import { rainTail } from '$core/rain-note';
   import { SEASON_HEAD } from '$core/season-key';
   import { lowOrderWords } from './words';
@@ -56,14 +56,14 @@
   const lowWords = (c: number) => temp(c, units.current, 1).replace(/^-/, '\u2212');
   const fmt = (n: number) => n.toLocaleString('en-GB');
   /** Round 200 and 202: the habitat and kind filters' heads, each named as the habitat's figure or as Kew's words. */
-  const HABITAT_HEAD: Record<FacetKey, string> = { cold: "Habitat's record low", night: "Habitat's coldest month, mean night", rain: "Habitat's rain a year", season: "Habitat's season", group: "Care group", life: "Kew's life form" };
+  const HABITAT_HEAD: Record<FacetKey, string> = { cold: "Habitat's record low", night: "Habitat's coldest month, mean night", rain: "Habitat's rain a year", season: "Habitat's season", group: "Plant group", life: "Kew's life form" };
   /** What a species a filter cannot place lacks, as the note says it. */
   const UNPLACED: Record<FacetKey, (n: number) => string> = {
     cold: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no record low here`,
-    night: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no coldest month's night here`,
+    night: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no figure for the coldest month's nights here`,
     rain: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no yearly rain figure here`,
     season: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no rain season here`,
-    group: (n) => `${fmt(n)} ${n === 1 ? 'species is' : 'species are'} in no care group`,
+    group: (n) => `${fmt(n)} ${n === 1 ? 'species is' : 'species are'} in no plant group`,
     life: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no life form in Kew's file`
   };
   /** A choice in the reader's units, as the list's figures are (the server's label is in the cookie's units); Kew's words as Kew's, capitalised. */
@@ -97,8 +97,8 @@
   const orderNow = $derived(
     view.query.sort === 'grownc' && view.sorts.grownc ? 'most grown, habitat climate first'
     : view.query.sort === 'grown' && view.sorts.grown ? 'most grown'
-    : view.query.sort === 'low' && view.sorts.low ? 'coldest record low first'
-    : view.query.sort === 'night' && view.sorts.night ? "coldest month's night first"
+    : view.query.sort === 'low' && view.sorts.low ? 'record low, coldest first'
+    : view.query.sort === 'night' && view.sorts.night ? "coldest month's nights, coldest first"
     : 'A–Z'
   );
 
@@ -151,7 +151,7 @@
             {/each}
           </ul>
           {#if h.more}<p class="more plain"><a href={h.more}>All {fmt(h.with ?? 0)} of Kew's words</a></p>{/if}
-          {#if h.unplaced}<p class="note unplaced">{UNPLACED[h.key](h.unplaced)}: not counted here{h.choices.some((x) => x.on) ? ', and left out' : ''}.{#if h.key === 'cold' && nightHeld}{' '}<a href="#bv-filter-night">Use the coldest month's night instead</a>.{/if}</p>{/if}
+          {#if h.unplaced}<p class="note unplaced">{UNPLACED[h.key](h.unplaced)}: not counted here{h.choices.some((x) => x.on) ? ', and left out' : ''}.{#if h.key === 'cold' && nightHeld}{' '}<a href="#bv-filter-night">Use the coldest month's nights instead</a>.{/if}</p>{/if}
           <!-- Round 376 (the reviewer's reply 92). -->
           {#if h.key === 'cold' && view.partSea}<p class="note" id="bv-part-sea">{fmt(view.partSea)} of these {view.partSea === 1 ? 'has its' : 'have their'} record low from a weather cell that is part sea, which reads warm.</p>{/if}
         {/if}
@@ -281,7 +281,7 @@
         <a href={view.views.map} aria-current={view.query.view === 'map' ? 'page' : undefined}>Map</a>
       </nav>
       {#if view.query.view !== 'map'}
-        {#snippet orders()}{#if view.sorts.grownc}{' '}<a class="hit" href={view.sorts.grownc} aria-current={view.query.sort === 'grownc' ? 'true' : undefined}>most grown, habitat climate first</a>{/if}{#if view.sorts.grown}{' '}<a class="hit" href={view.sorts.grown} aria-current={view.query.sort === 'grown' ? 'true' : undefined}>most grown</a>{/if}{' '}<a class="hit" href={view.sorts.az} aria-current={view.query.sort === 'az' || (!view.sorts.grown && (view.query.sort === 'grown' || view.query.sort === 'grownc')) ? 'true' : undefined}>A–Z</a>{#if view.sorts.low}{' '}<a class="hit" href={view.sorts.low} aria-current={view.query.sort === 'low' ? 'true' : undefined}>coldest record low first</a>{/if}{#if view.sorts.night}{' '}<a class="hit" href={view.sorts.night} aria-current={view.query.sort === 'night' ? 'true' : undefined}>coldest month's night first</a>{/if}{#if !view.sorts.grown}{' '}<span>(most grown is not counted in this build)</span>{/if}{/snippet}
+        {#snippet orders()}{#if view.sorts.grownc}{' '}<a class="hit" href={view.sorts.grownc} aria-current={view.query.sort === 'grownc' ? 'true' : undefined}>most grown, habitat climate first</a>{/if}{#if view.sorts.grown}{' '}<a class="hit" href={view.sorts.grown} aria-current={view.query.sort === 'grown' ? 'true' : undefined}>most grown</a>{/if}{' '}<a class="hit" href={view.sorts.az} aria-current={view.query.sort === 'az' || (!view.sorts.grown && (view.query.sort === 'grown' || view.query.sort === 'grownc')) ? 'true' : undefined}>A–Z</a>{#if view.sorts.night}{' '}<a class="hit" href={view.sorts.night} aria-current={view.query.sort === 'night' ? 'true' : undefined}>coldest month's nights, coldest first</a>{/if}{#if view.sorts.low}{' '}<a class="hit" href={view.sorts.low} aria-current={view.query.sort === 'low' ? 'true' : undefined}>record low, coldest first</a>{/if}{#if !view.sorts.grown}{' '}<span>(most grown is not counted in this build)</span>{/if}{/snippet}
         <span class="sort linkrow wide-sort"><span>Order:</span>{@render orders()}</span>
         <!-- Round 332 (r260b-region 1, after round 319's fixture index): under 900 px the order's links, each 44 px tall,
              took three lines and put a region's first plant below the first screen; there the order is one line that opens. -->
@@ -293,7 +293,7 @@
     <!-- Round 404: in the order by the record low, where each is read, and which follow the others. -->
     {#if view.query.sort === 'low' && view.sorts.low && view.total > view.sortUnplaced && view.query.view !== 'map'}<p class="wide" id="bv-low-order">{lowOrderWords(view.regions, view.query.only, view.lowsLast, view.total - view.sortUnplaced)}</p>{/if}
     <!-- Round 202 (77.11): in a cold order, the species with no such figure are said, not passed over (rule 2). -->
-    {#if view.sortUnplaced && view.total && view.query.view !== 'map'}<p class="wide" id="bv-sort-unplaced">{fmt(view.sortUnplaced)} of these {view.sortUnplaced === 1 ? 'has' : 'have'} no {view.query.sort === 'night' ? "coldest month's night" : 'record low'} in the index and {view.sortUnplaced === 1 ? 'follows' : 'follow'}, A to Z.</p>{/if}
+    {#if view.sortUnplaced && view.total && view.query.view !== 'map'}<p class="wide" id="bv-sort-unplaced">{fmt(view.sortUnplaced)} of these {view.sortUnplaced === 1 ? 'has' : 'have'} no {view.query.sort === 'night' ? "figure for the coldest month's nights" : 'record low'} in the index and {view.sortUnplaced === 1 ? 'follows' : 'follow'}, A to Z.</p>{/if}
     <!-- Round 202 (77.1): a way to jump within a long ordered list. -->
     {#if view.jumps.length && view.query.view !== 'map'}<nav class="jumps plain" aria-label="Jump to">Jump to: {#each view.jumps as j, i (j.href + j.label)}{#if i}{' '}{/if}<a href={j.href} aria-current={j.on ? 'true' : undefined}>{j.label}</a>{/each}</nav>{/if}
 
@@ -321,7 +321,7 @@
           <th scope="col">Native <span class="nw">to <Tip label="About Native to" text={`${RANGE_SOURCE} "Only here": native to the regions ticked and nowhere else.`} /></span></th>
           <th scope="col">Habitat <span class="nw">climate <Tip label="About Habitat climate" text={CLIMATE_SOURCE} /></span></th>
           <th scope="col" class="num">Record <span class="nw">low <Tip label="About Record low" text={view.lows ? LOW_SOURCE : 'This build of the index has no record lows. Each species page gives its own, with its source.'} /></span></th>
-          <th scope="col" class="num">Coldest month's <span class="nw">night <Tip label="About Coldest month's night" text={NIGHT_SOURCE} /></span></th><!-- round 202 -->
+          <th scope="col" class="num">Coldest month's nights, <span class="nw">average <Tip label="About Coldest month's nights" text={NIGHT_SOURCE} /></span></th><!-- round 202 -->
           <th scope="col" class="num">Rain a year</th><th scope="col">Season</th><!-- round 200 -->
           <th scope="col" class="num"><span class="nw">Grown <Tip label="About Grown" text={`${GROWN_SOURCE} "Not counted" where the species list does not count the species.`} /></span></th>
           {#if mine}<th scope="col">Yours</th>{/if}
@@ -329,12 +329,12 @@
         <tbody>
           {#each items as it (it.slug)}
             <tr class:yours={mine?.has(it.slug)}>
-              <th scope="row"><a href="/species/{it.slug}"><SpeciesName name={it.name} /></a>{#if it.common}<span class="com">{it.common}</span>{/if}<span class="cmp"><CompareButton slug={it.slug} name={it.name} small /></span><span class="run"><span class="about">{rowAbout(it)}</span><span class="figs">{rowRun(it, { lows: !!view.lows, low: lowWords, rain: (mm) => rainOf(mm, units.current), fmt, yours: !!mine?.has(it.slug) })}</span></span></th><!-- round 250: compare from browse; round 256 (95): the phone's row, its cells said in two lines (.run) -->
+              <th scope="row"><a href="/species/{it.slug}"><SpeciesName name={it.name} /></a>{#if it.common}<span class="com">{it.common}</span>{/if}<span class="cmp"><CompareButton slug={it.slug} name={it.name} small /></span><span class="run"><span class="about">{rowAbout(it)}</span>{#each rowRun(it, { lows: !!view.lows, low: lowWords, rain: (mm) => rainOf(mm, units.current), fmt, yours: !!mine?.has(it.slug) }) as l (l)}<span class="figs">{l}</span>{/each}</span></th><!-- round 250: compare from browse; round 256 (95): the phone's row, its cells said in two lines (.run) -->
               <td data-label="Family">{it.family ?? ''}</td>
               <td data-label="Native to">{it.where}{#if it.only}<span class="only"> · only here</span>{/if}</td>
               <td data-label="Habitat climate" class:mut={!it.climateKnown} title={climateTitle(it.climate)}>{it.climateCell}</td>
-              <td data-label="Record low" class="num" class:mut={!view.lows || it.low == null}>{!view.lows ? 'not in this index' : it.low == null ? (it.climateKnown ? 'not in the index' : it.climateCell) : `${lowWords(it.low)}${lowTail(it.rec, it.sea)}${readIn(it.lowIn)}`}</td>
-              <td data-label="Coldest month's night" class="num" class:mut={it.night == null}>{it.night === undefined ? 'not in this index' : it.night === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : lowWords(it.night)}</td>
+              <td data-label="Record low" class="num" class:mut={!view.lows || it.low == null}>{!view.lows ? 'not in this index' : it.low == null ? (!it.climateKnown ? it.climateCell : it.night != null ? NO_LOW : 'not in the index') : `${lowWords(it.low)}${lowTail(it.rec, it.sea)}${readIn(it.lowIn)}`}</td>
+              <td data-label="Coldest month's nights, average" class="num" class:mut={it.night == null}>{it.night === undefined ? 'not in this index' : it.night === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : lowWords(it.night)}</td>
               <td data-label="Rain a year" class="num" class:mut={it.rain == null}>{it.rain === undefined ? 'not in this index' : it.rain === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : `${rainOf(it.rain, units.current)}${rainTail(it.wet)}`}</td>
               <td data-label="Season" class:mut={!it.yr}>{it.yr === undefined ? 'not in this index' : it.yr === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : SEASON_HEAD[it.yr]}</td>
               <td data-label="Grown" class="num">{it.grown === null ? 'not counted' : fmt(it.grown)}</td>
@@ -353,7 +353,10 @@
               <span class="nm"><SpeciesName name={it.name} /></span>
               {#if it.common}<span class="com">{it.common}</span>{/if}
               <span class="meta">{it.where}{#if it.only}{' · only here'}{/if}</span>
-              <span class="meta"><span title={climateTitle(it.climate)}>{it.climate}</span><span>{it.grown ? ` · ${fmt(it.grown)} grown` : ''}{it.low != null ? ` · record low ${lowWords(it.low)}${lowTail(it.rec, it.sea)}${readIn(it.lowIn)}` : it.night != null ? ` · coldest month's night ${lowWords(it.night)}${lowTail(it.rec, it.sea)}` : ''}{it.rain != null ? ` · ${rainOf(it.rain, units.current)} of rain a year${rainTail(it.wet)}` : ''}{it.yr ? ` · ${SEASON_HEAD[it.yr].charAt(0).toLowerCase()}${SEASON_HEAD[it.yr].slice(1)}` : ''}</span><!-- round 204: its own span, so an empty line hydrates (the text after an element, empty on the server, was a hydration mismatch on every browse page) --></span>
+              <span class="meta"><span title={climateTitle(it.climate)}>{it.climate}</span><span>{it.grown ? ` · ${fmt(it.grown)} grown` : ''}</span><!-- round 204: its own span, so an empty line hydrates (the text after an element, empty on the server, was a hydration mismatch on every browse page) --></span>
+              <!-- Round 425: the same cold figure on every tile, and the record low on a line of its own under it, never folded. -->
+              {#each coldLines({ ...it, low: view.lows ? it.low : null }, lowWords, readIn(it.lowIn)).slice(0, view.lows ? 2 : 1) as l (l)}<span class="meta cold">{l}</span>{/each}
+              {#if it.rain != null || it.yr}<span class="meta">{[it.rain != null ? `${rainOf(it.rain, units.current)} of rain a year${rainTail(it.wet)}` : '', it.yr ? SEASON_HEAD[it.yr].charAt(0).toLowerCase() + SEASON_HEAD[it.yr].slice(1) : ''].filter(Boolean).join(' · ')}</span>{/if}
               {#if mine?.has(it.slug)}<span class="you">You grow this</span>{/if}
             </a>
             {#if it.credit}<span class="cred">{it.credit}</span>{/if}

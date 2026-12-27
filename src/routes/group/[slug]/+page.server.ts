@@ -16,7 +16,7 @@ export const load: PageServerLoad = async ({ cookies, request, params, url, plat
   await countRender(platform, getClientAddress);
   if (params.slug !== params.slug.toLowerCase() && GROUP_BY_SLUG.has(params.slug.toLowerCase())) redirect(301, `/group/${params.slug.toLowerCase()}${url.search}`);
   const g = GROUP_BY_SLUG.get(params.slug);
-  if (!g) error(404, { message: "The reference has no care group of this name", browse: true });
+  if (!g) error(404, { message: "The reference has no plant group of this name", browse: true });
   const c = await corpusOf(locals, platform, fetch);
   const p = await browseOf(c, platform, fetch);
   toCanonical(url, canonicalSearch(url, 'entrance'));

@@ -60,6 +60,7 @@ export const LIST_SETS_READ: readonly ListSet[] = ['open'];
  *   names   a row of "Names & registers"
  *   asked   the closed list "Lists asked for this page" at the foot of "The record": no card's section, drawn from all
  *   ground  the section "What it grows on" (`ListGround`)
+ *   brief   directly under "Habitat in brief", outside its "more" (round 425: a published work's words on where the plant grows)
  *   flower  under "Flowering by month", where fewer than ten observations are counted (round 418)
  * Every spot is drawn by the page: `what` and `wild` since round 291; `life`, `traits`, `names`, `asked` and `ground`
  * since round 327 (round 305 put them on the page and tests/e2e/r297s-spots-filled.spec.ts proved each filled on a
@@ -73,9 +74,9 @@ export const LIST_SETS_READ: readonly ListSet[] = ['open'];
  * This line is DATA-1's alone (the coordinator's ruling of 18 December 2026): a round that shows a card changes the
  * card's `shown` and never a word here.
  */
-export type ListSection = 'what' | 'wild' | 'life' | 'traits' | 'cold' | 'names' | 'asked' | 'ground' | 'flower';
+export type ListSection = 'what' | 'wild' | 'life' | 'traits' | 'cold' | 'names' | 'asked' | 'ground' | 'flower' | 'brief';
 export type ListDrawn = Readonly<Record<ListSection, 'drawn' | 'not yet drawn'>>;
-export const LIST_SECTIONS: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn', flower: 'drawn' };
+export const LIST_SECTIONS: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn', flower: 'drawn', brief: 'drawn' };
 /**
  * Whether a table of spots keeps the reviewer's condition for the short credits (reply 12, point 12; the owner's
  * ruling of 17 December 2026): no row is drawn in any spot unless "Lists asked for this page" is drawn with it. A row
@@ -83,7 +84,7 @@ export const LIST_SECTIONS: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'd
  */
 export const sectionsSound = (drawn: ListDrawn): boolean => drawn.asked === 'drawn' || (Object.keys(drawn) as ListSection[]).every((s) => s === 'asked' || drawn[s] !== 'drawn');
 /** Every spot drawn: for a test, and for the session that builds a spot before the round that ships it. */
-export const LIST_SECTIONS_ALL: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn', flower: 'drawn' };
+export const LIST_SECTIONS_ALL: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn', flower: 'drawn', brief: 'drawn' };
 /**
  * The spots that are lists of the page's own: their rows stand in the page's list (`what`: dl.whatlist; `traits` and
  * `names`: the list the page draws there). The rows of any other spot stand in a list `listSpots` writes around them.
@@ -109,7 +110,7 @@ export const noHomeWords = (section: ListSection): string => (section === 'flowe
 /** A spot whose rows are lines, each a paragraph: under the four figures of "How cold it gets" stands a line, not a list. */
 const AS_LINES: ReadonlySet<ListSection> = new Set(['cold', 'names']);
 /** The spots whose rows are items of a list of the page's own that is no description list: the label in bold over its words. */
-const AS_ITEMS: ReadonlySet<ListSection> = new Set(['wild', 'flower']);
+const AS_ITEMS: ReadonlySet<ListSection> = new Set(['wild', 'flower', 'brief']);
 
 export interface ListFile { file: string; bytes: number; sha256: string }
 
@@ -668,10 +669,10 @@ export interface ListGround { html: string; closed: string; index: string; foot:
 export const GROUND_PHOTO_ALONE = false;
 
 /** What the species page draws in each of its spots: '' or null where it draws no element. */
-export interface ListSpots { what: string; wild: string; life: string; traits: string; cold: string; names: string; asked: string; flower: string; ground: ListGround | null }
+export interface ListSpots { what: string; wild: string; life: string; traits: string; cold: string; names: string; asked: string; flower: string; brief: string; ground: ListGround | null }
 
 export function listSpots(sets: ReadonlyArray<ListShown | null>, page: ListPage, drawn: ListDrawn = LIST_SECTIONS, photoAlone: boolean = GROUND_PHOTO_ALONE): ListSpots {
-  const out: ListSpots = { what: '', wild: '', life: '', traits: '', cold: '', names: '', asked: '', flower: '', ground: null };
+  const out: ListSpots = { what: '', wild: '', life: '', traits: '', cold: '', names: '', asked: '', flower: '', brief: '', ground: null };
   const ground: ListRow[] = [];
   // Round 315: a spot whose section this page does not draw holds nothing; the closed list says what was not shown.
   const homes = page.homes ?? {};

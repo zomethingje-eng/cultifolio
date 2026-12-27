@@ -156,7 +156,7 @@ export function facetFilterWords(key: FacetKey, ticks: readonly string[], u: Uni
   if (key === 'night') return `habitat's coldest month, mean night ${or(ticks.map((x) => nightWords(x, u)))}`;
   if (key === 'rain') return `habitat's rain a year ${or(ticks.map((x) => rainBandWords(x, u)))}`;
   if (key === 'season') return `habitat's season ${or(ticks.map((x) => seasonHead(x).toLowerCase()))}`;
-  if (key === 'group') return `care group ${or(ticks.map((x) => groupWords(x).toLowerCase()))}`;
+  if (key === 'group') return `plant group ${or(ticks.map((x) => groupWords(x).toLowerCase()))}`;
   return `Kew's life form with ${or(ticks.map((x) => `“${x}”`))}`;
 }
 
