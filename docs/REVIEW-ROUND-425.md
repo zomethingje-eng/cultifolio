@@ -26,3 +26,5 @@ Live since 14:15 UTC (9:15 am Eastern) on 27 December 2026: main cfe80aa6, versi
 "no yearly lows on this page" stays in one row of the front page's comparison, the average coldest night of the year: a page can lack that average and have a record low, so the other words would be untrue there.
 
 Tests: `tests/unit/r425a-one-cold.test.ts` and `tests/e2e/r425b-one-cold.spec.ts`; on the code before, every one fails.
+
+Live since 15:23 UTC (10:23 am Eastern) on 27 December 2026: main ba8b8312, version 2cc35459, live check 27 of 27, corpus ab801598e92cea5b unchanged. GitHub's strict pass had 18 jobs and no retry.
