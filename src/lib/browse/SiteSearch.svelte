@@ -197,6 +197,11 @@
    */
   const enterPick = $derived(options[firstPick]?.unsaid || ((shared || (leads.size > 1 && options[firstPick]?.group === 'everyday')) && options[firstPick]?.group !== 'mine') ? options.findIndex((o) => o.group === 'all') : firstPick);
   const shown = $derived(open && options.length > 0);
+  /**
+   * The rows are the last words' while the next answer comes, and Enter waits for that answer, so no row is marked for it
+   * meanwhile (round 426). The mark keeps its room, and nothing moves. A row picked with the arrows is opened as it stands.
+   */
+  const waits = $derived(!!q.trim() && active < 0 && answeredFor !== q);
   const activeId = $derived(shown && active >= 0 && options[active] ? options[active].id : undefined);
 
   function ask(text: string) {
@@ -333,7 +338,7 @@
             onclick={(e) => { e.preventDefault(); choose(o); }}>
             <span class="lab">{#if o.sci === true}<i>{o.label}</i>{:else if typeof o.sci === 'string' && o.label.includes(o.sci)}{o.label.slice(0, o.label.indexOf(o.sci))}<i>{o.sci}</i>{o.label.slice(o.label.indexOf(o.sci) + o.sci.length)}{:else}{o.label}{/if}</span>
             {#if o.name || o.sub}<span class="sub">{#if o.name}<b>{o.name}</b>{o.sub ? ' · ' : ''}{/if}{o.sub ?? ''}</span>{/if}
-            {#if i === (active >= 0 ? active : enterPick) && o.group !== 'clear'}<span class="enter" aria-hidden="true">Enter</span>{/if}
+            {#if i === (active >= 0 ? active : enterPick) && o.group !== 'clear'}<span class="enter" class:waits aria-hidden="true">Enter</span>{/if}
           </a>
         {/each}
       </div>
@@ -363,6 +368,7 @@
   .lab i { font-family: var(--serif); }
   .sub { grid-column: 1; font-size: var(--fs-head); color: var(--mut, var(--ink3)); overflow-wrap: anywhere; }
   .enter { grid-column: 2; grid-row: 1; font-size: var(--fs-xs); color: var(--mut, var(--ink3)); border: 1px solid var(--kbd, var(--rule2)); border-radius: 3px; padding: 0 4px; align-self: center; }
+  .enter.waits { visibility: hidden; }
   .opt.all .lab, .opt.clear .lab { color: var(--link, var(--accent)); }
   .foot { margin: 6px 12px 2px; font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
   /* The home page's large box (round 104): the box the page sets; its panel under it in every width, never over the bar. */

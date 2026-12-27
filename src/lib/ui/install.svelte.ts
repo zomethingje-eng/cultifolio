@@ -13,6 +13,8 @@ type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome:
 export const install = $state({
   /** The browser has handed over its prompt: an Install button can be shown. */
   available: false,
+  /** The bar's day has come and it is not put away (`InstallBar`): with `available`, the bar is drawn. */
+  due: false,
   /** Installed in this visit (the browser's `appinstalled`). */
   installed: false,
   /** The browser's answer to the ask made on install: null until it answers. */

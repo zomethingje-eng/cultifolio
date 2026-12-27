@@ -536,6 +536,8 @@
   const longestNo = $derived(shown.reduce((n, a) => Math.max(n, accNo(a).length), 4) * 0.48);
   /** The plants listed with no repotting in the grower's log, for the line over the list (round 203). */
   const noRepotN = $derived(sort === 'repotted' ? list.filter((a) => collection.lastLine(a.id, 'repot') == null).length : 0);
+  /** The plants listed with no watering in the grower's log, for the line over the list (round 426). */
+  const noWaterN = $derived(sort === 'watered' ? list.filter((a) => !collection.lastWatered(a.id)).length : 0);
   let moreEl = $state<HTMLElement | null>(null);
   $effect(() => { void list; limit = PAGE; });
   $effect(() => {
@@ -648,10 +650,14 @@
   <!-- Round 203 (the review hand-off's 85.6): what the view reads, and what it does not say. -->
   <p class="small muted" id="own-record">{#if show === 'noflower'}<label>No flowering line in the last <select id="flower-years" aria-label="Years" bind:value={years}>{#each [1, 2, 3, 4, 5, 10] as y (y)}<option value={y}>{y}</option>{/each}</select> {years === 1 ? 'year' : 'years'}</label>, from your own log only: a plant listed has none recorded, which is not the same as not flowering.{/if}{#if show === 'noflower' && sort === 'repotted'}{' '}{/if}{#if sort === 'repotted'}Oldest repotting in your own log first; {noRepotN === 0 ? 'every plant listed has one recorded.' : `${noRepotN} with none recorded ${noRepotN === 1 ? 'comes' : 'come'} last.`}{/if} Neither says when a species should flower or be repotted.</p>
 {/if}
+{#if !few && sort === 'watered' && noWaterN}
+  <!-- Round 426: they came last with nothing to say why. Counted as Today counts them. -->
+  <p class="small muted" id="water-record">{noWaterN === 1 ? '1 plant has no watering recorded and is' : `${noWaterN} plants have no watering recorded and are`} counted from the day {noWaterN === 1 ? 'it was' : 'they were'} added.</p>
+{/if}
 {#if opened && collection.accessions.length}
 <!-- Round 274 (UX-5 6.1): one row of controls, sort, space and the three views; Select is at the list's foot. -->
 <div class="listbar">
-  {#if !few}<select id="plants-sort" class="sortsel" aria-label="Sort" bind:value={sort}><option value="number">Newest first</option><option value="name">By name</option><option value="watered">Longest unwatered</option><option value="place">By space</option>{#each collection.ownFields as o (o.key)}<option value={o.key}>By {o.name}</option>{/each}<option value="repotted">Longest since repotted</option></select>{/if}
+  {#if !few}<select id="plants-sort" class="sortsel" aria-label="Sort" bind:value={sort}><option value="number">Highest number</option><option value="name">By name</option><option value="watered">Longest unwatered</option><option value="place">By space</option>{#each collection.ownFields as o (o.key)}<option value={o.key}>By {o.name}</option>{/each}<option value="repotted">Longest since repotted</option></select>{/if}
 {#if !few && spaceChips.length}
   <!-- Round 121 (MYPLANTS 29): each space holding plants of its own, in walking order, with its count; "All spaces" first.
        Round 183 (the review hand-off's 76.12): a select beside the view switch, where a second row of pills stood under

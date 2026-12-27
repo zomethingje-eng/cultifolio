@@ -18,6 +18,7 @@
   import { browser, version } from '$app/environment';
   import CompareBar from '$lib/ui/CompareBar.svelte';
   import InstallBar from '$lib/ui/InstallBar.svelte';
+  import { install } from '$lib/ui/install.svelte';
   import InstallButton from '$lib/ui/InstallButton.svelte';
   // Round sixty, agent F: the sample's banner, persist after the first plant, the backup nudge. By its own path, not the
   // grow barrel, which brought every grower feature and the backup module into every page (round sixty-one; the
@@ -778,9 +779,11 @@
 {#if navShown}<div id="navbar" aria-hidden="true"></div>{/if}
 <main class="wrap" class:measure={measureRoute} id="main" tabindex="-1" inert={behind} bind:this={mainEl} data-sveltekit-preload-data={privateRoute ? 'off' : 'hover'} aria-busy={navShown ? 'true' : undefined}>
   <ToastBar />
-  <InstallBar />
+  <!-- The install bar's room at the top; the bar itself after the page's content, so Tab reaches it last (round 426). -->
+  {#if install.due && install.available}<div id="install-room"></div>{/if}
   <GrowLayer />
   {@render children()}
+  <InstallBar />
 </main>
 
 <!-- The compare tray and its pill on the species pages, where species are picked, only (round eighty-four; P4): on a
@@ -905,7 +908,9 @@
   .wordmark .mark { flex: none; height: 22px; width: auto; aspect-ratio: 100 / 104; margin-right: 8px; }
   /* On a phone a detail page's bar is the site's mark, Back and the page's name (round 186, the review hand-off's 71.8:
      a page opened from a search had no sign of whose site it was); the word itself is read, not drawn. */
-  @media (max-width: 480px) { .wordmark.withback { padding-right: 0; min-width: var(--tap); justify-content: center; } .wordmark.withback .mark { margin-right: 0; } .wordmark.withback .wmtext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+  /* Up to 700 px since round 426, where the next rule for a detail page begins: from 481 px the word had a part of its room, and a
+     plant's page at 500 px read "Cultif". */
+  @media (max-width: 700px) { .wordmark.withback { padding-right: 0; min-width: var(--tap); justify-content: center; } .wordmark.withback .mark { margin-right: 0; } .wordmark.withback .wmtext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
   /* Under 360 px (a 320 px phone) there is no room for it beside Back, the name and the +: the + was pushed 20 px off the
      screen (r87s3 3), so the mark goes there, as before round 186. */
   @media (max-width: 359.98px) { .wordmark.withback { display: none; } }

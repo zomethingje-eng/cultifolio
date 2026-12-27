@@ -73,6 +73,8 @@
   });
   const locked = $derived(/^\/(sync|backup|settings)(\/|$)/.test(page.url.pathname));
   const what = $derived(page.url.pathname.startsWith('/sync') ? 'sync' : page.url.pathname.startsWith('/backup') ? 'backup' : 'settings');
+  /** Import works here, unlike the three above, so its warning stands over it and puts nothing away (round 426). */
+  const importing = $derived(/^\/plants\/import(\/|$)/.test(page.url.pathname));
   // For a browser without :has(): the same rule by a class on the body.
   $effect(() => {
     if (!on || !locked) return;
@@ -116,7 +118,7 @@
     <!-- The name begins with the word shown (WCAG 2.5.3), and says what is left. -->
     <span class="demoacts"><button class="btn small" type="button" id="demo-leave" aria-label={example.leaving ? undefined : 'Leave the example'} onclick={() => leaveExample('/')} disabled={example.leaving}>{example.leaving ? 'Leaving…' : 'Leave'}</button></span>
   {:else}
-    <span><b>An example collection,</b> so you can see what this page does. Nothing added here is kept: leaving deletes it.{#if hasOwn || !mounted}<span class="demoown"> Your own collection is kept apart, as you left it.</span>{/if}{#if unseeded}{' '}<span role="status" id="demo-unseeded">Its own plants and spaces were not set out, because something had already been added to it.</span>{/if} <span class="sr" role="status">{example.seeding ? 'Setting it out…' : ''}</span></span>
+    <span><b>An example collection,</b> so you can see what this page does. Nothing added here is kept: leaving deletes it.{#if hasOwn || !mounted}{' '}<span class="demoown">Your own collection is kept apart, as you left it.</span>{/if}{#if unseeded}{' '}<span role="status" id="demo-unseeded">Its own plants and spaces were not set out, because something had already been added to it.</span>{/if} <span class="sr" role="status">{example.seeding ? 'Setting it out…' : ''}</span></span>
     <span class="demoacts">
       {#if hasOwn === false}<button class="btn small pri" type="button" id="demo-add" onclick={() => leaveExample('/plants/new')} disabled={example.leaving}>Add your first plant</button>{/if}
       <button class="btn small" type="button" id="demo-leave" onclick={() => leaveExample('/')} disabled={example.leaving}>{example.leaving ? 'Leaving…' : 'Leave the example'}</button>
@@ -134,6 +136,12 @@
 {#if locked}
   <div class="demolock" id="demo-locked">
     <p><b>{what === 'sync' ? 'Sync is off in the example collection.' : what === 'backup' ? 'Backup and restore are off in the example collection.' : 'Settings are off in the example collection.'}</b> {what === 'sync' ? 'Setting up sync here would send the example to a vault on the server.' : what === 'backup' ? 'A file restored here would go into the example, and be deleted with it when you leave.' : 'Units, appearance and your location are this device\'s, and the example leaves them as they are.'} Leave the example to use {what === 'sync' ? 'sync' : what === 'backup' ? 'backups' : 'Settings'} with your own plants.</p>
+  </div>
+{/if}
+{#if importing}
+  <!-- Round 426: opened by its address inside the example, Import took a sheet in and said nothing of where it went. -->
+  <div class="demolock demosaid" id="demo-import">
+    <p>Plants imported here would go into the example, and be deleted with it when you leave. Leave the example to import into your own collection.</p>
   </div>
 {/if}
 
@@ -159,7 +167,7 @@
   :global(html:not([data-demo-own='1'])) .demoown, :global(html[data-demo-own='1']) #demo-add, :global(html[data-demo-own='?']) #demo-add { display: none; }
   /* The sync, backup and settings pages' own controls are put away while the sample is open; the line above says why.
      The page's head stays, so the page keeps its heading (round sixty-one; the accessibility review, 10). */
-  :global(html[data-demo] #main:has(> .demolock) > :not(.demobar):not(.demolock):not(.toast):not(.install):not(.phead):not(.toastregion)),
-  :global(body.demo-locked #main > :not(.demobar):not(.demolock):not(.toast):not(.install):not(.phead):not(.toastregion)) { display: none !important; }
+  :global(html[data-demo] #main:has(> .demolock:not(.demosaid)) > :not(.demobar):not(.demolock):not(.toast):not(.install):not(#install-room):not(.phead):not(.toastregion)),
+  :global(body.demo-locked #main > :not(.demobar):not(.demolock):not(.toast):not(.install):not(#install-room):not(.phead):not(.toastregion)) { display: none !important; }
   @media print { .demobar, .demolock, .leftover { display: none !important; } }
 </style>

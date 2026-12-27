@@ -81,20 +81,33 @@ const EXACT = (q: string, w: string) => w.startsWith(q);
  * A typed word's singular, as the start of a word, when it reads as an English plural (round eighty-one; review-c 2:
  * "hens and chicks", the usual American name of Sempervivum, answered two Echeverias and no Sempervivum, whose names are
  * "Hen-and-chicks"): "hens" is "hen", "bushes" "bush", "lilies" "lil" (lily); never a word of under four letters or one
- * ending in -ss, -us or -is ("moss", "cactus", "iris"). Always a start of the word typed, so whatever the word typed
+ * ending in -ss, -us or -is ("moss", "cactus", "iris"). "Irises" is "iris" (round 426). Always a start of the word typed, so whatever the word typed
  * begins, its singular begins too, and the key files' candidates for the singular hold every hit
  * (`$core/search-files`). Null when the word reads as no plural.
  */
 export function singularStart(w: string): string | null {
   if (w.length < 4 || !w.endsWith('s') || /(?:ss|us|is)$/.test(w)) return null;
-  const s = w.endsWith('ies') ? w.slice(0, -3) : /(?:sh|ch|x|z|ss|o)es$/.test(w) ? w.slice(0, -2) : w.slice(0, -1);
+  const s = w.endsWith('ies') ? w.slice(0, -3) : /(?:sh|ch|x|z|ss|us|is|o)es$/.test(w) ? w.slice(0, -2) : w.slice(0, -1);
   return s.length >= 3 ? s : null;
 }
 /**
+ * The words a typed word may be the English plural of, the likeliest first (round 426): "lilies" is "lily" ("lilie" next),
+ * "strawberries" "strawberry", "roses" "rose", "irises" "iris", "tomatoes" "tomato". Spelling alone decides none of them:
+ * `singularRead` takes the first the reference holds. Empty where the word reads as no plural, as in `singularStart`.
+ */
+export function singulars(w: string): string[] {
+  if (w.length < 4 || !w.endsWith('s') || /(?:ss|us|is)$/.test(w)) return [];
+  const less = (n: number) => w.slice(0, -n);
+  const all = w.endsWith('ies') ? [`${less(3)}y`, less(1)] : /(?:sh|ch|x|z|ss)es$/.test(w) ? [less(2), less(1)] : /[os]es$/.test(w) ? [less(1), less(2)] : [less(1)];
+  // The second is a rarer spelling, so never one of three letters ("roses" is no "ros").
+  return all.filter((s, i) => s.length >= (i ? 4 : 3));
+}
+/** Whether `w` is the singular of the plural typed. */
+const singularOf = (q: string, w: string) => singulars(q).includes(w);
+/**
  * The exact pass's reading of a common name's words for a query of two words or more: a typed plural also begins its
  * singular ("hens and chicks" holds "Hen-and-chicks"). Only for common names, never a scientific name ("Lithops" is no
- * "lithop-"), and only where the query is a phrase: one word alone is answered as typed, as a heavy word's kept answers
- * are (`$core/search-files`).
+ * "lithop-"), and only where the query is a phrase: one word alone is read as its singular whole (`singularRead`).
  */
 const EXACT_PLURAL = (q: string, w: string) => { if (w.startsWith(q)) return true; const s = singularStart(q); return !!s && w.startsWith(s); };
 /** How a common name's words are matched: as `match`, and in the exact pass of a phrase, plurals as their singular too. */
@@ -532,8 +545,10 @@ export function shorterReadings(q: string, isGenus?: (word: string) => boolean):
   const last = ws[ws.length - 1];
   if (last.length < 5) return [];
   if (ws.length >= 2 && isGenus && !isGenus(ws[0])) return [];
+  // A plural nothing answers, as its singular first (round 426), so the answer never says letters no one wrote ("blueberr").
+  const ones = ws.length === 1 ? singulars(last) : [];
   const lens = [...new Set([last.length - 1, last.length - 2, last.length - 3, 4])].filter((n) => n >= 4 && n < last.length);
-  return lens.map((n) => [...ws.slice(0, -1), last.slice(0, n)].join(' '));
+  return [...new Set([...ones, ...lens.map((n) => [...ws.slice(0, -1), last.slice(0, n)].join(' '))])];
 }
 
 /**
@@ -860,13 +875,41 @@ function closeness(p: Prepared<unknown>, qs: string[], g: number): number {
  */
 const headlineHolds = (p: Prepared<unknown>, qs: string[]) => p.headed && p.commonNames[0].length > qs.length && qs.every((q) => p.commonNames[0].includes(q));
 /**
+ * The singular one typed word is read as, or null (round 426; the outside review: "strawberries" answered Leucadendron
+ * modestum alone, "roses" an echeveria, "lilies" an anemone, by one odd name each, where "strawberry", "rose" and "lily"
+ * find the plants). It is a genus of the reference ("aloes"), or a whole word of an English name in it. The plural then
+ * finds what its singular finds, in its order, and every name that holds the plural itself.
+ *
+ * Never a word that is itself a genus ("lithops"), or a whole word of a scientific name or a place ("elegans", "Azores").
+ * A singular of three letters is read only where no word of the reference goes on past the one typed: "sans" is
+ * Sansevieria being typed, and no San Pedro. Every entry it asks holds a word begun by the plural or by the singular, so
+ * the key files' candidates decide it as the whole index does (`$core/search-files`).
+ */
+export function singularRead(prepared: readonly Prepared<unknown>[], qs: readonly string[]): string | null {
+  if (qs.length !== 1 || !prepared.length) return null;
+  const q = qs[0], ones = singulars(q);
+  if (!ones.length || prepared[0].genera.has(q) || prepared.some((p) => ownWord(p, q))) return null;
+  const read = ones.find((s) => prepared[0].genera.has(s) || prepared.some((p) => p.commonWords.includes(s))) ?? null;
+  return read && read.length < 4 && prepared.some((p) => goesOn(p, q)) ? null : read;
+}
+/** Whether a word is a whole word of the entry's scientific name, an older one, its family or a place. */
+const ownWord = (p: Prepared<unknown>, q: string) => p.nameWords.includes(q) || p.placeWords.includes(q) || p.familyWords.includes(q) || p.synWords.some((g) => g.includes(q));
+/** Whether a word of the entry begins with the one typed and goes on past it. */
+const goesOn = (p: Prepared<unknown>, q: string) => { for (const w of p.wordSet) if (w.length > q.length && w.startsWith(q)) return true; return false; };
+/** The words an answer's names are read by: one plural as the singular its hits hold (`singularRead`), else as typed. */
+function askedOf(typed: string, hits: readonly Prepared<unknown>[]): string[] {
+  const qs = wholeReading(typed) ?? rankedWords(typed);
+  const one = singularRead(hits, qs);
+  return one ? [one] : qs;
+}
+/**
  * Whether a common name is the query itself, a typed plural read as its singular in a phrase (round eighty-four): "hens and
  * chicks" is Sempervivum tectorum's "Hen-and-chicks", exactly, where before it was a name holding the words. Closed up
  * or spaced otherwise, it is the same name (`closedName`; round 396).
  */
 function sameName(cn: string[], qs: string[]): boolean {
   if (cn.length !== qs.length) return closedName(cn, qs);
-  for (let i = 0; i < cn.length; i++) { if (cn[i] === qs[i]) continue; const s = qs.length > 1 ? singularStart(qs[i]) : null; if (s !== cn[i]) return false; }
+  for (let i = 0; i < cn.length; i++) { if (cn[i] !== qs[i] && !(qs.length > 1 && singularOf(qs[i], cn[i]))) return false; }
   return true;
 }
 function closenessOf(p: Prepared<unknown>, qs: string[], g: number): number {
@@ -878,7 +921,7 @@ function closenessOf(p: Prepared<unknown>, qs: string[], g: number): number {
   for (const s of p.kewWords) if (same(s, qs)) return 1;
   let whole = true;
   // A plural in a phrase is whole as its singular too (round eighty-one; `commonMatch`): "hens" is the "Hen" of "Hen-and-chicks".
-  for (const q of qs) { const s = qs.length > 1 ? singularStart(q) : null; if (!p.wordSet.has(q) && !(s && p.wordSet.has(s))) { whole = false; break; } }
+  for (const q of qs) if (!p.wordSet.has(q) && !(qs.length > 1 && singulars(q).some((s) => p.wordSet.has(s)))) { whole = false; break; }
   if (whole) return 2;
   if (common && p.headed && holds(p.commonNames[0], qs, prefix)) return 3;
   return 4;
@@ -917,6 +960,7 @@ export function hasExact<T extends Searchable>(prepared: Prepared<T>[], q: strin
   const whole = wholeReading(q);
   if (whole && prepared.some((p) => inCommon(p, whole))) return true;
   const exact = EXACT;
+  if (singularRead(prepared, qs)) return true; // a plural read as its singular is no typing error (round 426)
   for (const p of prepared) if (rank(p, qs, exact) != null) return true;
   if (qs.length > 1 && RANK_MARKERS.has(qs[qs.length - 1])) for (const p of prepared) if (rank(p, qs.slice(0, -1), exact) != null) return true;
   return false;
@@ -944,7 +988,9 @@ export function search<T extends Searchable>(prepared: Prepared<T>[], q: string,
     const common = collect(prepared.filter((p) => inCommon(p, whole)), whole, exact, false, typed);
     if (common.length) return common.slice(0, limit).map((h) => h.p.item);
   }
-  let hits = collect(prepared, qs, exact, false, typed);
+  // One plural as its singular (round 426), a name that holds the plural itself among them ("Lilies-of-the-field").
+  const one = singularRead(prepared, qs);
+  let hits = one ? collect(prepared, [one], (_, w) => w.startsWith(one) || w.startsWith(qs[0]), false, one) : collect(prepared, qs, exact, false, typed);
   const trailingMarker = qs.length > 1 && RANK_MARKERS.has(qs[qs.length - 1]);
   if (!hits.length && trailingMarker) hits = collect(prepared, qs.slice(0, -1), exact, false, typed);
   // A capitalised word after the first of a genus-shaped query is a similar spelling only of a whole word (`capitalWords`).
@@ -1146,6 +1192,16 @@ function endsWithWords(text: string, qs: string[]): boolean {
  * `today` is the first of the order as it stands without this rule.
  */
 function everydayFirst<H extends { p: Prepared<unknown>; g: number; o: number }>(hits: H[], qs: string[], today: H | undefined): H | null {
+  const first = everydayHolder(hits, qs, today);
+  // Round 426: a name a page holds for the search alone, past those it shows, is thin evidence between two genera, and good
+  // evidence between two species of one: "dragon fruit" put four rarely grown Selenicereus before S. undatus, recorded in
+  // cultivation 5,847 times to their 242, whose page shows six other names. Nothing is claimed of it: no heading stands over it.
+  if (!first || qs.length < 2 || genericAlone(qs)) return first;
+  let kept: H | null = null;
+  for (const h of hits) if (h.p.nameWords[0] === first.p.nameWords[0] && h.p.commonNames.some((cn, i) => i >= h.p.shownCommon && sameName(cn, qs)) && grownOf(h.p) > (kept ? grownOf(kept.p) : 0)) kept = h;
+  return kept && farMoreGrown(grownOf(kept.p), grownOf(first.p)) ? kept : first;
+}
+function everydayHolder<H extends { p: Prepared<unknown>; g: number; o: number }>(hits: H[], qs: string[], today: H | undefined): H | null {
   const isGenus = qs.length === 1 && !!hits[0]?.p.genera.has(qs[0]);
   if (qs.length > 1 && hits.some((h) => (h.g === Group.Name && h.p.nameWords[0] === qs[0]) || (h.g === Group.Older && h.o < 4))) return null;
   const most = (a: H | null, h: H) => (grownOf(h.p) > (a ? grownOf(a.p) : 0) ? h : a);
@@ -1203,7 +1259,7 @@ function everydayFirst<H extends { p: Prepared<unknown>; g: number; o: number }>
  * searched and never shown.
  */
 export function everydayName(typed: string, hit: Searchable): string | null {
-  const qs = wholeReading(typed) ?? rankedWords(typed);
+  const qs = askedOf(typed, prepare([hit]));
   if (!qs.length) return null;
   const names = [...(hit.common ? [hit.common] : []), ...(hit.commons ?? [])];
   const begins = commonMatch(EXACT, qs);
@@ -1211,7 +1267,7 @@ export function everydayName(typed: string, hit: Searchable): string | null {
   return names.find((n) => sameName(words(n), qs))
     ?? names.find((n) => words(n).join('') === joined)
     ?? names.find((n) => endsWithWords(typedText(n), qs))
-    ?? names.find((n) => holds(words(n), qs, (q, w) => q === w || (qs.length > 1 && singularStart(q) === w)))
+    ?? names.find((n) => holds(words(n), qs, (q, w) => q === w || (qs.length > 1 && singularOf(q, w))))
     ?? names.find((n) => holds(words(n), qs, begins))
     ?? null;
 }
@@ -1227,7 +1283,7 @@ export function namesTheHit(typed: string, hit: Searchable): boolean {
 }
 /** Whether the words typed are one of a hit's shown English names whole, closed up or not. */
 export function holdsTheName(typed: string, hit: Searchable): boolean {
-  const qs = wholeReading(typed) ?? rankedWords(typed);
+  const qs = askedOf(typed, prepare([hit]));
   if (!qs.length) return false;
   const joined = qs.join('');
   if (hit.common && commonOf(words(hit.common), qs)) return true;
@@ -1241,9 +1297,9 @@ export function holdsTheName(typed: string, hit: Searchable): boolean {
  */
 export function ledByEverydayName(typed: string, hits: readonly Searchable[]): boolean {
   if (!hits.length) return false;
-  const qs = wholeReading(typed) ?? rankedWords(typed);
-  if (!qs.length) return false;
   const [p, ...rest] = prepare([...hits]);
+  const qs = askedOf(typed, [p, ...rest]);
+  if (!qs.length) return false;
   if (p.nameWords[0] === qs[0] || holds(p.nameWords, qs, prefix) || (qs.length > 1 && olderTyped(p, qs, EXACT).length)) return false;
   const genus = rest.some((x) => x.nameWords[0] === qs[0]);
   const fit = everydayFit(p, qs, genus);
