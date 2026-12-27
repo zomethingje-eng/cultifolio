@@ -107,10 +107,10 @@ describe('r187a: what a report carries', () => {
       { grower: 'g4', rid: 'r4', report: rep({ subject: 'batch', germination: { sown: 20, up: 5, firstDay: 21 }, raised: 'seed', flowered: { ageMonths: 30 } }) }
     ]);
     const t = (k: string) => c.tiles.find((x) => x.name === k)!;
-    expect(t('Setting')).toMatchObject({ value: 'in a greenhouse', under: [{ label: 'in a greenhouse', n: 2 }, { label: 'under lights', n: 1 }, { label: 'on a windowsill', n: 1 }] });
+    expect(t('Setting')).toMatchObject({ value: 'in a greenhouse', under: [{ label: 'in a greenhouse', n: 2 }] }); // the reviewer's reply 127: no part one grower gave
     expect(counts([{ grower: 'a', report: rep({ setting: 'windowsill' }) }, { grower: 'b', report: rep({ setting: 'lights' }) }, { grower: 'c', report: rep({}) }]).tiles[0]).toMatchObject({ value: null, note: 'no setting from more than one grower' });
     expect(counts([{ grower: 'a', report: rep({ setting: 'windowsill' }) }, { grower: 'b', report: rep({ setting: 'windowsill' }) }, { grower: 'c', report: rep({}) }, { grower: 'd', report: rep({}) }]).tiles[0]).toMatchObject({ value: null, note: 'no one setting from more growers than another' });
-    expect(t('Medium')).toMatchObject({ value: 'all mineral', holding: 2, of: 3, lostApart: 1 }); // the rotted batch's medium apart
+    expect(t('Medium')).toMatchObject({ value: 'all mineral', holding: 2, of: 3, lostApart: 0 }); // the rotted batch's medium is not counted, nor said where one grower's (reply 127)
     expect(t('Coldest nights come through')).toMatchObject({ holding: 2, basis: { record: 1, memory: 1 } });
     expect(t('Coldest nights come through').nights?.[0]).toEqual({ c: -9, rid: 'r2', detail: 'under lights, from memory' }); // round 411: each night listed, the lowest first
     expect(t('Germination')).toMatchObject({ value: 28, holding: 2, extra: { up: 28, sown: 60, sowings: 2, firstMin: 14, firstMax: 21 } });

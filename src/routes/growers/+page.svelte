@@ -106,7 +106,7 @@
   {/if}
   <section class="writecard" aria-labelledby="write-h" id="growers-write">
     <h2 id="write-h">Write your own</h2>
-    <p>From one of your plants’ records, in a few minutes. Or from memory, for a plant you grew.</p>
+    <p>From one of your plants’ records, in a few minutes. Or from memory, for a plant you grow or grew.</p>
     <details class="wway" id="growers-pick"><summary class="btn pri">Pick one of my plants</summary>{@render mineList()}</details>
     <details class="wway" id="growers-frommem"><summary class="btn">Write from memory</summary>{@render memoryForm()}</details>
     <p class="small"><a class="hit" href="#growers-how" onclick={() => { const h = document.getElementById('growers-how') as HTMLDetailsElement | null; if (h) h.open = true; }}>How reports work ›</a></p>

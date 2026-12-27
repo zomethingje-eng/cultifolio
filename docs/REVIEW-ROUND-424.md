@@ -16,5 +16,16 @@ From the fourth outside reviews, on the owner's yes. On round 422's branch. The 
 
 /about/privacy said that no other page than a species' own asks for a writer's reports. My reports, the plant's page and the form did already. It names each now.
 
+After the reviewer's reply 127 and Design's reply 30, before it went live:
+
+- No part of a count is one grower's: "on a windowsill 1", a lone cause, a lone first day and one grower's losses counted apart are gone from the counts. They stand in the reports.
+- "20 years, the longest of 3", "1 plant lost" (a batch is said as a batch), "for a plant you grow or grew".
+- The plants found stand straight under the box, and the button after them.
+- The line of news moved the list under it when the answer came. My plants now draws it from the start for a report with the editor, and the answer changes its words, not its height. On Growers it is news alone, as it was:
+  that page is drawn before the collection opens, so a line kept there would itself move it (52 to 76 px, measured).
+- For later, with Design: where a report is of a lost plant, one of the card's three lines is the newest of those.
+
+GitHub's first full pass, on c61f8e15, failed on two tests. One read "Jul there" as part of a figure. The other counts the files kept for offline use: 6 more, all the collection's own, and its ceiling is 312.
+
 Tests: `tests/unit/r424a-growers-writers.test.ts` and `tests/e2e/r424b-growers-writers.spec.ts`, in Chromium, WebKit and Firefox. On round 421's code every browser test but one fails; the one says that a device that never
 posted asks nothing.

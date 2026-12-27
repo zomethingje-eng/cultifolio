@@ -181,7 +181,7 @@ describe('the counts', () => {
     expect(t('Watered')).toMatchObject({ value: '37 to 365 times a year' /* round 411: no middle */, holding: 3, of: 3, extra: { min: 37, max: 365 } });
     expect(t('Longest held')).toMatchObject({ value: 132, holding: 4 });
     expect(t('Coldest nights come through')).toMatchObject({ holding: 1, nights: [], note: 'recorded by one grower' }); // round 413: one grower's is no count across growers
-    expect(t('Lost')).toMatchObject({ value: 1, under: [{ label: 'Rot', n: 1 }] });
+    expect(t('Lost')).toMatchObject({ value: 1, under: [] }); // the reviewer's reply 127: a cause one grower gave is in no count
     expect(JSON.stringify(c)).not.toMatch(/helpful/i); // Helpful marks are in no tile
   });
 });

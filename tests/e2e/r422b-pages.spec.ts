@@ -92,13 +92,15 @@ test('r422b 3: "Yours" shows them at the first press @phone', async ({ page }) =
 test('r422b 4: Compare\'s months say the habitat\'s own month beside the reader\'s @phone', async ({ page, context }) => {
   await growsIn(context, 'n');
   await page.goto('/compare?s=copiapoa-cinerea,copiapoa-humilis'); await ready(page);
-  const cell = page.locator('#cmp-rain-table tbody tr').first().locator('td').first();
+  // Both plants are moved: said once, under the month's name (Design's reply 30), and under no figure.
+  const row = page.locator('#cmp-rain-table tbody tr').first();
   await page.locator('details.figs').last().locator('summary').click();
-  await expect(cell.locator('.pp')).toHaveText(/Jul there/);
-  await expect(page.locator('table.wx').first().locator('tbody tr').first().locator('.pp')).toHaveCount(2);
+  await expect(row.locator('th .pp')).toHaveText(/Jul there/);
+  await expect(row.locator('td .pp')).toHaveCount(0);
+  await expect(page.locator('table.wx').first().locator('tbody tr').first().locator('.pp')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole('button', { name: "Each habitat's own months" }).click();
-  await expect(cell.locator('.pp')).toHaveCount(0);
+  await expect(row.locator('.pp')).toHaveCount(0);
 });
 
 test('r422b 5: two species of one older name each say where they grow wild', async ({ page }) => {

@@ -129,7 +129,10 @@ test('r80u offline 2: the install fetches what offline use needs, not the share 
   // a page of the collection draws: the everyday names, the space's table (beside, lens-bus), the hemisphere's choice, the
   // words for where plants are saved, the term's sheet, and styles the bundler split by them. By round 321's sum, the list
   // and 12, WebKit asks 287 at most, and asked 287 in both its projects; so 297, the margin of ten restored.
-  expect(files.length, report).toBeLessThan(297);
+  // Round 424 (27 December 2026): offlineBuild lists 284 files on round 421's build and 290 on this one. The 6 are the
+  // collection's own: the line of news on My plants (its styles, its rule and its state), and the import's plan, its
+  // choices and its sheet's lines. The list and 12 is 302, and phone-WebKit asked 302 on GitHub; so 312, the margin of ten.
+  expect(files.length, report).toBeLessThan(312);
   await ctx.close();
 });
 

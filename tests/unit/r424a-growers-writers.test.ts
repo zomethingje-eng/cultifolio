@@ -15,7 +15,7 @@ import { glanceLines } from '$lib/growers/latest-rows';
 import { fromRecord, fromSheet, logEarns } from '$lib/growers/from-record';
 import { counts } from '$lib/growers/counts';
 import { factsLine, plainDegrees } from '$lib/growers/card';
-import { newsOf, seenOf } from '$lib/growers/news';
+import { newsOf, seenOf, settledOf, waitingOf } from '$lib/growers/news';
 import { SLIP, TOO_LITTLE } from '$lib/growers/slip';
 import { checkReport, type Report } from '$lib/growers/report';
 import type { Accession, PlantEvent } from '$lib/db/types';
@@ -99,6 +99,17 @@ describe('the counts drawn', () => {
     expect(of(['a', {}], ['b', {}], ['c', { kind: 'loss', status: { state: 'lost' }, setting: 'windowsill' }])).toEqual(['Setting']);
     expect(of(['a', { stoodMonths: 24 }], ['b', { since: '2020-01' }], ['c', { setting: 'indoors' }])).toEqual(['Setting', 'Longest held']);
   });
+  it('no part of a count is one grower\'s, and none of it is a lone day or cause (the reviewer\'s reply 127)', () => {
+    const t = (...xs: Array<[string, Partial<Report>]>) => (k: string) => counts(xs.map(([grower, o]) => ({ grower, report: r(o) }))).tiles.find((x) => x.name === k)!;
+    const lost = { kind: 'loss', status: { state: 'lost' } } as const;
+    const four = t(['a', {}], ['b', {}], ['a', {}], ['c', { setting: 'windowsill' }]);
+    expect(four('Setting')).toMatchObject({ value: 'in a greenhouse', leadBy: 2, under: [{ label: 'in a greenhouse', n: 3 }] });
+    const l = t(['a', { ...lost, cause: 'rot', medium: { step: 'none' } }], ['b', { ...lost, cause: 'cold', medium: { step: 'none' } }], ['c', { medium: { step: 'all' } }], ['d', { medium: { step: 'all' } }]);
+    expect(l('Lost')).toMatchObject({ value: 2, growers: 2, under: [] });
+    expect(l('Medium')).toMatchObject({ lostApart: 2 }); // two growers' losses are said
+    const g = t(['a', { subject: 'batch', germination: { sown: 10, up: 5, firstDay: 9 } }], ['b', { subject: 'batch', germination: { sown: 10, up: 5 } }]);
+    expect(g('Germination').extra).toEqual({ up: 10, sown: 20, sowings: 2 });
+  });
   it('one grower\'s two plants are one grower', () => {
     const cold = { cold: { cameThrough: { lowC: -3 } } };
     expect(of(['a', { ...cold, setting: 'lights' }], ['a', { ...cold, setting: 'lights' }], ['b', {}], ['c', { setting: 'indoors' }])).toEqual([]);
@@ -125,6 +136,12 @@ describe('a writer\'s news', () => {
   it('nothing of what was said, waits, was withdrawn, or came down for a reason its author cannot answer', () => {
     expect(newsOf([m('a', 'live'), m('b', 'waiting'), m('c', 'withdrawn'), m('d', 'down', 'not about this plant')], { a: 'live' })).toEqual([]);
     expect(newsOf([m('a', 'live')], { a: 'down' })).toHaveLength(1); // corrected, and up again
+  });
+  it('what this collection knows to be with the editor, and what the server says of it since (Design\'s reply 30)', () => {
+    const rec = { states: { a: 'waiting', b: 'held', c: 'live', d: 'waiting', e: 'waiting' }, names: { a: 'Aloe ferox' } };
+    expect(waitingOf(rec)).toEqual([{ rid: 'a', species: 'Aloe ferox' }, { rid: 'b', species: null }, { rid: 'd', species: null }, { rid: 'e', species: null }]);
+    expect(settledOf([m('a', 'live'), m('b', 'waiting'), m('d', 'withdrawn')], rec)).toEqual({ d: 'withdrawn', e: 'gone' }); // a is news, b waits still
+    expect(waitingOf(null)).toEqual([]);
   });
   it('a record of another shape says nothing was said', () => {
     expect(seenOf(null)).toEqual({});

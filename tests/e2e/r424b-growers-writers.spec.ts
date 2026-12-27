@@ -44,6 +44,10 @@ test('r424b 1: the box finds a plant by its everyday name, and Enter goes on wit
   await expect(page.locator('#growers-species-msg')).toHaveText('More than one plant answers. Choose yours in the list.');
   await expect(page).toHaveURL(/\/growers$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  // What was found stands straight under the box, and the button never between the two (Design's reply 30).
+  const [foot, top, press] = await Promise.all([box(page).evaluate((e) => e.getBoundingClientRect().bottom), page.locator('#growers-species-msg').evaluate((e) => e.getBoundingClientRect().top), page.locator('#growers-memory button').evaluate((e) => e.getBoundingClientRect().top)]);
+  expect(top - foot).toBeLessThan(16);
+  expect(press < foot || press > top).toBe(true);
   // Nothing found is said so, with the way to the search.
   await box(page).fill('No such plantname');
   await expect(page.locator('#growers-species-msg')).toHaveText('No name in the reference matches “No such plantname”. Botanical names and English names are searched. Search for it ›');
@@ -134,9 +138,19 @@ test('r424b 3: a writer is told once that a report is up, and that one needs a l
   await expect(page.locator('#report-posted')).toContainText('It is with the editor.');
   await desk(request, { act: 'accept', rid });
   asks.length = 0;
-  await page.goto('/plants'); await ready(page);
   const line = page.locator('#report-news');
+  // The device knows one is with the editor: said from the start; the answer, held here, changes the words and not the height (Design's reply 30).
+  let answer = () => {}; const held = new Promise<void>((r) => (answer = r));
+  await page.route('**/api/growers/mine', async (r) => { await held; await r.continue(); });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/plants'); await ready(page);
+  await expect(line).toHaveText('Your report on Hesperocyparis lusitanica is with the editor.');
+  const tall = () => line.evaluate((e) => Math.round(e.getBoundingClientRect().height));
+  const before = await tall();
+  answer();
   await expect(line).toHaveText('Your report on Hesperocyparis lusitanica is up. See it');
+  expect(await tall()).toBe(before);
+  await page.setViewportSize({ width: 1280, height: 800 });
   await expect(line.locator('a')).toHaveAttribute('href', `/growers/report/${rid}`);
   // Read, it is not said again on the next page, and the visit asks once.
   await page.getByRole('navigation').getByRole('link', { name: 'Growers', exact: true }).first().click();
@@ -156,6 +170,22 @@ test('r424b 3: a writer is told once that a report is up, and that one needs a l
   const answered = third.waitForResponse((r) => r.url().endsWith('/api/growers/mine'));
   await third.goto('/plants'); await ready(third); await answered;
   await expect(third.locator('#report-news')).toHaveCount(0);
+});
+
+test('r424b 3b: My plants says a report is with the editor from the start; Growers, drawn before the collection opens, does not and does not move @phone', async ({ page }) => {
+  await page.goto('/growers'); await ready(page); await opened(page);
+  await inject(page, [['setting', 'reports-seen', 'states', { r1: 'waiting', r2: 'live' }], ['setting', 'reports-seen', 'names', { r1: 'Aloe ferox' }]], Date.now() - 86_400_000, 'r424cccccccccccc');
+  await page.goto('/plants'); await ready(page); await opened(page);
+  await expect(page.locator('#report-news')).toHaveText('Your report on Aloe ferox is with the editor.');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.addInitScript(() => {
+    const w = window as unknown as { __tops: number[] }; w.__tops = [];
+    const look = () => { const e = document.querySelector('#how-h, #write-h'); if (e) { const t = Math.round(e.getBoundingClientRect().top + scrollY); if (w.__tops.at(-1) !== t) w.__tops.push(t); } requestAnimationFrame(look); };
+    look();
+  });
+  await page.goto('/growers'); await ready(page); await opened(page);
+  await expect(page.locator('#report-news')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { __tops: number[] }).__tops)).toHaveLength(1);
 });
 
 test('r424b 4: a device that never posted asks nothing', async ({ page }) => {

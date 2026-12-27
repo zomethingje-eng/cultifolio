@@ -26,7 +26,9 @@ round 424, on the same branch, each with its own record.
    reader's: kept as a choice, and the closed section scrolled to, 837 px from the place in the test. The rule now knows its own.
 3. **Compare with three plants.** A night that reads warm took the mark off the whole row. The others are now compared among themselves where two or more are left; the third's cell is
    not shaded and the row names it. With two plants nothing changes.
+   After the reviewer's reply 127: a row left with one figure of three says so, and the rain row leaves out a year that reads high in the same way.
 4. **Compare in the reader's months.** Each moved figure in the two monthly tables says the habitat's own month ("Jul there"), as a species page's table does.
+   After Design's reply 30: where every plant is moved it is said once, under the month's name. The shade of a row that differs is a neutral, no longer cream.
 5. **An older name two species share.** Each row, in the box and on the search's page, says where the species grows wild instead of its cold and rain.
 6. **"Native where you live".** "Congo" gives both countries and opens neither. Two letters are answered. "No exact match yet" stands in place of "No name begins so".
 7. **"Yours" on a genus's page** shows them at the first press. Where none is on that page of the results, the link goes to the collection's box as before.

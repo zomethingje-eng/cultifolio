@@ -47,7 +47,7 @@
   import { fromRecord, heldItems, heldLine, settingAlong, batchAlive, FORM_OPT_IN, type Chip } from './from-record';
   import { WATERS, SUNS, SUN_SETTINGS, type Water, type Sun } from './report';
   import { germinationWords, sizeWords } from './card';
-  import { SEEN, seenOf } from './news';
+  import { SEEN, namesOf, seenOf } from './news';
   import { stoodQuestion } from './stood';
   import { checkReport, LIMITS, REPORT_FORMAT, CAUSES, SETTINGS, RAISED, NEVER, type Report, type Setting, type Raised, type Cause } from './report';
   import { fromFlat, isSet, toFlat, problem as mediumProblem, type Medium } from '$core/medium';
@@ -561,7 +561,7 @@
       const keys = Array.isArray(had) ? (had as string[]) : [];
       if (!keys.includes(species.key)) await collection.put('setting', POSTED, { keys: [...keys, species.key] });
       // Round 424: the state the writer is told on the next screen, so the pages' line of news does not tell it again.
-      if (r.body.rid) await collection.put('setting', SEEN, { states: { ...seenOf(collection.settingRecord(SEEN)), [r.body.rid]: r.body.state ?? 'waiting' } });
+      if (r.body.rid) await collection.put('setting', SEEN, { states: { ...seenOf(collection.settingRecord(SEEN)), [r.body.rid]: r.body.state ?? 'waiting' }, names: { ...namesOf(collection.settingRecord(SEEN)), [r.body.rid]: species.name } });
       // What was set here is written to the plant (GROWERS 38).
       if (plant && isSet(medium)) await collection.put('accession', plant.id, toFlat(medium));
       posted = { state: r.body.state ?? 'waiting', first: !!r.body.first, photo: r.body.photo ?? null, slug: species.slug ?? null, held: r.body.held ?? null };
@@ -608,7 +608,7 @@
   <form class="rform" id="report-form" oninvalidcapture={refused} onsubmit={(e) => { e.preventDefault(); void toPreview(); }}>
     {#if restoredDraft}<p class="small kept" id="r-draft-back">Your draft{restoredDay ? ` from ${restoredDay}` : ''} is back, as you left it. <button class="linkish" type="button" id="r-start-again" onclick={startAgain}>Start again</button></p>{/if}
     <div class="sechead"><span class="eyebrow">{report.basis === 'memory' ? 'From memory' : 'From your record'}</span><span class="faint small">said on the report's face</span></div>
-    {#if !memory && report.basis === 'memory'}<p class="faint small" id="r-why-memory">A report is from your record once {batch ? "the batch's" : "the plant's"} log holds lines on two days or more. The day you got it does not count, nor does a last watering or repotting that an imported sheet brought. What your entry does hold is said as your own record's.</p>{/if}
+    {#if !memory && report.basis === 'memory'}<p class="faint small" id="r-why-memory">A report is from your record once {batch ? "the batch's" : "the plant's"} log holds lines on two days or more. The day you got it does not count, nor does a last watering or repotting that an imported sheet brought. The days your entry does hold are still shown, and said to be from your record.</p>{/if}
     {#if was}<p class="small" id="r-changing">You are changing the report posted on {utcDay(was.posted)}. Posting replaces it at the same address.</p>{/if}
     <div class="memgrid first">
       {#if memory}

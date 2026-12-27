@@ -4,11 +4,18 @@
    * more or a correction. Only where the collection holds a grower's key and a report posted with it, never in the
    * example; asked of the server once a visit, by the request My reports makes: a second page of the visit asks nothing, nor
    * does a page loaded again or gone back to, and nothing is kept to know it by. Any other device draws nothing and asks nothing. Once it has stood on the screen it is not said again, here or on a device that syncs.
+   *
+   * Design's reply 30: the line came once the server had answered and moved the list under it. A collection that knows a
+   * report of its own is with the editor draws the line from the start and says so; the answer changes its words, and the
+   * line keeps the height its longest words take (`data-room`, laid unseen in the same place).
    */
   import { collection } from '$lib/db/open';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { news } from './news-state.svelte';
-  import { SEEN, newsOf, seenOf } from './news';
+  import { SEEN, newsOf, seenOf, settledOf, waitingOf } from './news';
+
+  /** Drawn from the start for a report with the editor: My plants, which is drawn only once the collection opens. Growers is drawn by the server before it, so there the line would itself move the page: it is news alone. */
+  let { waiting = false }: { waiting?: boolean } = $props();
 
   /** The same visit still: this page was loaded again, or come back to. */
   const again = () => ['reload', 'back_forward'].includes((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type ?? '');
@@ -26,8 +33,11 @@
       // Not answered, nothing is said: My reports says why when it is opened.
       if (r?.status !== 200 || !Array.isArray(r.body.reports)) return;
       const said = seenOf(collection.settingRecord(SEEN));
-      news.items = newsOf(r.body.reports as Parameters<typeof newsOf>[0], said);
-      news.states = Object.fromEntries(news.items.map((n) => [n.rid, n.kind === 'up' ? 'live' : 'down']));
+      const mine = r.body.reports as Parameters<typeof newsOf>[0];
+      news.items = newsOf(mine, said);
+      const done = settledOf(mine, collection.settingRecord(SEEN));
+      if (Object.keys(done).length) void collection.put('setting', SEEN, { states: { ...said, ...done } }).catch(() => { /* not kept: read again on the next visit */ });
+      news.states = { ...Object.fromEntries(news.items.map((n) => [n.rid, n.kind === 'up' ? 'live' : 'down'])), ...done };
     })();
   });
 
@@ -44,15 +54,24 @@
     return () => { io.disconnect(); if (news.read) { news.items = []; news.read = false; } };
   });
   const first = $derived(news.items[0]);
+  const waits = $derived(!waiting || PAGE_IN_DEMO || !collection.ready ? [] : waitingOf(collection.settingRecord(SEEN)));
+  /** The longest the line can become while it stands, for a report with the editor; kept once the answer is read, so the line does not shrink on the screen. */
+  let kept: string | undefined;
+  const room = $derived.by(() => (kept = waits.length ? `Your report on ${waits.map((w) => w.species ?? '').sort((a, b) => b.length - a.length)[0]} needs a small correction before it can go up. Correct it` : kept));
+  const allUp = $derived(news.items.every((n) => n.kind === 'up'));
 </script>
 
-{#if first}
-  <p class="small rnews" id="report-news" role="status" bind:this={line}>
-    {#if first.kind === 'up'}Your report on <i>{first.species}</i> is up. <a href={first.href}>See it</a>
-    {:else}Your report on <i>{first.species}</i> needs {first.kind === 'slip' ? 'a small correction' : 'one more line'} before it can go up. <a href={first.href}>{first.kind === 'slip' ? 'Correct it' : 'Add to it'}</a>{/if}{#if news.items.length > 1}{' '}<a href="/growers/mine">{news.items.length - 1} more in My reports</a>{/if}
-  </p>
+{#if first || waits.length}
+  <p class="small rnews" id="report-news" role="status" data-room={room} bind:this={line}><span>
+    {#if news.items.length > 1}{#if allUp}{news.items.length} reports are up.{:else}There is news of {news.items.length} of your reports.{/if} <a href="/growers/mine">See them</a>
+    {:else if !first}{#if waits.length > 1}{waits.length} of your reports are with the editor.{:else}Your report{#if waits[0].species}{' '}on <i>{waits[0].species}</i>{/if} is with the editor.{/if}
+    {:else if first.kind === 'up'}Your report on <i>{first.species}</i> is up. <a href={first.href}>See it</a>
+    {:else}Your report on <i>{first.species}</i> needs {first.kind === 'slip' ? 'a small correction' : 'one more line'} before it can go up. <a href={first.href}>{first.kind === 'slip' ? 'Correct it' : 'Add to it'}</a>{/if}
+  </span></p>
 {/if}
 
 <style>
-  .rnews { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+  .rnews { display: grid; align-items: center; margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+  .rnews > span, .rnews[data-room]::after { grid-area: 1 / 1; min-width: 0; overflow-wrap: anywhere; }
+  .rnews[data-room]::after { content: attr(data-room); visibility: hidden; }
 </style>

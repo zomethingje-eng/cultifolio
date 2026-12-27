@@ -106,4 +106,4 @@ export function frostWording(ex: { frostDaysPerYear: number; frostNights?: numbe
 }
 
 /** Which of a row's figures read warm: why Compare does not mark it (round 409; the reviewer's reply 107). `of` counts the row's figures. */
-export const readWarmIn = (n: number, of: number): string => `${n === 1 ? 'one of these reads' : n < of ? 'some of these read' : of === 2 ? 'both of these read' : 'all of these read'} warm`;
+export const readWarmIn = (n: number, of: number, word: 'warm' | 'high' = 'warm'): string => `${n === 1 ? 'one of these reads' : n < of ? 'some of these read' : of === 2 ? 'both of these read' : 'all of these read'} ${word}`;

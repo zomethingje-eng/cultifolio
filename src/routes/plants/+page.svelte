@@ -564,7 +564,7 @@
   {#if !firstVisit}<a class="btn pri" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add a plant</a>{/if}
   <PlantsMenu />
 </PageHead>
-<ReportNews />
+<ReportNews waiting />
 <!-- Round 274 (UX-5 6.1): one line to Today, only when Today has something to look at, counted as Today counts it. -->
 {#if look}<a class="tline" id="look-today" href="/today"><span><b>{look.n} to look at today</b> · {lookWhere(look, (id) => collection.location(id)?.name ?? collection.locationName(id))}</span><span class="arr" aria-hidden="true">→</span></a>{/if}
 {#if side}

@@ -21,7 +21,7 @@ const MINE = 'In your months, northern hemisphere.', OWN = "In each habitat's ow
 const who = (page: Page) => page.getByRole('group', { name: 'Whose months' });
 /** The months' figures as the two tables hold them: Copiapoa's days, its rain, Astrophytum's days, its rain. */
 const drawn = (page: Page) => page.evaluate(() => {
-  const col = (t: Element, n: number) => [...t.querySelectorAll('tbody tr')].map((r) => r.querySelectorAll('td')[n].textContent!.trim());
+  const col = (t: Element, n: number) => [...t.querySelectorAll('tbody tr')].map((r) => { const d = r.querySelectorAll('td')[n].cloneNode(true) as Element; d.querySelector('.pp')?.remove(); return d.textContent!.trim(); }); // the figure, without round 422's "Jul there"
   const [year, rain] = [...document.querySelectorAll('.overtable table')];
   return [col(year, 0), col(rain, 0), col(year, 2), col(rain, 1)];
 });

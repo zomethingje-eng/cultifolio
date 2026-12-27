@@ -17,6 +17,9 @@
  * recorded" or "Recorded by one grower" told a reader nothing, and there were up to six of them. What is left out stands
  * in the reports, and one line says how many reports, growers and losses there are.
  *
+ * The reviewer's reply 127: no part of a count that one grower alone gave is said either ("on a windowsill 1"), since the line
+ * under the counts says each is shown only where two growers or more recorded it.
+ *
  * Round 187 (the review hand-off's 65.9): no tile headlines a tie (three reports in three settings gave "In a greenhouse
  * and under lights and on a windowsill, 1 of 3"): a tie is said as one, and a value held by one report alone is never
  * the headline. Watered and Medium count living plants, the lost counted apart, so a medium that rotted seedlings is not
@@ -90,6 +93,10 @@ function lead<T extends string>(counts: Array<Counted<T>>, what: string): { top:
   return { top: counts[0] };
 }
 const byOf = (ps: readonly Posted[]) => new Set(ps.map((p) => p.grower)).size;
+/** The parts of a count that two growers or more give. */
+const shared = <T,>(cs: Array<Counted<T>>) => cs.filter((c) => c.by >= 2);
+/** The lost plants counted apart from a figure: none said where they are one grower's. */
+const apart = (ps: readonly Posted[]) => (byOf(ps) >= 2 ? ps.length : 0);
 /** Said in place of a figure where one grower alone gives the field. */
 export const ONE_GROWER = 'recorded by one grower';
 /** Round 411: the least and the most of several reports: "2 to 10 times a year", "3 to 8 years"; one figure where they are the same. */
@@ -113,26 +120,26 @@ export function counts(posted: readonly Posted[]): { reports: number; growers: n
   const all = posted.map((p) => p.report);
   const n = all.length;
   const alive = posted.filter((p) => p.report.status.state === 'alive');
-  const lostOnes = all.filter((r) => r.status.state === 'lost');
+  const lostOnes = posted.filter((p) => p.report.status.state === 'lost');
   /** What a tile says of its growers: the count, and in place of a figure the words where one gives it. */
   const held = (ps: readonly Posted[]) => { const g = byOf(ps); return { holding: ps.length, growers: g, basis: basisOf(ps.map((p) => p.report)), ...(g === 1 ? { note: ONE_GROWER } : {}) }; };
   const tiles: Tile[] = [];
 
   const st = tally(posted.map((p) => [p.report.setting, p.grower] as const));
   const sl = lead(st, 'setting');
-  tiles.push({ name: 'Setting', drawn: st[0]?.by >= 2, value: sl.top ? settingLabel(sl.top.k) : null, ...held(posted), ...(sl.top ? { leadBy: sl.top.by } : { note: sl.note }), of: n, under: st.map((c) => ({ label: settingLabel(c.k), n: c.n })) });
+  tiles.push({ name: 'Setting', drawn: st[0]?.by >= 2, value: sl.top ? settingLabel(sl.top.k) : null, ...held(posted), ...(sl.top ? { leadBy: sl.top.by } : { note: sl.note }), of: n, under: shared(st).map((c) => ({ label: settingLabel(c.k), n: c.n })) });
 
   const med = alive.filter((p) => p.report.medium);
   const steps = tally(med.map((p) => [p.report.medium!.step, p.grower] as const));
   const ml = lead(steps, 'medium');
   const parts = tally(med.flatMap((p) => [...new Set(p.report.medium!.parts ?? [])].map((x) => [x, p.grower] as const)));
   const partTop = parts[0] && parts[0].by >= 2 && parts[1]?.by !== parts[0].by ? [parts[0]] : [];
-  tiles.push({ name: 'Medium', drawn: steps[0]?.by >= 2 || partTop.length > 0, value: ml.top ? STEP_LABEL[ml.top.k] ?? ml.top.k : null, ...(ml.top ? { leadBy: ml.top.by } : ml.note ? { note: ml.note } : {}), ...held(med), of: alive.length, under: byOf(med) < 2 ? [] : [...steps.map((c) => ({ label: STEP_LABEL[c.k] ?? c.k, n: c.n })), ...partTop.map((p) => ({ label: `${p.k} named`, n: p.n }))], lostApart: lostOnes.filter((r) => r.medium).length });
+  tiles.push({ name: 'Medium', drawn: steps[0]?.by >= 2 || partTop.length > 0, value: ml.top ? STEP_LABEL[ml.top.k] ?? ml.top.k : null, ...(ml.top ? { leadBy: ml.top.by } : ml.note ? { note: ml.note } : {}), ...held(med), of: alive.length, under: byOf(med) < 2 ? [] : [...shared(steps).map((c) => ({ label: STEP_LABEL[c.k] ?? c.k, n: c.n })), ...partTop.map((p) => ({ label: `${p.k} named`, n: p.n }))], lostApart: apart(lostOnes.filter((p) => p.report.medium)) });
 
   const watP = alive.filter((p) => perYear(p.report) != null);
   const wat = watP.map((p) => perYear(p.report)!);
   const watOk = byOf(watP) >= 2;
-  tiles.push({ name: 'Watered', drawn: watOk, value: watOk ? timesRange(wat) : null, ...held(watP), of: alive.length, under: [], extra: watOk ? { min: Math.min(...wat), max: Math.max(...wat) } : undefined, lostApart: lostOnes.filter((r) => perYear(r) != null).length });
+  tiles.push({ name: 'Watered', drawn: watOk, value: watOk ? timesRange(wat) : null, ...held(watP), of: alive.length, under: [], extra: watOk ? { min: Math.min(...wat), max: Math.max(...wat) } : undefined, lostApart: apart(lostOnes.filter((p) => perYear(p.report) != null)) });
 
   const heldP = posted.filter((p) => heldMonths(p.report) != null);
   tiles.push({ name: 'Longest held', drawn: byOf(heldP) >= 2, value: byOf(heldP) >= 2 ? Math.max(...heldP.map((p) => heldMonths(p.report)!)) : null, ...held(heldP), of: n, under: [] });
@@ -152,13 +159,14 @@ export function counts(posted: readonly Posted[]): { reports: number; growers: n
   // Every report says whether its plant was lost, so this one counts them all; `growers` is how many lost one.
   const lost = posted.filter((p) => p.report.kind === 'loss');
   const causes = tally(lost.map((p) => [causeLabel(p.report.cause), p.grower] as const));
-  tiles.push({ name: 'Lost', drawn: byOf(lost) >= 2, value: lost.length, holding: n, growers: byOf(lost), of: n, under: causes.map((c) => ({ label: c.k, n: c.n })), basis: basisOf(lost.map((p) => p.report)) });
+  tiles.push({ name: 'Lost', drawn: byOf(lost) >= 2, value: lost.length, holding: n, growers: byOf(lost), of: n, under: shared(causes).map((c) => ({ label: c.k, n: c.n })), basis: basisOf(lost.map((p) => p.report)) });
 
   // Round 187 (65.1): up of sown across the sowings whose reports say both; a count across growers that says how many.
   const germP = posted.filter((p) => p.report.germination?.up != null && p.report.germination?.sown != null);
   const germ = germP.map((p) => p.report), germOk = byOf(germP) >= 2;
   const up = germ.reduce((a, r) => a + r.germination!.up!, 0), sown = germ.reduce((a, r) => a + r.germination!.sown!, 0);
-  const firsts = germ.map((r) => r.germination!.firstDay).filter((x): x is number => x != null);
+  const firstP = germP.filter((p) => p.report.germination!.firstDay != null);
+  const firsts = byOf(firstP) >= 2 ? firstP.map((p) => p.report.germination!.firstDay!) : [];
   tiles.push({ name: 'Germination', drawn: germOk, value: germOk ? up : null, ...held(germP), of: all.filter((r) => r.subject === 'batch').length, under: [], extra: germOk ? { up, sown, sowings: germ.length, ...(firsts.length ? { firstMin: Math.min(...firsts), firstMax: Math.max(...firsts) } : {}) } : undefined });
 
   // Round 187 (65.9): the age at first flowering of plants raised from seed, the least and the most of those that say it.

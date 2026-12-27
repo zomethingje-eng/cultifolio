@@ -12,6 +12,7 @@
    */
   import { collection } from '$lib/db/open';
   import { SLIP, sentBack } from './slip';
+  import { SEEN, seenOf } from './news';
   import { myReports, withdrawReport } from './client';
   import { toast } from '$lib/ui/toast.svelte';
   import { lossAnswered } from './moments';
@@ -49,6 +50,8 @@
     confirm = false;
     if (!r || r.status !== 200) { toast.show(r?.body.error ?? 'Not withdrawn: no connection.'); return; }
     toast.show('Withdrawn: its address now says so.');
+    // Design's reply 30: the line of news no longer says it is with the editor.
+    void collection.put('setting', SEEN, { states: { ...seenOf(collection.settingRecord(SEEN)), [rid]: 'withdrawn' } }).catch(() => { /* the next visit's answer says it */ });
     await read();
   }
 </script>

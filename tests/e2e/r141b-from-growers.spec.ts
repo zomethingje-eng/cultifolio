@@ -130,7 +130,7 @@ test('r141b 3: three or more: the tiles say what they count; a withdrawn address
   // Round 413: a tile needs two growers; one grower's coldest night stands in that grower's report.
   // Round 424: and is not drawn without them; the one loss is in the line of counts.
   await expect(page.locator('#tile-coldest, #tile-lost, #tile-medium')).toHaveCount(0);
-  await expect(page.locator('#growers-tally')).toHaveText('3 reports from 3 growers, 1 lost');
+  await expect(page.locator('#growers-tally')).toHaveText('3 reports from 3 growers, 1 plant lost');
   await expect(page.locator('#growers-card .gthree li b')).toHaveText([/by Sample Grower (One|Two)$/, /by Sample Grower (One|Two)$/, /by Sample Grower Three$/]);
   expect(await page.locator('#growers-tiles').evaluate((t) => [...document.querySelectorAll('.growers .rc')].every((c) => !!(c.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)))).toBe(true);
   await expect(tiles).toContainText('1 from memory'); // the loss, from memory, counted apart under the tiles that hold it

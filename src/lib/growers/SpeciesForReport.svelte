@@ -111,13 +111,12 @@
 </script>
 
 <form class="frommem" id="growers-memory" onsubmit={submit}>
-  <label class="field"><span>Or from memory, for a plant you grew: its name, everyday or botanical</span>
+  <label class="field"><span>Or from memory, for a plant you grow or grew: its name, everyday or botanical</span>
     <input id="growers-species" type="text" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Jade plant" bind:value={q}
       role="combobox" aria-autocomplete="list" aria-expanded={rows.length > 0} aria-controls="growers-species-list" aria-activedescendant={active >= 0 ? `growers-sp-${active}` : undefined} aria-describedby={note ? 'growers-species-msg' : undefined}
       oninput={() => { going = false; ask(q); }} {onkeydown} /></label>
-  <button class="btn" type="submit">Write from memory</button>
-</form>
-{#if note}<p class="small" role="status" id="growers-species-msg">{note}{#if none}{' '}<a href="/search?q={encodeURIComponent(answered?.trim() ?? '')}" class="hit">Search for it ›</a>{/if}</p>{/if}
+  <!-- Design's reply 30: what answers the box stands straight under it, and the button after it, not between the two. -->
+  <div class="answers">{#if note}<p class="small" role="status" id="growers-species-msg">{note}{#if none}{' '}<a href="/search?q={encodeURIComponent(answered?.trim() ?? '')}" class="hit">Search for it ›</a>{/if}</p>{/if}
 <span class="sr" role="status">{status}</span>
 <div id="growers-species-list" class="splist" role="listbox" aria-label="Plants of that name" hidden={!rows.length}>
   {#if heading}<div class="gh small" role="presentation">{heading}</div>{/if}
@@ -125,14 +124,24 @@
     {@const s = said(h)}
     <a id="growers-sp-{i}" role="option" aria-selected={i === active} tabindex="-1" href={href(h)} data-slug={h.slug} onmousemove={() => (active = i)}><i>{h.name}</i>{#if s.name || s.sub}<span class="small">{#if s.name}<b>{s.name}</b>{s.sub ? ' · ' : ''}{/if}{s.sub}</span>{/if}</a>
   {/each}
-</div>
+</div></div>
+  <button class="btn" type="submit">Write from memory</button>
+</form>
 
 <style>
-  .frommem { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin: 8px 0; }
-  .frommem .field { flex: 1 1 16rem; margin: 0; }
-  .frommem .btn { min-height: 48px; }
+  .frommem { display: grid; column-gap: 12px; margin: 8px 0; justify-items: start; }
+  .frommem .field, .answers { width: 100%; min-width: 0; margin: 0; }
+  .answers p { margin: 8px 0 0; }
+  .frommem .btn { min-height: 48px; margin-top: 8px; }
+  /* Wide, the button stands beside the box, on its line; the answers under both. */
+  @media (min-width: 480px) {
+    .frommem { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+    .frommem .field { grid-area: 1 / 1; }
+    .frommem .btn { grid-area: 1 / 2; margin-top: 0; }
+    .answers { grid-area: 2 / 1 / auto / span 2; }
+  }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .splist { border: 1px solid var(--rule); border-radius: var(--r-sm); margin: 0 0 12px; padding: 4px 0; }
+  .splist { border: 1px solid var(--rule); border-radius: var(--r-sm); margin: 6px 0 0; padding: 4px 0; }
   .splist[hidden] { display: none; }
   .gh { padding: 4px 12px 2px; font-weight: 600; color: var(--ink3); }
   .splist a { display: grid; gap: 1px; align-content: center; min-height: 44px; padding: 6px 12px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }

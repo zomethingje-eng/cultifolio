@@ -94,6 +94,6 @@ describe('r404c 4: Compare', () => {
     expect(cold(await rows([sea, { ...sea, key: 'k1', slug: 'b-b' }])).some((r) => r.t.includes('Not marked'))).toBe(false);
     const sea2 = as(OTHER, { landFraction: 0.5 });
     expect(cold(await rows([sea, sea2])).some((r) => r.t.includes('Not marked as differing: both of these read warm.'))).toBe(true); // "some of these" until round 409 (the reviewer's reply 107)
-    expect(cold(await rows([sea, sea2, { ...as(OTHER, { landFraction: 1 }), key: 'k3', slug: 'c-c', name: { ...full.name, scientific: 'Cus cus' } }])).some((r) => r.t.includes('Not marked as differing: some of these read warm.'))).toBe(true);
+    expect(cold(await rows([sea, sea2, { ...as(OTHER, { landFraction: 1 }), key: 'k3', slug: 'c-c', name: { ...full.name, scientific: 'Cus cus' } }])).some((r) => /Not compared: only one figure is left without .+ and .+, which read warm\./.test(r.t))).toBe(true);
   }, 240_000);
 });
