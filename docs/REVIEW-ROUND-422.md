@@ -14,3 +14,27 @@ again; of the 128 the first count gave, 46 go and 82 stay rounded, and three mor
 ## Round 421, live
 
 Live since 03:52 UTC on 27 December 2026 (10:52 pm Eastern on the 26th): main 307362af, version f5d48461, live check 27 of 27. GitHub's strict pass had 18 jobs and no retry.
+
+## The pages, from the fourth outside reviews (27 December 2026)
+
+Two outside reviewers read round 420 as it was live. Both say the site is ready to announce. The owner said yes to what follows; the import is round 423, the growers' reports
+round 424, on the same branch.
+
+1. **The link to growers' reports, on a phone.** `#growers-quiet` had no scroll margin: on the live site it stopped at 61 px, under the row of sections, and the reader's own private
+   note led the screen. It now stands clear of both bars, and the row marks From growers, not Cultivation.
+2. **Back in the lower half of a species page.** The page closes its sections itself on a phone, and the browser sends that toggle later than the rule waited for. It was taken for the
+   reader's: kept as a choice, and the closed section scrolled to, 837 px from the place in the test. The rule now knows its own.
+3. **Compare with three plants.** A night that reads warm took the mark off the whole row. The others are now compared among themselves where two or more are left; the third's cell is
+   not shaded and the row names it. With two plants nothing changes.
+4. **Compare in the reader's months.** Each moved figure in the two monthly tables says the habitat's own month ("Jul there"), as a species page's table does.
+5. **An older name two species share.** Each row, in the box and on the search's page, says where the species grows wild instead of its cold and rain.
+6. **"Native where you live".** "Congo" gives both countries and opens neither. Two letters are answered. "No exact match yet" stands in place of "No name begins so".
+7. **"Yours" on a genus's page** shows them at the first press. Where none is on that page of the results, the link goes to the collection's box as before.
+8. **The front page's plant** says its own rain before the rule on rainy seasons.
+9. **A rounded page with nothing to plot** no longer says that its points and marker are rounded. Found while the daily run's marks were read on the live site.
+
+Back was wrong in Safari's engine for a second reason: that engine moves the page itself as a part is drawn above, and the hold took that for the reader's scroll and let go. The two are told apart by
+what is in view, which the browser keeps where it stood and a reader moves. Repeated 20 times in five browsers at once: 100 of 100.
+
+Left as they are: filters for growers' reports, until there are enough to filter; the frost bar; the habitat chart's place; Cloudflare's check. Three questions went to Design: a flora's words
+higher on the page, two kinds of cold on neighbouring tiles, and the name "Care groups".

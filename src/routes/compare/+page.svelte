@@ -138,6 +138,13 @@
   // monthly medians added (round sixty-three; REVIEW-TRIAGE-61), as the nights are.
   const rainKinds = $derived(new Set(cols.filter((c) => c.rainYr).map((c) => (c.rainYr!.cells ? 'cells' : 'months'))));
   const spread = (xs: Array<number | null>) => { const v = xs.filter((x): x is number => x != null); return v.length > 1 ? Math.max(...v) - Math.min(...v) : 0; };
+  /**
+   * Round 422 (the fourth outside review): a third plant whose night reads warm took the mark off two that could be compared. With
+   * three plants, the figures that do not read warm are compared among themselves where there are two of them, and the row says
+   * which plant is left out. With two plants, one reading warm, there is no pair to compare, as before.
+   */
+  const sound = $derived(cols.map((c) => !(c.ex && isPartSea(c.land))));
+  const kept2 = <T,>(xs: readonly T[]) => xs.filter((_, i) => sound[i]);
   /** Of a cold row's own figures, how many are read in a weather cell part sea (round 409; the reviewer's reply 107: one, some, both or all). */
   const seaIn = (key: string) => {
     const has = cols.filter((c, i) => (key === 'cold' ? coldOf(c) != null : key === 'cold-typical' ? pairCols[i]?.coldTypical != null : pairCols[i]?.coldRecord != null));
@@ -150,11 +157,22 @@
     'cold-record': spread(pairCols.map((p) => p?.coldRecord ?? null)) > 2
   });
   /** Round 376 (the reviewer's reply 92): a night read in a weather cell part sea reads too mild, so its rows are not marked; round 404: a row that would be says why. */
-  const unmarked = (key: string) => key in coldApart && !!coldApart[key as keyof typeof coldApart] && seaIn(key).n > 0;
+  const unmarked = (key: string) => key in coldApart && !!coldApart[key as keyof typeof coldApart] && seaIn(key).n > 0 && !pairLeft(key);
+  /** The sound figures of a row, compared without those that read warm: whether two or more are left, and whether they differ. */
+  const pairLeft = (key: string) => key in coldApart && seaIn(key).n > 0 && seaIn(key).of - seaIn(key).n > 1;
+  const soundApart = $derived({
+    cold: coldKinds.size === 1 && spread(kept2(cols).map(coldOf)) > 2,
+    'cold-typical': spansApart(kept2(pairCols).flatMap((p) => (p?.coldIsMean && p.coldTypical != null ? [{ meanC: p.coldTypical, a: p.alike }] : []))),
+    'cold-record': spread(kept2(pairCols).map((p) => p?.coldRecord ?? null)) > 2
+  });
+  /** Who is left out of a marked row, by name: "Compared without Copiapoa cinerea, which reads warm." */
+  const leftNames = (key: string) => (pairLeft(key) && differs[key as keyof typeof differs] ? cols.filter((_, i) => !sound[i]).map((c) => c.d.name.scientific) : []);
+  /** A cell of a marked row that the mark does not count. */
+  const leftOut = (key: string, i: number) => pairLeft(key) && !sound[i];
   const differs = $derived({
-    cold: coldApart.cold && !seaIn('cold').n,
-    'cold-typical': coldApart['cold-typical'] && !seaIn('cold-typical').n,
-    'cold-record': coldApart['cold-record'] && !seaIn('cold-record').n,
+    cold: pairLeft('cold') ? soundApart.cold : coldApart.cold && !seaIn('cold').n,
+    'cold-typical': pairLeft('cold-typical') ? soundApart['cold-typical'] : coldApart['cold-typical'] && !seaIn('cold-typical').n,
+    'cold-record': pairLeft('cold-record') ? soundApart['cold-record'] : coldApart['cold-record'] && !seaIn('cold-record').n,
     'warm-high': spread(cols.map((c) => c.hot?.v ?? null)) > 2,
     rain: (() => { const v = cols.map((c) => c.rainYr?.mm ?? null).filter((x): x is number => x != null); return v.length > 1 && rainKinds.size === 1 && Math.max(...v) > 1.25 * Math.min(...v) + 10; })(),
     light: spread(cols.map((c) => c.dli?.hi ?? null)) > 5
@@ -162,6 +180,7 @@
 
   /** Round 370 (Design's reply 6): how each leading figure is read, opened from its row; the older rows that gave the same figure again are gone. */
   type C = (typeof cols)[number];
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   /**
    * Round 371 (the reviewer's reply 81): the year the rain rule uses, the twelve monthly medians added, is said here, in the
    * rain row's working, where it is not the row's own figure; the older Rain and Seasons rows say no second total.
@@ -269,6 +288,8 @@
 <SiteHead title={cols.length ? `Compare ${cols.map((c) => c.d.name.scientific).join(' · ')}` : 'Compare species'} path="/compare" robots="noindex" description="Up to three species side by side: each species page's own habitat figures next to each other, each with its source, and no verdict drawn." />
 
 {#snippet mark(shape: number, x: number, y: number, fill: string, r: number)}{#if shape === 0}<circle cx={x} cy={y} {r} {fill} />{:else if shape === 1}<rect x={x - r} y={y - r} width={2 * r} height={2 * r} {fill} />{:else}<path d="M{x} {y - r - 1}L{x + r + 1} {y + r}L{x - r - 1} {y + r}Z" {fill} />{/if}{/snippet}
+<!-- Round 422: in the reader's months, a moved plant's figure says the habitat's own month, as its page's table does. -->
+{#snippet there(c: C, k: number)}{#if c.by}<span class="pp"><span class="visually-hidden">, </span>{MON[(k + 6) % 12]} there</span>{/if}{/snippet}
 {#snippet italics(xs: string[])}{#each xs as x, i (x)}{i ? ' and ' : ''}<i>{x}</i>{/each}{/snippet}
 <PageHead title="Side by side" places={false} sub="Each page's own figures side by side, each with its source. No verdict is given." />
 {#if data.missing.length}<p class="notice">Not in the reference: {data.missing.join(', ')}.</p>{/if}
@@ -337,19 +358,19 @@
          rules, and holds the working of the older row that gave the same figure again, which is gone. -->
     <!-- Round 409 (Design's reply 23): what a row's figures need said stands on its own line under its heading, a sentence each;
          in the heading the notes ran on from the source and from each other. -->
-    {#snippet notes(span: boolean, warm: string, kinds: boolean)}{#if span || warm || kinds}<span class="notes">{#if span}Under each figure: what its typical places read.{/if}{#if warm}{' '}Not marked as differing: {warm}.{/if}{#if kinds}{' '}Figures of different kinds, not compared.{/if}</span>{/if}{/snippet}
+    {#snippet notes(span: boolean, warm: string, kinds: boolean, out: string[])}{#if span || warm || kinds || out.length}<span class="notes">{#if span}Under each figure: what its typical places read.{/if}{#if warm}{' '}Not marked as differing: {warm}.{/if}{#if out.length}{' '}Compared without {@render italics(out)}, which reads warm.{/if}{#if kinds}{' '}Figures of different kinds, not compared.{/if}</span>{/if}{/snippet}
     {#each PAIR_ROWS as r (r.key)}
       {@const works = cols.map((c) => ({ c, t: working(r.key, c) })).filter((x) => x.t)}
       <div class="row pairrow {r.cls}" class:differs={differs[r.key]} role="row">
-        <div class="rowlab" role="rowheader"><span class="rl">{r.label}</span> <span class="tail"><span class="src">· {r.src}</span>{#if differs[r.key]}<span class="dif">differs</span>{/if}{#if works.length}{' '}<details class="work"><summary class="hit">Working<span class="visually-hidden">: {r.label}</span></summary>{#each works as x (x.c.d.key)}<p><i>{x.c.d.name.scientific}</i>: {x.t}.</p>{/each}</details>{/if}</span>{@render notes(r.key === 'cold-typical' && pairCols.some((p) => spanOf(p?.alike)), !differs[r.key] && unmarked(r.key) ? readWarmIn(seaIn(r.key).n, seaIn(r.key).of) : '', !differs[r.key] && !unmarked(r.key) && r.key === 'rain' && rainKinds.size > 1)}</div>
-        {#each pairCols as p, i (cols[i].d.key)}{@const v = p ? r.cell(p, u) : null}<div class="cell fig" role="cell">{#if v}<b>{v}</b>{#if r.key === 'cold-typical' && p?.coldIsMean}{@const s = spanOf(p.alike)}<span class="alk">{p.seaLand != null ? readsWarm(p.seaLand) : s ? spanText(s, p.coldTypical, u) : cardLine(p.alike, u)}</span>{:else if r.key === 'cold-record' && p?.seaLand != null}<span class="alk">{readsWarm(p.seaLand)}</span>{:else if r.key === 'rain' && p?.rainHigh}<span class="alk">{HIGH_CARD}</span>{/if}{#if cols[i].few}<span class="alk few">{cols[i].few}</span>{/if}{:else}<span class="muted small">{p ? r.none : climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
+        <div class="rowlab" role="rowheader"><span class="rl">{r.label}</span> <span class="tail"><span class="src">· {r.src}</span>{#if differs[r.key]}<span class="dif">differs</span>{/if}{#if works.length}{' '}<details class="work"><summary class="hit">Working<span class="visually-hidden">: {r.label}</span></summary>{#each works as x (x.c.d.key)}<p><i>{x.c.d.name.scientific}</i>: {x.t}.</p>{/each}</details>{/if}</span>{@render notes(r.key === 'cold-typical' && pairCols.some((p) => spanOf(p?.alike)), !differs[r.key] && unmarked(r.key) ? readWarmIn(seaIn(r.key).n, seaIn(r.key).of) : '', !differs[r.key] && !unmarked(r.key) && r.key === 'rain' && rainKinds.size > 1, leftNames(r.key))}</div>
+        {#each pairCols as p, i (cols[i].d.key)}{@const v = p ? r.cell(p, u) : null}<div class="cell fig" class:out={leftOut(r.key, i)} role="cell">{#if v}<b>{v}</b>{#if r.key === 'cold-typical' && p?.coldIsMean}{@const s = spanOf(p.alike)}<span class="alk">{p.seaLand != null ? readsWarm(p.seaLand) : s ? spanText(s, p.coldTypical, u) : cardLine(p.alike, u)}</span>{:else if r.key === 'cold-record' && p?.seaLand != null}<span class="alk">{readsWarm(p.seaLand)}</span>{:else if r.key === 'rain' && p?.rainHigh}<span class="alk">{HIGH_CARD}</span>{/if}{#if cols[i].few}<span class="alk few">{cols[i].few}</span>{/if}{:else}<span class="muted small">{p ? r.none : climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
       </div>
     {/each}
     <!-- "not used", not "set aside": what it means (round fifty-eight; the accessibility review). -->
     <div class="row" class:differs={differs.cold} role="row">
       <!-- The figure's own name, as on the species page's glance row (round sixty-one; visitor 1). -->
-      <div class="rowlab" role="rowheader">{coldKinds.has('mean') ? (coldKinds.has('night') ? 'Cold floor (1 night in 100), or coldest month, mean nightly low' : 'Coldest month, mean nightly low') : 'Cold floor (1 night in 100)'}{#if differs.cold}<span class="dif">differs</span>{/if}{@render notes(false, !differs.cold && unmarked('cold') ? readWarmIn(seaIn('cold').n, seaIn('cold').of) : '', !differs.cold && !unmarked('cold') && coldKinds.size > 1)}</div>
-      {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if c.ex}<b>{temp(c.ex.minP01, u, 1)}</b><span>cold floor, 1 night in 100 colder at a typical spot in the range (NASA POWER)</span>{#if isPartSea(c.land)}<span class="alk">{readsWarm(c.land!)}</span>{/if}{#if c.few}<span class="alk few">{c.few}</span>{/if}{:else if c.cold}<b>{temp(c.cold.v, u, 1)}</b><span>coldest month's mean nightly low, {c.cold.mo} (CHELSA), not a floor; {extremesWhyTag(c.d.climate.status === 'ok' ? c.d.climate.extremesStatus : null, c.d.climate.status === 'ok' && c.d.climate.extremesLapse ? lapseCause({ months: c.d.climate.months, extremes: c.d.climate.extremesLapse }) : null, u)}</span>{#if c.few}<span class="alk few">{c.few}</span>{/if}{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
+      <div class="rowlab" role="rowheader">{coldKinds.has('mean') ? (coldKinds.has('night') ? 'Cold floor (1 night in 100), or coldest month, mean nightly low' : 'Coldest month, mean nightly low') : 'Cold floor (1 night in 100)'}{#if differs.cold}<span class="dif">differs</span>{/if}{@render notes(false, !differs.cold && unmarked('cold') ? readWarmIn(seaIn('cold').n, seaIn('cold').of) : '', !differs.cold && !unmarked('cold') && coldKinds.size > 1, leftNames('cold'))}</div>
+      {#each cols as c, i (c.d.key)}<div class="cell fig" class:out={leftOut('cold', i)} role="cell">{#if c.ex}<b>{temp(c.ex.minP01, u, 1)}</b><span>cold floor, 1 night in 100 colder at a typical spot in the range (NASA POWER)</span>{#if isPartSea(c.land)}<span class="alk">{readsWarm(c.land!)}</span>{/if}{#if c.few}<span class="alk few">{c.few}</span>{/if}{:else if c.cold}<b>{temp(c.cold.v, u, 1)}</b><span>coldest month's mean nightly low, {c.cold.mo} (CHELSA), not a floor; {extremesWhyTag(c.d.climate.status === 'ok' ? c.d.climate.extremesStatus : null, c.d.climate.status === 'ok' && c.d.climate.extremesLapse ? lapseCause({ months: c.d.climate.months, extremes: c.d.climate.extremesLapse }) : null, u)}</span>{#if c.few}<span class="alk few">{c.few}</span>{/if}{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
     </div>
     <!-- Round 396 (the outside review's C 29): how high, and from how many records. -->
     <div class="row factrow" role="row">
@@ -429,8 +450,8 @@
         <caption class="small muted">Each month's median across the habitat's grid cells (CHELSA V2.1, 1981–2010), as on its page. {calendar}</caption>
         <thead><tr><th scope="col">Month</th>{#each overlay.lines as l (l.c.d.key)}<th scope="col"><i>{shortName(l.c.d.name.scientific)}</i> high</th><th scope="col"><i>{shortName(l.c.d.name.scientific)}</i> low</th>{/each}</tr></thead>
         <tbody>
-          {#each ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as m, k (k)}
-            <tr><th scope="row">{m}</th>{#each overlay.lines as l (l.c.d.key)}<td>{temp(l.months[k].tmax, u, 0)}</td><td>{temp(l.months[k].tmin, u, 0)}</td>{/each}</tr>
+          {#each MON as m, k (k)}
+            <tr><th scope="row">{m}</th>{#each overlay.lines as l (l.c.d.key)}<td>{temp(l.months[k].tmax, u, 0)}{@render there(l.c, k)}</td><td>{temp(l.months[k].tmin, u, 0)}</td>{/each}</tr>
           {/each}
         </tbody>
       </table>
@@ -457,14 +478,14 @@
         <caption class="small muted">Each month's median across the habitat's grid cells (CHELSA V2.1, 1981–2010), as on its page. Added up they need not be the year's rain above, which is the median of the cells' own years where the page has one. {calendar}</caption>
         <thead><tr><th scope="col">Month</th>{#each wet.lines as l (l.c.d.key)}<th scope="col"><i>{shortName(l.c.d.name.scientific)}</i></th>{/each}</tr></thead>
         <tbody>
-          {#each ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as m, k (k)}
-            <tr><th scope="row">{m}</th>{#each wet.lines as l (l.c.d.key)}<td>{rain(l.months[k].precipMm, u)}</td>{/each}</tr>
+          {#each MON as m, k (k)}
+            <tr><th scope="row">{m}</th>{#each wet.lines as l (l.c.d.key)}<td>{rain(l.months[k].precipMm, u)}{@render there(l.c, k)}</td>{/each}</tr>
           {/each}
         </tbody>
       </table>
     </div></details>
   {/if}
-  <p class="small muted" style="margin-top: 14px">Each figure is the species page's own, with the same source. The sheet lines are the cards' one-line forms. A row marked "differs" is shaded by a fixed rule, not a verdict. Cold: the average coldest nights are more than {ruleDeltaT(2, u)} apart, and the ranges their typical places read do not overlap; the lowest nights on record, or the cold floors where they are figures of one kind, are more than {ruleDeltaT(2, u)} apart. The lowest night on record and the cold floor are read at the place shown alone, and are marked by their figures alone. A cold row is never marked where a figure in it reads warm. Heat: the warmest months' typical daily highs are more than {ruleDeltaT(2, u)} apart. Rain: the larger year is more than a quarter above the smaller, and by more than {ruleRain(10, u)}, where both are read the same way. Light: the brightest months are more than 5 DLI apart. Open a column's page for the spans, the cells and the evidence.</p>
+  <p class="small muted" style="margin-top: 14px">Each figure is the species page's own, with the same source. The sheet lines are the cards' one-line forms. A row marked "differs" is shaded by a fixed rule, not a verdict. Cold: the average coldest nights are more than {ruleDeltaT(2, u)} apart, and the ranges their typical places read do not overlap; the lowest nights on record, or the cold floors where they are figures of one kind, are more than {ruleDeltaT(2, u)} apart. The lowest night on record and the cold floor are read at the place shown alone, and are marked by their figures alone. A figure that reads warm is left out, and the row says so; with only two plants the row is then not marked. Heat: the warmest months' typical daily highs are more than {ruleDeltaT(2, u)} apart. Rain: the larger year is more than a quarter above the smaller, and by more than {ruleRain(10, u)}, where both are read the same way. Light: the brightest months are more than 5 DLI apart. Open a column's page for the spans, the cells and the evidence.</p>
 {/if}
 </div>
 
@@ -521,6 +542,8 @@
   .cell :global(.climo) { margin: 0; padding: 0; box-shadow: none; }
   .notice { margin: 10px 0 0; }
   .row.differs .cell { background: color-mix(in srgb, var(--warm) 10%, var(--card)); }
+  .wx .pp { display: block; font-size: var(--fs-xs); color: var(--ink3); }
+  .row.differs .cell.out { background: var(--card); }
   .drop { display: inline-flex; align-items: center; margin: 2px 14px 0; color: var(--ink3); min-height: var(--tap); min-width: var(--tap); } /* 44 px under a finger (round sixty; a11y 6) */
   .pairs { margin: 20px 0 0; max-width: 40rem; }
   .pairs h2 { font-size: var(--fs-md); margin: 0 0 6px; }

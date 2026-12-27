@@ -31,6 +31,16 @@ export function rowFigures(e: RowEntry, u: Units): string {
 }
 
 /**
+ * Round 422 (the fourth outside review): where the words typed are an older name of two species, what tells them apart is where
+ * each grows wild and not its rain: "native to Venezuela, Bolivia and 3 more". Empty where the index holds no region of it.
+ */
+export function nativeTo(e: RowEntry): string {
+  const o = e.origin ?? [];
+  if (!o.length) return '';
+  return `native to ${o.length > 3 ? `${o[0]}, ${o[1]} and ${o.length - 2} more` : o.length === 1 ? o[0] : `${o.slice(0, -1).join(', ')} and ${o[o.length - 1]}`}`;
+}
+
+/**
  * Round 311 (the coordinator's D76): the cards of a strip whose tiles print habitat figures, as `rowFigures` draws them.
  * A strip's line says the day its tiles' figures were read (`RelRead`), so it spans these alone; a strip none of whose
  * tiles prints a figure (the genus strip, whose catalogue rows carry none) has no line.

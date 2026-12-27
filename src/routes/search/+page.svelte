@@ -5,12 +5,12 @@
    * so it is whole without scripts; noindex, since a results page is not a page of the reference.
    */
   import SiteSearch from '$lib/browse/SiteSearch.svelte';
-  import { rowFigures } from '$lib/browse/row-words';
+  import { rowFigures, nativeTo } from '$lib/browse/row-words';
   import { placeSentence, noPlaceWords, unreadWords } from '$lib/browse/place-sentence';
   import { NEAREST, NONE_NEAR } from '$lib/browse/nearest-words';
   import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
   import { spanOf } from '$dossier/read-day';
-  import { searchedSentence, narrowSentence, limitSentence, foundBy } from '$lib/ui/ref/searched';
+  import { searchedSentence, narrowSentence, limitSentence, foundBy, olderNameOf, mergedOf } from '$lib/ui/ref/searched';
   import { everydayName } from '$core/search';
   import { everydayHeading, everydayLeads, everydayWords, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, GENUS_OF_NAME } from '$lib/browse/everyday';
   import { units } from '$lib/ui/units.svelte';
@@ -32,6 +32,9 @@
   const leads = $derived(everyday ? everydayLeads(data.q, a, hits) : []);
   const lead = $derived(leads[0] ?? null);
   const rest = $derived(hits.filter((h) => !leads.includes(h)));
+  /** The words are an older name of two species here or more, and no species' own (as the box reads it): each row says where it grows wild. */
+  const bare = (x: string) => x.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const sharing = $derived.by(() => { const t = bare(data.q), hs = hits.filter((h) => !mergedOf(data.q, h) && bare(olderNameOf(data.q, h) ?? '') === t); return hs.length > 1 && !hits.some((h) => bare(h.name) === t) ? hs : []; });
   const placeFirst = $derived(placeTyped(data.q, data.browse));
   // Round 311 (the owner's D52): the rows' habitat figures, their sources and the span of days the rows shown were read
   // (each row's `rd`, from its card or index entry); no line where no row shown has a habitat climate.
@@ -96,7 +99,7 @@
         <p class="count" role="status">{data.at ? `${fmt(data.at + 1)} to ${fmt(data.at + hits.length)} of ` : hits.length < total ? `${fmt(rest.length)} of ` : ''}{everyday && total > leads.length ? `${fmt(total - leads.length)} more` : fmt(total)} species</p>
         <ul class="rows" id="search-hits">
           {#each rest as h (h.slug)}
-            <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{[foundBy(data.q, h), everydayName(as, h) ?? h.common, everydayCountOf(everyday, as, h) || rowFigures(h as never, units.current) || h.family].filter(Boolean).join(' · ')}</span></li>
+            <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{[foundBy(data.q, h), everydayName(as, h) ?? h.common, everydayCountOf(everyday, as, h) || (sharing.includes(h) && nativeTo(h)) || rowFigures(h as never, units.current) || h.family].filter(Boolean).join(' · ')}</span></li>
           {/each}
         </ul>
         {#if readLine}<p class="note small" id="read-line">{readLine}</p>{/if}

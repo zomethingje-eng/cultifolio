@@ -98,6 +98,9 @@ export const begun: Typed = (phrase, names) => {
   return f.length < 3 ? [] : names.filter((n) => ` ${regionFold(n)}`.includes(` ${f}`));
 };
 
+/** A name two countries go by, each typed for either: both are shown and neither is opened (round 422: "Congo" opened Congo-Brazzaville). */
+const BOTH: Readonly<Record<string, readonly string[]>> = { congo: ['CON', 'ZAI'] };
+
 /** A row to open at once, unless its region is another or a larger one than the place typed. */
 const alone = (x: LiveRow) => (/^(the region that takes in|Kew counts it) /.test(x.said) ? null : x);
 
@@ -107,6 +110,8 @@ const alone = (x: LiveRow) => (/^(the region that takes in|Kew counts it) /.test
  * opened that is larger than the place typed ("Scotland", "Hong Kong"): its row says what it takes in, and a press opens it.
  */
 export function liveRows(typed: string, counts: LiveCounts, read: Typed = begun, max = 16): { rows: LiveRow[]; one: LiveRow | null; more: number } {
+  const both = BOTH[regionFold(typed)];
+  if (both) return { rows: both.map((c) => regionRow(c, counts.region(c))), one: null, more: 0 };
   const { found, exact } = placesNamed(typed.slice(0, 80), read, 40);
   const codes = (pl: Place) => (pl.kind === 'country' ? [...pl.c.regions] : level3Of(pl.r.code));
   // A country Kew counts as one region of another name ("Czechia", in Czechia-Slovakia) comes as that region: the word typed is said.

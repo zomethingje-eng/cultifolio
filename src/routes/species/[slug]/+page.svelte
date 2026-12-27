@@ -19,7 +19,7 @@
   import UnitSwitch from '$lib/ui/ref/UnitSwitch.svelte';
   import HabitatLine from '$lib/ui/ref/HabitatLine.svelte';
   import { besideHabitat, coldBeside } from '$core/beside';
-  import { roundedWords } from '$core/cites-points';
+  import { roundedSeen, roundedWords } from '$core/cites-points';
   import { zoneWords } from '$core/alike-words';
   import SetBeside from '$lib/ui/ref/SetBeside.svelte';
   import { sixPropsOf } from '$lib/ui/ref/six-props';
@@ -478,9 +478,9 @@
     const h = document.getElementById(id);
     if (!h || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
-    tapped = { id, at: Date.now() };
     landed = id;
-    active = id;
+    active = id === 'growers-quiet' ? 's-growers' : id; // the line that stands for the section (round 422)
+    tapped = { id: active, at: Date.now() };
     h.scrollIntoView({ behavior: motion(), block: 'start' });
     replaceState(`#${id}`, page.state);
     // Round 219 (the review hand-off's 84.3): the keyboard's place and the screen reader's move to the section too. The
@@ -494,7 +494,7 @@
     // The stage-2 sections are each a <section> with its id, its heading inside it (round eighty-seven, stage 2).
     // Read again at each scroll (round 241, the owner's note of 8 December 2026): a section drawn after the page started,
     // From growers among them, was never in a list read once here, so the tab before it stayed marked through it.
-    const headsNow = () => [...document.querySelectorAll<HTMLElement>('h2.sec[id], #hard-t, section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hard-t', 'hardiness', 's-climate', 's-habitat', 's-ground', 's-photos', 's-photos-open', 's-research', 's-related', 's-growers', 's-registers', 's-facts'].includes(h.id));
+    const headsNow = () => [...document.querySelectorAll<HTMLElement>('h2.sec[id], #hard-t, #growers-quiet, section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hard-t', 'hardiness', 's-climate', 's-habitat', 's-ground', 's-photos', 's-photos-open', 's-research', 's-related', 's-growers', 'growers-quiet', 's-registers', 's-facts'].includes(h.id));
     const first = headsNow();
     if (!first.length) return;
     landed = location.hash.slice(1);
@@ -516,7 +516,7 @@
       // the upper third: the index marked the one above it.
       // Round 407: the bar can be taller as the page lands than after (its type still to come), and the heading then stood
       // under the line for good: the section above was marked from the next scroll on.
-      heads.forEach(({ h, r }, i) => { if (r.top <= line || (h.id === landed && r.top < innerHeight / 3) || (i && innerWidth >= 900 && heads[i - 1].r.top < 0 && r.top < innerHeight / 3)) cur = h.id === 'hard-t' ? 'hardiness' : h.id; });
+      heads.forEach(({ h, r }, i) => { if (r.top <= line || (h.id === landed && r.top < innerHeight / 3) || (i && innerWidth >= 900 && heads[i - 1].r.top < 0 && r.top < innerHeight / 3)) cur = h.id === 'hard-t' ? 'hardiness' : h.id === 'growers-quiet' ? 's-growers' : h.id; }); // round 422: the quiet line stands for From growers
       // At the foot of the page the last sections' headings can never reach the line: the last one is marked there, and a
       // tab just tapped stays marked while its scroll settles (round sixty; visitor 9).
       if (heads.length && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = heads[heads.length - 1].h.id;
@@ -1373,7 +1373,7 @@
        flowering ran on under the small map and left a screen of empty space under the large one. -->
   {#if handKeys.length}<p class="wgline" id="hand-key-line">{#each handKeys as k, i (k.key)}{i ? ' ' : ''}The records and photographs are read under GBIF's key <a href="https://www.gbif.org/species/{k.key}" rel="noopener">{k.key}</a> ({k.name}), matched to this page by hand, not by the rule, on <a href="/about/corrections#hand-keys">the hand list</a>.{/each}</p>{/if}
   {#if d.occurrences.nOpenInRange && d.climate.status === 'ok'}<p class="wgline" id="records-line">{d.occurrences.nOpenInRange.toLocaleString('en-GB')} open record{d.occurrences.nOpenInRange === 1 ? '' : 's'} shown of {(d.occurrences.nOpenInRange + (d.occurrences.nRestrictedInRange ?? 0)).toLocaleString('en-GB')} in range · the climate rests on the {d.climate.records.toLocaleString('en-GB')} placed {coarse ? `only to within ${coarse.km}\u00a0km` : 'to within 10\u00a0km'}</p>{/if}
-  {#if d.occurrences.pointsRounded}<p class="wgline" id="points-rounded">{roundedWords(d.occurrences.pointsRounded, d.cites)} Its figures are worked out from the exact records, as GBIF publishes them. <a href="/about/how#cites-points">Why</a></p>{/if}
+  {#if d.occurrences.pointsRounded && roundedSeen(d)}<p class="wgline" id="points-rounded">{roundedWords(d.occurrences.pointsRounded, d.cites)} Its figures are worked out from the exact records, as GBIF publishes them. <a href="/about/how#cites-points">Why</a></p>{/if}
       <div class="wglist">
     {#if kewArea}<div class="wide" id="kew-area"><b>Range in Kew's words</b>“{kewArea}”<span class="small muted">{' · '}quoted from WCVP, RBG Kew (CC BY 3.0); not derived here</span></div>{/if}
     {#if kewSpot}<div class="wide" id="kew-spot"><b>Where the climate is read</b>Kew names {kewSpot.named}. The typical spot for the habitat's figures is in {kewSpot.place}.<span class="small muted">{' · '}Both are as their sources give them. Neither is moved.</span></div>{/if}
@@ -2293,6 +2293,7 @@
      (round 270's first build hid them under the line: GitHub's gate, r141b 1, r161a 3, r172b 4, r257d). */
   @media (max-width: 700px) { .gfold.quiet { display: none; } }
   @media (min-width: 900px) { #growers-quiet { display: none; } }
+  #growers-quiet { scroll-margin-top: calc(var(--chips-h, 0px) + 12px); } /* round 422: under the row of sections, as a fold's own row lands; without it the line stood beneath the bars and the private note below it led */
   /* Round 265: Literature's closed row, works by decade. */
   .decbars { display: block; width: 100%; height: 24px; fill: currentColor; opacity: 0.45; }
   /* Round 265 (item 6): the guide's card under a closed row, and the quiet line, on a phone; round 270, from 900 px too,

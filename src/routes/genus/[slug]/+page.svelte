@@ -11,12 +11,21 @@
   import Lens from '$lib/browse/Lens.svelte';
   import GenusReports from '$lib/growers/GenusReports.svelte';
   import { LensState } from '$lib/browse/lens-state.svelte';
+  import { focusNext } from '$lib/ui/focus';
   let { data } = $props();
   const fmt = (n: number) => n.toLocaleString('en-GB');
   const f = $derived(data.figures);
   // The collection lens (C8): the grower's plants of this genus, matched in this browser alone.
   const lens = new LensState(() => ({ kind: 'genus', genus: data.genus }));
   const yours = $derived(lens.mine?.size ?? 0);
+  /** Round 422: the first press shows them, among the plants, as "Yours" in the collection's own box does. Where none is on this page of the
+   *  results, the link goes down to that box, which lists every one. */
+  function onlyYours(e: MouseEvent) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || !data.view.items.some((it) => lens.mine?.has(it.slug))) return;
+    e.preventDefault();
+    lens.show = 'mine';
+    void focusNext('#bv-lens-show button').then(() => document.querySelector('.bv .count')?.scrollIntoView({ block: 'nearest' }));
+  }
   const s = $derived(data.record?.status === 'ok' ? data.record.summary : null);
   const excerpt = $derived(s ? firstSentences(s.text, 4) : null);
   // On a phone the quotation stands in three lines with "more" (round 413; Design's reply 24): whole, it stood 223 px tall and
@@ -55,7 +64,7 @@
   <!-- Round 412: "Yours · 1" by the count, for a reader who grows one, down to their own plants of it. Worked out in this
        browser alone (`LensState`): the server's page holds the empty mark, whose room is kept only on a device whose
        collection holds a plant growing (html[data-growing], set before the first paint), so nothing moves as it fills. -->
-  <p class="sub"><span class="yours" data-sveltekit-preload-data="off">{#if yours}<a class="hit" href="#lens-h">Yours · {fmt(yours)}</a>{/if}</span>{fmt(f.total)} species in the reference{#if data.family}{' · family '}<a href="/family/{data.family.slug}">{data.family.name}</a>{/if}{' · '}{fmt(f.climate)} with a habitat climate · {f.grown === null ? 'grown, per iNaturalist: not counted' : `${fmt(f.grown)} grown, per iNaturalist${f.grownNotCounted ? `, ${fmt(f.grownNotCounted)} not counted` : ''}`}</p>
+  <p class="sub"><span class="yours" data-sveltekit-preload-data="off">{#if yours}<a class="hit" href="#lens-h" onclick={onlyYours}>Yours · {fmt(yours)}</a>{/if}</span>{fmt(f.total)} species in the reference{#if data.family}{' · family '}<a href="/family/{data.family.slug}">{data.family.name}</a>{/if}{' · '}{fmt(f.climate)} with a habitat climate · {f.grown === null ? 'grown, per iNaturalist: not counted' : `${fmt(f.grown)} grown, per iNaturalist${f.grownNotCounted ? `, ${fmt(f.grownNotCounted)} not counted` : ''}`}</p>
   {#if s}
     <section class="about">
       <h2 class="sec">About the genus</h2>

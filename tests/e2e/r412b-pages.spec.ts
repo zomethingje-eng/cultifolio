@@ -3,7 +3,7 @@
  *
  * 1. A family's page draws its plants before the reader's own collection, as a genus's and a region's do since round 407.
  * 2. A region's page says its TDWG code at the foot, by its sources, and not under its heading.
- * 3. A genus's page says "Yours · 1" beside its count for a reader who keeps one, its link going to their collection below;
+ * 3. A genus's page says "Yours · 1" beside its count for a reader who keeps one, its link showing them (round 422; until then it went to their collection below);
  *    nothing moves as it comes, the server's page never holds it, and its link is not fetched ahead of a press.
  * 4. A list that is one genus, family or region and nothing else shares that page's own address.
  * 5. /changes sends a reader who has an old import to Import, which does the check.
@@ -62,7 +62,8 @@ test('r412b 3: "Yours" beside a genus\'s count, on the device alone, and nothing
   expect(await at()).toEqual(before);
   expect(await page.locator('header.ehead .yours').getAttribute('data-sveltekit-preload-data')).toBe('off');
   await yours.click();
-  await expect(page.locator('#lens-h')).toBeInViewport();
+  // Round 422: the press shows them among the plants; it went down to the collection's box, where a second press did.
+  await expect(page.locator('ul.tiles li')).toHaveCount(1);
   expect(await (await context.request.get('/genus/copiapoa')).text()).not.toContain('Yours · ');
 });
 

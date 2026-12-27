@@ -117,6 +117,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 422,
+    date: '2026-12-27',
+    reader: 'Small mends from two more outside reviews: links, Back and Compare do what a reader expects of them.',
+    lines: [
+      "On a phone, the link to growers' reports lands on them, and Back returns to where you were in the lower half of a species page.",
+      'Compare still marks two plants whose cold differs when a third reads warm, and names the one left out. In your months, its tables say the habitat\'s own month too.',
+      'Where two species share an older name, the search says where each grows wild. "Congo" gives both countries, and "Yours" on a genus shows your plants at the first press.'
+    ]
+  },
+  {
     n: 419,
     date: '2026-12-26',
     reader: 'Plants with few wild places are shown rounded to 0.1°.',

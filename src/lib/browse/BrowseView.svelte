@@ -259,7 +259,7 @@
       </ul>
     {/if}
     <!-- Round 407: the lens may stand under the results: that they are narrowed is said here, with the way back. -->
-    {#if mine && lens && lens.show !== 'all'}<p class="wide" id="bv-lens-show">{lens.show === 'mine' ? 'Of this page of results, only the species you grow.' : 'This page of results without the species you grow.'} <button class="linkish" type="button" onclick={() => { lens.show = 'all'; void focusNext('.bv .count'); }}>Show all</button></p>{/if}
+    {#if mine && lens && lens.show !== 'all'}<p class="wide" id="bv-lens-show">{lens.show === 'mine' ? (view.items.length === view.total ? `${fmt(items.length)} of ${fmt(view.total)}: the species you grow.` : 'Of this page of results, only the species you grow.') : 'This page of results without the species you grow.'} <button class="linkish" type="button" onclick={() => { lens.show = 'all'; void focusNext('.bv .count'); }}>Show all</button></p>{/if}
     {#if view.grown.asked && view.grown.state === 'none'}<p class="wide">Grown, per iNaturalist, is not counted in this build of the reference, so this view is not narrowed by it.</p>
     {:else if view.query.grown && view.grown.notCounted}<p class="wide">{fmt(view.grown.notCounted)} more {view.grown.notCounted === 1 ? 'species is' : 'species are'} not counted for Grown, and {view.grown.notCounted === 1 ? 'is' : 'are'} not among these.</p>{/if}
     {#if view.gone?.length}<p class="wide" id="bv-gone">{view.gone.length === 1 ? `The region ${view.gone[0]} this address names is` : `The regions ${view.gone.slice(0, -1).join(', ')} and ${view.gone.at(-1)} this address names are`} not in the reference. The view is shown without {view.gone.length === 1 ? 'it' : 'them'}.</p>{/if}

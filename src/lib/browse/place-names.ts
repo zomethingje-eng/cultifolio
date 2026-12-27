@@ -24,6 +24,8 @@ export const EVERYDAY: Readonly<Record<string, { country?: string; region?: stri
   usa: { country: 'US' }, us: { country: 'US' }, 'u s': { country: 'US' }, 'u s a': { country: 'US' }, 'united states of america': { country: 'US' },
   uk: { country: 'GB' }, 'u k': { country: 'GB' }, britain: { country: 'GB' },
   canaries: { region: 'CNY' },
+  drc: { region: 'ZAI' }, 'd r congo': { region: 'ZAI' }, 'democratic republic of the congo': { region: 'ZAI' }, 'democratic republic of congo': { region: 'ZAI' }, zaire: { region: 'ZAI' },
+  'republic of the congo': { region: 'CON' },
   crimea: { region: 'KRY' } // Kew's Krym is Crimea, whole: opened, not "the region that takes in" it
 };
 /** A region whose name in Kew's scheme few readers know, by the name they do (the reviewer's reply 121): said on its row and its page. */

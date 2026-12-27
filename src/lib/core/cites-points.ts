@@ -89,6 +89,9 @@ export function roundedWords(r: { deg: number; appendix?: string; few?: true }, 
   return genus ? `CITES lists the succulent species of ${genus}. Whether this is one ${so}` : `Whether CITES lists this plant ${so}`;
 }
 
+/** Whether the page has a point or a marker its rounding shows on: with none, the sentence would speak of what is not there (round 422). */
+export const roundedSeen = (d: { occurrences?: { pointsRounded?: unknown; open?: readonly unknown[] }; centroid?: unknown }): boolean => !!d.occurrences?.pointsRounded && !!(d.occurrences.open?.length || d.centroid);
+
 /** One coordinate to the tenth, never "-0". */
 export const roundDeg = (x: number): number => {
   const r = Math.round(x * 10) / 10;

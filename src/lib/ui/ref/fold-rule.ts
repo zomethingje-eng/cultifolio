@@ -71,15 +71,19 @@ export function anchorIn(el: Element, hash: string): boolean {
 export function foldSection(node: HTMLDetailsElement, id: string) {
   const store = typeof localStorage === 'undefined' ? null : localStorage;
   const phone = foldsHere(!!node.dataset.row);
+  /** The page itself opened or closed the section, and its toggle is still to come (round 422): taken for a reader's, it was kept as
+   *  a choice, and a section closed above the window was scrolled to, so Back in the lower half of a page landed far from its place. */
+  let own = false;
   // A served page's line has ruled already and marked the section; a tap before hydration then stands.
   const ruled = startsOpen(phone, id, openedSections(store), anchorIn(node, location.hash), fullView(store));
   if (!node.dataset.folded) {
-    if (node.open !== ruled) node.open = ruled;
+    if (node.open !== ruled) { node.open = ruled; own = true; }
   } else if (phone && node.open !== ruled && !fullView(store)) keepChoice(store, id, node.open); // a tap before hydration, kept as any other
   node.dataset.folded = '1';
   let settling = true;
   queueMicrotask(() => (settling = false));
   const onToggle = () => {
+    if (own) { own = false; return; } // the page's own, heard a task later than `settling` lasts (round 422)
     // Only a reader's toggle under the phone width is kept; the page's own opening (an anchor, printing) is not.
     if (settling || node.dataset.printing || node.dataset.byview || !foldsHere(!!node.dataset.row) || fullView(store)) return;
     keepChoice(store, id, node.open);

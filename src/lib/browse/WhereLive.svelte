@@ -20,7 +20,7 @@
   /** What the server answered for the word asked, until the names have arrived; after, where no name begins so (the near spellings). */
   const rows = $derived(live?.rows.length ? live.rows : word === asked ? found : []);
   const nearly = $derived(near && word === asked && rows === found);
-  const none = $derived(!!word && !rows.length && (live ? word.length >= 3 : word === asked));
+  const none = $derived(!!word && !rows.length && (word === asked || (!!live && word.length >= 3)));
   onMount(() => { if (input?.value && input.value !== typed) typed = input.value; if (typed) load(); });
   /** The cursor in the box for a reader who came by a link to it, after SvelteKit has gone to the address's part (a timer of its own, set just before). */
   afterNavigate(({ to }) => { if (to?.url.hash === '#where') setTimeout(() => input?.focus({ preventScroll: true })); });
@@ -39,7 +39,7 @@
     <label for="where-q">Your state, province or country</label>
     <span class="line"><input id="where-q" name="where" type="search" class="searchbar" bind:this={input} bind:value={typed} onfocus={load} oninput={load} autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80" enterkeyhint="go" aria-describedby="where-note" /><button class="btn" type="submit">Go</button></span>
   </form>
-  <p class="status" role="status">{#if none}{live && word !== asked ? 'No name begins so. Press Go to look for one spelt nearly so, or try the country.' : 'Kew counts no country or region of that name. Try a wider one, such as the country.'}{:else if nearly}No name is spelt so. {rows.length === 1 ? 'One is' : `${rows.length} are`} spelt nearly so:{:else if word && rows.length}<span class="vh">{rows.length === 1 ? '1 match' : `${rows.length} matches`}</span>{/if}</p>
+  <p class="status" role="status">{#if none}{live && word !== asked ? 'No exact match yet. Press Go for names spelt nearly so, or try the country.' : word.length < 3 ? 'Two letters can mean more than one place. Write the name out.' : 'Kew counts no country or region of that name. Try a wider one, such as the country.'}{:else if nearly}No name is spelt so. {rows.length === 1 ? 'One is' : `${rows.length} are`} spelt nearly so:{:else if word && rows.length}<span class="vh">{rows.length === 1 ? '1 match' : `${rows.length} matches`}</span>{/if}</p>
   {#if rows.length}
     <ul class="rows plain" id="where-rows">
       {#each rows as x (x.href)}<li><a href={x.href}><span class="nm">{x.label}</span>{#if x.said}{' '}<span class="sd">{x.said}</span>{/if}</a> <span class="n">{x.n ? `${fmt(x.n)} species` : 'none here'}</span></li>{/each}
