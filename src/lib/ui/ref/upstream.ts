@@ -58,6 +58,7 @@ export const UPSTREAM_NAME: Record<string, string> = {
   'gbif.accepted': 'GBIF accepted name',
   'gbif.synonyms': 'GBIF synonyms',
   'gbif.vernacular': 'GBIF common names',
+  'gbif.older-names': 'GBIF common names, under older names',
   'gbif.occurrences': 'GBIF occurrence records',
   'gbif.media': 'GBIF media',
   'wcvp.distribution': 'WCVP native range',
@@ -120,7 +121,7 @@ export function registersNotChecked(upstream: Up): string | null {
 const plainName = (x: string) => x.toLowerCase().normalize('NFKD').replace(/[^a-z]+/g, '');
 export function namesSource(d: {
   ids: { gbif?: number | null; wikidata?: string };
-  name: { vernacular: ReadonlyArray<{ source?: string; name?: string }> };
+  name: { vernacular: ReadonlyArray<{ source?: string; name?: string; under?: unknown }> };
   upstream: Record<string, { status: string; at?: string; detail?: string } | undefined>;
 }, shown?: readonly string[]): { item: string; day: string; hidden?: string[] } | { unchecked: string; word: string } | null {
   const rec = d.upstream['wikidata.names'];
@@ -132,7 +133,8 @@ export function namesSource(d: {
     const own = new Set(wd.flatMap((v) => String(v.name ?? '').split(/[;,]/)).map(plainName).filter(Boolean));
     return shown.some((n) => own.has(plainName(n))) ? { item, day } : { item, day, hidden: [...new Set(wd.map((v) => String(v.name ?? '')).filter(Boolean))] };
   }
-  if (d.ids.gbif != null || rec?.status === 'none' || rec?.status === 'ok') return null;
+  // A name GBIF holds under an older name is said by its own line (`older-name-line.ts`, round 429).
+  if (d.ids.gbif != null || rec?.status === 'none' || rec?.status === 'ok' || d.name.vernacular.some((v) => v.under)) return null;
   if (!rec) return { word: 'not read', unchecked: "Wikidata's common names were not read for this page" };
   // In a reader's words, with one word for one state (round eighty-five; outside review A's 16d and 16g): the build's log
   // ("carried from build of 2026-10-22 (rederive); that build: not asked: two items carry Kew's IPNI identifier …") said

@@ -80,6 +80,10 @@
  *                                                                # says how; one refused, replaced or newly found is left as it is and listed in rebuild-wd.txt for --keys
  *   npx tsx scripts/build-dossiers.ts --fill wikidata-names     # English common names for every page without a GBIF key, from its own Wikidata item (P1843),
  *                                                                # two hundred items a query; --keyed also for keyed pages with no English name from GBIF; then the index
+ *   npx tsx scripts/build-dossiers.ts --fill older-names --bulk bulk [--ask] [--dry-run]
+ *                                                                # round 429: for a page with no English name, those GBIF holds under its Kew name or
+ *                                                                # a homotypic one (bulk/older-names/, made and asked by scripts/older-names.ts, or here
+ *                                                                # with --ask); each says the name it was given under; no index (--index after)
  *   npx tsx scripts/build-dossiers.ts --fill summaries          # every stored summary under another title proved again, or dropped; those set aside asked again
  *                                                                # (a record that names its proof, or a title set aside, is settled and not asked: add --again after a rule changes)
  *   npx tsx scripts/build-dossiers.ts --fill gbif-basis         # every stored GBIF photograph not on iNaturalist's hosts read again from its record; one not from a
@@ -223,6 +227,8 @@ import { loadKewNames, kewFileDay } from './kew-names-load';
 import { signEntries } from '../src/lib/core/hybrids';
 import { rdOf, rdFaults } from '../src/lib/dossier/read-day';
 import { fillWikidataNames } from '../src/lib/dossier/wikidata-names';
+import { fillOlderNames, olderNamesLine, carryOlderNames } from '../src/lib/dossier/older-names';
+import { olderSources } from './older-names';
 import { fillKewNames, KewNamesIndex } from '../src/lib/dossier/kew-names';
 import { fillNamesRule, namesRuleLine, leftOutOnPage } from '../src/lib/dossier/names-left-out';
 import { slurName } from '../src/lib/core/names-rule';
@@ -2693,6 +2699,23 @@ async function fillWikidataNamesStep(): Promise<void> {
   writeIndexFromDisk();
 }
 
+/**
+ * `--fill older-names --bulk <dir> [--ask] [--dry-run]` (round 429; the reviewer's reply 131, part 5): the English names GBIF
+ * holds under a page's own Kew name or a homotypic one, for a page with no English name of its own (`older-names.ts`).
+ * Offline from `<bulk>/older-names/`; `--ask` (the daily plan's) first makes the list of names again for the pages on disk
+ * and asks GBIF those it has not answered, the day's new pages' among them. After `--fill wikidata-names`, whose names
+ * come first. No index: the plan's own follows.
+ */
+async function fillOlderNamesStep(): Promise<void> {
+  if (!bulkDir) { console.error('--fill older-names needs --bulk <dir>, the folder with older-names/'); process.exit(2); }
+  const bulk = bulkDir;
+  let failed = 0;
+  const c = await fillOlderNames(diskStore(), async (pages) => { const s = await olderSources(bulk, pages, { ask: args.includes('--ask') && !offline, dry: dryRun }); failed = s.failed; return s; }, dryRun);
+  if (c.lines.length) console.log(c.lines.map((l) => `    ${l}`).join('\n'));
+  console.log(olderNamesLine(c, dryRun));
+  if (failed) { unfinished(); console.log(`  ${failed} names not answered by GBIF; their pages are left as they were; run --fill older-names --ask again.`); }
+}
+
 /** `--fill summaries` (round sixty-nine; triage-68 M3, R46-12; round seventy, triage-69 A1): every stored summary under another title proved again by `summary-proof.ts`, or dropped; those set aside asked again; then the index. */
 async function fillSummaries(): Promise<void> {
   // `--again` asks every summary under another title and every title set aside, as a change of the rule needs (round seventy-one, A4).
@@ -3355,6 +3378,7 @@ async function main() {
   if (fill === 'inat-urls') return fillInatUrlsStep();
   if (fill === 'wikidata') return fillWikidataStep();
   if (fill === 'wikidata-names') return fillWikidataNamesStep();
+  if (fill === 'older-names') return fillOlderNamesStep();
   if (fill === 'summaries') return fillSummaries();
   if (fill === 'commons-kind') return fillCommonsKindStep();
   if (fill === 'genus') return fillGenera();
@@ -3383,7 +3407,7 @@ async function main() {
   if (fill === 'types') return fillTypesStep();
   if (fill === 'commons-record') return fillCommonsRecordStep();
   if (fill === 'notes-not-checked') return fillNotesNotCheckedStep();
-  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, notes-not-checked, area-names, commons-record, openalex, inat, inat-ids, inat-owner, inat-restore, inat-urls, wikidata, wikidata-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, names-rule, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
+  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, notes-not-checked, area-names, commons-record, openalex, inat, inat-ids, inat-owner, inat-restore, inat-urls, wikidata, wikidata-names, older-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, names-rule, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
   if (args.includes('--list-rebuild')) return listRebuild();
   if (args.includes('--list-extra-keys')) return listExtraKeysStep();
   // Round eighty (A): the default points from the dossiers on disk, and the pages that hold one, for --keys.
@@ -4291,6 +4315,8 @@ async function main() {
     // The fills' fields (round eighty-seven, stage 2; `links-carry.ts`): flowering while the taxon is the same, the
     // other registers while the item is, Kew's citation and a hybrid's parents as they were (read again below with --bulk).
     carryLinks(prevFile, d);
+    // Round 429: the English names read under an older name, while the page gains none of its own.
+    carryOlderNames(prevFile, d);
     // Round 137: the papers the OpenAlex fill wrote, while the name is the one it searched for (a walk would leave none).
     carryTitleLiterature(prevFile, d);
     // Round 283: the fill takes the derived tally alone, onto the page as it is on disk (read again here: what the build

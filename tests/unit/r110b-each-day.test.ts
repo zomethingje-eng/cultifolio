@@ -32,9 +32,10 @@ describe('r110b 1: the mark and the rule', () => {
     // Round 111: the day's photographs copied after the review and before the upload.
     // Round 135: each day's new pages asked of OpenAlex after BHL.
     // Round 242: the English names from Wikidata of the pages GBIF gives none, one of the day's fills.
+    // Round 429: those GBIF holds under an older name, after Wikidata's.
     // Round 385: the type specimen's line of each day's new pages, before the index.
-    expect(plan.map((s) => s.kind)).toEqual([...Array(11).fill('dossier'), 'review', 'img', 'upload', 'live-check', 'announce', 'prune']); // round 399: the taxon two pages hold, and the genera's articles; round 153: IndexNow after the live check; 4 December 2026: the bucket's prune last
-    expect(plan[11].expects?.length).toBeGreaterThanOrEqual(7);
+    expect(plan.map((s) => s.kind)).toEqual([...Array(12).fill('dossier'), 'review', 'img', 'upload', 'live-check', 'announce', 'prune']); // round 399: the taxon two pages hold, and the genera's articles; round 153: IndexNow after the live check; 4 December 2026: the bucket's prune last
+    expect(plan[12].expects?.length).toBeGreaterThanOrEqual(7);
     expect(plan.find((s) => s.line === 'daily dossier --fill wikidata-names --keyed')?.daily).toBe(true);
   });
   it('each-day marks the plan and is not a step', () => {
