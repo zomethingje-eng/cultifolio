@@ -117,6 +117,24 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 424,
+    date: '2026-12-27',
+    reader: "Growers' reports are easier to write and to read, each grower heard once before anyone twice.",
+    lines: [
+      'A report from memory starts from any name you know the plant by, and asks how you grow it and what happened. Its writer is told on My plants and Growers when it is up or needs a line more.',
+      "Growers' reports are read one grower at a time, each by name, and a count is shown only where two growers or more give it."
+    ]
+  },
+  {
+    n: 423,
+    date: '2026-12-27',
+    reader: 'An import that was cut off is finished by opening its sheet again.',
+    lines: [
+      'An import whose page was closed is finished by opening its sheet again. The plants already in get the waterings, repottings and mother plants they lacked, once, and the lines you had left out stay out.',
+      "In a corrected sheet's review, a box over several plants shows when only some are ticked, and ticking one no longer moves the list."
+    ]
+  },
+  {
     n: 422,
     date: '2026-12-27',
     reader: 'Small mends from two more outside reviews: links, Back and Compare do what a reader expects of them.',

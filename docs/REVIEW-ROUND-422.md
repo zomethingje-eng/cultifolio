@@ -18,7 +18,7 @@ Live since 03:52 UTC on 27 December 2026 (10:52 pm Eastern on the 26th): main 30
 ## The pages, from the fourth outside reviews (27 December 2026)
 
 Two outside reviewers read round 420 as it was live. Both say the site is ready to announce. The owner said yes to what follows; the import is round 423, the growers' reports
-round 424, on the same branch.
+round 424, on the same branch, each with its own record.
 
 1. **The link to growers' reports, on a phone.** `#growers-quiet` had no scroll margin: on the live site it stopped at 61 px, under the row of sections, and the reader's own private
    note led the screen. It now stands clear of both bars, and the row marks From growers, not Cultivation.
