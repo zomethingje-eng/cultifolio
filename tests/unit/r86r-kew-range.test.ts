@@ -109,7 +109,9 @@ describe("6. Kew's area is read, shown, and the Poor Knights lily is never calle
   });
   it('the about page no longer has the Poor Knights lily as a case set right by the islands alone', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
-    expect(how).toContain("The Poor Knights lily's spot is in Auckland, among garden plants");
+    expect(how).toContain("The page does not judge whether the spot lies in Kew's area: Kew's words name islands and districts no shape here draws.");
+    // Round 429: nor as an example.
+    expect(how).not.toContain('Poor Knights');
   });
 });
 

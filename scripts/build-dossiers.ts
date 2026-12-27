@@ -861,7 +861,7 @@ function indexEntry(d: Dossierish, held?: HeldNames | null): IndexEntry & { stat
   const spot = lowSpotOf(setAsideExtremes(d.climate as Climate)); // round 412: where it was read
   if (spot) c5.spot++;
   // The rain a year and the season, as the page's cards read them (round 104; `habitatYearOf`): the search's rows.
-  const hy = habitatYearOf(d.climate as Parameters<typeof habitatYearOf>[0]);
+  const hy = habitatYearOf(d.climate as Parameters<typeof habitatYearOf>[0], d.centroid);
   if (hy.rain !== undefined) c5.rain++;
   // Round 202 (the review hand-off's 77.2 and 77.3): the coldest month's mean night, the care group as the page states
   // it (`archFor`, the species page's own call) and Kew's life form as Kew's file words it, for browse's filters.

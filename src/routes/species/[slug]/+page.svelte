@@ -1247,7 +1247,7 @@
     <!-- The habitat's hardiness, its two scales beside "neither is a tested hardiness of the plant"; the grower's own place
          against the cold floor under it (round fifty, 3; under the figures until round 106). -->
     {#if coldDrawn}<Fold id="s-cold" hid="hard-t" hclass="hsec" line={lines.cold} anchors={['hardiness', 'rhs-night', 'zone-why']}>{#snippet heading()}How cold it gets{/snippet}
-        <Hardiness heading={false} alike={d.climate.alike ?? null} land={d.climate.landFraction ?? null} records={d.climate.records} hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />{#if data.coldLine}<div class="spotcold" data-units={u}>{@html data.coldLine}</div>{/if}
+        <Hardiness heading={false} alike={d.climate.alike ?? null} land={d.climate.landFraction ?? null} records={d.climate.records} hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} cells={d.climate.status === 'ok' ? d.climate.cells : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />{#if data.coldLine}<div class="spotcold" data-units={u}>{@html data.coldLine}</div>{/if}
     </Fold>{/if}
     {#if placeLine}
       <a class="placeline" href={placeLine.href}>{placeLine.text}<span class="chev">›</span></a>

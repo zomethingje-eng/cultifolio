@@ -10,10 +10,11 @@
   import { zoneWords } from '$core/alike-words';
   import type { Alike } from '$climate/alike';
   import YearLows from './YearLows.svelte';
-  import { frostWording, isPartSea, NO_ZONE_SEA, seaWarning } from '$core/extremes';
+  import { frostNightsOf, frostWording, isPartSea, NO_ZONE_SEA, seaWarning } from '$core/extremes';
   import { rhsOf, usdaRange, usdaRead, USDA_YEARS_MIN, type HardinessFigures } from '$dossier/hardiness';
   import { tempN, tempUnit, UNIT_SPACE, type Units } from '$core/units';
   import { yearLowsOf } from './cold-words';
+  import { chelsaCold, type Spread } from './chelsa-cold';
   import { tooFewForZone, tooFewWords, fromRecords, FEW_RECORDS } from '$core/few-records';
   import { lowYear } from './brief';
   // `extremes`: the shown daily extremes, for round 113's chart and tiles (SPECIES 21: "How cold it gets").
@@ -22,11 +23,10 @@
   const BIG_LAPSE_M = 800;
   const heightWords = (m: number) => (units === 'us' ? `${Math.round(Math.abs(m) * 3.28084).toLocaleString('en-GB')}\u00a0ft` : `${Math.abs(m).toLocaleString('en-GB')}\u00a0m`);
   const degWords = (m: number) => (units === 'us' ? `${(Math.abs(m) * 0.0065 * 1.8).toFixed(1)}\u00a0°F` : `${(Math.abs(m) * 0.0065).toFixed(1)}\u00a0°C`);
-  type Spread = { p10: number; p50: number; p90: number; cells: number };
-  /** Round 137 (SPECIES 24): CHELSA's snow cover days and frost change frequency a year across the cells read, shown only where not zero. */
   // `zoneWhy` (round 178; finding 69.13): why a page with a habitat climate has no zone, said here so "How cold" is never absent without a trace.
-  let { heading = true, hardiness, extremesShown, cellElevation = null, zoneWhy = null, units, extremes = null, snowDays = null, freezeThaw = null, alike = null, land = null, records = null }: { /** Round 395 (the owner's D229): the records the climate rests on; too few of them give no zone, and the lows carry the count. */ records?: number | null } & { /** Round 376: the weather cell's share of land, for the frost's words. */ land?: number | null } & { /** Round 374: the typical places' span, for the run of zones. */ alike?: Alike | null } & { /** Round 265: none where the species page's fold holds the heading. */ heading?: boolean; cellElevation?: string | null;  hardiness: HardinessFigures | null | undefined; extremesShown: boolean; zoneWhy?: { text: string; href: string } | null; units: Units; extremes?: (Shown & { minAbs?: number }) | null; snowDays?: Spread | null; freezeThaw?: Spread | null } = $props();
-  const range = (s: Spread, d = 0) => (s.p10 === s.p90 ? '' : ` (10th to 90th percentile ${s.p10.toFixed(d)} to ${s.p90.toFixed(d)})`);
+  let { heading = true, hardiness, extremesShown, cellElevation = null, zoneWhy = null, units, extremes = null, cells = null, snowDays = null, freezeThaw = null, alike = null, land = null, records = null }: { /** Round 395 (the owner's D229): the records the climate rests on; too few of them give no zone, and the lows carry the count. */ records?: number | null } & { /** Round 376: the weather cell's share of land, for the frost's words. */ land?: number | null } & { /** Round 374: the typical places' span, for the run of zones. */ alike?: Alike | null } & { /** Round 265: none where the species page's fold holds the heading. */ heading?: boolean; cellElevation?: string | null;  hardiness: HardinessFigures | null | undefined; extremesShown: boolean; zoneWhy?: { text: string; href: string } | null; units: Units; extremes?: (Shown & { minAbs?: number }) | null; /** Round 429: the grid cells of the range, for CHELSA's line. */ cells?: number | null; snowDays?: Spread | null; freezeThaw?: Spread | null } = $props();
+  /** Round 137 (SPECIES 24): CHELSA's snow cover days and frost change frequency a year across the cells read (`chelsaCold`). */
+  const chelsa = $derived(extremes && cells ? chelsaCold({ cells, snow: snowDays, freeze: freezeThaw, frost: frostNightsOf(extremes) > 0, units }) : null);
   const h = $derived(extremesShown ? (hardiness ?? null) : null);
   const t = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
   const few = $derived(tooFewForZone(records));
@@ -69,9 +69,7 @@
           {#if h.usda && u}<p class="lead" id="zone-run">{zoneWords(alike, u.zone, units, yl?.mean)}</p>{/if}
           <p class="lead" id="record-low">The lowest night was {minus(t(h.rhs.lowC))}{lowY != null ? `, in ${lowY}` : ''}{nextLow ? `; the next lowest ${minus(t(nextLow.c))}, in ${nextLow.year}` : ''}. The RHS band rests on that one night of a coarse weather model. The USDA zone rests on the mean of every year&rsquo;s lowest.{#if extremes}{' '}The cold floor, 1 night in 100 colder, is {minus(t(extremes.minP01))}.{/if}</p>{:else if !few && !isPartSea(land)}<p class="note">Not worked out for this page yet: its record was written before the hardiness figures were.</p>{/if}
         {#if extremes && extremes.lapseAppliedM != null && Math.abs(extremes.lapseAppliedM) > BIG_LAPSE_M}<p class="note" id="lapse-big">The typical cell lies {heightWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'above' : 'below'} NASA POWER's cell, so these figures are corrected {degWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'colder' : 'warmer'}. At mountain stations, corrections this large missed by several degrees, most often too cold on summits. <a href="/about/how#stations">The stations</a></p>{/if}
-        {#if extremes && ((snowDays && snowDays.p50 > 0) || (freezeThaw && freezeThaw.p50 > 0))}
-          <p class="note" id="cold-chelsa">{#if snowDays && snowDays.p50 > 0}Snow covers the ground {snowDays.p50} days a year{range(snowDays)}.{' '}{/if}{#if freezeThaw && freezeThaw.p50 > 0}The temperature crosses {units === 'us' ? '32\u00a0°F' : '0\u00a0°C'}, freezing or thawing, {freezeThaw.p50.toFixed(1)} times a year{range(freezeThaw, 1)}.{' '}{/if}These are the medians across the range&rsquo;s {Math.max(snowDays?.cells ?? 0, freezeThaw?.cells ?? 0).toLocaleString('en-GB')} cells (CHELSA V2.1, 1981&ndash;2010); the frost nights above are counted at one spot.</p>
-        {/if}
+        {#if chelsa}<p class="note" id="cold-chelsa">{chelsa}</p>{/if}
       </div>
       {#if extremes?.lows}
         <div class="hcard">

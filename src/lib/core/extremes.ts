@@ -95,10 +95,13 @@ const landPct = (land: number): number => Math.min(PART_SEA * 100 - 1, Math.roun
 export const readsWarm = (land: number): string => `Reads warm: cell ${landPct(land)}% land`;
 export const seaWarning = (land: number): string => `This weather cell is ${landPct(land)}% land. The sea keeps its nights warmer than the land's, so this figure is likely too mild.`;
 export const NO_ZONE_SEA = 'Its weather cell is part sea, so its nights read too mild for a zone.';
+/** The frost nights of the whole series, as every surface counts them. */
+export const frostNightsOf = (ex: { frostDaysPerYear: number; frostNights?: number; years: number }): number => ex.frostNights ?? Math.round(ex.frostDaysPerYear * ex.years);
+
 /** Round 376 (the reviewer's reply 91, 4): no frost read there is not no frost at the plant, on a coast. */
 export const NO_FROST_READ = 'no frost read in this weather cell';
 export function frostWording(ex: { frostDaysPerYear: number; frostNights?: number; years: number }, land?: number | null): string {
-  const nights = ex.frostNights ?? Math.round(ex.frostDaysPerYear * ex.years);
+  const nights = frostNightsOf(ex);
   if (nights === 0) return isPartSea(land) ? NO_FROST_READ : `no frost in ${ex.years} years`;
   if (nights < ex.years) return `${nights} frost night${nights === 1 ? '' : 's'} in ${ex.years} years`;
   // The count and its rate, not "about N a year": a rounding the rule does not make (round fifty-nine; the round forty-one review, 2).

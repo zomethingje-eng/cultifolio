@@ -1,6 +1,6 @@
 /**
  * The year in two halves (round 118; SPECIES 19), the months the page's rules already read: the wet months and the rest
- * where `growingYear` reads a rainy season (a winter or summer one, not under 120 mm, not frozen), else the warmer six
+ * where `growingYear` reads a rainy season (a winter or summer one, or the tropics' cooler one, not under 120 mm, not frozen), else the warmer six
  * months by mean temperature and the cooler six. Each half's figures are the median year's months averaged, its rain
  * summed; nothing is read that the table does not hold.
  */
@@ -25,7 +25,7 @@ export function yearHalves(months: readonly Month[], year: YearRead): [Half, Hal
   if (months.length !== 12) return null;
   let a: number[];
   let kinds: ['wet', 'dry'] | ['warmer', 'cooler'];
-  if (year && (year.grow === 'winter' || year.grow === 'summer') && !year.fog && !year.frozen && year.growMonths.length && year.growMonths.length < 12) {
+  if (year && (year.grow === 'winter' || year.grow === 'summer' || year.grow === 'rainy') && !year.fog && !year.frozen && year.growMonths.length && year.growMonths.length < 12) {
     a = [...year.growMonths].sort((x, y) => x - y);
     kinds = ['wet', 'dry'];
   } else {

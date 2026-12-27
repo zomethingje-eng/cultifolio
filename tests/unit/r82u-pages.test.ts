@@ -142,7 +142,9 @@ describe('r82u: the about page is true of each change', () => {
     expect(readFileSync('src/routes/+page.svelte', 'utf8')).toContain('>Popular genera<span class="sep0">');
   });
   it('says the few-records mark, its line and its count', () => {
-    expect(how).toContain('A habitat climate read from fewer than 12 records, or from fewer than 5 grid cells, is marked "from few records" on the page\'s figures and in its climate section');
+    // Round 429: the numbers once, in the section's first words; the rule under them says where the mark stands.
+    expect(how).toContain('A climate read from fewer than 12 records, or fewer than 5 grid cells, is marked "from few records", with both counts. Its temperatures are shown as read.');
+    expect(how).toContain("The mark stands on the page's figures and in its climate section, with the two counts written out.");
     expect(how).not.toContain('under a dozen the page says the evidence is thin');
   });
   it('says a page lists its papers once the fill has asked for it, and that a page not asked says so', () => {

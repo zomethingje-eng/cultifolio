@@ -16,6 +16,8 @@
  * page says how few the places are and nothing of rarity; where CITES lists the plant too, its sentence stands alone.
  */
 
+import { kewWordsShown, LEFT_OUT, type Native } from './kew-words';
+
 /** The step the points are rounded to, in degrees. */
 export const CITES_ROUND_DEG = 0.1;
 
@@ -137,12 +139,31 @@ export function withRoundedPoints<D>(d: D): D {
   } as D;
 }
 
+type KewWords = { area?: string } | null | undefined;
 /**
- * The dossier as it is served and published (round 375): `withRoundedPoints`, and no photograph's words of place. The stored
- * dossier is not changed.
+ * Kew's words for the range on a page whose points are rounded (round 429; the reviewer's reply 131, 3): a place narrower than a province is
+ * left out of them, in the page's own range, in those of its subspecies and varieties, and where the climate's reason quotes them.
+ */
+function withKewWordsShown<D>(d: D): D {
+  const x = d as { distribution?: { native?: Native; kew?: KewWords } | null; infra?: { of?: ReadonlyArray<KewWords> } | null; climate?: { detail?: string } | null } | null;
+  const native = x?.distribution?.native ?? [], kew = x?.distribution?.kew, of = x?.infra?.of, was = kew?.area;
+  const shown = <K extends KewWords>(k: K): K => { const a = k?.area, b = a && kewWordsShown(a, native); return !k || a === b ? k : (b ? { ...k, area: b } : (({ area: _left, ...rest }) => rest)(k)) as K; };
+  const kewShown = shown(kew), ofShown = of?.map(shown), quoted = was && kewShown !== kew && x?.climate?.detail?.includes(was);
+  if (kewShown === kew && !ofShown?.some((k, i) => k !== of![i])) return d;
+  return {
+    ...(d as object),
+    ...(kewShown === kew ? {} : { distribution: { ...x!.distribution, kew: kewShown } }),
+    ...(ofShown ? { infra: { ...x!.infra, of: ofShown } } : {}),
+    ...(quoted ? { climate: { ...x!.climate, detail: x!.climate!.detail!.replaceAll(was, kewShown?.area ?? LEFT_OUT) } } : {})
+  } as D;
+}
+
+/**
+ * The dossier as it is served and published (round 375): `withRoundedPoints`, no photograph's words of place, and on a page with
+ * rounded points no place in Kew's words narrower than a province (round 429). The stored dossier is not changed.
  */
 export function asServed<D>(d: D): D {
-  const r = withRoundedPoints(d), photos = (r as { photos?: ReadonlyArray<{ place?: string }> } | null)?.photos;
+  const rounded = withRoundedPoints(d), r = roundedWhy(d as never) ? withKewWordsShown(rounded) : rounded, photos = (r as { photos?: ReadonlyArray<{ place?: string }> } | null)?.photos;
   if (!photos?.some((p) => p.place != null)) return r;
   return { ...(r as object), photos: photos.map(({ place: _left, ...p }) => p) } as D;
 }

@@ -1,5 +1,6 @@
 import type { PageId } from '../core/page-id';
 import { growingYear } from '../core/sheet';
+import { habitatLatOf } from '../core/hemisphere';
 import { seasonKey, type SeasonKey } from '../core/season-key';
 import { yearRain } from '../climate/year-rain';
 import { archFor } from '../core/arch';
@@ -1045,12 +1046,13 @@ export function lowSpotOf(climate: { status?: string; extremes?: { minAbs?: unkn
 /**
  * The rain a year and the season the index carries (`rain`, `yr`; round 104): read from the habitat's twelve months as
  * the species page reads them (`yearRain` for the rain card, `growingYear` for the season card). Nothing for a page with
- * no habitat climate, or without twelve months.
+ * no habitat climate, or without twelve months. `centroid`: the page's marker, for the latitude where the climate names no
+ * typical cell (`habitatLatOf`; round 429: in the tropics the season's word turns on it).
  */
-export function habitatYearOf(climate: { status?: string; months?: ReadonlyArray<{ precipMm: number; tmean: number; tmin: number; tmax: number }> | null; annualRain?: { p50?: number | null } | null } | null | undefined): { rain?: number; yr?: SeasonKey } {
+export function habitatYearOf(climate: { status?: string; months?: ReadonlyArray<{ precipMm: number; tmean: number; tmin: number; tmax: number }> | null; annualRain?: { p50?: number | null } | null; at?: { lat: number } | null } | null | undefined, centroid?: { lat: number } | null): { rain?: number; yr?: SeasonKey } {
   const months = climate?.status === 'ok' ? climate.months : null;
   if (!months || months.length !== 12 || months.some((m) => !Number.isFinite(m.precipMm) || !Number.isFinite(m.tmean))) return {};
-  const year = growingYear(months as Parameters<typeof growingYear>[0], null);
+  const year = growingYear(months as Parameters<typeof growingYear>[0], habitatLatOf({ climate: climate as Parameters<typeof habitatLatOf>[0]['climate'], centroid }));
   const rain = Math.round(yearRain(months, climate!.annualRain).mm);
   return { rain, ...(year ? { yr: seasonKey(year) } : {}) };
 }
