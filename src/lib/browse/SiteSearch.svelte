@@ -221,6 +221,7 @@
         suggestRows<Suggestion>(text),
         searchCatalogue(text, 6)
       ]);
+      if (press) await press; // no row moves under a press
       if (n !== asked) return; // a later query is on its way
       browse = b;
       species = Array.isArray(s) ? s : null;
@@ -233,6 +234,18 @@
       else if (leads.size > 1 && everydayAs) note = levelNote(everydayAs);
       if (enterPending && text === q) { enterPending = false; enterNow(); }
     }, 120);
+  }
+
+  /**
+   * While a row is pressed the answer waits for the release (round 428): an answer that came between the two moved the rows, the
+   * press ended on another one, and a browser sends no click then, so the press opened nothing (r184b 1 in Firefox, 27 December 2026).
+   */
+  let press: Promise<void> | null = null;
+  function onpress() {
+    press = new Promise((done) => {
+      const end = () => { removeEventListener('pointerup', end); removeEventListener('pointercancel', end); setTimeout(() => { press = null; done(); }); };
+      addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    });
   }
 
   function choose(o: Option | undefined) {
@@ -336,7 +349,7 @@
         {#if note && (grp.g === (leads.size > 1 ? 'everyday' : 'species') || (grp.g === 'all' && !groups.some((x) => x.g === 'species')))}<p class="note" aria-hidden="true">{note}</p>{/if}
         {#each grp.items as { o, i } (o.id)}
           <a class="opt {o.group}" id={o.id} role="option" aria-selected={i === active} href={o.href || undefined} tabindex="-1"
-            onmousedown={(e) => e.preventDefault()} onmousemove={() => (active = i)}
+            onpointerdown={onpress} onmousedown={(e) => e.preventDefault()} onmousemove={() => (active = i)}
             onclick={(e) => { e.preventDefault(); choose(o); }}>
             <span class="lab">{#if o.sci === true}<i>{o.label}</i>{:else if typeof o.sci === 'string' && o.label.includes(o.sci)}{o.label.slice(0, o.label.indexOf(o.sci))}<i>{o.sci}</i>{o.label.slice(o.label.indexOf(o.sci) + o.sci.length)}{:else}{o.label}{/if}</span>
             {#if o.name || o.sub}<span class="sub">{#if o.name}<b>{o.name}</b>{o.sub ? ' · ' : ''}{/if}{o.sub ?? ''}</span>{/if}

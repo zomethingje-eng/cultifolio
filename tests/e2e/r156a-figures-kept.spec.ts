@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 const PAGES = ['welwitschia-mirabilis', 'copiapoa-cinerea', 'hesperocyparis-lusitanica', 'meconopsis-paniculata', 'tromotriche-ruschiana', 'aloe-vera', 'rosa-canina', 'abatia-parviflora', 'lithops-lesliei', 'haworthia-arachnoidea', 'fagus-sylvatica', 'monstera-deliciosa', 'abies-marocana', 'abelia-parvifolia'];
 const FILE = 'tests/e2e/fixtures/r156a-figures.json';
 const SOURCES = ['NASA POWER', 'CHELSA', 'ETOPO', 'Kew', 'GBIF', 'iNaturalist', 'Wikipedia', 'Wikidata', 'Wikimedia Commons', 'WFO', 'CITES', 'ChromoDB', 'IUCN', 'BHL', 'Biodiversity Heritage Library', 'OpenAlex', 'IPNI', 'POWO', 'Köppen', 'GHCN', 'MERRA-2', 'Natural Earth'];
-const UNIT = '(?:°C|°F|mm|in|km|m|ft|DLI|%|kPa|m\\/s|h|days?|nights?|years?|cells?|records?|species|photographs?)';
+const UNIT = '(?:°C|°F|mm|in|km|m|ft|DLI|%|kPa|m\\/s|h|days?|nights?|years?|cells?|records?|spots?|species|photographs?)';
 
 /** The page's text as served, folds included: tags stripped, entities read, spaces one. */
 function textOf(html: string): string {
@@ -31,7 +31,8 @@ export function tokensOf(html: string): string[] {
   const t = textOf(html);
   const out = new Set<string>();
   // Round 269: the trust line counts "352 wild records"; the same figure as "352 records", so "wild" between is read through.
-  for (const m of t.matchAll(new RegExp(`(-?\\d[\\d,]*(?:\\.\\d+)?)\\s?(?:wild )?${UNIT}(?![a-z])`, 'g'))) out.add(m[0].replace(/\s/g, '').replace('wild', ''));
+  // Rounds 426 and 428: what the climate and the map count is called spots; the same figures as "352 records", so "spots" is read as "records".
+  for (const m of t.matchAll(new RegExp(`(-?\\d[\\d,]*(?:\\.\\d+)?)\\s?(?:wild )?${UNIT}(?![a-z])`, 'g'))) out.add(m[0].replace(/\s/g, '').replace('wild', '').replace('spot', 'record'));
   for (const m of t.matchAll(/\b\d{4}-\d\d-\d\d\b/g)) out.add(m[0]);
   for (const s of SOURCES) if (t.includes(s)) out.add(s);
   return [...out].sort();

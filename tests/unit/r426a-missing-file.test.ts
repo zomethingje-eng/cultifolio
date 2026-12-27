@@ -43,6 +43,9 @@ describe('1b. the placeholder', () => {
     const html = readFileSync('src/app.html', 'utf8');
     expect(html).toContain('body>div:first-child:not(:has(>:not(script)))~#shell{display:block}');
     expect(html).toMatch(/%sveltekit\.body%<\/div>\s*<style>/);
+    // Round 428: in the system's letters. In the site's, the placeholder asked for the web face before the page did, and in Firefox
+    // the next page's bar was first set in the stand-in face and moved 2 px (r331a 1).
+    expect(html).toContain('<div id="shell" style="font-family: system-ui, sans-serif;');
   });
 });
 

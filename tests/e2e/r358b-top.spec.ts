@@ -76,7 +76,7 @@ test('r358b 4: the sheet\'s counts are the record\'s own, and it says what the r
   const href = await page.locator('a[href^="/api/dossier/"]').first().getAttribute('href');
   const d = await (await page.request.get(href!)).json() as { occurrences: { georeferencedUsed: number; funnel?: unknown }; climate: { records: number; cells: number } };
   const n = (x: number) => x.toLocaleString('en-GB');
-  await expect(page.locator('#how-we-know')).toContainText(`${n(d.climate.records)} wild records`);
+  await expect(page.locator('#how-we-know')).toContainText(`${n(d.climate.records)} wild spots`);
   const rain = await openSix(page, 'rain');
   await expect(rain.locator('ol.steps')).toContainText(`${n(d.climate.records)} kept`);
   await expect(rain.locator('ol.steps')).toContainText(`${n(d.climate.cells)} grid cells of about 5 km`);

@@ -393,7 +393,7 @@
       {#each cols as c (c.d.key)}{@const f = heightFact(c.d, u)}<div class="cell fig" role="cell">{#if f}<b>{f.v}</b><span>{f.note}</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
     </div>
     <div class="row factrow" role="row">
-      <div class="rowlab" role="rowheader">Records its climate is read from <span class="src">· GBIF</span></div>
+      <div class="rowlab" role="rowheader">Wild spots its climate is read from <span class="src">· GBIF</span></div>
       {#each cols as c (c.d.key)}{@const f = recordsFact(c.d)}<div class="cell fig" role="cell">{#if f}<b>{f.v}</b><span>{f.note}</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
     </div>
     <!-- Each species' own chart is on its page: in a column of this table it was too small to read at any width, labels of

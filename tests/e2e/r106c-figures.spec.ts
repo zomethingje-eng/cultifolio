@@ -17,7 +17,7 @@ test.use({ serviceWorkers: 'block' });
 // The fixture corpus's five species pages: a habitat climate (two), pending (two) and refused (one).
 const PAGES = ['copiapoa-cinerea', 'copiapoa-humilis', 'welwitschia-mirabilis', 'hesperocyparis-lusitanica', 'refusia-testii'];
 const FILE = 'tests/e2e/fixtures/r106-figures-before.json';
-const UNIT = String.raw`(?:°C|°F|mm|in\b|DLI|mol|%|records?\b|cells?\b|years?\b|observations?\b|photographs?\b|species\b|km\b|m\b)`;
+const UNIT = String.raw`(?:°C|°F|mm|in\b|DLI|mol|%|records?\b|spots?\b|cells?\b|years?\b|observations?\b|photographs?\b|species\b|km\b|m\b)`;
 const SOURCES = ['CHELSA', 'NASA POWER', 'WCVP', 'GBIF', 'iNaturalist', 'Wikipedia', 'Wikidata', 'Kew', 'OpenAlex', 'Wikimedia Commons', 'WFO', 'CITES', 'ChromoDB', 'IUCN', 'BHL', 'IPNI', 'POWO', 'Köppen'];
 
 async function figures(page: Page) {
@@ -29,7 +29,8 @@ async function figures(page: Page) {
     .replace(/\s+/g, ' ')
     .replace(/bar 0 to [\d,.]+ (?:mm|in|DLI)/g, '');
   // Round 269: the trust line counts "352 wild records"; the same figure as "352 records", so "wild" between is read through.
-  const figs = [...new Set([...text.matchAll(new RegExp(String.raw`-?\d[\d,]*(?:\.\d+)?\s?(?:wild )?${UNIT}`, 'g'))].map((m) => m[0].replace(' wild', '').replace(/\s/g, ' ')))].sort();
+  // Rounds 426 and 428: what the climate and the map count is called spots; the same figures as "352 records", so "spots" is read as "records".
+  const figs = [...new Set([...text.matchAll(new RegExp(String.raw`-?\d[\d,]*(?:\.\d+)?\s?(?:wild )?${UNIT}`, 'g'))].map((m) => m[0].replace(' wild', '').replace('spot', 'record').replace(/\s/g, ' ')))].sort();
   const srcs = SOURCES.filter((s) => text.includes(s));
   return { figs, srcs };
 }

@@ -111,7 +111,7 @@ test('r396c 5: Settings: the town first, its answer under it, and the hemisphere
 test('r396c 6: Compare: the height, the records, the rain by month, and nothing slides @phone', async ({ page }) => {
   await page.goto('/compare?s=copiapoa-humilis,welwitschia-mirabilis,copiapoa-cinerea'); await ready(page);
   const row = (name: string) => page.locator('.factrow', { hasText: name }).locator('.cell');
-  await expect(row('Records its climate is read from').first()).toHaveText(/^from \d+ records?in \d+ grid cells?/);
+  await expect(row('Wild spots its climate is read from').first()).toHaveText(/^from \d+ wild spots?in \d+ grid cells?/);
   await expect(row('Elevation where it grows')).toHaveCount(3);
   await expect(page.locator('#cmp-not')).toHaveText('Fog, dew and shade are not measured.');
   await expect(page.locator('#cmp-rain svg text.endlab')).toHaveText(['C. humilis', 'C. cinerea']);

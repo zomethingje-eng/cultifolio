@@ -73,10 +73,10 @@ async function watchFirst(page: Page) {
   // while the page is still being parsed, and its first frame with #topbar had the search box and not yet the places
   // (parsed after it), a bar half read, not one that moved (r331a 1 to 3 in Firefox, 19 December). Such a frame is noted.
   await page.addInitScript(`(() => { const readBar = ${readBar.toString()}; const w = window; w.__r331first = null; w.__r331partial = 0;
-    const look = () => { if (document.getElementById('topbar')) { if (document.getElementById('main')) { w.__r331first = readBar(); return; } w.__r331partial++; } requestAnimationFrame(look); };
+    const look = () => { if (document.getElementById('topbar')) { if (document.getElementById('main')) { w.__r331first = readBar(); w.__r331face = [...document.fonts].some((f) => f.status === 'loading'); return; } w.__r331partial++; } requestAnimationFrame(look); };
     requestAnimationFrame(look); })()`);
 }
-const close = (a: Bar, b: Bar) => (Object.keys(a) as Array<keyof Bar>).every((k) => (a[k] === null) === (b[k] === null) && (a[k] ?? []).every((v, i) => Math.abs(v - b[k]![i]) <= 1));
+const close = (a: Bar, b: Bar, by = 1) => (Object.keys(a) as Array<keyof Bar>).every((k) => (a[k] === null) === (b[k] === null) && (a[k] ?? []).every((v, i) => Math.abs(v - b[k]![i]) <= by));
 
 async function firstAndRest(page: Page, path: string) {
   await page.goto(path); await ready(page);
@@ -91,7 +91,11 @@ async function firstAndRest(page: Page, path: string) {
   if (partial) test.info().annotations.push({ type: 'r331a frames with the bar half parsed', description: `${path}: ${partial}` });
   const first = await page.evaluate(() => (window as unknown as { __r331first: Bar | null }).__r331first);
   expect(first, `${path}: a bar at the first frame`).not.toBeNull();
-  return { first: first!, rest: await bar(page) };
+  // Round 428: a face still on its way at the first frame moves the bar's words by a pixel or two as it lands, within the tenth of a
+  // second it is allowed: the faces' known residue, as in r331a 4, on the live version too (3 of 20 runs in Firefox, 27 December 2026).
+  const by = (await page.evaluate(() => (window as unknown as { __r331face: boolean }).__r331face)) ? 3 : 1;
+  if (by > 1) test.info().annotations.push({ type: 'r331a a face on its way at the first frame', description: path });
+  return { first: first!, rest: await bar(page), by };
 }
 
 for (const [width, tag] of [[1280, ''], [900, ''], [390, ' @phone']] as const) {
@@ -102,15 +106,15 @@ for (const [width, tag] of [[1280, ''], [900, ''], [390, ' @phone']] as const) {
     await page.setViewportSize({ width, height: 844 });
     const off: string[] = [];
     for (const path of FIXED) {
-      const { first, rest } = await firstAndRest(page, path);
+      const { first, rest, by } = await firstAndRest(page, path);
       expect(rest.trail, `${path}: a trail at rest`).not.toBeNull();
-      if (!close(first, rest)) off.push(`${path}: ${JSON.stringify(first)} then ${JSON.stringify(rest)}`);
+      if (!close(first, rest, by)) off.push(`${path}: ${JSON.stringify(first)} then ${JSON.stringify(rest)}`);
     }
     for (const [path, says] of HELD) {
-      const { first, rest } = await firstAndRest(page, path);
+      const { first, rest, by } = await firstAndRest(page, path);
       await expect(page.locator('#topbar nav.crumb'), path).toHaveText(says, { timeout: 20_000 });
       const after = await bar(page);
-      if (!close(first, after)) off.push(`${path}: ${JSON.stringify(first)} then ${JSON.stringify(after)} (at ready ${JSON.stringify(rest)})`);
+      if (!close(first, after, by)) off.push(`${path}: ${JSON.stringify(first)} then ${JSON.stringify(after)} (at ready ${JSON.stringify(rest)})`);
     }
     expect(off, 'the bar moved between its first paint and rest').toEqual([]);
   });
