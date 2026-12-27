@@ -13,6 +13,10 @@
  * grower's two plants. A tile needs two growers, says how many it has, and a value is headed by how many growers give it.
  * A field only one grower gives is said so, with no figure; it stands in that grower's report.
  *
+ * Round 424: the page draws only the tiles that hold a figure two growers or more give (`drawn`); one that said "Not
+ * recorded" or "Recorded by one grower" told a reader nothing, and there were up to six of them. What is left out stands
+ * in the reports, and one line says how many reports, growers and losses there are.
+ *
  * Round 187 (the review hand-off's 65.9): no tile headlines a tie (three reports in three settings gave "In a greenhouse
  * and under lights and on a windowsill, 1 of 3"): a tie is said as one, and a value held by one report alone is never
  * the headline. Watered and Medium count living plants, the lost counted apart, so a medium that rotted seedlings is not
@@ -23,6 +27,7 @@
 import type { Report, Setting } from './report';
 import { SETTINGS, CAUSES } from './report-terms';
 import { ageWords } from './card';
+import { heldMonths } from './held';
 
 export const SHOW_FROM = 3;
 
@@ -41,6 +46,8 @@ export interface Tile {
   name: TileName;
   /** The figure: words or a number the page formats (the coldest in °C, the page's unit applied); null where there is none to headline. */
   value: string | number | string[] | null;
+  /** Round 424: whether it holds a figure that two growers or more give, and so is drawn. */
+  drawn: boolean;
   /** How many reports hold the field, and of how many. */
   holding: number;
   /** Round 413: how many growers those reports are by; under two, the tile gives no figure. */
@@ -113,27 +120,28 @@ export function counts(posted: readonly Posted[]): { reports: number; growers: n
 
   const st = tally(posted.map((p) => [p.report.setting, p.grower] as const));
   const sl = lead(st, 'setting');
-  tiles.push({ name: 'Setting', value: sl.top ? settingLabel(sl.top.k) : null, ...held(posted), ...(sl.top ? { leadBy: sl.top.by } : { note: sl.note }), of: n, under: st.map((c) => ({ label: settingLabel(c.k), n: c.n })) });
+  tiles.push({ name: 'Setting', drawn: st[0]?.by >= 2, value: sl.top ? settingLabel(sl.top.k) : null, ...held(posted), ...(sl.top ? { leadBy: sl.top.by } : { note: sl.note }), of: n, under: st.map((c) => ({ label: settingLabel(c.k), n: c.n })) });
 
   const med = alive.filter((p) => p.report.medium);
   const steps = tally(med.map((p) => [p.report.medium!.step, p.grower] as const));
   const ml = lead(steps, 'medium');
   const parts = tally(med.flatMap((p) => [...new Set(p.report.medium!.parts ?? [])].map((x) => [x, p.grower] as const)));
   const partTop = parts[0] && parts[0].by >= 2 && parts[1]?.by !== parts[0].by ? [parts[0]] : [];
-  tiles.push({ name: 'Medium', value: ml.top ? STEP_LABEL[ml.top.k] ?? ml.top.k : null, ...(ml.top ? { leadBy: ml.top.by } : ml.note ? { note: ml.note } : {}), ...held(med), of: alive.length, under: byOf(med) < 2 ? [] : [...steps.map((c) => ({ label: STEP_LABEL[c.k] ?? c.k, n: c.n })), ...partTop.map((p) => ({ label: `${p.k} named`, n: p.n }))], lostApart: lostOnes.filter((r) => r.medium).length });
+  tiles.push({ name: 'Medium', drawn: steps[0]?.by >= 2 || partTop.length > 0, value: ml.top ? STEP_LABEL[ml.top.k] ?? ml.top.k : null, ...(ml.top ? { leadBy: ml.top.by } : ml.note ? { note: ml.note } : {}), ...held(med), of: alive.length, under: byOf(med) < 2 ? [] : [...steps.map((c) => ({ label: STEP_LABEL[c.k] ?? c.k, n: c.n })), ...partTop.map((p) => ({ label: `${p.k} named`, n: p.n }))], lostApart: lostOnes.filter((r) => r.medium).length });
 
   const watP = alive.filter((p) => perYear(p.report) != null);
   const wat = watP.map((p) => perYear(p.report)!);
   const watOk = byOf(watP) >= 2;
-  tiles.push({ name: 'Watered', value: watOk ? timesRange(wat) : null, ...held(watP), of: alive.length, under: [], extra: watOk ? { min: Math.min(...wat), max: Math.max(...wat) } : undefined, lostApart: lostOnes.filter((r) => perYear(r) != null).length });
+  tiles.push({ name: 'Watered', drawn: watOk, value: watOk ? timesRange(wat) : null, ...held(watP), of: alive.length, under: [], extra: watOk ? { min: Math.min(...wat), max: Math.max(...wat) } : undefined, lostApart: lostOnes.filter((r) => perYear(r) != null).length });
 
-  const heldP = posted.filter((p) => p.report.status.ageMonths != null);
-  tiles.push({ name: 'Longest held', value: byOf(heldP) >= 2 ? Math.max(...heldP.map((p) => p.report.status.ageMonths!)) : null, ...held(heldP), of: n, under: [] });
+  const heldP = posted.filter((p) => heldMonths(p.report) != null);
+  tiles.push({ name: 'Longest held', drawn: byOf(heldP) >= 2, value: byOf(heldP) >= 2 ? Math.max(...heldP.map((p) => heldMonths(p.report)!)) : null, ...held(heldP), of: n, under: [] });
 
   const coldP = posted.filter((p) => p.report.cold?.cameThrough).sort((a, b) => a.report.cold!.cameThrough!.lowC - b.report.cold!.cameThrough!.lowC);
   const night = (p: Posted) => { const ct = p.report.cold!.cameThrough!; return { c: ct.lowC, detail: [settingLabel(p.report.setting), ct.roots ? `roots ${ct.roots}` : '', ct.outcome ? OUTCOME[ct.outcome] ?? ct.outcome : '', ct.cover ? `covered by: ${ct.cover}` : '', p.report.basis === 'memory' ? 'from memory' : ''].filter(Boolean).join(', '), ...(p.rid ? { rid: p.rid } : {}) }; };
   tiles.push({
     name: 'Coldest nights come through',
+    drawn: byOf(coldP) >= 2,
     value: null,
     ...held(coldP),
     of: n,
@@ -144,19 +152,19 @@ export function counts(posted: readonly Posted[]): { reports: number; growers: n
   // Every report says whether its plant was lost, so this one counts them all; `growers` is how many lost one.
   const lost = posted.filter((p) => p.report.kind === 'loss');
   const causes = tally(lost.map((p) => [causeLabel(p.report.cause), p.grower] as const));
-  tiles.push({ name: 'Lost', value: lost.length, holding: n, growers: byOf(lost), of: n, under: causes.map((c) => ({ label: c.k, n: c.n })), basis: basisOf(lost.map((p) => p.report)) });
+  tiles.push({ name: 'Lost', drawn: byOf(lost) >= 2, value: lost.length, holding: n, growers: byOf(lost), of: n, under: causes.map((c) => ({ label: c.k, n: c.n })), basis: basisOf(lost.map((p) => p.report)) });
 
   // Round 187 (65.1): up of sown across the sowings whose reports say both; a count across growers that says how many.
   const germP = posted.filter((p) => p.report.germination?.up != null && p.report.germination?.sown != null);
   const germ = germP.map((p) => p.report), germOk = byOf(germP) >= 2;
   const up = germ.reduce((a, r) => a + r.germination!.up!, 0), sown = germ.reduce((a, r) => a + r.germination!.sown!, 0);
   const firsts = germ.map((r) => r.germination!.firstDay).filter((x): x is number => x != null);
-  tiles.push({ name: 'Germination', value: germOk ? up : null, ...held(germP), of: all.filter((r) => r.subject === 'batch').length, under: [], extra: germOk ? { up, sown, sowings: germ.length, ...(firsts.length ? { firstMin: Math.min(...firsts), firstMax: Math.max(...firsts) } : {}) } : undefined });
+  tiles.push({ name: 'Germination', drawn: germOk, value: germOk ? up : null, ...held(germP), of: all.filter((r) => r.subject === 'batch').length, under: [], extra: germOk ? { up, sown, sowings: germ.length, ...(firsts.length ? { firstMin: Math.min(...firsts), firstMax: Math.max(...firsts) } : {}) } : undefined });
 
   // Round 187 (65.9): the age at first flowering of plants raised from seed, the least and the most of those that say it.
   const fl = posted.filter((p) => p.report.raised === 'seed' && p.report.flowered?.ageMonths != null);
   const flAges = fl.map((p) => p.report.flowered!.ageMonths!), flOk = byOf(fl) >= 2;
-  tiles.push({ name: 'First flowered', value: flOk ? agesRange(flAges) : null, ...held(fl), of: all.filter((r) => r.raised === 'seed').length, under: [], extra: flOk ? { min: Math.min(...flAges), max: Math.max(...flAges) } : undefined });
+  tiles.push({ name: 'First flowered', drawn: flOk, value: flOk ? agesRange(flAges) : null, ...held(fl), of: all.filter((r) => r.raised === 'seed').length, under: [], extra: flOk ? { min: Math.min(...flAges), max: Math.max(...flAges) } : undefined });
 
   return { reports: n, growers: new Set(posted.map((p) => p.grower)).size, tiles };
 }

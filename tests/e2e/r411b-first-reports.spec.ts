@@ -87,7 +87,7 @@ test('r411b 4: "From their record" only where the log has lines on two days', as
     await page.locator('#r-words').fill('Dry from October.');
   };
   await start('fr1');
-  await expect(page.locator('#r-why-memory')).toContainText('lines on two days or more');
+  await expect(page.locator('#r-why-memory')).toContainText('lines on two days or more. The day you got it does not count, nor does a last watering or repotting that an imported sheet brought.');
   await expect(page.locator('#r-held')).toHaveText('From your record: acquired Sep 2015, 12 cm pot.');
   let card = await named(page, 'Thin Log');
   await expect(card).toContainText('From memory');

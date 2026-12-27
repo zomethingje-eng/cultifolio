@@ -517,7 +517,7 @@ export function joinUpdates(first: UpdateDone, next: UpdateDone): UpdateDone {
   return { ...next, plants, placeIds: [...new Set([...first.placeIds, ...next.placeIds])] };
 }
 
-export interface UpdateUndone { back: number; left: string[]; places: number; kept: string[] }
+export interface UpdateUndone { back: number; left: string[]; places: number; kept: string[]; changed?: string[] }
 /**
  * The update undone: every value it changed put back as it was, in one commit, and the spaces it made removed when
  * nothing else is in them (`collection.undoImport`, as the import's Undo). A plant edited or removed since is left as it
@@ -534,8 +534,8 @@ export function undoUpdate(done: UpdateDone): Promise<UpdateUndone> {
       return { id: p.id, fields: Object.fromEntries(Object.entries(p.before).filter(([k, v]) => json(now[k]) !== json(v))) };
     }).filter((w) => Object.keys(w.fields).length);
     if (writes.length) await writeAll(writes);
-    const places = done.placeIds.length ? await collection.undoImport([], done.placeIds) : { places: 0, kept: [] };
-    return { back: back.length, left: done.plants.filter((p) => stay.has(p.group)).map((p) => p.no), places: places.places, kept: places.kept };
+    const places: { places: number; kept: string[]; changed?: string[] } = done.placeIds.length ? await collection.undoImport([], done.placeIds) : { places: 0, kept: [] };
+    return { back: back.length, left: done.plants.filter((p) => stay.has(p.group)).map((p) => p.no), places: places.places, kept: places.kept, ...(places.changed ? { changed: places.changed } : {}) };
   });
 }
 

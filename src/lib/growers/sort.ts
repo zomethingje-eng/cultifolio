@@ -6,7 +6,15 @@
  *
  * Round 411: `record`, for growers' reports alone: those from a record first, then the longest held, then the newest. The
  * order a species page and the front page pick reports by, and a choice on /growers/reports.
+ *
+ * Round 424: "held" is what the report says of it (`heldMonths`): its age, else the months since it was got, else how long
+ * it says the plant stood there; a report from memory that said "stood there 14 years" was filed with those that say
+ * nothing. Within the order a report with words stands before one with none. `growerTurns` gives each grower one place
+ * before anyone has a second: three reports by one grower filled the card and the section's first three.
  */
+import { heldMonths } from './held';
+import type { Report } from './report';
+
 export type SortBy = 'newest' | 'oldest' | 'helpful' | 'record';
 export const SORTS: ReadonlyArray<{ k: SortBy; label: string }> = [
   { k: 'newest', label: 'Newest' },
@@ -18,18 +26,31 @@ export const REPORT_SORTS: ReadonlyArray<{ k: SortBy; label: string }> = [...SOR
 export const sortOf = (v: string | null | undefined, fallback: SortBy = 'newest', of: ReadonlyArray<{ k: SortBy }> = SORTS): SortBy => of.find((s) => s.k === v)?.k ?? fallback;
 
 type Item = { posted?: string; updated?: string | null; written?: string; helpful?: number; report?: unknown };
-type Held = { basis?: string; status?: { ageMonths?: number } } | undefined;
+type Held = Report | undefined;
 /** The day an item counts from: a report's change or its posting; a guide's update or its writing. */
 const when = (x: Item) => x.updated ?? x.posted ?? x.written ?? '';
 const first = (x: Item) => x.posted ?? x.written ?? '';
+
+/** 1 for a report that holds none of its grower's words, in any of the boxes the form asks in. */
+const mute = (x: Item): 0 | 1 => { const r = x.report as Held; return r && [r.words, r.wrong, r.waterWords, r.lightWords].some((w) => w?.trim()) ? 0 : 1; };
+
+/** The items as ordered, each grower's first before anyone's second, each second before anyone's third. */
+export function growerTurns<T extends { grower: { id: string } }>(items: readonly T[]): T[] {
+  const n = new Map<string, number>();
+  const turn = items.map((x) => { const k = n.get(x.grower.id) ?? 0; n.set(x.grower.id, k + 1); return k; });
+  return items.map((x, i) => ({ x, i })).sort((a, b) => turn[a.i] - turn[b.i] || a.i - b.i).map(({ x }) => x);
+}
 
 export function sortItems<T extends Item>(items: readonly T[], by: SortBy): T[] {
   const newest = (a: T, b: T) => (when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0);
   const out = [...items];
   if (by === 'oldest') return out.sort((a, b) => (first(a) < first(b) ? -1 : first(a) > first(b) ? 1 : 0));
   // A report that does not say how long the plant was held stands after those that do.
-  const held = (x: T) => (x.report as Held)?.status?.ageMonths ?? -1, mem = (x: T) => ((x.report as Held)?.basis === 'record' ? 0 : 1);
-  if (by === 'record') return out.sort((a, b) => mem(a) - mem(b) || held(b) - held(a) || newest(a, b));
+  const held = (x: T) => heldMonths(x.report as Held) ?? -1, mem = (x: T) => ((x.report as Held)?.basis === 'record' ? 0 : 1);
+  if (by === 'record') return out.sort((a, b) => mem(a) - mem(b) || mute(a) - mute(b) || held(b) - held(a) || newest(a, b));
   if (by === 'helpful') return out.sort((a, b) => (b.helpful ?? 0) - (a.helpful ?? 0) || newest(a, b));
   return out.sort(newest);
 }
+
+/** A list of reports as a page reads it (round 424): from records first with a turn a grower; the orders by date or by presses as they are. */
+export const orderReports = <T extends Item & { grower: { id: string } }>(items: readonly T[], by: SortBy): T[] => (by === 'record' ? growerTurns(sortItems(items, by)) : sortItems(items, by));

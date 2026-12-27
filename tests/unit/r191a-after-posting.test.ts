@@ -96,7 +96,7 @@ describe('5. a report from memory, kept and found again', () => {
   it('/growers offers writing one, and Settings reaches My reports', () => {
     const g = src('src/routes/growers/+page.svelte');
     expect(g).toContain('growers-write');
-    expect(g).toContain('growers-memory');
+    expect(src('src/lib/growers/SpeciesForReport.svelte')).toContain('growers-memory'); // round 424: the box is its own component
     expect(src('src/routes/settings/+page.svelte')).toContain('settings-my-reports');
   });
 });

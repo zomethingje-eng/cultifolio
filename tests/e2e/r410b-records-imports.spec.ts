@@ -75,9 +75,11 @@ test('r410b 2: an import closed before it was counted is counted, and its Undo i
   await page.click('#imp-add');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('test.cut')).catch(() => null), { timeout: 60_000 }).toBe('1');
   // The catch block of a page that is going can still run and clear the note; a page truly closed cannot.
-  const note = await page.evaluate(() => localStorage.getItem('cultifolio.importOpen')).catch(() => null);
-  await page.close();
+  // Read once that page is gone, from a page with none of the app (round 423: read before, the note could be cleared after; and the next page is opened first, so the browser is never without one).
   const next = await context.newPage();
+  await page.close();
+  await next.goto('/privacy.txt');
+  const note = await next.evaluate(() => localStorage.getItem('cultifolio.importOpen'));
   await next.goto('/plants'); await ready(next);
   if (!note) {
     const all = await changes(next);

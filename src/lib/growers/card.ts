@@ -146,8 +146,12 @@ export function sizeWords(r: Report): string | null {
   return `${(m?.label ?? z.metric).toLowerCase()} ${v(z.first)} (${mon(z.firstOn)}) to ${v(z.last)} (${mon(z.lastOn)})`;
 }
 
+/** Round 424: a grower's temperature as they gave it: "6 °C", not "6.0 °C", which claims a tenth nobody read; "5.5 °C" as it is. */
+export const plainDegrees = (temp: (c: number) => string) => (c: number): string => temp(c).replace(/\.0(?=\D|$)/, '');
+
 /** The line of the record's facts, in the document's order, each only where held. */
-export function factsLine(r: Report, temp: (c: number) => string): string[] {
+export function factsLine(r: Report, asGiven: (c: number) => string): string[] {
+  const temp = plainDegrees(asGiven);
   const out: string[] = [];
   if (r.form?.cultivar) out.push(`'${r.form.cultivar.replace(/^'|'$/g, '')}'`);
   if (r.form?.field) out.push(`field number ${r.form.field}`);

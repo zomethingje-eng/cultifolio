@@ -29,12 +29,12 @@
 <PageHead title={data.species && name ? `Growers' reports on ${name}` : data.genus ? `Growers' reports on ${data.genus}` : "Growers' reports"} sub="Each is one grower's, signed and dated." />
 <p class="small"><a href="/growers" class="hit">How this works ›</a></p>
 {#if data.cards?.length}<SortLinks current={data.sort} sorts={REPORT_SORTS} params={{ species: data.species, genus: data.genus }} />{/if}
-{#if data.sort === 'record' && data.cards?.length}<p class="small muted" id="reports-order">Reports from a grower's own record first, then the longest held, then the newest.</p>{/if}
+{#if data.sort === 'record' && data.cards?.length}<p class="small muted" id="reports-order">Each grower's first report before anyone's second. Within that, a grower's own record first, then reports with their words, then the longest held, then the newest.</p>{/if}
 {#if data.cards !== null && data.unread > 0}<p class="notice small" id="reports-unread">Reports on {data.unread} species could not be read just now; they are asked again on the next visit.</p>{/if}
 {#if data.cards === null}
   <p class="empty" id="reports-unread-all">The reports could not be read just now. They are asked again on the next visit.</p>
 {:else if !data.cards.length}
-  <div class="empty" id="reports-none"><p><b>No reports yet.</b> If you grow one of these plants, a report from your own plant's record takes a few minutes, and a loss is worth as much as a success.</p><p class="small">To write the first, open one of <a href="/plants">your plants</a> and choose Write a grower's report, or open a species page and choose Write from memory.</p></div>
+  <div class="empty" id="reports-none"><p><b>No reports yet.</b> If you grow one of these plants, a report from your own plant's record takes a few minutes, and a loss is worth as much as a success.</p><p class="small">To write the first, open one of <a href="/plants">your plants</a> and choose Write a grower's report, or <a href="/growers#growers-write" id="reports-from-memory">write from memory</a>.</p></div>
 {:else}
   {#if data.pages > 1}<p class="small muted" id="reports-page">Page {data.page} of {data.pages}{data.total != null ? `, ${data.total} reports in all` : ''}.</p>{/if}
   {#each data.cards as c (c.rid)}

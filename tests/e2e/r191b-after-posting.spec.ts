@@ -55,7 +55,7 @@ test('r191b 1: /growers says how to write one; My reports with no key says why',
   await expect(page.locator('#growers-mine a[href="/plants/w191/report"]')).toBeVisible();
   await page.locator('#growers-species').fill('No such plantname');
   await page.locator('#growers-memory button[type=submit]').click();
-  await expect(page.locator('#growers-species-msg')).toContainText('No species');
+  await expect(page.locator('#growers-species-msg')).toHaveText('No name in the reference matches “No such plantname”. Botanical names and English names are searched. Search for it ›');
   await page.locator('#growers-species').fill('Copiapoa cinerea');
   await page.locator('#growers-memory button[type=submit]').click();
   await expect(page).toHaveURL(/\/growers\/write\?species=copiapoa-cinerea$/);

@@ -22,6 +22,7 @@
   import { replaceState, afterNavigate } from '$app/navigation';
   import { page } from '$app/state';
   import { prefs } from '$lib/ui/prefs.svelte';
+  import ReportNews from '$lib/growers/ReportNews.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import ToggleGroup from '$lib/ui/ToggleGroup.svelte';
   import { entriesFor, entriesOr, isUnreached } from '$lib/ui/index.svelte';
@@ -48,7 +49,7 @@
   import SelectMode from '$lib/ui/grow/SelectMode.svelte';
   import PlantsFoot from '$lib/ui/grow/PlantsFoot.svelte';
   import { backupReminder, hideNudge } from '$lib/ui/backup-reminder.svelte';
-  import { readOpen, openWords, openDone, missingAfter, markOpen, undoLabel, type OpenImport, readImport, importedWords, forgetImport, touchedWords, touchedIn, readUpdate, endUpdate, updatedWords, undoneWords, LAST_UPDATE, type ImportMark, type UpdateMark } from '$lib/import/undo';
+  import { readOpen, openWords, openDone, missingAfter, markOpen, owes, keptWords, undoLabel, type OpenImport, readImport, importedWords, forgetImport, touchedWords, touchedIn, readUpdate, endUpdate, updatedWords, undoneWords, LAST_UPDATE, type ImportMark, type UpdateMark } from '$lib/import/undo';
   import { backupLine, firstLineDue } from '$lib/ui/backup-since';
   import InstallButton from '$lib/ui/InstallButton.svelte';
   import { isIos } from '$lib/ui/grow/ios';
@@ -383,6 +384,8 @@
   /** An import its page was closed on, with plants still to add (round 403). */
   let cutShort = $state.raw<OpenImport | null>(null);
   const updateCode = () => import('$lib/import/update');
+  /** An import cut short put away or undone: its mark, and the choices made in its review (round 423). */
+  const endOpen = () => { markOpen(null); cutShort = null; void import('$lib/import/choices').then((m) => m.forgetChoices()).catch(() => {}); };
   let undoAsk = $state(false);
   let undoBusy = $state(false);
   let undoMsg = $state('');
@@ -397,7 +400,7 @@
     const had = readImport(Date.now(), (x) => !!collection.accession(x)); // not read back from the state it sets: that would run this again without end
     lastImport = had;
     // Asked whether or not an import is offered: the one cut short was said only beside an earlier one (round 410). It may set Undo's mark.
-    void readOpen((k) => collection.madeByKeys(k)).then((m) => { cutShort = m; if (m) lastImport = readImport(Date.now(), (x) => !!collection.accession(x)); });
+    void readOpen((k) => collection.madeByKeys(k), (k) => collection.heldByKey(k)).then((m) => { cutShort = m; if (m) lastImport = readImport(Date.now(), (x) => !!collection.accession(x)); });
     const u = readUpdate(Date.now()); // not read back from the state: an effect that reads what it sets never ends
     lastUpdate = u;
     if (!u && localStorage.getItem(LAST_UPDATE)) void updateCode().then((m) => m.forgetUpdate()); // the day has passed: the old values go with it
@@ -429,11 +432,10 @@
     try {
       const r = await collection.undoImport(keep === 'touched' ? lastImport.plants.filter((x) => !undoTouched?.includes(x)) : lastImport.plants, lastImport.places);
       forgetImport();
-      markOpen(null);
-      cutShort = null;
+      endOpen();
       lastImport = null;
       undoGone = r.plants > 0;
-      undoMsg = `The import was undone: ${r.plants === 1 ? '1 plant' : `${r.plants} plants`} removed${r.places ? ` and ${r.places === 1 ? '1 space' : `${r.places} spaces`}` : ''}; each plant is under No longer held, Removed.${r.kept.length ? ` ${r.kept.join(', ')} ${r.kept.length === 1 ? 'stays: something else is in it' : 'stay: something else is in them'}.` : ''}`;
+      undoMsg = `The import was undone: ${r.plants === 1 ? '1 plant' : `${r.plants} plants`} removed${r.places ? ` and ${r.places === 1 ? '1 space' : `${r.places} spaces`}` : ''}; each plant is under No longer held, Removed.${keptWords(r.kept, r.changed)}`;
     } catch (e) {
       undoMsg = `The import was not undone: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`;
     } finally { undoBusy = false; undoAsk = false; undoTouched = null; }
@@ -562,6 +564,7 @@
   {#if !firstVisit}<a class="btn pri" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add a plant</a>{/if}
   <PlantsMenu />
 </PageHead>
+<ReportNews />
 <!-- Round 274 (UX-5 6.1): one line to Today, only when Today has something to look at, counted as Today counts it. -->
 {#if look}<a class="tline" id="look-today" href="/today"><span><b>{look.n} to look at today</b> · {lookWhere(look, (id) => collection.location(id)?.name ?? collection.locationName(id))}</span><span class="arr" aria-hidden="true">→</span></a>{/if}
 {#if side}
@@ -595,7 +598,7 @@
 {#if undoMsg}<p class="small" id="imported-undone" role="status">{undoMsg}{#if undoGone}{' '}<a href="/plants/gone#gone-removed">See what was removed</a>.{/if}</p>{/if}
 {#if wantMsg}<p class="small" id="want-added" role="status">{wantMsg.text}{#if wantMsg.undo}{' '}<button class="linkish" type="button" id="want-undo" onclick={wantMsg.undo}>Undo</button>{/if}</p>{/if}
 {#if exampleMsg}<p class="small" role="status" id="example-refused">{exampleMsg}</p>{/if}
-{#if cutShort}<p class="small notice" id="import-cut-short">{openWords(cutShort, missingAfter(cutShort, (k) => collection.heldByKey(k)))} {#if openDone(cutShort)}<button class="linkish" type="button" id="import-cut-ok" onclick={() => { markOpen(null); cutShort = null; }}>Put this away</button>{:else}<a href="/plants/import">Finish it</a>.{/if}</p>{/if}
+{#if cutShort}{@const missing = missingAfter(cutShort, (k) => collection.heldByKey(k))}<p class="small notice" id="import-cut-short">{openWords(cutShort, missing)} {#if !openDone(cutShort) || owes(missing)}<a href="/plants/import">Finish it</a>.{/if}{#if openDone(cutShort)}{' '}<button class="linkish" type="button" id="import-cut-ok" onclick={endOpen}>Put this away</button>{/if}</p>{/if}
 {#if opened && collection.accessions.length}
 {#if rounded.length}<RoundedSizes sizes={rounded} />{/if}
 {#if lastImport}
