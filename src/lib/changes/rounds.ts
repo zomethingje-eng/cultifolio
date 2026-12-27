@@ -117,6 +117,30 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 427,
+    date: '2026-12-27',
+    reader: 'A page says less about freezing, food plants and garden escapes than its sources can carry, and says why.',
+    figures: 'The times a year the temperature crosses freezing are gone from 15,191 pages, where half the range or more has no count. "Wet winters" reads "Rainy season" on 260 tropical pages.',
+    lines: [
+      'A plant IUCN gives as Extinct in the Wild has no habitat climate: its records are not of wild plants. Ten pages lose one.',
+      'Where GRIN Taxonomy lists a plant as human food, its page says that some records may be of planted or escaped plants.',
+      "On a page whose map points are rounded, Kew's words for the range leave out places narrower than a province, marked (…).",
+      'In the tropics, wet months that are the cooler ones are a rainy season, not wet winters, unless the coldest nights fall in them.'
+    ]
+  },
+  {
+    n: 426,
+    date: '2026-12-27',
+    reader: 'My plants no longer opens blank after an update of the site.',
+    lines: [
+      'My plants or Today could open blank after an update, and stay so. The page now asks again for a part that did not arrive. Your plants were in your browser all along.',
+      'A quotation no longer stops at an abbreviation such as "syn.", and an empty pronunciation is no longer left in one.',
+      "A count of records and a count of spots were both called records. They are told apart now, on the page and on its map.",
+      'Regions where a plant has died out, by Kew, stand beside those where it is native and introduced.',
+      'The Corrections page no longer gives numbers only this project knows.'
+    ]
+  },
+  {
     n: 425,
     date: '2026-12-27',
     reader: 'Every tile gives the same cold figure first, with the record low under it.',

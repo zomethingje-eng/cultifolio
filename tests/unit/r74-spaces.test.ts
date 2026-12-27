@@ -56,7 +56,7 @@ const ALLOWED: Array<[string, RegExp]> = [
   // geographic: where a species grows, a weather cell, the forecast's point, a map's subject
   ['geographic', /a (year|month) no place has/],
   ['geographic', /in the same place/],
-  ['geographic', /a place narrower than a province/], // round 427: what Kew's words for a range leave out on a page with rounded points
+  ['geographic', /a? ?places? narrower than a province/], // round 427: what Kew's words for a range leave out on a page with rounded points
   ['geographic', /climate\.place/], // round eighty-five: the dossier's field for the typical cell's province and country
   ['geographic', /the coordinates are not a place on Earth/],
   ['geographic', /No weather alerts are read for this place/],
