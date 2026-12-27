@@ -76,7 +76,7 @@ describe('each place the year\'s rain is shown names which figure it is', () => 
     const compare = code('src/routes/compare/+page.svelte');
     // Round 370: the row is "Rain in an average year", and its working says which figure each is.
     expect(compare).toContain("\"the median of the range's cells' own yearly totals\" : 'the twelve monthly medians added up'");
-    expect(compare).toContain('rainKinds.size === 1'); // marked only where one kind stands across the row
+    expect(compare).toContain('new Set(cs.flatMap((c) => (c.rainYr ? [!!c.rainYr.cells] : []))).size === 1'); // marked only where one kind stands across the figures compared (round 422's `rainApart`)
     const species = code('src/routes/species/[slug]/+page.svelte');
     // Round 194: the six's figures by one reading of the record (`sixPropsOf`), shared with the front page.
     expect(species).toContain('<HabitatLine {...sixPropsOf(d)!}');
