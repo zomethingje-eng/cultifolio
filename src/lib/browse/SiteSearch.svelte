@@ -176,6 +176,8 @@
     const sp: Option[] = Array.isArray(species) ? species.slice(0, 6).map((h, i) => speciesOption(h, i, typed)) : [];
     // Text kept on this device (a plant number) opens your plants; anything else the results page (round 184).
     const kept = note === KEPT_HERE;
+    // Round 428 (Design's reply 32): the page behind the last row shows each plant's photograph with its credit, and the row says so where one here has any.
+    const pics = Array.isArray(species) && species.some((h) => (h.photos ?? 0) > 0);
     // An everyday name's species before the browse rows (round 355: Enter on "pothos" opened the genus Pothos), but never
     // before a place spelt as typed.
     const lead = sp.filter((o) => o.group === 'everyday');
@@ -187,7 +189,7 @@
       { id: `${id}-regions`, group: 'all' as const, label: 'Browse plants by place', href: '/region' }
     ] : [];
     if (placed || noPlace) return [...mine, ...b, { id: `${id}-all`, group: 'all', label: placed ? 'Every place this names, on a page' : `Search for “${typed}”`, href: resultsHref(typed) }, ...(noPlace ? [{ id: `${id}-regions`, group: 'all' as const, label: 'Browse plants by place', href: '/region' }] : [])];
-    return [...mine, ...lead, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : none.length ? `Search for “${typed}”` : `Every species matching “${typed}”`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }, ...none];
+    return [...mine, ...lead, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : none.length ? `Search for “${typed}”` : `Every species matching “${typed}”${pics ? ', with photographs' : ''}`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }, ...none];
   });
   /** The first row the arrows reach: a full species name typed, else the first row. */
   const firstPick = $derived.by(() => { const e = options.findIndex((o) => o.exact); return e >= 0 ? e : options.length ? 0 : -1; });

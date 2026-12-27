@@ -44,9 +44,9 @@ const temp = (c: number) => `${c.toFixed(1)} °C`, mm = (n: number) => `${Math.r
 
 describe('r398a 1: the words', () => {
   it('each alone, both, and neither', () => {
-    expect([lowNote(3, false), lowNote(40, true), lowNote(3, true), lowNote(12, false), lowNote(null, false)]).toEqual(['from 3 records', 'reads warm', 'from 3 records, reads warm', '', '']);
+    expect([lowNote(3, false), lowNote(40, true), lowNote(3, true), lowNote(12, false), lowNote(null, false)]).toEqual(['from 3 wild spots', 'reads warm', 'from 3 wild spots, reads warm', '', '']);
     expect([lowNoteOf({ records: 40, landFraction: 0.79 }), lowNoteOf({ records: 40, landFraction: 0.8 }), lowNoteOf({ records: 40 })]).toEqual(['reads warm', '', '']);
-    expect([lowTail(3, 1), lowTail(40, true), lowTail(40), lowTail(3)]).toEqual([' from 3 records, reads warm', ', reads warm', '', ' from 3 records']);
+    expect([lowTail(3, 1), lowTail(40, true), lowTail(40), lowTail(3)]).toEqual([' from 3 wild spots, reads warm', ', reads warm', '', ' from 3 wild spots']);
   });
 });
 

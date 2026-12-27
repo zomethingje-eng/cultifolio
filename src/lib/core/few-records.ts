@@ -4,9 +4,12 @@
  * than `FEW_CELLS` grid cells, says "from few records" on its at-a-glance figures and in its climate section, with the
  * two counts; every figure stays as it was.
  *
+ * Round 428 (the reviewer's replies 132 and 133): what is counted is spots, one a coordinate to three decimals (about 100 m),
+ * however many records stand there, so the words say "wild spots"; no count changed. The field is still `climate.records`.
+ *
  * Round 395 (the owner's D229) amends it for the zone alone: under `FEW_RECORDS` records a page gives no USDA zone and no
- * RHS band, and where the zone stood it says "3 records: too few for a zone" (`tooFewWords`). The temperatures all stay,
- * and a low printed without the count in sight carries it: "from 3 records" (`fromRecords`). The number is here alone.
+ * RHS band, and where the zone stood it says "3 wild spots: too few for a zone" (`tooFewWords`). The temperatures all stay,
+ * and a low printed without the count in sight carries it: "from 3 wild spots" (`fromRecords`). The number is here alone.
  *
  * The line, measured on the live corpus a27e34d376199544 (round eighty-two, agent U): the reviewers' copies of 504 live
  * dossiers with a climate (docs/review-81's walk, /tmp/claude-0/rev81r/D-s and B-s), weighted by the live index's own
@@ -42,13 +45,14 @@ export function fewRecords(c: { status: string; records?: number | null; cells?:
   return c.records < FEW_RECORDS || c.cells < FEW_CELLS ? { records: c.records, cells: c.cells, ...(c.place ? { place: c.place } : {}) } : null;
 }
 
-const recs = (n: number) => `${n} record${n === 1 ? '' : 's'}`;
+/** "3 wild spots": the climate's count where it stands alone. */
+export const wildSpots = (n: number) => `${n.toLocaleString('en-GB')} wild spot${n === 1 ? '' : 's'}`;
 /** The records a climate rests on, where they are too few for a zone (round 395); null where they are not, or are not held. */
 export const tooFewForZone = (records: number | null | undefined): number | null => (typeof records === 'number' && records > 0 && records < FEW_RECORDS ? records : null);
-/** What stands where the zone stood: "3 records: too few for a zone". */
-export const tooFewWords = (records: number): string => `${recs(records)}: too few for a zone`;
-/** What a low carries where the count is not in sight: "from 3 records"; empty from `FEW_RECORDS` records on. */
-export const fromRecords = (records: number | null | undefined): string => (tooFewForZone(records) ? `from ${recs(records!)}` : '');
+/** What stands where the zone stood: "3 wild spots: too few for a zone". */
+export const tooFewWords = (records: number): string => `${wildSpots(records)}: too few for a zone`;
+/** What a low carries where the count is not in sight: "from 3 wild spots"; empty from `FEW_RECORDS` on. */
+export const fromRecords = (records: number | null | undefined): string => (tooFewForZone(records) ? `from ${wildSpots(records!)}` : '');
 
 /**
  * The mark's sentence, with the counts: what the figures rest on, and the line, never advice. Round eighty-six (review D2):
@@ -58,7 +62,7 @@ export const fromRecords = (records: number | null | undefined): string => (tooF
  * words name islands and districts no shape here draws.
  */
 export function fewRecordsSentence(f: { records: number; cells: number; place?: string }, kewArea?: string | null): string {
-  const rec = `${f.records} record${f.records === 1 ? '' : 's'}`;
+  const rec = `${f.records} spot${f.records === 1 ? '' : 's'} with a wild record`;
   const cel = `${f.cells} grid cell${f.cells === 1 ? '' : 's'}`;
   // Round eighty-five (A5): where its cold figures are read, so a grower can see it is one place (Schlumbergera truncata's,
   // São Paulo, though the plant is of Rio de Janeiro's mountains).
@@ -66,5 +70,5 @@ export function fewRecordsSentence(f: { records: number; cells: number; place?: 
   // words, a disputed province's left unsaid (`shownPlace`).
   const area = kewArea?.trim() ? `; Kew gives its area as “${kewArea.trim()}” (WCVP)` : '';
   const at = f.place ? ` The typical spot, where the cold figures are read, is in ${shownPlace(f.place)} (Natural Earth's provinces)${area}.` : '';
-  return `From few records: this habitat climate is read from ${rec} in ${cel}; a page says so under ${FEW_RECORDS} records or ${FEW_CELLS} cells, and shows the figures as read${tooFewForZone(f.records) ? ', with no zone' : ''}.${at}`;
+  return `From few wild spots: this habitat climate is read from ${rec}, in ${cel}; a page says so under ${FEW_RECORDS} spots or ${FEW_CELLS} cells, and shows the figures as read${tooFewForZone(f.records) ? ', with no zone' : ''}.${at}`;
 }

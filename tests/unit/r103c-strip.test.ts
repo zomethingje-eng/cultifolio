@@ -32,7 +32,7 @@ describe('r103c: the habitat in short', () => {
     const trust = trustHtml({ records: 521, cells: 48, wild: true, few: false, coarse: null });
     const source = { occurrences: { total: 900, georeferencedUsed: 521, uncertaintyMaxM: 10000 }, climate: { records: 521, cells: 48 }, wild: true };
     const h = await draw({ months, extremes: { minP01: -2.5 }, records: 521, cells: 48, trust, source });
-    expect(text(h)).toMatch(/How we know\. 521 wild records, inside Kew's native range\./);
+    expect(text(h)).toMatch(/How we know\. 521 wild spots, inside Kew's native range\./);
     expect(text(h)).not.toContain('grid cells. The cold figure');
     expect(text(h)).toMatch(/Fog, dew and shade are not measured\..* How this is worked out/);
     // Round 256 (the UX hand-off's 93.2): no link's whole text is "How" (it read on into the sentence below).

@@ -25,7 +25,7 @@ test('r372a 1: the sentence beside the photograph, the day on one line', async (
 test('r372a 2: the records are said to be the ones read', async ({ page }) => {
   await page.goto('/'); await ready(page);
   const know = (await page.locator('#front-today .know').textContent())!;
-  expect(know).toMatch(/How we know: (?:[\d,]+ published records? read|Published records) → [\d,]+ records kept/);
+  expect(know).toMatch(/How we know: (?:[\d,]+ published records? read|Published records) → [\d,]+ wild spots kept/);
 });
 
 test('r372a 4: the photograph\'s licence is linked, with its version', async ({ page }) => {

@@ -142,7 +142,7 @@ describe('3. the phone\'s line (the glance grid, Glance.svelte, gone in round 10
     expect(text).toContain('Light 20–57 DLI Daily light under open sky');
     expect(text).toContain('darkest to brightest month · CHELSA');
     for (const k of ['Heat', 'Air', 'Ground']) expect(text).toContain(` ${k} `);
-    expect(text).toContain('From 3 records');
+    expect(text).toContain('From 3 wild spots');
   });
 });
 

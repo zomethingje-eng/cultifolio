@@ -25,22 +25,22 @@ test('r404d 1: the order by the record low says where a low is read @phone', asy
 
 test('r404d 2: four records: no bar and why, and the low says how few wherever it is printed @phone', async ({ page }) => {
   await page.goto('/species/maihueniopsis-domeykoensis'); await ready(page);
-  await expect(page.locator('#six-bars')).toHaveText('No bar under these figures: 4 records are too few to rank them among other species.');
+  await expect(page.locator('#six-bars')).toHaveText('No bar under these figures: 4 wild spots are too few to rank them among other species.');
   await expect(page.locator('dl.six .pbar')).toHaveCount(0);
-  if ((page.viewportSize()?.width ?? 0) < 900) await expect(page.locator('[data-fold="s-cold"]')).toContainText(/Record low −?0\.2\s°C( in \d{4})?, from 4 records/);
+  if ((page.viewportSize()?.width ?? 0) < 900) await expect(page.locator('[data-fold="s-cold"]')).toContainText(/Record low −?0\.2\s°C( in \d{4})?, from 4 wild spots/);
   else {
     const fact = page.locator('nav.sindex a[href="#hardiness"] .ixf');
-    await expect(fact).toHaveText(/^record .*0\.2\s°C from 4 records$/);
+    await expect(fact).toHaveText(/^record .*0\.2\s°C from 4 wild spots$/);
     expect(await fact.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
     // The longest it can be: both doubts, whole at a desktop's narrowest.
     await page.setViewportSize({ width: 920, height: 800 });
-    await fact.evaluate((e) => { e.textContent = 'record −12.6 °C from 11 records, reads warm'; });
+    await fact.evaluate((e) => { e.textContent = 'record −12.6 °C from 11 wild spots, reads warm'; });
     expect(await fact.evaluate((e) => [e.scrollWidth <= e.clientWidth, e.getClientRects().length])).toEqual([true, 1]);
   }
   await page.evaluate(() => { for (const id of ['s-climate', 'one-chart-fold']) { const d = document.getElementById(id)?.closest('details') ?? document.getElementById(id); if (d instanceof HTMLDetailsElement) d.open = true; } });
   const svg = page.locator('figure.climo svg:visible').first();
   await svg.scrollIntoViewIfNeeded();
-  const label = svg.locator('.extlab', { hasText: 'from 4 records' });
+  const label = svg.locator('.extlab', { hasText: 'from 4 wild spots' });
   await expect(label).toHaveCount(1);
   await expect.poll(async () => { const a = (await svg.boundingBox())!, b = (await label.boundingBox())!; return b.x >= a.x && b.x + b.width <= a.x + a.width; }).toBe(true);
   expect(await slides(page)).toBe(0);

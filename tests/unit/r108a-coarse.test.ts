@@ -152,7 +152,7 @@ describe('r108a the words: not derived, never none (rule 2), and /about/how true
   });
   it('the notice says what the figures rest on and what is left out', () => {
     const s = coarseSentence({ km: 30, areas: 4 }, 9);
-    expect(s).toContain('read from 9 records in 4 areas, each placed by its publisher only to within 30\u00a0km');
+    expect(s).toContain('read from 9 wild spots in 4 areas, each placed by its publisher only to within 30\u00a0km');
     expect(s).toContain('no cold floor, record low or hardiness band is derived');
   });
   it('/about/how gives the regions as the code holds them, and /about/formats the field', () => {
@@ -181,7 +181,7 @@ describe('r108a the strip says "placed to 30 km" and counts places', () => {
     const line = body.slice(at, body.indexOf('</p>', at));
     expect(line.match(/30\u00a0km/g)).toHaveLength(1);
     expect(body).not.toContain('id="few-records-line"');
-    expect(body.replace(/<!--[^]*?-->/g, '').replace(/<[^>]+>/g, '')).toContain('9 records placed only to within 30\u00a0km, in 4 areas.'); // round 358: with no "From" before the count
+    expect(body.replace(/<!--[^]*?-->/g, '').replace(/<[^>]+>/g, '')).toContain('9 spots placed only to within 30\u00a0km, in 4 areas.'); // round 358: with no "From" before the count
     expect(body).toContain('href="/about/how#coarse"');
   });
 });

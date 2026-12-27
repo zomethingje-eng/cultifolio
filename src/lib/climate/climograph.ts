@@ -68,7 +68,7 @@ export interface Climograph {
      * POWER extremes at a typical spot in the range, as heights only: the record minimum and the 99th-percentile day carry no
      * date, so they are drawn as marks at the right edge of the panel, never under a month.
      */
-    minAbs: { y: number; label: string } | null;
+    minAbs: { y: number; label: string; /** Round 428: the label's first line, over it, where one line does not fit the panel. */ over?: string } | null;
     maxP99: { y: number; label: string } | null;
     /** The three consecutive months around the coldest month's mean nightly low, shaded as the habitat's cold quarter. */
     coldQuarter: { x: number; w: number; wraps: boolean; x2?: number; w2?: number };
@@ -172,12 +172,16 @@ export function climograph(c: ClimoInput, width = 720, units: Units = METRIC): C
   const narrow = plotW < 420;
   const deg = (v: number) => temp(v, units, 1).replace(/\s°[CF]$/, '°');
   // Round 404: with "reads warm" or "from 3 records" after it, the longest form that fits the panel; the key names the mark.
-  const minLabel = (() => {
-    if (!c.extremes) return '';
+  const [minLabel, minOver] = ((): [string, string?] => {
+    if (!c.extremes) return [''];
     const d = deg(c.extremes.minAbs), years = `${d} lowest night in ${c.extremes.years} years`, note = c.lowNote;
-    if (!note) return narrow ? `${d} lowest night` : `${years}, NASA POWER`;
+    if (!note) return [narrow ? `${d} lowest night` : `${years}, NASA POWER`];
     const forms = [`${years}, NASA POWER, ${note}`, `${years}, ${note}`, `${d} lowest night, ${note}`, `${d} ${note}`];
-    return forms.slice(narrow ? 2 : 0).find((t) => extW(t) <= edge - left) ?? forms[3];
+    const fits = forms.slice(narrow ? 2 : 0).find((t) => extW(t) <= edge - left);
+    if (fits) return [fits];
+    // Round 428: "wild spots" with "reads warm" is wider than the narrowest phone's panel, so it wraps at its comma (the reviewer's reply 133).
+    const cut = forms[3].lastIndexOf(', ');
+    return cut < 0 ? [forms[3]] : [forms[3].slice(cut + 2), forms[3].slice(0, cut + 1)];
   })();
   // One name for the hot day, the legend's (round eighty-six; review W's W9): the chart said "99th-percentile day", the
   // phone's drawing "hot day, 1 in 100" and the legend "1-in-100 hot day", three names on one chart.
@@ -185,6 +189,7 @@ export function climograph(c: ClimoInput, width = 720, units: Units = METRIC): C
   if (c.extremes) {
     const lab = (v: number, t: string) => xsLabels.push({ x0: edge - extW(t), x1: edge, y: ty(v) + 3.5 });
     lab(c.extremes.minAbs, minLabel);
+    if (minOver) xsLabels.push({ x0: edge - extW(minOver), x1: edge, y: ty(c.extremes.minAbs) - 8.5 });
     lab(c.extremes.maxP99, maxLabel);
   }
   if (tLo < 0 && tHi > 0) xsLabels.push({ x0: left + plotW - 2 - 40, x1: left + plotW - 2, y: ty(0) - 4 });
@@ -275,7 +280,7 @@ export function climograph(c: ClimoInput, width = 720, units: Units = METRIC): C
       zeroY: tLo < 0 && tHi > 0 ? r1(ty(0)) : null,
       // Each extreme names its source on the chart itself, and "years", not "yrs" (round sixty; the round forty-two review, A9).
       // No "(undated)", which read as an error to a stranger: the mark's place at the edge, in no month, says it (round sixty-one; visitor 14).
-      minAbs: c.extremes ? { y: r1(ty(c.extremes.minAbs)), label: minLabel } : null,
+      minAbs: c.extremes ? { y: r1(ty(c.extremes.minAbs)), label: minLabel, ...(minOver ? { over: minOver } : {}) } : null,
       maxP99: c.extremes ? { y: r1(ty(c.extremes.maxP99)), label: maxLabel } : null,
       coldQuarter: { ...coldQuarter, x: r1(coldQuarter.x), w: r1(coldQuarter.w), ...(coldQuarter.x2 != null ? { x2: r1(coldQuarter.x2), w2: r1(coldQuarter.w2!) } : {}) },
       quarterLabel: { x: r1(quarterLabel.x), y: r1(quarterLabel.y) }

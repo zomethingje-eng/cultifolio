@@ -63,7 +63,7 @@
             <div class="htile"><div class="tl">Frost</div><div class="tv small">{frostWording(extremes, land)}</div></div>
           </div>
         {/if}
-        {#if few}<p class="lead" id="zone-few-why">These figures rest on {few} record{few === 1 ? '' : 's'}. A zone would say more than so few can show, so none is given under {FEW_RECORDS}. The temperatures are shown as read. <a href="/about/how#zone-few">The rule</a></p>{/if}
+        {#if few}<p class="lead" id="zone-few-why">These figures rest on {few} wild spot{few === 1 ? '' : 's'}. A zone would say more than so few can show, so none is given under {FEW_RECORDS}. The temperatures are shown as read. <a href="/about/how#zone-few">The rule</a></p>{/if}
         {#if isPartSea(land)}<p class="lead" id="zone-why">{few ? '' : 'Habitat zone: not given. '}{NO_ZONE_SEA} {seaWarning(land!).replace('this figure is', 'these figures are')}</p>{/if}
         {#if h}<p class="lead" id="hard-habitat">These describe the place, not a tested limit for the plant. The zone and the band are the habitat&rsquo;s too, worked out from where it grows wild.</p>
           {#if h.usda && u}<p class="lead" id="zone-run">{zoneWords(alike, u.zone, units, yl?.mean)}</p>{/if}

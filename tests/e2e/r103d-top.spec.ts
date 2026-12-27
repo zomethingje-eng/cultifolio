@@ -50,7 +50,7 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1440, 900]] as const) 
     // Round 358: each figure's source in short under its one sentence (rounds 144 to 357: with the cells or the spot behind it,
     // which its sheet says now), and "How we know" over the six.
     for (const [i, src] of [/^\d+ yearly lows · NASA POWER$/, /^CHELSA 1981–2010$/, /^(median across its range · )?CHELSA 1981–2010$/, /^darkest to brightest month · CHELSA$/, /^CHELSA$/, /^(median across its range · )?ETOPO$/].entries()) await expect(figs.nth(i).locator('dd i.src')).toHaveText(src);
-    await expect(line.locator('#how-we-know')).toContainText(/How we know\. [\d,]+ (wild )?records?/);
+    await expect(line.locator('#how-we-know')).toContainText(/How we know\. [\d,]+ (wild )?spots?/);
     await expect(line.locator('.hrec')).toHaveText(/Fog, dew and shade are not measured\.[^]* How this is worked out · The record$/);
   });
 }

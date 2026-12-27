@@ -9,9 +9,9 @@ export const REGIONS_CITED_PAGE = "Regions: TDWG's World Geographical Scheme for
  */
 export function lowOrderWords(regions: readonly string[], only: boolean, last: number, placed: number): string {
   const there = regions.length === 1 ? regions[0] : 'the regions chosen';
-  const after = !last ? '' : last >= placed ? ' All of these read warm or rest on fewer than 12 records.'
-    : last === 1 ? ' The one that reads warm or rests on fewer than 12 records comes after the others.'
-    : ` The ${last.toLocaleString('en-GB')} that read warm or rest on fewer than 12 records come after the others.`;
+  const after = !last ? '' : last >= placed ? ' All of these read warm or rest on fewer than 12 wild spots.'
+    : last === 1 ? ' The one that reads warm or rests on fewer than 12 wild spots comes after the others.'
+    : ` The ${last.toLocaleString('en-GB')} that read warm or rest on fewer than 12 wild spots come after the others.`;
   const what = !regions.length || only ? "Each record low is read at one typical spot in the species' range."
     : `These are plants native to ${there}, in the order of their record low. Each low is read at one typical spot in the plant's whole range, which can be outside ${there}.`;
   return `${what}${after}`;

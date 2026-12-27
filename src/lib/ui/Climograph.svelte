@@ -102,7 +102,7 @@
     {/if}
     {#if x.temp.minAbs}
       <line class="ext" x1={x.left + x.plotW - 10} x2={x.left + x.plotW} y1={x.temp.minAbs.y} y2={x.temp.minAbs.y} />
-      <text class="extlab" x={x.left + x.plotW - 14} y={x.temp.minAbs.y + 3.5} text-anchor="end">{x.temp.minAbs.label}</text>
+      <text class="extlab" x={x.left + x.plotW - 14} y={x.temp.minAbs.y + 3.5} text-anchor="end">{#if x.temp.minAbs.over}<tspan x={x.left + x.plotW - 14} dy="-12">{x.temp.minAbs.over}</tspan>{' '}<tspan x={x.left + x.plotW - 14} dy="12">{x.temp.minAbs.label}</tspan>{:else}{x.temp.minAbs.label}{/if}</text>
     {/if}
     <text class="panel" x={x.left + 2} y={x.temp.top - 2}>{tempUnit(x.units)} · day and night</text>
     <text class="quarterlab" x={x.temp.quarterLabel.x} y={x.temp.quarterLabel.y}>cold quarter</text>

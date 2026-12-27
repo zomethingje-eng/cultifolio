@@ -28,7 +28,7 @@ export function recordsFact(d: D): Fact {
   const c = d.climate;
   if (c.status !== 'ok' || typeof c.records !== 'number' || typeof c.cells !== 'number') return null;
   const where = `${n(c.cells)} ${c.coarse ? 'area' : 'grid cell'}${c.cells === 1 ? '' : 's'}`;
-  return { v: `from ${n(c.records)} record${c.records === 1 ? '' : 's'}`, note: `in ${where}${c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}${fewRecords(c) ? ' · few records' : ''}` };
+  return { v: `from ${n(c.records)} wild spot${c.records === 1 ? '' : 's'}`, note: `in ${where}${c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}${fewRecords(c) ? ' · few spots' : ''}` };
 }
 
 /** The rain chart's lines across, in millimetres, each a round figure in the reader's units; the last is at or over the wettest month. */

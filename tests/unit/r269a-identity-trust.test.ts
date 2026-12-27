@@ -48,12 +48,12 @@ describe('r269a 2: the trust line', () => {
   });
   it('few records, or placed to 30 km: the count or the phrase links its note; "wild" only where tested against a range', () => {
     const few = { ...base, records: 7, cells: 3, few: true };
-    expect(trustText(few)).toBe('From 7 wild records in 3 grid cells. Fog, dew and shade are not measured. The rain is the habitat\'s, not a measure for a pot.');
-    expect(trustText({ ...few, wild: false })).toMatch(/^From 7 records in 3 grid cells\./);
-    expect(trustText({ ...few, records: 1, cells: 1 })).toMatch(/^From 1 wild record in 1 grid cell\./);
-    expect(trustHtml(few)).toContain('<a class="few" href="#few-records" id="few-records-line">7 wild records</a>');
+    expect(trustText(few)).toBe('From 7 wild spots in 3 grid cells. Fog, dew and shade are not measured. The rain is the habitat\'s, not a measure for a pot.');
+    expect(trustText({ ...few, wild: false })).toMatch(/^From 7 spots in 3 grid cells\./);
+    expect(trustText({ ...few, records: 1, cells: 1 })).toMatch(/^From 1 wild spot in 1 grid cell\./);
+    expect(trustHtml(few)).toContain('<a class="few" href="#few-records" id="few-records-line">7 wild spots</a>');
     const coarse = { ...base, coarse: { km: 30 } };
-    expect(trustText(coarse)).toBe('521 wild records placed only to within 30\u00a0km, in 202 areas. Fog, dew and shade are not measured. The rain is the habitat\'s, not a measure for a pot.');
+    expect(trustText(coarse)).toBe('521 wild spots placed only to within 30\u00a0km, in 202 areas. Fog, dew and shade are not measured. The rain is the habitat\'s, not a measure for a pot.');
     expect(trustHtml(coarse)).toContain('<a class="few" href="#coarse-records" id="coarse-line">placed only to within 30\u00a0km</a>, in 202 areas.');
   });
   it('no counts: the fixed sentence alone', () => {

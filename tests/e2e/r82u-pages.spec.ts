@@ -269,9 +269,9 @@ test('r82u 12: a climate from few records is marked on its figures and in its cl
   await humilis(page, (d) => { d.climate.records = 4; d.climate.cells = 4; });
   // Round eighty-four (P9): the counts in the mark's own words, and the mark a link to the notice, not a hover title.
   // Round 106: the mark is "Habitat in short"'s (#few-records-line); the glance cards' mark and line went with them.
-  await expect(page.locator('#few-records-line')).toHaveText('4 wild records'); // round 269: the trust line's count is the link (round 256 to 268: "from 4 records")
+  await expect(page.locator('#few-records-line')).toHaveText('4 wild spots'); // round 269: the trust line's count is the link (round 256 to 268: "from 4 wild spots")
   await expect(page.locator('#few-records-line')).toHaveAttribute('href', '#few-records');
-  await expect(page.locator('#few-records')).toHaveText('From few records: this habitat climate is read from 4 records in 4 grid cells; a page says so under 12 records or 5 cells, and shows the figures as read, with no zone. The rule.'); // round eighty-six (P11): its rule linked
+  await expect(page.locator('#few-records')).toHaveText('From few wild spots: this habitat climate is read from 4 spots with a wild record, in 4 grid cells; a page says so under 12 spots or 5 cells, and shows the figures as read, with no zone. The rule.'); // round eighty-six (P11): its rule linked
   await expect(page.locator('#few-records a.help')).toHaveAttribute('href', '/about/how#few');
   await expect(page.locator('section.hline dl > div')).toHaveCount(6); // the six answers are all there (round 114)
   // A page of many records carries no mark (guard).

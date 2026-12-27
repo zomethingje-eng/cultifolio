@@ -73,10 +73,10 @@ describe('r404a 2: the line', () => {
   const T = (there: string) => `These are plants native to ${there}, in the order of their record low. Each low is read at one typical spot in the plant's whole range, which can be outside ${there}.`;
   it('the words', () => {
     expect(lowOrderWords([], false, 0, 5)).toBe(S);
-    expect(lowOrderWords(['Angola'], false, 312, 900)).toBe(`${T('Angola')} The 312 that read warm or rest on fewer than 12 records come after the others.`);
-    expect(lowOrderWords(['Angola', 'Namibia'], false, 1, 9)).toBe(`${T('the regions chosen')} The one that reads warm or rests on fewer than 12 records comes after the others.`);
+    expect(lowOrderWords(['Angola'], false, 312, 900)).toBe(`${T('Angola')} The 312 that read warm or rest on fewer than 12 wild spots come after the others.`);
+    expect(lowOrderWords(['Angola', 'Namibia'], false, 1, 9)).toBe(`${T('the regions chosen')} The one that reads warm or rests on fewer than 12 wild spots comes after the others.`);
     expect(lowOrderWords(['Angola'], true, 0, 9)).toBe(S);
-    expect(lowOrderWords([], false, 2, 2)).toBe(`${S} All of these read warm or rest on fewer than 12 records.`);
+    expect(lowOrderWords([], false, 2, 2)).toBe(`${S} All of these read warm or rest on fewer than 12 wild spots.`);
   });
   it('on a region\'s page it names the region; in another order, or on the map, it is not there', async () => {
     const c = fixtureWithout([]);
@@ -86,7 +86,7 @@ describe('r404a 2: the line', () => {
       const html = render(BrowseView, { props: { view, heading: false } as never }).body;
       return /<p[^>]*id="bv-low-order"[^>]*>([^<]*)<\/p>/.exec(html)?.[1] ?? null;
     };
-    expect(await line('?sort=low')).toBe(`${T('Chile North')} The one that reads warm or rests on fewer than 12 records comes after the others.`);
+    expect(await line('?sort=low')).toBe(`${T('Chile North')} The one that reads warm or rests on fewer than 12 wild spots comes after the others.`);
     expect(await line('?sort=low&view=list')).toContain('outside Chile North');
     for (const s of ['', '?sort=az', '?sort=night', '?sort=low&view=map']) expect(await line(s)).toBeNull();
   });

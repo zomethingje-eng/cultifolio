@@ -28,13 +28,13 @@ const ZONE = /USDA zone \d|zone \d+[ab]\b|RHS H\d|\bH\d[abc]?\b/;
 test('r395c 1: four records name no zone, and keep every temperature @phone', async ({ page, browser, baseURL }) => {
   const html = await (await page.request.get(FEW)).text();
   expect(html.replace(/<script(?![^>]*ld\+json)[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ')).not.toMatch(ZONE);
-  expect(html).toMatch(/<meta name="description" content="[^"]*4 records: too few for a zone/);
+  expect(html).toMatch(/<meta name="description" content="[^"]*4 wild spots: too few for a zone/);
   await page.goto(FEW); await ready(page);
-  await expect(page.locator('.idcard')).toContainText('4 records: too few for a zone');
-  await expect(page.locator('dl.six .m-cold')).toContainText('from 4 records');
+  await expect(page.locator('.idcard')).toContainText('4 wild spots: too few for a zone');
+  await expect(page.locator('dl.six .m-cold')).toContainText('from 4 wild spots');
   await page.locator('#hard-t').scrollIntoViewIfNeeded();
   if (!(await page.locator('#zone-few').isVisible())) await page.locator('#hard-t').click();
-  await expect(page.locator('#zone-few')).toContainText('4 records: too few for a zone');
+  await expect(page.locator('#zone-few')).toContainText('4 wild spots: too few for a zone');
   await expect(page.locator('#zone-few-why a')).toHaveAttribute('href', '/about/how#zone-few');
   await expect(page.locator('#hardiness')).toContainText('Lowest night on record');
   await expect(page.locator('main')).not.toContainText(ZONE);
@@ -42,7 +42,7 @@ test('r395c 1: four records name no zone, and keep every temperature @phone', as
   const ctx = await browser.newContext({ javaScriptEnabled: false, storageState: NO_STATE, baseURL });
   const off = await ctx.newPage();
   await off.goto(FEW);
-  await expect(off.locator('.idcard')).toContainText('4 records: too few for a zone');
+  await expect(off.locator('.idcard')).toContainText('4 wild spots: too few for a zone');
   await expect(off.locator('main')).not.toContainText(ZONE);
   await ctx.close();
   await page.goto(FULL); await ready(page); // a page of many records keeps its zone
@@ -128,7 +128,7 @@ test('r395c 5: your own coldest night outdoors, asked for and answered in the bo
   await page.locator('#where-cold input').fill('-4');
   await page.locator('#where-cold button[type=submit]').click();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
-  await expect(page.locator('#set-beside-answer')).toHaveText(/^Your garden's coldest night, −4\s°C, is .* than the average coldest night of the year where it grows wild \([^)]*, from 4 records\)/);
+  await expect(page.locator('#set-beside-answer')).toHaveText(/^Your garden's coldest night, −4\s°C, is .* than the average coldest night of the year where it grows wild \([^)]*, from 4 wild spots\)/);
   await expect(page.locator('.toast')).toContainText('Saved: Garden, coldest −4.0 °C.');
   await expect(page.locator('#set-beside [data-kind=outdoors]')).toHaveAttribute('aria-pressed', 'true');
 });

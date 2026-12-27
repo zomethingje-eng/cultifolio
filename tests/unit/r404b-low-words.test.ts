@@ -43,7 +43,7 @@ async function page(x: object) {
 }
 
 describe('r404b 1: the four places, on the page', () => {
-  for (const [what, x, note, index] of [['part sea', { landFraction: 0.58 }, 'reads warm', ', reads warm'], ['few records', { landFraction: 1, records: 5 }, 'from 5 records', ' from 5 records'], ['both', { landFraction: 0.58, records: 5 }, 'from 5 records, reads warm', ' from 5 records, reads warm'], ['neither', { landFraction: 1 }, '', '']] as const) {
+  for (const [what, x, note, index] of [['part sea', { landFraction: 0.58 }, 'reads warm', ', reads warm'], ['few records', { landFraction: 1, records: 5 }, 'from 5 wild spots', ' from 5 wild spots'], ['both', { landFraction: 0.58, records: 5 }, 'from 5 wild spots, reads warm', ' from 5 wild spots, reads warm'], ['neither', { landFraction: 1 }, '', '']] as const) {
     it(what, async () => {
       const m = await mount('src/routes/species/[slug]/+page.svelte', { data: await page(x) }, { answer: (r) => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }) });
       try {
@@ -54,7 +54,7 @@ describe('r404b 1: the four places, on the page', () => {
         expect(closed).toMatch(note ? new RegExp(`Record low 4\\.0 °C( in \\d{4})?, ${note} ·`) : /Record low 4\.0 °C( in \d{4})? ·/);
         const brief = await text('section.brief .brieftext');
         expect(brief.includes('(reads warm)')).toBe(what === 'part sea' || what === 'both');
-        if (what === 'few records' || what === 'both') expect(brief).toMatch(/Read from only 5 records/);
+        if (what === 'few records' || what === 'both') expect(brief).toMatch(/Read from only 5 wild spots/);
         const chart = m.page.locator('figure.climo').first();
         await chart.waitFor({ state: 'attached' });
         const said = await text('figure.climo > p[hidden]');
@@ -70,7 +70,7 @@ describe('r404b 1: the four places, on the page', () => {
     const at = (from?: string) => ({ ...base, record: { lowC: 6.7, year: 2007, frost: 'no frost read in this weather cell', from } });
     const t = (c: number) => `${c.toFixed(1)} °C`;
     expect(closedLines(at('reads warm'), t).cold).toBe('Record low 6.7 °C in 2007, reads warm · no frost read in this weather cell');
-    expect([indexFacts(at('reads warm'), t).cold, indexFacts(at('from 3 records'), t).cold, indexFacts(at(''), t).cold]).toEqual(['record 6.7 °C, reads warm', 'record 6.7 °C from 3 records', 'record 6.7 °C']);
+    expect([indexFacts(at('reads warm'), t).cold, indexFacts(at('from 3 wild spots'), t).cold, indexFacts(at(''), t).cold]).toEqual(['record 6.7 °C, reads warm', 'record 6.7 °C from 3 wild spots', 'record 6.7 °C']);
     const b = (landFraction: number) => habitatBrief({ name: 'A b', months: COP.climate.months, extremes: COP.climate.extremes, landFraction }, 'us')!.text;
     expect(b(0.58)).toMatch(/The lowest was 39\.2\s°F \(reads warm\), in \d{4}/);
     expect(b(0.8)).not.toContain('warm');
@@ -83,17 +83,19 @@ describe('r404b 2: the chart\'s label', () => {
   it('the longest form that fits, inside the panel at every width drawn', () => {
     expect(at(340, 'reads warm').temp.minAbs!.label).toBe('−24.1° lowest night, reads warm');
     expect(at(940, 'reads warm').temp.minAbs!.label).toBe('−24.1° lowest night in 44 years, NASA POWER, reads warm');
-    expect(at(268, 'from 11 records, reads warm').temp.minAbs!.label).toBe('−24.1° from 11 records, reads warm');
+    // Round 428: the longest note wraps at its comma where one line is wider than the panel.
+    expect(at(268, 'from 11 wild spots, reads warm').temp.minAbs).toMatchObject({ over: '−24.1° from 11 wild spots,', label: 'reads warm' });
+    expect(at(390, 'from 11 wild spots, reads warm').temp.minAbs).not.toHaveProperty('over');
     expect(at(340, '').temp.minAbs!.label).toBe('−24.1° lowest night');
-    for (let w = 268; w <= 960; w += 4) for (const note of ['reads warm', 'from 11 records', 'from 11 records, reads warm']) {
-      const g = at(w, note), l = g.temp.minAbs!.label;
-      expect(l.endsWith(note)).toBe(true);
-      expect(l.length * 6.2, `${w}: ${l}`).toBeLessThanOrEqual(g.plotW - 4);
+    for (let w = 268; w <= 960; w += 4) for (const note of ['reads warm', 'from 11 wild spots', 'from 11 wild spots, reads warm']) {
+      const g = at(w, note), { label, over } = g.temp.minAbs!;
+      expect([over, label].filter(Boolean).join(' ').endsWith(note)).toBe(true);
+      for (const l of [label, over ?? '']) expect(l.length * 6.2, `${w}: ${l}`).toBeLessThanOrEqual(g.plotW - 4);
     }
   });
   it('drawn on a phone 390 px wide it starts inside the panel, and touches no other label', async () => {
     const c = COP.climate;
-    const m = await mount('src/lib/ui/Climograph.svelte', { name: 'A b', climate: { months: c.months, p10: c.p10, p90: c.p90, cells: c.cells, extremes: c.extremes, lowNote: 'from 11 records, reads warm' } });
+    const m = await mount('src/lib/ui/Climograph.svelte', { name: 'A b', climate: { months: c.months, p10: c.p10, p90: c.p90, cells: c.cells, extremes: c.extremes, lowNote: 'from 11 wild spots, reads warm' } });
     try {
       await m.page.setViewportSize({ width: 390, height: 844 });
       await expect.poll(() => m.page.locator('figure.climo svg').count()).toBe(1);

@@ -42,7 +42,7 @@
           {/if}
         </tr>
         {#if r.page && !r.page.figures.none && (r.page.figures.day || r.page.figures.few)}
-          <tr class="note"><td colspan="5" class="small faint">{#if r.page.figures.day}Derived {r.page.figures.day} for <i>{r.page.name}</i>'s page{/if}{#if r.page.figures.few}{r.page.figures.day ? '; ' : ''}from few records, as its page says{/if}.</td></tr>
+          <tr class="note"><td colspan="5" class="small faint">{#if r.page.figures.day}Derived {r.page.figures.day} for <i>{r.page.name}</i>'s page{/if}{#if r.page.figures.few}{r.page.figures.day ? '; ' : ''}from few wild spots, as its page says{/if}.</td></tr>
         {/if}
       {/each}
     </tbody>

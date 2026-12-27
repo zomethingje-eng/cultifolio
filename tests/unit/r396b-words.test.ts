@@ -46,9 +46,9 @@ describe('r396b 3: Compare', () => {
   });
   it('the records, their places, and few said as few', () => {
     const c = (records: number, cells: number, more = {}) => recordsFact({ ...copiapoa, climate: { ...copiapoa.climate, records, cells, ...more } });
-    expect(c(127, 102)).toEqual({ v: 'from 127 records', note: 'in 102 grid cells' });
-    expect(c(7, 6)!.note).toBe('in 6 grid cells · few records');
-    expect(c(1, 1)).toEqual({ v: 'from 1 record', note: 'in 1 grid cell · few records' });
+    expect(c(127, 102)).toEqual({ v: 'from 127 wild spots', note: 'in 102 grid cells' });
+    expect(c(7, 6)!.note).toBe('in 6 grid cells · few spots');
+    expect(c(1, 1)).toEqual({ v: 'from 1 wild spot', note: 'in 1 grid cell · few spots' });
     expect(c(40, 20, { coarse: { km: 30, areas: 20, region: 'x' } })!.note).toBe(`in 20 areas, placed only to within 30${NB}km`);
     expect(recordsFact({ ...copiapoa, climate: { status: 'refused' } })).toBeNull();
   });

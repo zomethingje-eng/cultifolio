@@ -35,7 +35,7 @@ describe('r82u: a climate read from few records is marked, with its counts', () 
   });
   it('says the counts and the line, and gives no advice', () => {
     const s = fewRecordsSentence({ records: 1, cells: 1 });
-    expect(s).toBe('From few records: this habitat climate is read from 1 record in 1 grid cell; a page says so under 12 records or 5 cells, and shows the figures as read, with no zone.'); // round 395: no zone under 12 records
+    expect(s).toBe('From few wild spots: this habitat climate is read from 1 spot with a wild record, in 1 grid cell; a page says so under 12 spots or 5 cells, and shows the figures as read, with no zone.'); // round 395: no zone under 12 records
     expect(fewRecordsSentence({ records: 40, cells: 4 })).toMatch(/and shows the figures as read\.$/);
     expect(s).not.toMatch(/treat|indicative|should|careful/i);
   });
@@ -143,7 +143,7 @@ describe('r82u: the about page is true of each change', () => {
   });
   it('says the few-records mark, its line and its count', () => {
     // Round 427: the numbers once, in the section's first words; the rule under them says where the mark stands.
-    expect(how).toContain('A climate read from fewer than 12 records, or fewer than 5 grid cells, is marked "from few records", with both counts. Its temperatures are shown as read.');
+    expect(how).toContain('A climate read from fewer than 12 spots, or fewer than 5 grid cells, is marked "from few wild spots", with both counts. The cold is read at one of them, the typical spot. Its temperatures are shown as read.');
     expect(how).toContain("The mark stands on the page's figures and in its climate section, with the two counts written out.");
     expect(how).not.toContain('under a dozen the page says the evidence is thin');
   });

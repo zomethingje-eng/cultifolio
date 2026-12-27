@@ -28,7 +28,7 @@ const WORDS = "GBIF holds more records of this plant than are read here. One in 
 describe('r382c: a page read from a download of its own', () => {
   it('1. one in forty, in the reviewer\'s words', () => {
     expect(ONE_IN_FORTY).toBe(WORDS);
-    expect(howWeKnow(src('sample'), 45)).toBe(`1,600 wild records, inside Kew's native range. Not checked for notes that say it was planted. Cold from 45 years of nights at one place. ${WORDS}`);
+    expect(howWeKnow(src('sample'), 45)).toBe(`1,600 wild spots, inside Kew's native range. Not checked for notes that say it was planted. Cold from 45 years of nights at one place. ${WORDS}`);
     for (const say of [cold, ground]) {
       for (const part of ['sample', 'native', 'all'] as const) {
         expect(say(src(part))).toContain('close to the middle of the recorded places read here');
@@ -40,8 +40,8 @@ describe('r382c: a page read from a download of its own', () => {
     expect(spotWhy()).toBe('Its coldest month is close to the middle of the recorded places read here. The page keeps this place while it still fits, so the figures do not jump when a few records are added.');
   });
   it('2. the native countries', () => {
-    expect(howWeKnow(src('native'), 45)).toBe("1,600 wild records, inside Kew's native range. Not checked for notes that say it was planted. Cold from 45 years of nights at one place.");
-    expect(howWeKnow(src(), 45)).toBe("1,600 wild records, inside Kew's native range. Cold from 45 years of nights at one place.");
+    expect(howWeKnow(src('native'), 45)).toBe("1,600 wild spots, inside Kew's native range. Not checked for notes that say it was planted. Cold from 45 years of nights at one place.");
+    expect(howWeKnow(src(), 45)).toBe("1,600 wild spots, inside Kew's native range. Cold from 45 years of nights at one place.");
     // Cut to the native range before any were drawn: both counts, and those read.
     expect(recordSteps(src('native', { sample: undefined, cut: { held: 15603, inside: 402 } })).steps[0].t).toBe('15,603 published records of it with a position in its native countries, 402 of them inside its native range; 2,000 read');
     // All of GBIF's records of it, for the four read from all of them.

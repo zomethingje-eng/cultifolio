@@ -14,7 +14,7 @@ export type Places = { climates: number; /** The fewest records a counted climat
 type K = keyof Places['of'];
 
 const n = (x: number) => x.toLocaleString('en-GB');
-const those = (least?: number) => (least ? `species with a habitat climate from ${least} or more records` : 'species with a habitat climate here');
+const those = (least?: number) => (least ? `species with a habitat climate from ${least} or more wild spots` : 'species with a habitat climate here');
 const MORE: Record<Exclude<K, 'cold'>, string> = { heat: 'Hotter', rain: 'Wetter', light: 'Brighter', air: 'More humid', ground: 'Higher' };
 /** What is ranked, said where the card's own words do not say it alone. */
 const BY: Partial<Record<K, string>> = { light: ', by its yearly average', air: ', by its yearly average' };
@@ -39,7 +39,7 @@ export function barsLine(p: Places): string {
 }
 
 /** In the line's place on a page whose climate rests on too few records for a rank (round 404). */
-export const noBarsLine = (records: number): string => `No bar under these figures: ${records} record${records === 1 ? ' is' : 's are'} too few to rank them among other species.`;
+export const noBarsLine = (records: number): string => `No bar under these figures: ${records} wild spot${records === 1 ? ' is' : 's are'} too few to rank them among other species.`;
 
 /** What the page draws: the line under the six, and each bar's place with its words. */
 export type SaidPlaces = { line: string; of: Partial<Record<K, { at: number; words: string }>> };

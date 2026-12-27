@@ -124,6 +124,6 @@ export function howWeKnow(s: SourceIn, years: number | null): string {
   const c = s.climate;
   // Round 395: "127 of 824" where fewer than half of the records in range are kept (most are placed only roughly); "of nights" gives it the room, so the line is no taller.
   const all = s.occurrences.nOpenInRange + s.occurrences.nRestrictedInRange, few = !s.occurrences.part && c.records < all / 2;
-  const recs = plural(few ? all : c.records, s.wild ? 'wild record' : 'record');
+  const recs = plural(few ? all : c.records, s.wild ? 'wild spot' : 'spot');
   return `${few ? `${n(c.records)} of ` : ''}${recs}${s.wild ? ", inside Kew's native range" : ''}${c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}.${s.occurrences.part ? ` ${notesNotRead(s)}` : ''}${years ? ` Cold from ${years} years${few ? '' : ' of nights'} at one place.` : ''}${c.inPart ? ` ${IN_PART}` : s.occurrences.part === 'sample' ? ` ${ONE_IN_FORTY}` : ''}`;
 }

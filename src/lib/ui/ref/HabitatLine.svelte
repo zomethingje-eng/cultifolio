@@ -227,7 +227,7 @@
     // Round 178 (findings 69.3, 69.14): what the cold figure rests on, on the card itself.
     const tags: string[] = [];
     if (coarse) tags.push(`Placed to ${coarse.km}\u00a0km.`);
-    else if (few && !(yl && lowsFrom)) tags.push(`From ${few.records} record${few.records === 1 ? '' : 's'} in ${few.cells} cell${few.cells === 1 ? '' : 's'}.`);
+    else if (few && !(yl && lowsFrom)) tags.push(`From ${few.records} wild spot${few.records === 1 ? '' : 's'} in ${few.cells} cell${few.cells === 1 ? '' : 's'}.`);
     if (tags.length) out.cold = tags.join(' ');
     return out;
   });

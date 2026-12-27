@@ -86,7 +86,7 @@ test('r412b 6: Compare: the records under each figure, both months, and nothing 
   const col = (n: number) => page.locator(`.pairrow .cell:nth-child(${n + 2})`);
   const drawn = await col(1).locator('b').count();
   expect(drawn).toBeGreaterThan(3);
-  await expect(col(1).locator('.few')).toHaveText(Array(drawn).fill('from 7 records'));
+  await expect(col(1).locator('.few')).toHaveText(Array(drawn).fill('from 7 wild spots'));
   await expect(col(0).locator('.few')).toHaveCount(0);
   await expect(page.locator('.cell.sheet').first()).toContainText(/\((?:January|February|March|April|May|June|July|August|September|October|November|December)[^()]* there\)/);
   for (const width of [360, 390]) {

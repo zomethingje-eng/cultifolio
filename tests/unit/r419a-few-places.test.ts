@@ -85,7 +85,7 @@ describe('round 419: a few wild places are shown rounded', () => {
   it('/about/how says the rule and its limit, /about/formats the field', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8').replace(/\s+/g, ' ');
     expect(how).toContain('A collected plant with four places or more is shown exactly, unless CITES lists it.');
-    expect(how).toContain('until it holds 12 records and five such places');
+    expect(how).toContain('until it holds 12 spots and five such places');
     expect(readFileSync('src/routes/about/formats/+page.svelte', 'utf8')).toContain('undecided?, few? }');
   });
   it("Today's day-one list counts what is left of its four in words", () => {

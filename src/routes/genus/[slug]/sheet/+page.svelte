@@ -39,7 +39,7 @@
     </table>
     </div>
   {/if}
-  <p class="count" id="sheet-count">{fmt(data.rows.length)} of {fmt(total)} species have a record low{#if data.without.length}; {fmt(data.without.length)} have none, listed below{/if}.{#if data.last && data.last < data.rows.length}{' '}Coldest first; the last {fmt(data.last)} read warm or rest on fewer than 12 records.{/if}{#if !data.lowsHeld}{' '}This build of the reference has no record lows in its table, so none is listed: not checked, not none.{/if}</p>
+  <p class="count" id="sheet-count">{fmt(data.rows.length)} of {fmt(total)} species have a record low{#if data.without.length}; {fmt(data.without.length)} have none, listed below{/if}.{#if data.last && data.last < data.rows.length}{' '}Coldest first; the last {fmt(data.last)} read warm or rest on fewer than 12 wild spots.{/if}{#if !data.lowsHeld}{' '}This build of the reference has no record lows in its table, so none is listed: not checked, not none.{/if}</p>
   {#if data.without.length}
     <h2 class="sec" id="sheet-without">No record low</h2>
     <ul class="wo">
@@ -49,7 +49,7 @@
   <h2 class="sec">Sources</h2>
   <ul class="srcs" id="sheet-sources">
     <li>Record low: the lowest night in NASA POWER's daily series (1981 to 2024, public domain) at the habitat's typical spot, as each species page gives it.</li>
-    <li>Records: the GBIF occurrence records in the native range, placed to within 10&nbsp;km (30&nbsp;km where its page says so), that the habitat climate rests on (each page names its download and DOI).</li>
+    <li>Wild spots: the coordinates of the GBIF occurrence records in the native range, placed to within 10&nbsp;km (30&nbsp;km where its page says so), that the habitat climate rests on (each page names its download and DOI).</li>
     <li>Rain a year and season: CHELSA V2.1, 1981 to 2010 (Karger et al., CC0), read at the same records; the season in the species page's words.</li>
     <li>Native ranges: Kew's World Checklist of Vascular Plants (Govaerts et al., CC BY 3.0).</li>
     <!-- Round 311 (the owner's ruling, C5): the sheet prints the day its figures were read, in place of the build day. -->

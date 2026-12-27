@@ -54,5 +54,5 @@ export const COARSE_MARK = `from records placed only to within ${COARSE_KM}\u00a
  * and the few-records counts where they apply, in one sentence each.
  */
 export function coarseSentence(c: { km: number; areas: number }, records: number): string {
-  return `From records placed only to within ${c.km}\u00a0km: no three land cells hold a record of this plant placed to within 10\u00a0km, so this habitat climate is read from ${records} record${records === 1 ? '' : 's'} in ${c.areas} area${c.areas === 1 ? '' : 's'}, each placed by its publisher only to within ${c.km}\u00a0km and read as the mean of the land around it. The months, the rain and the light are shown; no cold floor, record low or hardiness band is derived, since those are read at one point, which such records cannot fix.`;
+  return `From records placed only to within ${c.km}\u00a0km: no three land cells hold a record of this plant placed to within 10\u00a0km, so this habitat climate is read from ${records} wild spot${records === 1 ? '' : 's'} in ${c.areas} area${c.areas === 1 ? '' : 's'}, each placed by its publisher only to within ${c.km}\u00a0km and read as the mean of the land around it. The months, the rain and the light are shown; no cold floor, record low or hardiness band is derived, since those are read at one point, which such records cannot fix.`;
 }

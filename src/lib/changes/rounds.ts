@@ -117,6 +117,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 428,
+    date: '2026-12-27',
+    reader: 'What a habitat climate is read from is now called wild spots, not records, and no figure changed.',
+    lines: [
+      'A page keeps one record for each spot, however many stand there, and counted those as records. It says "from 3 wild spots" now, wherever the count is shown.',
+      'The last row of the search box says when the plants it opens have photographs.'
+    ]
+  },
+  {
     n: 427,
     date: '2026-12-27',
     reader: 'A page says less about freezing, food plants and garden escapes than its sources can carry, and says why.',

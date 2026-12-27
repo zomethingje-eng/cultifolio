@@ -32,7 +32,7 @@ describe('r425a', () => {
   it('1: the same cold figure first, the record low always after it', () => {
     const tile = (e: object) => tileLines({ climate: 'ok', ...e }, 'metric').map(says);
     expect(tile({ night: 3.3, low: -2.6, rain: 500, yr: 'winter' })).toEqual(["3.3 °C · coldest month's nights, average", '-2.6 °C · record low', '500 mm of rain a year · wet winters']);
-    expect(tile({ night: 3.3, low: -2.6, rec: 3, sea: 1 })).toEqual(["3.3 °C · coldest month's nights, average, from 3 records", '-2.6 °C · record low, from 3 records, reads warm']);
+    expect(tile({ night: 3.3, low: -2.6, rec: 3, sea: 1 })).toEqual(["3.3 °C · coldest month's nights, average, from 3 wild spots", '-2.6 °C · record low, from 3 wild spots, reads warm']);
     expect(tile({ night: 3.3, sea: 1 })).toEqual(["3.3 °C · coldest month's nights, average", 'no record low on this page']);
     expect(tile({ low: -2.6 })).toEqual(['-2.6 °C · record low']);
     expect(tile({})).toEqual([]);
@@ -49,7 +49,7 @@ describe('r425a', () => {
   it('1b: a search row gives one cold figure, the record low, and the rain; with no low, the rain alone', () => {
     const w = (e: object) => says(rowFigures({ climate: 'ok', ...e }, 'metric'));
     expect(w({ night: 3.3, low: -2.6, rain: 500, yr: 'winter' })).toBe('record low -2.6 °C · 500 mm of rain a year');
-    expect(w({ night: 3.3, low: -2.6, rec: 3, sea: 1 })).toBe('record low -2.6 °C from 3 records, reads warm');
+    expect(w({ night: 3.3, low: -2.6, rec: 3, sea: 1 })).toBe('record low -2.6 °C from 3 wild spots, reads warm');
     expect(w({ night: 3.3, rain: 500 })).toBe('500 mm of rain a year');
     expect(w({ night: 3.3 })).toBe('');
     expect(holdsFigure(w({ rain: 500 }))).toBe(true);
@@ -58,8 +58,8 @@ describe('r425a', () => {
     expect(figuresOf({ night: 3.3, low: -2.6 } as never)).toEqual({ night: 3.3, low: -2.6 });
   });
   it('3: the light is ranked under open sky', () => {
-    expect(placeWords('light', { at: 97, n: 9 }, 12)).toBe('Brighter under open sky than 97 in 100 species with a habitat climate from 12 or more records, by its yearly average. 9 species counted.');
-    expect(placeWords('light', { at: 0, n: 9 }, 12)).toBe('Fewer than 1 in 100 species with a habitat climate from 12 or more records are dimmer under open sky, by their yearly average. 9 species counted.');
+    expect(placeWords('light', { at: 97, n: 9 }, 12)).toBe('Brighter under open sky than 97 in 100 species with a habitat climate from 12 or more wild spots, by its yearly average. 9 species counted.');
+    expect(placeWords('light', { at: 0, n: 9 }, 12)).toBe('Fewer than 1 in 100 species with a habitat climate from 12 or more wild spots are dimmer under open sky, by their yearly average. 9 species counted.');
     expect(placeWords('rain', { at: 5, n: 9 }, 12)).not.toContain('sky');
   });
   it('4: the newest report of a lost plant is among the three', () => {

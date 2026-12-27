@@ -51,18 +51,18 @@ describe('r404c 1: what is ranked', () => {
 
 describe('r404c 2 and 3: the words', () => {
   it('those counted', () => {
-    expect(placeWords('rain', { at: 82, n: 46134 }, 12)).toBe('Wetter than 82 in 100 species with a habitat climate from 12 or more records. 46,134 species counted.');
+    expect(placeWords('rain', { at: 82, n: 46134 }, 12)).toBe('Wetter than 82 in 100 species with a habitat climate from 12 or more wild spots. 46,134 species counted.');
     expect(placeWords('rain', { at: 82, n: 54677 })).toBe('Wetter than 82 in 100 species with a habitat climate here. 54,677 species counted.');
     expect(placeWords('cold', { at: 91, n: 44010 }, 12)).toBe('Its coldest nights are milder than 91 in 100 species with a habitat zone here. 44,010 species counted.');
-    expect(barsLine({ climates: 46134, least: 12, of: { cold: { at: 1, n: 44010 } } })).toBe('The bar under each figure shows where this plant’s habitat sits among the 46,134 species with a habitat climate from 12 or more records; for cold, the 44,010 with a habitat zone.');
-    expect([noBarsLine(3), noBarsLine(1)]).toEqual(['No bar under these figures: 3 records are too few to rank them among other species.', 'No bar under these figures: 1 record is too few to rank them among other species.']);
+    expect(barsLine({ climates: 46134, least: 12, of: { cold: { at: 1, n: 44010 } } })).toBe('The bar under each figure shows where this plant’s habitat sits among the 46,134 species with a habitat climate from 12 or more wild spots; for cold, the 44,010 with a habitat zone.');
+    expect([noBarsLine(3), noBarsLine(1)]).toEqual(['No bar under these figures: 3 wild spots are too few to rank them among other species.', 'No bar under these figures: 1 wild spot is too few to rank them among other species.']);
   });
   it('drawn by the server', () => {
     const t = table(full, sea);
     const six = (d: typeof full, on = t) => { const h = render(HabitatLine, { props: { ...sixPropsOf(d)!, places: saidPlaces(placesOf(on, d), tooFewForZone(d.climate.status === 'ok' ? d.climate.records : null)), units: 'metric', trust: '', back: '/' } as never }).body; return { bars: (h.match(/class="pbar/g) ?? []).length, line: /<p[^>]*id="six-bars"[^>]*>([^<]*)</.exec(h)?.[1] ?? null }; };
     expect(six(few)).toEqual({ bars: 0, line: noBarsLine(11) });
     expect(six(full).bars).toBeGreaterThan(3);
-    expect(six(full).line).toContain('2 species with a habitat climate from 12 or more records');
+    expect(six(full).line).toContain('2 species with a habitat climate from 12 or more wild spots');
     expect(six(sea).bars).toBe(six(full).bars - 1);
     expect(six(full, null)).toEqual({ bars: 0, line: null });
   });

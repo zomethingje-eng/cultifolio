@@ -27,7 +27,7 @@ export type Run = { t: string; href?: string; id?: string };
 /** The line as runs of words, each a link where it has one. Empty: no line. */
 export function trustRuns(i: TrustInput): Run[] {
   const out: Run[] = [];
-  const kind = i.wild ? 'wild record' : 'record';
+  const kind = i.wild ? 'wild spot' : 'spot';
   if (i.records && i.cells) {
     const recs = plural(i.records, kind, `${kind}s`);
     // Round 358: "How we know" over the figures says the records and the years, and each figure's sheet its places; here only
