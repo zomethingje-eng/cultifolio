@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs';
 import { parseDossier } from '$dossier/schema';
 import { nativeTo } from '$lib/browse/row-words';
 import { liveRows } from '$lib/browse/where-live';
+import { placesOf } from '$lib/browse/place-names';
 import { roundedSeen } from '$core/cites-points';
 import { mount, stopMounting } from './helpers/mount';
 
@@ -59,6 +60,8 @@ it('r422c 3: Congo', () => {
   const at = (w: string) => liveRows(w, { region: () => 1, country: () => 1 });
   expect([at('Congo').rows.map((r) => r.label), at('Congo').one]).toEqual([['Congo', 'DR Congo'], null]);
   for (const w of ['DRC', 'Zaire', 'Democratic Republic of the Congo', 'DR Congo']) expect(at(w).rows[0].label, w).toBe('DR Congo');
+  // In the search box the row is the country itself, not "DRC: in DR Congo".
+  expect(placesOf('DRC', () => []).map((p) => (p.kind === 'region' ? [p.r.code, p.via] : []))).toEqual([['ZAI', undefined]]);
   expect(at('Republic of the Congo').rows[0].label).toBe('Congo');
 });
 

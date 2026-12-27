@@ -20,12 +20,13 @@ export type Place = { kind: 'country'; c: Country } | { kind: 'region'; r: Regio
  * Turkey, and "US", "UK" and "Canaries" found nothing, though "United States", "Great Britain" and "Canary Islands" did.
  * Each points at what its full name already opens: a country by its ISO code, a region by its TDWG code.
  */
-export const EVERYDAY: Readonly<Record<string, { country?: string; region?: string }>> = {
+export const EVERYDAY: Readonly<Record<string, { country?: string; region?: string; same?: true }>> = {
   usa: { country: 'US' }, us: { country: 'US' }, 'u s': { country: 'US' }, 'u s a': { country: 'US' }, 'united states of america': { country: 'US' },
   uk: { country: 'GB' }, 'u k': { country: 'GB' }, britain: { country: 'GB' },
   canaries: { region: 'CNY' },
-  drc: { region: 'ZAI' }, 'd r congo': { region: 'ZAI' }, 'democratic republic of the congo': { region: 'ZAI' }, 'democratic republic of congo': { region: 'ZAI' }, zaire: { region: 'ZAI' },
-  'republic of the congo': { region: 'CON' },
+  // `same`: the country's own name in other words, so the row is not "DRC: in DR Congo" (round 422).
+  drc: { region: 'ZAI', same: true }, 'd r congo': { region: 'ZAI', same: true }, 'democratic republic of the congo': { region: 'ZAI', same: true }, 'democratic republic of congo': { region: 'ZAI', same: true },
+  'republic of the congo': { region: 'CON', same: true },
   crimea: { region: 'KRY' } // Kew's Krym is Crimea, whole: opened, not "the region that takes in" it
 };
 /** A region whose name in Kew's scheme few readers know, by the name they do (the reviewer's reply 121): said on its row and its page. */
@@ -71,7 +72,7 @@ export function placesOf(phrase: string, typed: Typed, max = 4): Place[] {
   const add = (pl: Place, score: number) => scored.push({ pl, score, order: order++ });
   const every = EVERYDAY[f];
   if (every?.country) { const c = COUNTRIES.get(every.country); if (c) add({ kind: 'country', c }, 0); }
-  if (every?.region) { const r = regionOf(every.region); if (r) add({ kind: 'region', r, via: phrase.trim() }, 0); }
+  if (every?.region) { const r = regionOf(every.region); if (r) add({ kind: 'region', r, ...(every.same ? {} : { via: phrase.trim() }) }, 0); }
   for (const [x, c] of P.countries) if (x === f || (f.length >= 3 && x.startsWith(f))) add({ kind: 'country', c }, x === f ? 0 : 1);
   for (const [x, r] of P.regions) if (x === f || (f.length >= 3 && x.startsWith(f))) add({ kind: 'region', r }, x === f ? 0 : 1);
   for (const [x, r] of P.former) if (x === f || (f.length >= 3 && x.startsWith(f))) add({ kind: 'region', r }, x === f ? 0 : 1);

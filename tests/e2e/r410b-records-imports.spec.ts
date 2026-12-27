@@ -78,7 +78,7 @@ test('r410b 2: an import closed before it was counted is counted, and its Undo i
   // Read once that page is gone, from a page with none of the app (round 423: read before, the note could be cleared after; and the next page is opened first, so the browser is never without one).
   const next = await context.newPage();
   await page.close();
-  await next.goto('/privacy.txt');
+  await next.goto('/privacy.txt'); // before the start, on purpose: a text file, with none of the app to start
   const note = await next.evaluate(() => localStorage.getItem('cultifolio.importOpen'));
   await next.goto('/plants'); await ready(next);
   if (!note) {
