@@ -57,6 +57,7 @@ import { describedBy } from '$lib/ui/ref/words';
 import { fewFlowering } from '$lib/ui/ref/flower-few';
 import { parentKeys, parentPage, elsewhereView } from '$lib/ui/ref/links-words';
 import { publishedHtml } from '$lib/ui/ref/published-html';
+import { olderNameHtml } from '$lib/ui/ref/older-name-line';
 import { regionOf, regionOfOrigin } from '$lib/browse/tdwg';
 import type { PageServerLoad } from './$types';
 
@@ -381,7 +382,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // close-up below is. A page with a photograph draws none.
   const leadMark = !shown.photos.length && shown.distribution.boxes.length ? mapOf('lead-map', describedBy(regionSvg(shown.distribution.boxes, points, shown.centroid, `Native range of ${shown.name.scientific}, with its openly licensed records`, labelled, false, LABEL_AT), 'leadmap-caption')) : null;
   const map: { regionMark: string | null; worldMark: string | null; leadMark?: string; mapFiles?: string[] } = { regionMark, worldMark, ...(leadMark ? { leadMark } : {}), ...(asHtml ? {} : { mapFiles: mapFiles(shown.distribution.boxes, points, shown.centroid) }) };
-  const sent = asHtml ? { ...shown, name: { ...shown.name, vernacular: shown.name.vernacular.filter((v) => v.source === 'Wikidata') } } : shown;
+  const sent = asHtml ? { ...shown, name: { ...shown.name, vernacular: shown.name.vernacular.filter((v) => v.source === 'Wikidata' || v.under) } } : shown;
   // Round 141 (GROWERS 36): the growers' live reports, one object read, in the HTML the server sends; null when it did
   // not answer, which the section says. The guide that covers the species most exactly, from the repo's guides.
   // Round 197 (the review hand-off's 79.3): the species' object and its genus's live reports by species asked together, each
@@ -421,13 +422,16 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // is drawn nowhere and the closed list says why (lists.ts, `noHomeWords`).
   const spot = listSpots(lists, { lifeform: d.distribution.kew?.lifeform?.trim() || null, wildPhoto: !!photo, homes: { cold: coldSectionDrawn(d.climate), flower: fewFlowering(d) } });
   const listRows = { what: spot.what, wild: spot.wild };
+  // Round 429: the English names GBIF holds under an older name of the plant, with that name, among the names' sources.
+  const commonNames = shownNames(names, d.slug);
+  const namesRow = olderNameHtml(d, commonNames) + spot.names;
   const spots = {
     ...(spot.life ? { lifeRow: spot.life } : {}),
     ...(spot.traits ? { traitRows: spot.traits } : {}),
     ...(spot.cold ? { coldLine: spot.cold } : {}),
     ...(spot.flower ? { flowerRows: spot.flower } : {}),
     ...(spot.brief ? { briefRows: spot.brief } : {}),
-    ...(spot.names ? { namesRow: spot.names } : {}),
+    ...(namesRow ? { namesRow } : {}),
     ...(spot.asked ? { askedHtml: spot.asked } : {}),
     ...(spot.ground ? { ground: { html: (photo ? groundPhotoHtml(d) : '') + (spot.ground.html ? `<div class="glines">${spot.ground.html}</div>` : '') + spot.ground.foot, photo: !!photo, closed: spot.ground.closed, index: spot.ground.index } } : {})
   };
@@ -470,7 +474,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     /** A hybrid of the list: its parents as Kew's file states them, and whether its links are Kew's own numbers (round eighty-one, H). */
     hybrid: hybrid ? { parents: hybrid.parents ?? null, kewLinked: kewNo.kew } : null,
     /** English common names, the index's choice first (round sixty-one; decision 7); a name the hand list sets back never the lead nor among the three shown first (round 314: `shownNames`). */
-    commonNames: shownNames(names, d.slug),
+    commonNames,
     /** The old name this page was reached by, when the address was a synonym the backbone resolved (round thirty, R2-8). */
     was: shownWas,
     /** The other species of the reference that hold the old name too: the line then says so, and never that GBIF accepts this species as it (round seventy; triage-69 F1). */

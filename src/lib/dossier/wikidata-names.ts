@@ -164,10 +164,24 @@ const repeatsGenus = (name: string, genera: ReadonlySet<string>) => {
 /** The genera of a species' own names (Kew's, and its older ones): "Thaumatophyllum" for Philodendron bipinnatifidum. */
 const ownGenera = (names: readonly string[]) => new Set(names.map((n) => n.replace(/^×\s*/, '').split(/\s+/)[0]?.toLowerCase().replace(/[^a-z]/g, '')).filter((w): w is string => !!w));
 
-/** The rule above, over one item's statements. */
-export function wikidataNames(statements: readonly WdNameStatement[], scope: WdNameScope): WdNames {
+/** Why a name is no English name of a species, by the rule above, or nothing where it may be one: one reading a species, for Wikidata's names and for the names read under an older name (round 429). */
+export function nameRefusal(scope: WdNameScope): (name: string) => string | undefined {
   const own = new Set([scope.scientific, ...(scope.synonyms ?? [])].map((n) => nameKey(binomialOf(n))).filter(Boolean));
   const genera = new Set([...(scope.genera ?? []), ...ownGenera(scope.synonyms ?? [])]);
+  const withOwn = new Set([...genera, binomialOf(scope.scientific).split(' ')[0].toLowerCase()]);
+  return (name) =>
+    !LATIN.test(name) ? 'not in the Latin script'
+    : own.has(nameKey(name)) ? 'the scientific name'
+    : bareGenus(name, { genus: scope.scientific, genera }) ? 'a genus named alone'
+    : MISENCODED.test(name) ? 'mis-encoded (an accented capital inside a word)'
+    : repeatsGenus(name, withOwn) ? 'a genus given twice'
+    : /^\p{Lu}\p{Ll}+ \p{Ll}+$/u.test(name) && scope.heldElsewhere?.(name) ? 'a scientific name this reference holds as another species'
+    : undefined;
+}
+
+/** The rule above, over one item's statements. */
+export function wikidataNames(statements: readonly WdNameStatement[], scope: WdNameScope): WdNames {
+  const refusal = nameRefusal(scope);
   const refused: WdNames['refused'] = [];
   const kept: WdNameStatement[] = [];
   let left = 0;
@@ -176,15 +190,7 @@ export function wikidataNames(statements: readonly WdNameStatement[], scope: WdN
     if (!name) continue;
     // Round 308: the names rule first, so such a name is neither taken nor listed among the refused, whatever its rank.
     if (slurName(name)) { left++; continue; }
-    const why =
-      s.rank === 'deprecated' ? 'ranked deprecated in Wikidata'
-      : !LATIN.test(name) ? 'not in the Latin script'
-      : own.has(nameKey(name)) ? 'the scientific name'
-      : bareGenus(name, { genus: scope.scientific, genera }) ? 'a genus named alone'
-      : MISENCODED.test(name) ? 'mis-encoded (an accented capital inside a word)'
-      : repeatsGenus(name, new Set([...genera, binomialOf(scope.scientific).split(' ')[0].toLowerCase()])) ? 'a genus given twice'
-      : /^\p{Lu}\p{Ll}+ \p{Ll}+$/u.test(name) && scope.heldElsewhere?.(name) ? 'a scientific name this reference holds as another species'
-      : undefined;
+    const why = s.rank === 'deprecated' ? 'ranked deprecated in Wikidata' : refusal(name);
     if (why) { if (!refused.some((r) => r.name === name)) refused.push({ name, why }); continue; }
     kept.push({ ...s, name });
   }
@@ -282,10 +288,11 @@ export async function fillWikidataNames(store: Store, f: JsonFetcher, o: { keyed
     names.set(d.name.scientific.toLowerCase(), d.key);
     if (d.ids?.gbif == null) { c.keyless++; want.push({ file, item: d.ids?.wikidata }); continue; }
     if (!o.keyed) continue;
-    const gbifOnly = (d.name.vernacular ?? []).filter((v) => !fromWikidata(v));
+    // Round 429: a name GBIF holds under an older name (`under`) stands in only while no source gives the page one of its own.
+    const gbifOnly = (d.name.vernacular ?? []).filter((v) => !fromWikidata(v) && !v.under);
     if (en(gbifOnly, { genus: d.name.scientific }).common) {
       // GBIF gives it an English name now: Wikidata's, taken by an earlier run, go.
-      if (d.upstream?.[WD_NAMES] || gbifOnly.length !== (d.name.vernacular ?? []).length) want.push({ file });
+      if (d.upstream?.[WD_NAMES] || (d.name.vernacular ?? []).some(fromWikidata)) want.push({ file });
       continue;
     }
     if (d.ids?.wikidata) { c.keyed++; want.push({ file, item: d.ids.wikidata }); }
