@@ -1390,7 +1390,7 @@
             <span class="small muted">{' · '}ETOPO 2022, across {er.cells.toLocaleString('en-GB')} cells, on a scale from 0 to {elev(top)}</span></div>
         {/if}
         {#if d.centroid}<div class="wide"><b>Densest part</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}the map's marker, {count(d.centroid.n)} spot{d.centroid.n === 1 ? '' : 's'} ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
-        {#if extinctIn}<div class="wide" id="extinct"><b>Extinct in</b>{extinctIn}, per Kew<span class="small muted">{' · '}WCVP, RBG Kew. No records are tested against {d.distribution.extinct?.length === 1 ? 'this region' : 'these regions'}</span></div>{/if}
+        {#if extinctIn}<div class="wide" id="extinct"><b>Extinct in</b>{extinctIn}<span class="small muted">{' · '}WCVP, RBG Kew. No records are tested against {d.distribution.extinct?.length === 1 ? 'this region' : 'these regions'}</span></div>{/if}
         {#if d.distribution.introduced.length}<div class="wide" id="introduced"><b>Introduced in</b>{d.distribution.introduced.slice(0, FOLD_AT).map((r) => unitName(r.name)).join(', ')}{#if d.distribution.introduced.length > FOLD_AT}<span class="foldrest" hidden={!listsOpen.introduced}>, {d.distribution.introduced.slice(FOLD_AT).map((r) => unitName(r.name)).join(', ')}</span>{/if}{@render more('introduced', d.distribution.introduced.length)}<span class="small muted">{' · '}WCVP, RBG Kew</span></div>{/if}{#if data.wildRows}{@html data.wildRows}{/if}
       </div>
       <!-- When wild plants were seen in flower, by month (round eighty-seven, stage 2; the links agent's section). -->

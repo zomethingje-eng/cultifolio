@@ -41,7 +41,8 @@ export function ecoregionWords(v: EcoregionView, shown = 3): EcoregionWords {
   if (!v.count) return { lead: `None of its wild records falls in one of the map's ecoregions, ${unit}.`, more: null, rest: null, outside: null, ...ice, biome: null, source };
   // Round 426: at ten places or fewer one place is a tenth of them, so an ecoregion not named there is one that holds a single place.
   const single = 1 / v.places >= ECO_FLOOR.share && v.under.places === v.under.count;
-  if (!v.named.length) return { lead: `${v.count === 1 ? `In ${ecoregions(1)}, which holds ${v.under.places === 1 ? 'one' : fig(v.under.places)}` : `Spread across ${ecoregions(v.count)}. ${single ? 'None holds more than one' : 'None holds a tenth'}`} of its places, ${unit}.`, more: null, rest: null, outside, ...ice, biome, source };
+  if (!v.named.length && single && v.count > 1) return { lead: `Spread across ${ecoregions(v.count)}, with no more than one of its ${places(v.places)} in any. A place is a cell of the climate grid that holds a wild record.`, more: null, rest: null, outside, ...ice, biome, source };
+  if (!v.named.length) return { lead: `${v.count === 1 ? `In ${ecoregions(1)}, which holds ${v.under.places === 1 ? 'one' : fig(v.under.places)}` : `Spread across ${ecoregions(v.count)}. None holds a tenth`} of its places, ${unit}.`, more: null, rest: null, outside, ...ice, biome, source };
   const first = v.named.slice(0, shown), later = v.named.slice(shown);
   const others = v.count - first.length;
   const lead = `Its wild records fall in ${ecoregions(v.count)}, ${unit}: ${(others ? first.map((e) => `${e.name} (${fig(e.n)})`).join(', ') : and(first.map((e) => `${e.name} (${fig(e.n)})`)))}${others ? ',' : '.'}`;

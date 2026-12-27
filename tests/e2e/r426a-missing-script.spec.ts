@@ -52,7 +52,7 @@ test('r426a 3: a script that never comes: the page says so, and that the plants 
   const d = await door(baseURL!, /\/_app\/immutable\/entry\/app\./);
   try {
     await page.goto(`${d.st.url}/plants`); // before the start, on purpose
-    await expect(page.locator('#shell p').first()).toHaveText('Part of this page did not arrive. Your plants are still in this browser. Open it again', { timeout: 30_000 });
+    await expect(page.locator('#shell p').first()).toHaveText('Part of this page did not arrive. This does not touch your plants, which are kept in this browser. Open it again', { timeout: 30_000 });
     d.st.shut = false;
     await page.locator('#shell a').first().click();
     await ready(page);

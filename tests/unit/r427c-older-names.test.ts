@@ -167,9 +167,9 @@ describe('r427c: the page', () => {
   it('6: each name with the name it was given under, once', () => {
     const d = loquat();
     take(d, both);
-    expect(text(olderNameHtml(d, ['Loquat', 'Japanese medlar']))).toBe('English names Loquat, given under Eriobotrya japonica; Japanese medlar, given under Mespilus japonica. (GBIF Backbone, read 2026-12-27, CC BY 4.0)');
-    expect(olderNameHtml(d, ['Loquat'])).toContain('<b>English name</b> Loquat, given under <a href="https://www.gbif.org/species/3024146" rel="noopener"><i>Eriobotrya japonica</i></a>.');
-    expect(text(olderNameHtml(d, []))).toMatch(/^Found by search as “Loquat”, given under Eriobotrya japonica; “Japanese medlar”, given under Mespilus japonica\. It is not among/);
+    expect(text(olderNameHtml(d, ['Loquat', 'Japanese medlar']))).toBe('English names Loquat, as GBIF gives it for this name; Japanese medlar, given under Mespilus japonica. (GBIF Backbone, read 2026-12-27, CC BY 4.0)');
+    expect(olderNameHtml(d, ['Loquat'])).toContain('<b>English name</b> Loquat, as <a href="https://www.gbif.org/species/3024146" rel="noopener">GBIF gives it</a> for this name.');
+    expect(text(olderNameHtml(d, []))).toMatch(/^Found by search as “Loquat”, as GBIF gives it for this name; “Japanese medlar”, given under Mespilus japonica\. It is not among/);
     expect(olderNameHtml(loquat([{ name: 'Fig', lang: 'eng' }]), ['Fig'])).toBe('');
     const bad = loquat();
     take(bad, [answer(3024146, [['A <b>loquat', 'eng']]), answer(3024200, [])]);

@@ -108,8 +108,8 @@ describe('r426b C, D, G and I: the page as served', () => {
     const at = html.indexOf('id="extinct"');
     expect(at).toBeGreaterThan(0);
     expect(at).toBeLessThan(html.indexOf('id="evidence-fold"'));
-    expect(text).toContain('Extinct inChile Central, per Kew · WCVP, RBG Kew. No records are tested against this region');
-    expect(text.split('per Kew ·').length).toBe(2);
+    expect(text).toContain('Extinct inChile Central · WCVP, RBG Kew. No records are tested against this region');
+    expect(text.split('Extinct in').length).toBe(2);
   }, SLOW);
   it('G: a page with no native region names what Kew does give', async () => {
     const none = (x: Data) => { x.d.distribution.native = []; x.d.distribution.boxes = []; x.d.distribution.extinct = [{ code: 'CLC', name: 'Chile Central' }]; x.d.distribution.introduced = [{ code: 'CNY', name: 'Canary Is.' }]; };
@@ -144,7 +144,7 @@ describe('r426b D: the count and its unit', () => {
 describe('r426b E: ecoregions of one place each', () => {
   const v = (by: Array<[number, number]>, outside = 0) => ecoregionWords(ecoregionView({ by, outside, map: 'RESOLVE Ecoregions 2017, CC BY 4.0' }, ecoregions as unknown as EcoregionTable)!);
   it('says none holds more than one of its places, and keeps the tenth where it is true', () => {
-    expect(v([[598, 1], [596, 1], [608, 1]]).lead).toBe('Spread across 3 ecoregions. None holds more than one of its places, counted by the 3 places (cells of the climate grid) that hold a wild record.');
+    expect(v([[598, 1], [596, 1], [608, 1]]).lead).toBe('Spread across 3 ecoregions, with no more than one of its 3 places in any. A place is a cell of the climate grid that holds a wild record.');
     expect(v([[598, 1]], 2).lead).toMatch(/^In 1 ecoregion, which holds one of its places, /);
     expect(v([[598, 3], [596, 1]]).rest).toBe('1 ecoregion holds one of its places.');
     expect(v([[598, 3], [596, 1], [608, 1]]).rest).toBe('2 ecoregions hold one of its places each.');
