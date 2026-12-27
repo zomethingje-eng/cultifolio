@@ -91,8 +91,8 @@ test('species page is readable without JavaScript and states its evidence', asyn
   await expect(page.locator('h1')).toContainText('Copiapoa cinerea');
   // Round 159: the evidence is a fold under Where it grows wild, in the HTML the server sends.
   const ev = page.locator('#evidence-fold');
-  await expect(ev).toContainText(/rest on all 352 georeferenced records inside the native range/);
-  await expect(ev).toContainText(/the map shows only the 52 openly licensed ones/);
+  await expect(ev).toContainText(/rest on all 352 spots with a georeferenced record inside the native range, each counted once/);
+  await expect(ev).toContainText(/the map shows only the 52 openly licensed/);
   await expect(ev).toContainText(/which alone would put the marker \d+\skm away/);
   const ld = await page.locator('script[type="application/ld+json"]').textContent();
   expect(JSON.parse(ld!)['@graph'].map((x: { '@type': string }) => x['@type'])).toEqual(['Taxon', 'BreadcrumbList']); // round 188 (73.9): the Taxon and its trail

@@ -138,7 +138,9 @@ describe('an artificial hybrid in Kew\'s words is read as a cultigen is', () => 
 
 describe('/about/how says each', () => {
   it('the anchors and the words', () => {
-    for (const id of ['artificial-hybrid', 'hybrid-planted', 'kew-spot', 'conserve-pointer', 'cites-at-least', 'record-low-year', 'not-derived', 'title-cold']) expect(how, id).toContain(`id="${id}"`);
+    // Round 426: the line on a typical spot outside Kew's words for the range is gone from the page (most of its mismatches were false), and its rule from here.
+    expect(how).not.toContain('id="kew-spot"');
+    for (const id of ['artificial-hybrid', 'hybrid-planted', 'conserve-pointer', 'cites-at-least', 'record-low-year', 'not-derived', 'title-cold']) expect(how, id).toContain(`id="${id}"`);
     expect(how).toContain('Assessed by the IUCN Red List: read the assessment there');
     expect(how).not.toContain('whether it is confident of it');
   });

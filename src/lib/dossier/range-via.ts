@@ -116,10 +116,11 @@ export function climateReason(detail: string | undefined): string | undefined {
  * The evidence line when no georeferenced record lies inside the stated range (B10): one stray record is not "the range
  * and the records disagree" (31 pages); two or more all outside it are.
  */
-export function outsideOnly(outside: number | null | undefined): { tone: 'warn' | 'muted'; text: string } {
+export function outsideOnly(o: Outside): { tone: 'warn' | 'muted'; text: string } {
+  const { n: outside, of } = outsideCount(o);
   if (!outside) return { tone: 'muted', text: 'No georeferenced records inside the stated native range.' };
-  if (outside === 1) return { tone: 'muted', text: 'No georeferenced record lies inside the stated native range: the one georeferenced record read lies outside it, and is not used, so no map marker or climate is derived from it.' };
-  return { tone: 'warn', text: `No georeferenced record lies inside the stated native range, and all ${outside} georeferenced records read lie outside it: the range and the records disagree. They are not used, and no map marker or climate is derived from them.` };
+  if (outside === 1) return { tone: 'muted', text: `No georeferenced record lies inside the stated native range: the one ${of === 'spot' ? 'spot with a georeferenced record' : 'georeferenced record read'} lies outside it, and is not used, so no map marker or climate is derived from it.` };
+  return { tone: 'warn', text: `No georeferenced record lies inside the stated native range, and all ${outside.toLocaleString('en-GB')} ${of === 'spot' ? 'spots with one' : 'georeferenced records read'} lie outside it: the range and the records disagree. They are not used, and no map marker or climate is derived from them.` };
 }
 
 /**
@@ -127,7 +128,18 @@ export function outsideOnly(outside: number | null | undefined): { tone: 'warn' 
  * records outside the WCVP native range not used", a range not used to the eye, and WCVP where `outsideOnly` says "the
  * stated native range".
  */
-export const outsideUnused = (n: number): string => `${n === 1 ? 'One record lies' : `${n.toLocaleString('en-US')} records lie`} outside the stated native range, and ${n === 1 ? 'is' : 'are'} not used.`;
+export const outsideUnused = (n: number, of: 'record' | 'spot' = 'record'): string => `${n === 1 ? `One ${of} lies` : `${n.toLocaleString('en-US')} ${of}s lie`} outside the stated native range, and ${n === 1 ? 'is' : 'are'} not used.`;
+
+/**
+ * How many lie outside the range, and of what (round 426). `nOutsideRange` counts a spot of three decimals once, however many
+ * records stand at it, and its words called them records, so one page said 1,833 of them under its cold figure and 1,352 in its
+ * evidence. The records' own count, the one the sheet gives, is used where the page holds it (`funnel`, round 356), with those
+ * left out before any was read (`cut`, round 382); a page without it counts spots and says so.
+ */
+type Outside = { nOutsideRange?: number | null; funnel?: { outside: number } | null; cut?: { held: number; inside: number } | null };
+export function outsideCount(o: Outside): { n: number; of: 'record' | 'spot' } {
+  return o.funnel ? { n: o.funnel.outside + (o.cut ? o.cut.held - o.cut.inside : 0), of: 'record' } : { n: o.nOutsideRange ?? 0, of: 'spot' };
+}
 
 /** The builder's log clause for the same (B10): said for any page whose every record lies outside, one or more. */
 export const outsideLog = (outside: number) => (outside === 1 ? ' — the one record lies outside the range' : ` — range disagrees with records: all ${outside} outside it`);

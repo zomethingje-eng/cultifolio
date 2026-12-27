@@ -136,7 +136,7 @@ describe('r243a 4: the chart, as served', () => {
   it('a page whose habitat climate is read in the north, no reader\'s side: the north first, said as the habitat\'s', () => {
     const h = html({ dossier: { ...dossier([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], SOUTH), climate: { status: 'ok', at: { lat: 35, lon: 135 } } }, readerLat: null });
     expect(h).toMatch(/id="flowering-north"[^>]*aria-pressed="true"/);
-    expect(h).toContain('Shown first: north of the equator, where its habitat climate is read.');
+    expect(h).toContain('Shown first: north of the equator, the typical spot\'s side.'); // round 426: the side is the typical spot's, and says so
   });
 
   it('a southern reader: the south first, "your side"', () => {

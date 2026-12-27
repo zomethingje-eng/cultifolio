@@ -3,7 +3,7 @@
  * the line says where the wild records are, and nothing about the plant (never "prefers", "needs", "is adapted to" or
  * "typical of"). The unit is said: places, the cells of the climate grid that hold a wild record, each once.
  */
-import type { EcoregionView } from '$dossier/ecoregion-view';
+import { ECO_FLOOR, type EcoregionView } from '$dossier/ecoregion-view';
 import { esc, termLink } from './server-markup';
 
 const fig = (n: number) => n.toLocaleString('en-GB');
@@ -39,12 +39,14 @@ export function ecoregionWords(v: EcoregionView, shown = 3): EcoregionWords {
   const ice = v.ice ? { ice: `${places(v.ice)} ${v.ice === 1 ? 'lies' : 'lie'} on rock and ice, which the map gives no ecoregion.` } : {};
   const biome = !v.biomes.length ? null : v.biomes.length === 1 && !v.biomesUnder ? `Biome: ${v.biomes[0].name}.` : `Biomes: ${v.biomes.map((b) => `${b.name} (${fig(b.n)})`).join(', ')}${v.biomesUnder ? `, and ${fig(v.biomesUnder)} more` : ''}.`;
   if (!v.count) return { lead: `None of its wild records falls in one of the map's ecoregions, ${unit}.`, more: null, rest: null, outside: null, ...ice, biome: null, source };
-  if (!v.named.length) return { lead: `Spread across ${ecoregions(v.count)}. None holds a tenth of its places, ${unit}.`, more: null, rest: null, outside, ...ice, biome, source };
+  // Round 426: at ten places or fewer one place is a tenth of them, so an ecoregion not named there is one that holds a single place.
+  const single = 1 / v.places >= ECO_FLOOR.share && v.under.places === v.under.count;
+  if (!v.named.length) return { lead: `${v.count === 1 ? `In ${ecoregions(1)}, which holds ${v.under.places === 1 ? 'one' : fig(v.under.places)}` : `Spread across ${ecoregions(v.count)}. ${single ? 'None holds more than one' : 'None holds a tenth'}`} of its places, ${unit}.`, more: null, rest: null, outside, ...ice, biome, source };
   const first = v.named.slice(0, shown), later = v.named.slice(shown);
   const others = v.count - first.length;
   const lead = `Its wild records fall in ${ecoregions(v.count)}, ${unit}: ${(others ? first.map((e) => `${e.name} (${fig(e.n)})`).join(', ') : and(first.map((e) => `${e.name} (${fig(e.n)})`)))}${others ? ',' : '.'}`;
   if (!others) return { lead, more: null, rest: null, outside, ...ice, biome, source };
-  const under = v.under.count ? `${later.length ? 'the other ' : ''}${ecoregions(v.under.count)} ${v.under.count === 1 ? 'holds' : 'hold'} under a tenth of its places each (${places(v.under.places)} in all)` : '';
+  const under = v.under.count ? `${later.length ? 'the other ' : ''}${ecoregions(v.under.count)} ${v.under.count === 1 ? 'holds' : 'hold'} ${single ? `one of its places${v.under.count === 1 ? '' : ' each'}` : `under a tenth of its places each (${places(v.under.places)} in all)`}` : '';
   const rest = `${later.length ? and(later.map((e) => `${e.name} (${fig(e.n)})`)) : ''}${later.length && under ? '; ' : ''}${under}.`;
   return { lead, more: `and ${fig(others)} more`, rest: rest.charAt(0).toUpperCase() + rest.slice(1), outside, ...ice, biome, source };
 }

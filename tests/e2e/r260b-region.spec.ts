@@ -36,7 +36,7 @@ test('r260b-region 1: on a region\'s page the first plant is on the first screen
   const src = page.locator('#region-sources');
   await expect(src).toHaveCount(1);
   await expect(src).toContainText(REGIONS_CITED_PAGE);
-  await expect(src).toContainText('Next door: regions whose outlines touch, read from those shapes');
+  await expect(src).toContainText('Next door: regions whose outlines touch on this site\'s map');
   await expect(page.locator('header.ehead')).not.toContainText("World Geographical Scheme");
   const at = await afterLastTile(page, '#region-sources');
   expect(at.tiles).toBeGreaterThan(0);

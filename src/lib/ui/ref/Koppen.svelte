@@ -24,7 +24,7 @@
   <section class="kop" aria-labelledby="kop-t" id="climate-class">
     <h2 id="kop-t">Climate class</h2>
     {#if koppen?.cls}
-      <p class="cls"><b>{koppen.cls}</b> <span><Term k="koppen">Köppen–Geiger</Term>, worked out from the median year of the range&rsquo;s {areas ? `${cells} areas` : cells > 1 ? `${cells} cells` : 'one cell'}</span></p>
+      <p class="cls"><b>{koppen.cls}</b> <span><Term k="koppen">Köppen–Geiger</Term>, worked out from the median year of the range&rsquo;s {areas ? `${cells} areas` : cells > 1 ? `${cells.toLocaleString('en-GB')} cells` : 'one cell'}</span></p>
       <table>
         <tbody>
           {#each reasons as [l, m, test] (l)}

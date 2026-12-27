@@ -124,10 +124,10 @@ export function coldBeside(o: { name: string; yours: BesideYours; habitat: Besid
     const who = y.floorHeld ? `Your ${name}, held at ${t},` : `Your ${possessive(name)} coldest night, ${t},`;
     // Round 374 (the reviewer's replies 85 and 86): inside what the typical places read, neither warmer nor colder is said;
     // outside it, or on a page with no span, the difference, and then the span or why there is none.
-    const s = spanOf(h.alike), sea = h.seaLand != null ? ` ${seaWarning(h.seaLand)}` : '';
+    const s = spanOf(h.alike, pair.itsC), sea = h.seaLand != null ? ` ${seaWarning(h.seaLand)}` : '';
     const at = { yours: y.floorC, its: pair.itsC, yoursS: t, itsS: theirs(pair.itsC, u), ...(s ? { lo: s.lo, hi: s.hi } : {}) };
-    if (s && within(h.alike, y.floorC, u)) return { k: 'year', text: `${who} is within what ${s.most ? 'most of ' : ''}this plant's typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${theirs(pair.itsC, u)}${h.from ? `, ${h.from}` : ''}.${sea}`, src: 'NASA POWER', at: { ...at, within: true } };
-    const line = besideLine(h.alike, u);
+    if (s && within(h.alike, y.floorC, u, pair.itsC)) return { k: 'year', text: `${who} is within what ${s.most ? 'most of ' : ''}this plant's typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${theirs(pair.itsC, u)}${h.from ? `, ${h.from}` : ''}.${sea}`, src: 'NASA POWER', at: { ...at, within: true } };
+    const line = besideLine(h.alike, u, pair.itsC);
     return { k: 'year', text: `${who} is ${against(y.floorC, pair.itsC, YEAR_LOW, u, h.from)}.${line ? ` ${line}` : ''}${sea}`, src: 'NASA POWER', at };
   }
   const who = y.floorHeld ? `Your ${name} is held at ${t}.` : `Your ${possessive(name)} coldest night is ${t}.`;

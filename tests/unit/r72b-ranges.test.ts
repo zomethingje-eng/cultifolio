@@ -233,11 +233,13 @@ describe('--fill range-source writes what a build now writes, and a second run n
 
 describe('B10: one stray record is not a disagreement, and the log says every page whose records all lie outside', () => {
   it('one record, then two', () => {
-    expect(outsideOnly(1)).toMatchObject({ tone: 'muted' });
-    expect(outsideOnly(1).text).not.toMatch(/disagree/); // r72base: "... the range and the records disagree"
-    expect(outsideOnly(2)).toMatchObject({ tone: 'warn', text: expect.stringMatching(/all 2 georeferenced records read lie outside it: the range and the records disagree/) });
+    // Round 426: the page hands over its counts, since two on one page differed: the records read, where the funnel is held; else the spots.
+    const f = (outside: number, spots: number) => outsideOnly({ nOutsideRange: spots, funnel: { outside } } as never);
+    expect(f(1, 1)).toMatchObject({ tone: 'muted' });
+    expect(f(1, 1).text).not.toMatch(/disagree/); // r72base: "... the range and the records disagree"
+    expect(f(2, 1)).toMatchObject({ tone: 'warn', text: expect.stringMatching(/all 2 georeferenced records read lie outside it: the range and the records disagree/) });
     expect(outsideLog(1)).toBe(' — the one record lies outside the range');
     expect(readFileSync('scripts/build-dossiers.ts', 'utf8')).toMatch(/const disagree = !inRange && d\.occurrences\.rangeTested && d\.occurrences\.nOutsideRange \? outsideLog\(/); // r72base: only at 20 or more
-    expect(readFileSync('src/routes/species/[slug]/+page.svelte', 'utf8')).toMatch(/return outsideOnly\(o\.nOutsideRange\)/);
+    expect(readFileSync('src/routes/species/[slug]/+page.svelte', 'utf8')).toMatch(/return outsideOnly\(o\)/);
   });
 });

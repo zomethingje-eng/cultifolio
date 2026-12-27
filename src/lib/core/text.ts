@@ -1,7 +1,7 @@
 /** Text handling for quoted prose. Nothing here writes; it only decides where a quotation stops. */
 
-/** Abbreviations a botanical text ends words with that are not sentence ends: ranks, citation words, titles, initials. */
-const ABBR = /(?:\b(?:subsp|ssp|var|f|fa|cv|cf|aff|ca|approx|syn|sp|spp|nov|comb|sect|ser|subg|subsect|no|vol|ed|eds|pp|fig|figs|i\.e|e\.g|et al|St|Mt|Dr|Mr|Mrs|Ms|Prof|Jr|Sr|Sp|Pl|Syst|Nat|Hort|Bot|Gard|Cact|Succ|J|Bull|Ann|Mem|Contr|Fl|Gen|Hist|Veg|Ind|Enum|Prodr|Icon|Rev|Notul|Kew|z|B|u|a|d|usw|bzw|vgl|ca|env|p\.ex|c\.-à-d|[A-Z\u00C0-\u00DE])\.)$/;
+/** Abbreviations a botanical text ends words with that are not sentence ends: ranks, citation words, titles, initials. Round 426: "syns.", "Syn.", "lit.", "viz.", "incl." and six more, each read cutting a quotation of the corpus; "fig", "figs", "comb" and the S of "45°S" are not, since they end sentences there ("a species of climbing fig."), and "fig. 3" is kept by the number after it. */
+export const ABBR = /(?:\b(?:subsp|ssp|var|f|fa|cv|cf|aff|ca|approx|[Ss]yns?|sin|lit|viz|incl|Capt|Gr|Kep|Th|Acad|Canad|sp|spp|nov|sect|ser|subg|subsect|no|vol|ed|eds|pp|i\.e|e\.g|et al|St|Mt|Dr|Mr|Mrs|Ms|Prof|Jr|Sr|Sp|Pl|Syst|Nat|Hort|Bot|Gard|Cact|Succ|J|Bull|Ann|Mem|Contr|Fl|Gen|Hist|Veg|Ind|Enum|Prodr|Icon|Rev|Notul|Kew|z|B|u|a|d|usw|bzw|vgl|ca|env|p\.ex|c\.-à-d|(?<!°)[A-Z\u00C0-\u00DE])\.)$/;
 
 /**
  * The first `n` sentences of a text, and whether more followed. A sentence ends
@@ -105,7 +105,9 @@ export function clip(text: string, max: number): string {
  *     angustifolia Mill". Plants of the World Online. … Retrieved 27 September 2026.");
  *   - a pronunciation in brackets: a bracket whose words start with a space (the respelling's audio link left out), each
  *     part of it up to a semicolon that is a respelling or IPA; a part after it that is prose stays ("(Carnegiea
- *     gigantea)");
+ *     gigantea)"). Wikipedia's plain text leaves the respellings out as a rule and the words that joined them in ("Camellia
+ *     ( or )", "Agave (also UK: ; Anglo-Hispanic, also US: )"): a part of such words alone goes too, in any bracket, but
+ *     never a bare "UK" or "US", which says where a name is used (round 426);
  *   - a bracket left empty, and a pointer to a section the quotation does not hold ("(see Taxonomy below)").
  * Nothing else is changed. The kinds, in this order, each once: 'footnote', 'pronunciation', 'empty bracket', 'pointer'.
  */
@@ -118,13 +120,20 @@ export function quoteDebris(text: string): { text: string; removed: string[] } {
   // One piece of a pronunciation: IPA in square brackets or slashes, with a language before it or none ("Spanish:
   // [saˈɣwaɾo]"), or a respelling: syllables joined by hyphens, one of them in capitals or the piece led by a hyphen
   // ("sə-(G)WAR-oh", "GINK-oh", "-goh").
+  const respelt = (p: string) => p === '-' || (p.length <= 30 && /^-?[\p{L}ˈˌː()]+(?:-[\p{L}ˈˌː()]+)*-?$/u.test(p) && (/^-/.test(p) || /\p{Lu}{2,}/u.test(p)) && (p.includes('-') || /^\p{Lu}+$/u.test(p)));
   const pron1 = (x: string) => {
     const p = x.replace(/⁠/g, '').trim();
     if (!p) return true;
-    if (/^(?:[A-Z][a-z]+(?:\s[A-Z][a-z]+)?:\s*)?(?:\[[^\]]+\]|\/[^/]+\/)$/u.test(p)) return true;
-    return p.length <= 30 && /^-?[\p{L}ˈˌː()]+(?:-[\p{L}ˈˌː()]+)*$/u.test(p) && (/^-/.test(p) || /\p{Lu}{2,}/u.test(p)) && (p.includes('-') || /^\p{Lu}+$/u.test(p));
+    if (/^(?:\p{Lu}\p{Ll}+(?:\s\p{Lu}\p{Ll}+)?:\s*)?(?:\[[^\]]+\]|\/[^/]+\/)$/u.test(p)) return true;
+    // "rarely drə-SOF-il-əm", "US also LEE-chee", "KAIR-ee-ə-FIL-əs": the joining words apart, each word a respelling.
+    const words = p.replace(JOIN, ' ').trim().split(/\s+/);
+    return (words.length === 1 || words.some((w) => w.includes('-'))) && words.every(respelt);
   };
-  const PRON = { test: (x: string) => x.split(',').every(pron1) };
+  /** The words that join one pronunciation to the next, and the names of whose it is. */
+  const JOIN = /(?<![\p{L}-])(?:or|and|also|not|rarely|preferably|sometimes|pronounced|IPA|(?:UK|US|Anglo-Hispanic)(?=[\s:,]|$))(?![\p{L}-]):?|[~*]/gu;
+  /** A part of such words and nothing else, one of them more than a country's name ("also UK:", "or", "UK also"). */
+  const joins = (x: string) => /(?<!\p{L})(?:or|and|also|preferably|pronounced)(?!\p{L})|(?:UK|US):/u.test(x) && !/[^\s,]/u.test(x.replace(JOIN, ''));
+  const PRON = { test: (x: string) => x.split(',').every(pron1) || joins(x) };
   let out = '';
   for (let i = 0; i < t.length; i++) {
     if (t[i] !== '(') { out += t[i]; continue; }
@@ -134,10 +143,12 @@ export function quoteDebris(text: string): { text: string; removed: string[] } {
     const inner = t.slice(i + 1, j);
     if (!inner.trim() || /^[\s;,.:–—-]*$/.test(inner)) { removed.add('empty bracket'); i = j; continue; }
     if (/^\s*see\s+[^()]{1,40}\s+(?:below|above)\s*$/i.test(inner)) { removed.add('pointer'); i = j; continue; }
-    if (/^\s/.test(inner)) {
-      const parts = inner.split(';');
+    const parts = inner.split(';');
+    const broken = parts.findIndex((p) => joins(p)), bare = (p: string) => /^(?:UK|US)$/.test(p.trim());
+    // "(UK; US or; scientific name …)": a bare country's name goes only with a broken part after it.
+    if (/^\s/.test(inner) || (broken >= 0 && parts.slice(0, broken).every((p) => bare(p) || !p.trim()))) {
       let k = 0;
-      while (k < parts.length && (PRON.test(parts[k].trim()) || !parts[k].trim())) k++;
+      while (k < parts.length && (PRON.test(parts[k].trim()) || !parts[k].trim() || (k < broken && bare(parts[k])))) k++;
       if (k > 0) {
         removed.add('pronunciation');
         const rest = parts.slice(k).join(';').trim();
@@ -149,7 +160,8 @@ export function quoteDebris(text: string): { text: string; removed: string[] } {
     out += t.slice(i, j + 1);
     i = j;
   }
-  t = out.replace(/[ \t]{2,}/g, ' ').replace(/ +([,.;:])/g, '$1').trim();
+  // The same words gone from the front of a bracket that holds prose, and from between two marks ("(, , , from Ancient Greek", "Epiphyllum, ; from").
+  t = out.replace(/\((?:\s*[,;])+\s*/g, '(').replace(/, *;/g, ';').replace(/[ \t]{2,}/g, ' ').replace(/ +([,.;:])/g, '$1').trim();
   const order = ['footnote', 'pronunciation', 'empty bracket', 'pointer'];
   return { text: t, removed: order.filter((x) => removed.has(x)) };
 }

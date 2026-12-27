@@ -865,8 +865,8 @@ export function safeUrls(d: Dossier, held?: HeldNames | null): Dossier {
   };
 }
 
-/** A stored summary's text and mark as `sentenceCut` reads them: the same object's fields where it ends a sentence. */
-function cutSummary(s: { text: string; cut?: true }): { text: string; cut?: true; removed?: string[] } {
+/** A stored summary's text and mark as `sentenceCut` reads them: the same object's fields where it ends a sentence. A genus's record is read by it too (`getGenus`, round 426). */
+export function cutSummary(s: { text: string; cut?: true }): { text: string; cut?: true; removed?: string[] } {
   // What is not the article's prose is taken out first (round 176; finding 67.11: `quoteDebris`), and said in the credit.
   const q = quoteDebris(s.text);
   const removed = q.removed.length ? { removed: q.removed } : {};

@@ -70,7 +70,7 @@
   import { showable, photoSourceGaps, markWords, UNMARKED_WORDS, CULTIVATED_WORDS, NONE_WORDS, markCounts, marksLine } from '$lib/ui/ref/photos';
   import { notAnswered, climateDetail, registersNotChecked, namesSource, UPSTREAM_NAME, askedDay, registerRow } from '$lib/ui/ref/upstream';
   import { noGbif, recordsUnchecked, kewKeysSentence, uncheckedSentence, leftWords, unplacedWords, type KeyLeft, type KeyUnplaced } from '$core/no-gbif';
-  import { climateReason, outsideOnly, outsideUnused, wideRange, wideRangeSaid } from '$dossier/range-via';
+  import { climateReason, outsideCount, outsideOnly, outsideUnused, wideRange, wideRangeSaid } from '$dossier/range-via';
   import { citedNote, rangeNote, olderNames, summaryOlderName, alsoCalledOrder } from '$lib/ui/ref/notes';
   import { wasLine, gbifNameLine, plainWords } from '$lib/ui/ref/was-words';
   import { firstSentences, clip, debrisWords } from '$core/text';
@@ -258,16 +258,6 @@
   }) : null);
   // Round eighty-six (the plan's B16): a range Kew gives only as a level-2 region or a continent ("Mexico"), said as Kew's.
   const wide = $derived(wideRange(d.distribution as Parameters<typeof wideRange>[0]));
-  // Round 178 (finding 69.2 b): where Kew names a place in brackets ("Korea (Jejudo)") and the typical spot the climate is
-  // read at is elsewhere, both are said side by side. Nothing is re-derived from Kew's prose (rule 3).
-  const kewSpot = $derived.by(() => {
-    const m = kewArea?.match(/\(([^()]+)\)/);
-    const place = d.climate.status === 'ok' ? d.climate.place : null;
-    if (!m || !place) return null;
-    // Round 395: the name alone, without the word that joined it to the area before the bracket ("Texas to NE. Mexico (and Jalisco)").
-    const named = m[1].trim().replace(/^(?:and|also|incl(?:uding|\.)?)\s+/i, '');
-    return place.toLowerCase().includes(named.toLowerCase()) ? null : { named, place };
-  });
   // Round 178 (finding 69.2 c): a hybrid's records inside Kew's range may be planted; the page says so where it reads a climate.
   const hybridPlanted = $derived(/×/.test(d.name.scientific) && d.climate.status === 'ok' && !cultigen);
   /** Round 160: "Where it is from", for a page with no habitat climate: the native places, then Kew's words quoted. */
@@ -305,7 +295,7 @@
     if (!extremesShown || !d.hardiness?.usda) return null;
     const c = d.climate.status === 'ok' ? d.climate : null, zone = usdaRead(d.hardiness.usda, c?.extremes?.lows).zone;
     // Round 374 (Design's reply 11): one zone, the shown place's; whose it is and the run of the typical places' on its tap and for a screen reader.
-    return { label: HABITAT_ZONE, value: zone, href: '#hardiness', words: c?.extremes?.lows ? zoneWords(c.alike, zone, u) : undefined };
+    return { label: HABITAT_ZONE, value: zone, href: '#hardiness', words: c?.extremes?.lows ? zoneWords(c.alike, zone, u, meanOfLows(c.extremes.lows)) : undefined };
   });
   const chipList = $derived.by(() => {
     const out: Array<{ k: string; label: string; value: string; href: string; term?: 'koppen' | 'cites' }> = [];
@@ -341,7 +331,7 @@
   const jsonld = $derived.by(() => {
     const url = `https://cultifolio.com/species/${d.slug}`;
     const fam = d.name.family ? { '@type': 'Taxon', name: d.name.family, taxonRank: 'family', url: `https://cultifolio.com/family/${slugify(d.name.family)}` } : undefined;
-    const gen = genusName && genusName !== d.name.scientific ? { '@type': 'Taxon', name: genusName, taxonRank: 'genus', url: `https://cultifolio.com/genus/${genusSlug}`, parentTaxon: fam } : undefined;
+    const gen = genusName && genusName !== d.name.scientific ? { '@type': 'Taxon', name: genusName, taxonRank: 'genus', ...(genusPage ? { url: `https://cultifolio.com/genus/${genusSlug}` } : {}), parentTaxon: fam } : undefined;
     const ids = [...(d.ids.gbif != null ? [{ '@type': 'PropertyValue', propertyID: 'GBIF', value: String(d.ids.gbif) }] : []), ...(d.ids.ipni ? [{ '@type': 'PropertyValue', propertyID: 'IPNI', value: d.ids.ipni }] : [])];
     const same = (['gbif', 'powo', 'ipni', 'wfo', 'wikidata'] as const).map((k) => (d.links as Record<string, string | undefined>)[k]).filter((x): x is string => !!x && /^https:\/\//.test(x));
     const alt = [...common, ...synonyms];
@@ -372,6 +362,8 @@
   const longList = (n: number) => n > 4;
   const longRange = $derived(longList(d.distribution.native.length + d.distribution.introduced.length + (d.distribution.native.length ? 0 : (d.distribution.reported?.length ?? 0))));
   // The glossary's plain words in what the reader sees: "species page", not "dossier"; "across the range", not "envelope" (round fifty-eight; the accessibility review).
+  /** Round 426: the records outside the range, or, on a page built before their count was kept, the spots they stand at. */
+  const outside = $derived(outsideCount(d.occurrences));
   const evidence = $derived.by(() => {
     const o = d.occurrences;
     const up = d.upstream['gbif.occurrences']?.status;
@@ -392,7 +384,7 @@
     }
     // Every record outside the range: said, with the count, since a range and records that disagree are the page's to say
     // (round seventy-one; S-F4: Ixora coccinea's 1,749 records and Ceropegia penduliflora's 49 read "none in range").
-    if (!o.nOpenInRange && !o.nRestrictedInRange) return outsideOnly(o.nOutsideRange);
+    if (!o.nOpenInRange && !o.nRestrictedInRange) return outsideOnly(o);
     const all = o.nOpenInRange + o.nRestrictedInRange;
     const where = o.rangeTested === false ? `not tested against the range (${wide ? wideRangeSaid(wide) : 'stated at country level only'})` : 'inside the native range';
     if (o.rangeTested === false) return { tone: 'muted', text: `${all} georeferenced record${all === 1 ? '' : 's'}, ${where}; no map marker or climate across the range is derived without a range to test them against. ${o.nOpenInRange ? `The map shows the ${o.nOpenInRange} openly licensed one${o.nOpenInRange === 1 ? '' : 's'}.` : 'None carries a licence permitting republication, so the map shows no points.'}` };
@@ -402,16 +394,16 @@
     const climRecs = d.climate.status === 'ok' ? d.climate.records : all;
     const placed = all - (o.nVague ?? 0);
     let t = climateOk && climRecs < all
-      ? `The map marker rests on all ${all} georeferenced records ${where}; the climate across the range on the ${climRecs} of them${climRecs < placed ? ` in the land cells it reads, of ${placed}` : ''} placed to within 10\u00a0km`
-      : `The map marker${climateOk ? ' and the climate across the range' : ''} rest${climateOk ? '' : 's'} on ${all === 1 ? 'the one' : `all ${all}`} georeferenced record${all === 1 ? '' : 's'} ${where}`; // not "all 1 georeferenced record" (round eighty; the desktop review's 13)
+      ? `The map marker rests on all ${count(all)} spots with a georeferenced record ${where}, each counted once; the climate across the range on the ${count(climRecs)} of them${climRecs < placed ? ` in the land cells it reads, of ${count(placed)}` : ''} placed to within 10\u00a0km`
+      : `The map marker${climateOk ? ' and the climate across the range' : ''} rest${climateOk ? '' : 's'} on ${all === 1 ? 'the one spot' : `all ${count(all)} spots`} with a georeferenced record ${where}${all === 1 ? '' : ', each counted once'}`; // not "all 1 georeferenced record" (round eighty; the desktop review's 13); round 426: spots, since records at one are kept as one
     if (!o.nOpenInRange) t += `; none carries a licence permitting republication, so the map shows no points.`;
-    else if (o.nRestrictedInRange) t += `; the map shows only the ${o.nOpenInRange} openly licensed one${o.nOpenInRange === 1 ? '' : 's'}` + (o.restrictedShiftKm != null && o.restrictedShiftKm >= 1 ? `, which alone would put the marker ${o.restrictedShiftKm}\u00a0km away` : o.restrictedShiftKm != null ? ', which alone would put the marker in the same place' : '') + '.';
+    else if (o.nRestrictedInRange) t += `; the map shows only the ${count(o.nOpenInRange)} openly licensed` + (o.restrictedShiftKm != null && o.restrictedShiftKm >= 1 ? `, which alone would put the marker ${o.restrictedShiftKm}\u00a0km away` : o.restrictedShiftKm != null ? ', which alone would put the marker in the same place' : '') + '.';
     else t += all === 1 ? ', openly licensed and shown on the map.' : ', all openly licensed and shown on the map.';
     // In one sentence, the range "stated" as the empty case (`outsideOnly`) says it (round eighty-six; the plan's A13: `outsideUnused`).
-    if (o.nOutsideRange) t += ` ${outsideUnused(o.nOutsideRange)}`; // no rule says why a record lies outside (round fifty-nine)
+    if (outside.n) t += ` ${outsideUnused(outside.n, outside.of)}`; // no rule says why a record lies outside (round fifty-nine)
     // A count, not advice: "treat as indicative" told the reader what to do (round sixty; words 2).
-    if (o.thin) t += ` Under a dozen records behind the map${climateOk ? ' and the climate' : ''}.`;
-    else if (climateOk && climRecs < 12) t += ` Under a dozen records behind the climate.`;
+    if (o.thin) t += ` Under a dozen spots behind the map${climateOk ? ' and the climate' : ''}.`;
+    else if (climateOk && climRecs < 12) t += ` Under a dozen spots behind the climate.`;
     if (!climateOk) t += d.climate.status === 'pending' ? ' No climate across the range yet: the habitat climate is pending.' : d.climate.status === 'refused' ? ` No climate across the range: ${climDetail ? detailSentence(climDetail, '').replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase()) : 'the climate source did not answer'}.` : ' No climate across the range is derived for this species.';
     return { tone: 'ok', text: t };
   });
@@ -677,7 +669,8 @@
   const noWild = $derived(!d.distribution.native.length);
   const rangeWords = (t: string) => (noWild ? t.replace(/\bin-range (records?)\b/g, '$1').replace(/\bof those in range\b/g, 'of them') : t);
   const extinctOnly = $derived(noWild && !cultigen && !!d.distribution.extinct?.length);
-  const extinctWhy = $derived(extinctOnly ? `Kew's World Checklist records it as extinct in ${d.distribution.extinct!.map((r) => unitName(r.name)).join(', ')} and lists no region where it is native, so there is no habitat to read.` : '');
+  const extinctIn = $derived((d.distribution.extinct ?? []).map((r) => unitName(r.name)).join(', '));
+  const extinctWhy = $derived(extinctOnly ? `Kew's World Checklist records it as extinct in ${extinctIn} and lists no region where it is native, so there is no habitat to read.` : '');
   const climWhy = $derived(
     extinctOnly && d.climate.status !== 'ok' && d.climate.status !== 'pending' ? extinctWhy
     : d.climate.status === 'pending' ? 'It has not been derived yet. This is not a refusal.'
@@ -746,6 +739,8 @@
     return !!g && !!sp && (sp.startsWith(g) || g.startsWith(sp));
   });
   const genusSlug = $derived(slugify(genusName));
+  /** Round 426: a genus of one species has no page of its own (its address moves straight back here), so its name is no link. */
+  const genusPage = $derived((data.genusAt?.of ?? data.siblingCount ?? 0) > 1);
   /** A native region's browse page (round 184, 68.18), where TDWG's table names it; else the name stands unlinked. */
   const regionHref = (name: string) => { const s = (data as { regionSlugs?: Record<string, string> }).regionSlugs?.[name]; return s ? `/region/${s}` : null; };
   const sheetCards = $derived(CARD_ORDER.map((c) => ({ title: c, rows: sheet.rows.filter((r) => r.card === c) })).filter((c) => c.rows.length));
@@ -785,7 +780,8 @@
     // Kew holds no entry under this name and its older names lead to more than one: nothing taken (round sixty-nine; triage-68 M2, M8).
     if (st === 'ambiguous') return `Not taken: ${d.upstream['wcvp.distribution']?.detail ?? 'Kew has no entry under this name, and its older names lead to more than one entry'}.`;
     if (d.distribution.ambiguous) return `WCVP has more than one name spelt this way (${d.distribution.ambiguous}), so no native region is taken from it.`;
-    return d.distribution.introduced.length || d.distribution.extinct?.length ? 'WCVP lists no region where it is native. The regions it does list are named here.' : 'WCVP lists no native region for this name.';
+    const only = [extinctIn && `extinct in ${extinctIn}`, d.distribution.introduced.length && 'introduced elsewhere'].filter(Boolean).join(' and ');
+    return only ? `WCVP lists no region where it is native. It records it as ${only}.` : 'WCVP lists no native region for this name.';
   });
   const glance = $derived.by(() => {
     if (d.climate.status !== 'ok') return null;
@@ -814,7 +810,8 @@
   /** Round 252 (the owner, 11 December 2026: Welwitschia mirabilis's flowering was read after its build day): the day the
    *  page's figures last changed, where a fill wrote them after the build; the fingerprint is that day's. */
   const changedAfter = $derived(changedSince(d));
-  const citeText = $derived(`Cultifolio. ${d.name.scientific}${d.name.authorship ? ` ${d.name.authorship}` : ''}. Page built ${localDateOf(d.built) ?? d.built}${changedAfter ? `, changed ${changedAfter}` : ''}${d.changed?.h ? `, fingerprint ${d.changed.h}` : ''}. https://cultifolio.com/species/${d.slug}`);
+  const citeName = $derived(`${d.name.scientific}${d.name.authorship ? ` ${d.name.authorship}` : ''}`);
+  const citeText = $derived(`Cultifolio. ${citeName}${citeName.endsWith('.') ? '' : '.'} Page built ${localDateOf(d.built) ?? d.built}${changedAfter ? `, changed ${changedAfter}` : ''}${d.changed?.h ? `, fingerprint ${d.changed.h}` : ''}. https://cultifolio.com/species/${d.slug}`);
   let citeCopied = $state(false);
   async function copyCite() { try { await navigator.clipboard.writeText(citeText); citeCopied = true; setTimeout(() => (citeCopied = false), 2000); } catch { /* the text is on the page to select */ } }
   const grownSlugs = $derived(new Set(collection.ready ? growing(collection.accessions).map(plantSlug) : []));
@@ -822,7 +819,8 @@
   const elev = (m: number) => (u === 'us' ? `${Math.round(m * 3.28084).toLocaleString('en-GB')}\u00a0ft` : `${m.toLocaleString('en-GB')}\u00a0m`);
   const groundM = $derived(d.climate.status === 'ok' ? elevationOf(d.climate.src.elevation) : null);
   const youFirst = <T extends { slug: string }>(xs: T[]): T[] => [...xs.filter((x) => grownSlugs.has(x.slug)), ...xs.filter((x) => !grownSlugs.has(x.slug))];
-  const markerHow = (how: string) => (how.toLowerCase().startsWith('the map marker: ') ? how.charAt(0).toUpperCase() + how.slice(1) : `The map marker: ${how}`);
+  // Round 426: the rule counts one record a spot, so the count is said in spots, with its thousands comma.
+  const markerHow = (how: string) => (how.toLowerCase().startsWith('the map marker: ') ? how.charAt(0).toUpperCase() + how.slice(1) : `The map marker: ${how}`).replace(/\b(\d+) in-range records?\b/, (_, n: string) => `${count(+n)} in-range spot${n === '1' ? '' : 's'}`);
   // Round 265 (UX-3's round 109, item 4): each section's closed line on a phone, by its own rule (closed-lines.ts).
   const lineIn = $derived({
         quote: excerpt?.text ? cutSentences(excerpt?.text, 1).head || null : null,
@@ -845,6 +843,8 @@
         works: d.literatureCounts?.total ?? papers.length,
         firstDecade: d.literatureCounts?.decades[0]?.[0] ?? null
       });
+  /** Round 426: a quotation of one sentence, short enough to stand whole on a phone, has no more: the link says what it opens. */
+  const quoteMore = $derived(whatCut.rest || (lineIn.quote?.length ?? 0) < (excerpt?.text.trim().length ?? 0) || (lineIn.quote?.length ?? 0) > 100 ? 'more' : 'credit');
   const lines = $derived(closedLines(lineIn, (c) => temp(c, u, 1)));
   /** Round 270 (UX-5 4.3): the desktop index's one fact a row, from the closed lines' input. */
   const facts = $derived(indexFacts(lineIn, (c) => temp(c, u, 1)));
@@ -1052,7 +1052,7 @@
   <div class="idcard" class:nophoto={!hero}>
     <div class="who">
       <!-- The trail of the reference: the family, the genus, and where the species stands in the genus's row. -->
-      <div class="crumbrow"><div class="viewsw" role="group" aria-label="How much of the page is open"><button type="button" class="vbrief" aria-pressed={!full} onclick={() => setView(false)}>Brief</button><button type="button" class="vfull" aria-pressed={full} onclick={() => setView(true)}>Full</button></div><p class="spcrumb plain"><span class="trail">{#if d.name.family}<a href="/family/{slugify(d.name.family)}">{d.name.family}</a>{' › '}{/if}<a href="/genus/{genusSlug}">{#if data.genusAt && data.genusAt.of > 1}<span class="cnt">{data.genusAt.of.toLocaleString('en-GB')} species in{' '}</span><i>{genusName}</i>{:else}<i>{genusName}</i>{/if}</a></span>{#if !collection.ready}<span class="yougrow1 hint" aria-hidden="true"><span>You grow 1</span>{' · '}<span class="accno">2026-0001</span>{' '}›</span>{/if}{#if collection.ready && mine.length}<!-- Round 186 (the review hand-off's 71.5): a species the reader grows says so on its first screen, drawn on the device once the collection opens, in a line that is there for every visitor. --><span class="yougrow1" id="you-grow"><a href="#s-cultivation">You grow {mine.length}</a>{#each mine.slice(0, 3) as a (a.id)}{' · '}<a class="accno" href={plantHref(a)} title={a.status !== 'growing' ? a.status : 'yours'}>{accNo(a)}</a>{/each}{#if mine.length > 3}<span class="more">{' '}+{mine.length - 3}</span>{/if}{' '}›</span>{/if}{#if gReports || gGuide}<a class="gchip hit" id="growers-chip" href="#s-growers">{#if gReports}<span class="gl">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"}</span><span class="gs">{gReports} report{gReports === 1 ? '' : 's'}</span>{/if}{#if gReports && gGuide}{' · '}{/if}{#if gGuide}1 guide{/if} ›</a>{/if}</p></div>
+      <div class="crumbrow"><div class="viewsw" role="group" aria-label="How much of the page is open"><button type="button" class="vbrief" aria-pressed={!full} onclick={() => setView(false)}>Brief</button><button type="button" class="vfull" aria-pressed={full} onclick={() => setView(true)}>Full</button></div><p class="spcrumb plain"><span class="trail">{#if d.name.family}<a href="/family/{slugify(d.name.family)}">{d.name.family}</a>{' › '}{/if}{#if genusPage}<a href="/genus/{genusSlug}">{#if data.genusAt}<span class="cnt">{data.genusAt.of.toLocaleString('en-GB')} species in{' '}</span>{/if}<i>{genusName}</i></a>{:else}<i>{genusName}</i>{/if}</span>{#if !collection.ready}<span class="yougrow1 hint" aria-hidden="true"><span>You grow 1</span>{' · '}<span class="accno">2026-0001</span>{' '}›</span>{/if}{#if collection.ready && mine.length}<!-- Round 186 (the review hand-off's 71.5): a species the reader grows says so on its first screen, drawn on the device once the collection opens, in a line that is there for every visitor. --><span class="yougrow1" id="you-grow"><a href="#s-cultivation">You grow {mine.length}</a>{#each mine.slice(0, 3) as a (a.id)}{' · '}<a class="accno" href={plantHref(a)} title={a.status !== 'growing' ? a.status : 'yours'}>{accNo(a)}</a>{/each}{#if mine.length > 3}<span class="more">{' '}+{mine.length - 3}</span>{/if}{' '}›</span>{/if}{#if gReports || gGuide}<a class="gchip hit" id="growers-chip" href="#s-growers">{#if gReports}<span class="gl">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"}</span><span class="gs">{gReports} report{gReports === 1 ? '' : 's'}</span>{/if}{#if gReports && gGuide}{' · '}{/if}{#if gGuide}1 guide{/if} ›</a>{/if}</p></div>
       <h1 class="sci"><SpeciesName name={d.name.scientific} authorship={d.name.authorship} /></h1>
       <!-- Up to three common names, a middle dot between them; the rest a tap away (round 156). -->
       {#if common.length || d.name.status !== 'accepted'}<p class="vern">
@@ -1084,7 +1084,7 @@
        cut, if at all, after a whole word with an ellipsis (Design's reply 15, 2), its source named there; "more" opens "What it is", where the
        whole quotation, its credit and its licence are. No quotation: nothing, and no room kept. -->
   {#if lineIn.quote}
-    <div class="pquote" class:cut={lineIn.quote.length > 100} class:cut2={lineIn.quote.length > 170} id="first-quote"><div class="pqbox"><p class="pqin"><span class="pqhold" data-t="…”" aria-hidden="true"><span class="pqroom" data-t="Wikipedia · more"></span></span>“{lineIn.quote}” <span class="pqroom" data-t="Wikipedia · more" aria-hidden="true"></span><span class="pqdots" data-t="…”" aria-hidden="true"><span class="pqroom" data-t="Wikipedia · more"></span></span></p></div><p class="pqsrc">Wikipedia · <a class="hit" href="#s-summary" onclick={(e) => goTab(e, 's-summary')}>more<span class="vh"> of the quotation, in What it is</span></a></p></div>
+    <div class="pquote" class:cut={lineIn.quote.length > 100} class:cut2={lineIn.quote.length > 170} id="first-quote"><div class="pqbox"><p class="pqin"><span class="pqhold" data-t="…”" aria-hidden="true"><span class="pqroom" data-t="Wikipedia · {quoteMore}"></span></span>“{lineIn.quote}” <span class="pqroom" data-t="Wikipedia · {quoteMore}" aria-hidden="true"></span><span class="pqdots" data-t="…”" aria-hidden="true"><span class="pqroom" data-t="Wikipedia · {quoteMore}"></span></span></p></div><p class="pqsrc">Wikipedia · <a class="hit" href="#s-summary" onclick={(e) => goTab(e, 's-summary')}>{quoteMore}{' '}<span class="vh">of the quotation, in What it is</span></a></p></div>
   {/if}
   {#if glance || (!unchecked && d.climate.status !== 'refused')}
     <div class="sixw">
@@ -1221,7 +1221,7 @@
   {#if data.genusRecord?.status === 'ok' && data.genusRecord.summary && !genusRepeats}
     <h2 class="sec" id="s-genus">About the genus · <i>{genusName}</i></h2>
     <div class="sumbody"><p>{genusExcerpt?.text}{#if genusExcerpt?.more}{' '}<a class="more hit" href={data.genusRecord.summary.url} rel="noopener">More on Wikipedia ›</a>{/if}</p></div>
-    <p class="small muted">Quoted from <a href={data.genusRecord.summary.url} rel="noopener">Wikipedia, "{data.genusRecord.summary.title}"</a>{summaryWhat(data.genusRecord.summary)}{#if genusRev.rev}, {#if genusRev.href}<a href={genusRev.href} rel="noopener">revision {genusRev.rev}</a>{:else}revision {genusRev.rev}{/if}{/if}{#if genusRev.day}, read <span class="nobr">{genusRev.day}</span>{/if}, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">{data.genusRecord.summary.licence}</a>.</p>
+    <p class="small muted">Quoted from <a href={data.genusRecord.summary.url} rel="noopener">Wikipedia, "{data.genusRecord.summary.title}"</a>{summaryWhat(data.genusRecord.summary)}{#if genusRev.rev}, {#if genusRev.href}<a href={genusRev.href} rel="noopener">revision {genusRev.rev}</a>{:else}revision {genusRev.rev}{/if}{/if}{#if genusRev.day}, read <span class="nobr">{genusRev.day}</span>{/if}, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">{data.genusRecord.summary.licence}</a>{#if data.genusRecord.summary.removed?.length}, {debrisWords(data.genusRecord.summary.removed)}{/if}.</p>
   {:else if data.genusRecord && ['refused', 'error', 'skipped'].includes(data.genusRecord.status as string)}
     <!-- The build wrote 'refused' for a refusal and for an error alike, and the detail says which ("refused: …" or
          "error: …"); this said every one as "did not answer" (round sixty-seven; triage-66 P5, S-F10). -->
@@ -1341,19 +1341,18 @@
     <!-- Round 117 (SPECIES 22): the ground, as the Ground answer gives it, with what is not read yet (rule 2). -->
     {#if d.climate.status === 'ok'}<div class="wide" id="ground"><b>Ground</b>{#if groundM != null}{elev(groundM)}, the elevation of the typical cell<span class="small muted">{' · '}ETOPO 2022, the cell's mean</span>{:else}Not in this page's record{/if}<span class="small muted">{' · '}{#if d.climate.status === 'ok' && d.climate.elevationRange}the range across the cells is above{:else}the range across the cells: not in the reference yet{/if}</span></div>{/if}
     <div class:wide={longRange}><b>Native</b>{#if d.distribution.native.length}{d.distribution.native.map((r) => unitName(r.name)).join(', ')}{#if cultigen}{asCultigen}<span class="small muted" id="cultigen-note">{' · '}Kew's World Checklist lists it only as a cultigen (its words below): the region is where the crop comes from, not a wild range</span>{/if}{#if d.distribution.verified === false}<span class="small muted">{' · '}stated native by a national checklist, not by WCVP: unverified</span>{/if}{:else if d.distribution.reported?.length}<span class="muted">Not verified.</span><span class="small muted">{' '}Reported present (native status not stated): {d.distribution.reported.map((r) => unitName(r.name)).join(', ')}</span>{:else}{distWords}{/if}{#if d.distribution.introduced.length}<span class="small muted">{' · '}introduced: {#if d.distribution.introduced.length > FOLD_AT}{d.distribution.introduced.length} regions, <a href="#introduced">listed above</a>{:else}{d.distribution.introduced.map((r) => unitName(r.name)).join(', ')}{/if}</span>{/if}{#if d.distribution.native.length || d.distribution.introduced.length || d.distribution.reported?.length}<span class="small muted" id="units-note">{' · '}{UNITS_NOTE} (<a class="help" href="/about/how#regions">how</a>).</span>{/if}</div>
-    {#if d.centroid}<div class:wide={longRange}><b>Map marker</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}in the densest population, {d.centroid.n} records ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
+    {#if d.centroid}<div class:wide={longRange}><b>Map marker</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}in the densest population, {count(d.centroid.n)} spot{d.centroid.n === 1 ? '' : 's'} ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
     <!-- A range Kew files under another of the species' names says which (round sixty-eight). -->
     {#if d.distribution.doubtful?.length}<div class:wide={longList(d.distribution.doubtful.length)}><b>Doubtfully present in</b>{d.distribution.doubtful.map((r) => unitName(r.name)).join(', ')}<span class="small muted">{' · '}recorded by WCVP as doubtfully present: not part of the range records are tested against</span></div>{/if}
-    {#if d.distribution.extinct?.length}<div class:wide={longList(d.distribution.extinct.length)}><b>Extinct in</b>{d.distribution.extinct.map((r) => unitName(r.name)).join(', ')}<span class="small muted">{' · '}recorded as extinct by WCVP: history, not habitat. No records are tested against these regions</span></div>{/if}
     {#if d.distribution.kew?.lifeform || d.distribution.kew?.climate}<div class="wide"><b>Kew's description</b>{[d.distribution.kew.lifeform, d.distribution.kew.climate].filter(Boolean).map((t) => `“${t}”`).join(' · ')}<span class="small muted">{' · '}quoted from WCVP, RBG Kew (CC BY 3.0); not derived here</span></div>{/if}
-    <div class="wide"><b>Evidence used</b>{evidence.text}{#if d.occurrences.nVague}{' '}{d.occurrences.nVague} in-range record{d.occurrences.nVague === 1 ? ' is' : 's are'} placed only roughly (to worse than 10&nbsp;km, or with no stated accuracy) and stay{d.occurrences.nVague === 1 ? 's' : ''} on the map but out of the climate (<a class="help" href="/about/how#records">which records count</a>).{/if}</div>
+    <div class="wide"><b>Evidence used</b>{evidence.text}{#if d.occurrences.nVague}{' '}{count(d.occurrences.nVague)} in-range spot{d.occurrences.nVague === 1 ? ' is' : 's are'} placed only roughly (to worse than 10&nbsp;km, or with no stated accuracy) and stay{d.occurrences.nVague === 1 ? 's' : ''} on the map but out of the climate (<a class="help" href="/about/how#records">which records count</a>).{/if}</div>
     {#if d.distribution.native.length && !d.distribution.boxes.length}<div><b>Range source</b>{d.distribution.source}: {wide ? `${wideRangeSaid(wide)}, so records are not tested against it` : 'country level only, so records are not tested against it'}.</div>{/if}
     <!-- The other GBIF keys the records come from, each named with its Kew reading and its source (round seventy-three; K). -->
     {#if otherKeys.length}<div class="wide" id="other-keys"><b>Other GBIF keys</b>{#each otherKeys as k (k.key)}<span class="otherkey">Records also from GBIF's key <a href="https://www.gbif.org/species/{k.key}" rel="noopener">{k.key}</a> ({k.name}): {readerWords(k.kew)}; {k.n.toLocaleString('en-US')} record{k.n === 1 ? '' : 's'}, from {fromWords(k.from)}{#if k.unplaced}; {unplacedWords(k.unplaced)}{/if}{#if k.left}; <span class="keyleft">{leftWords(k.left)}</span>{/if}.</span>{/each}</div>{/if}
   </div>
   {/snippet}
   <section class="sband b-green">
-  <Fold id="s-habitat" line={lines.wild} anchors={['evidence-fold', 'introduced', 'kew-area', 'range-caption', 'ecoregions']}>{#snippet heading()}{noWild ? 'Where it is recorded' : 'Where it grows wild'}{/snippet}
+  <Fold id="s-habitat" line={lines.wild} anchors={['evidence-fold', 'extinct', 'introduced', 'kew-area', 'range-caption', 'ecoregions']}>{#snippet heading()}{noWild ? 'Where it is recorded' : 'Where it grows wild'}{/snippet}
   {#if d.distribution.native.length}<p class="secsub">Native to {data.range?.places}{asCultigen}, as Kew&rsquo;s World Checklist records it.{#if d.occurrences.nOpenInRange}{' '}Dots are the openly licensed records inside that range.{/if}</p>{/if}
   <!-- Round 277 (UX-4's 112): the ecoregions, drawn by the server (`ecoregionHtml`, every word escaped there), so the page's
        script carries neither their words nor their markup. -->
@@ -1373,11 +1372,10 @@
        records' line under both; the short list across the width in columns; the flowering under it. Until round 168 the list and the
        flowering ran on under the small map and left a screen of empty space under the large one. -->
   {#if handKeys.length}<p class="wgline" id="hand-key-line">{#each handKeys as k, i (k.key)}{i ? ' ' : ''}The records and photographs are read under GBIF's key <a href="https://www.gbif.org/species/{k.key}" rel="noopener">{k.key}</a> ({k.name}), matched to this page by hand, not by the rule, on <a href="/about/corrections#hand-keys">the hand list</a>.{/each}</p>{/if}
-  {#if d.occurrences.nOpenInRange && d.climate.status === 'ok'}<p class="wgline" id="records-line">{d.occurrences.nOpenInRange.toLocaleString('en-GB')} open record{d.occurrences.nOpenInRange === 1 ? '' : 's'} shown of {(d.occurrences.nOpenInRange + (d.occurrences.nRestrictedInRange ?? 0)).toLocaleString('en-GB')} in range · the climate rests on the {d.climate.records.toLocaleString('en-GB')} placed {coarse ? `only to within ${coarse.km}\u00a0km` : 'to within 10\u00a0km'}</p>{/if}
+  {#if d.occurrences.nOpenInRange && d.climate.status === 'ok'}<p class="wgline" id="records-line">{d.occurrences.nOpenInRange.toLocaleString('en-GB')} open record{d.occurrences.nOpenInRange === 1 ? '' : 's'} shown of {(d.occurrences.nOpenInRange + (d.occurrences.nRestrictedInRange ?? 0)).toLocaleString('en-GB')} in range, one counted at each spot · the climate rests on the {d.climate.records.toLocaleString('en-GB')} placed {coarse ? `only to within ${coarse.km}\u00a0km` : 'to within 10\u00a0km'}</p>{/if}
   {#if d.occurrences.pointsRounded && roundedSeen(d)}<p class="wgline" id="points-rounded">{roundedWords(d.occurrences.pointsRounded, d.cites)} Its figures are worked out from the exact records, as GBIF publishes them. <a href="/about/how#cites-points">Why</a></p>{/if}
       <div class="wglist">
     {#if kewArea}<div class="wide" id="kew-area"><b>Range in Kew's words</b>“{kewArea}”<span class="small muted">{' · '}quoted from WCVP, RBG Kew (CC BY 3.0); not derived here</span></div>{/if}
-    {#if kewSpot}<div class="wide" id="kew-spot"><b>Where the climate is read</b>Kew names {kewSpot.named}. The typical spot for the habitat's figures is in {kewSpot.place}.<span class="small muted">{' · '}Both are as their sources give them. Neither is moved.</span></div>{/if}
     {#if hybridPlanted}<div class="wide" id="hybrid-planted"><b>A hybrid</b>Some of the records inside Kew's range may be of planted plants, and the habitat's figures are read from every record there.<span class="small muted">{' · '}<a href="/about/how#hybrid-planted">why</a></span></div>{/if}
     {#if viaNote}<div class="wide" id="range-via"><b>Range source</b>{viaNote.text}{#if data.viaPage}{' '}(<a href="/species/{data.viaPage.slug}"><i>{data.viaPage.name}</i></a>, a page of its own here){/if}{#if viaNote.clause}<span class="small muted">{' · '}{viaNote.clause}</span>{/if}</div>{/if}
     {#if d.distribution.ambiguous}<div class="wide"><b>Name not resolved</b>{d.distribution.ambiguous}<span class="small muted">{' · '}WCVP lists this name more than once and authorship did not decide, so no range is attached and nothing is derived from records</span></div>{/if}
@@ -1390,7 +1388,8 @@
             <!-- Round 395: one line of words, lowest first. Spread to the bar's ends, the median's label stood under the bar's right end on a phone. --><span class="elabs"><span>10th percentile {elev(er.p10)}</span> · <span>median {elev(er.p50)}</span> · <span>90th percentile {elev(er.p90)}</span></span>
             <span class="small muted">{' · '}ETOPO 2022, across {er.cells.toLocaleString('en-GB')} cells, on a scale from 0 to {elev(top)}</span></div>
         {/if}
-        {#if d.centroid}<div class="wide"><b>Densest part</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}the map's marker, {d.centroid.n} records ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
+        {#if d.centroid}<div class="wide"><b>Densest part</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}the map's marker, {count(d.centroid.n)} spot{d.centroid.n === 1 ? '' : 's'} ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
+        {#if extinctIn}<div class="wide" id="extinct"><b>Extinct in</b>{extinctIn}, per Kew<span class="small muted">{' · '}WCVP, RBG Kew. No records are tested against {d.distribution.extinct?.length === 1 ? 'this region' : 'these regions'}</span></div>{/if}
         {#if d.distribution.introduced.length}<div class="wide" id="introduced"><b>Introduced in</b>{d.distribution.introduced.slice(0, FOLD_AT).map((r) => unitName(r.name)).join(', ')}{#if d.distribution.introduced.length > FOLD_AT}<span class="foldrest" hidden={!listsOpen.introduced}>, {d.distribution.introduced.slice(FOLD_AT).map((r) => unitName(r.name)).join(', ')}</span>{/if}{@render more('introduced', d.distribution.introduced.length)}<span class="small muted">{' · '}WCVP, RBG Kew</span></div>{/if}{#if data.wildRows}{@html data.wildRows}{/if}
       </div>
       <!-- When wild plants were seen in flower, by month (round eighty-seven, stage 2; the links agent's section). -->
@@ -1721,7 +1720,7 @@
   <div class="facts">
     <!-- Round 157 (the look hand-off's 51): Family, Described by and Native to are said once, in "What it is". -->
     <!-- "Wild" only of records the rule tested against a native range (round sixty; words 20). -->
-    <div class="fact"><div class="lab">{d.occurrences.rangeTested === false || !d.distribution.native.length || cultigen ? 'Records' : 'Wild records'}</div><div class="v">{#if d.occurrences.nOpenInRange || d.occurrences.nRestrictedInRange}{d.occurrences.nOpenInRange + d.occurrences.nRestrictedInRange} {d.occurrences.rangeTested === false ? 'georeferenced' : 'in range'}<span class="small muted">{' · '}{d.occurrences.nOpenInRange} open{d.occurrences.rangeTested === false ? ' · range not tested' : ''}</span>{:else if unchecked || ['refused', 'error'].includes(d.upstream['gbif.occurrences']?.status ?? '')}{#if unchecked}<span class="muted">not asked</span><span class="small muted">{' · '}<a href="#records-unchecked">see the note at the top</a></span>{:else}<span class="muted">not checked</span>{/if}{:else if d.occurrences.rangeTested === false}<span class="muted">no georeferenced records · range not tested</span>{:else}<span class="muted">none in range{d.occurrences.nOutsideRange ? ` · ${d.occurrences.nOutsideRange} outside it` : ''}</span>{/if}</div></div>{#if data.grown}<div class="fact" id="grown-count"><div class="lab">In cultivation</div><div class="v">{data.grown[0]}<span class="small muted"> {data.grown[1]}</span></div></div>{/if}
+    <div class="fact"><div class="lab">{d.occurrences.rangeTested === false || !d.distribution.native.length || cultigen ? 'Records' : 'Wild records'}</div><div class="v">{#if d.occurrences.nOpenInRange || d.occurrences.nRestrictedInRange}{count(d.occurrences.nOpenInRange + d.occurrences.nRestrictedInRange)} {d.occurrences.rangeTested === false ? 'georeferenced' : 'in range'}<span class="small muted">{' · '}{count(d.occurrences.nOpenInRange)} open, one counted at each spot{d.occurrences.rangeTested === false ? ' · range not tested' : ''}</span>{:else if unchecked || ['refused', 'error'].includes(d.upstream['gbif.occurrences']?.status ?? '')}{#if unchecked}<span class="muted">not asked</span><span class="small muted">{' · '}<a href="#records-unchecked">see the note at the top</a></span>{:else}<span class="muted">not checked</span>{/if}{:else if d.occurrences.rangeTested === false}<span class="muted">no georeferenced records · range not tested</span>{:else}<span class="muted">none in range{outside.n ? ` · ${outside.n.toLocaleString('en-GB')} ${outside.of === 'spot' ? 'spots ' : ''}outside it` : ''}</span>{/if}</div></div>{#if data.grown}<div class="fact" id="grown-count"><div class="lab">In cultivation</div><div class="v">{data.grown[0]}{' '}<span class="small muted">{data.grown[1]}</span></div></div>{/if}
   </div>
   <!-- Kew's predicted extinction risk and the CITES status, in a short block of their own under the facts (round
        eighty-seven, stage 2; the sources agent's lines), each linking IUCN's or Species+'s page by the ids the page's own
@@ -1801,6 +1800,7 @@
   .hero.photo { margin: 0; background: none; } /* failed or not: round 320 draws both with the box and the credit's room */
   .phbox { position: relative; aspect-ratio: 4 / 3; background: var(--sunk); border-radius: var(--r-card); overflow: hidden; }
   .phlink { display: block; width: 100%; height: 100%; }
+  .phlink:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: inherit; } /* round 426: the box cuts off a ring drawn outside it */
   .hero.photo picture { display: block; width: 100%; height: 100%; }
   .hero.photo img { display: block; width: 100%; height: 100%; max-height: none; object-fit: cover; }
   .phpill { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); color: #1b1d1c; font-size: var(--fs-sm); font-weight: 600; text-decoration: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }

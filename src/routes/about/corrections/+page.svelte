@@ -8,7 +8,7 @@
    */
   import PageHead from '$lib/ui/PageHead.svelte';
   import AboutNav from '../AboutNav.svelte';
-  import { corrections, doneWords, whoseWords } from '$lib/corrections';
+  import { corrections, doneWords, reasonShown, whoseWords } from '$lib/corrections';
   import { dayText } from '$lib/changes/rounds';
   import { HAND } from '$lib/core/hand-list';
   import { COUNTS_ON, countText } from '$lib/ui/about-counts';
@@ -30,7 +30,7 @@
         <span class="day mono">{e.day}</span>
         <span class="pg">{#if e.page}<a href="/species/{e.page}">/species/{e.page}</a>{:else}The site as a whole{/if}</span>
         <span class="what">{e.what}</span>
-        <span class="whose">{whoseWords(e)} · {doneWords(e)}.</span>
+        <span class="whose">{whoseWords(e)} · {doneWords(e)}{#if e.done === 'fixed'}{': '}<a href="/changes#round-{e.round}">what changed</a>{/if}.</span>
       </li>
     {/each}
   </ol>
@@ -46,7 +46,7 @@
 {#if HAND.names.length}
   <ul class="corr" id="hand-names-list">
     {#each HAND.names as n, i (n.name + i)}
-      <li><span class="day mono">{n.day}</span><span class="what">"{n.name}"{n.page ? ` on /species/${n.page}` : ', on every page'}</span><span class="whose">{n.why}</span></li>
+      <li><span class="day mono">{n.day}</span><span class="what">"{n.name}"{n.page ? ` on /species/${n.page}` : ', on every page'}</span><span class="whose">{reasonShown(n.why)}</span></li>
     {/each}
   </ul>
 {:else}<p>None.</p>{/if}
@@ -57,7 +57,7 @@
   <ul class="corr" id="hand-rules-list">
     {#each HAND.rules as r (r.word)}
       {@const rf = COUNTS_ON.ruleFirst?.[r.word]}
-      <li><span class="day mono">{r.day}</span><span class="what">Every English name holding "{r.word}"{#if rf}; on {rf.on} it set the first name back on {countText(rf.n)} page{rf.n === 1 ? '' : 's'}{/if}</span><span class="whose">{r.why}</span></li>
+      <li><span class="day mono">{r.day}</span><span class="what">Every English name holding "{r.word}"{#if rf}; on {rf.on} it set the first name back on {countText(rf.n)} page{rf.n === 1 ? '' : 's'}{/if}</span><span class="whose">{reasonShown(r.why)}</span></li>
     {/each}
   </ul>
 {:else}<p>None.</p>{/if}
@@ -65,7 +65,7 @@
 {#if HAND.photos.length}
   <ul class="corr" id="hand-photos-list">
     {#each HAND.photos as p, i (p.src + p.id + i)}
-      <li><span class="day mono">{p.day}</span><span class="what">{p.src} {p.id}: {p.do === 'lead' ? 'leads' : 'not shown'}{p.page ? ` on /species/${p.page}` : ''}</span><span class="whose">{p.why}</span></li>
+      <li><span class="day mono">{p.day}</span><span class="what">{p.src} {p.id}: {p.do === 'lead' ? 'leads' : 'not shown'}{p.page ? ` on /species/${p.page}` : ''}</span><span class="whose">{reasonShown(p.why)}</span></li>
     {/each}
   </ul>
 {:else}<p id="hand-photos-none">No photograph is on the list yet.</p>{/if}
@@ -75,7 +75,7 @@
 {#if HAND.keys.length}
   <ul class="corr" id="hand-keys-list">
     {#each HAND.keys as k (k.pageId + k.key)}
-      <li><span class="day mono">{k.day}</span><span class="what"><a href="/species/{k.page}">/species/{k.page}</a> reads GBIF's key <a href="https://www.gbif.org/species/{k.key}" rel="noopener">{k.key}</a>, {k.label}{k.except?.length ? `; ${k.except.length} keys GBIF files under it left out` : ''}</span><span class="whose">{k.why}</span></li>
+      <li><span class="day mono">{k.day}</span><span class="what"><a href="/species/{k.page}">/species/{k.page}</a> reads GBIF's key <a href="https://www.gbif.org/species/{k.key}" rel="noopener">{k.key}</a>, {k.label}{k.except?.length ? `; ${k.except.length} keys GBIF files under it left out` : ''}</span><span class="whose">{reasonShown(k.why)}</span></li>
     {/each}
   </ul>
 {:else}<p>None.</p>{/if}

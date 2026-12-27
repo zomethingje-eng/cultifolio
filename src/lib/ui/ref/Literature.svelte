@@ -23,7 +23,7 @@
 {#snippet one(p: P)}
   <li class="paper">
     <a href={p.url} rel="noopener">{p.title}</a>
-    <div class="meta">{p.authors?.join(', ')}{p.year ? ` (${p.year})` : ''}{p.venue ? ` · ${p.venue}` : ''}{p.kind ? ` · ${p.kind}` : ''}{p.field ? ` · ${p.field}` : ''}{p.cited != null ? ` · cited ${p.cited} ${p.cited === 1 ? 'time' : 'times'}` : ''}{#if p.free}{' · '}<span class="free">free to read</span>{/if}</div>
+    <div class="meta">{p.authors?.join(', ')}{p.year ? ` (${p.year})` : ''}{p.venue ? ` · ${p.venue}` : ''}{p.kind ? ` · ${p.kind}` : ''}{p.field ? ` · ${p.field}` : ''}{p.cited != null ? ` · cited ${p.cited.toLocaleString('en-GB')} ${p.cited === 1 ? 'time' : 'times'}` : ''}{#if p.free}{' · '}<span class="free">free to read</span>{/if}</div>
     {#if p.doi}<div class="doi small">doi:{p.doi}</div>{/if}
   </li>
 {/snippet}

@@ -67,8 +67,12 @@ export function elsewhereIds(claims: IdClaims): Array<{ p: string; v: string }> 
 /** A value fit to put into an address: printable, no markup, not over 200 characters. */
 const safeValue = (v: string) => v.trim().length > 0 && v.length <= 200 && !/[\u0000-\u001f<>"\\`]/.test(v);
 
-/** A value written into an address: reserved characters other than those identifiers use (`:`, `-`, `.`, `_`, `~`) encoded. */
-const enc = (v: string) => v.trim().replace(/[^A-Za-z0-9._~:-]/g, (ch) => encodeURIComponent(ch));
+/**
+ * A value written into an address: reserved characters other than those identifiers use (`:`, `-`, `.`, `_`, `~`) encoded.
+ * Round 426: a plus stands as it is. CalPhotos' values are written for its address already ("Agave+americana", the plus a
+ * space); encoded again ("Agave%2Bamericana") all 13,518 of its links asked for a name with a plus sign in it.
+ */
+const enc = (v: string) => v.trim().replace(/\++$/, '').replace(/[^A-Za-z0-9._~:+-]/g, (ch) => encodeURIComponent(ch));
 
 export type ElsewhereLink = { p: string; label: string; url: string; v: string };
 

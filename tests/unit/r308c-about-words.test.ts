@@ -21,6 +21,7 @@ import { _forgetIndex } from '$lib/server/dossiers';
 import { mount, stopMounting } from './helpers/mount';
 import { slurName } from '$core/names-rule';
 import { HAND } from '$core/hand-list';
+import { reasonShown } from '$lib/corrections';
 import { COUNTS_ON } from '$lib/ui/about-counts';
 import { GRIN_EXCLUDED, GRIN_WAITING } from '$dossier/grin-names';
 
@@ -98,7 +99,7 @@ describe('r308c: the About pages say the rules', () => {
     expect(first.n).toBeTypeOf('number');
     expect(p['hand-rules-list .day']).toBe(r.day);
     expect(p['hand-rules-list .what']).toBe(`Every English name holding "${r.word}"; on ${first.on} it set the first name back on ${first.n} page${first.n === 1 ? '' : 's'}`);
-    expect(p['hand-rules-list .whose']).toBe(r.why);
+    expect(p['hand-rules-list .whose']).toBe(reasonShown(r.why)); // round 426: without the bracket that names the list's own papers
     fair(p['hand-rules-list .what']);
     fair(p['hand-rules-list .whose']);
     // The reviewer's line for "Wandering Jew" (reply 62): its count and day are the last index step's, each rule's own.

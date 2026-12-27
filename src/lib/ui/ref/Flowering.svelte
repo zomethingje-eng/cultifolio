@@ -43,7 +43,7 @@
     {#if sides && both}
       <!-- Round 243: the two sides of the equator, one drawn at a time; the reader's first where known. -->
       <div class="seg sides" role="group" aria-label="Side of the equator">
-        {#each SIDES as s (s)}<button type="button" id="flowering-{s}" class:on={side === s} aria-pressed={side === s} onclick={() => (picked = s)}>{s === 'north' ? 'North' : 'South'}<span class="sr">{' of the equator, '}</span><span class="sn">{sides[s].total}</span></button>{/each}
+        {#each SIDES as s (s)}<button type="button" id="flowering-{s}" class:on={side === s} aria-pressed={side === s} onclick={() => (picked = s)}>{s === 'north' ? 'North' : 'South'}<span class="sr">{' of the equator, '}</span><span class="sn">{sides[s].total.toLocaleString('en-GB')}</span></button>{/each}
       </div>
       <p class="small muted" id="flowering-first">{sideWhy(sides)}</p>
     {:else if sides}
@@ -61,9 +61,9 @@
     {/if}
     {@html published}
     {#if v.source === 'gbif'}
-      <p class="small muted cap" id="flowering-source" data-source="gbif">{floweringCaption(v)} <a href={v.href} rel="noopener">https://doi.org/{v.doi}</a>: {v.total} observation{v.total === 1 ? '' : 's'}, <Term k="researchGrade">research grade</Term>{floweringWhat(v.source).slice('research grade'.length)}{#if v.total}{' '}{sides ? floweringSidesWords(sides) : floweringMonthsWords(v.south)}{/if}</p>
+      <p class="small muted cap" id="flowering-source" data-source="gbif">{floweringCaption(v)} <a href={v.href} rel="noopener">https://doi.org/{v.doi}</a>: {v.total.toLocaleString('en-GB')} observation{v.total === 1 ? '' : 's'}, <Term k="researchGrade">research grade</Term>{floweringWhat(v.source).slice('research grade'.length)}{#if v.total}{' '}{sides ? floweringSidesWords(sides) : floweringMonthsWords(v.south)}{/if}</p>
     {:else}
-      <p class="small muted cap" id="flowering-source" data-source="api">{floweringCaption(v)}: <a href={v.href} rel="noopener">{v.total} observation{v.total === 1 ? '' : 's'}</a>, <Term k="researchGrade">research grade</Term>{floweringWhat(v.source).slice('research grade'.length)}{#if v.total}{' '}{floweringMonthsWords(v.south)}{/if}</p>
+      <p class="small muted cap" id="flowering-source" data-source="api">{floweringCaption(v)}: <a href={v.href} rel="noopener">{v.total.toLocaleString('en-GB')} observation{v.total === 1 ? '' : 's'}</a>, <Term k="researchGrade">research grade</Term>{floweringWhat(v.source).slice('research grade'.length)}{#if v.total}{' '}{floweringMonthsWords(v.south)}{/if}</p>
     {/if}
     {#if shown.few && shown.total}<p class="small muted">{floweringFew(shown.total)}</p>{/if}
   {/if}

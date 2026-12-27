@@ -25,7 +25,7 @@
       {#each rows as r, i (i)}
         {@const of = parents.of[i]}
         <tr>
-          <th scope="row">{#if r.page}<a href="/species/{r.page.slug}"><i class="sciname">{r.page.name}</i></a>{#if r.page.name !== r.name}<span class="faint small"> (Kew's formula: <i>{r.name}</i>)</span>{/if}{:else}<i class="sciname">{r.name}</i>{/if}{#if r.why}<span class="small muted why">{r.why}.</span>{/if}{#if of.others}<span class="small muted why">{others(of.others)}</span>{/if}</th>
+          <th scope="row">{#if r.page}<a href="/species/{r.page.slug}"><i class="sciname">{r.page.name}</i></a>{#if r.page.name !== r.name}{' '}<span class="faint small">(Kew's formula: <i>{r.name}</i>)</span>{/if}{:else}<i class="sciname">{r.name}</i>{/if}{#if r.why}<span class="small muted why">{r.why}.</span>{/if}{#if of.others}<span class="small muted why">{others(of.others)}</span>{/if}</th>
           {#if r.page && !r.page.figures.none}
             {@const f = r.page.figures}
             <td data-l="Coldest month, mean low">{f.coldLow != null ? temp(f.coldLow, units, 1) : '–'} <span class="src">{f.normals ?? 'CHELSA'}</span></td>

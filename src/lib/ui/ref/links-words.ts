@@ -47,7 +47,7 @@ export interface FloweringSide { months: Array<{ m: string; n: number; share: nu
 
 /**
  * Round 243 (the second review's flowering by hemisphere): the two sides, and which is drawn first: the reader's side
- * where the page knows the reader's latitude; else the habitat's, the side its climate is read on, so the chart opens on
+ * where the page knows the reader's latitude; else the habitat's, the side its typical spot is on, so the chart opens on
  * the season the page's climate describes (Hydrangea macrophylla, from Japan, has 153 observations south of the equator
  * and 125 north: by count alone a Japanese plant opened on Australia's season); else the side with more observations
  * (north on a tie). Each only where it holds observations. `why` says which. `unplaced`: observations with no latitude,
@@ -78,23 +78,24 @@ export const sideName = (side: 'north' | 'south') => (side === 'north' ? 'North 
 
 /** Why the side drawn first is drawn first. */
 export const sideWhy = (s: FloweringSides) =>
-  `Shown first: ${sideName(s.first).toLowerCase()}, ${s.why === 'yours' ? 'your side' : s.why === 'habitat' ? 'where its habitat climate is read' : 'where more were seen'}.`;
+  `Shown first: ${sideName(s.first).toLowerCase()}, ${s.why === 'yours' ? 'your side' : s.why === 'habitat' ? "the typical spot's side" : 'where more were seen'}.`;
 
 /** A page all of whose placed observations are on one side: said, with no switch. */
 export const oneSideWords = (s: FloweringSides) => {
-  const only = s.north.total ? 'north' : 'south';
-  return `All ${s[only].total} with a latitude were seen ${only} of the equator.`;
+  const only = s.north.total ? 'north' : 'south', n = s[only].total;
+  return `${n === 1 ? 'The one' : `All ${n.toLocaleString('en-GB')}`} with a latitude ${n === 1 ? 'was' : 'were'} seen ${only} of the equator.`;
 };
 
 /** Whose months the strip shows, once the sides are counted apart (round 243). */
 export const floweringSidesWords = (s: FloweringSides) =>
-  `Calendar months, as each plant was observed, north and south of the equator counted apart; no month is moved${s.unplaced > 0 ? `. ${s.unplaced} observation${s.unplaced === 1 ? '' : 's'} with no latitude ${s.unplaced === 1 ? 'is' : 'are'} in the total only` : ''}.`;
+  `Calendar months, as each plant was observed, north and south of the equator counted apart; no month is moved${s.unplaced > 0 ? `. ${s.unplaced.toLocaleString('en-GB')} observation${s.unplaced === 1 ? '' : 's'} with no latitude ${s.unplaced === 1 ? 'is' : 'are'} in the total only` : ''}.`;
 
-/** Whether the habitat climate is read south of the equator: its records' side, else its typical cell's. */
-export function habitatSouth(c: Dossier['climate'] | null | undefined): boolean {
-  if (!c || c.status !== 'ok') return false;
-  return c.hemispheres ? c.hemispheres.used === 'south' : c.at.lat < 0;
-}
+/**
+ * Whether the habitat's typical spot lies south of the equator: the place the page's cold figures and days are read at, so the
+ * side shown first is its side. Until round 426 a page with records on both sides took the side most of them come from
+ * (`hemispheres.used`), and the strip opened on the other season than the spot's on 421 pages.
+ */
+export const habitatSouth = (c: Dossier['climate'] | null | undefined): boolean => c?.status === 'ok' && c.at.lat < 0;
 
 /** Words for "not asked" (round ninety-two): no key to count under, or not counted yet. */
 export const FLOWERING_NO_KEY = 'this page has no GBIF key to count its observations under';

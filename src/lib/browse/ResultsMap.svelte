@@ -72,7 +72,7 @@
     {#if scaled.length > shown}<p class="more"><button type="button" class="linkish" onclick={() => (shown = scaled.length)}>All {fmt(scaled.length)}, as a list</button></p>{/if}
     {#each map.wide as w (w.label)}<p class="note">{fmt(w.n)} {w.n === 1 ? 'species has its range' : 'species have their range'} given by Kew only as {w.label} as a whole, so {w.n === 1 ? 'it is' : 'they are'} on no region of this map.</p>{/each}
   {/if}
-  <p class="foot">Native ranges from Kew's World Checklist. Introduced ranges are left off this map; a species page shows them apart. Map: Natural Earth's coastline and TDWG's regions as round eighty's shapes draw them (public domain).</p>
+  <p class="foot">Native ranges from Kew's World Checklist. Introduced ranges are left off this map; a species page shows them apart. Map: Natural Earth's coastline, and TDWG's regions put together from its states and provinces (public domain).</p>
 </section>
 
 <style>

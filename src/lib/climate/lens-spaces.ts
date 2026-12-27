@@ -80,9 +80,9 @@ function against(yours: number, its: number, what: string, f: Fmt, from?: string
 
 /** Its coldest night against the year's: inside what the typical places read no difference is said; outside, the span after it (round 374; `$core/beside`'s rule). */
 function againstYear(yours: number, its: number, a: { alike?: Alike | null; land?: number | null; units?: Units; from?: string }, f: Fmt): string {
-  const s = spanOf(a.alike), u = a.units ?? 'metric', sea = isPartSea(a.land) ? ` ${seaWarning(a.land!)}` : '';
-  if (s && within(a.alike, yours, u)) return `within what ${s.most ? 'most of ' : ''}its typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${f.temp(its)}${a.from ? `, ${a.from}` : ''}.${sea}`;
-  const line = besideLine(a.alike, u);
+  const s = spanOf(a.alike, its), u = a.units ?? 'metric', sea = isPartSea(a.land) ? ` ${seaWarning(a.land!)}` : '';
+  if (s && within(a.alike, yours, u, its)) return `within what ${s.most ? 'most of ' : ''}its typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${f.temp(its)}${a.from ? `, ${a.from}` : ''}.${sea}`;
+  const line = besideLine(a.alike, u, its);
   return `${against(yours, its, YEAR_LOW, f, a.from)}.${line ? ` ${line}` : ''}${sea}`;
 }
 
