@@ -89,7 +89,7 @@ const config = {
         // answered from there for a year: src/lib/server/missing.ts), up to five times 2.5 s apart, and then opens the page again, once
         // a minute at most. Where a file still does not come, the shell says so (the shell's own rule had not shown it since a style
         // came to stand between the box and it: `~`, not `+`, in app.html). It touches no page that has started, but the error page.
-        'script-src': ['self', 'sha256-xX/VdDg3KmQCHjA7inLjMj9dTOXyyllps2L3X5iHuko=', 'sha256-DbTEuivjlW4kQvCJBhhUMJhiG3hDEsBiMVC1jIAfi1s=', 'unsafe-hashes', 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I=', 'sha256-DzwFKWS9Q33U02+H3NULDgahUpWt7ZoStdRzJEtWzNs=', 'sha256-OQEkLkGv1MNuaDOnE+2+RPQI7MlPXD5/6ZA0DHZDihw='],
+        'script-src': ['self', 'sha256-xX/VdDg3KmQCHjA7inLjMj9dTOXyyllps2L3X5iHuko=', 'sha256-DbTEuivjlW4kQvCJBhhUMJhiG3hDEsBiMVC1jIAfi1s=', 'unsafe-hashes', 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I=', 'sha256-DzwFKWS9Q33U02+H3NULDgahUpWt7ZoStdRzJEtWzNs=', 'sha256-uocn5YK090aoafrbJ7Nr1Z3QrgbWL4gSbELvafsnT6o='],
         'style-src': ['self', 'unsafe-inline'],
         // Round 111: the reference's photographs are served from the site's own copies (img.cultifolio.com, the bucket
         // cultifolio-img; docs/PLAN-109.md), so no page asks iNaturalist or GBIF for an image; Wikimedia Commons' until its

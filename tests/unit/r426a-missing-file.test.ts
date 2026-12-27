@@ -3,6 +3,7 @@
  *
  * On ba8b8312: the server answered a missing build file with the year's keeping its header rule gives every build file; the
  * service worker asked for a file through the browser's cache only, and was given the kept "not found" at every install.
+ * That every build is wrapped in it is the build's own check (scripts/attach-do.mjs stops it).
  * Every test here FAILED there (the modules it imports did not exist). The page's own second try is a browser's:
  * tests/e2e/r426a-missing-script.spec.ts.
  */
@@ -32,11 +33,6 @@ describe('1. the server', () => {
     await w.fetch('r', { a: 1 }, { b: 2 });
     expect(fetch).toHaveBeenCalledWith('r', { a: 1 }, { b: 2 });
     expect(w.scheduled).toBe(1);
-  });
-  it('every build is wrapped in it, or the build stops', () => {
-    const attach = readFileSync('scripts/attach-do.mjs', 'utf8');
-    expect(attach).toContain('export default neverKeepMissing(worker_default);');
-    expect(attach).toContain('if (!out.includes(wrapped) || plain.test(out)) fail(');
   });
 });
 

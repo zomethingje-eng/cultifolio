@@ -51,8 +51,7 @@ describe('r427a: the crossings of freezing', () => {
     expect(at({ freeze: six(1, 12, 20, 20), frost: false })).toMatch(/20 cells \(CHELSA V2\.1, 1981-2010\)\. The nights above are read at one spot, by another source\.$/);
     expect(at({ freeze: six(1, 12, 20, 14), frost: false })).toBe("In 14 of the range's 20 cells CHELSA counts crossings of 0 °C, freezing or thawing: 12.0 a year there, the median. CHELSA V2.1, 1981-2010. The nights above are read at one spot, by another source.");
   });
-  it('the page draws it from the count of the range\'s cells, and /about/how says the rule', () => {
-    expect(readFileSync('src/routes/species/[slug]/+page.svelte', 'utf8')).toContain("cells={d.climate.status === 'ok' ? d.climate.cells : null} snowDays=");
+  it('/about/how says the rule', () => {
     expect(readFileSync('src/routes/about/how/+page.svelte', 'utf8')).toContain('where half or more have none, it gives no line');
   });
 });

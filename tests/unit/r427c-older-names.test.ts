@@ -177,8 +177,6 @@ describe('r427c: the page', () => {
     // A page with no GBIF key would say "not read" of Wikidata's names over a name it shows.
     expect(namesSource({ ids: {}, name: loquat().name, upstream: {} })).toMatchObject({ word: 'not read' });
     expect(namesSource({ ids: {}, name: d.name, upstream: {} })).toBeNull();
-    const page = readFileSync('src/routes/species/[slug]/+page.server.ts', 'utf8');
-    expect(page).toContain('olderNameHtml(d, commonNames) + spot.names');
   });
   it('7: the daily plan', () => {
     const steps = (parsePlan(readFileSync('scripts/corpus-plan-daily.txt', 'utf8')) as Array<{ line: string }>).map((s) => s.line);

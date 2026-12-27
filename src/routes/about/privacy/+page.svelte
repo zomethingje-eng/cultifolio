@@ -250,6 +250,7 @@
     <li><code>cultifolio.sampleClosed</code>: this tab was sent home because the example closed in another tab, so its next page opens outside it and says so.</li>
     <li><code>cultifolio.freshKey</code>: a sync key just made, so a reload still shows it.</li>
     <li><code>cultifolio.offline-tried</code>: the address the offline page last tried to open from the device's own copy, and when, so it tries each address once a minute and never in a loop.</li>
+    <li><code>cultifolio.again</code>: when a page last opened itself again because a script of it had not arrived, so it does so once a minute at most.</li>
     <li><code>cultifolio.backupNudgeHidden</code>: the line suggesting a backup put away for this tab, where the device's own storage could not keep Not now. <code>storage-notice-hidden</code>: the plants list's storage notice dismissed.</li>
     <li>Two the framework writes in every tab: <code>sveltekit:scroll</code>, how far each page of the tab's history was scrolled, so Back returns there; and <code>sveltekit:snapshot</code>, what a page keeps for Back and Forward.</li>
     <li>The front page keeps which catalogue row or species tile was at the top of the screen and how far down, with the grouping and chip it was under, so Back returns to it; nothing of yours.</li>
