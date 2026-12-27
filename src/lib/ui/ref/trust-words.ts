@@ -3,8 +3,8 @@
  * the years, and the sheet under each figure its own steps (`sourcing.ts`), so the line keeps two things: what no figure
  * measures, and, where the page has a note on its records, the way to it: few records (`#few-records`, round
  * eighty-five) or records placed only to within 30 km (`#coarse-records`, round 108). Rounds 269 to 357 said here at how
- * many places each figure was taken. "Wild records" is the site's one name, said where the records were tested against a
- * native range; otherwise "records".
+ * many places each figure was taken. "Wild spots" is the site's one name for the count (rounds 428 and 429), said where the records were
+ * tested against a native range; otherwise "spots".
  */
 import { esc } from './server-markup';
 

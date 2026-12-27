@@ -118,7 +118,8 @@ const CARDS_DATA1: readonly ListCard[] = [
   },
   {
     // The hand-off's source 9, the uses. No line on a page where GRIN holds a poison class, none where the one use left
-    // is "ornamental", and never the classes that are no uses (`GRIN_TERMS`; reply 11, call 1).
+    // is "ornamental", and never the classes that are no uses (`GRIN_TERMS`; reply 11, call 1). The second of the two reasons, in the
+    // same words, is a page kept back though GRIN records a human food: the climate's caution reads it (round 429; food-note.ts).
     // The archive's own metadata says "license: unspecified"; the CC0 is GBIF's record of the dataset, so the row says
     // whose statement it is. The owner settled those words on 19 December 2026 (D147, row O8 (b); rule 4).
     id: 'grin-uses',
@@ -139,7 +140,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     files: [{ file: 'grin.zip', bytes: 10715423, sha256: 'e65f68841c249c778e560739e3eaf2a309c3f78a6e7343385385399c2e2ed6ce' }],
     terms: [GRIN_TERMS],
     rows: [{ section: 'what', order: 10, label: 'Recorded uses', credit: '{GRIN Taxonomy}, version of 13 December 2026. A record of use, not advice that a plant is safe to eat or to use.' }],
-    asked: { name: 'Recorded uses · GRIN Taxonomy', quiet: 'its uses in the list are not ones the site shows' },
+    asked: { name: 'Recorded uses · GRIN Taxonomy', quiet: ['its uses in the list are not ones the site shows', 'its uses in the list are not ones the site shows'] },
     notes: [GRIN_NOTE]
   },
   {

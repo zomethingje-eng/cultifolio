@@ -117,6 +117,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 429,
+    date: '2026-12-28',
+    reader: 'More plants people grow say that some of their records may be of planted ones, the olive among them.',
+    lines: [
+      'Where GRIN Taxonomy gives a plant a use as food but the page does not list its uses, the page now says so of its records too, in words that name no food.',
+      'The record card, and the line a search engine shows for a page with no climate, count wild spots and not records.'
+    ]
+  },
+  {
     n: 428,
     date: '2026-12-27',
     reader: 'What a habitat climate is read from is now called wild spots, not records, and no figure changed.',

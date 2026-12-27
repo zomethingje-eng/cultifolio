@@ -87,10 +87,10 @@ describe('r188a 4: no climate, described by quoted facts', () => {
     expect(d.length).toBeLessThanOrEqual(160);
   });
   it('records are said only where they are given, and a page holding nothing falls back', () => {
-    expect(noClimateDescription(base({ nativeNames: ['Peru'], records: 12 }))).toBe('Tillandsia tectorum, Bromeliaceae: native to Peru (WCVP); 12 open records in its range (GBIF).');
+    expect(noClimateDescription(base({ nativeNames: ['Peru'], records: 12 }))).toBe('Tillandsia tectorum, Bromeliaceae: native to Peru (WCVP); 12 wild spots in its range (GBIF).');
     expect(noClimateDescription(base({}))).toBeNull();
     // a check that did not happen is said before the older names and records, so it is not the part cut (rule 2)
-    expect(noClimateDescription(base({ climate: { status: 'refused' }, nativeNames: ['Peru'], synonyms: ['Renealmia tectorum'], records: 12 }))).toBe('Tillandsia tectorum, Bromeliaceae: native to Peru (WCVP); habitat climate not checked; also called Renealmia tectorum; 12 open records in its range (GBIF).');
+    expect(noClimateDescription(base({ climate: { status: 'refused' }, nativeNames: ['Peru'], synonyms: ['Renealmia tectorum'], records: 12 }))).toBe('Tillandsia tectorum, Bromeliaceae: native to Peru (WCVP); habitat climate not checked; also called Renealmia tectorum; 12 wild spots in its range (GBIF).');
   });
 });
 

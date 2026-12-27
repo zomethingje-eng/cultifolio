@@ -101,7 +101,7 @@ describe('r426b C, D, G and I: the page as served', () => {
     expect(text).toContain('1,200 in-range spots are placed only roughly');
     expect(text).toContain('in the densest population, 300 spots (85% of those in range)');
     expect(text).toContain('of the 352 in-range spots; it decides nothing');
-    expect(text).toContain('352 in range · 52 open, one counted at each spot');
+    expect(text).toContain('352 in range · 52 open, one record kept at each');
   }, SLOW);
   it('G: the extinct regions stand in the range list, once, in Kew\'s sense', async () => {
     const { html, text } = await page('copiapoa-cinerea', (x) => { x.d.distribution.extinct = [{ code: 'CLC', name: 'Chile Central' }]; });

@@ -80,6 +80,8 @@ export const DORMANCY_KEY = 'The classes are the paper\'s (Rosbakh et al. 2023, 
 
 /** GRIN's classes of use the row names, in GRIN's own words (the row writes them in lower case). A class in no list here is not worded. */
 export const GRIN_USES: readonly string[] = ['Environmental', 'Medicines', 'Materials', 'Human food', 'Animal food', 'Food additives', 'Fuels', 'Bee plants', 'Social', 'Genetic resources', 'Invertebrate food'];
+/** The class the climate's caution is about (food-note.ts). */
+export const GRIN_FOOD = 'Human food';
 /**
  * GRIN's two poison classes: what a plant is recorded as poisonous to ("Vertebrate poisons: mammals"), a hazard and no
  * use. The site states no toxicity from this source (the coordinator's ruling of 17 December 2026), and on a page where

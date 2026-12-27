@@ -108,7 +108,7 @@ test.describe('r265b on a phone', () => {
     const card = page.locator('.fcard');
     await expect(card).toBeVisible();
     await expect(card).toContainText('Every figure on this page names its source and the day it was read.');
-    await expect(card).toContainText(/Wild records: [\d,]+ in range, [\d,]+ open|Records: /);
+    await expect(card).toContainText(/Wild spots: [\d,]+ in range, [\d,]+ open|Spots: /);
     await expect(card).toContainText(/Page built \d{4}-\d{2}-\d{2}/);
     await expect(card.getByRole('link', { name: 'Cite this page' })).toBeVisible();
     await expect(card.getByRole('link', { name: "The page's data" })).toBeVisible();

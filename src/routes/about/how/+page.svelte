@@ -881,7 +881,7 @@
     <li id="few-lows">Where a low from fewer than 12 spots is printed with the count out of sight, it says "from 3 wild spots" after the figure.</li>
     <li id="sea-lows">A low read in a weather cell under 80% land is marked the same way. It says "reads warm" after the figure wherever it is printed away from its species' page. On that page it says so in the list of sections, the closed line of "How cold it gets", "Habitat in brief" and the year's chart. Compare says so under each cold figure.</li>
     <li>A page with few spots shows where its typical cell is, beside the figures read there, and Kew's own words for where the plant grows, where Kew gives them. The page does not judge whether the spot lies in Kew's area: Kew's words name islands and districts no shape here draws.</li>
-    <li id="food">Where GRIN Taxonomy's line on the page names human food, the climate says that some records may be of planted or escaped plants. Long-grown garden plants can have the same fault, and no source we hold marks them.</li>
+    <li id="food">Where GRIN Taxonomy gives a plant a use as human food, the climate says that some records may be of planted or escaped plants. Long-grown garden plants can have the same fault, and no source we hold marks them.</li>
   </ul>
   </details>
   <p class="tocback"><a href="#contents">Contents</a></p>

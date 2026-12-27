@@ -34,7 +34,10 @@ export interface HeadInput {
   /** The older names the page shows under "Also called", Kew's first. */
   synonyms?: readonly string[];
   /** Open records inside the range (GBIF). */
+  /** The spots with a record in the native range, whatever the licence (round 429; the open ones alone before). */
   records?: number;
+  /** Kew lists the plant only as a cultigen: its spots are not called wild. */
+  cultigen?: boolean;
 }
 
 /** A common name worth adding: not the genus again (Welwitschia's English name is "Welwitschia"). */
@@ -134,7 +137,7 @@ export function climateOnlyDescription(h: HeadInput, u: Units = METRIC): string 
  * Round 188 (the review hand-off's 73.3): a page with no habitat climate said "native range, with its source." of
  * pages that hold Kew's life form, climate and range words, older names and records. It now quotes them: "Tromotriche
  * ruschiana, Apocynaceae: “succulent subshrub”, “desert or dry shrubland” (WCVP, in Kew's words); native to “SW. Namibia
- * (Klinghardt Mts.)”; also called …; 2 open records in its range (GBIF)." A page holding none of these is described as before.
+ * (Klinghardt Mts.)”; also called …; 2 wild spots in its range (GBIF)." A page holding none of these is described as before.
  */
 export function noClimateDescription(h: HeadInput): string | null {
   const kw = [h.kew?.lifeform?.trim(), h.kew?.climate?.trim()].filter((x): x is string => !!x);
@@ -144,7 +147,7 @@ export function noClimateDescription(h: HeadInput): string | null {
   const KEW = " (WCVP, in Kew's words)";
   const rg = rangeOf(h);
   const kewPart = kw.length ? (rg?.endsWith(KEW) ? `${kw.map((x) => `“${x}”`).join(', ')}, ${rg}` : `${kw.map((x) => `“${x}”`).join(', ')}${KEW}`) : null;
-  const facts = [kewPart, kewPart && rg?.endsWith(KEW) ? null : rg, syn.length ? `also called ${syn.join(', ')}` : null, n > 0 ? `${n.toLocaleString('en-US')} open record${n === 1 ? '' : 's'} in its range (GBIF)` : null];
+  const facts = [kewPart, kewPart && rg?.endsWith(KEW) ? null : rg, syn.length ? `also called ${syn.join(', ')}` : null, n > 0 ? `${n.toLocaleString('en-US')} ${h.cultigen ? '' : 'wild '}spot${n === 1 ? '' : 's'} in its range (GBIF)` : null];
   if (!facts.some(Boolean)) return null;
   const c = h.climate.status;
   const state = c === 'pending' ? 'habitat climate pending' : c === 'refused' ? 'habitat climate not checked' : c === 'unchecked' ? 'habitat climate not asked' : null;

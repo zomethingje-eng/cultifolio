@@ -244,7 +244,7 @@ test('the species page reads in reference order: the facts and the figures, then
   await expect(page.locator('.spcrumb')).toContainText('Cactaceae'); // round 156: the trail names the family; the facts are in "What it is"
   await expect(page.locator('.idcard')).not.toContainText('Described by');
   await expect(page.locator('.whatlist > div', { hasText: 'Described by' })).toContainText('(Phil.) Britton & Rose'); // round 157: said once, in "What it is"
-  await expect(page.locator('[data-fold="s-facts"] .facts .fact', { hasText: 'Wild records' })).toContainText('352 in range');
+  await expect(page.locator('[data-fold="s-facts"] .facts .fact', { hasText: 'Wild spots' })).toContainText('352 in range');
   // one primary action; the other verbs are a quieter row under it
   await expect(page.locator('.lead .acts .btn.pri')).toHaveText('Add one to my plants');
   await expect(page.locator('.lead .acts2 .btn').first()).toHaveText('Sow seed');

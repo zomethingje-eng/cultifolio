@@ -119,7 +119,7 @@ describe('D1: the page says "as a cultigen" wherever it names the region', () =>
     const f = p === '/s/v3/index.json' ? 'fixtures/dossiers/index.json' : p.startsWith('/s/v3/') ? `fixtures/dossiers${p}` : '';
     return f && existsSync(f) ? new Response(readFileSync(f), { headers: { 'content-type': 'application/json' } }) : new Response('{}', { status: 404 });
   }) as typeof fetch;
-  it('"Native to Chile North (as a cultigen)", Kew quoted, no habitat climate with Kew\'s reason, and "Records", not "Wild records"', async () => {
+  it('"Native to Chile North (as a cultigen)", Kew quoted, no habitat climate with Kew\'s reason, and "Spots", not "Wild spots"', async () => {
     _forgetIndex();
     const url = new URL('http://x/species/copiapoa-cinerea');
     const data = JSON.parse(JSON.stringify(await load({ params: { slug: 'copiapoa-cinerea' }, platform: undefined, fetch: fixtures, setHeaders: () => {}, cookies: { get: () => undefined }, request: new Request(url), url, getClientAddress: () => '192.0.2.1', locals: {}, isDataRequest: true } as never))) as { d: Record<string, any> };
@@ -132,7 +132,7 @@ describe('D1: the page says "as a cultigen" wherever it names the region', () =>
       expect(t).toContain("Kew's World Checklist lists it only as a cultigen (its words below): the region is where the crop comes from, not a wild range");
       expect(t).toContain('Range in Kew\'s words“as a cultigen from Peru”'); // the ranges agent's line quotes Kew's words, once
       expect(t).toContain("No habitat climate can be derived: Kew's World Checklist lists this plant only as a cultigen");
-      expect(t).not.toContain('Wild records');
+      expect(t).not.toContain('Wild spots:');
       expect(t).not.toMatch(/Native to Chile North(?! \(as a cultigen\))/);
     } finally {
       await m.close();

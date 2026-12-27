@@ -30,7 +30,7 @@ import type { ListReader, PageEntry } from './loader';
 import { LIST_READERS_UX4 } from './descriptions-ux4';
 import { LIST_READERS_EFLORA } from './eflora';
 import { unitName } from '../../src/lib/core/regions';
-import { BR_NOT_KNOWN, BR_SUBSTRATE, BR_VEGETATION, DORMANCY, EIVE_DIMS, GLONAF_COUNTRY, GLONAF_STRETCH, GRIN_ALONE_NOT_SHOWN, GRIN_LEFT_OUT, GRIN_POISON, GRIN_USES, ORGAN, ORGAN_QUIET, SUPPORT, SUPPORT_QUIET } from '../../src/lib/dossier/list-terms';
+import { BR_NOT_KNOWN, BR_SUBSTRATE, BR_VEGETATION, DORMANCY, EIVE_DIMS, GLONAF_COUNTRY, GLONAF_STRETCH, GRIN_ALONE_NOT_SHOWN, GRIN_LEFT_OUT, GRIN_FOOD, GRIN_POISON, GRIN_USES, ORGAN, ORGAN_QUIET, SUPPORT, SUPPORT_QUIET } from '../../src/lib/dossier/list-terms';
 import { NOT_SHOWN } from '../../src/lib/dossier/lists';
 import { GRIN_NAMES_SHOWN, grinExcluded, grinNameOdd } from '../../src/lib/dossier/grin-names';
 
@@ -338,7 +338,7 @@ const grinUses: ListReader = {
   // No use is shown where GRIN holds a poison class of the plant, where it holds only classes that are no uses, or
   // where the one use left is "environmental (ornamental)" (reply 11, call 1 and part 2).
   quiet(facts) {
-    if (facts.some((f) => GRIN_POISON.includes(useOf(f).cls))) return true;
+    if (facts.some((f) => GRIN_POISON.includes(useOf(f).cls))) return facts.some((f) => useOf(f).cls === GRIN_FOOD) ? 1 : true; // round 429: the second reason
     const uses = facts.filter((f) => !(useOf(f).cls in GRIN_LEFT_OUT));
     return uses.every((f) => f === GRIN_ALONE_NOT_SHOWN);
   },
@@ -355,7 +355,10 @@ const grinUses: ListReader = {
       by.set(cls, l);
     }
     if (!by.size) return null;
-    const all = [...by].map(([c, kinds]) => (kinds.length ? fill(USES_LINE.use, { class: c.toLowerCase(), kinds: kinds.join(', ') }) : c.toLowerCase()));
+    // A human food past the line's length takes the last place shown (round 429): the climate's caution reads the line, and four plants' food was cut off it.
+    const order = [...by], at = order.findIndex(([c]) => c === GRIN_FOOD);
+    if (at >= USES_LINE.show) order.splice(USES_LINE.show - 1, 0, ...order.splice(at, 1));
+    const all = order.map(([c, kinds]) => (kinds.length ? fill(USES_LINE.use, { class: c.toLowerCase(), kinds: kinds.join(', ') }) : c.toLowerCase()));
     const more = all.length - USES_LINE.show;
     return all.slice(0, USES_LINE.show).join(USES_LINE.between) + (more > 1 ? fill(USES_LINE.more, { n: more }) : more === 1 ? USES_LINE.more1 : '');
   }
