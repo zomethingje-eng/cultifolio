@@ -211,6 +211,7 @@ test('r423b 4: a group partly ticked says so, and a tick moves nothing under the
   expect(Math.abs((await top(second)) - (await top(first)) - gap)).toBeLessThanOrEqual(2);
   // The count and its button come after the choices, as they were with none ticked.
   expect(await page.locator('#imp-update').evaluate((b) => { const y = (q: string) => b.querySelector(q)!.getBoundingClientRect().y; return y('#imp-update-kept') < y('#imp-update-go'); })).toBe(true);
+  await expect(page.locator('#imp-update-over')).toContainText('Choose above.'); // where the choices are
   // One of the eight unticked: the box over them is neither ticked nor clear.
   await kept.locator('details > summary').first().click();
   const one = kept.locator('details li input').first(), was = await top(one);
