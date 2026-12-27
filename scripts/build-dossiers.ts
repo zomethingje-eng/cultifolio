@@ -538,8 +538,9 @@ const gridDir = (() => { const i = args.indexOf('--grid'); return i >= 0 ? args[
 const bulkDir = (() => { const i = args.indexOf('--bulk'); return i >= 0 ? args[i + 1] : undefined; })();
 const outDir = fixtures ? 'fixtures/dossiers' : 'static'; // static/s/v<N>/<key>.json is served by the app and mirrors the R2 key
 // Round 253, the change check (scripts/index-moves.ts): every dossier this run writes is named in the ledger, with the run's
-// arguments, for the next --index to set beside the pages whose figures moved. A dry run writes no dossier.
-if (!fixtures && !dryRun) setWriteLedger(LEDGER_FILE, args.join(' '));
+// arguments, for the next --index to set beside the pages whose figures moved. A dry run writes no dossier; a fill that derives as
+// the dry run does writes its own field, and is named too (round 422: the marks of 27 December were not, and were named by hand).
+if (!fixtures && !args.includes('--dry-run')) setWriteLedger(LEDGER_FILE, args.join(' '));
 
 /**
  * The dossiers on disk by GBIF key (round seventy-eight): a dossier is stored under its page's id (`s/v3/<id>.json`),
