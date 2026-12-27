@@ -44,6 +44,8 @@ import '$lib/server/late-ssr';
 import { groundPhotoHtml, groundPhotoOf } from '$lib/ui/ref/ground-photo';
 import { coldSectionDrawn } from '$lib/ui/ref/cold-words';
 import { redListView, redListHtml } from '$dossier/redlist';
+import { wildExtinctWhy } from '$dossier/wild-extinct-fill';
+import { foodNote } from '$dossier/food-note';
 import { GROWN_DAY } from '$lib/browse/sources';
 import { koppenOf } from '$dossier/koppen';
 import { yearRain } from '$climate/year-rain';
@@ -430,6 +432,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     ...(spot.ground ? { ground: { html: (photo ? groundPhotoHtml(d) : '') + (spot.ground.html ? `<div class="glines">${spot.ground.html}</div>` : '') + spot.ground.foot, photo: !!photo, closed: spot.ground.closed, index: spot.ground.index } } : {})
   };
   const rlv = redListView(redList, { prediction: d.risk?.status === 'ok', cites: !!d.cites && ['ok', 'none', 'undecided'].includes(d.cites.status) });
+  const wildWhy = wildExtinctWhy(d.climate, redList), food = foodNote(d.climate.status === 'ok', lists);
   const hemi = readHemi(cookies.get('cultifolio.hemi'));
   return {
     /** Round 388: the top bar's trail, the page's family and genus, each its browse page (round 184), and its name. Named here, so
@@ -444,6 +447,9 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     /** Round 276: the page's IUCN Red List entry (the category, the year, the link; never in the dossier or JSON-LD). */
     redList: rlv,
     redListHtml: redListHtml(rlv),
+    /** Round 429 (the reviewer's reply 131): why a plant extinct in the wild has no climate; and, over a climate, that the plant is a food by GRIN. */
+    ...(wildWhy ? { wildWhy } : {}),
+    ...(food ? { food } : {}),
     /** Round 395: how many the source counts in cultivation, a fact of The record; null where the index holds no
      *  count (the species list does not count every species, and none is never said of it). */
     grown: me?.grown ? [`${me.grown.toLocaleString('en-GB')} observation${me.grown === 1 ? '' : 's'}`, `marked captive or cultivated on iNaturalist, counted ${GROWN_DAY}`] : null,

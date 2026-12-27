@@ -121,6 +121,7 @@
  *                                                                # round 344: occurrences.sample, the keys a page read from the download whose records
  *                                                                # there exceed 2,000, with the download's count; offline, no cache; no index (--index after)
  *   npx tsx scripts/build-dossiers.ts --fill cultigens --bulk bulk [--dry-run]
+ *   npx tsx scripts/build-dossiers.ts --fill wild-extinct --bulk bulk [--dry-run]
  *                                                                # round eighty-six (review D's D1): every page Kew lists only as a cultigen says so and
  *                                                                # reads no habitat climate; offline, from wcvp_names.csv
  *   npx tsx scripts/build-dossiers.ts --fill gbif-media-day --bulk bulk [--dry-run]
@@ -312,6 +313,8 @@ import { keptAnswers, answerLine, type AnswerStats } from '../src/lib/dossier/ap
 import { mediaDay, type MediaDayCounts, type MediaDayPage } from '../src/lib/dossier/media-day';
 import { giveUp, ownerOf, taxonNameOf, type OwnerPage } from '../src/lib/dossier/inat-owner';
 import { genusAnswer, GENERA_PER_ASK, genusLeads, genusPassedBy, type GenusKnown } from '../src/lib/dossier/genus-fill';
+import { REDLIST_NOW, redListShardPath, type RedListNow, type RedListShard } from '../src/lib/dossier/redlist';
+import { applyWildExtinct, extinctInWild, type WildExtinctPage } from '../src/lib/dossier/wild-extinct-fill';
 import { applyCultigen, entryOfPage, type CultigenCounts, type CultigenPage } from '../src/lib/dossier/cultigen-fill';
 import { cultigenOf } from '../src/lib/core/cultigen';
 import { wcvpRow } from '../src/lib/dossier/bulk';
@@ -2076,6 +2079,27 @@ function inatOwnerStep(): void {
   }
   console.log(`  ${read} pages read: ${off} held another page's iNaturalist taxon${dryRun ? ' (dry run: nothing written)' : ', taken off'} with ${photos} photographs; ${open} not decided`);
 }
+/** `--fill wild-extinct --bulk <dir> [--dry-run]` (round 429; `src/lib/dossier/wild-extinct-fill.ts`): no habitat climate where the matched Red List says Extinct in the Wild. Offline; opens only those pages. */
+function wildExtinctStep(): void {
+  if (!bulkDir) { console.error('--fill wild-extinct needs --bulk <dir>'); process.exit(2); }
+  const root = `${bulkDir}/redlist-out`, nowFile = `${root}/${REDLIST_NOW}`;
+  if (!existsSync(nowFile)) { console.error(`  no ${nowFile}: run scripts/redlist-build.ts first; nothing done`); process.exit(2); }
+  const now = JSON.parse(readFileSync(nowFile, 'utf8')) as RedListNow, keys: string[] = [];
+  for (let i = 0; i < now.shards; i++) {
+    const shard = JSON.parse(readFileSync(`${root}/${redListShardPath(now.version, i.toString(16).padStart(2, '0'))}`, 'utf8')) as RedListShard;
+    for (const [k, e] of Object.entries(shard.pages)) if (extinctInWild(e)) keys.push(k);
+  }
+  const store = diskStore(), at = new Date().toISOString();
+  let off = 0, gone = 0;
+  for (const k of keys.sort()) {
+    let d: Dossier;
+    try { d = store.read<Dossier>(`${k}.json`); } catch { gone++; continue; }
+    if (!applyWildExtinct(d as unknown as WildExtinctPage, at, dryRun)) continue;
+    off++; if (!dryRun) store.write(`${k}.json`, d);
+    console.log(`    ${d.name.scientific}: habitat climate ${dryRun ? 'would be ' : ''}taken off`);
+  }
+  console.log(`  ${keys.length} pages Extinct in the Wild on the Red List (version ${now.version}): ${off} ${dryRun ? 'would lose' : 'lost'} their habitat climate, ${keys.length - off - gone} had none, ${gone} not on disk`);
+}
 async function fillKewNamesStep(keys?: Set<PageId>, index = true): Promise<void> {
   if (!bulkDir) { console.error('--fill kew-names needs --bulk <dir> with wcvp_names.csv'); process.exit(2); }
   const all = diskStore();
@@ -3374,6 +3398,7 @@ async function main() {
   if (fill === 'gbif-infra') return fillGbifInfraStep();
   if (fill === 'gbif-media-day') return fillMediaDayStep();
   if (fill === 'cultigens') return fillCultigensStep();
+  if (fill === 'wild-extinct') { wildExtinctStep(); return; } // no index: the plan's own follows
   if (fill === 'sources') return fillSourcesStep();
   if (fill === 'flowering') return fillFloweringStep();
   if (fill === 'flowering-gbif') return fillFloweringGbifStep();

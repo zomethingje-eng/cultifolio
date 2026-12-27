@@ -84,6 +84,8 @@ export function imgGuard(root) {
   return null;
 }
 const BUCKET = `r2:cultifolio/s/v${VERSION}`;
+/** Where the Worker reads the matched Red List ($lib/server/redlist): beside the corpus, in no version of it. */
+const RED_LIST_BUCKET = 'r2:cultifolio/s/redlist';
 /** The corpus of the version before, which this version's is written from once (`--rekey`, round seventy-eight) and never changed. */
 const BEFORE = `static/s/v${VERSION - 1}`;
 /** A dossier's file: its page's id (round seventy-eight), or, in a corpus of version 2, its GBIF key. */
@@ -140,7 +142,7 @@ export function parsePlan(text) {
       steps.push({ line, kind: 'review', args: [rest.slice('stop'.length).trim()], always: true });
       continue;
     }
-    if (!['backup', 'dossier', 'img', 'review', 'upload', 'live-check', 'announce', 'prune'].includes(kind)) throw new Error(`corpus plan line ${i + 1}: "${raw.trim()}" is not a step this script knows`);
+    if (!['backup', 'dossier', 'img', 'review', 'upload', 'live-check', 'announce', 'prune', 'redlist'].includes(kind)) throw new Error(`corpus plan line ${i + 1}: "${raw.trim()}" is not a step this script knows`);
     steps.push({ line, kind, args: kind === 'review' ? [rest.slice('review'.length).trim()] : args, ...(when ? { when } : {}) });
   }
   return steps;
@@ -533,6 +535,21 @@ export async function run({ root = process.cwd(), argv = [], exec = spawnExec, f
         // Round 153 (the search hand-off's 47): the day's new and changed pages told to search engines by IndexNow. A
         // refusal or no answer is logged by the script and fails nothing: the next run sends them with its own.
         await exec(process.execPath, ['scripts/indexnow.mjs'], say, { cwd: root, env: process.env });
+        if (interrupted) break;
+        result = { status: 'done' };
+      } else if (step.kind === 'redlist') {
+        // Round 429 (the reviewer's reply 131, 7): the day's new pages matched to the read of IUCN's list the site holds, by the
+        // same rule as every other (scripts/redlist-build.ts), and the matched read sent to the bucket. Nothing is asked of
+        // IUCN. It goes up before the corpus: a page not yet live is asked for by no one. One that stops fails nothing: the
+        // pages say "not asked", as they did, until the next day's.
+        const now = readJson(at('bulk/redlist-out/s/redlist/now.json'));
+        if (!now?.version) say('  no matched read of the Red List on this PC: nothing done.\n');
+        else {
+          const made = await exec(process.execPath, [`--max-old-space-size=${heap.mb}`, '--import', 'tsx', 'scripts/redlist-build.ts', 'bulk', now.version, CORPUS, 'bulk/redlist-out'], say, { cwd: root, env: { ...process.env, CORPUS_STEP: '1' } });
+          if (interrupted) break;
+          const up = made === 0 ? await exec('rclone', ['copy', 'bulk/redlist-out/s/redlist', RED_LIST_BUCKET, '--checksum', '--transfers', '16', '--s3-no-check-bucket', '--stats-one-line'], say, { cwd: root, env: process.env }) : 1;
+          if (up !== 0) say(`  the Red List was not ${made === 0 ? 'sent' : 'matched'}: the new pages say "not asked" until the next run.\n`);
+        }
         if (interrupted) break;
         result = { status: 'done' };
       } else if (step.kind === 'prune') {
