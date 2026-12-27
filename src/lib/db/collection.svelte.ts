@@ -74,6 +74,7 @@ import { version as buildVersion } from '$app/environment';
 import { askToKeep } from '$lib/ui/keep-ask';
 import type { Accession, PlantEvent, Taxon, Location, Sowing, Provenance, Photo } from './types';
 import { PROP_METHODS, accNo, sowNo, NUMBERING_SETTING, EVENT_LABEL, KEPT_NUMBERS, keptNumbers } from './types';
+import { SHEET_LINE } from './sheet-line';
 import { PIN_PREFIX } from '$lib/browse/pins';
 import { fieldWords } from '$lib/ui/held-words';
 import { mySpeciesOf, type MySpecies } from './species-list';
@@ -1394,7 +1395,18 @@ class Collection {
     const a = this.accessions.find((x) => x.importKey === key);
     if (!a) return null;
     const ev = this.events(a.id);
-    return { no: accNo(a), watered: ev.some((e) => e.t === 'water'), repotted: ev.some((e) => e.t === 'repot'), mother: !!a.motherAcc || /^Taken from: /m.test(a.notes ?? '') };
+    // The sheet's own line, by its note, and not any watering (round 423): one the grower logged since is not the sheet's.
+    const has = (t: string) => ev.some((e) => e.t === t && SHEET_LINE.test(e.note ?? ''));
+    return { no: accNo(a), watered: has('water'), repotted: has('repot'), mother: !!a.motherAcc || /^Taken from: /m.test(a.notes ?? '') };
+  }
+  /** The waterings and repottings of these plants, one taken off among them: what says a sheet's line is not owed (round 423; `owedTo` in `$lib/import/finish`). */
+  linesOf(ids: ReadonlySet<string>): Map<string, Array<{ t: string; d: string; note?: string | null }>> {
+    const out = new Map<string, Array<{ t: string; d: string; note?: string | null }>>();
+    for (const r of this.state.values()) {
+      const e = r as unknown as { kind: string; acc?: string; t: string; d: string; note?: string | null };
+      if (e.kind === 'event' && e.acc && ids.has(e.acc) && (e.t === 'water' || e.t === 'repot')) (out.get(e.acc) ?? out.set(e.acc, []).get(e.acc)!).push(e);
+    }
+    return out;
   }
   /** Every stamp on these plants' records and on the lines and photographs filed under them. */
   private eachStampOf(ids: Set<string>, f: (id: string, stamp: string) => void): void {
@@ -1410,9 +1422,10 @@ class Collection {
   /**
    * An import undone (round 181; the review hand-off's 75.6): its plants removed as Remove removes them (each can be
    * brought back from No longer held), their import keys cleared so the same sheet imports them again, and each space it
-   * made removed when nothing else is in it now (a plant not of the import, a batch, a space inside). One commit.
+   * made removed when nothing else is in it now (a plant not of the import, a batch, a space inside) and the grower has
+   * not changed it since (round 423): its name, its light, where it stands, are theirs (`changed`). One commit.
    */
-  async undoImport(plants: string[], places: string[]): Promise<{ plants: number; places: number; kept: string[] }> {
+  async undoImport(plants: string[], places: string[]): Promise<{ plants: number; places: number; kept: string[]; changed?: string[] }> {
     if (!this.ready) await this.untilOpen();
     const mine = new Set(plants);
     const changes: Change[] = [];
@@ -1424,17 +1437,31 @@ class Collection {
       n++;
     }
     const gone = new Set<string>();
-    const kept: string[] = [];
+    const kept: string[] = [], changed: string[] = [];
+    const edited = this.placesEdited(new Set(places));
     for (const id of [...places].reverse()) {
       const l = this.location(id);
       if (!l) continue;
       const busy = this.allAccessions().some((a) => !mine.has(a.id) && a.locationId === id && !this.isRemoved('accession', a.id)) || this.sowings.some((s) => s.locationId === id) || this.children(id).some((c) => !gone.has(c.id));
       if (busy) { kept.push(l.name); continue; }
+      if (edited.has(id)) { changed.push(l.name); continue; }
       changes.push({ t: this.tick(), kind: 'location', id, field: '_deleted', value: true });
       gone.add(id);
     }
     if (changes.length) await this.commit(changes);
-    return { plants: n, places: gone.size, kept };
+    return { plants: n, places: gone.size, kept, ...(changed.length ? { changed } : {}) };
+  }
+  /** Of these spaces, those changed since they were made: a space is written in one commit, its fields within a moment of each other. */
+  private placesEdited(ids: Set<string>): Set<string> {
+    const span = new Map<string, [number, number]>();
+    if (ids.size) for (const [k, t] of this.seen) {
+      if (!k.startsWith('location:') || typeof t !== 'string' || k.includes('\0held\0')) continue;
+      const id = k.slice('location'.length + 1, k.lastIndexOf('\0'));
+      if (!ids.has(id)) continue;
+      const at = hlcWall(t), s = span.get(id);
+      span.set(id, s ? [Math.min(s[0], at), Math.max(s[1], at)] : [at, at]);
+    }
+    return new Set([...span].filter(([, [a, b]]) => b > a + 100).map(([id]) => id));
   }
 
   /* ---- sowings ---- */

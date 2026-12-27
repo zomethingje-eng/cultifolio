@@ -110,6 +110,8 @@ function notWritten(missing: AfterMissing): string {
   const parts = [...named('the last watering of ' + plantsOf(missing.watered), missing.watered), ...named('the last repotting of ' + plantsOf(missing.repotted), missing.repotted), ...named('the mother plant of ' + plantsOf(missing.mothers), missing.mothers)];
   return parts.length ? ` Not written, though the sheet gives it: ${parts.join('; ')}.` : '';
 }
+/** Whether anything the sheet gives is still off the plants that are in: the same sheet opened again writes it (round 423). */
+export const owes = (missing: AfterMissing | null): boolean => !!missing && missing.watered.length + missing.repotted.length + missing.mothers.length > 0;
 const plantsOf = (nos: string[]): string => (nos.length === 1 ? '1 plant' : `${count(nos.length)} plants`);
 export function markOpen(m: OpenImport | null): void {
   try { if (m) localStorage.setItem(OPEN_IMPORT, JSON.stringify(m)); else localStorage.removeItem(OPEN_IMPORT); } catch { /* the import goes on; only the word on a cut-off one is lost */ }
@@ -120,8 +122,10 @@ export function markOpen(m: OpenImport | null): void {
  * Round 410: counted from the collection. A page closed between a group of plants landing and the count of it being
  * written said "stopped at 0 of 29" with all 29 in, and Undo beside it was the import before. `found` gives the plants
  * those keys made (removed ones too, which were added), and when the last was written; Undo then covers exactly them.
+ * Round 423: all in with a watering, a repotting or a mother plant still owed (`holds`) is said until it is written or put
+ * away; it was said on one page and gone with the next.
  */
-export async function readOpen(found?: (keys: string[]) => { all: number; plants: string[]; at: number }): Promise<OpenImport | null> {
+export async function readOpen(found?: (keys: string[]) => { all: number; plants: string[]; at: number }, holds?: Parameters<typeof missingAfter>[1]): Promise<OpenImport | null> {
   try {
     const m = JSON.parse(localStorage.getItem(OPEN_IMPORT) ?? 'null') as OpenImport | null;
     if (!m || typeof m.name !== 'string' || !Number.isInteger(m.done) || !Number.isInteger(m.total) || m.done >= m.total || !Number.isFinite(Date.parse(m.at))) return null;
@@ -131,12 +135,15 @@ export async function readOpen(found?: (keys: string[]) => { all: number; plants
     if (!m.keys?.length || !found) return m;
     const f = found(m.keys);
     m.done = Math.min(f.all, m.total);
-    if (m.done >= m.total && Date.now() - Date.parse(m.at) > UNDO_MS) { markOpen(null); return null; } // all in, and the day over: nothing left to say
+    const owed = !!holds && owes(missingAfter(m, holds));
+    if (m.done >= m.total && !owed && Date.now() - Date.parse(m.at) > UNDO_MS) { markOpen(null); return null; } // all in, and the day over: nothing left to say
     if (!m.offered && (f.plants.length || m.places?.length)) {
       // Two seconds past the last plant: the rest of its own record is written with it, and is no work done since.
-      const part: ImportMark = { at: new Date(f.at ? f.at + 2000 : Date.parse(m.at)).toISOString(), plants: f.plants, places: m.places ?? [] };
+      // The keys are the whole sheet's since round 423: the plants of the presses before keep their own moment.
+      const had = new Set(m.before?.plants);
+      const part: ImportMark = { at: new Date(f.at ? f.at + 2000 : Date.parse(m.at)).toISOString(), plants: f.plants.filter((x) => !had.has(x)), places: m.places ?? [] };
       if (part.plants.length || m.before) keepImport(m.before ? joinImports(m.before, part) : part);
-      markOpen({ ...m, offered: true });
+      markOpen({ ...m, offered: true, ...(owed ? { done: 0 } : {}) }); // counted again when read; a full count reads as over
     }
     return m;
   } catch { return null; }
@@ -149,6 +156,20 @@ export const openWords = (m: OpenImport, missing: AfterMissing | null = null): s
   ? `The import of ${m.name} finished: ${m.total === 1 ? 'its one plant is' : `all ${count(m.total)} plants are`} in, though its page was closed before it could say so.${afterWords(m, missing)}`
   : m.done === 0 && m.keys ? `The import of ${m.name} stopped before any of its ${count(m.total)} plants was added, when its page was closed.${spaces(m)}`
   : `The import of ${m.name} stopped at ${count(m.done)} of ${count(m.total)} plants, when its page was closed.${missing ? notWritten(missing) : ''}`;
+/**
+ * The import the rest of a stopped sheet joins (round 423), so one Undo covers both and the spaces either made. `last` is
+ * the mark kept for the stopped press, known by its plants. Stopped before its first plant it left spaces alone,
+ * which no mark held: they stayed, empty, after an Undo of the import that finished it.
+ */
+export function stoppedMark(m: OpenImport, landed: string[], last: ImportMark | null): ImportMark {
+  const base = (last?.plants.some((x) => landed.includes(x)) ? last : null) ?? m.before ?? { at: m.at, plants: [], places: [] };
+  return { ...base, places: [...new Set([...base.places, ...(m.places ?? [])])] };
+}
+/** The spaces an Undo leaves, each with why. */
+export function keptWords(kept: string[], changed: string[] = []): string {
+  const said = (xs: string[], one: string, many: string) => (xs.length ? ` ${xs.join(', ')} ${xs.length === 1 ? one : many}.` : '');
+  return said(kept, 'stays: something else is in it', 'stay: something else is in them') + said(changed, 'stays: you have changed it since', 'stay: you have changed them since');
+}
 export const openDone = (m: OpenImport): boolean => m.done >= m.total;
 
 /** What Undo undoes, on its button: with two imports in a day, "Undo" alone did not say which (round 410). */
@@ -195,9 +216,8 @@ export function readUpdate(now: number): UpdateMark | null {
 }
 export const updatedWords = (m: UpdateMark, today: string): string => `Updated ${m.plants === 1 ? '1 plant' : `${m.plants} plants`} from a sheet ${dayOf(m.at, today)}.`;
 /** What an update undone put back, as the import's page and My plants say it. */
-export function undoneWords(r: { back: number; left: string[]; places: number; kept: string[] }): string {
+export function undoneWords(r: { back: number; left: string[]; places: number; kept: string[]; changed?: string[] }): string {
   const one = (n: number, a: string, b: string) => (n === 1 ? a : b);
   return `${r.back} ${one(r.back, 'plant put back as it was', 'plants put back as they were')}${r.places ? `, and ${r.places} new ${one(r.places, 'space', 'spaces')} removed` : ''}.${
-    r.left.length ? ` Edited or removed since the update, so left as ${one(r.left.length, 'it is', 'they are')}: ${r.left.join(', ')}.` : ''}${
-    r.kept.length ? ` ${r.kept.join(', ')} ${one(r.kept.length, 'stays: something else is in it', 'stay: something else is in them')}.` : ''}`;
+    r.left.length ? ` Edited or removed since the update, so left as ${one(r.left.length, 'it is', 'they are')}: ${r.left.join(', ')}.` : ''}${keptWords(r.kept, r.changed)}`;
 }

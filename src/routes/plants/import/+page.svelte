@@ -32,8 +32,10 @@
   import type { Accession } from '$lib/db/types';
   import { commitImport, numbersSaid, parentsForNotes, placeKey, recordOf, type ImportResult } from '$lib/import/commit';
   import { fillsOf, fillWords, plantsOfDone } from '$lib/import/fill';
-  import { keepImport, forgetImport, markOpen, readOpen, readImport, openWords, openDone, missingAfter, type AfterPlants, type OpenImport, touchedWords, touchedIn, joinImports, undoneWords, type ImportMark, type ImportPart } from '$lib/import/undo';
+  import { keepImport, forgetImport, markOpen, readOpen, readImport, openWords, openDone, missingAfter, type AfterPlants, type OpenImport, owes, stoppedMark, keptWords, touchedWords, touchedIn, joinImports, undoneWords, type ImportMark, type ImportPart } from '$lib/import/undo';
   import { changedHere } from '$lib/import/sheet-set';
+  import { landedOf, owedTo } from '$lib/import/finish';
+  import { keepChoices, readChoices, forgetChoices, chosenAgain, lineChoices, sameLines, sheetCode, type ImportChoices } from '$lib/import/choices';
   import { planUpdate, alreadySaid, namesToAsk, commitUpdate, type Choice, undoUpdate, joinUpdates, keepUpdate, forgetUpdate, type UpdateDone, type UpdateUndone } from '$lib/import/update';
   import { backupReminder } from '$lib/ui/backup-reminder.svelte';
   import { sync } from '$lib/db/open';
@@ -102,12 +104,28 @@
       mapping = guessMapping(rows, header);
       dateOrder = 'leave';
       extraToNotes = true;
+      readAgain();
     } catch (err) {
       sheet = null;
       sheetMsg = `That file could not be read as a spreadsheet: ${err instanceof Error ? err.message : String(err)}.`;
     }
   }
-  $effect(() => { if (sheet) mapping = guessMapping(sheet, header); }); // a header switched on or off is a new mapping
+  $effect(() => { if (sheet) mapping = readBefore?.sheet === sheet && readBefore.header === header ? readBefore.mapping : guessMapping(sheet, header); }); // a header switched on or off is a new mapping
+  /**
+   * A sheet whose import was stopped is read as it was then (round 423): its columns, its dates. The mapping is kept by the
+   * sheet it was for, so the effect above, which runs after this, does not guess over it.
+   */
+  let readBefore: { sheet: string[][]; header: boolean; mapping: Mapping } | null = null;
+  function readAgain() {
+    const c = chosen?.read;
+    if (!sheet || !c || chosen!.sheet !== sheetCode(sheet)) return;
+    readBefore = { sheet, header: c.header, mapping: { ...c.mapping } };
+    header = c.header;
+    mapping = readBefore.mapping;
+    dateOrder = c.dateOrder;
+    extraToNotes = c.extraToNotes;
+    pathsAnswer = chosen!.paths;
+  }
   /**
    * The matcher's order (round 393): the fields this sheet gave a column to as it was read, and the name; the rest fold
    * below. Set by the sheet and its header alone, so a field chosen by hand stays where it was pressed.
@@ -185,7 +203,7 @@
   /** The lines imported before, as marked: a second run fills what the first left empty on their plants (round 181; 75.1). */
   let doneMarked = $state.raw<ImportRow[]>([]);
   /** The last import's Undo, once pressed: what went, and the spaces kept because something else is in them. */
-  let undone = $state<{ plants: number; places: number; kept: string[] } | null>(null);
+  let undone = $state<{ plants: number; places: number; kept: string[]; changed?: string[] } | null>(null);
   let undoing = $state(false);
   /** Plants kept by that Undo, since they had been worked on. */
   let stayed = $state(0);
@@ -240,18 +258,20 @@
   /** What the page says as it works, in one status line that is always there (round sixty-one; the accessibility review, 2). */
   let status = $state('');
   const look: Lookup = { entries: (slugs) => entriesFor(slugs), search: (q) => searchCatalogue(q, 5) };
-  function reset() { sheetNo++; take = new Set(); broughtBack = ''; sheetRows = []; skipPlaces = new Set(); doneMarked = []; undone = null; rows = []; checks = new Map(); result = null; noName = 0; nameless = []; touched = null; repeatedHeader = 0; doneN = 0; doneRows = []; laterN = 0; droppedKeys = new Set(); droppedBeforeN = 0; plan = null; onlyNeeds = false; pathsAnswer = null; rereadMsg = ''; reviewedWith = ''; }
+  function reset() { sheetNo++; take = new Set(); broughtBack = ''; sheetRows = []; skipPlaces = new Set(); doneMarked = []; undone = null; rows = []; checks = new Map(); result = null; noName = 0; nameless = []; touched = null; repeatedHeader = 0; doneN = 0; doneRows = []; laterN = 0; droppedKeys = new Set(); droppedBeforeN = 0; plan = null; onlyNeeds = false; pathsAnswer = null; rereadMsg = ''; reviewedWith = ''; again = null; }
   function replan() {
     plan = collection.ready ? planNumbers(rows, new Set([...ledger, ...collection.accessions.map(accNo)]), collection.scheme, Number(localDate().slice(0, 4)), (n) => collection.isNumberTaken(n)) : null;
   }
-  async function review(again = false) {
+  async function review(reread = false) {
     if (checking || !collection.ready) return;
     result = null;
     reviewedWith = choices; // first, before anything this sets wakes the effect that reads the sheet again
-    const before = again ? new Map(rows.map((r) => [r.key, r])) : null;
+    const before = reread ? new Map(rows.map((r) => [r.key, r])) : null;
     let next: ImportRow[];
     let given: ImportRow[] = [];
     if (mode === 'paste') {
+      const c = cutShort && !placeId && !acquired && !source.trim() && chosen?.sheet === codeNow() ? chosen.common : null; // a stopped list's own answers (round 423)
+      if (c) { placeId = c.placeId && collection.location(c.placeId) ? c.placeId : null; acquired = c.acquired; source = c.source; }
       pasteMsg = acquired && acquired > localDate() ? `${acquired} is in the future; the number is minted for the year acquired, for good.` : acquired && acquired < '1900-01-01' ? `${acquired} is before 1900.` : '';
       if (pasteMsg) return;
       // The place picker is read now, as the rows are: a new place named in it and not yet added is made first, so the rows
@@ -312,9 +332,12 @@
     droppedBeforeN = pass.droppedBefore;
     // A line the grower changed (a name used, a line dropped) keeps the change when the sheet is read again.
     rows = before ? pass.rows.map((r) => { const b = before.get(r.key); return b && !r.done ? { ...r, name: b.name !== b.originalName ? b.name : r.name, drop: b.drop } : r; }) : pass.rows;
+    if (!before) takeUp(marked);
     replan();
+    // All of the stopped import is in, and read against this sheet nothing is owed: a watering logged the same day, say. The note goes.
+    if (cutShort && stopped && openDone(cutShort) && !owedN && !live.length) endOpen();
     await recheck();
-    if (again) {
+    if (reread) {
       rereadMsg = 'Your choice changed, so the sheet was read again: the review below follows it.';
       status = rereadMsg;
       return;
@@ -335,7 +358,8 @@
     fileName = 'Your list';
     mode = 'csv';
     readSheet(withoutComments(text, sep), sep);
-    fromList = common;
+    const c = !common.placeId && !common.acquired && !common.source && sheet && chosen?.sheet === sheetCode(sheet) ? chosen.common : null;
+    fromList = c ? { placeId: c.placeId && collection.location(c.placeId) ? c.placeId : null, acquired: c.acquired || null, source: c.source || null } : common;
     status = 'Your list has columns, so it is read as a sheet. Look at what each column is read as, then press Check names.';
     await tick();
     document.getElementById('imp-sheet')?.scrollIntoView({ block: 'start' });
@@ -401,23 +425,34 @@
   let updating = $state(false);
   /** The choices ticked (round 403): the sheet's value over one changed here since the import, or a value cleared where the sheet is blank. */
   let take = $state.raw<ReadonlySet<string>>(new Set());
-  const tick1 = (keys: string[], on: boolean) => { const n = new Set(take); for (const k of keys) if (on) n.add(k); else n.delete(k); take = n; };
+  async function tick1(keys: string[], box: HTMLInputElement) {
+    const n = new Set(take);
+    for (const k of keys) if (box.checked) n.add(k); else n.delete(k);
+    const was = box.getBoundingClientRect().top;
+    take = n;
+    await tick();
+    // The list over the choices grows by a plant ticked: the box stays under the finger, and the next one with it (round 423).
+    const moved = box.isConnected ? box.getBoundingClientRect().top - was : 0;
+    if (Math.abs(moved) > 1) scrollBy({ top: moved, behavior: 'instant' });
+  }
   /** Whether a field's column is in this sheet and its cell on the line is empty. */
   function blankCell(r: ImportRow, field: string): boolean {
     if (mode !== 'csv' || !sheet) return false;
     const i = ownCols.find((c) => c.key === field)?.i ?? mapping[(field === 'medPot' ? 'pot' : field) as Field];
     return i !== undefined && cellText(sheet[r.line - 1]?.[i]) === '';
   }
-  let lastUpdate: ReturnType<typeof planUpdate> | null = null;
+  /** `first`: the sheet changes something with no box ticked, so what changes stands over the choices (round 423). Set while none is, so a tick moves neither. */
+  let lastUpdate: (ReturnType<typeof planUpdate> & { first: boolean }) | null = null;
   /** What the sheet would change on the plants here; not worked out again while plants are being written. */
   const update = $derived.by(() => {
     if (adding || updating) return lastUpdate;
     if (!collection.ready || !updateRows.length) return (lastUpdate = null);
-    return (lastUpdate = planUpdate(updateRows, {
+    const p = planUpdate(updateRows, {
       plants: collection.accessions, removed: collection.noLongerHeld().removed.map(accNo), checks, places: nodes, makes: pathMade, placeName: (id) => collection.locationName(id),
       own: collection.ownFields, today: localDate(), adding: new Set(live.filter((r) => !r.numberUsed).map((r) => r.key)),
       changedHere, blankCell, take, byKey: (k) => { const a = hereKeys.get(k) as Accession | undefined; return a && collection.accession(a.id); }
-    }));
+    });
+    return (lastUpdate = { ...p, first: take.size && lastUpdate ? lastUpdate.first : p.changed.length > 0 });
   });
   /** Offered only where a line is a plant's here; a sheet whose numbers happen to be other plants' is the review's to number. */
   const offerUpdate = $derived(!!update && (update.changed.length > 0 || update.same > 0 || update.kept.length > 0 || update.blanks.length > 0 || update.left.some((x) => !x.adding)));
@@ -429,6 +464,8 @@
   let updateKept = $state(false);
   /** How many of a list's choices are ticked. */
   const takenOf = (xs: Choice[]) => xs.filter((c) => take.has(c.key)).length;
+  /** Some of them and not all: a box over many plants says so (round 423: 28 of 30 ticked looked like none). */
+  const partly = (xs: Choice[]) => { const n = takenOf(xs); return n > 0 && n < xs.length; };
   /** The choices that say the same of many plants, together: the same fields, the same value here, the same in the sheet (round 410). */
   const grouped = (xs: Choice[]): Choice[][] => {
     const by = new Map<string, Choice[]>();
@@ -510,7 +547,15 @@
   let cutShort = $state.raw<OpenImport | null>(null);
   // Once the collection is open, and once: what of it is in is counted there (round 410).
   let openAsked = false;
-  $effect(() => { if (collection.ready && !openAsked) { openAsked = true; void readOpen((k) => collection.madeByKeys(k)).then((m) => { if (!adding) cutShort = m; }); } });
+  $effect(() => { if (collection.ready && !openAsked) { openAsked = true; void readOpen((k) => collection.madeByKeys(k), (k) => collection.heldByKey(k)).then(async (m) => {
+    const c = m ? await readChoices(m.at) : null;
+    if (adding) return;
+    chosen = c;
+    cutShort = m;
+    readAgain(); // a sheet opened before the collection was
+  }); } });
+  /** The stopped import put away, done or undone: its mark, and what was chosen in its review (round 423). */
+  function endOpen() { markOpen(null); cutShort = null; chosen = null; again = null; void forgetChoices(); }
   /** Before a large import onto a device with plants, no sync and no backup in a week: Back up first (round 181; 75.6). */
   const backupFirst = $derived(plantsN >= 50 && collection.accessions.length > 0 && !sync.configured && !!backupReminder.since && (!backupReminder.since.last || Date.now() - Date.parse(backupReminder.since.last) > 7 * 86_400_000));
   /** The imported plants worked on since, once Undo is pressed and there are any: the grower says whether they stay (round 393). */
@@ -534,7 +579,7 @@
     try {
       const since = keep === 'all' || !mark ? [] : await touchedIn(mark, (x, m) => collection.touchedSince(x, m));
       if (keep === 'ask' && since.length) { touched = since; await tick(); document.getElementById('imp-undo-ask')?.focus(); return; }
-      undone = await collection.undoImport(ids.filter((id) => !since.includes(id)), mark?.places ?? result.placeIds ?? []); openSheet = null; stayed = since.length; touched = null; forgetImport(); markOpen(null); cutShort = null; status = `The import was undone: ${undone.plants} plants removed.`;
+      undone = await collection.undoImport(ids.filter((id) => !since.includes(id)), mark?.places ?? result.placeIds ?? []); openSheet = null; stayed = since.length; touched = null; forgetImport(); endOpen(); status = `The import was undone: ${undone.plants} plants removed.`;
     } catch (e) { status = `The import was not undone: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`; }
     finally { undoing = false; }
   }
@@ -579,6 +624,41 @@
     replan();
     void recheck(); // a line left out from the start had not been asked about
   }
+  /* ---- a sheet whose import was stopped, opened again (round 423; $lib/import/choices and ./finish) ---- */
+  /** What the grower chose in that import's review, while it is not done. */
+  let chosen: ImportChoices | null = null;
+  /** The choices made again in this review, for the line that says so: the lines left out then, and whether the rest is as it was. */
+  let again = $state.raw<{ lines: Array<{ key: string; line: number }>; rest: boolean } | null>(null);
+  const againRows = $derived(rows.filter((r) => again?.lines.some((x) => x.key === r.key)));
+  /** The code of the sheet or the list in hand. */
+  const codeNow = () => (mode === 'csv' ? sheetCode(sheet ?? []) : sheetCode(text.split(/\r\n|\n|\r/).map((l) => [l])));
+  function takeUp(marked: ImportRow[]) {
+    again = null;
+    if (!cutShort || !chosen) return;
+    const same = chosen.sheet === codeNow();
+    if (!same && !sameLines(marked, cutShort.keys)) return; // another sheet starts clean
+    const had = new Set(rows.filter((r) => r.drop).map((r) => r.key));
+    rows = chosenAgain(rows, chosen);
+    if (same) {
+      if (!lastWatered) lastWatered = chosen.lastWatered;
+      makePlaces = chosen.makePlaces;
+      skipPlaces = new Set(chosen.skipPlaces);
+    }
+    again = { lines: rows.filter((r) => r.drop && !had.has(r.key)).map((r) => ({ key: r.key, line: r.line })), rest: same };
+  }
+  /** Whether the review is of the sheet the stopped import was adding. */
+  const stopped = $derived(!!cutShort?.keys && (sameLines([...rows, ...doneMarked], cutShort.keys) || doneMarked.some((r) => r.importKeys?.some((k) => cutShort!.keys!.includes(k)))));
+  /** The lines that import had added, with their plants here; and those still lacking what their line gives. */
+  const landed = $derived.by(() => {
+    if (!stopped || !collection.ready) return [];
+    const here = hereKeys as Map<string, Accession>;
+    return landedOf(doneMarked, new Set(cutShort!.keys), (r) => plantsOfDone(r, (k) => here.get(k), (id) => (collection.exists('accession', id) ? collection.accession(id) : undefined)));
+  });
+  const owedN = $derived.by(() => {
+    if (!landed.length || adding) return 0;
+    const lines = collection.linesOf(new Set(landed.flatMap((x) => x.plants.map((a) => a.id))));
+    return landed.reduce((n, x) => n + x.plants.filter((a) => { const o = owedTo(x.r, a, lines.get(a.id) ?? [], lastWatered || null); return o.mother || o.lines.length > 0; }).length, 0);
+  });
   /** What each column the import reads holds, over the lines below: "Pot: 7 filled, 23 blank" (round 393). */
   const colCounts = $derived.by(() => {
     if (mode !== 'csv' || !sheet || !rows.length) return [];
@@ -644,16 +724,27 @@
     return after.watered.length || after.repotted.length || after.mothers.length ? { after } : {};
   }
   async function add() {
-    if (!plan || adding || updating || (!live.length && !fills.rows.length) || checking) return;
+    if (!plan || adding || updating || (!live.length && !fills.rows.length && !owedN) || checking) return;
     undone = null;
     waterMsg = lastWatered && lastWatered > localDate() ? `${lastWatered} is in the future.` : '';
     if (waterMsg) { document.getElementById('imp-watered')?.focus(); return; }
     adding = { done: 0, total: plantsN }; // in plants, as the button counts them
     status = `Adding ${plantsN} plant${plantsN === 1 ? '' : 's'}…`;
-    const open = plantsN && !PAGE_IN_DEMO ? { at: new Date().toISOString(), name: fileName || 'your list', done: 0, total: plantsN, keys: live.flatMap((r) => r.importKeys ?? []), ...afterOf(live) } : null;
-    // The rest of a sheet whose page was closed part way (round 410): Undo covers what that press added as well as this one.
-    const halves = !covers && cutShort?.keys && !openDone(cutShort) && doneMarked.some((r) => r.importKeys?.some((k) => cutShort!.keys!.includes(k))) ? readImport(Date.now(), (x) => !!collection.accession(x)) : null;
+    // The rest of a sheet whose page was closed part way (round 410): Undo covers what that press added as well as this one,
+    // and the spaces it made, whether or not a plant of it was in (round 423).
+    const stoppedOf = stopped; // this sheet's own, read before its mark is let go
+    const was = cutShort, wasChosen = chosen, finish = stopped ? landed : [];
+    const halves = !covers && was && stopped ? stoppedMark(was, finish.flatMap((x) => x.plants.map((a) => a.id)), readImport(Date.now(), (x) => !!collection.accession(x))) : null;
+    // Closed again, it is one import still: the plants in before are counted with these, and what they lack is looked for.
+    const inBefore = finish.reduce((n, x) => n + x.plants.length, 0), whole = [...finish.map((x) => x.r), ...live];
+    const keys = whole.flatMap((r) => r.importKeys ?? []);
+    const open: OpenImport | null = plantsN && !PAGE_IN_DEMO ? { at: new Date().toISOString(), name: fileName || 'your list', done: 0, total: keys.length, keys, ...afterOf(whole) } : null;
+    let marked: OpenImport | null = null;
+    const at0 = open?.at ?? was?.at ?? '';
+    const choice: ImportChoices = { at: at0, sheet: codeNow(), ...lineChoices(rows), lastWatered, makePlaces, skipPlaces: [...skipPlaces], paths: pathsAnswer, read: mode === 'csv' ? { header, mapping: { ...mapping }, dateOrder, extraToNotes } : null,
+      common: mode === 'paste' ? { placeId, acquired, source } : fromList ? { placeId: fromList.placeId, acquired: fromList.acquired ?? '', source: fromList.source ?? '' } : null };
     cutShort = null;
+    again = null;
     try {
       // No page goes into the example collection (a full load) while the plants are added (round sixty-three, the fix pass; R1, 2).
       const p = plan;
@@ -661,13 +752,14 @@
       // fills (they held nothing where the sheet gives something) and that nobody had worked on are noted first.
       const before = openSheet !== null && openSheet === thisSheet() ? covers : halves ? { mark: halves, plants: halves.plants.flatMap((x) => collection.accession(x) ?? []) } : null;
       const made: string[] = [];
-      const say = (n: number) => { if (open) markOpen({ ...open, done: n, places: made, ...(before ? { before: before.mark } : {}) }); };
+      const say = (n: number) => { if (open) markOpen(marked = { ...open, done: Math.min(inBefore + n, open.total - 1), places: made, ...(before ? { before: before.mark } : {}) }); };
+      if (open) await keepChoices(choice);
       say(0);
       if (!before) covers = null;
       const mine = new Set(before?.mark.plants);
-      const toFill = fills.rows.flatMap((f) => f.plants.map((a) => a.id)).filter((id) => mine.has(id));
+      const toFill = [...new Set([...fills.rows, ...finish].flatMap((f) => f.plants.map((a) => a.id)))].filter((id) => mine.has(id));
       const worked = toFill.length ? new Set(await touchedIn(before!.mark, (x, m) => collection.touchedSince(x, m))) : new Set<string>();
-      result = await keepWorking(() => commitImport(rows, checks, p, { makePlaces, skipPlaces: [...skipPlaces], fill: fills.rows, lastWatered: lastWatered || null, onPlaces: (ids) => { made.splice(0, made.length, ...ids); say(0); }, onProgress: (done, total, soFar) => {
+      result = await keepWorking(() => commitImport(rows, checks, p, { makePlaces, skipPlaces: [...skipPlaces], fill: fills.rows, finish, lastWatered: lastWatered || null, onPlaces: (ids) => { made.splice(0, made.length, ...ids); say(0); }, onProgress: (done, total, soFar) => {
         adding = { done, total };
         if (!open || done >= total) return;
         say(done);
@@ -680,7 +772,7 @@
       const ids = result.added.map((a) => a.id);
       const at = new Date().toISOString();
       const now: ImportMark = { at, until: collection.newestStamp(ids), plants: ids, places: result.placeIds ?? [] };
-      const own = result.filled?.plants ? toFill.filter((id) => !worked.has(id)) : [];
+      const own = result.filled?.plants || result.finished ? toFill.filter((id) => !worked.has(id)) : [];
       const filled: ImportPart | undefined = own.length ? { at, until: collection.newestStamp(own), plants: own } : undefined;
       covers = before ? { mark: joinImports(before.mark, now, filled), plants: [...before.plants, ...result.added] } : { mark: now, plants: result.added };
       if (covers.mark.plants.length) keepImport(covers.mark);
@@ -701,7 +793,12 @@
       result = { added: [], renumbered: [], failed: { line: null, error: collection.lastWriteError ?? (e instanceof Error ? e.message : String(e)) }, doneKeys: [], alreadyHere: [], placesMade: 0, placeIds: [], watered: null, ms: 0 };
     } finally {
       adding = null;
-      markOpen(null);
+      // Done, its mark and its choices go; not while a plant of the stopped import still lacks what the sheet gives (round
+      // 423). Another sheet's stopped import is not this one, and is said again.
+      const short = !result || result.failed || result.dated?.failed || result.mothers?.failed || result.watered?.failed;
+      const said = was && openDone(was) && !owes(missingAfter(was, (k) => collection.heldByKey(k))); // all in, and nothing owed: said once
+      if (was && (stoppedOf ? short : !said)) { cutShort = stoppedOf && marked ? { ...(marked as OpenImport), done: Math.min(collection.madeByKeys(keys).all, keys.length), offered: true } : was; chosen = stoppedOf ? choice : wasChosen; markOpen({ ...cutShort, done: 0 }); if (chosen) await keepChoices(chosen); }
+      else endOpen();
     }
     status = result?.failed ? 'The import stopped; the reason is below.' : `${result?.added.length ?? 0} plants added.`;
     await tick();
@@ -733,7 +830,7 @@
 <!-- Always in the page, so what it says is announced when it changes: a status inserted with its text often is not (round sixty-one; the accessibility review, 2). -->
 <p class="sr" role="status" id="imp-status">{status}</p>
 
-{#if cutShort}<p class="small notice" id="imp-cut-short">{openWords(cutShort, missingAfter(cutShort, (k) => collection.heldByKey(k)))}{' '}{#if openDone(cutShort)}<a href="/plants">My plants</a> has them, with Undo for a day.{:else}Open the same sheet again to finish it: the plants already in are left out, and only the rest are added.{/if} <button class="linkish" type="button" onclick={() => { markOpen(null); cutShort = null; }}>Put this away</button></p>{/if}
+{#if cutShort}{@const missing = missingAfter(cutShort, (k) => collection.heldByKey(k))}<p class="small notice" id="imp-cut-short">{openWords(cutShort, missing)}{' '}{#if openDone(cutShort)}<a href="/plants">My plants</a> has them, with Undo for a day.{#if owes(missing)}{' '}Open the same sheet again to write what is missing; nothing is written twice.{/if}{:else}Open the same sheet again to finish it: the plants already in are left out, and only the rest are added.{/if} <button class="linkish" type="button" onclick={endOpen}>Put this away</button></p>{/if}
 
 {#if result}
   <div class="cult done" id="imp-done">
@@ -745,6 +842,7 @@
       {#if result.items}<p id="imp-items">{result.items.linked ? `Linked ${result.items.linked} plant${result.items.linked === 1 ? '' : 's'} numbered as an item to the plant holding ${result.items.linked === 1 ? 'its' : 'each one\'s'} accession number.` : ''}{#if result.items.unlinked.length}{' '}Added as plants of their own, not as items: {result.items.unlinked.map((u) => `line ${u.line} (${u.no}): ${u.why}`).join('; ')}.{/if}</p>{/if}
       {#if result.mothers}{#if result.mothers.failed}<p class="bad" id="imp-mothers">The plants each line was taken from were not linked: {result.mothers.failed}. The plants stand; set it in each plant's Edit.</p>{:else}<p id="imp-mothers">{result.mothers.linked ? `Linked ${result.mothers.linked} plant${result.mothers.linked === 1 ? '' : 's'} to the plant ${result.mothers.linked === 1 ? 'it was' : 'each was'} taken from.` : ''}{#if result.mothers.unlinked.length}{' '}Not linked, since the number names no single plant here: {result.mothers.unlinked.map((u) => `line ${u.line} (${u.no})`).join(', ')}; the number is in each plant's notes.{/if}</p>{/if}{/if}
       {#if result.filled}{#if result.filled.failed}<p class="bad" id="imp-filled">The empty fields of the plants imported before were not filled: {result.filled.failed}.</p>{:else}<p id="imp-filled">Filled on plants imported before, where they held nothing: {result.filled.words}. Nothing they held was changed.</p>{/if}{/if}
+      {#if result.finished?.lines || result.finished?.mothers}{@const f = result.finished}<p id="imp-finished">{f.ids.length === 1 ? 'One plant' : `${f.ids.length} plants`} already in when the import stopped now {f.ids.length === 1 ? 'has' : 'have'} what {f.ids.length === 1 ? 'it' : 'they'} lacked from the sheet: {[f.lines ? `${f.lines} dated line${f.lines === 1 ? '' : 's'}` : '', f.mothers ? `${f.mothers} mother plant${f.mothers === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ')}.</p>{/if}
       {#if result.dated}{#if result.dated.failed}<p class="bad">The sheet's last watering and repotting lines were not recorded: {result.dated.failed}.</p>{:else}<p id="imp-dated">The sheet's last watering and repotting: {result.dated.lines} dated line{result.dated.lines === 1 ? '' : 's'} on the plants.</p>{/if}{/if}
       {#if result.watered}{#if result.watered.failed}<p class="bad">The last watering was not recorded: {result.watered.failed}. The plants stand; record it from Today or My plants.</p>{:else}<p>Last watered on {lastWatered || 'the date given'}: recorded on {result.watered.lines} plant{result.watered.lines === 1 ? '' : 's'}.</p>{/if}{/if}
       {#if result.failed}
@@ -752,7 +850,7 @@
         {:else}<p class="bad">Stopped at line {result.failed.line}: {result.failed.error}. The lines before it were added; the rest, line {result.failed.line} with them, are still in the list below.</p>{/if}
       {/if}
       {#if !result.failed && laterN && sheet}<p id="imp-next-pass">{laterN === 1 ? 'One more line' : `${laterN} more lines`} of {fileName} {laterN === 1 ? 'is' : 'are'} still to come: <button class="linkish" type="button" onclick={() => review()}>check the next {laterN > MAX_ROWS ? MAX_ROWS : laterN}</button>.</p>{/if}
-      {#if undone}<p id="imp-undone">Undone: {undone.plants === 1 ? '1 plant' : `${undone.plants} plants`} removed{undone.places ? ` and ${undone.places === 1 ? '1 space' : `${undone.places} spaces`}` : ''}. {undone.plants ? 'Each is under No longer held, Removed, if you want one back. ' : ''}{#if undone.plants}<a href="/plants/gone#gone-removed">See what was removed</a>.{' '}{/if}{#if undone.kept.length}{undone.kept.join(', ')} {undone.kept.length === 1 ? 'stays: something else is in it' : 'stay: something else is in them'}.{' '}{/if}{#if stayed}{stayed === 1 ? '1 plant' : `${stayed} plants`} worked on since the import {stayed === 1 ? 'stays' : 'stay'}.{' '}{/if}The numbers given are not given again.</p>
+      {#if undone}<p id="imp-undone">Undone: {undone.plants === 1 ? '1 plant' : `${undone.plants} plants`} removed{undone.places ? ` and ${undone.places === 1 ? '1 space' : `${undone.places} spaces`}` : ''}. {undone.plants ? 'Each is under No longer held, Removed, if you want one back. ' : ''}{#if undone.plants}<a href="/plants/gone#gone-removed">See what was removed</a>.{' '}{/if}{#if undone.kept.length || undone.changed}{keptWords(undone.kept, undone.changed)}{' '}{/if}{#if stayed}{stayed === 1 ? '1 plant' : `${stayed} plants`} worked on since the import {stayed === 1 ? 'stays' : 'stay'}.{' '}{/if}The numbers given are not given again.</p>
       {:else}
       <p><a class="btn pri" href="/plants">{undone ? 'My plants' : 'See them on My plants'}</a> {#if result.added.length && !undone}<a class="btn" href="/labels?acc={result.added.map((a) => a.id).join(',')}">Labels for these</a>{/if} {#if undoN && !undone}<button class="btn" type="button" id="imp-undo" onclick={() => undoImport()} aria-disabled={undoing}>Undo this import</button>{/if}</p>
       {#if touched}{@const rest = undoN - touched.length}<p class="small notice" id="imp-undo-ask" tabindex="-1">{touchedWords((covers?.plants ?? []).filter((a) => touched?.includes(a.id)).map(accNo))} Undo would remove {touched.length === 1 ? 'it' : 'them'} too. {#if rest}<button class="btn small" type="button" id="imp-undo-keep" onclick={() => undoImport('keep')} aria-disabled={undoing}>Keep {touched.length === 1 ? 'it' : 'those'}, remove the other {rest}</button> {/if}<button class="btn small" type="button" id="imp-undo-all" onclick={() => undoImport('all')} aria-disabled={undoing}>Remove all {undoN}</button> <button class="linkish" type="button" onclick={() => (touched = null)}>Leave the import as it is</button></p>{/if}
@@ -871,6 +969,8 @@
     </p>
     {#if removedHere.length}<p class="small notice" id="imp-removed">{removedHere.length === 1 ? 'One plant' : `${removedHere.length} plants`} in this sheet {removedHere.length === 1 ? 'was' : 'were'} removed here: {removedHere.slice(0, 6).map(accNo).join(', ')}{removedHere.length > 6 ? ', …' : ''}. {removedHere.length === 1 ? 'It stays' : 'They stay'} removed unless you want {removedHere.length === 1 ? 'it' : 'them'} back. <button class="linkish" type="button" id="imp-bring-back" onclick={bringBack} aria-disabled={bringing}>Bring {removedHere.length === 1 ? 'it' : `all ${removedHere.length}`} back</button></p>{/if}
     {#if broughtBack}<p class="small notice" id="imp-back" tabindex="-1">{broughtBack}</p>{/if}
+    {#if again && (againRows.length || again.rest)}{@const n = againRows.length}{@const out = againRows.some((r) => r.drop)}<p class="small notice" id="imp-again">{#if n}{out ? `${n === 1 ? 'One line' : `${n} lines`} you left out before the import stopped ${n === 1 ? 'is' : 'are'} left out again` : `${n === 1 ? 'One line' : `${n} lines`} you had left out ${n === 1 ? 'is' : 'are'} taken in`}: {n === 1 ? 'line' : 'lines'} {againRows.slice(0, 12).map((r) => r.line).join(', ')}{n > 12 ? ', …' : ''}. <button class="linkish" type="button" id="imp-again-in" onclick={() => dropAll(againRows, !out)}>{out ? `Take ${n === 1 ? 'it' : 'them'} back in` : `Leave ${n === 1 ? 'it' : 'them'} out`}</button>{#if again.rest}{' '}Your other choices for this sheet are as you made them.{/if}{:else}Your choices for this sheet are as you made them before the import stopped.{/if}</p>{/if}
+    {#if owedN}<p class="small notice" id="imp-owed">{owedN === 1 ? 'One plant' : `${owedN} plants`} already in {owedN === 1 ? 'lacks' : 'lack'} a watering, a repotting or a mother plant this sheet gives: the import stopped before it was written. {plantsN ? 'It is written as the plants are added' : 'Write it below'}.</p>{/if}
     {#if rereadMsg}<p class="small notice" id="imp-reread">{rereadMsg}</p>{/if}
     {#if alreadyRows.length}
       {@const said = update && offerUpdate ? alreadySaid(alreadyRows, update) : { words: [], rest: alreadyRows }}
@@ -904,11 +1004,11 @@
         <div class="updpick" role="group" aria-labelledby="{id}-h">
           <p class="small updlab" id="{id}-h">{label}</p>
           <p class="small muted">{why}</p>
-          {#if groups.length > 1}<label class="small check"><input type="checkbox" id="{id}-all" checked={list.every((c) => take.has(c.key))} onchange={(e) => tick1(list.map((c) => c.key), e.currentTarget.checked)} /> {all}</label>{/if}
-          {#snippet one(c: Choice, vals: boolean)}<label class="check"><input type="checkbox" checked={take.has(c.key)} onchange={(e) => tick1([c.key], e.currentTarget.checked)} /> <span><b class="mono">{c.no}</b> <i>{c.name}</i>{#if vals}: {@render values(c)}{/if}</span></label>{/snippet}
+          {#if groups.length > 1}<label class="small check"><input type="checkbox" id="{id}-all" checked={list.every((c) => take.has(c.key))} indeterminate={partly(list)} onchange={(e) => tick1(list.map((c) => c.key), e.currentTarget)} /> {all}</label>{/if}
+          {#snippet one(c: Choice, vals: boolean)}<label class="check"><input type="checkbox" checked={take.has(c.key)} onchange={(e) => tick1([c.key], e.currentTarget)} /> <span><b class="mono">{c.no}</b> <i>{c.name}</i>{#if vals}: {@render values(c)}{/if}</span></label>{/snippet}
           {#snippet picks()}{#each groups as g (g[0].key)}<li>{#if g.length === 1}{@render one(g[0], true)}{:else}
             <!-- The same field and the same two values on many plants are one line and one tick (round 410): 119 plants moved to one bench were 119 lines. -->
-            <label class="check"><input type="checkbox" checked={g.every((c) => take.has(c.key))} onchange={(e) => tick1(g.map((c) => c.key), e.currentTarget.checked)} /> <span><b>{plantsWord(g.length)}</b>: {@render values(g[0])}</span></label>
+            <label class="check"><input type="checkbox" checked={g.every((c) => take.has(c.key))} indeterminate={partly(g)} onchange={(e) => tick1(g.map((c) => c.key), e.currentTarget)} /> <span><b>{plantsWord(g.length)}</b>: {@render values(g[0])}</span></label>
             <details class="updfold"><summary class="small">Which {g.length}, one by one</summary><ul>{#each g as c (c.key)}<li>{@render one(c, false)}</li>{/each}</ul></details>{/if}</li>{/each}{/snippet}
           {#if groups.length > 5}<details class="updfold" {id}><summary class="small">{list.length} of them, one by one</summary><ul class="upd small">{@render picks()}</ul></details>
           {:else}<ul class="upd small" {id}>{@render picks()}</ul>{/if}
@@ -918,6 +1018,10 @@
       <section class="updbox" id="imp-update" aria-labelledby="imp-update-h">
         <h3 id="imp-update-h">Plants you already have</h3>
         {#if update.changed.length || update.same}<p class="small" id="imp-update-sum">{update.changed.length ? `${plantsWord(update.changed.length)} you have ${update.changed.length === 1 ? 'differs' : 'differ'} from this sheet, matched by your collection number. Nothing changes on ${update.changed.length === 1 ? 'it' : 'them'} until you press Update.${plantsN ? ` The ${plantsN === 1 ? 'new plant below is' : 'new plants below are'} added separately.` : ''}` : ''}{update.same ? `${update.changed.length ? ' ' : ''}${plantsWord(update.same)} ${update.same === 1 ? 'is' : 'are'} already the same.` : ''}</p>{/if}
+        <!-- Round 423: where the sheet changes nothing until a box is ticked, the choices come first. The first tick put the list
+             and its button in over them, and on a phone the next box went off the screen. -->
+        {#if update.first}{@render what()}{@render picks2()}{:else}{@render picks2()}{@render what()}{/if}
+        {#snippet what()}
         {#if update.changed.length}
           {@render fold('imp-update-list', update.changed.length, `What changes on ${update.changed.length === 1 ? 'the plant' : `the ${update.changed.length} plants`}`, changes)}
           <p class="small muted" id="imp-update-rule">A blank cell clears nothing you have not ticked. The number, name, status, log, photographs and papers of a plant are not changed.{update.makes.length ? ` New ${update.makes.length === 1 ? 'space' : 'spaces'} made for them: ${update.makes.map((p) => p.join(' › ')).join(', ')}.` : ''}</p>
@@ -926,9 +1030,12 @@
              a tick below changes the words and moves nothing. The ticks start unticked: the newer fact is the grower's. -->
         {#if update.changed.length && update.kept.length}{@const over = takenOf(update.kept)}{@const all = update.kept.length}<p class="small" id="imp-update-over">{#if over}<b>{over === all ? '' : `${over} of the `}{all === 1 ? 'The one value' : `${over === all ? 'All ' : ''}${all} values`} you changed here since the import will be replaced by the sheet’s.</b> Choose below.{:else}{all === 1 ? 'The one value' : `The ${all} values`} you changed here since the import {all === 1 ? 'stays as it is' : 'stay as they are'}. Choose below to take the sheet’s.{/if}</p>{/if}
         {#if update.changed.length}<button class="btn" class:pri={!plantsN && !fills.rows.length} type="button" id="imp-update-go" onclick={updatePlants} aria-disabled={updating || !!adding || checking}>{updating ? 'Updating…' : `Update ${plantsWord(update.changed.length)}`}</button>{/if}
+        {/snippet}
+        {#snippet picks2()}
         <!-- What the grower may choose, after what the sheet changes and its button (round 410): the lists stood before both. -->
         {#if update.kept.length}{@render choices('imp-update-kept', update.kept, takenOf(update.kept) ? `Changed here since the import: ${update.kept.length - takenOf(update.kept)} kept, ${takenOf(update.kept)} replaced by the sheet’s` : `Changed here since the import, so kept: ${update.kept.length}`, 'What you do not tick stays as it is here. Tick one to take the sheet’s value instead.', 'Take the sheet’s value for all of them')}{/if}
         {#if update.blanks.length}{@render choices('imp-update-blank', update.blanks, `Filled here, blank in your sheet: ${takenOf(update.blanks) ? `${update.blanks.length - takenOf(update.blanks)} kept, ${takenOf(update.blanks)} cleared` : update.blanks.length}`, 'An import before 24 December 2026 could copy these from another line of its sheet. Tick what is not that plant’s, to clear it.', 'Clear all of them')}{/if}
+        {/snippet}
         {#if update.left.length && !checking}{@render fold('imp-update-not', update.left.length, `Not updated: ${update.left.length === 1 ? '1 number' : `${update.left.length} numbers`}`, leaves)}{/if}
       </section>
     {/if}
@@ -989,8 +1096,8 @@
         <li class="rvrow none">{rows.length ? 'No line needs you: every name matched and every value was read.' : `Nothing is left to add: every line of this sheet is here already${removedHere.length ? ', or was removed here' : ''}.`}</li>
       {/each}
     </ol>
-    {#if adding || plantsN || fills.rows.length}<div class="addbar">
-      <button class="btn pri" type="button" id="imp-add" onclick={add} aria-disabled={!!adding || (!plantsN && !fills.rows.length) || checking}>{adding ? `Adding ${adding.done} of ${adding.total} plants…` : plantsN || !fills.rows.length ? `Add ${plantsN} plant${plantsN === 1 ? '' : 's'}${madeN ? ` and ${madeN} space${madeN === 1 ? '' : 's'}` : ''}` : `Fill ${fills.each.length} plant${fills.each.length === 1 ? '' : 's'} imported before`}</button>
+    {#if adding || plantsN || fills.rows.length || owedN}<div class="addbar">
+      <button class="btn pri" type="button" id="imp-add" onclick={add} aria-disabled={!!adding || (!plantsN && !fills.rows.length && !owedN) || checking}>{adding ? `Adding ${adding.done} of ${adding.total} plants…` : !plantsN && owedN ? `Finish ${owedN === 1 ? '1 plant' : `${owedN} plants`} already in` : plantsN || !fills.rows.length ? `Add ${plantsN} plant${plantsN === 1 ? '' : 's'}${madeN ? ` and ${madeN} space${madeN === 1 ? '' : 's'}` : ''}` : `Fill ${fills.each.length} plant${fills.each.length === 1 ? '' : 's'} imported before`}</button>
       <span class="small muted">Each gets the number shown{[...plan.byRow.values()].some((x) => x.kept) ? ': its own from the sheet when free, else the next free one' : ''}.{adding ? ' Keep this page open until it is done.' : ''}{#if collection.ready && !collection.accessions.length && !sync.configured && !adding}{' '}<span id="imp-keep-local">{KEEP_SHORT} A browser can lose what it holds, so <a href="/backup">back up</a> after.</span>{/if}</span>
     </div>{/if}
   </section>

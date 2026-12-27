@@ -19,8 +19,10 @@ export const SEAL_META = 'seal';
 export const SEALING_META = 'sealing';
 /** What a corrected sheet's update changed, kept a day for its Undo (round 401; `$lib/import/update`): the plants' own values, so sealed. */
 export const LAST_UPDATE_META = 'lastUpdate';
+/** What the grower chose for a sheet whose import is not done (round 423; `$lib/import/choices`): names and spaces of theirs, so sealed. */
+export const IMPORT_CHOICES_META = 'importChoices';
 /** The meta records sealed with the rest: the sync record holds the sync key. */
-export const SEALED_META = new Set(['sync', LAST_UPDATE_META]);
+export const SEALED_META = new Set(['sync', LAST_UPDATE_META, IMPORT_CHOICES_META]);
 /** PBKDF2's rounds for the passcode's wrap: the lock's own (lock.svelte.ts, `ROUNDS`). */
 export const WRAP_ROUNDS = 600_000;
 /** The shortest passcode the collection is encrypted under (D8). */
