@@ -49,6 +49,8 @@
   /** Growing plants here whose own growing months fall in the months their space keeps dry (round 181; 75.5): stated, with the months, no advice. */
   const dryClash = $derived(deep.filter((a) => a.status === 'growing' && a.locationId).map((a) => ({ a, months: growsWhenDry(seasonOf(a), collection.conditions(a.locationId!).dryMonths) })).filter((x) => x.months.length && seasonOf(x.a)));
   const cond = $derived(collection.conditions(id));
+  /** The space is under glass, its own or that of the nearest space above it that says: a bench in a greenhouse read "outdoors" (round 426). */
+  const glass = $derived(/^(?:greenhouse|coldframe)$/.test(path.slice().reverse().find((l) => /^(?:greenhouse|coldframe|windowsill|garden|outdoor)$/.test(l.type ?? ''))?.type ?? ''));
   const today = () => localDate(); // read when the action runs, not when the page loaded (round twenty-four, 2)
   $effect(() => {
     if (loc) setCrumb([{ label: 'Spaces', href: '/places' }, ...path.slice(0, -1).map((p) => ({ label: p.name, href: `/places/${p.id}` })), { label: loc.name }]);
@@ -415,7 +417,7 @@
       <h1 class="q" style="margin: 0">{loc.name}</h1>
       <!-- Round 260 (the UX hand-off's 94.8): no line of the rules under the name and no "held at" chip: the three tiles
            below say the coldest, the watering and the dry months once each. Lists of spaces keep their one-line summary. -->
-      <p class="vern">{LOCATION_KINDS.find((k) => k.k === loc.type)?.label ?? 'Space'}{path.length > 1 ? ' inside ' + path.slice(0, -1).map((p) => p.name).join(' › ') : ''} · {plural(deep.length, 'growing plant')}{kids.length ? ` in ${plural(collection.subtree(id).length, 'space')}` : ''}{#if cond.indoor != null}{' · '}{cond.indoor ? 'indoors' : loc.type === 'greenhouse' || loc.type === 'coldframe' ? 'under glass, follows the weather' : 'outdoors'}{/if}</p>
+      <p class="vern">{LOCATION_KINDS.find((k) => k.k === loc.type)?.label ?? 'Space'}{path.length > 1 ? ' inside ' + path.slice(0, -1).map((p) => p.name).join(' › ') : ''} · {plural(deep.length, 'growing plant')}{kids.length ? ` in ${plural(collection.subtree(id).length, 'space')}` : ''}{#if cond.indoor != null}{' · '}{cond.indoor ? 'indoors' : glass ? `under glass${cond.floorHeld ? '' : ', follows the weather'}` : 'outdoors'}{/if}</p>
       {#if dli != null || (watchable && effectiveRisk) || (unseen && deep.length) || dueHere}
       <div class="pills">
         {#if dli != null}<span class="pill w">DLI {dli.toFixed(0)}</span>{/if}

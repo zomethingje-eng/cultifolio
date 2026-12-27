@@ -92,7 +92,7 @@ describe('a plural in a phrase (review-c 2)', () => {
     // Always a start of the word typed, so the singular's key files hold every species the word's own hold.
     for (const w of ['hens', 'chicks', 'bushes', 'lilies', 'tomatoes', 'boxes', 'pearls']) expect(w.startsWith(singularStart(w)!)).toBe(true);
     expect(readStart('hens', ['hens', 'and', 'chicks'])).toBe('hen');
-    expect(readStart('hens', ['hens'])).toBe('hens'); // one word alone is answered as typed
+    expect(readStart('hens', ['hens'])).toBe('hens'); // one word alone: its singular's keys are read beside it (round 426)
   });
 
   it('"hens and chicks" finds the Sempervivums, through the key files as through the whole index', async () => {
@@ -107,9 +107,10 @@ describe('a plural in a phrase (review-c 2)', () => {
     expect(same(files.body)).toBe(same(w.body));
   });
 
-  it('a scientific name is never read as a plural, and one word alone is as typed', () => {
+  // One word alone was answered as typed until round 426, and "roses" found an echeveria alone: it is read as its singular too.
+  it('a scientific name is never read as a plural, and one word alone is as its singular, its own names kept', () => {
     const p = prepare(IDX);
-    expect(search(p, 'hens').map((h) => h.name)).toEqual(['Echeveria lilacina']);
+    expect(search(p, 'hens').map((h) => h.name)).toEqual(expect.arrayContaining(['Sempervivum tectorum', 'Echeveria lilacina']));
     expect(rankedWords('Lithops lesliei')).toEqual(['lithops', 'lesliei']);
   });
 });

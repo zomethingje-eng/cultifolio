@@ -43,6 +43,9 @@ export const SAMPLE: P[] = [
 /** Seedlings potted up from the sample's seed batch: with the ten above, twelve plants. */
 export const POTTED = 2;
 
+/** The months Bench 1 is kept dry. */
+const DRY = [12, 1, 2];
+
 const ago = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return localDate(d); };
 /**
  * The day the example's history is counted back from (round 136, the owner's decision 3 of 28 November 2026): its plants'
@@ -67,8 +70,10 @@ export function sampleRecords(scheme: NumberingScheme, wall: number = Date.now()
   const recs: Rec[] = [];
   const events: Array<Omit<PlantEvent, 'id'>> = [];
   const place = (l: Omit<Location, 'id'>) => { const r = { ...l, id: id('l') }; recs.push({ kind: 'location', id: r.id, fields: r as unknown as Record<string, unknown> }); return r.id; };
-  const gh = place({ name: 'Greenhouse', type: 'greenhouse', indoor: false, floorC: 5, floorHeld: true, waterDays: 10, dryMonths: [12, 1, 2] });
-  const b1 = place({ name: 'Bench 1', type: 'bench', parentId: gh, sort: 1, notes: 'The cacti, in full sun.' });
+  const gh = place({ name: 'Greenhouse', type: 'greenhouse', indoor: false, floorC: 5, floorHeld: true, waterDays: 10 });
+  // Round 426: the dry months are Bench 1's, where the cacti are. Set on the greenhouse they held for Bench 2's winter-growers
+  // too, and every plant in it was watered in December in a space kept dry then.
+  const b1 = place({ name: 'Bench 1', type: 'bench', parentId: gh, dryMonths: DRY, sort: 1, notes: 'The cacti, in full sun.' });
   const b2 = place({ name: 'Bench 2', type: 'bench', parentId: gh, waterDays: 14, sort: 2, notes: 'The winter-growers and the mesembs.' });
   const win = place({ name: 'Kitchen windowsill', type: 'windowsill', indoor: true, waterDays: 7, dryMonths: [] });
   const where: Record<Spot, string> = { b1, b2, win };
@@ -85,15 +90,21 @@ export function sampleRecords(scheme: NumberingScheme, wall: number = Date.now()
     made.push(a);
     events.push({ acc: a.id, d: acquired, t: 'acquire', note: sourceFrom ? `from ${sourceFrom}` : null });
   }
+  made[9].knownAs = 'Jade plant'; // the reference's everyday name for Crassula ovata, so "jade" finds it (round 426)
   made[3].notes = 'Bought as a seedling; the eight ribs are clear now.';
   const line = (i: number, t: EventType, d: number, extra: Partial<PlantEvent> = {}) => events.push({ acc: made[i].id, d: ago(d), t, ...extra });
-  // Waterings over the last weeks: each plant's last one, and the rhythm's worth before it.
+  // Waterings over the last weeks: each plant's last one, and three before it, its rhythm apart. None in a month its bench is
+  // kept dry (round 426), whatever the day the example is opened: Bench 1's go back to November from December on.
   SAMPLE.forEach(([, , , spot, days, , watered, own], i) => {
     if (watered == null) return;
     const every = own ?? (spot === 'b1' ? 10 : spot === 'b2' ? 14 : 7);
-    for (let d = watered; d <= Math.min(days - 1, watered + every * 3); d += every) line(i, 'water', d);
+    for (let d = watered, n = 0; n < 4 && d < days; d += every) {
+      if (spot === 'b1' && DRY.includes(Number(ago(d).slice(5, 7)))) continue;
+      line(i, 'water', d);
+      n++;
+    }
   });
-  line(0, 'repot', 40, { note: 'into a 12 cm clay pot', measures: { pot: 120 } });
+  line(0, 'repot', 40, { note: 'into a clay pot', measures: { pot: 120 } });
   line(2, 'flower', 1, { note: 'Pink, three open.' });
   line(7, 'flower', 70);
   line(4, 'measure', 20, { measures: { h: 38, spread: 210 } });

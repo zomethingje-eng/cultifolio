@@ -738,7 +738,7 @@ device.json          the exporting device's settings { site: { lat, lon, name?, 
     <li>The update can be undone from its own page, and from My plants for a day. Every value goes back as it was. A plant edited since is left as it is, and named.</li>
     <li>A line with no number whose name, date acquired and source match a plant an earlier import added from a line this sheet no longer has looks already imported, changed. A date or source the plant lacks and the line gives matches too. The line is said, and left out unless you add it.</li>
     <li>The review before anything is saved says each.</li>
-    <li>My plants' Newest first orders numbers with their digits read as numbers (A95, A94, A77, A9). A search that is a plant's whole number lists that plant first.</li>
+    <li>My plants' Highest number reads a number's digits as one number (A95, A94, A77, A9). A search that is a plant's whole number lists that plant first.</li>
     <li>The numbers shown in the review are the numbers given. The import gives each plant its number, and a number another tab takes meanwhile is replaced by the next free one, said.</li>
     <li>One import is written at a time in this browser. Before writing, it reads what other tabs wrote, leaves out every plant whose import key is already here, and names the lines imported elsewhere. So a sheet imported in two tabs adds each plant once.</li>
     <li>2,000 lines are read at a time, the lines already here not counted. The page then offers the next lines of the same file, and a line you dropped in an earlier pass stays dropped, left out and counted.</li>

@@ -55,7 +55,7 @@
  */
 import { words, entryWords, type Wordy } from './postings';
 import { rankOfWord } from './names';
-import { prepare, search, hasExact, readingHits, rankedWords, wholeReading, wholeHits, cultivarShape, typedOf, searchGenera, readStart, closedEnd, CLOSED_MIN, RANK_MARKERS, type Searchable, type Prepared } from './search';
+import { prepare, search, hasExact, readingHits, rankedWords, wholeReading, wholeHits, cultivarShape, typedOf, searchGenera, readStart, singulars, singularRead, closedEnd, CLOSED_MIN, RANK_MARKERS, type Searchable, type Prepared } from './search';
 
 /** A key with more entries than this is heavy: its file would be the size of a large part of the reference. */
 export const SEARCH_CAP = 2000;
@@ -361,7 +361,7 @@ export interface SearchReader<T> {
 export function searchDirsOfQuery(q: string, dirs: number): string[] {
   const qs = rankedWords(q);
   const out = new Set<string>(['top']);
-  for (const w of qs) if (w.length > 2) out.add(searchDirOf(w.slice(0, 3), dirs));
+  for (const w of qs.length === 1 ? [...qs, ...singulars(qs[0])] : qs) if (w.length > 2) out.add(searchDirOf(w.slice(0, 3), dirs));
   if (qs.length >= 2) out.add(searchDirOf(`@${qs[0]}`, dirs));
   return [...out];
 }
@@ -562,19 +562,44 @@ async function searchFromFilesOnce<T>(r: SearchReader<T>, q: string, n: number, 
   // cap" read "turk" (turkestanica, turkmenica, ...) and "cap" (capensis, ...), both too common, and answered nothing,
   // where "turks" alone is light and holds "Turk's-cap" (Malvaviscus arboreus). A name holding only the singular is then
   // not among the candidates; before, nothing was.
-  const exact = lightest(await Promise.all(held.map((w) => exactBound(readStart(w, qs)))))
+  // Round 426: one plural is read as its singular (`singularRead`), so its candidates are the singular's and its own; the
+  // plural's own keys are read beside them only where the singular does not begin it ("lilies", "lily").
+  const ones = qs.length === 1 && !(await genera).has(qs[0]) ? singulars(qs[0]) : [];
+  let plural: Bound | null = null, common: string[] = [];
+  if (ones.length) {
+    const own = await exactBound(qs[0]);
+    if (own.kind !== 'heavy') {
+      const its = await Promise.all(ones.map(async (s) => ({ s, b: await exactBound(s) })));
+      common = its.filter((x) => x.b.kind === 'heavy').map((x) => x.s);
+      const light = its.filter((x) => x.b.kind === 'light');
+      plural = union([...(light.some((x) => qs[0].startsWith(x.s)) ? [] : [own]), ...light.map((x) => x.b)]);
+    }
+  }
+  const exact = plural ?? lightest(await Promise.all(held.map((w) => exactBound(readStart(w, qs)))))
     ?? (held.some((w) => readStart(w, qs) !== w) ? lightest(await Promise.all(held.map((w) => exactBound(w)))) : null);
   if (exact) {
     // Kew's older names are reached only as a name typed, its genus the query's first word (`kewTyped`; round eighty).
-    const cands = await read(exact, Infinity, qs.length >= 2 ? qs[0] : undefined, trailing ? undefined : await closedUp(qs, await genera, exact.kind === 'none'));
+    const closed = trailing ? [] : [await closedUp(qs, await genera, exact.kind === 'none'), ...(await Promise.all((plural ? ones : []).map(async (s) => closedUp([s], await genera, false))))].filter((x) => !!x);
+    const cands = await read(exact, Infinity, qs.length >= 2 ? qs[0] : undefined, closed.length ? { files: [...new Set(closed.flatMap((x) => x.files))], is: (d) => closed.some((x) => x.is(d)) } : undefined);
     // One word no name begins with, though a key on the way to it has a file: the names that begin with a word of two letters too.
-    if (qs.length === 1 && exact.kind !== 'none' && qs[0].length >= CLOSED_MIN && !cands.some((c) => entryWords(c).some((w) => w.startsWith(qs[0])))) {
+    if (qs.length === 1 && exact.kind !== 'none' && !(plural && singularRead(prepare(cands, await genera), qs)) && qs[0].length >= CLOSED_MIN && !cands.some((c) => entryWords(c).some((w) => w.startsWith(qs[0])))) {
       const had = new Set(cands.map((c) => c.at));
       cands.push(...(await read({ kind: 'none' }, Infinity, undefined, await closedUp(qs, await genera, true))).filter((c) => !had.has(c.at)));
       cands.sort((a, b) => a.at - b.at);
     }
     if (await rank(cands)) return { stop: true };
     const pe = prepare(cands, await genera);
+    // A singular too common to list ("orchids"): the answers the build kept for it, where the plural is read as it.
+    for (const s of common) {
+      const b = await exactBound(s), had = singularRead(pe, qs);
+      if (b.kind !== 'heavy' || !b.answers || (had && ones.indexOf(had) < ones.indexOf(s))) continue;
+      reads++;
+      const a = await r.answers(b.answers);
+      const list = await show(a.a.slice(at, at + n));
+      const total = typeof a.n === 'number' && a.n >= a.a.length ? a.n : undefined;
+      const first = at ? await show(a.a.slice(0, n)) : list;
+      if (singularRead([...pe, ...prepare(first as Array<T & Searchable>, await genera)], qs) === s) return done({ hits: list, ...(total !== undefined ? { total } : {}), ...(total === undefined || total > a.a.length ? { kept: a.a.length } : {}) });
+    }
     if (hasExact(pe, q)) return done(await hitsOf(search(pe, q)));
     // Nothing matches as typed: the near pass, as `search` runs it, only for a word of four letters or more.
     if (!qs.some((x) => x.length >= 4)) return done({ hits: [], total: 0 });

@@ -9,7 +9,7 @@
  */
 import { slugify, withoutSign } from '$core/names';
 import { regionsTyped } from '$core/region-names';
-import { nearestGenus } from '$core/search';
+import { nearestGenus, singulars } from '$core/search';
 import { nameOrder } from './order';
 import { queryString, wholeCounts, countIn, facetsOf, EMPTY, GENUS_PAGE_MIN, type Prepared } from './engine';
 import { GROUPS, GROUP_SLUG, groupTitle, groupsTyped, LIFE_WORD } from './habitat-filters';
@@ -56,9 +56,55 @@ function taxa(p: Prepared) {
   return x;
 }
 
+/** A genus's name typed in the plural ("aloes", "crocuses") as the genus, where the word is no genus itself (round 426). */
+function genusAs(p: Prepared, word: string): string {
+  const T = taxa(p), f = fold(word);
+  return T.genera.includes(f) ? word : singulars(f).find((s) => T.genera.includes(s)) ?? word;
+}
+
+/**
+ * The genera an everyday name is the name of (round 426; the outside review: "rose" did not offer Rosa, nor "lily" Lilium),
+ * read from the names the pages are headed by and from nothing else. A genus is offered where at least `least` of its
+ * headlines end with the words typed, more than half of those it has, and 15% (`ofWord`) of all the headlines that end with
+ * them or more; of the genera that pass, one with a third as many as the most or more, and as often recorded in cultivation,
+ * in those species, as half the most recorded or more. "Rose" ends 69 of the 76 headlines of Rosa. "Cherry" ends 49 of 100 of
+ * Prunus, so it is not offered; "daisy" is no one genus's word; "palm" ends all 11 of Phoenix, of 273 that it ends. A word
+ * for plants or a part of any (`ANY_PLANT`) offers none: "plant" ends 47 of the 48 of Nepenthes, "pitcher plant".
+ */
+export const GENUS_WORD = { least: 5, share: 0.5, ofWord: 0.15, ofMost: 1 / 3, grown: 0.5, rows: 3 } as const;
+const ANY_PLANT = /^(?:plant|wort|weed|root|tree|bush|shrub|grass|flower|leaf|bill|ear|star|glory)s?$/i;
+export function generaNamed(p: Prepared, text: string): Array<{ i: number; n: number; word: string }> {
+  const typed = text.toLowerCase().replace(/[’‘`ʼ]/g, "'").trim();
+  if (fold(typed).length < 3 || genusAs(p, typed) !== typed || taxa(p).genera.includes(fold(typed))) return [];
+  if (ANY_PLANT.test(typed)) return [];
+  const last = typed.split(' ').at(-1)!, before = typed.slice(0, typed.length - last.length);
+  let best: { word: string; all: number; rows: Array<{ i: number; n: number; grown: number }> } | null = null;
+  for (const word of [typed, ...singulars(last).map((s) => before + s)]) {
+    const headed = new Map<number, number>(), ends = new Map<number, { n: number; grown: number }>();
+    let all = 0;
+    const z = word.charCodeAt(word.length - 1), Z = word.toUpperCase().charCodeAt(word.length - 1);
+    for (let i = 0; i < p.t.n; i++) {
+      const c = p.t.common[i];
+      if (!c) continue;
+      const g = p.genus[i];
+      headed.set(g, (headed.get(g) ?? 0) + 1);
+      const e = c.charCodeAt(c.length - 1), at = c.length - word.length;
+      if ((e !== z && e !== Z) || at < 0 || (at > 0 && !/[\s-]/.test(c[at - 1])) || c.slice(at).toLowerCase() !== word) continue;
+      all++;
+      const x = ends.get(g) ?? { n: 0, grown: 0 };
+      ends.set(g, { n: x.n + 1, grown: x.grown + Math.max(0, p.t.grown[i]) });
+    }
+    const rows = [...ends].filter(([g, x]) => x.n >= GENUS_WORD.least && x.n > GENUS_WORD.share * headed.get(g)!).map(([i, x]) => ({ i, ...x }));
+    if (rows.length) { best = { word, all, rows }; break; }
+  }
+  if (!best) return [];
+  const most = Math.max(...best.rows.map((x) => x.n)), grown = Math.max(...best.rows.map((x) => x.grown));
+  return best.rows.filter((x) => x.n >= GENUS_WORD.ofWord * best!.all && x.n >= GENUS_WORD.ofMost * most && x.grown >= GENUS_WORD.grown * grown).sort((a, b) => b.n - a.n || b.grown - a.grown).slice(0, GENUS_WORD.rows).map(({ i, n }) => ({ i, n, word: best!.word }));
+}
+
 interface Taxon { kind: 'genus' | 'family'; name: string; slug: string; n: number; family?: string; near?: true }
 function taxaOf(p: Prepared, word: string, counts: Int32Array, w: ReturnType<typeof wholeCounts>, noGuess = false): Taxon[] {
-  const f = fold(word);
+  const as = genusAs(p, word), f = fold(as);
   if (f.length < 2 || /\s/.test(word.trim())) return [];
   const T = taxa(p);
   const genera: Array<{ g: string; i: number }> = [];
@@ -221,11 +267,16 @@ export function suggest(p: Prepared, q: string, max = MAX): Suggestion[] {
     }
   }
   // A genus spelt exactly as typed stays first ("Aloe"); else an exact place leads the genera that only begin so.
-  const genusExact = one.some((tx) => fold(tx.name) === fold(text));
+  const genusExact = one.some((tx) => fold(tx.name) === fold(genusAs(p, text)));
   // Round 202: a group or Kew's word named whole comes before the genera that only begin with its letters
   // ("carnivorous" before Carnegiea); a genus spelt as typed stays first.
   const kindOut = kindRows(p, text);
   if (!genusExact) out.push(...kindOut);
+  // Round 426: the genera the words are the everyday name of, unless a plant group is named so ("fern"), or a place.
+  if (!genusExact && !exactPlace && !kindOut.length) for (const { i, n, word } of generaNamed(p, text)) {
+    const name = p.genera[i], family = w.genusFamily[i];
+    out.push({ kind: 'genus', label: name, sci: name, sub: `genus${family ? ` · ${family}` : ''} · ${fmt(counts[i])} species, ${fmt(n)} of them named “… ${word}”`, href: `/genus/${slugify(name)}`, n: counts[i] });
+  }
   out.push(...(exactPlace && !genusExact ? [...placeOut, ...taxonRows] : [...taxonRows, ...placeOut]));
   if (genusExact) out.push(...kindOut);
   const seen = new Set<string>();
