@@ -6,7 +6,7 @@
  */
 import { SEASON_HEAD } from '$core/season-key';
 import type { ViewItem as Item } from './view';
-import { coldLines } from '$core/low-note';
+import { coldLines, coldShort } from '$core/low-note';
 import { rainTail } from '$core/rain-note';
 
 export interface RunWords {
@@ -26,11 +26,20 @@ export function rowAbout(it: Pick<Item, 'common' | 'family' | 'where' | 'only'>)
   return [it.common, it.family, it.where ? `${it.where}${it.only ? ' · only here' : ''}` : ''].filter(Boolean).join(' · ');
 }
 
+type Cold = Pick<Item, 'low' | 'lowIn' | 'rec' | 'sea' | 'night'>;
+const NOT_HELD = 'record low not in this index';
+/** Round 433: the row's cold as it is shown, in one line, and `whole`, the same with each label written out, for a reader who hears the page. */
+export function rowCold(it: Cold, w: Pick<RunWords, 'lows' | 'low'>): { short: string; whole: string[] } {
+  const e = { ...it, low: w.lows ? it.low : null }, whole = coldLines(e, w.low, readIn(it.lowIn));
+  // Without the nights the low's line stands alone.
+  if (it.night != null && !w.lows) whole[1] = NOT_HELD;
+  return { short: coldShort(e, w.low, readIn(it.lowIn), w.lows ? undefined : NOT_HELD), whole };
+}
+
 /** Line three on: the figures, the cold a line each as a tile says it (round 425; Design's reply 31), the rest as one run. */
-export function rowRun(it: Pick<Item, 'climateKnown' | 'climateCell' | 'low' | 'lowIn' | 'rec' | 'sea' | 'night' | 'rain' | 'wet' | 'yr' | 'grown'>, w: RunWords): string[] {
-  const cold = coldLines({ ...it, low: w.lows ? it.low : null }, w.low, readIn(it.lowIn)), out: string[] = [];
-  // Without the nights the low's line stands alone; a figure the index lacks is said with its label.
-  if (it.night != null && !w.lows) cold[1] = 'record low not in this index';
+export function rowRun(it: Cold & Pick<Item, 'climateKnown' | 'climateCell' | 'rain' | 'wet' | 'yr' | 'grown'>, w: RunWords): string[] {
+  const out: string[] = [];
+  // A figure the index lacks is said with its label.
   const lacks = (label: string, v: unknown) => { if (v === undefined) out.push(`${label} not in this index`); else if (v === null && it.climateKnown) out.push(`${label} not in the index`); };
   if (!it.climateKnown) out.push(`habitat climate ${it.climateCell}`);
   if (it.night == null) { lacks('record low', w.lows ? it.low : undefined); lacks("coldest month's nights", it.night); }
@@ -40,5 +49,5 @@ export function rowRun(it: Pick<Item, 'climateKnown' | 'climateCell' | 'low' | '
   if (it.yr != null) out.push(SEASON_HEAD[it.yr].toLowerCase());
   out.push(it.grown === null ? 'grown not counted' : `${w.fmt(it.grown)} grown`);
   if (w.yours) out.push('you grow this');
-  return [...cold, out.join(' · ')];
+  return [...rowCold(it, w).whole, out.join(' · ')];
 }

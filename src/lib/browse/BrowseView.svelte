@@ -35,8 +35,8 @@
   import { GROWN_WORDS, RANGE_SOURCE, GROWN_SOURCE, CLIMATE_SOURCE, LOW_SOURCE, NIGHT_SOURCE, GROUP_SOURCE, LIFE_SOURCE } from './sources';
   import { units } from '$lib/ui/units.svelte';
   import { temp, rain as rainOf } from '$core/units';
-  import { rowAbout, rowRun, readIn } from './row-run';
-  import { lowTail, coldLines, NO_LOW } from '$core/low-note';
+  import { rowAbout, rowRun, rowCold, readIn } from './row-run';
+  import { lowTail, NO_LOW, FIRST_FIGURE } from '$core/low-note';
   import { rainTail } from '$core/rain-note';
   import { SEASON_HEAD } from '$core/season-key';
   import { lowOrderWords } from './words';
@@ -49,12 +49,16 @@
   onMount(() => { pinState.start(); scripted = true; if (location.hash === '#bv-rail') railOpen = true; });
   /** The lens's marks: the page's species the grower grows, while it is on. */
   const mine = $derived(lens?.mine ?? null);
-  /** The results this page shows, all, or the grower's or the others' where the lens says so (in this tab alone). */
-  const items = $derived(!mine || !lens || lens.show === 'all' ? view.items : view.items.filter((it) => (lens.show === 'mine') === mine.has(it.slug)));
+  /** The results this page shows, all, or the grower's or the others' where the lens says so (in this tab alone). Round 433: "Yours" is every
+      species of the list they grow, on whatever page of results it stands; without one of theirs in it, the list is shown whole. */
+  const shown = $derived(lens && mine?.size ? lens.show : 'all');
+  const items = $derived(shown === 'mine' ? lens!.items(view) : shown === 'not' ? view.items.filter((it) => !mine!.has(it.slug)) : view.items);
+  const own = $derived(shown === 'mine' && view.query.view !== 'map');
   /** The record low in the reader's units, one decimal, as the species page gives it (`temp`; the units store the layout
       seeds from the page's data, the cookie or the language): it was always °C (the review of stage 2's pages, 4). */
   const lowWords = (c: number) => temp(c, units.current, 1).replace(/^-/, '\u2212');
   const fmt = (n: number) => n.toLocaleString('en-GB');
+  const words = $derived({ lows: view.lows, low: lowWords });
   /** Round 200 and 202: the habitat and kind filters' heads, each named as the habitat's figure or as Kew's words. */
   const HABITAT_HEAD: Record<FacetKey, string> = { cold: "Habitat's record low", night: "Habitat's coldest month, mean night", rain: "Habitat's rain a year", season: "Habitat's season", group: "Plant group", life: "Kew's life form" };
   /** What a species a filter cannot place lacks, as the note says it. */
@@ -119,7 +123,7 @@
 
 <!-- Narrowed to the grower's own species (or the others), a link fetched ahead of a press would name one of theirs to the
      server: nothing here is fetched ahead then, as on every list of the reader's own plants (round 407). -->
-<div class="bv" data-sveltekit-preload-data={mine && lens && lens.show !== 'all' ? 'off' : undefined}>
+<div class="bv" data-sveltekit-preload-data={shown !== 'all' ? 'off' : undefined}>
   <div class="phonebar">
     <!-- Round 214 (the owner's rule of 6 December 2026, b): until the page has started, Filters is a link to the rail, which
          the phone's style shows while it is the address's target; the rail is a form with its own Show. Once started, the
@@ -259,7 +263,7 @@
       </ul>
     {/if}
     <!-- Round 407: the lens may stand under the results: that they are narrowed is said here, with the way back. -->
-    {#if mine && lens && lens.show !== 'all'}<p class="wide" id="bv-lens-show">{lens.show === 'mine' ? (view.items.length === view.total ? `${fmt(items.length)} of ${fmt(view.total)}: the species you grow.` : 'Of this page of results, only the species you grow.') : 'This page of results without the species you grow.'} <button class="linkish" type="button" onclick={() => { lens.show = 'all'; void focusNext('.bv .count'); }}>Show all</button></p>{/if}
+    {#if lens && shown !== 'all'}<p class="wide" id="bv-lens-show">{view.query.view === 'map' ? 'The map shows every species here. Tiles and List can show yours alone.' : own ? `${fmt(items.length)} of ${fmt(view.total)}: the species you grow.` : items.length ? 'This page of results without the species you grow.' : 'You grow every species on this page of results.'} <button class="linkish" type="button" onclick={() => { lens.show = 'all'; void focusNext('.bv .count'); }}>Show all</button></p>{/if}
     {#if view.grown.asked && view.grown.state === 'none'}<p class="wide">Grown, per iNaturalist, is not counted in this build of the reference, so this view is not narrowed by it.</p>
     {:else if view.query.grown && view.grown.notCounted}<p class="wide">{fmt(view.grown.notCounted)} more {view.grown.notCounted === 1 ? 'species is' : 'species are'} not counted for Grown, and {view.grown.notCounted === 1 ? 'is' : 'are'} not among these.</p>{/if}
     {#if view.gone?.length}<p class="wide" id="bv-gone">{view.gone.length === 1 ? `The region ${view.gone[0]} this address names is` : `The regions ${view.gone.slice(0, -1).join(', ')} and ${view.gone.at(-1)} this address names are`} not in the reference. The view is shown without {view.gone.length === 1 ? 'it' : 'them'}.</p>{/if}
@@ -280,7 +284,7 @@
         <a href={view.views.list} aria-current={view.query.view === 'list' ? 'page' : undefined}>List</a>
         <a href={view.views.map} aria-current={view.query.view === 'map' ? 'page' : undefined}>Map</a>
       </nav>
-      {#if view.query.view !== 'map'}
+      {#if view.query.view !== 'map' && !own}
         {#snippet orders()}{#if view.sorts.grownc}{' '}<a class="hit" href={view.sorts.grownc} aria-current={view.query.sort === 'grownc' ? 'true' : undefined}>most grown, habitat climate first</a>{/if}{#if view.sorts.grown}{' '}<a class="hit" href={view.sorts.grown} aria-current={view.query.sort === 'grown' ? 'true' : undefined}>most grown</a>{/if}{' '}<a class="hit" href={view.sorts.az} aria-current={view.query.sort === 'az' || (!view.sorts.grown && (view.query.sort === 'grown' || view.query.sort === 'grownc')) ? 'true' : undefined}>A–Z</a>{#if view.sorts.night}{' '}<a class="hit" href={view.sorts.night} aria-current={view.query.sort === 'night' ? 'true' : undefined}>coldest month's nights, coldest first</a>{/if}{#if view.sorts.low}{' '}<a class="hit" href={view.sorts.low} aria-current={view.query.sort === 'low' ? 'true' : undefined}>record low, coldest first</a>{/if}{#if !view.sorts.grown}{' '}<span>(most grown is not counted in this build)</span>{/if}{/snippet}
         <span class="sort linkrow wide-sort"><span>Order:</span>{@render orders()}</span>
         <!-- Round 332 (r260b-region 1, after round 319's fixture index): under 900 px the order's links, each 44 px tall,
@@ -291,14 +295,17 @@
     </div>
 
     <!-- Round 404: in the order by the record low, where each is read, and which follow the others. -->
-    {#if view.query.sort === 'low' && view.sorts.low && view.total > view.sortUnplaced && view.query.view !== 'map'}<p class="wide" id="bv-low-order">{lowOrderWords(view.regions, view.query.only, view.lowsLast, view.total - view.sortUnplaced)}</p>{/if}
+    {#if view.query.sort === 'low' && view.sorts.low && view.total > view.sortUnplaced && view.query.view !== 'map' && !own}<p class="wide" id="bv-low-order">{lowOrderWords(view.regions, view.query.only, view.lowsLast, view.total - view.sortUnplaced)}</p>{/if}
     <!-- Round 202 (77.11): in a cold order, the species with no such figure are said, not passed over (rule 2). -->
-    {#if view.sortUnplaced && view.total && view.query.view !== 'map'}<p class="wide" id="bv-sort-unplaced">{fmt(view.sortUnplaced)} of these {view.sortUnplaced === 1 ? 'has' : 'have'} no {view.query.sort === 'night' ? "figure for the coldest month's nights" : 'record low'} in the index and {view.sortUnplaced === 1 ? 'follows' : 'follow'}, A to Z.</p>{/if}
+    {#if view.sortUnplaced && view.total && view.query.view !== 'map' && !own}<p class="wide" id="bv-sort-unplaced">{fmt(view.sortUnplaced)} of these {view.sortUnplaced === 1 ? 'has' : 'have'} no {view.query.sort === 'night' ? "figure for the coldest month's nights" : 'record low'} in the index and {view.sortUnplaced === 1 ? 'follows' : 'follow'}, A to Z.</p>{/if}
     <!-- Round 202 (77.1): a way to jump within a long ordered list. -->
-    {#if view.jumps.length && view.query.view !== 'map'}<nav class="jumps plain" aria-label="Jump to">Jump to: {#each view.jumps as j, i (j.href + j.label)}{#if i}{' '}{/if}<a href={j.href} aria-current={j.on ? 'true' : undefined}>{j.label}</a>{/each}</nav>{/if}
+    {#if view.jumps.length && view.query.view !== 'map' && !own}<nav class="jumps plain" aria-label="Jump to">Jump to: {#each view.jumps as j, i (j.href + j.label)}{#if i}{' '}{/if}<a href={j.href} aria-current={j.on ? 'true' : undefined}>{j.label}</a>{/each}</nav>{/if}
 
     {#snippet since()}{#if pinState.panel}<PinSince from={pinState.panel.from} added={pinState.panel.added} removed={pinState.panel.removed} onclose={() => (pinState.panel = null)} />{/if}{/snippet}
     {#if !pinState.panel?.foot}{@render since()}{/if}
+    <!-- Round 433: what the first of a tile's two figures is, once over them; the wide list's columns have their heads. -->
+    {#if view.query.view !== 'map' && items.some((it) => it.night != null)}<p class="first" class:rows={view.query.view === 'list'} id="bv-first">{FIRST_FIGURE}</p>{/if}
+    {#snippet cold(it: (typeof items)[number], cls: string)}{@const c = rowCold(it, words)}{#if c.short}<span class={cls}><span aria-hidden="true">{c.short}</span><span class="sr">{c.whole.join(', ')}</span></span>{/if}{/snippet}
 
     {#if !view.total}
       <div class="nothing" role="status">
@@ -329,7 +336,7 @@
         <tbody>
           {#each items as it (it.slug)}
             <tr class:yours={mine?.has(it.slug)}>
-              <th scope="row"><a href="/species/{it.slug}"><SpeciesName name={it.name} /></a>{#if it.common}<span class="com">{it.common}</span>{/if}<span class="cmp"><CompareButton slug={it.slug} name={it.name} small /></span><span class="run"><span class="about">{rowAbout(it)}</span>{#each rowRun(it, { lows: !!view.lows, low: lowWords, rain: (mm) => rainOf(mm, units.current), fmt, yours: !!mine?.has(it.slug) }) as l (l)}<span class="figs">{l}</span>{/each}</span></th><!-- round 250: compare from browse; round 256 (95): the phone's row, its cells said in two lines (.run) -->
+              <th scope="row"><a href="/species/{it.slug}"><SpeciesName name={it.name} /></a>{#if it.common}<span class="com">{it.common}</span>{/if}<span class="cmp"><CompareButton slug={it.slug} name={it.name} small /></span><span class="run"><span class="about">{rowAbout(it)}</span>{@render cold(it, 'figs')}<span class="figs">{rowRun(it, { ...words, rain: (mm) => rainOf(mm, units.current), fmt, yours: !!mine?.has(it.slug) }).at(-1)}</span></span></th><!-- round 250: compare from browse; round 256 (95): the phone's row, its cells said in two lines (.run) -->
               <td data-label="Family">{it.family ?? ''}</td>
               <td data-label="Native to">{it.where}{#if it.only}<span class="only"> · only here</span>{/if}</td>
               <td data-label="Habitat climate" class:mut={!it.climateKnown} title={climateTitle(it.climate)}>{it.climateCell}</td>
@@ -353,10 +360,11 @@
               <span class="nm"><SpeciesName name={it.name} /></span>
               {#if it.common}<span class="com">{it.common}</span>{/if}
               <span class="meta">{it.where}{#if it.only}{' · only here'}{/if}</span>
-              <span class="meta"><span title={climateTitle(it.climate)}>{it.climate}</span><span>{it.grown ? ` · ${fmt(it.grown)} grown` : ''}</span><!-- round 204: its own span, so an empty line hydrates (the text after an element, empty on the server, was a hydration mismatch on every browse page) --></span>
-              <!-- Round 425: the same cold figure on every tile, and the record low on a line of its own under it, never folded. -->
-              {#each coldLines({ ...it, low: view.lows ? it.low : null }, lowWords, readIn(it.lowIn)).slice(0, view.lows ? 2 : 1) as l (l)}<span class="meta cold">{l}</span>{/each}
-              {#if it.rain != null || it.yr}<span class="meta">{[it.rain != null ? `${rainOf(it.rain, units.current)} of rain a year${rainTail(it.wet)}` : '', it.yr ? SEASON_HEAD[it.yr].charAt(0).toLowerCase() + SEASON_HEAD[it.yr].slice(1) : ''].filter(Boolean).join(' · ')}</span>{/if}
+              <!-- Round 433: "climate known" stood over the very figures; it is said where a tile has none, and every other state as before. -->
+              {#if !(it.climateKnown && (it.night ?? it.low ?? it.rain) != null)}<span class="meta" title={climateTitle(it.climate)}>{it.climate}</span>{/if}
+              <!-- Round 425: the same cold figure on every tile, the record low always beside it (round 433: on one line). -->
+              {@render cold(it, 'meta cold')}
+              {#if it.rain != null || it.yr || it.grown}<span class="meta">{[it.rain != null ? `${rainOf(it.rain, units.current)} of rain a year${rainTail(it.wet)}` : '', it.yr ? SEASON_HEAD[it.yr].charAt(0).toLowerCase() + SEASON_HEAD[it.yr].slice(1) : '', it.grown ? `${fmt(it.grown)} grown` : ''].filter(Boolean).join(' · ')}</span>{/if}
               {#if mine?.has(it.slug)}<span class="you">You grow this</span>{/if}
             </a>
             {#if it.credit}<span class="cred">{it.credit}</span>{/if}
@@ -369,9 +377,10 @@
     {#if pinState.panel?.foot}{@render since()}{/if}
     {#if view.total && view.query.view !== 'map'}
       <nav class="pager plain" aria-label="Pages of results">
+        {#if own}<span>{fmt(items.length)} of {fmt(view.total)} · yours</span>{:else}
         <span>{fmt(view.pages.from)}–{fmt(view.pages.to)} of {fmt(view.total)}</span>
         {#if view.pages.prev}<a href={view.pages.prev} rel="prev">Previous {48}</a>{/if}
-        {#if view.pages.next}<a href={view.pages.next} rel="next">Next {Math.min(48, view.total - view.pages.to)}</a>{/if}
+        {#if view.pages.next}<a href={view.pages.next} rel="next">Next {Math.min(48, view.total - view.pages.to)}</a>{/if}{/if}
       </nav>
     {/if}
     {#if listReadLine(LIST_SOURCES, view.read)}<p class="foot" id="read-line">{listReadLine(LIST_SOURCES, view.read)}</p>{/if}
@@ -416,6 +425,8 @@
   .pills li.clear { border: 0; }
   #bv-lens-show button { scroll-margin-top: 64px; } /* clear of the phone's own bar, reached from the lens below */
   .wide { margin: 10px 0 0; font-size: var(--fs-ui); color: var(--ink2); }
+  .first { margin: 0 0 8px; font-size: var(--fs-sm); color: var(--ink2); }
+  @media (min-width: 900px) { .first.rows { display: none; } }
   .tools { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 12px 0; font-size: var(--fs-ui); }
   .views { display: flex; border: 1px solid var(--edge, var(--field-edge)); border-radius: var(--r-ctl); overflow: hidden; }
   .views a { padding: 3px 12px; }

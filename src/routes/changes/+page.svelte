@@ -12,7 +12,8 @@
    *
    * Round 405: the page was one list of every round. It opens with the rounds that ask a reader to look at their own
    * records (`check`) and those that moved printed figures (`figures`); the rounds are folded by month. Round 412: every
-   * month is folded, the newest too, and the check says where on the site it is done (`checkAt`). An address naming a round (#round-392: the front page, the feed) opens its month (`revealHash`).
+   * month is folded, the newest too, and the check says where on the site it is done (`checkAt`). Round 433: the newest five rounds stand
+   * after the check, a line each. An address naming a round (#round-392: the front page, the feed) opens its month (`revealHash`).
    */
   import { onMount } from 'svelte';
   import { revealHash, printOpens } from '$lib/ui/about-fold';
@@ -29,10 +30,13 @@
 
 <AboutNav at="changes" />
 
+<!-- Round 433 (an outside review): "Last changed" on the front page led here and the newest rounds stood in a closed month. -->
 {#snippet short(r: (typeof ROUNDS)[number], text: string, at?: (typeof ROUNDS)[number]['checkAt'])}<li>{text}{#if at}{' '}<a href={at.href}>{at.label}</a>{` ${at.text}`}{/if} <span class="on">{dayText(r.date)}, <a href="#round-{r.n}">round {r.n}</a></span></li>{/snippet}
 <div class="short">
   <h2 id="changes-check">Do you need to check something?</h2>
   <ul>{#each ROUNDS as r (r.n)}{#if r.check}{@render short(r, r.check, r.checkAt)}{/if}{/each}</ul>
+  <h2 id="changes-newest">The newest rounds</h2>
+  <ul>{#each ROUNDS.slice(0, 5) as r (r.n)}{@render short(r, r.reader)}{/each}</ul>
   <h2 id="changes-figures">Figures that changed</h2>
   <ul>{#each ROUNDS as r (r.n)}{#if r.figures}{@render short(r, r.figures)}{/if}{/each}</ul>
 </div>

@@ -57,8 +57,8 @@ describe('r412a 2: where a low was read', () => {
   };
   it('said on a tile, in the list and in a phone\'s row, in that order alone; nothing where the index holds none', async () => {
     const W = ', read in Antofagasta, Chile';
-    expect((await html('?sort=low', 'Antofagasta, Chile')).split(W)).toHaveLength(2);
-    expect((await html('?sort=low&view=list', 'Antofagasta, Chile')).split(W)).toHaveLength(3); // its cell and the phone's row
+    expect((await html('?sort=low', 'Antofagasta, Chile')).split(W)).toHaveLength(3); // round 433: the line shown, and the same with its labels whole for a reader who hears it
+    expect((await html('?sort=low&view=list', 'Antofagasta, Chile')).split(W)).toHaveLength(4); // its cell and the phone's row, shown and heard
     expect(await html('', 'Antofagasta, Chile')).not.toContain('read in Antofagasta');
     expect(await html('?sort=low')).not.toContain(', read in ');
   });
