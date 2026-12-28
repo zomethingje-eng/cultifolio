@@ -85,6 +85,7 @@
   /** Each count with what was in the pot that day, and the losses by what the grower said caused them (round eighty-seven, F5). */
   /** Round 432: spores, whose count is the pots sown: no share of them, and more young plants than pots. */
   const pots = $derived(inPots(s?.method));
+  const counted = $derived(events.some((e) => e.t === 'germinate'));
   const checkpoints = $derived(s ? checkpointsOf(events, pots ? null : s.count) : []);
   const causes = $derived(lossesByCause(events));
   const today = () => localDate();
@@ -481,9 +482,9 @@
   <Parked kind="sowing" id={id} />
   <div class="cards">
     <div class="card"><div class="lab">Day</div><div class="val">{st.days}</div><div class="sub">since {s.sown}</div></div>
-    <div class="card"><div class="lab">{m.veg ? 'Struck' : pots ? 'Young plants up' : 'Germinated'}</div><div class="val">{st.germinated}{#if !pots}<span class="u">{' / '}{s.count}</span>{/if}</div>{#if !pots}<div class="gauge"><i style="width: {Math.min(100, (st.rate ?? 0) * 100)}%"></i></div>{/if}<div class="sub">{pots ? `from ${plural(s.count, 'pot', 'pots')}` : pct(st.rate)}{#if st.daysToFirst != null}{' · '}first at day {st.daysToFirst}{/if}</div></div>
+    <div class="card"><div class="lab">{m.veg ? 'Struck' : pots ? 'Young plants up' : 'Germinated'}</div>{#if pots && !counted}<div class="val">–</div><div class="sub" id="spores-uncounted">{plural(s.count, 'pot', 'pots')} · young plants not counted</div>{:else}<div class="val">{st.germinated}{#if !pots}<span class="u">{' / '}{s.count}</span>{/if}</div>{#if !pots}<div class="gauge"><i style="width: {Math.min(100, (st.rate ?? 0) * 100)}%"></i></div>{/if}<div class="sub">{pots ? `from ${plural(s.count, 'pot', 'pots')}` : pct(st.rate)}{#if st.daysToFirst != null}{' · '}first at day {st.daysToFirst}{/if}</div>{/if}</div>
     <div class="card"><div class="lab">Potted up</div><div class="val">{st.potted}</div><div class="sub">{raised.length ? `${raised.length} numbered plant${raised.length === 1 ? '' : 's'}` : 'none yet'}</div></div>
-    <div class="card"><div class="lab">{m.veg ? 'Struck, not yet potted' : 'Still in the pot'}</div>{#if !events.some((e) => e.t === 'germinate') && !st.potted && !st.lost}<div class="val">–</div><div class="sub">not counted yet</div>{:else}<div class="val">{st.remaining}</div><div class="sub">{st.lost ? `${st.lost} lost` : 'no losses recorded'}</div>{/if}</div>
+    <div class="card"><div class="lab">{m.veg ? 'Struck, not yet potted' : 'Still in the pot'}</div>{#if !counted && !st.potted && !st.lost}<div class="val">–</div><div class="sub">not counted yet</div>{:else}<div class="val">{st.remaining}</div><div class="sub">{st.lost ? `${st.lost} lost` : 'no losses recorded'}</div>{/if}</div>
   </div>
 
   {#if st.overdrawn}

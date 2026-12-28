@@ -48,3 +48,11 @@ export function lookWhere(l: LookLine, name: (id: string) => string): string {
   if (l.spaces.length === 1) return l.spaces[0] ? name(l.spaces[0]) : 'no space';
   return many(l.spaces.length, 'space', 'spaces');
 }
+
+/** Today's own count, in plants as My plants' line says it (round 436: "2 spaces to look at" stood under a line of "3 to look at today"). */
+export const plantsToLook = (n: number): string => `${many(n, 'plant', 'plants')} to look at`;
+/** The line that asks for the hemisphere, with how many of the plants to look at it is about: `n` of `all`. */
+export function hemisphereAsk(n: number, all: number): string {
+  const ask = `ay which hemisphere you grow in to see ${n === 1 ? "it grouped by its habitat's season" : "them grouped by their habitat's season"}.`;
+  return n >= all ? `S${ask}` : `For ${n === 1 ? 'one' : n} of the ${all}: s${ask}`;
+}

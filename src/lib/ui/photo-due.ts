@@ -44,9 +44,12 @@ export function latestDay(date: string): string {
   return date;
 }
 
+/** Held under six months, by the day it was acquired, else the day its record was made: too new to count as left unphotographed. */
+export function heldShort(a: PhotoDuePlant, c: PhotoDueSource, days: { halfYearAgo: string }): boolean {
+  return latestDay(a.acquired ?? c.madeOn('accession', a.id) ?? localDate()) > days.halfYearAgo;
+}
+
 export function photoDue(a: PhotoDuePlant, c: PhotoDueSource, days: { yearAgo: string; halfYearAgo: string }): boolean {
-  if (a.status !== 'growing') return false;
-  const since = a.acquired ?? c.madeOn('accession', a.id) ?? localDate();
-  if (latestDay(since) > days.halfYearAgo) return false;
+  if (a.status !== 'growing' || heldShort(a, c, days)) return false;
   return !c.photos(a.id).some((p) => p.d >= days.yearAgo);
 }

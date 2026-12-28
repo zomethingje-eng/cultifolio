@@ -18,6 +18,7 @@
   import { FIRST_READ } from '$lib/growers/first-read';
   import { collection } from '$lib/db/open';
   import { accNo } from '$lib/db/types';
+  import { longestHeld } from '$lib/ui/grow/longest-held';
   import { temp } from '$core/units';
   import type { Report } from '$lib/growers/report';
   let { data } = $props();
@@ -26,8 +27,8 @@
   onMount(() => (mounted = true));
   /** Round 273 (UX-5 5.2): the page reads first once at least one report is live and read. */
   const reading = $derived(data.latestRows.length > 0);
-  /** The reader's growing plants, read on this device; the first eight by number. */
-  const mine = $derived(mounted && collection.ready ? collection.accessions.filter((a) => a.status === 'growing').slice(0, 8) : []);
+  /** The reader's growing plants, read on this device; the eight held longest first (round 436). */
+  const mine = $derived(mounted && collection.ready ? longestHeld(collection.accessions.filter((a) => a.status === 'growing')).slice(0, 8) : []);
   const more = $derived(mounted && collection.ready ? Math.max(0, collection.accessions.filter((a) => a.status === 'growing').length - 8) : 0);
   // Round 318 (reviewer reply 39, 4; the owner's yes): the device's count of growing plants, read before the first paint
   // (app.html, html[data-growing-n], 1 to 9, 9 for more than eight), holds the list's room until the collection opens, so

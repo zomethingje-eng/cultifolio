@@ -94,6 +94,16 @@ export interface ImportRow {
   changed?: boolean;
   /** The number of the plant here that such a line looks to be. */
   changedFrom?: string;
+  /**
+   * A line that may be a plant an earlier import added, by its name alone (round 436; an outside review of 28 December
+   * 2026: a plant kept with no date and no source hid a second plant of its name, left out with "Nothing new to add").
+   * Shown beside that plant and not added until the grower says which it is.
+   */
+  nameOnly?: boolean;
+  /** The id of that plant. */
+  hereId?: string;
+  /** What the grower said of such a line: another plant, or the same one. Absent until then. */
+  decided?: 'new' | 'same';
   /** The line this one repeats in every cell of the sheet (round 393; $lib/import/rows). Said; each is a plant, as before. */
   sameAs?: number;
   /** Dropped in an earlier pass of this same sheet: left out of later passes, and counted (round sixty-seven; triage-66 R4). */
@@ -333,7 +343,7 @@ export function passOf(rows: ImportRow[], max: number): { rows: ImportRow[]; don
   for (const r of rows) {
     if (r.done) { done++; continue; }
     if (r.droppedBefore) { droppedBefore++; continue; } // round sixty-seven; triage-66 R4
-    if ((r.already || r.changed) && r.drop) { out.push(r); continue; }
+    if ((r.already || r.changed || r.nameOnly) && r.drop) { out.push(r); continue; }
     if (taken < max) { out.push(r); taken++; } else later++;
   }
   return { rows: out, done, later, droppedBefore };
@@ -560,6 +570,9 @@ export const numberKey = (no: string): string => no.trim().toLowerCase().replace
  * corrected sheet of 30 plants made 33. A second plant of one name, bought on one day from one source, is common too, so
  * the line says which plant it looks to be and one press adds it. A line that gives a date or a source the plant holds
  * empty is such a line as well, taken after the exact ones: that is the correction most sheets get.
+ *
+ * Where neither the date nor the source is the same on both, the name is all there is (round 436): the line is
+ * `nameOnly`, a question to the grower and not a line left out.
  */
 export function markChanged(rows: ImportRow[], plants: Array<{ id?: string; acc?: string | null; taxonName: string; cultivar?: string | null; acquired?: string | null; sourceFrom?: string | null; importKey?: string | null; importKeyBare?: string | null }>, sheetKeys: ReadonlySet<string>): ImportRow[] {
   const free = plants.filter((a) => a.importKey && !sheetKeys.has(a.importKey) && !(a.importKeyBare && sheetKeys.has(a.importKeyBare)));
@@ -577,9 +590,27 @@ export function markChanged(rows: ImportRow[], plants: Array<{ id?: string; acc?
   return rows.map((r) => {
     const i = from.get(r);
     if (i === undefined) return r;
-    const no = free[i].acc ?? free[i].id;
+    const a = free[i], no = a.acc ?? a.id;
+    const same = (x: string | null | undefined, y: string | null | undefined) => !!fold(x) && fold(x) === fold(y);
+    if (!same(a.acquired, r.acquired) && !same(a.sourceFrom, r.source)) return { ...r, nameOnly: true, drop: true, ...(no ? { changedFrom: no } : {}), ...(a.id ? { hereId: a.id } : {}) };
     return { ...r, changed: true, drop: true, ...(no ? { changedFrom: no } : {}) };
   });
+}
+/** A line whose name alone is a plant's here, and the grower has not said which it is (round 436). */
+export const undecided = (r: ImportRow): boolean => !!r.nameOnly && !r.decided;
+/** The lines among `keys` as the grower decided them: another plant is added, the same plant is left out. */
+export const decide = (rows: ImportRow[], keys: ReadonlySet<string>, as: 'new' | 'same'): ImportRow[] =>
+  rows.map((r) => (r.nameOnly && keys.has(r.key) ? { ...r, decided: as, drop: as === 'same' } : r));
+/**
+ * What a line of the last reading keeps when the sheet is read again: a name corrected, a line dropped or taken in. A line
+ * the reading itself left out keeps nothing of that where it is read another way now, or a source column matched late
+ * would leave the line out with no word (round 436).
+ */
+export function keptChoices(r: ImportRow, b: ImportRow | undefined): ImportRow {
+  if (!b || r.done) return r;
+  const name = b.name !== b.originalName ? b.name : r.name;
+  if (r.nameOnly || b.nameOnly) return r.nameOnly && b.nameOnly && b.decided ? { ...r, name, decided: b.decided, drop: b.drop } : { ...r, name };
+  return { ...r, name, drop: b.drop };
 }
 
 /**

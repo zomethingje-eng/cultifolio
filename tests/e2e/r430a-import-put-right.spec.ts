@@ -114,7 +114,7 @@ test('r430a 2: a run that only fills is undone too, and a field changed since st
   await open(page, sheet(''));
   await add(page);
   await open(page, sheet('8 cm'));
-  await expect(page.locator('#imp-fill')).toContainText('Fill what 7 plants you have lack and this sheet gives: the pot on 7 plants');
+  await expect(page.locator('#imp-fill')).toContainText(/Fill the empty fields of 7 plants you have \(\d{4}-0001, \d{4}-0002, \d{4}-0003 and 4 more\) from this sheet: the pot on 7 plants/);
   const who = page.locator('#imp-fill details');
   await expect(who.locator('li').first()).toBeHidden(); // a long list is folded
   await expectOneTap(await pressOnce(page, 'details#imp-fill-who'));

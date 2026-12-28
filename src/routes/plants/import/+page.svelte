@@ -27,11 +27,11 @@
   import { parseCsv, detectHeader, guessMapping, unmappedColumns, ambiguousDates, dateQuestion, readDate, FIELDS, FIELD_LABEL, type Mapping, type Field } from '$lib/import/csv';
   import { rowsFromPaste, rowsFromSheet, type Nameless } from '$lib/import/rows';
   import { checkNames, checkKey, nameVerdict, ownVerdict, type NameCheck, type Lookup } from '$lib/import/check';
-  import { planNumbers, placesToMake, resolvePlace, splitPath, markSheet, numberKey, passOf, freshKeys, loosePaths, asPath, useSpecies, type ImportRow, type NumberPlan } from '$lib/import/plan';
+  import { planNumbers, placesToMake, resolvePlace, splitPath, markSheet, numberKey, passOf, freshKeys, keptChoices, decide, undecided, loosePaths, asPath, useSpecies, type ImportRow, type NumberPlan } from '$lib/import/plan';
   import { settlePlaces } from '$lib/ui/places-pending';
   import type { Accession } from '$lib/db/types';
   import { commitImport, numbersSaid, parentsForNotes, placeKey, recordOf, type ImportResult } from '$lib/import/commit';
-  import { fieldWords, fillsOf, fillWords, plantsOfDone } from '$lib/import/fill';
+  import { fieldWords, fillsOf, fillSays, plantsOfDone } from '$lib/import/fill';
   import { keepImport, forgetImport, markOpen, readOpen, readImport, openParts, openDone, missingAfter, undoable, takenBackWords, type TakenBack, type AfterPlants, type OpenImport, owes, stoppedMark, keptWords, touchedWords, touchedIn, joinImports, undoneWords, type ImportMark, type ImportPart } from '$lib/import/undo';
   import { changedHere } from '$lib/import/sheet-set';
   import { landedOf, laterWords, owedTo } from '$lib/import/finish';
@@ -334,7 +334,7 @@
     laterN = pass.later;
     droppedBeforeN = pass.droppedBefore;
     // A line the grower changed (a name used, a line dropped) keeps the change when the sheet is read again.
-    rows = before ? pass.rows.map((r) => { const b = before.get(r.key); return b && !r.done ? { ...r, name: b.name !== b.originalName ? b.name : r.name, drop: b.drop } : r; }) : pass.rows;
+    rows = before ? pass.rows.map((r) => keptChoices(r, before.get(r.key))) : pass.rows;
     if (!before) takeUp(marked);
     replan();
     // All of the stopped import is in, and read against this sheet nothing is owed: a watering logged the same day, say. The note goes.
@@ -630,8 +630,32 @@
   const alreadyRows = $derived(rows.filter((r) => r.already));
   /** Unnumbered lines that look already imported, changed since (round sixty-seven; triage-66 R3): left out until added here (round 393). */
   const changedRows = $derived(rows.filter((r) => r.changed));
+  /**
+   * Lines whose name alone is a plant's here (round 436): each stands beside that plant with two answers, and is neither
+   * added nor left out until one is given.
+   */
+  const maybeRows = $derived(rows.filter((r) => r.nameOnly));
+  const waitN = $derived(rows.filter(undecided).length);
+  const linesWord = (n: number) => (n === 1 ? 'one line' : `${n} lines`);
+  function say(which: ImportRow[], as: 'new' | 'same') {
+    rows = decide(rows, new Set(which.map((r) => r.key)), as);
+    replan();
+    if (as === 'new') void recheck(); // left out until now, its name had not been asked about
+  }
+  /** Such a line and that plant, field by field, as the review shows them. */
+  function besides(r: ImportRow): Array<{ k: string; here: string; line: string }> {
+    const a = r.hereId && collection.exists('accession', r.hereId) ? collection.accession(r.hereId) : undefined;
+    const none = '–';
+    return [
+      { k: 'Number', here: r.changedFrom ?? none, line: none },
+      { k: 'Date acquired', here: a?.acquired || none, line: r.acquired || r.dateText || none },
+      { k: 'Source', here: a?.sourceFrom || none, line: r.source || none },
+      { k: 'Space', here: a?.locationId ? collection.locationName(a.locationId) : none, line: placeWords(r) || none },
+      { k: 'Note', here: a?.notes || none, line: r.notes || none }
+    ];
+  }
   /** Lines the same as an earlier one in every cell of the sheet (round 393): each is a plant, and the grower is told. */
-  const sameRows = $derived(rows.filter((r) => r.sameAs && !r.already && !r.changed));
+  const sameRows = $derived(rows.filter((r) => r.sameAs && !r.already && !r.changed && !r.nameOnly));
   function dropAll(which: ImportRow[], on: boolean) {
     const keys = new Set(which.map((r) => r.key));
     rows = rows.map((r) => (keys.has(r.key) ? { ...r, drop: on } : r));
@@ -705,7 +729,7 @@
   const hereRenumbered = $derived(plan?.renumbered.filter((x) => x.inFile === undefined) ?? []);
   /** A line that needs the grower: something not read as given, a name to look at, a number changed, a place not here, or one that looks already imported. */
   const needs = (r: ImportRow): boolean => {
-    if (r.already || r.changed || r.problems.length || renumberedKeys.has(r.key)) return true;
+    if (r.already || r.changed || r.nameOnly || r.problems.length || renumberedKeys.has(r.key)) return true;
     const c = statusOf(r);
     if (!c || c.s === 'near' || c.s === 'missing' || c.s === 'unchecked') return true;
     return !!r.placePath && !r.placeId && !pathMade(r.placePath);
@@ -816,12 +840,16 @@
       const filled: ImportPart | undefined = own.length ? { at, until: collection.newestStamp(own), plants: own } : undefined;
       covers = before ? { mark: joinImports(before.mark, now, filled), plants: [...before.plants, ...result.added] } : { mark: now, plants: result.added };
       if (undoable(covers.mark)) keepImport(covers.mark);
-      openSheet = result.failed || laterN ? thisSheet() : null;
+      const waiting = rows.filter(undecided);
+      openSheet = result.failed || laterN || waiting.length ? thisSheet() : null;
       // A sheet with lines past this pass keeps the file: "Check names" again reads the next lines, the ones added now being here.
       if (!result.failed) {
         // The lines dropped in this pass stay dropped in the next (round sixty-seven; triage-66 R4).
-        for (const r of rows) if (r.drop) for (const k of r.importKeys ?? []) droppedKeys.add(k);
-        rows = []; doneMarked = []; plan = null; reviewedWith = ''; if (!laterN) { text = ''; sheet = null; fileName = ''; fromList = null; }
+        for (const r of rows) if (r.drop && !undecided(r)) for (const k of r.importKeys ?? []) droppedKeys.add(k);
+        // A line not decided stays, with the sheet it is of, and the receipt says so (round 436).
+        rows = waiting; doneMarked = []; plan = null; reviewedWith = '';
+        if (waiting.length) { sheetRows = []; doneRows = []; doneN = 0; droppedBeforeN = 0; again = null; replan(); }
+        else if (!laterN) { text = ''; sheet = null; fileName = ''; fromList = null; }
       }
       else {
         // The rest stay for a second try; the added ones are on My plants. A line is one commit, so it is in whole or not at all.
@@ -882,10 +910,11 @@
   {@const spaces = result.placesMade ? `${result.placesMade} new space${result.placesMade === 1 ? '' : 's'}` : ''}
   <div class="cult done" id="imp-done">
     <div class="body">
-      <h2 class="donehead" id="imp-done-h" tabindex="-1">{result.failed ? 'The import stopped' : 'The import is done'}</h2>
+      <h2 class="donehead" id="imp-done-h" tabindex="-1">{result.failed ? 'The import stopped' : waitN || (maybeRows.length && plantsN) ? 'The import is not finished' : 'The import is done'}</h2>
       {#if !result.added.length}{@render finishedSays(result)}{/if}
       {#if result.added.length || !result.finished}<p><b>{parts[0]}</b>{result.added.length ? `, numbered ${range(result)}` : ''}{spaces ? `, and ${spaces}` : ''}{#each parts.slice(1) as x (x)}; <b>{x}</b>{/each}. <span class="muted">({(result.ms / 1000).toFixed(1)} s)</span></p>
       {:else if parts.length > 1 || spaces}<p>{#each parts.slice(0, -1) as x, i (x)}{i ? '; ' : ''}<b>{x}</b>{/each}{spaces ? `${parts.length > 1 ? ', and ' : ''}${spaces}` : ''}.</p>{/if}
+      {#if waitN && !undone}<p id="imp-undecided">{waitN === 1 ? 'One line is' : `${waitN} lines are`} not added: {waitN === 1 ? 'its name is that of a plant you have' : 'their names are those of plants you have'}, with no date or source in common. Answer in the review below.</p>{/if}
       {#if result.renumbered.length}<p>{result.renumbered.length === 1 ? 'One number was' : `${result.renumbered.length} numbers were`} taken, so the next free one was given: {result.renumbered.slice(0, 12).map((x) => `line ${x.line}, ${x.given} → ${x.got}`).join('; ')}{result.renumbered.length > 12 ? '; …' : ''}.</p>{/if}
       {#if result.alreadyHere.length}{@const k = result.alreadyHere.length}<p id="imp-already-here">Meanwhile {k === 1 ? 'one line was' : `${k} lines were`} imported elsewhere (in another tab, or by sync), so {k === 1 ? 'its plants were' : 'their plants were'} left out, never added twice: {result.alreadyHere.slice(0, 12).map((x) => (x.whole ? `line ${x.line}` : `line ${x.line} (${x.plants === 1 ? 'one plant' : `${x.plants} plants`} of it; the rest added)`)).join(', ')}{k > 12 ? ', …' : ''}.</p>{/if}
       {#if result.items}<p id="imp-items">{result.items.linked ? `Linked ${result.items.linked} plant${result.items.linked === 1 ? '' : 's'} numbered as an item to the plant holding ${result.items.linked === 1 ? 'its' : 'each one\'s'} accession number.` : ''}{#if result.items.unlinked.length}{' '}Added as plants of their own, not as items: {result.items.unlinked.map((u) => `line ${u.line} (${u.no}): ${u.why}`).join('; ')}.{/if}</p>{/if}
@@ -1007,8 +1036,8 @@
   <section id="imp-review" aria-labelledby="imp-review-h">
     <div class="secrule"><h2 id="imp-review-h" tabindex="-1">Review</h2><div class="line"></div><span class="n">{plantsN} plant{plantsN === 1 ? '' : 's'}</span></div>
     <p class="small" id="imp-summary">
-      {#if !live.length}{fills.rows.length || newer.length || owedN ? 'No new plants to add' : 'Nothing new to add'}{rows.length ? `: ${rows.length === 1 ? 'its one line is' : `${rows.length} lines are`} left out, for the reasons below` : ''}.
-      {:else}{live.length} line{live.length === 1 ? '' : 's'}{rows.length - live.length ? ` (${rows.length - live.length} dropped)` : ''}, {plantsN} plant{plantsN === 1 ? '' : 's'}.
+      {#if !live.length}{@const out = rows.length - waitN}{#if waitN}No new plants to add yet: {linesWord(waitN)} {waitN === 1 ? 'needs' : 'need'} your answer below{out ? `, and ${linesWord(out)} ${out === 1 ? 'is' : 'are'} left out, for the reasons below` : ''}.{:else}{fills.rows.length || newer.length || owedN ? 'No new plants to add' : 'Nothing new to add'}{rows.length ? `: ${rows.length === 1 ? 'its one line is' : `${rows.length} lines are`} left out, for the reasons below` : ''}.{/if}
+      {:else}{#if waitN}{waitN === 1 ? 'One line needs' : `${waitN} lines need`} your answer below, and {waitN === 1 ? 'is' : 'are'} not counted here.{' '}{/if}{live.length} line{live.length === 1 ? '' : 's'}{rows.length - live.length - waitN ? ` (${rows.length - live.length - waitN} dropped)` : ''}, {plantsN} plant{plantsN === 1 ? '' : 's'}.
       Matched in the reference: {counts.found}{counts.keyless ? ` · filed as written, with no reference key (cf., aff., sp., or a rank below the species): ${counts.keyless}` : ''}{counts.older ? ` · an older name, the reference's name for it suggested: ${counts.older}` : ''}{counts.infra ? ` · a name below it is an older name, the reference's name suggested: ${counts.infra}` : ''}{counts.near ? ` · not under this name, a near spelling suggested: ${counts.near}` : ''}{counts.missing ? ` · not in the reference, added as typed: ${counts.missing}` : ''}{counts.hybrid ? ` · crosses, filed under the genus: ${counts.hybrid}` : ''}{counts.genus ? ` · cultivars with no species named, filed under the genus: ${counts.genus}` : ''}{counts.unchecked ? ` · not checked (the reference did not answer): ${counts.unchecked}` : ''}{counts.waiting ? ` · still checking: ${counts.waiting}` : ''}.{/if}
       {#if counts.unchecked && !checking}<button class="linkish" type="button" onclick={recheck}>Check again</button>{/if}
       <!-- One press for every line under an older name the reference holds under one species (round eighty-one; review-w 4: 24 lines of a 300-plant sheet, a press each). Each line keeps the sheet's name as received. -->
@@ -1030,6 +1059,7 @@
       <p class="small notice" id="imp-already">{said.words.join(' ')}{said.words.length && n ? ' ' : ''}{#if n}{n === 1 ? 'One line looks' : `${n} lines look`} already imported: {n === 1 ? 'its number is' : 'their numbers are'} held here by a plant{said.rest.every((r) => !r.alreadyAs) ? ' of the same name' : ''}, so {n === 1 ? 'it is' : 'they are'} skipped unless you add {n === 1 ? 'it' : 'them'}.{/if} {#if alreadyRows.some((r) => r.drop)}<button class="linkish" type="button" id="imp-keep-already" onclick={() => dropAll(alreadyRows, false)}>Add {alreadyRows.length === 1 ? 'it anyway, under a new number' : 'them anyway, under new numbers'}</button>{/if}</p>
     {/if}
     {#if changedRows.length}<p class="small notice" id="imp-changed">{changedRows.length === 1 ? 'One line looks' : `${changedRows.length} lines look`} already imported, changed since: {changedRows.slice(0, 6).map((r) => `line ${r.line}${r.changedFrom ? ` (${r.changedFrom} here)` : ''}`).join(', ')}{changedRows.length > 6 ? ', …' : ''}. The name matches, and the date and source where the plant has them, but this sheet no longer has the line that plant came from. {changedRows.length === 1 ? 'It is' : 'They are'} left out unless you add {changedRows.length === 1 ? 'it' : 'them'}; correct a plant on its own page. <button class="linkish" type="button" id="imp-add-changed" onclick={() => dropAll(changedRows, !changedRows.some((r) => r.drop))}>{changedRows.some((r) => r.drop) ? `Add ${changedRows.length === 1 ? 'it as a new plant' : 'them as new plants'}` : `Leave ${changedRows.length === 1 ? 'it' : 'them'} out`}</button></p>{/if}
+    {#if maybeRows.length}<p class="small notice" id="imp-maybe">{#if waitN}{waitN === 1 ? 'One line has' : `${waitN} lines have`} the name of a plant you have, with no date or source in common: {maybeRows.filter(undecided).slice(0, 6).map((r) => `line ${r.line}${r.changedFrom ? ` (${r.changedFrom} here)` : ''}`).join(', ')}{waitN > 6 ? ', …' : ''}. {waitN === 1 ? 'The two are side by side below: say whether it is that plant or another. It is' : 'Each is beside that plant below: say whether it is that plant or another. They are'} not added until you do.{:else}{maybeRows.length === 1 ? 'The line' : `The ${maybeRows.length} lines`} with the name of a plant you have {maybeRows.length === 1 ? 'is' : 'are'} answered: {(['new', 'same'] as const).map((k) => ({ n: maybeRows.filter((r) => r.decided === k).length, w: k === 'new' ? 'another plant' : 'the same plant' })).filter((x) => x.n).map((x) => (maybeRows.length === 1 ? x.w : `${x.n} as ${x.w}`)).join(', ')}. You can change {maybeRows.length === 1 ? 'the answer' : 'an answer'} below.{/if}{#if maybeRows.length > 1}{' '}<button class="linkish" type="button" id="imp-all-new" onclick={() => say(maybeRows, 'new')}>{maybeRows.length === 2 ? 'Both' : `All ${maybeRows.length}`} are other plants</button>{' · '}<button class="linkish" type="button" id="imp-all-same" onclick={() => say(maybeRows, 'same')}>{maybeRows.length === 2 ? 'Both' : `All ${maybeRows.length}`} are the same plants</button>{/if}</p>{/if}
     {#if sameRows.length}<p class="small notice" id="imp-same">{sameRows.length === 1 ? 'One line is' : `${sameRows.length} lines are`} the same as an earlier line in every column: {sameRows.slice(0, 6).map((r) => `line ${r.line} as line ${r.sameAs}`).join(', ')}{sameRows.length > 6 ? ', …' : ''}. Each is a plant of its own unless you drop it. <button class="linkish" type="button" id="imp-drop-same" onclick={() => dropAll(sameRows, sameRows.some((r) => !r.drop))}>{sameRows.some((r) => !r.drop) ? 'Drop' : 'Keep'} {sameRows.length === 1 ? 'it' : 'them'}</button></p>{/if}
     {#if hereRenumbered.length}<p class="small" id="imp-renumbered">{hereRenumbered.length === 1 ? 'One number given is' : `${hereRenumbered.length} numbers given are`} already used here: {hereRenumbered.length === 1 ? 'that plant gets' : 'those plants get'} the next free number ({hereRenumbered.slice(0, 6).map((x) => `${x.given} → ${x.got}`).join(', ')}{hereRenumbered.length > 6 ? ', …' : ''}).</p>{/if}
     {#if inFileRenumbered.length}<p class="small" id="imp-dupes">{inFileRenumbered.length === 1 ? 'One number is' : `${inFileRenumbered.length} numbers are`} given twice in this sheet: the first line keeps it, and the later one gets the next free number ({inFileRenumbered.slice(0, 6).map((x) => `line ${x.line}, as on line ${x.inFile}: ${x.given} → ${x.got}`).join('; ')}{inFileRenumbered.length > 6 ? '; …' : ''}).</p>{/if}
@@ -1048,7 +1078,7 @@
       {#if list.length > 5}<details class="updfold" {id}><summary>Which {list.length}</summary><ul class="upd">{@render each1()}</ul></details>{:else}<ul class="upd" {id}>{@render each1()}</ul>{/if}
     {/snippet}
     {#if fills.rows.length}{@const n = fills.who.length}<div class="small notice fillbox" id="imp-fill">
-      <label class="check"><input type="checkbox" id="imp-fill-on" bind:checked={fillOn} /> <span>Fill what {plantsWord(n)} you have {n === 1 ? 'lacks' : 'lack'} and this sheet gives: {fillWords(fills.each as never)}</span></label>
+      <label class="check"><input type="checkbox" id="imp-fill-on" bind:checked={fillOn} /> <span>{fillSays(fills.who.map((x) => x.no), fills.each as never)}</span></label>
       {@render who('imp-fill-who', fills.who)}
       <p>{fillOn ? 'Nothing a plant holds is changed, and Undo takes back what is filled.' : `Left as ${n === 1 ? 'it is' : 'they are'}.`}</p>
     </div>{/if}
@@ -1122,12 +1152,12 @@
         {@const nos = plan.byRow.get(r.key)?.numbers ?? []}
         {@const qual = qualifierOf(r)}
         {@const v = nameVerdict(c, r.name)}
-        <li class:dropped={r.drop} class="rvrow" data-line={r.line} data-key={r.key}>
+        <li class:dropped={r.drop && !undecided(r)} class="rvrow" data-line={r.line} data-key={r.key}>
           <span class="ln mono">{r.line}</span>
           <span class="main">
             <input class="nm" type="text" value={r.name} aria-label="Name on line {r.line}" disabled={r.drop} onchange={(e) => rename(r, (e.currentTarget as HTMLInputElement).value)} />
             <span class="facts small">
-              {#if r.drop}<span class="muted">{r.already ? (differs.has(r.line) ? 'a plant you have: what differs is above' : 'already imported: skipped') : r.changed ? `already imported, changed: left out${r.changedFrom ? ` (${r.changedFrom} here)` : ''}` : 'dropped'}</span>{:else}
+              {#if r.drop}<span class="muted">{r.nameOnly ? (r.decided ? `the same plant${r.changedFrom ? ` as ${r.changedFrom}` : ''}: left out` : 'not added until you answer') : r.already ? (differs.has(r.line) ? 'a plant you have: what differs is above' : 'already imported: skipped') : r.changed ? `already imported, changed: left out${r.changedFrom ? ` (${r.changedFrom} here)` : ''}` : 'dropped'}</span>{:else}
                 {#if nos.length}<span class="mono">{nos.length > 1 ? `${nos[0]} …${nos.length}` : nos[0]}{#if r.number && !r.numberUsed && !plan.byRow.get(r.key)?.kept}{' '}<span class="warn">({r.number.trim()} is taken: next free number)</span>{/if}</span>{/if}
                 {#if r.cultivar}<span>‘{r.cultivar}’</span>{/if}
                 {#if r.fieldNumber}<span class="fnchip">{r.fieldNumber}</span>{/if}
@@ -1156,11 +1186,21 @@
                 {#each r.problems as p}<span class="warn">{p}</span>{/each}
               {/if}
             </span>
+            {#if r.nameOnly}
+              <span class="cmp small" id="maybe-{r.line}">
+                <span class="warn">Same name only: no date or source in common.</span>
+                <span class="cmpt" role="table" aria-label="Line {r.line} beside {r.changedFrom ?? 'the plant here'}">
+                  <span role="row"><span role="columnheader"><span class="sr">What</span></span><span role="columnheader">Here</span><span role="columnheader">{mode === 'paste' ? 'In your list' : 'In the sheet'}</span></span>
+                  {#each besides(r) as x (x.k)}<span role="row"><span role="rowheader">{x.k}</span><span role="cell">{x.here}</span><span role="cell">{x.line}</span></span>{/each}
+                </span>
+                <span class="cmpgo" role="group" aria-label="Line {r.line} is"><button class="btn small" type="button" aria-pressed={r.decided === 'new'} onclick={() => say([r], 'new')}>Another plant</button><button class="btn small" type="button" aria-pressed={r.decided === 'same'} onclick={() => say([r], 'same')}>Same plant</button></span>
+              </span>
+            {/if}
           </span>
-          <button class="btn small" type="button" onclick={() => drop(r, !r.drop)} aria-label="{r.drop ? 'Keep' : 'Drop'} line {r.line}">{r.drop ? 'Keep' : 'Drop'}</button>
+          {#if !r.nameOnly}<button class="btn small" type="button" onclick={() => drop(r, !r.drop)} aria-label="{r.drop ? 'Keep' : 'Drop'} line {r.line}">{r.drop ? 'Keep' : 'Drop'}</button>{/if}
         </li>
       {:else}
-        <li class="rvrow none">{rows.length ? 'No line needs you: every name matched and every value was read.' : `Nothing is left to add: every line of this sheet is here already${removedHere.length ? ', or was removed here' : ''}.`}</li>
+        <li class="rvrow none">{rows.length ? 'No line needs you: every name matched and every value was read.' : fills.rows.length || newer.length || owedN || (update && offerUpdate && (update.changed.length || update.kept.length || update.blanks.length)) ? `No new plant in this sheet: every line is a plant you have${removedHere.length ? ', or one removed here' : ''}. What the sheet can still give them is above.` : `Nothing is left to add: every line of this sheet is here already${removedHere.length ? ', or was removed here' : ''}.`}</li>
       {/each}
     </ol>
     {#if adding || plantsN || fillN || owedN || newerN}<div class="addbar">
@@ -1196,6 +1236,16 @@
   .rvrow { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 10px; }
   .rvrow + .rvrow { border-top: 1px solid var(--rule); }
   .rvrow.dropped { opacity: 0.55; }
+  /* Round 436: a line of the same name as a plant here, beside it. */
+  .cmp { display: grid; gap: 6px; padding: 4px 0; }
+  .cmpt { display: table; width: 100%; max-width: 40rem; table-layout: fixed; border-collapse: collapse; }
+  .cmpt > [role='row'] { display: table-row; }
+  .cmpt > [role='row'] > * { display: table-cell; padding: 3px 8px 3px 0; vertical-align: top; overflow-wrap: anywhere; border-top: 1px solid var(--rule); }
+  .cmpt > [role='row'] > :first-child { width: 6.5rem; color: var(--ink2); }
+  .cmpt [role='columnheader'] { font-weight: 600; border-top: 0; }
+  .cmpgo { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cmpgo .btn { min-height: var(--tap); }
+  .cmpgo .btn[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
   .rvrow .ln { color: var(--ink3); font-size: var(--fs-sm); text-align: right; }
   .rvrow .main { display: grid; gap: 2px; min-width: 0; }
   .rvrow .nm { width: 100%; box-sizing: border-box; min-height: var(--tap); font-style: italic; }

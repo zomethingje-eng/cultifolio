@@ -7,7 +7,7 @@
 import { getMeta, setMeta } from '$lib/db/vault';
 import { IMPORT_CHOICES_META } from '$lib/db/seal';
 import type { Mapping } from './csv';
-import { lineHash, type ImportRow } from './plan';
+import { lineHash, undecided, type ImportRow } from './plan';
 
 export interface ImportChoices {
   /** The import's mark it goes with (`OpenImport.at`). */
@@ -34,13 +34,13 @@ export interface ImportChoices {
 /** The cells as a code, whatever the file's quotes, line ends and trailing blanks. */
 export const sheetCode = (rows: string[][]): string => lineHash(rows.map((r) => r.map((c) => c.trim()).join('\u0001').replace(/\u0001+$/, '')), 's');
 
-/** The lines' part of the choices. A line left out by the import itself (its number held here, changed since) is read so again, and is no choice. */
+/** The lines' part of the choices. A line left out by the import itself (its number held here, changed since, its name alone a plant's here) is read so again, and is no choice; what the grower said of the last kind is one (round 436). */
 export function lineChoices(rows: ImportRow[]): Pick<ImportChoices, 'left' | 'kept' | 'names'> {
   const auto = (r: ImportRow) => !!(r.already || r.changed);
   const keys = (rs: ImportRow[]) => rs.flatMap((r) => r.importKeys ?? []);
   return {
-    left: keys(rows.filter((r) => r.drop && !auto(r))),
-    kept: keys(rows.filter((r) => !r.drop && auto(r))),
+    left: keys(rows.filter((r) => r.drop && !auto(r) && !undecided(r))),
+    kept: keys(rows.filter((r) => !r.drop && (auto(r) || r.nameOnly))),
     names: Object.fromEntries(rows.filter((r) => r.importKeys?.length && r.originalName !== undefined && r.name !== r.originalName).map((r) => [r.importKeys![0], r.name]))
   };
 }
@@ -50,7 +50,7 @@ export function chosenAgain(rows: ImportRow[], c: Pick<ImportChoices, 'left' | '
   return rows.map((r) => {
     const has = (s: Set<string>) => !!r.importKeys?.some((k) => s.has(k));
     const name = r.importKeys?.map((k) => c.names[k]).find(Boolean);
-    return r.done ? r : { ...r, ...(name ? { name } : {}), ...(has(left) ? { drop: true } : has(kept) ? { drop: false } : {}) };
+    return r.done ? r : { ...r, ...(name ? { name } : {}), ...(has(left) ? { drop: true, ...(r.nameOnly ? { decided: 'same' as const } : {}) } : has(kept) ? { drop: false, ...(r.nameOnly ? { decided: 'new' as const } : {}) } : {}) };
   });
 }
 /** Whether these lines are the sheet that import was adding: at least half of its plants' keys are theirs. Another sheet with a line in common is not. */

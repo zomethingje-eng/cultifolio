@@ -113,6 +113,7 @@ describe('r393a 6: a line changed since is left out until it is added', () => {
   });
   it('a date that differs is another plant, and each plant explains one line', () => {
     const got = again('species,acquired\nAloe vera,2024-05-01\nLithops lesliei,\n', 'species,acquired,notes\nAloe vera,2024-06-01,x\nLithops lesliei,2023-03-02,a\nLithops lesliei,,b\n');
-    expect(got.map((r) => !!r.changed)).toEqual([false, false, true]);
+    // Round 436: a line and a plant with no date and no source in common share the name alone, and that is asked, not left out.
+    expect(got.map((r) => [!!r.changed, !!r.nameOnly])).toEqual([[false, false], [false, false], [false, true]]);
   });
 });

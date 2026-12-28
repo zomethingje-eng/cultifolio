@@ -17,7 +17,7 @@
   import { storageErrorText } from '$lib/db/vault';
   import { processImage, today } from '$lib/photo/process';
   import { setCrumb } from '$lib/ui/crumb.svelte';
-  import { photoDue, photoDueDays } from '$lib/ui/photo-due';
+  import { photoDue, photoDueDays, heldShort } from '$lib/ui/photo-due';
   import { accNo } from '$lib/db/types';
   onMount(() => { void collection.load(); });
   const space = $derived(page.url.searchParams.get('space') ?? '');
@@ -26,6 +26,8 @@
   const growing = $derived(spaceName ? collection.plantsAt(space, true).filter((a) => a.status === 'growing').sort((a, b) => accNo(a).localeCompare(accNo(b), undefined, { numeric: true })) : []);
   const days = photoDueDays();
   const dueIds = $derived(growing.filter((a) => photoDue(a, collection, days)).map((a) => a.id));
+  /** Plants the rule leaves out for being new here: the count beside them said nothing of it (round 436). */
+  const shortN = $derived(growing.filter((a) => heldShort(a, collection, days)).length);
   let which = $state<'due' | 'all' | null>(null);
   /** The round's plants, fixed when it starts, so a photograph taken does not move the next plant out from under the finger. */
   let queue = $state<string[] | null>(null);
@@ -71,7 +73,7 @@
   <p class="muted" id="round-nospace">Start a photo round from a space's page, under its plants.</p>
 {:else if !queue}
   <div id="round-start">
-    <p>{growing.length} growing {growing.length === 1 ? 'plant' : 'plants'} here, {dueIds.length} with no photograph in the last twelve months.</p>
+    <p>{growing.length} growing {growing.length === 1 ? 'plant' : 'plants'} here, {dueIds.length} with no photograph in the last twelve months.{#if shortN}{' '}<span id="round-short">{shortN === 1 ? '1 plant held under six months is' : `${shortN} plants held under six months are`} left out of that count.</span>{/if}</p>
     <p class="row">
       {#if dueIds.length}<button class="btn pri" type="button" id="round-due" onclick={() => start('due')}>The {dueIds.length} with no recent photograph</button>{/if}
       <button class="btn" class:pri={!dueIds.length} type="button" id="round-all" onclick={() => start('all')}>All {growing.length}</button>

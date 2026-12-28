@@ -29,7 +29,7 @@
   import { page } from '$app/state';
   import { accNo, sowNo } from '$lib/db/types';
   import { goto, afterNavigate, beforeNavigate } from '$app/navigation';
-  import { onMount, untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { prefs } from '$lib/ui/prefs.svelte';
   import { collection } from '$lib/db/open';
   import Opening from '$lib/db/Opening.svelte';
@@ -89,6 +89,7 @@
   // Round eighty-seven (t3): the label's code, a plant's growing season and its papers.
   import { labelFromHash, plantQrUrl, tagIs } from '$lib/ui/grow/qr';
   import GrowingSeason from '$lib/ui/grow/GrowingSeason.svelte';
+  import { dropMeasure, keepMeasure, takeMeasure } from '$lib/ui/grow/measure-draft';
   import Attachments from '$lib/ui/grow/Attachments.svelte';
   onMount(() => { site.load(); collection.load(); });
   /** The URL carries the number people know (or an identity, from a printed code); everything below works on the record's identity. */
@@ -203,9 +204,19 @@
   // Lengths follow the grower's length units, not the temperature setting; stored in millimetres always, inches shown to one decimal (round fifty-eight; the grower review).
   const lu = $derived(prefs.lengthUnits);
   // Inches to two decimals, the last one only where it says something (round 410): a 4 mm seedling read 0.2 in.
-  const lenN = (mm: number) => (lu === 'in' ? fixed(mmToIn(mm), 2).replace(/0$/, '') : fixed(mm, mm === Math.round(mm) ? 0 : 1));
+  const lenIn = (mm: number, unit: 'mm' | 'in') => (unit === 'in' ? fixed(mmToIn(mm), 2).replace(/0$/, '') : fixed(mm, mm === Math.round(mm) ? 0 : 1));
+  const lenN = (mm: number) => lenIn(mm, lu);
   const len = (mm: number) => `${lenN(mm)} ${lu}`;
-  const toMm = (typed: number) => (lu === 'in' ? Math.round(inToMm(typed) * 10) / 10 : typed);
+  /**
+   * The unit the lengths in the Record form are typed in: the reader's, held from the first figure until the boxes are
+   * empty again (round 436). A figure typed in one unit is never read as another when Settings changes under it.
+   */
+  let typedIn = $state<'mm' | 'in' | null>(null);
+  const flu = $derived(typedIn ?? lu);
+  /** The same for a cold night's lowest, which follows the temperature units. */
+  let coldIn = $state<typeof units.current | null>(null);
+  const fu = $derived(coldIn ?? u);
+  const toMm = (typed: number) => (flu === 'in' ? Math.round(inToMm(typed) * 10) / 10 : typed);
   /** A repot's pot size rides in `measures` as `pot`, in millimetres; it is not a size of the plant, so it is not in the measure form (round fifty-eight). */
   const POT = { k: 'pot', label: 'Pot', unit: 'mm' };
   const measureOf = (k: string) => MEASURES.find((x) => x.k === k) ?? (k === POT.k ? POT : undefined);
@@ -709,9 +720,35 @@
     enote = ''; eused = ''; ecause = ''; measures = {}; epot = ''; emed = emptyMedium(); esame = true; elow = ''; eroots = ''; eoutcome = ''; evmsg = '';
     epollen = null; escion = null; estock = null;
     kept = null;
+    typedIn = null;
+    coldIn = null;
   }
   // A draft is this plant's: the page is kept when another plant's page opens, and must not carry it there.
   $effect(() => { void id; untrack(clearDraft); });
+  $effect(() => {
+    const any = numberOrNull(epot) != null || Object.values(measures).some((v) => numberOrNull(v) != null);
+    const low = numberOrNull(elow) != null;
+    untrack(() => { typedIn = any ? (typedIn ?? lu) : null; coldIn = low ? (coldIn ?? u) : null; });
+  });
+  // The measuring form left for Settings by its own link, and come back to (round 436): opened again as it was.
+  beforeNavigate((nav) => {
+    if (!a || !logOpen || et !== 'measure' || nav.willUnload || nav.to?.url.pathname !== '/settings' || !(draftTyped() || correcting || ed !== localDate())) return;
+    keepMeasure({ acc: a.id, d: ed, note: enote, measures: $state.snapshot(measures), unit: flu, line: correcting });
+    nav.complete.catch(dropMeasure);
+  });
+  const accId = $derived(a?.id);
+  $effect(() => {
+    if (!accId) return;
+    untrack(() => {
+      const m = takeMeasure(accId);
+      if (!m) return;
+      const was = m.line ? events.find((x) => x.id === m.line) : undefined;
+      if (m.line && !was) return; // the line has been removed since
+      if (was) openEdit(was); else { clearDraft(); et = 'measure'; logOpen = true; }
+      ed = m.d; enote = m.note; measures = m.measures; typedIn = m.unit;
+      void tick().then(() => document.getElementById('ev-units')?.scrollIntoView({ block: 'center' }));
+    });
+  });
   const propagations = $derived(collection.propagationsOf(id));
 
   let et = $state<EventType>('water');
@@ -946,7 +983,7 @@
   let correcting = $state<string | null>(null);
   const FORM_KINDS_OUT = ['audit', 'germinate', 'potup', 'loss', 'propagate', 'acquire'];
   const correctable = (e: PlantEvent) => !e.auto && !FORM_KINDS_OUT.includes(e.t);
-  const lowShown = (c: number) => Math.round((u === 'us' ? cToF(c) : c) * 10) / 10;
+  const lowShown = (c: number) => Math.round((fu === 'us' ? cToF(c) : c) * 10) / 10;
   /** The line being corrected, as it is stored: a figure of it left as the form showed it is not rounded into another (round 410). */
   const storedLine = (): { measures?: Record<string, number> | null; lowC?: number | null } | undefined => (correcting ? events.find((x) => x.id === correcting) : undefined);
   function openEdit(ev: PlantEvent) {
@@ -991,16 +1028,16 @@
     const potN = et === 'repot' ? numberOrNull(epot) : null;
     // A cold night's lowest: typed in the reader's unit, stored in °C, checked as a space's floor is (round 138).
     const lowN = et === 'cold' ? numberOrNull(elow) : null;
-    const lowC = lowN == null ? null : keepStored(storedLine()?.lowC, lowN, lowShown, (n) => Math.round((u === 'us' ? fToC(n) : n) * 100) / 100); // two decimals, as a space's floor: a figure typed in °F reads back as typed
+    const lowC = lowN == null ? null : keepStored(storedLine()?.lowC, lowN, lowShown, (n) => Math.round((fu === 'us' ? fToC(n) : n) * 100) / 100); // two decimals, as a space's floor: a figure typed in °F reads back as typed
     if (et === 'cold' && lowC == null) { evmsg = 'Give the lowest it got down to.'; document.getElementById('ev-low')?.focus(); throw new Error(evmsg); }
-    if (lowC != null && (lowC < LOW_RANGE.min || lowC > LOW_RANGE.max)) { evmsg = `${lowN}\u00a0${tempUnit(u)} is outside ${temp(LOW_RANGE.min, u)} to ${temp(LOW_RANGE.max, u)}; check the figure.`; document.getElementById('ev-low')?.focus(); throw new Error(evmsg); }
+    if (lowC != null && (lowC < LOW_RANGE.min || lowC > LOW_RANGE.max)) { evmsg = `${lowN}\u00a0${tempUnit(fu)} is outside ${temp(LOW_RANGE.min, fu)} to ${temp(LOW_RANGE.max, fu)}; check the figure.`; document.getElementById('ev-low')?.focus(); throw new Error(evmsg); }
     // A repot into a new medium: what the group asks is answered first, never fixed (round 138).
     const medNow = fromFlat(a);
     const medNew = et === 'repot' && (!esame || !hasMix(medNow)) && mediumSet(emed) && !(sameMedium({ ...emed, pot: medNow.pot }, medNow) && (!emed.pot.trim() || emed.pot.trim() === (pots.now?.text ?? ''))) ? emed : null; // the pot typed is set beside the pot now, not the plant's own of before a later line (round 399)
     if (medNew && mediumProblem(medNew)) { evmsg = mediumProblem(medNew)!.text; document.getElementById('ev-med-ask')?.scrollIntoView({ block: 'center' }); throw new Error(evmsg); }
-    if (potN != null && potN <= 0) { evmsg = `A pot of ${potN} ${lu} is no pot; leave the size blank if it was not measured.`; document.getElementById('ev-pot')?.focus(); throw new Error(evmsg); }
+    if (potN != null && potN <= 0) { evmsg = `A pot of ${potN} ${flu} is no pot; leave the size blank if it was not measured.`; document.getElementById('ev-pot')?.focus(); throw new Error(evmsg); }
     const m: Record<string, number> = {};
-    const mmOf = (k: string, n: number) => keepStored(storedLine()?.measures?.[k], n, (v) => Number(lenN(v)), toMm);
+    const mmOf = (k: string, n: number) => keepStored(storedLine()?.measures?.[k], n, (v) => Number(lenIn(v, flu)), toMm);
     // A length is typed in the grower's length units and stored in millimetres (round forty, R2-2; round fifty-eight); heads and leaves are counts.
     for (const [k, v] of Object.entries(measures)) { const n = numberOrNull(v); if (n != null) m[k] = MEASURES.find((x) => x.k === k)?.unit === 'mm' ? mmOf(k, n) : n; } // a cleared box is no measurement, not 0
     if (potN != null) m[POT.k] = mmOf(POT.k, potN); // the pot, in millimetres, beside the plant's own measures (round fifty-eight; the grower review)
@@ -1528,15 +1565,15 @@
         {#if et === 'measure'}
           <div class="measures">
             {#each MEASURES.filter((x) => x.k !== POT.k) as m}
-              <label><span class="lab">{m.label}{m.unit ? ` (${lu})` : ''}</span><input type="number" step="any" inputmode="decimal" bind:value={measures[m.k]} /></label>
+              <label><span class="lab">{m.label}{m.unit ? ` (${flu})` : ''}</span><input type="number" step="any" inputmode="decimal" bind:value={measures[m.k]} /></label>
             {/each}
           </div>
-          <p class="small muted" id="ev-units">Lengths in {lu === 'in' ? 'inches' : 'millimetres'}, as <a href="/settings#units">Settings, Lengths</a> sets them.</p>
+          <p class="small muted" id="ev-units">{#if flu === lu}Lengths in {lu === 'in' ? 'inches' : 'millimetres'}, as <a href="/settings#units">Settings, Lengths</a> sets them.{:else}What you typed is in {flu === 'in' ? 'inches' : 'millimetres'} and is recorded so. <a href="/settings#units">Settings, Lengths</a> says {lu === 'in' ? 'inches' : 'millimetres'} now: clear the boxes to type in {lu === 'in' ? 'inches' : 'millimetres'}.{/if}</p>
         {/if}
         {#if et === 'repot'}
           <!-- Both optional: the pot in the grower's length units, stored in millimetres; the medium into the note (round fifty-eight; the grower review). -->
           <div class="row repot">
-            <label><span class="lab">Pot size ({lu})</span><input id="ev-pot" type="number" step="any" min="0" inputmode="decimal" bind:value={epot} placeholder={lu === 'in' ? 'e.g. 3.5' : 'e.g. 90'} oninput={() => (evmsg = '')} /></label>
+            <label><span class="lab">Pot size ({flu})</span><input id="ev-pot" type="number" step="any" min="0" inputmode="decimal" bind:value={epot} placeholder={flu === 'in' ? 'e.g. 3.5' : 'e.g. 90'} oninput={() => (evmsg = '')} /></label>
           </div>
           <!-- Round 138 (GROWERS 32 a): "Same medium" by default; a change goes on this line with its day and becomes the plant's. -->
           {#if correcting}<p class="small muted" id="ev-med-kept">The medium this line moved to is kept as recorded; the plant's own medium is set on its Edit page.</p>{:else}
@@ -1547,7 +1584,7 @@
         {#if et === 'cold'}
           <!-- Round 138 (GROWERS 32 b): the lowest at the plant in the reader's unit, stored in °C; the roots then; the outcome, unset "not said". -->
           <div class="row coldrow">
-            <label><span class="lab">Lowest at the plant ({tempUnit(u)})</span><input id="ev-low" type="number" step="0.1" inputmode="decimal" bind:value={elow} placeholder={u === 'us' ? 'e.g. 28' : 'e.g. -2'} oninput={() => (evmsg = '')} /></label>
+            <label><span class="lab">Lowest at the plant ({tempUnit(fu)})</span><input id="ev-low" type="number" step="0.1" inputmode="decimal" bind:value={elow} placeholder={fu === 'us' ? 'e.g. 28' : 'e.g. -2'} oninput={() => (evmsg = '')} /></label>
             <label><span class="lab">Roots then <span class="faint">(optional)</span></span><select id="ev-roots" bind:value={eroots}><option value="">Not said</option>{#each ROOTS as r (r.k)}<option value={r.k}>{r.label}</option>{/each}</select></label>
             <label><span class="lab">How it came through <span class="faint">(optional)</span></span><select id="ev-outcome" bind:value={eoutcome}><option value="">Not said</option>{#each OUTCOMES as o (o.k)}<option value={o.k}>{o.label}</option>{/each}</select></label>
           </div>
