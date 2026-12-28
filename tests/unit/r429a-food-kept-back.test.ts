@@ -2,7 +2,7 @@
  * Round 429 (the reviewer's reply 134): the caution over a climate on a plant GRIN records as a human food whose uses the page does
  * not list, and "wild spots" in the last two places.
  *
- * On 14c89246: 1 FAILED (no reason of its own, so no note: the olive), 2 FAILED (the food cut off the line), 3 FAILED ("open records").
+ * On 14c89246: 1 FAILED (no reason of its own, so no note: the fig), 2 FAILED (the food cut off the line), 3 FAILED ("open records").
  */
 import { describe, expect, it } from 'vitest';
 import { FOOD_NOTE, USED_NOTE, foodNote } from '../../src/lib/dossier/food-note';
