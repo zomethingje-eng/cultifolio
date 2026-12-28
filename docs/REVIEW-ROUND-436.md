@@ -41,6 +41,8 @@
 
 **Tests:** r436a, r436b, r436c, r436d.
 
+**Live** 28 December 2026, 20:18 UTC: main b7b5711c, version 998ffc82-0449-45c9-a3fc-edf1d240a990; GitHub's strict pass on that commit (18 jobs, no retry); live check 27 of 27.
+
 ## GitHub's first check, 28 December 2026: three tests, no fault of the pages
 
 - **r427b 3** forbade the words "wet winters" anywhere on the page; the rainy season's reason now says "so it is not called wet winters." The test holds that sentence and that the page calls it so nowhere.

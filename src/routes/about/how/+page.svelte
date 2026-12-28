@@ -986,7 +986,7 @@
   <ul class="rules">
     <li>The rain rule: the wet season is the smallest set of months that carries 70% of the median year's rain.</li>
     <li id="season-share"></li>
-    <li>A wet season over half a degree cooler than the year's mean is wet winters; warmer by as much, wet summers; between, neither. It is a rainy season, not wet winters, where under 55% of the year's rain falls in October to March (south, April to September), or, within 23.5° of the equator, where the month of the coldest nights is outside it.</li>
+    <li>A wet season over half a degree cooler than the year's mean is wet winters; warmer by as much, wet summers; between, neither. Each needs 55% of the year's rain in its own half of the year, winter's being October to March (south, April to September). Under that it is a rainy season, as are cooler rains within 23.5° of the equator where the month of the coldest nights is dry.</li>
     <li>Where a month of the cooler wet season has a mean nightly low below 0&nbsp;°C, the words add nights below freezing. Today reads no resting months from it.</li>
     <li>When 70% of the rain takes eight months or more, no short rainy season is read: the rain is spread, which says nothing against a long one.</li>
     <li>A temperature curve that moves less than 4&nbsp;°C between its warmest and coldest month is flat: a sharp rainy season is then called neither winter nor summer.</li>
@@ -1247,7 +1247,7 @@
   <p class="sum">You set a plant's season; its page offers rest months from the habitat's rain and names none. Today does not count it as due in its rest months.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: a plant's growing season</span></summary>
   <ul class="rules">
-    <li>Where the rain rule reads wet winters, wet summers or a cooler rainy season (<a href="#year">the rules</a>), the page offers the months outside the rain, in your hemisphere: "Rest it October to April". While your hemisphere is not known it says the habitat's months and asks. Nothing is written until you take it or set your own.</li>
+    <li>Where the rain rule reads wet winters, wet summers or a cooler or warmer rainy season (<a href="#year">the rules</a>), the page offers the months outside the rain, in your hemisphere: "Rest it October to April". While your hemisphere is not known it says the habitat's months and asks. Nothing is written until you take it or set your own.</li>
     <li>Nothing is offered under 120&nbsp;mm a year, for spread rain, a rainy season at the year's mean, a flat curve, frozen wet months, or a hybrid. The page says why.</li>
     <li>A season from the offer reads "Resting October to April, as you set it from its habitat's rain"; a winter-grower, a summer-grower or no rest is one you chose.</li>
     <li>In them Today lists it as resting, with no Water button, and says why.</li>

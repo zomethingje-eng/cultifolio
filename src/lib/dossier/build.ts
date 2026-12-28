@@ -32,7 +32,7 @@ import { hybridLinks } from '$core/hybrids';
 import { habitatCluster, habitatCentre, haversineKm, inBox, type Box } from '$core/geo';
 import { grownBox, SHAPE_BUFFER_DEG, type RegionTester, type Admission, type AdmissionBy } from './tdwg-shapes';
 import { recordWords } from './admission-policy';
-import { ownNames, isOwnName, canonicalOf } from './own-names';
+import { ownNames, isOwnName, isTypeName, canonicalOf } from './own-names';
 import { plainlyAnother, ownByAuthor } from './authors';
 import type { Reference } from './reference';
 import type { KewInfra } from './kew-infra';
@@ -929,12 +929,14 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
     const got = c.data.get(id);
     if (got?.active) {
       const named = `iNaturalist's taxon ${id}${got.name ? ` (${got.name})` : ''}, ${inatFrom},`;
-      if (!got.name || isOwnName(owned, got.name)) {
+      const ownBy = got.name && isOwnName(owned, got.name) && !isTypeName(owned, got.name) ? await inat.judgeTaxon(f, got.name, judgeFor) : undefined;
+      if (ownBy && ownBy.status !== 'ok') return notChecked(ownBy, `${named} is active; its name was`);
+      if (!got.name || (ownBy ? ownBy.data.take : isTypeName(owned, got.name))) {
         upstream['inat.taxon'] = { status: 'ok', at: now(), detail: `${named} is active` };
         return id;
       }
       // A taxon of another name, judged at GBIF (round seventy; triage-69 B5 as the owner's run revised it).
-      const g = await inat.judgeIdTaxon(f, id, got, judgeFor);
+      const g = ownBy?.status === 'ok' ? ({ status: 'ok', data: { ...ownBy.data, to: id } } as const) : await inat.judgeIdTaxon(f, id, got, judgeFor);
       if (g.status !== 'ok') return notChecked(g, `${named} is active; its name was`);
       if (!g.data.take) {
         refused.add(id);

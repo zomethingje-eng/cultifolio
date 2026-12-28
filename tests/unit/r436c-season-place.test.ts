@@ -65,7 +65,7 @@ describe('r436c 1: wet winters', () => {
   });
   it('2: the How page', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
-    expect(how).toContain("It is a rainy season, not wet winters, where under 55% of the year's rain falls in October to March (south, April to September), or, within 23.5° of the equator, where the month of the coldest nights is outside it.");
+    expect(how).toContain("Each needs 55% of the year's rain in its own half of the year, winter's being October to March (south, April to September). Under that it is a rainy season, as are cooler rains within 23.5° of the equator where the month of the coldest nights is dry.");
     expect(how).toContain('Where a month of the cooler wet season has a mean nightly low below 0&nbsp;°C, the words add nights below freezing.');
   });
 });

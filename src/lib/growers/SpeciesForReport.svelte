@@ -11,6 +11,7 @@
    * site's search nothing shaped like one of the collection's plant numbers is sent, nor anything before the collection
    * has opened, while the shape is not known. The rows stand in the page, under the box, not over what follows it.
    */
+  import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { searchCatalogue, plantNumberShaped, type SearchFound } from '$lib/ui/index.svelte';
   import { collection } from '$lib/db/open';
@@ -91,6 +92,8 @@
       if (going) { going = false; go(); }
     }, 120);
   }
+  // Words typed before the scripts were ready are searched as the box comes alive (round 437).
+  onMount(() => { if (q.trim()) ask(q); });
   function go() {
     if (active >= 0 && rows[active]) return void goto(href(rows[active]));
     if (sure) return void goto(href(sure));

@@ -2377,6 +2377,8 @@
   :global(html[data-stance='seen']) .stance { display: none; }
   .gcard { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 14px 0; padding: 12px 16px; border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--card-bg); }
   .gcard > div { flex: 1 1 14rem; min-width: 0; }
+  /* Round 437 (Design's reply 34): the button stands under the reports at every width, so each credit has the card's whole line. */
+  .gcard > div:has(.gthree) { flex-basis: 100%; }
   .gch { margin: 0 0 2px; font-size: var(--fs-lg); font-weight: 600; }
   .gcard p { margin: 0; font-size: var(--fs-md); color: var(--ink2); }
   .gthree { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; font-size: var(--fs-sm); overflow-wrap: anywhere; }

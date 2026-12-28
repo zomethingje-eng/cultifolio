@@ -3,7 +3,7 @@ import type { PageId } from '../../core/page-id';
 import { licenceTag, isOpen } from '$core/licence';
 import type { Photo } from '../schema';
 import type { Reference } from '../reference';
-import { isOwnName, epithetKey, type OwnNames } from '../own-names';
+import { isOwnName, isTypeName, epithetKey, type OwnNames } from '../own-names';
 import { slip, slipStanding, transferTaken, placeholderPhoto, creditWithoutMail, type NameWord, type GbifNameMatch, type HeldNames } from '../photo-kind';
 // The slip rule is one rule, in `photo-kind.ts`, for iNaturalist and Commons alike (REVIEW-TRIAGE-70, S-B7, S-C9, S-F13).
 export { slipTaken, transferTaken, type NameWord } from '../photo-kind';
@@ -314,7 +314,8 @@ type GbifMatch = { usageKey?: number; matchType?: string; rank?: string; status?
  * genus (Zephyranthes formosissima for Sprekelia formosissima, Morella cerifera for Myrica cerifera) or spelling
  * (Psidium cattleyanum). Now the name is matched to GBIF's backbone (one request), and:
  *   - a name this reference holds as another species is refused;
- *   - one of the species' own names, in any spelling (`isOwnName`), is taken, and nothing is asked;
+ *   - one of the species' own names, in any spelling (`isOwnName`), is taken, and nothing is asked; but one that is its own by
+ *     GBIF's list alone, and not by its type, is asked of Kew (round 437);
  *   - GBIF holding the name, exactly, as this species, as itself or as a synonym, or by a misspelling it corrects to this
  *     species, takes it: Mammillaria geminata is GBIF's synonym of Mammillaria karwinskiana;
  *   - GBIF holding it, exactly, as another species of this reference refuses it (Pinguicula antarctica, Drimia physodes as
@@ -331,7 +332,16 @@ type GbifMatch = { usageKey?: number; matchType?: string; rank?: string; status?
 export async function judgeTaxon(f: JsonFetcher, name: string, s: JudgeFor, lenient = false): Promise<FetchResult<Verdict>> {
   const ok = (take: boolean, why: string): FetchResult<Verdict> => ({ status: 'ok', data: { take, why } });
   if (s.heldElsewhere?.(name)) return ok(false, `${name} is another species of this reference`);
-  if (isOwnName(s.own, name)) return ok(true, `${name} is one of this species' names`);
+  if (isOwnName(s.own, name)) {
+    // Round 437: an older name by GBIF's list alone is not this plant's where Kew leads it to another (Cytisus lasiosemius, which
+    // GBIF puts under Chamaecytisus frivaldszkyanus and Kew under C. lasiosemius).
+    if (s.reference && !isTypeName(s.own, name)) {
+      const k = await kewSays(f, name, s);
+      if (k.status !== 'ok') return k;
+      if (k.data.elsewhere) return ok(false, k.data.elsewhere);
+    }
+    return ok(true, `${name} is one of this species' names`);
+  }
   // The autonym below one of the species' own names is the species' type, never another species (Tricyrtis formosana
   // var. formosana).
   const w = name.split(/\s+/);
@@ -343,11 +353,17 @@ export async function judgeTaxon(f: JsonFetcher, name: string, s: JudgeFor, leni
   const exact = m.matchType === 'EXACT' && m.usageKey ? m.speciesKey : undefined;
   const fuzzy = m.matchType === 'FUZZY' && m.usageKey ? m.speciesKey : undefined;
   const alts = (m.alternatives ?? []).filter((a) => a.matchType === 'EXACT' && (a.canonicalName ?? '').toLowerCase() === name.toLowerCase() && a.speciesKey);
-  if (exact === s.key || fuzzy === s.key) return ok(true, `GBIF holds ${name} as this species`);
+  // Round 437 (the reviewer's reply 138): the reference is Kew's, so a name GBIF holds as this species is not taken where Kew leads it to another.
+  const byGbif = async (): Promise<FetchResult<Verdict>> => {
+    const k = await kewSays(f, name, s);
+    if (k.status !== 'ok') return k;
+    return k.data.elsewhere ? ok(false, k.data.elsewhere) : ok(true, `GBIF holds ${name} as this species`);
+  };
+  if (exact === s.key || fuzzy === s.key) return byGbif();
   if (exact && s.reference.isSpecies(exact)) return ok(false, `GBIF holds ${name} as ${m.species ?? `species ${exact}`}, another species of this reference`);
   const elsewhere = alts.filter((a) => a.speciesKey !== s.key && s.reference!.isSpecies(a.speciesKey!));
   if (!exact && elsewhere.length) return ok(false, `GBIF reads ${name} as ${[...new Set(alts.map((a) => a.species))].join(' or ')}, ${alts.some((a) => a.speciesKey === s.key) ? 'this species or another of this reference' : 'another species of this reference'}`);
-  if (!exact && alts.some((a) => a.speciesKey === s.key)) return ok(true, `GBIF holds ${name} as this species`);
+  if (!exact && alts.some((a) => a.speciesKey === s.key)) return byGbif();
   if (lenient) {
     // Round seventy's second pass: in a genus this reference does not hold, the one species of the family with the epithet.
     const [g, ep] = name.split(' ');
@@ -355,10 +371,11 @@ export async function judgeTaxon(f: JsonFetcher, name: string, s: JudgeFor, leni
     if (same.length === 1 && same[0].key !== s.key) return ok(false, `iNaturalist's ${name}, in a genus this reference does not hold, is ${same[0].name}, another species of this reference`);
     // Round 437: iNaturalist follows a name to whatever plant bore it, and an older plant of the same spelling can be another:
     // it files Genista involucrata (Thunb.) Briq. under Polhillia involucrata, and the page of Genista involucrata Spach, of
-    // Türkiye, showed 76 photographs of the South African shrub. A name Kew accepts beside this species' own is not taken.
+    // Türkiye, showed 76 photographs of the South African shrub. A name Kew leads to another plant, as its own or as an older
+    // name, is not taken (the reviewer's reply 138); one Kew does not hold, or holds unplaced, is followed as before.
     const k = await kewSays(f, name, s);
     if (k.status !== 'ok') return k;
-    if (!k.data.verdict && k.data.word.kew === 'accepted' && k.data.word.kewOurs === 'accepted') return ok(false, `Kew accepts ${name} and ${s.scientific} as two species`);
+    if (k.data.elsewhere) return ok(false, k.data.elsewhere);
     return ok(true, `filed by iNaturalist as ${name}`);
   }
   // Kew's word, where the backbone's is not this reference's (round seventy, the owner's run): Ficaria verna is Kew's
@@ -367,6 +384,7 @@ export async function judgeTaxon(f: JsonFetcher, name: string, s: JudgeFor, leni
   const k = await kewSays(f, name, s);
   if (k.status !== 'ok') return k;
   if (k.data.verdict) return ok(k.data.verdict.take, k.data.verdict.why);
+  if (k.data.elsewhere) return ok(false, k.data.elsewhere);
   // What Kew says of the name and of this species (round seventy-one; triage-70 S-B7, S-C9, S-F13): Lupinus longifolius
   // is not Acacia longifolia in another genus (`transferTaken`); Salvia aurea L. is not Salvia azurea spelt otherwise
   // (`slipStanding`, below).
@@ -397,6 +415,8 @@ export async function judgeTaxon(f: JsonFetcher, name: string, s: JudgeFor, leni
 type KewRow = { canonicalName?: string; scientificName?: string; authorship?: string; taxonomicStatus?: string; rank?: string; accepted?: string };
 const WCVP = 'f382f0ce-323a-4091-bb9f-add557f3a9a2';
 const binomialOf = (n: string) => n.split(/\s+/).slice(0, 2).join(' ');
+/** A name without its hybrid sign, as GBIF's copy of Kew's list spells it. */
+const signless = (n: string) => n.replace(/×\s*/g, '').replace(/\s+/g, ' ').trim();
 
 /**
  * What Kew (GBIF's copy of WCVP) says of an iNaturalist name the backbone does not place in this reference (round
@@ -407,31 +427,41 @@ const binomialOf = (n: string) => n.split(/\s+/).slice(0, 2).join(' ');
  *     iNaturalist accepts.
  * Misapplied names are not read. One request, two when Kew accepts the name. With the verdict, what Kew holds of the
  * name and (when asked) of this species (`NameWord`), which the slip and genus-transfer rules read (round seventy-one).
+ * Round 437: `elsewhere`, why the name is another plant's, where Kew leads it to one, whether or not it has a page here: a synonym
+ * of another species and not of this one, or a name Kew accepts beside this species' own. GBIF's copy of Kew's list spells a hybrid
+ * without its sign (Passiflora ×lawsoniana is under "Passiflora lawsoniana"), so names are asked and compared without it.
  */
-async function kewSays(f: JsonFetcher, name: string, s: JudgeFor): Promise<FetchResult<{ verdict?: Verdict; word: NameWord; rows: KewRow[] }>> {
-  const rows = async (n: string) => {
+async function kewSays(f: JsonFetcher, name: string, s: JudgeFor): Promise<FetchResult<{ verdict?: Verdict; elsewhere?: string; word: NameWord; rows: KewRow[] }>> {
+  const rows = async (said: string) => {
+    const n = signless(said);
     const r = await f<{ results?: KewRow[] }>(`https://api.gbif.org/v1/species?datasetKey=${WCVP}&name=${encodeURIComponent(n)}&limit=50`);
     if (r.status === 'none') return { status: 'ok' as const, data: [] as KewRow[] };
     if (r.status !== 'ok') return r;
-    return { status: 'ok' as const, data: (r.data.results ?? []).filter((x) => (x.canonicalName ?? '').toLowerCase() === n.toLowerCase() && !/misapplied/i.test(x.taxonomicStatus ?? '')) };
+    return { status: 'ok' as const, data: (r.data.results ?? []).filter((x) => signless(x.canonicalName ?? '').toLowerCase() === n.toLowerCase() && !/misapplied/i.test(x.taxonomicStatus ?? '')) };
   };
   const held = (xs: KewRow[]): NameWord['kew'] => (xs.some((x) => /^accepted$/i.test(x.taxonomicStatus ?? '')) ? 'accepted' : xs.length ? 'held' : 'none');
   const mine = await rows(name);
   if (mine.status !== 'ok') return mine;
-  const under = [...new Set(mine.data.filter((x) => /synonym/i.test(x.taxonomicStatus ?? '') && x.accepted).map((x) => binomialOf(x.accepted!)))];
-  const ours = under.filter((a) => isOwnName(s.own, a) || a.toLowerCase() === s.scientific.toLowerCase());
+  const under = [...new Set(mine.data.filter((x) => /synonym/i.test(x.taxonomicStatus ?? '') && x.accepted).map((x) => binomialOf(signless(x.accepted!))))];
+  const ours = under.filter((a) => isOwnName(s.own, a) || a.toLowerCase() === binomialOf(signless(s.scientific)).toLowerCase());
   const theirs = under.filter((a) => !ours.includes(a) && (s.heldElsewhere?.(a) || (s.reference?.keyOf(a) ?? s.key) !== s.key));
   const word: NameWord = { kew: held(mine.data) };
   if (theirs.length) return { status: 'ok', data: { word, rows: mine.data, verdict: { take: false, why: `Kew holds ${name} as a synonym of ${theirs.join(' and ')}, ${ours.length ? 'and of this species: read two ways' : 'another species of this reference'}` } } };
+  // Round 437: where every such name is this species' by GBIF's list alone, and Kew accepts it beside this species' own, it is another.
+  if (ours.length && !ours.some((a) => isTypeName(s.own, a) || a.toLowerCase() === binomialOf(signless(s.scientific)).toLowerCase())) {
+    const page = await rows(s.scientific);
+    if (page.status !== 'ok') return page;
+    if (held(page.data) === 'accepted') return { status: 'ok', data: { word, rows: mine.data, elsewhere: `Kew holds ${name} as a synonym of ${ours.join(' and ')}, another species` } };
+  }
   if (ours.length) return { status: 'ok', data: { word, rows: mine.data, verdict: { take: true, why: `Kew holds ${name} as a synonym of ${ours[0]}` } } };
-  if (word.kew !== 'accepted') return { status: 'ok', data: { word, rows: mine.data } };
+  if (word.kew !== 'accepted') return { status: 'ok', data: { word, rows: mine.data, ...(under.length ? { elsewhere: `Kew holds ${name} as a synonym of ${under.join(' and ')}, another species` } : {}) } };
   const back = await rows(s.scientific);
   if (back.status !== 'ok') return back;
   word.kewOurs = held(back.data);
   // Round 437: where Kew accepts this species' name too, a synonym spelt the same is an older plant's, not this one.
-  const to = word.kewOurs === 'accepted' ? undefined : back.data.find((x) => /synonym/i.test(x.taxonomicStatus ?? '') && x.accepted && binomialOf(x.accepted).toLowerCase() === binomialOf(name).toLowerCase());
+  const to = word.kewOurs === 'accepted' ? undefined : back.data.find((x) => /synonym/i.test(x.taxonomicStatus ?? '') && x.accepted && binomialOf(signless(x.accepted)).toLowerCase() === binomialOf(signless(name)).toLowerCase());
   if (to) return { status: 'ok', data: { word, rows: mine.data, verdict: { take: true, why: `Kew holds ${s.scientific} as a synonym of ${to.accepted}` } } };
-  return { status: 'ok', data: { word, rows: mine.data } };
+  return { status: 'ok', data: { word, rows: mine.data, ...(word.kewOurs === 'accepted' ? { elsewhere: `Kew accepts ${name} and ${s.scientific} as two species` } : {}) } };
 }
 
 /**
@@ -488,7 +518,7 @@ export async function taxonFor(f: JsonFetcher, a: InatAsk): Promise<SourceResult
   const refused = a.refused ?? new Set<number>();
   let t: SourceResult<InatTaxon> = await taxon(f, a.scientific, a.heldElsewhere);
   if (t.status === 'ok' && refused.has(t.data.id)) t = { status: 'none', detail: `not taken: iNaturalist files ${a.scientific} as ${t.data.name}, the taxon refused above` };
-  if (t.status === 'ok' && a.reference && !isOwnName(a.own, t.data.name)) {
+  if (t.status === 'ok' && a.reference && !isTypeName(a.own, t.data.name)) {
     const g = await judgeTaxon(f, t.data.name, { key: a.key, scientific: a.scientific, family: a.family, own: a.own, heldElsewhere: a.heldElsewhere, reference: a.reference }, true);
     if (g.status !== 'ok') return g.status === 'none' ? { status: 'none' } : { ...g, detail: `iNaturalist files ${a.scientific} as ${t.data.name}, not checked with GBIF: ${g.detail}` };
     if (!g.data.take) { refused.add(t.data.id); t = { status: 'none', detail: `not taken: ${g.data.why}` }; }

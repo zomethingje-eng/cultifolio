@@ -21,8 +21,22 @@ const W: { cases: Case[]; reference: Array<{ key: number; name: string; family: 
 /** iNaturalist's taxa by id, from every batch recorded: a batch of other ids is answered from them. */
 const TAXA = new Map<number, unknown>();
 for (const [url, a] of Object.entries(W.answers)) if (/\/v1\/taxa\/[\d,]+/.test(url)) for (const t of (a as { data: { results: Array<{ id: number }> } }).data.results) TAXA.set(t.id, t);
+/**
+ * Round 437 asks Kew of a name GBIF holds as the species too. Kew's rows for those of the 42, from its file of 2026-06-04
+ * (bulk/wcvp_names.csv): each name is this plant's there, Kew's accepted name for it or an older one.
+ */
+const KEW_OWN: Record<string, string> = {
+  'Sechium edule': 'Sicyos edulis', 'Echinomastus johnsonii': 'Sclerocactus johnsonii', 'Ancistrocactus brevihamatus': 'Sclerocactus brevihamatus', 'Kalimeris indica': 'Aster indicus',
+  'Dodecatheon meadia': 'Primula meadia', 'Callistemon viminalis': 'Melaleuca viminalis', 'Avonia recurvata': 'Anacampseros recurvata', 'Mammillaria geminata': 'Mammillaria karwinskiana',
+  'Talinella grevei': 'Talinum grevei', 'Avonia lavbleckiana': 'Anacampseros lavbleckiana', 'Papaver nudicaule': 'Oreomecon nudicaulis', 'Cotyledon orbiculata flanaganii': 'Cotyledon flanaganii'
+};
+const KEW_ACCEPTED = new Set([...Object.values(KEW_OWN), 'Othonna linearifolia', 'Psidium cattleyanum']);
 const fetcher = (async (url: string) => {
   if (url in W.answers) return W.answers[url];
+  const n = url.includes('f382f0ce-323a-4091-bb9f-add557f3a9a2') ? new URL(url).searchParams.get('name') ?? '' : '';
+  if (KEW_ACCEPTED.has(n)) return { status: 'ok', data: { results: [{ canonicalName: n, taxonomicStatus: 'ACCEPTED' }] } };
+  if (n in KEW_OWN) return { status: 'ok', data: { results: [{ canonicalName: n, taxonomicStatus: 'SYNONYM', accepted: KEW_OWN[n] }] } };
+  if (n === 'Othonna lineariifolia' || n === 'Psidium cattleianum') return { status: 'none' };
   const ids = /\/v1\/taxa\/([\d,]+)$/.exec(url)?.[1].split(',').map(Number);
   if (ids?.every((id) => TAXA.has(id))) return { status: 'ok', data: { results: ids.map((id) => TAXA.get(id)) } };
   return { status: 'refused', detail: `no fixture: ${url}` };

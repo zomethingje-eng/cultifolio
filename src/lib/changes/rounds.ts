@@ -122,9 +122,12 @@ export const ROUNDS: readonly Round[] = [
     reader: 'Four pages lose photographs of another plant that once had the same name, and a grower\'s own words come first on a species page.',
     lines: [
       'Genista involucrata of Türkiye showed a shrub of South Africa that had the name before. So did Lampranthus arenarius, Geonoma calyptrogynoidea and Passiflora × lawsoniana, each with its own namesake or relative.',
+      'An iNaturalist entry is taken for a page only where Kew leads its name to that page\'s plant, or does not hold the name.',
+      'Wet summers now need 55% of the year\'s rain in the summer half, as wet winters do. Under that the page says "Rainy season", with the reason.',
+      'A word typed in a search box while the page is still loading is searched.',
       'A report\'s line near the top of a species page begins with what the grower wrote, and says under it who, where and for how long.'
     ],
-    figures: 'Four pages lose 100 photographs of other plants.'
+    figures: 'Four pages lose 100 photographs of other plants. 217 pages go from wet summers to a rainy season at the next build of the list.'
   },
   {
     n: 436,

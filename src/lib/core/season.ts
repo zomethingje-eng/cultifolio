@@ -70,7 +70,8 @@ export interface SeasonSuggestion {
 
 /**
  * What the plant's page offers from the habitat's year: where the rain rule reads wet winters or wet summers, or the tropics'
- * rainy season that is cooler than the dry months (round 427: until then said as wet winters, with the same months), the months
+ * rainy season that is cooler than the dry months (round 427: until then said as wet winters, with the same months), or a warmer
+ * one with under 55% of the rain in the summer half (round 437), the months
  * outside the rain, in the reader's hemisphere (as Today has read a habitat's dry season since round fifty-four).
  * Nothing otherwise (round 257; OUTSIDE 99 and 103): under 120 mm a year (the temperature rule's cooler half is the
  * habitat's, not a season of the plant's), rain spread over eight months or more (it says nothing against a long rainy

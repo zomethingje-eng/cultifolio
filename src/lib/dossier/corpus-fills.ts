@@ -20,7 +20,7 @@ import type { SameTypeName } from './kew-rows';
 import * as gbif from './sources/gbif';
 import { licenceTag, isOpen } from '$core/licence';
 import { checkIds, taxonFor, judgeIdTaxon, type InatTaxon } from './sources/inat';
-import { ownNames, isOwnName } from './own-names';
+import { ownNames, isOwnName, isTypeName } from './own-names';
 import { referenceOf } from './reference';
 import { heldElsewhereIn } from './corpus-run';
 import { keptIds, ipniPowoDisagree } from './drops';
@@ -199,7 +199,7 @@ export type InatIdCounts = {
   lines: string[];
   failed?: string;
 };
-type IdDossier = Pick<Dossier, 'key' | 'ids' | 'links' | 'upstream' | 'photos' | 'listed'> & { name: { scientific: string; family?: string; synonyms?: string[]; authorship?: string } };
+type IdDossier = Pick<Dossier, 'key' | 'ids' | 'links' | 'upstream' | 'photos' | 'listed'> & { name: { scientific: string; family?: string; synonyms?: string[]; authorship?: string; kew?: { synonyms?: string[] } } };
 
 /** The words of a follow made before round seventy, which read nothing of the taxon it went to: read again. */
 const EARLIER_FOLLOW = /followed to its current taxon (\d+)$/;
@@ -288,7 +288,8 @@ export async function fillInatIds(store: DossierStore, f: JsonFetcher, now = () 
         d.upstream['inat.taxon'] = { status: 'ok', at: now(), detail: `iNaturalist's taxon ${id}${got.name ? ` (${got.name})` : ''}, kept from an earlier build, checked ${day(now())}: ${what}` };
         store.write(file, d);
       };
-      if (carried && (!got.name || ownNames({ scientific: name, synonyms: [...(d.name.synonyms ?? []), ...counted], heldElsewhere }).own.has(got.name.toLowerCase()))) { checkedKept(got.name ? "active and this species' own" : 'active'); continue; }
+      // Round 437: by Kew's older names where the page holds them, since one of GBIF's alone may be another plant's by Kew.
+      if (carried && (!got.name || ownNames({ scientific: name, synonyms: [...(d.name.kew?.synonyms ?? d.name.synonyms ?? []), ...counted], heldElsewhere }).own.has(got.name.toLowerCase()))) { checkedKept(got.name ? "active and this species' own" : 'active'); continue; }
       const reopen = { status: 'skipped' as const, at: now(), detail: `the iNaturalist taxon changed (${day(now())}); ask again (--fill inat)` };
       if (!got.active && !got.current) {
         delete d.ids.inat;
@@ -313,7 +314,7 @@ export async function fillInatIds(store: DossierStore, f: JsonFetcher, now = () 
       // Judged as the build judges it (`judgeIdTaxon`; round seventy, the owner's run): one of the species' own names in
       // any spelling, or a name GBIF holds as this species, or this species' epithet moved to a genus outside this
       // reference, is taken; GBIF's other species of this reference is not.
-      const own = target?.name && target.active !== false && isOwnName(owned, target.name);
+      const own = target?.name && target.active !== false && (carried ? isTypeName(owned, target.name) : isOwnName(owned, target.name));
       if (carried && own) { checkedKept("active and this species' own"); continue; }
       const g = own ? ({ status: 'ok', data: { take: true, why: `${target!.name} is one of this species' names`, to, name: target!.name } } as const) : await judgeIdTaxon(f, to, target, { key: gbifKey, scientific: name, authorship: d.name.authorship ?? st.authorship, family: d.name.family, own: owned, heldElsewhere, reference });
       if (g.status !== 'ok') return stop(g);

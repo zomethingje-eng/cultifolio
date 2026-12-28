@@ -47,6 +47,8 @@ export interface OwnNames {
   own: Set<string>;
   /** The same names as `nameKey` reads them: genus, then each epithet by `epithetKey`. */
   keys: Set<string>;
+  /** Round 437: of those, the accepted name and the names of its type. The rest are older names by GBIF's list alone, and give way to Kew's. */
+  type?: Set<string>;
 }
 
 /**
@@ -63,16 +65,20 @@ export function nameKey(name: string): string {
 /** Whether a name is one of the species' own, in any of its spellings: Othonna lineariifolia's "linearifolia" is not, Parodia erinacea's "erinaceus" is. */
 export const isOwnName = (o: OwnNames, name: string) => o.own.has(name.toLowerCase()) || o.keys.has(nameKey(name));
 
+/** Whether a name is the species' own whatever Kew's file says of it: the accepted name or one of its type (round 437). */
+export const isTypeName = (o: OwnNames, name: string) => isOwnName(o, name) && (!o.type || o.type.has(nameKey(name)));
+
 /** The species' own names by the rule above. `heldElsewhere` says whether a species of this reference other than this one holds a name as its accepted name. */
 export function ownNames(o: { scientific: string; sameType?: readonly string[]; synonyms?: readonly SynonymLike[]; heldElsewhere?: (name: string) => boolean }): OwnNames {
   const own = new Set([o.scientific, ...(o.sameType ?? [])].map((n) => n.toLowerCase()));
+  const type = new Set([...own].map(nameKey));
   for (const s of o.synonyms ?? []) {
     const name = typeof s === 'string' ? canonicalOf(s) : s.name;
     if (!name || (typeof s !== 'string' && /pro.?parte/i.test(s.status ?? ''))) continue;
     if (o.heldElsewhere?.(name)) continue;
     own.add(name.toLowerCase());
   }
-  return { own, keys: new Set([...own].map(nameKey)) };
+  return { own, keys: new Set([...own].map(nameKey)), type };
 }
 
 /**

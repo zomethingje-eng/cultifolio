@@ -17,6 +17,7 @@
    * styled there once; only what is this component's own (the list, Cancel, the hint hidden while typing) is here. A text field with the combobox's role, not a search field: a page's
    * own search box is the first `input[type=search]` the browser suites find on it (the front page's, the 404's).
    */
+  import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { searchCatalogue, suggestRows, plantNumberShaped, type SearchFound } from '$lib/ui/index.svelte';
   import { collection } from '$lib/db/open';
@@ -286,6 +287,12 @@
   export function words(): string { return q; }
   export function restore(text: string) { if (text && !q) { q = text; kept = true; } }
   let kept = false;
+  /**
+   * Words typed before the scripts were ready (round 437; the reviewer's reply 138): Svelte takes them into `q` as the box comes alive,
+   * but no `input` was heard for them, so nothing was asked until the next key. They are searched now; where the reader has left the
+   * box, when they come back to it.
+   */
+  onMount(() => { if (!q.trim() || q === value) return; if (document.activeElement === input) { onfocus(); oninput(); } else kept = true; });
   function oninput() { open = true; active = -1; enterPending = false; ask(q); }
   function onfocus() { focused = true; if (kept) { kept = false; ask(q); } recent = recentSearches(); pinned = pinnedViews(); pinsRead = collection.ready; open = true; }
   function onblur() { focused = false; setTimeout(() => { if (!focused) open = false; }, 120); }
