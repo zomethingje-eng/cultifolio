@@ -9,8 +9,8 @@
  * The two are told apart by what is in view: the browser's move keeps it where it stood, a reader's moves it.
  * Round 432: a page the server drew is held too where a part of it is about to open again (`opens`). And three places are
  * looked at, not the middle alone: the panels' waiting box stood there, was replaced as they came, and the hold let go. Nor is what is in
- * view enough: all three were replaced at once in one Back of twenty in Safari's engine. A scroll that comes with a page grown since it was
- * last held is the browser's too, since a reader's comes with a touch, a wheel or a key, and those let go by themselves.
+ * view enough: all three were replaced at once in one Back of twenty in Safari's engine. A scroll down by no more than the page has grown since it
+ * was last held is the browser's too, which is how far its anchoring moves a page.
  */
 let letGo: (() => void) | null = null;
 export const releaseScroll = (): void => letGo?.();
@@ -30,7 +30,8 @@ export function holdScroll(y: number, opens = false): void {
   // in view did not move.
   const moved = () => {
     if (Math.abs(scrollY - y) <= 1 || scrollY >= root.scrollHeight - innerHeight - 2) return;
-    if (root.scrollHeight !== tall || seen.some(([e, at]) => e.isConnected && Math.abs(e.getBoundingClientRect().top - at) <= 1)) put();
+    const down = scrollY - y;
+    if ((down > 0 && down <= root.scrollHeight - tall + 1) || seen.some(([e, at]) => e.isConnected && Math.abs(e.getBoundingClientRect().top - at) <= 1)) put();
     else stop();
   };
   const kinds = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
