@@ -20,3 +20,5 @@
 **Tests:** r437b, r437c; r70b2 answers for Kew where the rule now asks it; r437a; r141b, r411a, r424a, r424b and r436b read the card's new order.
 
 **Checked on this PC:** 2,264 unit tests of the matching and 2,141 of the seasons, the boxes and the pages' words; in three engines 318 browser tests of the card, the seasons and search; 173 more in Chromium and WebKit; 115 in WebKit (budgets). /about/how keeps 1,012 bytes free, its season rule said in fewer words. r437c 20 times over on each engine and phone, 460 of 460: it had passed once only on its retry, in Firefox, where words typed before the page is read whole can be lost (1 try in 24, the box still holding its old word); it now makes sure of its words first.
+
+**Live** since 28 December 2026, 22:18 UTC: main f1b833ca, version bb1ebdb2-6992-4aad-90fd-efcd999b9396, live check 27 of 27. The 13 pages were corrected on the PC the same evening and go up with the run of 29 December.
