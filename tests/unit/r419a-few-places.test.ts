@@ -84,7 +84,7 @@ describe('round 419: a few wild places are shown rounded', () => {
   });
   it('/about/how says the rule and its limit, /about/formats the field', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8').replace(/\s+/g, ' ');
-    expect(how).toContain('A plant with four places or more is shown exactly, unless CITES lists it or a source says it is taken from the wild.' /* round 433's third reason */);
+    expect(how).toContain('A plant with four places or more is shown exactly, unless CITES lists it or a source says it is taken illegally from the wild.' /* round 433's third reason, in the reviewer's words of reply 135 */);
     expect(how).toContain('until it holds 12 spots and five such places');
     expect(readFileSync('src/routes/about/formats/+page.svelte', 'utf8')).toContain('undecided?, few?, taken? }');
   });
