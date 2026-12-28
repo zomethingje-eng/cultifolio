@@ -73,8 +73,10 @@ const tsv = (...c: Array<string | number>) => c.map((x) => String(x).replace(/[\
 /** GRIN's archive, as the owner's downloads hold it (version of 13 December 2026). */
 const GRIN_ZIP = 'data1/09-grin/grin.zip';
 /** The species GRIN says are grown in gardens or eaten, by Kew's plant_name_id: matched by name and author under rule 3, or left out. */
-async function grinSpecies(kew: Kew): Promise<Set<string>> {
-  const z = unzipSync(new Uint8Array(readFileSync(`${bulkDir}/${GRIN_ZIP}`)), { filter: (f) => ['NameUsage.tsv', 'TaxonProperty.tsv'].includes(f.name) });
+async function grinSpecies(kew: Kew): Promise<{ species: Set<string>; day: string }> {
+  const z = unzipSync(new Uint8Array(readFileSync(`${bulkDir}/${GRIN_ZIP}`)), { filter: (f) => ['NameUsage.tsv', 'TaxonProperty.tsv', 'metadata.yaml'].includes(f.name) });
+  const day = /^issued:\s*['"]?(\d{4}-\d{2}-\d{2})/m.exec(strFromU8(z['metadata.yaml']))?.[1];
+  if (!day) throw new Error(`${GRIN_ZIP}: metadata.yaml names no day it was issued`);
   const rows = (f: string) => { const [head, ...r] = strFromU8(z[f]).split('\n').map((l) => l.split('\t')); const at = (c: string) => { const i = head.indexOf(`col:${c}`); if (i < 0) throw new Error(`${GRIN_ZIP}: ${f} has no col:${c}`); return i; }; return { r, at }; };
   const uses = rows('TaxonProperty.tsv'), names = rows('NameUsage.tsv');
   const u = [uses.at('taxonID'), uses.at('property'), uses.at('value')], k = [names.at('ID'), names.at('scientificName'), names.at('authorship')];
@@ -82,7 +84,7 @@ async function grinSpecies(kew: Kew): Promise<Set<string>> {
   const out = new Set<string>();
   for (const c of names.r) if (grown.has(c[k[0]])) { const m = matchStrict(kew, c[k[1]], c[k[2]]); if (m.id !== null) out.add(m.id); }
   log(`  GRIN: ${n(grown.size)} names grown in gardens or eaten, ${n(out.size)} species matched`);
-  return out;
+  return { species: out, day };
 }
 async function nativeSpecies(): Promise<Set<string>> {
   const out = new Set<string>();
@@ -315,7 +317,9 @@ async function main() {
     const all = secondQueueOf(kew, open, inatBy, gbifBy.counted, taken, (r) => gbifKeyFor(r, byWords, kew, taxa));
     const heldBy = heldThroughRange(all.map((x) => ({ kewId: x.id, name: x.name, author: x.author, gbifKey: x.gbifKey == null ? null : Number(x.gbifKey) })), pages);
     // Round 438: the groups people grow most first, then North America's own, and no species of neither.
-    const { groups, held: heldBack } = groupSecond(all.filter((x) => !heldBy.has(x.id)), (id) => kew.rows.get(id)!.genus, grownShares(kew, inatBy, gbifBy.counted), await grinSpecies(kew), await nativeSpecies());
+    const grin = await grinSpecies(kew);
+    const { groups, held: heldBack } = groupSecond(all.filter((x) => !heldBy.has(x.id)), (id) => kew.rows.get(id)!.genus, grownShares(kew, inatBy, gbifBy.counted), grin.species, await nativeSpecies());
+    groups[0] = groups[0].map((x) => ({ ...x, grin: grin.day })); // its page names GRIN (the reviewer's reply 139)
     const second = groups.flat();
     const days = { open: openDay, counts: [inatDays?.last, gbifDays?.last].filter((x): x is string => !!x).sort()[0] ?? day };
     const listNow = listedLines;

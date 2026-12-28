@@ -5,7 +5,7 @@
 # Kept out by hand: Primula × pumila A.Kern., whose observations are of Primula pumila (Ledeb.) Pax, Kew's synonym of Primula eximia, a page here since before (round 437).
 # Source: GRIN Taxonomy (USDA), data1/09-grin/grin.zip, CC0 1.0 by GBIF's record of it: a species with an economic use of class "ornamental" or "Human food", matched by Kew's name and author under rule 3.
 # Source: Kew's distribution file (World Checklist of Vascular Plants, bulk/wcvp_distribution.csv, CC BY 3.0): native in a region of Canada or the United States (Alaska with them; Hawaii and Greenland not), never introduced, extinct or doubtful there.
-# reason: "open <observations> as <iNaturalist taxon> <its name>": the taxon the observations were counted from, which the page takes. Where Kew joins several, each is named and the page takes the first: iNaturalist's taxon of Kew's own name, else the most observed.
+# reason: "open <observations> as <iNaturalist taxon> <its name>": the taxon the observations were counted from, which the page takes. Where Kew joins several, each is named and the page takes the first: iNaturalist's taxon of Kew's own name, else the most observed. "; GRIN <day>" after it: GRIN Taxonomy of that day records the species as a garden or food plant (round 438), and its page says so.
 # Having no cultivated record counted does not mean that nobody grows the species.
 # Queued: 8,927 species, 8,280 with a GBIF key.
 # iNaturalist's open data: 101,718 species read (14,131 taxa below species rank passed over, their observations being in their species'); 97,334 matched (92,363 strict; 4,971 framework), 4,384 refused (3,903 no Kew row of these words; 206 Kew rows lead to two or more species; 139 Kew rows only unplaced, misapplied or leading to no species; 135 Kew holds it as an artificial hybrid, not an accepted species; 1 its observations are of taxa that share no species name): bulk/select/second-refused.tsv.
@@ -18,52 +18,52 @@
 # Source: GBIF Backbone Taxonomy (https://doi.org/10.15468/39omei), bulk/backbone/simple.txt.gz, CC BY 4.0: each species key's name and author, and the gbif_key column: for a species held by one page of the reference, that page's own GBIF key; for any other, the backbone's one accepted species of the name's words, or of several the one of Kew's author, or with none accepted the one doubtful; "-" where none is one.
 # Days: open 2026-09-27, counts 2026-11-22
 # rank	plant_name_id	name	author	family	reason	gbif_key
-1	3031841	Solanum esuriale	Lindl.	Solanaceae	open 54 as 884516 Solanum esuriale	2930382
-2	2732272	Comarostaphylis glaucescens	(Kunth) Zucc. ex Klotzsch	Ericaceae	open 33 as 284972 Comarostaphylis glaucescens	4175380
-3	2652973	Arnebia decumbens	(Vent.) Coss. & Kralik	Boraginaceae	open 32 as 769261 Arnebia decumbens	7806790
-4	2818345	Gaylussacia buxifolia	Kunth	Ericaceae	open 28 as 624249 Gaylussacia buxifolia	2882741
-5	2368322	Medicago cretacea	M.Bieb.	Fabaceae	open 22 as 138813 Medicago cretacea	2965500
-6	428622	Panicum hirticaule	J.Presl	Poaceae	open 22 as 78339 Panicum hirticaule	2705066
-7	119954	Manihot peltata	Pohl	Euphorbiaceae	open 21 as 1061459 Manihot peltata	3060887
-8	3031826	Solanum ellipticum	R.Br.	Solanaceae	open 17 as 447223 Solanum ellipticum	2930747
-9	2441448	Trigonella balansae	Boiss. & Reut.	Fabaceae	open 17 as 568720 Trigonella balansae + 133414 Trigonella corniculata	5360384
-10	2389275	Onobrychis biebersteinii	Širj.	Fabaceae	open 16 as 884433 Onobrychis biebersteinii	2972825
-11	2555004	Pomaderris andromedifolia	A.Cunn.	Rhamnaceae	open 16 as 948090 Pomaderris andromedifolia	7274036
-12	362387	Begonia monophylla	Pav. ex A.DC.	Begoniaceae	open 15 as 284653 Begonia monophylla	4157811
-13	2942128	Rubus nubigenus	Kunth	Rosaceae	open 13 as 711283 Rubus nubigenus	2999848
-14	3031684	Solanum coactiliferum	J.M.Black	Solanaceae	open 13 as 954288 Solanum coactiliferum	2929127
-15	2728036	Clitoria laurifolia	Poir.	Fabaceae	open 11 as 428188 Clitoria laurifolia	2946665
-16	2735461	Conospermum crassinervium	Meisn.	Proteaceae	open 9 as 631402 Conospermum crassinervium	3995630
-17	139030	Omphalea oleifera	Hemsl.	Euphorbiaceae	open 8 as 209953 Omphalea oleifera	3062199
-18	3317844	Pachylecythis ampla	(Miers) O.M.Vargas & C.W.Dick	Lecythidaceae	open 8 as 154797 Lecythis ampla	-
-19	3031681	Solanum cleistogamum	Symon	Solanaceae	open 8 as 543778 Solanum cleistogamum	2930476
-20	2750125	Cyclopia sessiliflora	Eckl. & Zeyh.	Fabaceae	open 7 as 139294 Cyclopia sessiliflora	5341862
-21	2346316	Leucaena collinsii	Britton & Rose	Fabaceae	open 7 as 287874 Leucaena collinsii	2970383
-22	2346344	Leucaena macrophylla	Benth.	Fabaceae	open 7 as 281776 Leucaena macrophylla	2970387
-23	449460	Urochloa deflexa	(Schumach.) H.Scholz	Poaceae	open 7 as 1261154 Urochloa deflexa	4150831
-24	2588575	Sesamum calycinum	Welw.	Pedaliaceae	open 6 as 594491 Sesamum calycinum	7313153
-25	2611709	Acacia colei	Maslin & L.A.J.Thomson	Fabaceae	open 5 as 775155 Acacia colei	2978750
-26	2736497	Corchorus trilocularis	L.	Malvaceae	open 5 as 202769 Corchorus trilocularis	3152081
-27	2743396	Crotalaria cajanifolia	Kunth	Fabaceae	open 5 as 280518 Crotalaria cajanifolia	2942793
-28	2759891	Delphinium hispanicum	Willk. ex Costa	Ranunculaceae	open 5 as 1445387 Delphinium hispanicum	8429167
-29	2808476	Ferula karelinii	Bunge	Apiaceae	open 5 as 1063134 Ferula karelinii	3638054
-30	2537278	Pueraria tuberosa	(Roxb. ex Willd.) DC.	Fabaceae	open 5 as 793345 Pueraria tuberosa	2977609
-31	414094	Eustachys retusa	(Lag.) Kunth	Poaceae	open 4 as 162904 Eustachys retusa	5289819
-32	3293617	Neltuma humilis	(Gillies ex Hook.) C.E.Hughes & G.P.Lewis	Fabaceae	open 4 as 1493140 Neltuma humilis	-
-33	2412050	Paysonia grandiflora	(Hook.) O'Kane & Al-Shehbaz	Brassicaceae	open 4 as 359684 Paysonia grandiflora	3044417
-34	192006	Sideroxylon mascatense	(A.DC.) T.D.Penn.	Sapotaceae	open 4 as 537752 Sideroxylon mascatense	2887174
-35	3165457	Adiantum pentadactylon	Langsd. & Fisch.	Pteridaceae	open 3 as 1177343 Adiantum pentadactylon	3750228
-36	2631719	Alyogyne pinoniana	(Gaudich.) Fryxell	Malvaceae	open 3 as 606311 Alyogyne pinoniana	-
-37	362581	Begonia pedata	Liebm.	Begoniaceae	open 3 as 284656 Begonia pedata	4158800
-38	2816747	Garcinia cambogioides	(Murray) Headland	Clusiaceae	open 3 as 898162 Garcinia morella	-
-39	2375536	Mucuna rostrata	Benth.	Fabaceae	open 3 as 327722 Mucuna rostrata	2951411
-40	2559549	Passiflora cerasina	Annonay & Feuillet	Passifloraceae	open 3 as 1231475 Passiflora cerasina	3588190
-41	2433334	Trichosanthes tricuspidata	Lour.	Cucurbitaceae	open 3 as 346999 Trichosanthes tricuspidata	7317567
-42	2643975	Apios fortunei	Maxim.	Fabaceae	open 2 as 429530 Apios fortunei	2966794
-43	2658028	Astragalus brachycalyx	Fisch.	Fabaceae	open 2 as 1006888 Astragalus brachycalyx	8042268
-44	2737650	Corispermum declinatum	Stephan ex Iljin	Amaranthaceae	open 2 as 961190 Corispermum declinatum	7340011
-45	2987266	Rubus rugosus	Sm.	Rosaceae	open 2 as 405762 Rubus rugosus	8229216
-46	441497	Schizostachyum dumetorum	(Hance ex Walp.) Munro	Poaceae	open 2 as 848672 Schizostachyum dumetorum	4123400
+1	3031841	Solanum esuriale	Lindl.	Solanaceae	open 54 as 884516 Solanum esuriale; GRIN 2026-12-13	2930382
+2	2732272	Comarostaphylis glaucescens	(Kunth) Zucc. ex Klotzsch	Ericaceae	open 33 as 284972 Comarostaphylis glaucescens; GRIN 2026-12-13	4175380
+3	2652973	Arnebia decumbens	(Vent.) Coss. & Kralik	Boraginaceae	open 32 as 769261 Arnebia decumbens; GRIN 2026-12-13	7806790
+4	2818345	Gaylussacia buxifolia	Kunth	Ericaceae	open 28 as 624249 Gaylussacia buxifolia; GRIN 2026-12-13	2882741
+5	2368322	Medicago cretacea	M.Bieb.	Fabaceae	open 22 as 138813 Medicago cretacea; GRIN 2026-12-13	2965500
+6	428622	Panicum hirticaule	J.Presl	Poaceae	open 22 as 78339 Panicum hirticaule; GRIN 2026-12-13	2705066
+7	119954	Manihot peltata	Pohl	Euphorbiaceae	open 21 as 1061459 Manihot peltata; GRIN 2026-12-13	3060887
+8	3031826	Solanum ellipticum	R.Br.	Solanaceae	open 17 as 447223 Solanum ellipticum; GRIN 2026-12-13	2930747
+9	2441448	Trigonella balansae	Boiss. & Reut.	Fabaceae	open 17 as 568720 Trigonella balansae + 133414 Trigonella corniculata; GRIN 2026-12-13	5360384
+10	2389275	Onobrychis biebersteinii	Širj.	Fabaceae	open 16 as 884433 Onobrychis biebersteinii; GRIN 2026-12-13	2972825
+11	2555004	Pomaderris andromedifolia	A.Cunn.	Rhamnaceae	open 16 as 948090 Pomaderris andromedifolia; GRIN 2026-12-13	7274036
+12	362387	Begonia monophylla	Pav. ex A.DC.	Begoniaceae	open 15 as 284653 Begonia monophylla; GRIN 2026-12-13	4157811
+13	2942128	Rubus nubigenus	Kunth	Rosaceae	open 13 as 711283 Rubus nubigenus; GRIN 2026-12-13	2999848
+14	3031684	Solanum coactiliferum	J.M.Black	Solanaceae	open 13 as 954288 Solanum coactiliferum; GRIN 2026-12-13	2929127
+15	2728036	Clitoria laurifolia	Poir.	Fabaceae	open 11 as 428188 Clitoria laurifolia; GRIN 2026-12-13	2946665
+16	2735461	Conospermum crassinervium	Meisn.	Proteaceae	open 9 as 631402 Conospermum crassinervium; GRIN 2026-12-13	3995630
+17	139030	Omphalea oleifera	Hemsl.	Euphorbiaceae	open 8 as 209953 Omphalea oleifera; GRIN 2026-12-13	3062199
+18	3317844	Pachylecythis ampla	(Miers) O.M.Vargas & C.W.Dick	Lecythidaceae	open 8 as 154797 Lecythis ampla; GRIN 2026-12-13	-
+19	3031681	Solanum cleistogamum	Symon	Solanaceae	open 8 as 543778 Solanum cleistogamum; GRIN 2026-12-13	2930476
+20	2750125	Cyclopia sessiliflora	Eckl. & Zeyh.	Fabaceae	open 7 as 139294 Cyclopia sessiliflora; GRIN 2026-12-13	5341862
+21	2346316	Leucaena collinsii	Britton & Rose	Fabaceae	open 7 as 287874 Leucaena collinsii; GRIN 2026-12-13	2970383
+22	2346344	Leucaena macrophylla	Benth.	Fabaceae	open 7 as 281776 Leucaena macrophylla; GRIN 2026-12-13	2970387
+23	449460	Urochloa deflexa	(Schumach.) H.Scholz	Poaceae	open 7 as 1261154 Urochloa deflexa; GRIN 2026-12-13	4150831
+24	2588575	Sesamum calycinum	Welw.	Pedaliaceae	open 6 as 594491 Sesamum calycinum; GRIN 2026-12-13	7313153
+25	2611709	Acacia colei	Maslin & L.A.J.Thomson	Fabaceae	open 5 as 775155 Acacia colei; GRIN 2026-12-13	2978750
+26	2736497	Corchorus trilocularis	L.	Malvaceae	open 5 as 202769 Corchorus trilocularis; GRIN 2026-12-13	3152081
+27	2743396	Crotalaria cajanifolia	Kunth	Fabaceae	open 5 as 280518 Crotalaria cajanifolia; GRIN 2026-12-13	2942793
+28	2759891	Delphinium hispanicum	Willk. ex Costa	Ranunculaceae	open 5 as 1445387 Delphinium hispanicum; GRIN 2026-12-13	8429167
+29	2808476	Ferula karelinii	Bunge	Apiaceae	open 5 as 1063134 Ferula karelinii; GRIN 2026-12-13	3638054
+30	2537278	Pueraria tuberosa	(Roxb. ex Willd.) DC.	Fabaceae	open 5 as 793345 Pueraria tuberosa; GRIN 2026-12-13	2977609
+31	414094	Eustachys retusa	(Lag.) Kunth	Poaceae	open 4 as 162904 Eustachys retusa; GRIN 2026-12-13	5289819
+32	3293617	Neltuma humilis	(Gillies ex Hook.) C.E.Hughes & G.P.Lewis	Fabaceae	open 4 as 1493140 Neltuma humilis; GRIN 2026-12-13	-
+33	2412050	Paysonia grandiflora	(Hook.) O'Kane & Al-Shehbaz	Brassicaceae	open 4 as 359684 Paysonia grandiflora; GRIN 2026-12-13	3044417
+34	192006	Sideroxylon mascatense	(A.DC.) T.D.Penn.	Sapotaceae	open 4 as 537752 Sideroxylon mascatense; GRIN 2026-12-13	2887174
+35	3165457	Adiantum pentadactylon	Langsd. & Fisch.	Pteridaceae	open 3 as 1177343 Adiantum pentadactylon; GRIN 2026-12-13	3750228
+36	2631719	Alyogyne pinoniana	(Gaudich.) Fryxell	Malvaceae	open 3 as 606311 Alyogyne pinoniana; GRIN 2026-12-13	-
+37	362581	Begonia pedata	Liebm.	Begoniaceae	open 3 as 284656 Begonia pedata; GRIN 2026-12-13	4158800
+38	2816747	Garcinia cambogioides	(Murray) Headland	Clusiaceae	open 3 as 898162 Garcinia morella; GRIN 2026-12-13	-
+39	2375536	Mucuna rostrata	Benth.	Fabaceae	open 3 as 327722 Mucuna rostrata; GRIN 2026-12-13	2951411
+40	2559549	Passiflora cerasina	Annonay & Feuillet	Passifloraceae	open 3 as 1231475 Passiflora cerasina; GRIN 2026-12-13	3588190
+41	2433334	Trichosanthes tricuspidata	Lour.	Cucurbitaceae	open 3 as 346999 Trichosanthes tricuspidata; GRIN 2026-12-13	7317567
+42	2643975	Apios fortunei	Maxim.	Fabaceae	open 2 as 429530 Apios fortunei; GRIN 2026-12-13	2966794
+43	2658028	Astragalus brachycalyx	Fisch.	Fabaceae	open 2 as 1006888 Astragalus brachycalyx; GRIN 2026-12-13	8042268
+44	2737650	Corispermum declinatum	Stephan ex Iljin	Amaranthaceae	open 2 as 961190 Corispermum declinatum; GRIN 2026-12-13	7340011
+45	2987266	Rubus rugosus	Sm.	Rosaceae	open 2 as 405762 Rubus rugosus; GRIN 2026-12-13	8229216
+46	441497	Schizostachyum dumetorum	(Hance ex Walp.) Munro	Poaceae	open 2 as 848672 Schizostachyum dumetorum; GRIN 2026-12-13	4123400
 47	2693786	Caltha chionophila	Greene	Ranunculaceae	open 376 as 993211 Caltha chionophila	-
 48	2675205	Berzelia alopecuroides	(Thunb.) Sond.	Bruniaceae	open 300 as 570884 Berzelia alopecuroides	-
 49	3226083	Anemonastrum deltoideum	(Douglas) Mosyakin	Ranunculaceae	open 254 as 881534 Anemonastrum deltoideum	10647777

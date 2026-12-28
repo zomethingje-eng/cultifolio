@@ -1,6 +1,6 @@
 # Cultifolio second species queue, v1
 # Written by scripts/select-species.ts --second on 2026-12-28 (round 438), beside scripts/species-queue-second.txt: the species of its rule in none of its groups. No day's growth takes from this file.
-# reason: "open <observations> as <iNaturalist taxon> <its name>": the taxon the observations were counted from, which the page takes. Where Kew joins several, each is named and the page takes the first: iNaturalist's taxon of Kew's own name, else the most observed.
+# reason: "open <observations> as <iNaturalist taxon> <its name>": the taxon the observations were counted from, which the page takes. Where Kew joins several, each is named and the page takes the first: iNaturalist's taxon of Kew's own name, else the most observed. "; GRIN <day>" after it: GRIN Taxonomy of that day records the species as a garden or food plant (round 438), and its page says so.
 # Held: 17,402 species, most observed first, then Kew's name.
 # Its sources and their licences are those of scripts/species-queue-second.txt.
 # Days: open 2026-09-27, counts 2026-11-22

@@ -39,7 +39,7 @@ describe('r353a 1: which pages carry it', () => {
 it('r353a 2: the line is in the record of sources alone, and claims no more than the counts', () => {
   const src = read('src/lib/ui/Provenance.svelte');
   const line = /\{#if dossier\.listed\}.*?<\/p>\{\/if\}/s.exec(src)?.[0] ?? '';
-  expect(line).toContain('open-licence, research-grade observations of it{#if l.as?.length}, as {asNames(l.as)},{/if} not marked cultivated. The list counted no cultivated record of it on {l.counts}; genebank records are not counted.');
+  expect(line).toContain('open-licence, research-grade observations of it{#if l.as?.length}, as {asNames(l.as)},{/if} not marked cultivated. The list counted no cultivated record of it on {l.counts}; {#if l.grin}GRIN Taxonomy ({l.grin}) records it as a garden or food plant. Genebank{:else}genebank{/if} records are not counted.');
   expect(line).not.toMatch(/\bwild\b|nobody|not grown|uncultivated/i);
   const others = files('src').filter((f) => /\.(svelte|ts)$/.test(f) && /\.listed\.n\b|Here by .{0,40}second rule/.test(read(f)) && !f.endsWith('Provenance.svelte'));
   expect(others).toEqual([]);

@@ -21,6 +21,7 @@ With the 864 left of the first list, the site comes to 85,163 species. A species
 
 - The species held back are in `scripts/species-second-held.txt`. No day takes from it. GBIF requests and the older-name keys still count them, so no key file changes and they can be queued later.
 - GRIN's garden and food plants with no page come to about 227. The 180 or so not in group 1 have too few open photographs, or no species with three cultivated records in their genus, and are left out as before.
+- A page of group 1 names GRIN in its record of sources (the reviewer's reply 139): "The list counted no cultivated record of it on 2026-11-22; GRIN Taxonomy (2026-12-13) records it as a garden or food plant." The queue's line and the additions carry the day.
 - Primula × pumila stays out, now by rule in the script and not by hand in the file (round 437).
 - "How it is made" says the four groups. Like the sentence before it, it is shown only from the day the second list brings its first species. The page loses two sentences to make room: that the first queue's head is of species whose records reached three late, and that each line of the additions gives its counts and day.
 

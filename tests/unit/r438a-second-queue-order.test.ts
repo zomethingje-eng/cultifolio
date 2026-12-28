@@ -9,12 +9,17 @@
  * 4. GRIN's classes: "ornamental" and "Human food", never a weed, a poison or a medicine.
  * 5. The file as written: its groups' counts come to its lines, each group is in order, and it holds no species of a hand's exception.
  * 6. /about/how names the four groups in their order.
+ * 7. A species of the first group says in its record of sources that GRIN records it as a garden or food plant, and of what day (the reviewer's reply 139).
  *
  * On f1b833ca the list was most observed first throughout, 26,329 species, and none of these functions was there: every test FAILED.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { grownShares, groupSecond, grinGrown, nativeInUsCanada, parseQueue, SECOND_HELD_FILE, SECOND_GROUPS, SECOND_OUT, type Kew, type KewRow, type SecondQueued } from '../../scripts/select-species-lib';
+import * as v from 'valibot';
+import { render } from 'svelte/server';
+import Provenance from '../../src/lib/ui/Provenance.svelte';
+import { Dossier } from '../../src/lib/dossier/schema';
+import { formatQueue, formatSecondQueue, formatSpeciesList, growList, secondRulePages, grownShares, groupSecond, grinGrown, nativeInUsCanada, parseQueue, SECOND_HELD_FILE, SECOND_GROUPS, SECOND_OUT, type Kew, type KewRow, type SecondQueued } from '../../scripts/select-species-lib';
 
 const q = (id: string, name: string, open = 5): SecondQueued => ({ id, name, author: 'L.', family: 'F', open, taxa: [{ id: Number(id), name }], gbifKey: null });
 
@@ -61,7 +66,26 @@ it('r438a 5: the file holds what its header says, group by group', () => {
 
 it('r438a 6: the page says the groups in order', () => {
   const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8'), li = /<li id="second">.*?<\/li>/s.exec(how)![0];
-  const at = ['garden and food plants in GRIN Taxonomy', 'at least half the species', 'native in Canada or the United States', '30% to 50%', 'The list ends there'].map((w) => li.indexOf(w));
+  const at = ['garden and food plants in GRIN Taxonomy', 'at least half the species', 'native in Canada or the United States', '30% to 50% do', 'This second list ends there; other species are not queued.'].map((w) => li.indexOf(w));
   expect(at.every((x, i) => x > 0 && (!i || x > at[i - 1]))).toBe(true);
+  expect(li).toContain('have a cultivated record');
   expect(li).not.toContain('100,000');
+});
+
+it('r438a 7: a species GRIN brought names GRIN in its record, from the queue to its page, and no other does', () => {
+  const day = '2026-12-13', name = (id: string) => ({ ...q(id, id === '1' ? 'Low food' : 'Half una') });
+  const text = formatSecondQueue(['t'], [{ ...name('1'), grin: day }, name('3')], { open: '2026-09-27', counts: '2026-11-22' });
+  const added = growList(formatSpeciesList(['t'], []), null, formatQueue(['t'], []), () => false, 5, '2026-12-30', text).addedText;
+  const pages = secondRulePages(added);
+  expect(pages.get('k1')!.listed).toEqual({ n: 5, open: '2026-09-27', counts: '2026-11-22', grin: day });
+  expect(pages.get('k3')!.listed).toEqual({ n: 5, open: '2026-09-27', counts: '2026-11-22' });
+  expect(v.parse(Dossier.entries.listed, pages.get('k1')!.listed)).toHaveProperty('grin', day);
+  const words = (id: string) => render(Provenance, { props: { dossier: { built: '2026-12-30T00:00:00Z', upstream: {}, listed: pages.get(id)!.listed } as never, datasets: 0 } }).body.replace(/<!--.*?-->/g, '').replace(/\s+/g, ' ');
+  expect(words('k1')).toContain('The list counted no cultivated record of it on 2026-11-22; GRIN Taxonomy (2026-12-13) records it as a garden or food plant. Genebank records are not counted.');
+  expect(words('k3')).toContain('The list counted no cultivated record of it on 2026-11-22; genebank records are not counted.');
+  // The file: the first group's lines, and no other's.
+  const rows = parseQueue(readFileSync('scripts/species-queue-second.txt', 'utf8'), true), named = rows.map((r) => /; GRIN \d{4}-\d{2}-\d{2}$/.test(r.reason));
+  const first = named.indexOf(false);
+  expect(first).toBeGreaterThan(0);
+  expect(named.lastIndexOf(true)).toBe(first - 1);
 });

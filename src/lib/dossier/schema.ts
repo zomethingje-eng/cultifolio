@@ -752,10 +752,11 @@ export const Dossier = v.object({
    * Round 353: a species the list took by its second rule (`scripts/species-queue-second.txt`): `n`, iNaturalist's
    * open-licence, research-grade observations of it not marked cultivated in the open data of the day `open`, and `counts`,
    * the day of the cultivated counts that held none of it; `as`, iNaturalist's names for the taxa counted, where any is not
-   * the name Kew accepts. Written by the build from the list's additions. Absent: every
+   * the name Kew accepts; `grin` (round 438), the day of the GRIN Taxonomy that records it as a garden or food plant,
+   * absent where it took no part in the list's choice. Written by the build from the list's additions. Absent: every
    * other species.
    */
-  listed: v.optional(v.object({ n: v.number(), open: v.string(), counts: v.string(), as: v.optional(v.array(v.string())) }))
+  listed: v.optional(v.object({ n: v.number(), open: v.string(), counts: v.string(), as: v.optional(v.array(v.string())), grin: v.optional(v.string()) }))
 });
 
 export type Dossier = v.InferOutput<typeof Dossier>;
