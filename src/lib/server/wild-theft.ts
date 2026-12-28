@@ -13,7 +13,7 @@ export interface WildTheft { /** The page's key, as its dossier has it. */ key: 
 
 const said = (x: unknown, max: number): x is string => typeof x === 'string' && !!x.trim() && x.trim() === x && x.length <= max;
 /** What such words say: the taking, by one of its names. */
-const TAKEN = /\b(?:poach|illegal|illicit|stolen|steal|theft|thie[fv]|smuggl|traffick|wild|collect|dug|remov|uproot|strip|loot|plunder)/i;
+const TAKEN = /\b(?:poach|illegal|ilegal|illicit|stolen|steal|theft|thie[fv]|smuggl|traffick|wild|collect|dug|remov|uproot|strip|loot|plunder)/i;
 /** A position or a distance: an entry never holds one. */
 const PLACE = /\d\s*°|-?\d{1,3}\.\d{2,}|\b\d+(?:\.\d+)?\s*(?:km|miles?)\b/i;
 

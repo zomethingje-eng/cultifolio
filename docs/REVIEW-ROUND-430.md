@@ -15,3 +15,11 @@ From an outside review of 27 December 2026. Each fault was read in the code firs
 /about/privacy and /about/formats say what the mark now holds, and the two ticks.
 
 **Tests.** `tests/unit/r430a-import-put-right.test.ts` (the Undo, the mark, the later dates) and `tests/e2e/r430a-import-put-right.spec.ts` (the pages, desktop and phone). r403b's note on My plants now ends "Put this away", as item 5 means it to. The list of folds (r69p) has the new one. All five of the browser's tests failed on b2741a37; they pass in Chromium and WebKit.
+
+## Back after a layer
+
+An outside review: from a plant's Record form to "Settings, Lengths" and Back, the address was the plant's and the page still Settings. The cause was wider and as old as round 81. The menu, a photograph and the Record form each have an entry of their own in the history, so that Back closes them; a link pressed over one replaced that entry, which the router counts as a step inside one page, and Back then changed the address and drew nothing. Seen on the live site from the phone's More menu.
+
+Now the layers' entries are taken away first and the press goes on after (`src/lib/ui/back-layer.svelte.ts`), so the next page has its own place in the history. Where "Leave this page?" is asked and the reader stays, the layer's entry is put back. What was typed in the Record form is not kept over the visit to Settings: the lengths may have changed there, and a kept figure would be read in the wrong unit.
+
+r430z: 15 of 15 in the three engines, and six of six failed on the old code. r81u phone 3 had walked this very way and looked only at the address; it looks at the page now.
