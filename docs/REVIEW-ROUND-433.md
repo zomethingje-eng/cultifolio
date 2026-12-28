@@ -29,3 +29,5 @@ The list of plants taken from the wild has 39 entries. Ten of the eleven propose
 A page names who says so and gives no link, since some of these articles say where the plants were taken; the links stand in `corrections/wild-theft.json`. No quotation there names a place. /about/how says that the list is short and that a plant missing from it is not thereby safe.
 
 Four sentences changed on the reviewer's word: "59.0 °F average, 53.1 °F record low" on a tile, with "Average: of the coldest month's nights." over the list (two lines on a phone's tile, broken between the figures: 335 px high where it was 374, and 316 with the shorter words); "how shaded it stands in the wild is not known here"; "bought" and no more, since a price can be for a seed or a bulb; "Some wild spots may be of planted ones" beside the zone.
+
+Live since 28 December 2026, 05:57 UTC, with rounds 429 to 432: ece5ca4c, version fa7f2ab7, live check 27 of 27, corpus ab801598 unchanged.

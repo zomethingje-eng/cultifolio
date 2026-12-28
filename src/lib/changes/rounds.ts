@@ -117,6 +117,12 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 434,
+    date: '2026-12-28',
+    reader: "A species page's similar plants say how cold their nights are on average, beside the record low.",
+    lines: ["A similar species' tile gives the average of its coldest month's nights and its record low, as the lists do."]
+  },
+  {
     n: 433,
     date: '2026-12-28',
     reader: 'Lists on a phone are shorter, "Yours" shows every plant of a list that you grow, and a search for roses gives roses.',
