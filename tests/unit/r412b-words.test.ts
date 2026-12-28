@@ -57,8 +57,8 @@ describe('r412b 3: the habitat\'s month beside the reader\'s', () => {
 
 it('r412b 4: light: both figures, the gap, and what is not known', () => {
   const at = (o: object) => sp(lightBeside({ flora: false, name: 'Windowsill', yours: { floorC: null, ppfd: 296, lightHours: 8 }, habitat: { darkest: 32.3 } as never, ...o })!.text);
-  expect(at({})).toBe('Light at your windowsill comes to 8.5 mol/m²/day (296 µmol/m²/s held for 8 h). The open sky over its habitat gives 32.3 mol/m²/day in the darkest month. The two are 23.8 mol/m²/day apart. This comparison does not count shade; how shaded it stands in the wild is not known. One reading can miss changes through the day.'); // round 432: the shade is not counted
-  expect(at({ lamp: true })).toMatch(/how shaded it stands in the wild is not known\.$/);
+  expect(at({})).toBe('Light at your windowsill comes to 8.5 mol/m²/day (296 µmol/m²/s held for 8 h). The open sky over its habitat gives 32.3 mol/m²/day in the darkest month. The two are 23.8 mol/m²/day apart. This comparison does not count shade; how shaded it stands in the wild is not known here. One reading can miss changes through the day.'); // round 432: the shade is not counted
+  expect(at({ lamp: true })).toMatch(/how shaded it stands in the wild is not known here\.$/);
 });
 
 it('r412b 5: the check an old import needs is a link to Import', () => {

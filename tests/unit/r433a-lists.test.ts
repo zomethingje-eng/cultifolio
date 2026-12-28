@@ -55,12 +55,12 @@ describe('r433a', () => {
       const h = Math.round((await m.page.locator('.tiles li').first().boundingBox())!.height);
       console.log(`r433a: the first tile is ${h} px high at 390 px`);
       const cold = await seen(m.page, '.tiles li:nth-child(-n+3) .meta.cold');
-      expect(cold).toEqual(['15.0 °C, 11.7 record low', '15.0 °C, 11.7 record low, reads warm; both from 3 wild spots', '15.0 °C, no record low on this page']);
+      expect(cold).toEqual(['15.0 °C average, 11.7 °C record low', '15.0 °C average, 11.7 °C record low, reads warm; both from 3 wild spots', '15.0 °C average, no record low on this page']);
       const first = m.page.locator('.tiles li').first(), t = said((await first.textContent())!);
       expect(t).not.toContain('climate known');
       expect(said((await first.locator('.meta.cold .sr').textContent())!)).toBe("15.0 °C · coldest month's nights, average, 11.7 °C · record low");
       expect(await m.page.locator('.meta.cold > [aria-hidden="true"]').count()).toBe(await m.page.locator('.meta.cold').count());
-      expect(await m.page.getByText("First figure: the average of the coldest month's nights.").count()).toBe(1);
+      expect(await m.page.getByText("Average: of the coldest month's nights.").count()).toBe(1);
       expect(said((await m.page.locator('.tiles li').filter({ hasText: 'n03' }).textContent())!)).toContain('climate not checked');
       const lines = await first.locator('.meta.cold').evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
       expect(lines).toBe(1);
@@ -70,7 +70,7 @@ describe('r433a', () => {
   it('1: a row on a phone says it the same way', async () => {
     const m = await mount('src/lib/browse/BrowseView.svelte', { view: await viewOf('?view=list') }, at390);
     try {
-      expect((await seen(m.page, 'table.list tbody tr:nth-child(1) .figs'))).toEqual(['15.0 °C, 11.7 record low', '552 mm of rain a year · wet winters · 9,000 grown']);
+      expect((await seen(m.page, 'table.list tbody tr:nth-child(1) .figs'))).toEqual(['15.0 °C average, 11.7 °C record low', '552 mm of rain a year · wet winters · 9,000 grown']);
       expect(await m.page.locator('#bv-first').isVisible()).toBe(true);
       await m.page.setViewportSize({ width: 1280, height: 800 });
       expect(await m.page.locator('#bv-first').isVisible()).toBe(false);

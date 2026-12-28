@@ -19,7 +19,7 @@ test('r433e 1: one line of cold on a phone\'s tile @phone', async ({ page }) => 
   await page.goto('/browse?climate=1'); await ready(page);
   const cold = page.locator('.tiles li .meta.cold');
   await expect(cold.first()).toBeVisible();
-  await expect(page.locator('#bv-first')).toHaveText("First figure: the average of the coldest month's nights.");
+  await expect(page.locator('#bv-first')).toHaveText("Average: of the coldest month's nights.");
   await expect(page.locator('.tiles')).not.toContainText('climate known');
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const lines = await cold.evaluateAll((xs) => xs.filter((x) => !/reads warm|from \d/.test(x.textContent ?? '')).map((x) => Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight))));

@@ -126,7 +126,7 @@ export function withRoundedPoints<D>(d: D): D {
   return {
     ...(d as object),
     ...(q?.text ? { summary: { ...q, text: withoutPosition(q.text) } } : {}),
-    ...(held ? { occurrences: { ...o, ...(o.open ? { open: o.open.map((p) => (typeof p[0] === 'number' && typeof p[1] === 'number' ? [roundDeg(p[0]), roundDeg(p[1]), ...p.slice(2)] : [...p])) } : {}), pointsRounded: { deg: CITES_ROUND_DEG, ...(app === 'few' ? { few: true } : app === 'taken' ? { taken: true } : app === 'undecided' ? { undecided: true } : { appendix: app }) } } } : {}),
+    ...(held ? { occurrences: { ...o, ...(o.open ? { open: o.open.map((p) => (typeof p[0] === 'number' && typeof p[1] === 'number' ? [roundDeg(p[0]), roundDeg(p[1]), ...p.slice(2)] : [...p])) } : {}), pointsRounded: { deg: CITES_ROUND_DEG, ...(app === 'few' ? { few: true } : app === 'taken' ? { taken: takenFromWild(x.key)! } : app === 'undecided' ? { undecided: true } : { appendix: app }) } } } : {}),
     ...(m ? { centroid: { ...place(m), ...(m.how ? { how: `${m.how}; shown rounded to ${CITES_ROUND_DEG}°, as its points are` } : {}) } } : {}),
     ...(at ? { climate: { ...c, at, ...(c.cell ? { cell: `${at.lat},${at.lon}` } : {}), ...(c.edge ? { edge: c.edge.map(([a, b, how]) => [roundPlace(a), roundPlace(b), how]) } : {}) } } : {})
   } as D;

@@ -73,7 +73,7 @@
           <p class="lead" id="record-low">The lowest night was {minus(t(h.rhs.lowC))}{lowY != null ? `, in ${lowY}` : ''}{nextLow ? `; the next lowest ${minus(t(nextLow.c))}, in ${nextLow.year}` : ''}. The RHS band rests on that one night of a coarse weather model. The USDA zone rests on the mean of every year&rsquo;s lowest.{#if extremes}{' '}The cold floor, 1 night in 100 colder, is {minus(t(extremes.minP01))}.{/if}</p>{:else if !few && !isPartSea(land)}<p class="note">Not worked out for this page yet: its record was written before the hardiness figures were.</p>{/if}
         {#if extremes && extremes.lapseAppliedM != null && Math.abs(extremes.lapseAppliedM) > BIG_LAPSE_M}<p class="note" id="lapse-big">The typical cell lies {heightWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'above' : 'below'} NASA POWER's cell, so these figures are corrected {degWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'colder' : 'warmer'}. At mountain stations, corrections this large missed by several degrees, most often too cold on summits. <a href="/about/how#stations">The stations</a></p>{/if}
         {#if chelsa}<p class="note" id="cold-chelsa">{chelsa}</p>{/if}
-        {#if food}<p class="note" id="cold-food"><a href="#food-note">Some records may be of planted ones</a></p>{/if}
+        {#if food}<p class="note" id="cold-food"><a href="#food-note">Some wild spots may be of planted ones</a></p>{/if}
       </div>
       {#if extremes?.lows}
         <div class="hcard">

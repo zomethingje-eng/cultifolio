@@ -153,7 +153,7 @@ export function lightBeside(o: { name: string; yours: BesideYours; habitat: Besi
   // comparison cannot know. "23.8 less than the open sky" read as a shortfall to correct. A lamp does not change through the day.
   const apart = d === 0 ? 'The two are the same.' : `The two are ${Math.abs(d).toFixed(1)}${UNIT_SPACE}${DAY} apart.`;
   // Round 432: "Its shade in the wild is not known" stood on pages that quote a flora on where the plant grows.
-  const unknown = `This comparison does not count shade${o.flora == null ? '' : o.flora ? "; the flora's words on its habitat are on this page" : '; how shaded it stands in the wild is not known'}.${o.lamp ? '' : ' One reading can miss changes through the day.'}`;
+  const unknown = `This comparison does not count shade${o.flora == null ? '' : o.flora ? "; the flora's words on its habitat are on this page" : '; how shaded it stands in the wild is not known here'}.${o.lamp ? '' : ' One reading can miss changes through the day.'}`;
   return { k: 'light', text: `${where} comes to ${made}. The open sky over its habitat gives ${its}${UNIT_SPACE}${DAY} in the darkest month. ${apart} ${unknown}`, src: 'CHELSA', at: { yours: Number(mine), its: Number(its), yoursS: `${mine}${UNIT_SPACE}${DAY}`, itsS: `${its}${UNIT_SPACE}${DAY}` } };
 }
 

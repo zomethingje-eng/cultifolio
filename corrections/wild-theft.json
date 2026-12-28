@@ -1,4 +1,356 @@
 {
-  "note": "The plants known to be taken from the wild illegally (round 433; the owner's yes of 27 December 2026). Every place this reference shows or publishes for one is rounded to 0.1 degree (about 10 km), as for a plant CITES lists and for one with few wild places. An entry has the page's key (k and Kew's number, or g and GBIF's), the plant's name, and one published source: its title, publisher and address, the day it was read, and a quotation of fewer than 15 words that says the plant is taken from the wild. An entry holds no place and no advice. Read by src/lib/server/wild-theft.ts, which no page's script may import; the unit tests refuse an entry that does not hold.",
-  "entries": []
+  "note": "The plants known to be taken from the wild illegally (round 433; the owner's yes of 27 December 2026). Every place this reference shows or publishes for one is rounded to 0.1 degree (about 10 km), as for a plant CITES lists and for one with few wild places. An entry has the page's key (k and Kew's number, or g and GBIF's), the plant's name, and one published source: its title, publisher (which the page names, with no link) and address, the day it was read, and a quotation of fewer than 15 words that says the plant is taken from the wild. An entry holds no place and no advice. Read by src/lib/server/wild-theft.ts, which no page's script may import; the unit tests refuse an entry that does not hold. Every Dudleya that Kew gives as native to California is here on one source, the state's law of 2021 for the whole genus (the owner's yes of 27 December 2026).",
+  "entries": [
+    {
+      "key": "k2778984",
+      "name": "Dudleya pachyphytum",
+      "title": "Two new species of rare succulents found in Mexico named by UCSC botanist",
+      "publisher": "UC Santa Cruz",
+      "url": "https://news.ucsc.edu/2023/01/dudleya-species/",
+      "day": "2026-12-28",
+      "words": "Dudleya pachyphytum, has been targeted by poachers"
+    },
+    {
+      "key": "k2778952",
+      "name": "Dudleya farinosa",
+      "title": "Succulent savior",
+      "publisher": "UC Santa Cruz",
+      "url": "https://news.ucsc.edu/?p=50192",
+      "day": "2026-12-28",
+      "words": "a couple was convicted of stealing Dudleya farinosa plants"
+    },
+    {
+      "key": "k302705",
+      "name": "Clivia mirabilis",
+      "title": "Minister Dion George welcomes 15-year sentences in endangered plant poaching case",
+      "publisher": "South African Government",
+      "url": "https://www.gov.za/news/media-statements/minister-dion-george-welcomes-15-year-sentences-endangered-plant-poaching",
+      "day": "2026-12-28",
+      "words": "illegally harvesting 303 specimens of the critically endangered Clivia mirabilis"
+    },
+    {
+      "key": "k2620567",
+      "name": "Actaea racemosa",
+      "title": "Exploited Plant Monitoring",
+      "publisher": "US National Park Service",
+      "url": "https://www.nps.gov/im/aphn/exploited-plants.htm",
+      "day": "2026-12-28",
+      "words": "Black cohosh (Actaea racemosa) is one of the species targeted by poachers."
+    },
+    {
+      "key": "k2602762",
+      "name": "Sanguinaria canadensis",
+      "title": "Exploited Plant Monitoring",
+      "publisher": "US National Park Service",
+      "url": "https://www.nps.gov/im/aphn/exploited-plants.htm",
+      "day": "2026-12-28",
+      "words": "several plant species known to be significant poaching targets"
+    },
+    {
+      "key": "k296824",
+      "name": "Allium tricoccum",
+      "title": "Catoctin Mountain Park ramps up protection of native plants",
+      "publisher": "US National Park Service",
+      "url": "https://www.nps.gov/cato/learn/news/catoctin-mountain-park-ramps-up-protection-of-native-plants.htm",
+      "day": "2026-12-28",
+      "words": "the problem of illegal ramp harvesting"
+    },
+    {
+      "key": "k2621555",
+      "name": "Adenia pechuelii",
+      "title": "Plant poaching receives more attention in Namibia's fight against wildlife crime",
+      "publisher": "Conservation Namibia",
+      "url": "https://conservationnamibia.com/articles/plant-poaching-2024.php",
+      "day": "2026-12-28",
+      "words": "Based on the rate of illegal harvesting, Adenia pechuelii is threatened with extinction."
+    },
+    {
+      "key": "k151962",
+      "name": "Philodendron spiritus-sancti",
+      "title": "Extração ilegal ameaça populações naturais de plantas da Mata Atlântica",
+      "publisher": "Brazil's Instituto Nacional da Mata Atlântica",
+      "url": "https://www.gov.br/inma/pt-br/extracao-ilegal-ameaca-populacoes-naturais-de-plantas-da-mata-atlantica",
+      "day": "2026-12-28",
+      "words": "Espécies como o Philodendron spiritus-sancti sofrem os impactos da extração ilegal."
+    },
+    {
+      "key": "k3126166",
+      "name": "Argyroxiphium sandwicense",
+      "title": "Haleakalā National Park Rangers Recover Poached Silverswords",
+      "publisher": "Maui Now",
+      "url": "https://mauinow.com/2018/06/26/haleakala-national-park-rangers-recover-poached-silverswords/",
+      "day": "2026-12-28",
+      "words": "Recover Poached Silverswords"
+    },
+    {
+      "key": "k278557",
+      "name": "Hyacinthoides non-scripta",
+      "title": "Long Sutton couple fined for helping dig up 8,000 wild bluebells",
+      "publisher": "Spalding Voice",
+      "url": "https://spaldingvoice.co.uk/long-sutton-couple-fined-for-digging-up-8000-wild-bluebells",
+      "day": "2026-12-28",
+      "words": "the English variety is commercially desirable and often targeted by thieves"
+    },
+    {
+      "key": "k2733730",
+      "name": "Commiphora wildii",
+      "title": "Plant poaching receives more attention in Namibia's fight against wildlife crime",
+      "publisher": "Conservation Namibia",
+      "url": "https://conservationnamibia.com/articles/plant-poaching-2024.php",
+      "day": "2026-12-28",
+      "words": "plant species that are threatened by illegal trade"
+    },
+    {
+      "key": "k2752699",
+      "name": "Cyphostemma currorii",
+      "title": "Plant poaching receives more attention in Namibia's fight against wildlife crime",
+      "publisher": "Conservation Namibia",
+      "url": "https://conservationnamibia.com/articles/plant-poaching-2024.php",
+      "day": "2026-12-28",
+      "words": "plant species that are threatened by illegal trade"
+    },
+    {
+      "key": "k2342341",
+      "name": "Lithops francisci",
+      "title": "Plant poaching receives more attention in Namibia's fight against wildlife crime",
+      "publisher": "Conservation Namibia",
+      "url": "https://conservationnamibia.com/articles/plant-poaching-2024.php",
+      "day": "2026-12-28",
+      "words": "plant species that are threatened by illegal trade"
+    },
+    {
+      "key": "k2778891",
+      "name": "Dudleya abramsii",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778906",
+      "name": "Dudleya arizonica",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778907",
+      "name": "Dudleya attenuata",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778913",
+      "name": "Dudleya blochmaniae",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778918",
+      "name": "Dudleya brevifolia",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778925",
+      "name": "Dudleya candelabrum",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778922",
+      "name": "Dudleya cespitosa",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k3313731",
+      "name": "Dudleya chasmophyta",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778934",
+      "name": "Dudleya cymosa",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778946",
+      "name": "Dudleya densiflora",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778949",
+      "name": "Dudleya edulis",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778956",
+      "name": "Dudleya gnoma",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778959",
+      "name": "Dudleya greenei",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778968",
+      "name": "Dudleya lanceolata",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778975",
+      "name": "Dudleya multicaulis",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778977",
+      "name": "Dudleya nesiotica",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778985",
+      "name": "Dudleya palmeri",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778988",
+      "name": "Dudleya parva",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2778991",
+      "name": "Dudleya pulverulenta",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2779002",
+      "name": "Dudleya saxosa",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2779009",
+      "name": "Dudleya stolonifera",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2779011",
+      "name": "Dudleya traskiae",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2779012",
+      "name": "Dudleya variegata",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2779013",
+      "name": "Dudleya verityi",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2779014",
+      "name": "Dudleya virens",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    },
+    {
+      "key": "k2779019",
+      "name": "Dudleya viscida",
+      "title": "AB 223 (Ward), Wildlife: dudleya: taking and possession: the analysis of the Committee on Public Safety, 13 July 2021",
+      "publisher": "California State Senate",
+      "url": "https://spsf.senate.ca.gov/sites/spsf.senate.ca.gov/files/ab_223_analysis.pdf",
+      "day": "2026-12-28",
+      "words": "poachers have stolen several hundred thousand plants"
+    }
+  ]
 }

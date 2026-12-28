@@ -45,7 +45,7 @@ export const RAISED: ReadonlyArray<{ k: Raised; label: string }> = [
   { k: 'offset', label: 'from an offset' },
   { k: 'division', label: 'from a division' },
   { k: 'graft', label: 'grafted' },
-  { k: 'bought', label: 'bought as a plant' }
+  { k: 'bought', label: 'bought' }
 ];
 export const CAUSES: ReadonlyArray<{ k: Cause; label: string }> = [
   { k: 'rot', label: 'Rot' },

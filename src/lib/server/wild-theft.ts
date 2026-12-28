@@ -1,7 +1,8 @@
 /**
  * The third reason to round a plant's places (round 433; the owner's yes): it is known to be taken from the wild illegally. CITES names
  * only the plants in trade between countries, and a plant dug up by the hundred can still have many places here. The list is short, kept by
- * hand in `corrections/wild-theft.json`, each entry with a published source that says so (rules 1 and 3), and the site names it nowhere.
+ * hand in `corrections/wild-theft.json`, each entry with a published source that says so (rules 1 and 3). A page names who says it and gives no link: some of these articles say
+ * where the plants were taken (the reviewer's reply 135).
  *
  * It is read by `$core/cites-points`, for the copy served and published, and stands under `$lib/server`, so a page's script that came to
  * import it would stop the build. A page says the reason and no more.
@@ -33,6 +34,7 @@ export function checkWildTheft(e: unknown): string | null {
   return other ? `no field is called ${other}` : null;
 }
 
-/** The keys, and nothing else of the list. An entry the tests would refuse still rounds its page, where it has a key: the exact places are never the safe side. */
-const KEYS: ReadonlySet<string> = new Set((raw.entries as ReadonlyArray<{ key?: unknown }>).map((e) => e?.key).filter(isPageId));
-export const takenFromWild = (key: unknown): boolean => typeof key === 'string' && KEYS.has(key);
+/** The keys, each with who says so, and nothing else of the list. An entry the tests would refuse still rounds its page, where it has a key: the exact places are never the safe side. */
+const KEYS: ReadonlyMap<string, string> = new Map((raw.entries as ReadonlyArray<{ key?: unknown; publisher?: unknown }>).filter((e) => isPageId(e?.key)).map((e) => [e.key as string, said(e.publisher, 160) ? e.publisher : 'a published source']));
+/** Who says the plant is taken from the wild, or null where the list does not hold it. */
+export const takenFromWild = (key: unknown): string | null => (typeof key === 'string' ? KEYS.get(key) ?? null : null);

@@ -52,7 +52,7 @@ describe('2. the title', () => {
   it('else says each apart, and only what is known', () => {
     expect(cardTitle(r()).rest).toBe('acquired Sep 2015 · on a windowsill when written');
     expect(cardTitle(r({ since: undefined })).rest).toBe('on a windowsill when written');
-    expect(cardTitle(r({ raised: 'bought', setting: 'greenhouse' })).rest).toBe('bought as a plant, acquired Sep 2015 · in a greenhouse when written');
+    expect(cardTitle(r({ raised: 'bought', setting: 'greenhouse' })).rest).toBe('bought, acquired Sep 2015 · in a greenhouse when written');
     expect(cardTitle(r({ subject: 'batch', raised: 'seed' })).rest).toBe('from seed, sown Sep 2015 · on a windowsill when written');
     expect(cardTitle(r({ subject: 'batch', raised: 'cutting' })).rest).toBe('from a cutting, started Sep 2015 · on a windowsill when written');
   });

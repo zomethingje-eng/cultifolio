@@ -43,8 +43,8 @@ describe('1. at the leaf and under open sky', () => {
 describe('2. set beside', () => {
   const say = (o: object) => sp(lightBeside({ flora: false, name: 'Windowsill', yours: { floorC: null, ppfd: 296, lightHours: 8 }, habitat: { darkest: 32.3 } as never, ...o } as never)!.text);
   it('no flora on the page', () => {
-    expect(say({})).toMatch(/apart\. This comparison does not count shade; how shaded it stands in the wild is not known\. One reading can miss changes through the day\.$/);
-    expect(say({ lamp: true })).toMatch(/apart\. This comparison does not count shade; how shaded it stands in the wild is not known\.$/);
+    expect(say({})).toMatch(/apart\. This comparison does not count shade; how shaded it stands in the wild is not known here\. One reading can miss changes through the day\.$/);
+    expect(say({ lamp: true })).toMatch(/apart\. This comparison does not count shade; how shaded it stands in the wild is not known here\.$/);
   });
   it('a flora quoted on it', () => {
     expect(say({ flora: true, lamp: true })).toMatch(/apart\. This comparison does not count shade; the flora's words on its habitat are on this page\.$/);
@@ -63,7 +63,7 @@ describe('3. the flags', () => {
   });
   it('4. the way to the note on planted records, where there is one', () => {
     const html = (food: boolean) => render(Hardiness as never, { props: { heading: false, hardiness: null, extremesShown: true, units: 'metric', extremes: c.extremes, land: 1, records: 146, food } } as never).body;
-    expect(html(true)).toContain('<a href="#food-note">Some records may be of planted ones</a>');
+    expect(html(true)).toContain('<a href="#food-note">Some wild spots may be of planted ones</a>');
     expect(html(false)).not.toContain('food-note');
   });
   it('rain that reads high, in the month table and the halves', () => {

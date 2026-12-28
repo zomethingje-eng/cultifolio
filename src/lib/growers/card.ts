@@ -9,7 +9,7 @@ import { CAUSES, SETTINGS, WATERS, SUNS } from './report-terms';
 import { MEASURES } from '$lib/db/types';
 
 const SETTING_SHORT: Record<string, string> = { outdoors: 'outdoors', greenhouse: 'greenhouse', coldframe: 'cold frame', windowsill: 'windowsill', lights: 'under lights', indoors: 'indoors', seasons: 'indoors in winter, outside in summer' };
-const RAISED_SHORT: Record<string, string> = { seed: 'from seed', spore: 'from spores', cutting: 'from a cutting', offset: 'from an offset', division: 'from a division', graft: 'grafted', bought: 'bought as a plant' };
+const RAISED_SHORT: Record<string, string> = { seed: 'from seed', spore: 'from spores', cutting: 'from a cutting', offset: 'from an offset', division: 'from a division', graft: 'grafted', bought: 'bought' };
 const STEP: Record<string, string> = { all: 'all mineral', most: 'mostly mineral', half: 'half mineral', some: 'some mineral', none: 'no mineral' };
 export const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

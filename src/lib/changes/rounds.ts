@@ -124,6 +124,7 @@ export const ROUNDS: readonly Round[] = [
       'A tile gives its two cold figures in one line, and the list says once what the first is.',
       '"Yours" on a list no longer leads to an empty page.',
       'One everyday word is followed by the genus it names.',
+      'Plants known to be taken illegally from the wild are shown rounded to 0.1°.',
       'This page begins with the newest rounds.'
     ]
   },

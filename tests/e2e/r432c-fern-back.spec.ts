@@ -116,6 +116,7 @@ test('r432c 5: Back marks the section on the screen, the chart as it was @phone'
   await expect(page).toHaveURL(/copiapoa-cinerea/); await ready(page);
   for (const id of ['#s-climate', '#s-habitat']) { const s = page.locator(id); if (await s.evaluate((d) => (d as HTMLDetailsElement).open === false)) await s.locator('> summary').click(); }
   await expect(page.locator('#growing-panels')).toBeAttached();
+  await expect(page.locator('#year-panel table, #year-panel svg').first()).toBeAttached(); // the year is drawn, so the place is read at the page's full length
   // Under the year, which is drawn after the page is put back: until then a later section stands on the screen.
   await page.locator('#s-habitat').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 60));
   const marked = () => page.evaluate(() => [...document.querySelectorAll('nav.tabs a.on, nav.sindex a.on')].map((a) => a.getAttribute('href')));

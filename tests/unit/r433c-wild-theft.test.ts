@@ -5,7 +5,7 @@
  * - a listed key is rounded everywhere the other two reasons round: the page served, its data, the sheet, the export; the stored page and
  *   every figure as they were; a page that is not on the list as stored;
  * - one reason is said, the first that applies: CITES, few places, taken from the wild;
- * - the page's sentence, the schema's field, and the two about pages;
+ * - the page's sentence, which names who says so and gives no link (the reviewer's reply 135), the schema's field, and the two about pages;
  * - the list as kept holds (each entry has a key, a name, a source and a quotation of fewer than 15 words, and no place), and the check
  *   refuses what does not;
  * - no page's script can hold the list: nothing but the server's own modules and the builders' import what reads it.
@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import * as v from 'valibot';
 
 const ENTRY = { key: 'k2735933', name: 'Testus plantus', title: 'An invented report', publisher: 'The test', url: 'https://example.org/report', day: '2026-12-27', words: 'plants are dug from the wild and sold' };
-vi.mock('../../corrections/wild-theft.json', () => ({ default: { entries: [{ key: 'k2735933' }, { key: null }, null] } }));
+vi.mock('../../corrections/wild-theft.json', () => ({ default: { entries: [{ key: 'k2735933', publisher: 'The test' }, { key: null }, null] } }));
 
 const { asServed, roundedWhy, withRoundedPoints } = await import('$core/cites-points');
 const { roundedWords, roundedSeen } = await import('$core/rounded-words');
@@ -45,7 +45,7 @@ describe('round 433: a plant known to be taken from the wild', () => {
     expect(placesOf(BASE).every(onTenth)).toBe(false);
     expect(placesOf(s).every(onTenth)).toBe(true);
     expect(placesOf(withRoundedPoints(BASE)).every(onTenth)).toBe(true);
-    expect(s.occurrences.pointsRounded).toEqual({ deg: 0.1, taken: true });
+    expect(s.occurrences.pointsRounded).toEqual({ deg: 0.1, taken: 'The test' });
     expect(v.safeParse(Occurrences, s.occurrences).success).toBe(true);
     expect(s.occurrences.nOpenInRange).toBe(BASE.occurrences.nOpenInRange);
     expect(s.climate.months).toEqual(BASE.climate.months);
@@ -67,14 +67,14 @@ describe('round 433: a plant known to be taken from the wild', () => {
     expect(roundedWhy({ ...BASE, cites: { status: 'ok', appendix: 'II' } })).toBe('II');
     expect(roundedWhy({ ...BASE, climate: { ...BASE.climate, cells: 2 } })).toBe('few');
     expect(roundedWhy({ ...BASE, key: 'k1' })).toBeNull();
-    expect([takenFromWild(undefined), takenFromWild(''), takenFromWild(null)]).toEqual([false, false, false]);
+    expect([takenFromWild(undefined), takenFromWild(''), takenFromWild(null)]).toEqual([null, null, null]);
   });
   it('the sentence, and the about pages', () => {
-    expect(roundedWords({ deg: 0.1, taken: true }, { status: 'none' })).toBe("The points and the marker are shown rounded to 0.1° (about 10\u00a0km), here and in this page's own data file, because the plant is known to be taken from the wild.");
-    expect(flat('src/routes/about/how/+page.svelte')).toContain('A plant with four places or more is shown exactly, unless CITES lists it or a source says it is taken from the wild.');
+    expect(roundedWords({ deg: 0.1, taken: 'US National Park Service' }, { status: 'none' })).toBe("The points and the marker are shown rounded to 0.1° (about 10\u00a0km), here and in this page's own data file, because the plant is known to be taken illegally from the wild (US National Park Service).");
+    expect(flat('src/routes/about/how/+page.svelte')).toContain('A plant with four places or more is shown exactly, unless CITES lists it or a source says it is taken illegally from the wild. That last list is short, and a plant missing from it is not thereby safe.');
     const formats = flat('src/routes/about/formats/+page.svelte');
     expect(formats).toContain('undecided?, few?, taken? }');
-    expect(formats).toContain('(<code>taken</code>) where a published source says the plant is taken from the wild. One reason is given, the first of these that applies.');
+    expect(formats).toContain('(<code>taken</code>) where a published source says the plant is taken illegally from the wild, and the field names who says so. One reason is given, the first of these that applies.');
   });
   it('the check of an entry', () => {
     expect(checkWildTheft(ENTRY)).toBeNull();
