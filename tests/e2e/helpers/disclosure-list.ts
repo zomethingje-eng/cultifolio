@@ -42,6 +42,8 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/routes/growers/+page.svelte', cls: 'wway', at: 'how', sel: 'details#growers-pick', unreached: 'drawn once a report is live; pressed by r273b 1 after it posts one' },
   { file: 'src/routes/growers/+page.svelte', cls: 'wway', at: 'how', sel: 'details#growers-frommem', unreached: 'drawn once a report is live; pressed by r273b 1 after it posts one' },
   { file: 'src/routes/growers/+page.svelte', cls: 'how', at: 'how', sel: 'details#growers-how', unreached: 'drawn once a report is live; opened by r273b 1 from "How reports work"' },
+  // Round 436: the plants with reports, over the list of every report.
+  { file: 'src/routes/growers/reports/+page.svelte', cls: '', at: 'how', sel: 'details#reports-plants', unreached: 'drawn once a report is live; its rows are pressed by r436b 1 after it posts one' },
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'cult acc', at: 'species-byrule', sel: 'details.cult.acc >> nth=1' }, // round 106: the first is open at rest
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'why howmade', at: 'species', sel: 'details.why.howmade' },
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species', sel: 'details#one-chart-fold' },

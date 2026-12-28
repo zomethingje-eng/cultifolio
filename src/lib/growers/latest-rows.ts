@@ -4,11 +4,11 @@
  * Pure over a card as the registry hands it, so the words are tested apart from the page.
  */
 import type { Report } from './report';
-import { ageWords, basisChip, heldWords, leadWords, settingWords, sinceWords, stateChip, utcDay } from './card';
-import { cardThree } from './sort';
+import { ageWords, basisChip, heldWords, lostTo, leadWords, settingWords, sinceWords, stateChip, utcDay } from './card';
+import { cardThree, sortItems } from './sort';
 import { SETTINGS } from './report-terms';
 
-export type LatestRow = { rid: string; species: string; tag: string; grower: string; where: string; day: string; opening: string | null };
+export type LatestRow = { rid: string; species: string; /** Round 436: the everyday name, where the reference gives one. */ common?: string; tag: string; grower: string; where: string; day: string; opening: string | null };
 
 /** The opening line of a report's own words, as written: the first line, and of a long one its first sentence. */
 export function openingLine(words: string | undefined | null, max = 160): string | null {
@@ -19,11 +19,18 @@ export function openingLine(words: string | undefined | null, max = 160): string
   return m ? m[0] : `${line.slice(0, max - 3).replace(/\s+\S*$/, '')}…`;
 }
 
-export function latestRow(c: { rid: string; report: unknown; grower: { name: string }; posted: string; updated: string | null }): LatestRow {
+/** Round 436: the reports of "Latest reports": the newest of each grower, the newest three of those; one grower's three filled it. */
+export function latestThree<T extends { gid: string; posted: string; updated: string | null }>(reports: readonly T[]): T[] {
+  const seen = new Set<string>();
+  return sortItems(reports, 'newest').filter((r) => !seen.has(r.gid) && !!seen.add(r.gid)).slice(0, 3);
+}
+
+export function latestRow(c: { rid: string; report: unknown; grower: { name: string }; posted: string; updated: string | null }, common?: string | null): LatestRow {
   const r = c.report as Report;
   return {
     rid: c.rid,
     species: r.species.name,
+    ...(common ? { common } : {}),
     tag: basisChip(r),
     grower: c.grower.name,
     where: `${settingWords(r.setting)}, ${r.hemisphere}ern hemisphere`,
@@ -35,6 +42,8 @@ export function latestRow(c: { rid: string; report: unknown; grower: { name: str
 /**
  * Round 411: a report as one line of the card in the middle of a species page: where and how long, alive or lost, from
  * what, and its opening words. Round 424: and by whom; where it is the only report, that it is one grower's account.
+ * Round 436 (outside reviews): in which hemisphere, since its months are read by it ("Bone dry from May to September" is a
+ * southern winter); and what a lost plant was lost to, where its grower said.
  */
 export type GlanceLine = { rid: string; what: string; opening: string | null };
 export function glanceLine(c: { rid: string; report: unknown; grower: { name: string } }, alone = false): GlanceLine {
@@ -44,9 +53,10 @@ export function glanceLine(c: { rid: string; report: unknown; grower: { name: st
   const lost = r.status.state === 'lost', m = r.status.ageMonths;
   // The years held and the years in the place are two answers, never joined for the grower (round 406).
   const long = r.stoodMonths ? null : r.subject === 'batch' || lost ? heldWords(r) : m ? `held ${ageWords(m)}` : sinceWords(r);
-  const state = lost && long?.startsWith('lost') ? null : stateChip(r).toLowerCase();
+  const to = lost ? lostTo(r) : '', said = lost && long?.startsWith('lost');
+  const state = said ? null : stateChip(r).toLowerCase() + to;
   const by = `by ${c.grower.name}${alone ? ", one grower's account" : ''}`;
-  return { rid: c.rid, what: [cap(r.stoodMonths ? `${ageWords(r.stoodMonths)} ${place}` : place), long, state, basisChip(r).toLowerCase(), by].filter(Boolean).join(' · '), opening: openingLine(leadWords(r), 110) };
+  return { rid: c.rid, what: [`${cap(r.stoodMonths ? `${ageWords(r.stoodMonths)} ${place}` : place)}, ${r.hemisphere}ern hemisphere`, said ? long + to : long, state, basisChip(r).toLowerCase(), by].filter(Boolean).join(' · '), opening: openingLine(leadWords(r), 110) };
 }
 /**
  * The card's lines: `cardThree`, the first three in the records-first order, one a grower before anyone has a second, a loss among them.

@@ -37,6 +37,8 @@
   $effect(() => { if (collection.ready && !asked) { asked = true; void read(); } });
 
   const STATE: Record<string, string> = { waiting: 'Waits for the editor; only you can see it', held: 'Waits for the editor: its words hold an address or a number', live: 'On the species page', down: 'Taken down by the editor', withdrawn: 'Withdrawn by you' };
+  /** Round 436: of a live report, its photograph where readers do not see it: the two are looked at apart. */
+  const PHOTO: Record<string, string> = { waiting: '; its photograph waits to be looked at', down: ', without its photograph, which the editor did not take' };
   /** Where this device can change a report: the plant's or batch's form, or the one from memory by its draft. */
   function changeHref(m: Mine): string | null {
     for (const s of collection.settingsWith('report-')) {
@@ -78,7 +80,7 @@
       {@const ch = m.state === 'down' && !sentBack(m.reason) ? null : changeHref(m)}
       <li data-rid={m.rid}>
         <a class="mt" href="/growers/report/{m.rid}">{m.report ? shareTitle(m.report) : 'A report'}</a>
-        <span class="small">{STATE[m.state] ?? m.state}{m.state === 'down' && m.reason ? `: ${m.reason}` : ''} · posted {utcDay(m.posted)}{m.updated ? ` · changed ${utcDay(m.updated)}` : ''}{m.report?.basis === 'memory' ? ' · from memory' : ''}</span>
+        <span class="small">{STATE[m.state] ?? m.state}{m.state === 'live' ? PHOTO[m.photo ?? ''] ?? '' : ''}{m.state === 'down' && m.reason ? `: ${m.reason}` : ''} · posted {utcDay(m.posted)}{m.updated ? ` · changed ${utcDay(m.updated)}` : ''}{m.report?.basis === 'memory' ? ' · from memory' : ''}</span>
         {#if m.state === 'down' && sentBack(m.reason) && ch}
           <span class="small acts"><a href={ch} id="mine-correct-{m.rid}">{m.reason === SLIP ? 'Correct it' : 'Add to it'}</a> <span class="faint">posted again, it waits to be read</span></span>
         {:else if m.state !== 'down'}

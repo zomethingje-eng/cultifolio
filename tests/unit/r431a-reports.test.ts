@@ -59,7 +59,7 @@ describe('r431a 2: the waterings of the months the log covers', () => {
   it('one month, in its own words', () => {
     const x = rec([ev('2026-12-03'), ev('2026-12-20', 'repot')]);
     expect(wateringMonths(x)).toEqual([{ m: 11, n: 1 }]);
-    expect(wateringsWords(x)).toBe('1 watering, in the log of Dec 2026');
+    expect(wateringsWords(x)).toBe('One watering recorded in December 2026');
   });
   it('several, in the order they came, the rest said once; a month of the log with none is none', () => {
     const x = rec([ev('2026-10-02', 'repot'), ev('2026-11-03'), ev('2026-11-20'), ev('2026-12-10')]);

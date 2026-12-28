@@ -93,14 +93,14 @@ describe('r431b: the card\'s waterings', () => {
     const one = await mount('src/lib/growers/ReportCard.svelte', cardProps({ waterings: { byMonth: byMonth({ 11: 1 }), from: '2026-12', to: '2026-12' }, evidence: { lines: 2, first: '2026-12', last: '2026-12', waterings: 1 } }), { viewport: phone });
     try {
       expect(await one.page.locator('.wbars').count()).toBe(0);
-      expect((await one.page.locator('.rwater').textContent())!.replace(/\s+/g, ' ').trim()).toBe('Waterings 1 watering, in the log of Dec 2026');
+      expect((await one.page.locator('.rwater').textContent())!.replace(/\s+/g, ' ').trim()).toBe('One watering recorded in December 2026.');
     } finally { await one.close(); }
   }, SLOW);
 });
 
 describe('r431b: Growers with a report up', () => {
   it('4. "Write from memory" shows its box with the cursor in it; "My reports" is in the open', async () => {
-    const DATA = { open: true, growers: [], reports: 1, guides: 0, guideRows: [], latest: null, latestRows: [{ rid: 'r1', species: 'Copiapoa cinerea', tag: 'From memory', grower: 'A grower', where: 'windowsill', day: '2026-12-01', opening: null }], units: 'metric' };
+    const DATA = { open: true, growers: [], reports: 1, guides: 0, guideRows: [], latest: null, plants: { rows: [], all: 0 }, latestRows: [{ rid: 'r1', species: 'Copiapoa cinerea', tag: 'From memory', grower: 'A grower', where: 'windowsill', day: '2026-12-01', opening: null }], units: 'metric' };
     const s = await seeded([['setting', 'grower', 'key', KEY]]);
     try {
       const m = await mount('src/routes/growers/+page.svelte', { data: DATA }, { into: s.page, setup: later, html: '<div style="height:640px"></div>' });

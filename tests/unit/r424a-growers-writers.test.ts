@@ -56,11 +56,11 @@ describe('the lines of the species page\'s card', () => {
   it('three growers, each named, before one grower\'s second', () => {
     const l = glanceLines([card('a1', 'a', { stoodMonths: 90 }), card('a2', 'a', { stoodMonths: 80 }), card('b1', 'b'), card('c1', 'c')]);
     expect(rids(l)).toEqual(['a1', 'b1', 'c1']);
-    expect(l[0].what).toBe('7 years in a greenhouse · alive when written · from memory · by Grower a');
+    expect(l[0].what).toBe('7 years in a greenhouse, northern hemisphere · alive when written · from memory · by Grower a');
     expect(l.map((x) => x.what).join()).not.toContain('one grower');
   });
   it('the only report says it is one grower\'s account', () => {
-    expect(glanceLines([card('a1', 'a', { since: '2015-09' })])[0].what).toBe("In a greenhouse · acquired Sep 2015 · alive when written · from memory · by Grower a, one grower's account");
+    expect(glanceLines([card('a1', 'a', { since: '2015-09' })])[0].what).toBe("In a greenhouse, northern hemisphere · acquired Sep 2015 · alive when written · from memory · by Grower a, one grower's account");
     expect(glanceLines([])).toEqual([]);
   });
 });

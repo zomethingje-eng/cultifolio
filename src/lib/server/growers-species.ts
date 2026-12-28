@@ -15,6 +15,7 @@ import { lookupOf, type Lookup } from './lookup';
 import { isPageId, type PageId } from '$core/page-id';
 import { synonymKey } from '$dossier/lookups';
 import type { Match } from '$lib/growers/match';
+import { plantCounts, plantRows, type PlantRow } from '$lib/growers/plant-rows';
 
 export type SpeciesPage = { key: PageId; slug: string; name: string };
 
@@ -68,6 +69,22 @@ export async function pagesOfKeys(platform: Platform, fetch: Fetch, keys: readon
   const out: SpeciesPage[] = [];
   for (const k of new Set(keys)) { const p = await pageOfKey(platform, fetch, k); if (p) out.push(p); }
   return out;
+}
+
+/**
+ * Round 436: the plants of these reports with how many each has, named by the reference: the `most` whose reports are the latest,
+ * and how many plants there are in all. Null when the names could not be read, which the page says (rule 2).
+ */
+export async function plantsOf(platform: Platform, fetch: Fetch, reports: ReadonlyArray<{ key: string }>, most: number): Promise<{ rows: PlantRow[]; all: number } | null> {
+  const counts = plantCounts(reports), first = counts.slice(0, most);
+  if (!first.length) return { rows: [], all: 0 };
+  try {
+    const look = lookupOf(await corpusNow(platform, fetch), platform, fetch);
+    const cards = await Promise.all(first.map(async ({ key }) => [key, isPageId(key) ? await look.species(key) : null] as const));
+    return { rows: plantRows(first, new Map(cards.flatMap(([k, c]) => (c ? [[k, c] as const] : [])))), all: counts.length };
+  } catch {
+    return null;
+  }
 }
 
 /** The page at a species address (its own slug), or null. Throws the site's 503 when it cannot be read. */

@@ -61,6 +61,7 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['geographic', /No weather alerts are read for this place/],
   ['geographic', /so a place it does not cover/],
   ['geographic', /[Aa] (figure|fact) about a place/],
+  ['geographic', /including any place you name/], // round 436: what a grower types into a report
   // round 358: the sheet under each figure and the bar over the six: the places a species' records stand in
   ['geographic', /those kept, the places read|describe the place, not a tested limit|The place whose coldest month|of the places the weather model|years of nights at one place|The next steps are the places|It describes a place/],
   // round 382: the most recorded species, read from one in forty of GBIF's records: where the records stand

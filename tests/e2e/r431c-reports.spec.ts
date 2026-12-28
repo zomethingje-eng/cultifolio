@@ -82,5 +82,5 @@ test('r431c 3: a record with nothing typed is asked for one thing; years in the 
   await page.locator('#g-name-go').click();
   const card = page.locator('#report-preview .rcard');
   await expect(card.locator('.rtitle')).toHaveText('Copiapoa cinerea, 11 years in a greenhouse'); // got as a plant, and no price: not said to be bought
-  await expect(card.locator('.rwater')).toContainText('2 waterings, in the log of Dec 2026');
+  await expect(card.locator('.rwater')).toContainText('Two waterings recorded in December 2026.');
 });

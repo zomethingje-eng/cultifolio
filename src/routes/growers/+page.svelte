@@ -12,6 +12,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import ReportCard from '$lib/growers/ReportCard.svelte';
   import { utcDay } from '$lib/growers/card';
+  import PlantsWithReports from '$lib/growers/PlantsWithReports.svelte';
   import SpeciesForReport from '$lib/growers/SpeciesForReport.svelte';
   import ReportNews from '$lib/growers/ReportNews.svelte';
   import { FIRST_READ } from '$lib/growers/first-read';
@@ -102,12 +103,20 @@
     <div class="sechead"><h2 class="sec" id="latest-h">Latest reports</h2><a class="hit small" href="/growers/reports">All {data.reports} ›</a></div>
     <ul class="rows" id="growers-latest-rows">
       {#each data.latestRows as r (r.rid)}
-        <li><a href="/growers/report/{r.rid}"><span class="rtop"><i class="sp">{r.species}</i> <span class="tag">{r.tag}</span></span>
+        <li><a href="/growers/report/{r.rid}"><span class="rtop">{#if r.common}{r.common}{' '}{/if}<i class="sp">{r.species}</i> <span class="tag">{r.tag}</span></span>
           <span class="rmeta">{r.grower} · {r.where} · {r.day}</span>
           {#if r.opening}<span class="ropen">{r.opening}</span>{/if}</a></li>
       {/each}
     </ul>
   </section>
+  <!-- Round 436: the way in by plant. -->
+  {#if data.plants === null}<p class="small" id="growers-plants-unread">The plants with reports could not be read just now.</p>
+  {:else if data.plants.rows.length}
+    <section aria-labelledby="plants-h" id="growers-plants">
+      <div class="sechead"><h2 class="sec" id="plants-h">Plants with reports</h2>{#if data.plants.all > data.plants.rows.length}<a class="hit small" href="/growers/reports#reports-plants">All {data.plants.all} ›</a>{/if}</div>
+      <PlantsWithReports plants={data.plants.rows} />
+    </section>
+  {/if}
   {#if data.guideRows.length}
     <section aria-labelledby="guides-h" id="growers-guides">
       <div class="sechead"><h2 class="sec" id="guides-h">Guides</h2><a class="hit small" href="/guides">All {data.guides} ›</a></div>

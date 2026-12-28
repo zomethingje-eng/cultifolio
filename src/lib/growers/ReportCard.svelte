@@ -7,7 +7,7 @@
    * plant needs. The grower's words are text, never run and never made into a link.
    */
   import type { Report } from './report';
-  import { cardTitle, factsLine, stateChip, basisChip, kindTag, causeWords, cutWords, wordParts, ownWords, stepWords, settingWords, evidenceLine, MON, wateringMonths, wateringsOneMonth, wateringsWords, wateringsSpan } from './card';
+  import { cardTitle, factsLine, stateChip, basisChip, kindTag, causeWords, cutWords, wordParts, ownWords, stepWords, settingWords, evidenceBeside, MON, wateringMonths, wateringsOneMonth, wateringsWords, wateringsSpan } from './card';
   import { partLabel } from '$core/medium';
   import Helpful from './Helpful.svelte';
   import { utcDay } from './card';
@@ -43,6 +43,7 @@
   const where = $derived([settingWords(report.setting), `${report.hemisphere}ern hemisphere`, report.climate?.usda ? `their zone ${report.climate.usda}` : '', report.climate?.koppen ? `their climate ${report.climate.koppen} (Köppen)` : ''].filter(Boolean).join(' · '));
   /** Round 431: the months the log covers alone, each named by its three letters while there is room for them. */
   const wm = $derived(wateringMonths(report));
+  const evidence = $derived(evidenceBeside(report));
   const wmax = $derived(Math.max(1, ...wm.map((x) => x.n)));
   const span = $derived(report.waterings ? wateringsSpan(report) : null);
 </script>
@@ -58,12 +59,12 @@
     <svelte:element this={`h${headingLevel}`} class="rtitle" id="report-{rid}-h"><i>{t.name}</i>{t.rest ? `, ${t.rest}` : ''}</svelte:element>
     {#if report.writtenAs}<p class="small muted">Written as <i>{report.writtenAs}</i>.</p>{/if}
     <p class="rwho small">{#if link}<a href="/growers/{grower.id}">{grower.name}</a>{:else}<b>{grower.name}</b>{/if} <span class="faint">{grower.reports} report{grower.reports === 1 ? '' : 's'}</span>{#if tally && tally.total > 0}<span class="faint gtally">{' '}· marked helpful {tally.total.toLocaleString('en-GB')} time{tally.total === 1 ? '' : 's'}</span>{/if}{#if grower.recognised}{#if link}<a class="recog" href="/growers/{grower.id}#recognised" title="Marked by the editor on {grower.recognised}: a grower the editor knows. Not a count, and no judgment of what a report says">Known to the editor</a>{:else}<span class="recog" title="Marked by the editor on {grower.recognised}: a grower the editor knows. Not a count, and no judgment of what a report says">Known to the editor</span>{/if}{/if} · {where} · <span title="The day in UTC">{day(updated ?? posted)}</span>{#if updated && !full}{' '}(updated){/if}</p>
-    {#if evidenceLine(report)}<p class="revid small" id="report-{rid}-evidence"><b>From their record:</b> {evidenceLine(report)}</p>{/if}
+    {#if evidence}<p class="revid small" id="report-{rid}-evidence"><b>From their record:</b> {evidence}</p>{/if}
     {#if report.waterings}
       <!-- Round 187 (65.8): the waterings counted by month of the year over the whole record, as small bars, the
            span said; a count, beside the habitat's rain and never merged with it. Round 431: a bar for a month the log
            covers, none for one it does not; one month is said, and not drawn. -->
-      <div class="rwater small" id="report-{rid}-waterings">{#if wm.length === 1}<span class="eyebrow">Waterings</span> <span>{wateringsOneMonth(report)}</span>{:else}<span class="eyebrow">Waterings by month</span>
+      <div class="rwater small" id="report-{rid}-waterings">{#if wm.length === 1}<span>{wateringsOneMonth(report)}.</span>{:else}<span class="eyebrow">Waterings by month</span>
         <span class="wbars" class:some={wm.length <= 6} role="img" aria-label={wateringsWords(report)}>{#each wm as x (x.m)}<span class="wb"><i style="height: {Math.round((x.n / wmax) * 100)}%"></i><b>{wm.length > 6 ? MON[x.m][0] : MON[x.m]}</b></span>{/each}</span>
         <span class="faint">{report.waterings.byMonth.reduce((a, b) => a + b, 0).toLocaleString('en-GB')} in all, {span?.span}{span?.none}</span>{/if}
       </div>

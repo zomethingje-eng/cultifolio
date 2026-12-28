@@ -4,6 +4,8 @@ import { REPORT_SORTS, orderReports, sortItems, sortOf } from '$lib/growers/sort
 import { unitsFor } from '$lib/server/units';
 import { genusOf } from '$core/names';
 import { PAGE_SIZE, pageOf, pageParam } from '$lib/growers/paging';
+import { plantsOf } from '$lib/server/growers-species';
+import { PLANTS_ALL } from '$lib/growers/plant-rows';
 import type { Report } from '$lib/growers/report';
 import { countRender } from '$lib/browse/load.server';
 
@@ -18,8 +20,10 @@ import { countRender } from '$lib/browse/load.server';
  * read only the objects of the page's reports; Most helpful, From records first and a genus need every card, to order or to name the genus.
  * Each render is counted under the `render` bucket, as the browse pages are: a page past the address's allowance is a 429
  * in words.
+ *
+ * Round 436: over the whole list, the plants that have a report (`plants`; null where the list is one plant's or a genus's).
  */
-export const load: PageServerLoad = async ({ platform, url, cookies, request, setHeaders, getClientAddress }) => {
+export const load: PageServerLoad = async ({ platform, url, fetch, cookies, request, setHeaders, getClientAddress }) => {
   await countRender(platform, getClientAddress);
   setHeaders({ 'cache-control': 'no-store' });
   const units = unitsFor(cookies, request);
@@ -30,21 +34,22 @@ export const load: PageServerLoad = async ({ platform, url, cookies, request, se
     const s = await speciesCards(platform, species);
     const all = s ? orderReports(s.cards.map((c) => ({ ...c, key: species })), sort) : null;
     const p = all ? pageOf(all, page) : null;
-    return { units, species, genus: null, sort, page: p?.page ?? 1, pages: p?.pages ?? 1, total: all?.length ?? null, unread: s ? 0 : 1, cards: p?.items ?? null, tallies: p ? await tallies(platform, [...new Set(p.items.map((c) => c.grower.id))]) : {} };
+    return { units, species, genus: null, sort, page: p?.page ?? 1, pages: p?.pages ?? 1, total: all?.length ?? null, unread: s ? 0 : 1, plants: null, cards: p?.items ?? null, tallies: p ? await tallies(platform, [...new Set(p.items.map((c) => c.grower.id))]) : {} };
   }
   const l = await lists(platform);
   const genus = url.searchParams.get('genus')?.trim() || null;
-  if (!l) return { units, species: null, genus, sort, page: 1, pages: 1, total: null, unread: 0, cards: null, tallies: {} };
+  if (!l) return { units, species: null, genus, sort, page: 1, pages: 1, total: null, unread: 0, plants: null, cards: null, tallies: {} };
   // The reports whose objects are read: the page's own, where the order needs nothing from the cards; else all.
   const wholeList = sort === 'helpful' || sort === 'record' || !!genus;
   const listed = wholeList ? l.reports : pageOf(sortItems(l.reports, sort), page).items;
   const keys = [...new Set(listed.map((r) => r.key))];
   const read = new Map(await Promise.all(keys.map(async (k) => [k, (await speciesCards(platform, k))?.cards ?? null] as const)));
   const unread = [...read.values()].filter((c) => c === null).length;
-  if (keys.length && unread === keys.length) return { units, species: null, genus, sort, page: 1, pages: 1, total: null, unread, cards: null, tallies: {} };
+  if (keys.length && unread === keys.length) return { units, species: null, genus, sort, page: 1, pages: 1, total: null, unread, plants: null, cards: null, tallies: {} };
   const found = listed.flatMap((r) => { const c = read.get(r.key)?.find((x) => x.rid === r.rid); return c ? [{ ...c, key: r.key }] : []; });
   const kept = genus ? found.filter((c) => genusOf((c.report as Report).species.name) === genus) : found;
   const ordered = orderReports(kept, sort);
+  const plants = genus ? null : ((await plantsOf(platform, fetch, sortItems(l.reports, 'newest'), PLANTS_ALL)) ?? 'unread' as const);
   const p = wholeList ? pageOf(ordered, page) : { items: ordered, page: Math.min(page, Math.max(1, Math.ceil(l.reports.length / PAGE_SIZE))), pages: Math.max(1, Math.ceil(l.reports.length / PAGE_SIZE)) };
-  return { units, species: null, genus, sort, page: p.page, pages: p.pages, total: wholeList ? kept.length : l.reports.length, unread, cards: p.items, tallies: await tallies(platform, [...new Set(p.items.map((c) => c.grower.id))]) };
+  return { units, species: null, genus, sort, page: p.page, pages: p.pages, total: wholeList ? kept.length : l.reports.length, unread, plants, cards: p.items, tallies: await tallies(platform, [...new Set(p.items.map((c) => c.grower.id))]) };
 };

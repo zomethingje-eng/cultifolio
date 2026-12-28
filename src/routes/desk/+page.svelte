@@ -19,6 +19,10 @@
    * all of this grower's", which Block offers; "a slip, please correct" as a reason its author may answer; after three
    * of a grower's photographs accepted, an offer to trust the next; an act changes its card without reading the desk
    * again; keys: j and k for the next and the previous card, a to accept (or keep) the one in hand.
+   *
+   * Round 436 (outside reviews): a report accepted while its photograph waits keeps its card, which becomes the
+   * photograph's, and Waiting counts it: the card went and the desk said "Nothing waits", with the photograph still unseen.
+   * A photograph's buttons are drawn only where one waits, and taking the photograph down leaves the report where it is.
    */
   import { PHOTO_SOURCE_WORDS, problemPhotoLink, handListLine, type ProblemPhoto } from '$lib/growers/problem-photo';
   import { onMount } from 'svelte';
@@ -107,6 +111,13 @@
     cur = Math.min(cur, Math.max(0, rowsNow().length - 1));
     void tick().then(focusCur);
   }
+  /** Round 436: a report accepted whose photograph waits: its card stays under Waiting, as the photograph's. */
+  function toPhoto(rid: string) {
+    if (!data) return;
+    data.waiting = data.waiting.map((x) => (x.rid === rid ? { ...x, state: 'live', held: null, grower: x.grower && x.grower.state === 'new' ? { ...x.grower, state: 'accepted' } : x.grower } : x));
+    void tick().then(focusCur);
+  }
+  const photoWaits = (row: Row) => row.state === 'live' && row.photo === 'waiting';
   function focusCur() { const r = rowsNow()[cur]; if (r) document.getElementById(`desk-${r.rid}`)?.focus(); }
   function onKey(e: KeyboardEvent) {
     if (!data || e.ctrlKey || e.metaKey || e.altKey || busy) return;
@@ -120,7 +131,7 @@
       if (!r) return;
       e.preventDefault();
       if (tab === 'flagged') void act('keep', { rid: r.rid });
-      else if (tab === 'waiting') void act(r.state === 'live' ? 'photo-accept' : 'accept', { rid: r.rid });
+      else if (tab === 'waiting') void act(photoWaits(r) ? 'photo-accept' : 'accept', { rid: r.rid });
     }
   }
   async function markSeen() {
@@ -144,6 +155,7 @@
     if (!r.body.ok) { msg = r.body.error ?? r.body.why ?? 'Not done.'; return; }
     downFor = null; allFor = null; msg = '';
     // Round 193 (65.14): an act on one report changes its own card; the grower's acts and taking down all read the desk again.
+    if (o.rid && act === 'accept' && data?.waiting.find((x) => x.rid === o.rid)?.photo === 'waiting') { toPhoto(o.rid); return; }
     if (o.rid && ['accept', 'take-down', 'keep', 'photo-accept', 'photo-down', 'restore'].includes(act)) { drop(o.rid); return; }
     await load();
   }
@@ -198,7 +210,7 @@
     {@const r = row.doc}
     <article class="deskcard" class:loss={r?.kind === 'loss'} class:cur={i === cur} id="desk-{row.rid}" tabindex="-1" onfocusin={() => (cur = i)}>
       <div class="dhead">
-        <span class="pill" class:b={row.state === 'held' || flagged} class:a={row.state !== 'held' && !flagged}>{row.state === 'held' ? `Held: ${row.held ?? 'its words'}` : flagged ? `Flagged · ${row.flags.length + row.flagsOther}` : row.state === 'live' && row.photo === 'waiting' ? 'Photograph' : r ? kindTag(r) : 'Report'}</span>
+        <span class="pill" class:b={row.state === 'held' || flagged} class:a={row.state !== 'held' && !flagged}>{row.state === 'held' ? `Held: ${row.held ?? 'its words'}` : flagged ? `Flagged · ${row.flags.length + row.flagsOther}` : photoWaits(row) ? 'Photograph' : r ? kindTag(r) : 'Report'}</span>
         <span class="faint small">{row.grower?.state === 'new' ? 'first report' : `from ${row.grower?.name ?? 'a grower'}`} · {ago(row.updated ?? row.posted)}</span>
       </div>
       {#if row.photo && photos[row.rid]}{@const objectUrl = photos[row.rid]}<img class="dphoto" src={objectUrl} alt="The photograph posted with this report" />{/if}
@@ -237,8 +249,9 @@
         <div class="dbtns">
           {#if flagged}<button class="btn pri" type="button" disabled={busy} onclick={() => act('keep', { rid: row.rid })}>Keep</button>
           {:else if row.state !== 'live'}<button class="btn pri" type="button" disabled={busy} onclick={() => act('accept', { rid: row.rid })}>Accept</button>
-          {:else}<button class="btn pri" type="button" disabled={busy} onclick={() => act('photo-accept', { rid: row.rid })}>Accept the photograph</button>{/if}
-          <button class="btn" type="button" onclick={() => { downFor = row.rid; downReason = REASONS[0]; }}>{row.state === 'live' && row.photo === 'waiting' && !flagged ? 'Take the photograph down…' : 'Take down…'}</button>
+          {:else if photoWaits(row)}<button class="btn pri" type="button" disabled={busy} onclick={() => act('photo-accept', { rid: row.rid })}>Accept the photograph</button>
+            <button class="btn" type="button" disabled={busy} onclick={() => act('photo-down', { rid: row.rid })}>Take the photograph down</button>{/if}
+          <button class="btn" type="button" onclick={() => { downFor = row.rid; downReason = REASONS[0]; }}>{photoWaits(row) && !flagged ? 'Take the report down…' : 'Take down…'}</button>
         </div>
         {#if row.grower?.state === 'new' && !flagged}<p class="faint small">Accepting lets this grower's later reports appear at once.</p>{/if}
         {#if row.photo === 'waiting' && row.grower && !row.grower.trustPhotos && (row.grower.photosOk ?? 0) >= TRUST_OFFER_AFTER}<p class="small" id="trust-offer-{row.rid}">{row.grower.photosOk} of this grower's photographs accepted. <button class="linkish" type="button" disabled={busy} onclick={() => act('trust-photos', { gid: row.gid })}>Trust the next ones</button></p>{/if}

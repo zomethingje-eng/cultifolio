@@ -640,6 +640,8 @@
     {#if hasClimate}<p class="faint small" id="r-words-habitat">If you {past ? 'did' : 'do'} anything the habitat's figures on the plant's page would not suggest, say that too.</p>{/if}
     {#if fromNote}<p class="faint small" id="r-words-note">Opened with the note on the Died line of your record. It is yours to change; nothing is sent until you post.</p>{/if}
     {@render box('r-wrong', 'What went wrong, or what did you lose?')}
+    <!-- Round 436 (an outside review): "Never posted: your town" is true of the record's fields, not of what is typed. -->
+    <p class="small" id="r-open">Readers see everything you type here, including any place you name.</p>
     <!-- Round 189 (65.23): the hemisphere stays a choice, kept with the name you sign with; a wrong tap can be undone.
          Round 256 (the UX hand-off's 98): it is asked before the months, which are the fold's (round 406). -->
     {@render hemiField()}
@@ -766,7 +768,7 @@
       <li id="r-dated">Dated <b>{dayPosted}</b><span class="faint">{dayHere === dayPosted ? ', the day in UTC, as every report is' : `, the day in UTC, as every report is; where you are it is ${dayHere}`}</span></li>
       <li id="r-licence">Free to reuse with credit (CC BY 4.0)</li>
     </ul>
-    <div class="sechead"><span class="eyebrow">Never posted</span></div>
+    <div class="sechead"><span class="eyebrow">We leave these private fields out</span></div>
     <p class="small" id="never-list">{cap(NEVER.join(', '))}.</p>
     <p class="small">By posting you say this is your own experience with your own plant, and that anyone may reuse it with credit. <a href="/about/posting" target="_blank" rel="noopener" id="r-terms">The posting terms</a> <span class="faint">(open in a new tab; this preview stays)</span></p>
     {#if msg}<p class="bad small" role="alert" id="r-msg">{msg}</p>{/if}

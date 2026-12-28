@@ -30,7 +30,7 @@ const PAGE = 'src/routes/growers/+page.svelte';
 const plant = (id: string, acc: string, name: string): Row[] => [['accession', id, 'acc', acc], ['accession', id, 'taxonName', name], ['accession', id, 'status', 'growing'], ['accession', id, 'nameKind', 'species']];
 const TWO: Row[] = [...plant('g1', '2026-0001', 'Copiapoa cinerea'), ...plant('g2', '2026-0002', 'Copiapoa humilis')];
 
-const DATA = { open: true, growers: [], reports: 0, guides: 0, guideRows: [], latest: null, latestRows: [], units: 'metric' };
+const DATA = { open: true, growers: [], reports: 0, guides: 0, guideRows: [], latest: null, latestRows: [], plants: { rows: [], all: 0 }, units: 'metric' };
 const READING = { ...DATA, reports: 1, latestRows: [{ rid: 'r1', species: 'Copiapoa cinerea', tag: 'From their record', grower: 'A grower', where: 'Kitchen sill', day: '2026-12-01', opening: null }] };
 
 /** The hints as app.html sets them, and a watcher of `sel`'s top from the first frame (distinct tops, in order). */

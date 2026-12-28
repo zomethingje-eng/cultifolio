@@ -5,8 +5,9 @@
  * what the plant needs (rule 3); a card shows only what its report holds (rule 2). Temperatures in the reader's unit.
  */
 import type { Report } from './report';
-import { CAUSES, SETTINGS, WATERS, SUNS } from './report-terms';
+import { CAUSES, SETTINGS, WATERS, SUNS, type Cause } from './report-terms';
 import { MEASURES } from '$lib/db/types';
+import { MON as MONTH } from '$core/runs';
 
 const SETTING_SHORT: Record<string, string> = { outdoors: 'outdoors', greenhouse: 'greenhouse', coldframe: 'cold frame', windowsill: 'windowsill', lights: 'under lights', indoors: 'indoors', seasons: 'indoors in winter, outside in summer' };
 const RAISED_SHORT: Record<string, string> = { seed: 'from seed', spore: 'from spores', cutting: 'from a cutting', offset: 'from an offset', division: 'from a division', graft: 'grafted', bought: 'bought' };
@@ -98,13 +99,14 @@ export const basisChip = (r: Report) => (r.basis === 'record' ? 'From their reco
  * then its span, "1,204 waterings · 3 repots · 9 photographs · log from Apr 2019 to Dec 2026"; with none of the three,
  * how many dated lines. A span alone sounded richer than two lines years apart are.
  */
-export function evidenceLine(r: Report): string | null {
+export function evidenceLine(r: Report, but: { waterings?: boolean } = {}): string | null {
   if (r.basis !== 'record' || !r.evidence) return null;
   const n = (x: number, one: string, many: string) => `${x.toLocaleString('en-GB')} ${x === 1 ? one : many}`;
   const mon = (m: string) => `${MON[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
   const e = r.evidence;
   const span = e.lines === 0 ? 'no log yet' : e.first && e.last ? (e.first === e.last ? `log of ${mon(e.first)}` : `log from ${mon(e.first)} to ${mon(e.last)}`) : null;
-  const parts = [e.waterings ? n(e.waterings, 'watering', 'waterings') : null, e.repots ? n(e.repots, 'repot', 'repots') : null, e.photos ? n(e.photos, 'photograph', 'photographs') : null].filter((x): x is string => !!x);
+  const parts = [e.waterings && !but.waterings ? n(e.waterings, 'watering', 'waterings') : null, e.repots ? n(e.repots, 'repot', 'repots') : null, e.photos ? n(e.photos, 'photograph', 'photographs') : null].filter((x): x is string => !!x);
+  if (!parts.length && but.waterings) return null;
   if (!parts.length && e.lines) parts.push(n(e.lines, 'dated line', 'dated lines'));
   if (span) parts.push(span);
   return parts.length ? parts.join(' · ') : null;
@@ -144,8 +146,15 @@ export function wateringMonths(r: Report): Array<{ m: number; n: number }> {
   return ms.map((m) => ({ m, n: w.byMonth[m] }));
 }
 const inAll = (r: Report) => r.waterings!.byMonth.reduce((a, b) => a + b, 0);
-/** One month logged: said, and not drawn: "1 watering, in the log of Dec 2026". */
-export const wateringsOneMonth = (r: Report): string => `${inAll(r).toLocaleString('en-GB')} watering${inAll(r) === 1 ? '' : 's'}, in the log of ${mon(r.waterings!.to)}`;
+const FEW = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+/** One month logged: said, and not drawn: "One watering recorded in December 2026". */
+export const wateringsOneMonth = (r: Report): string => { const n = inAll(r), m = r.waterings!.to; return `${FEW[n] ?? n.toLocaleString('en-GB')} watering${n === 1 ? '' : 's'} recorded in ${MONTH[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`; };
+/**
+ * Round 436 (an outside review): the record's line as it stands beside the waterings. Where they are one month's they are said in
+ * their own sentence, so the line leaves them to it, and is not drawn with nothing else to say: a report's first line read
+ * "1 watering · log of Dec 2026" over "1 watering, in the log of Dec 2026".
+ */
+export const evidenceBeside = (r: Report): string | null => evidenceLine(r, { waterings: !!r.waterings && r.evidence?.waterings === inAll(r) && wateringMonths(r).length === 1 });
 /** The span the counts cover; `none`, said after them, where months are left: a log whose own span the grower left out may reach further. */
 export function wateringsSpan(r: Report): { span: string; none: string } {
   const w = r.waterings!, e = r.evidence, part = wateringMonths(r).length < 12;
@@ -219,6 +228,13 @@ export function mediumWords(r: Report): string | null {
 
 export const causeWords = (r: Report): string | null => (r.cause ? (typeof r.cause === 'string' ? CAUSES.find((c) => c.k === r.cause)?.label ?? r.cause : r.cause.other) : null);
 
+/**
+ * Round 436 (an outside review): what a plant was lost to, to follow "lost" or "lost after 2 years" on a short line: "lost after
+ * 2 years to cold". Nothing where the report gives no cause, or its grower was not sure.
+ */
+const LOST_TO: Partial<Record<Cause, string>> = { rot: ' to rot', pests: ' to pests', cold: ' to cold', heat: ' to heat', scorch: ' to sun scorch', dry: ', too dry', rooted: ', never rooted' };
+export const lostTo = (r: Report): string => (!r.cause ? '' : typeof r.cause === 'string' ? LOST_TO[r.cause] ?? '' : `: ${r.cause.other}`);
+
 /** The grower's words cut at a sentence end near `near` characters; one long sentence is cut at a word, with an ellipsis. */
 export function cutWords(text: string, near = 280): { text: string; cut: boolean } {
   const t = text.trim();
@@ -248,7 +264,7 @@ export function reportText(r: Report, o: { name: string; posted: string; updated
   if (med) facts.push(`medium: ${med}`);
   const cause = causeWords(r);
   if (cause) facts.push(`what they think killed it: ${cause}`);
-  const ev = evidenceLine(r);
+  const ev = evidenceBeside(r);
   if (ev) facts.push(ev);
   if (facts.length) lines.push(facts.join(' · '));
   const said = [...wordParts(r), ...ownWords(r)];
