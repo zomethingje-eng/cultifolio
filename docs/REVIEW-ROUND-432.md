@@ -43,3 +43,7 @@ Where the weather cell is part sea, each low of "How cold it gets" carries "read
 **Tests:** r432a and r432b (units), r432c (browser). Changed for the new words: r127a, r141a, r359a, r412b, r70p (the privacy page's sentence and the snapshot) and the browser's r127b, r129b and r359. `fold-rules` holds the log's new hash under the same number, 8: the method's list is read by forms and restores, never by the fold.
 
 **Size:** the species page's first download grows by 600 B, to 290,789, with 6,171 B free; /about/how by 22 B, with 634 B free.
+
+## Back in Safari's engine, once more
+
+When the rounds were joined, the test of Back under the year failed on some repeats, always 900 px too far down. It was first put down to the test, which was made to wait for a quiet page; 11 of 60 repeats on a phone in WebKit still failed, and measuring every part of the page showed each at its right height and the place alone wrong. So it was the page: as the late parts are drawn, Safari's engine moves the page by itself, and the hold (`hold-scroll.ts`) tells that from a reader's scroll by whether something in view stayed where it was. Where everything it had looked at was replaced in the same step, it let go. A scroll that comes with a page grown since it was last held is now taken as the browser's as well; a reader's touch, wheel, press or key lets go before any scroll. 50 of 50 in WebKit on a phone and 20 of 20 in Chromium after it.

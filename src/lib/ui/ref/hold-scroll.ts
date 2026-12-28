@@ -8,7 +8,9 @@
  * engine still moves the page by itself as a part is drawn above, and the hold took that for the reader's and let go, 910 px too far down.
  * The two are told apart by what is in view: the browser's move keeps it where it stood, a reader's moves it.
  * Round 432: a page the server drew is held too where a part of it is about to open again (`opens`). And three places are
- * looked at, not the middle alone: the panels' waiting box stood there, was replaced as they came, and the hold let go.
+ * looked at, not the middle alone: the panels' waiting box stood there, was replaced as they came, and the hold let go. Nor is what is in
+ * view enough: all three were replaced at once in one Back of twenty in Safari's engine. A scroll that comes with a page grown since it was
+ * last held is the browser's too, since a reader's comes with a touch, a wheel or a key, and those let go by themselves.
  */
 let letGo: (() => void) | null = null;
 export const releaseScroll = (): void => letGo?.();
@@ -18,16 +20,17 @@ export function holdScroll(y: number, opens = false): void {
   if (!(y > 0) || (!opens && document.querySelector('.late-in'))) return; // drawn by the server: every part is there already
   const root = document.documentElement;
   // What stood at three heights of the window when the page was last held, and where.
-  let seen: Array<[Element, number]> = [];
+  let seen: Array<[Element, number]> = [], tall = 0;
   const put = () => {
     if (Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: 'instant' });
+    tall = root.scrollHeight;
     seen = [0.3, 0.5, 0.8].flatMap((h) => { const e = document.elementFromPoint(innerWidth / 2, innerHeight * h); return e ? [[e, e.getBoundingClientRect().top] as [Element, number]] : []; });
   };
   // A page still too short for the place is at its own end; any other scroll away is somebody's, unless something
   // in view did not move.
   const moved = () => {
     if (Math.abs(scrollY - y) <= 1 || scrollY >= root.scrollHeight - innerHeight - 2) return;
-    if (seen.some(([e, at]) => e.isConnected && Math.abs(e.getBoundingClientRect().top - at) <= 1)) put();
+    if (root.scrollHeight !== tall || seen.some(([e, at]) => e.isConnected && Math.abs(e.getBoundingClientRect().top - at) <= 1)) put();
     else stop();
   };
   const kinds = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
