@@ -188,3 +188,11 @@ Repeated causes and their guards:
   the same figure: not a fault in the page. When YearPanel's csv() or r334b is next touched, the rule for temperatures
   becomes "the file's figure is the held figure to the file's decimals, the cell the held figure to the cell's" (rain in
   inches stays exact); until then a failure of r334b on such a figure is this case (round 315's push).
+- **Rounds 429 to 433 (28 December 2026), r80u-back 1 in WebKit, 21 px off after Back: LATE DRAW.** Not of these rounds: 8 of
+  30 on round 426's build, 3 of 30 on this one, 14 of 60 with two at once. The names' italic (`font-display: optional`)
+  missed the list's first drawing, was left out of it, and was in use after Back, when "The whole page for ..." above the
+  tile took one line and not two. By the design of the faces (`faces.ts`); the test now loads the italic first, being of the
+  rows. A reader sees it at most once, on the first list of a visit.
+- **The same rounds, r432c 5 in phone WebKit, 900 px too far down after Back: a real fault**, first taken for the test's.
+  `hold-scroll.ts` let go where everything in view was replaced at once; and its first mend held a reader's own scroll
+  (r412c 1). Mended both ways: docs/REVIEW-ROUND-432.md.
