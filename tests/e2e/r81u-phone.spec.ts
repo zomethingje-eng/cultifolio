@@ -125,13 +125,14 @@ test('r81u phone 3: Back closes the photo viewer, the menu and the Record form, 
   await back(page);
   await expect(page.locator('#menu')).toBeHidden();
   await expect(page).toHaveURL(url);
-  // A link in the menu replaces its entry: Back from that page comes back to this one, with the menu closed.
+  // A link in the menu takes its entry away: Back from that page comes back to this one, with the menu closed.
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.locator('#menu').getByRole('link', { name: 'Settings' }).click();
   await expect(page).toHaveURL(/\/settings$/);
   await back(page);
   await expect(page).toHaveURL(url);
   await expect(page.locator('#menu')).toBeHidden();
+  await expect(page.locator('button.heroimg')).toBeVisible(); // the plant itself, not Settings under its address (round 430)
   // And the next Back leaves the plant for the page before it: nothing open left an entry behind.
   await back(page);
   await expect(page).toHaveURL(/\/plants$/);
