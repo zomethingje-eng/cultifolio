@@ -28,6 +28,13 @@ test("r432c 1: a fern's page and its batch @files @phone", async ({ page }) => {
   await page.goto('/species/refusia-testii'); await ready(page);
   await expect(page.locator('.wgflower')).toHaveCount(0);
   expect(await page.locator('main').innerText()).not.toMatch(/flower/i);
+  // A report from memory does not ask when it flowered; of a cactus it does.
+  for (const [slug, asked] of [['copiapoa-cinerea', 1], ['refusia-testii', 0]] as const) {
+    await page.goto(`/growers/write?species=${slug}`); await ready(page);
+    await expect(page.locator('#m-dry')).toHaveCount(1);
+    await expect(page.locator('#m-flower')).toHaveCount(asked);
+  }
+  await page.goto('/species/refusia-testii'); await ready(page);
   expect(await page.locator('main a[href*="flower"]').count()).toBe(0);
   const sow = page.getByRole('link', { name: 'Sow spores', exact: true }).first();
   await expect(sow).toHaveAttribute('href', /&key=\d+&method=spore$|[?&]method=spore$/);

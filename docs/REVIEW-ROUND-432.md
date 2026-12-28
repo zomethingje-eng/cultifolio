@@ -37,7 +37,7 @@ Where the weather cell is part sea, each low of "How cold it gets" carries "read
 
 ## Left
 
-- The form for a grower's report from memory still offers "Months it flowered (optional)" for a fern: it is not told the family.
+- The form for a report from memory is told whether the plant bears spores, and then does not ask for the months it flowered (added when the rounds were joined).
 - The example collection has no batch of spores.
 
 **Tests:** r432a and r432b (units), r432c (browser). Changed for the new words: r127a, r141a, r359a, r412b, r70p (the privacy page's sentence and the snapshot) and the browser's r127b, r129b and r359. `fold-rules` holds the log's new hash under the same number, 8: the method's list is read by forms and restores, never by the fold.

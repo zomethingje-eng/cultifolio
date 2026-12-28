@@ -16,6 +16,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
+import { countRequests, idbQuiet } from './helpers/idb-count';
 import { openWriting } from './helpers/growers-page';
 
 test.use({ serviceWorkers: 'block', locale: 'en-GB' });
@@ -23,6 +24,7 @@ const opened = (page: Page) => page.locator('html[data-collection=open]').waitFo
 const day = () => Date.now() - 86_400_000;
 
 test('r431c 1: the hemisphere, zone and class kept with the name are in the form on a full load, and stay kept @phone', async ({ page }) => {
+  await countRequests(page.context());
   await page.goto('/plants'); await ready(page); await opened(page);
   await page.evaluate(() => localStorage.setItem('cultifolio.hemisphere', 'n'));
   await inject(page, [['setting', 'grower', 'name', 'Saved Grower'], ['setting', 'grower', 'usda', '6b'], ['setting', 'grower', 'koppen', 'Cfa'], ['setting', 'grower', 'hemisphere', 'south']], day(), 'r431aaaaaaaaa001');
@@ -36,7 +38,7 @@ test('r431c 1: the hemisphere, zone and class kept with the name are in the form
     if (!i) await page.locator('#r-words').fill('Dry from October.');
     await page.locator('#r-preview').click();
     await expect(page.locator('#report-preview .rwho')).toContainText('southern hemisphere · their zone 6b · their climate Cfa');
-    await page.waitForTimeout(1200); // the form's own keeping
+    await idbQuiet(page, 2_000); // the form has been kept
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

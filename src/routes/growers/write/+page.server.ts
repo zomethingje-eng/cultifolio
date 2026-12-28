@@ -1,6 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { pageOfSlug } from '$lib/server/growers-species';
+import { isSporePlant } from '$core/spore-plant';
 
 /**
  * A report from memory (GROWERS round 38): the species by its page's address, for a grower with no such plant in the
@@ -14,5 +15,5 @@ export const load: PageServerLoad = async ({ url, platform, fetch }) => {
   if (!slug.trim()) redirect(303, '/growers#growers-write');
   const e = await pageOfSlug(platform, fetch, slug);
   if (!e) error(404, 'No species page has this address.');
-  return { species: { key: e.key as string, name: e.name, slug: e.slug }, hasClimate: e.hasClimate };
+  return { species: { key: e.key as string, name: e.name, slug: e.slug }, hasClimate: e.hasClimate, spores: isSporePlant(e.family) };
 };

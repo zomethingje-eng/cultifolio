@@ -62,7 +62,7 @@
   import { processImage } from '$lib/photo/process';
   import { stripJpegMeta } from '$lib/photo/strip';
 
-  let { plant = null, batch = null, species, kind = 'growing', lostOn = null, lostCause = null, lostNote = null, memDraft = null, hasClimate = true, back }: {
+  let { plant = null, batch = null, species, kind = 'growing', lostOn = null, lostCause = null, lostNote = null, memDraft = null, hasClimate = true, spores = false, back }: {
     plant?: Accession | null;
     batch?: Sowing | null;
     species: { key: string; name: string; slug?: string | null };
@@ -79,6 +79,8 @@
      * plant (a beginner has no figures to set an answer against); with a climate, a line under it says the figures may be spoken to.
      */
     hasClimate?: boolean;
+    /** Round 432: a fern, horsetail or clubmoss is not asked for the months it flowered. */
+    spores?: boolean;
     back: { href: string; label: string };
   } = $props();
 
@@ -671,7 +673,7 @@
             <label class="field"><span>The coldest night it came through, in {tempUnit(u)} <span class="faint">(optional)</span></span><input id="m-cold" type="number" step="0.5" min={u === 'us' ? -76 : -60} max={u === 'us' ? 122 : 50} bind:value={mCold} /></label>
           </div>
           <fieldset class="months field" id="m-dry"><legend class="lbl">Months kept dry <span class="faint">(optional)</span></legend><div class="mgrid">{#each MON as mo, i (mo)}<button type="button" class="mchip" aria-pressed={mDry.includes(i + 1)} onclick={() => (mDry = toggleMonth(mDry, i + 1))}>{mo}</button>{/each}</div></fieldset>
-          <fieldset class="months field" id="m-flower"><legend class="lbl">Months it flowered <span class="faint">(optional)</span></legend><div class="mgrid">{#each MON as mo, i (mo)}<button type="button" class="mchip" aria-pressed={mFlower.includes(i + 1)} onclick={() => (mFlower = toggleMonth(mFlower, i + 1))}>{mo}</button>{/each}</div></fieldset>
+          {#if !spores}<fieldset class="months field" id="m-flower"><legend class="lbl">Months it flowered <span class="faint">(optional)</span></legend><div class="mgrid">{#each MON as mo, i (mo)}<button type="button" class="mchip" aria-pressed={mFlower.includes(i + 1)} onclick={() => (mFlower = toggleMonth(mFlower, i + 1))}>{mo}</button>{/each}</div></fieldset>{/if}
           <p class="faint small">Each is said on the report as from memory, and counted apart from records.</p>
         {/if}
         {#if report.cold?.cameThrough}<label class="field"><span>What covered it on its coldest night? <span class="faint">(optional)</span></span><input id="r-cover" type="text" maxlength={LIMITS.cover} bind:value={cover} /></label>{/if}

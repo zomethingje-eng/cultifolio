@@ -20,6 +20,7 @@ import { newVaultKey } from '../../src/lib/sync/crypto';
 import { TOO_LITTLE } from '../../src/lib/growers/slip';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
+import { countRequests, idbQuiet } from './helpers/idb-count';
 import { chromiumOnly } from './helpers/engines';
 import { E2E_EDITOR } from './helpers/editor';
 import { openWriting } from './helpers/growers-page';
@@ -194,6 +195,7 @@ test('r424b 3: a writer is told once that a report is up, and until it is put aw
   await next.locator('#report-news a').click();
   await expect(next.locator(`#mine-correct-${rid}`)).toHaveText('Add to it');
   // Round 431: said on the next visit too, until it is put away; then on none.
+  await countRequests(context);
   for (const kept of [true, false]) {
     const visit = await context.newPage();
     const answered = visit.waitForResponse((r) => r.url().endsWith('/api/growers/mine'));
@@ -203,7 +205,7 @@ test('r424b 3: a writer is told once that a report is up, and until it is put aw
       await visit.locator('#report-news').getByRole('button', { name: 'Put away' }).click();
     }
     await expect(visit.locator('#report-news')).toHaveCount(0);
-    await visit.waitForTimeout(500); // the record's own write
+    await idbQuiet(visit); // the record is written
   }
 });
 
