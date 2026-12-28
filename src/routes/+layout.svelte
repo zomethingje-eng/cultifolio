@@ -452,6 +452,12 @@
       });
     });
   }
+  // A page the browser kept whole and shows again on Back (round 436; Chrome and Safari do so): its units as they are now.
+  onMount(() => {
+    const shownAgain = (e: PageTransitionEvent) => { if (e.persisted) { units.again(); prefs.again(); } };
+    addEventListener('pageshow', shownAgain);
+    return () => removeEventListener('pageshow', shownAgain);
+  });
   onMount(async () => {
     today.start();
     prefs.load(); // whether private pages may fetch the reference's photographs: off until switched on

@@ -53,3 +53,12 @@ export function fillWords(fills: Array<Partial<Record<FillField, unknown>>>): st
   const parts = FILL_FIELDS.filter((k) => n.has(k)).map((k) => `the ${FILL_WORDS[k]} on ${n.get(k) === 1 ? '1 plant' : `${n.get(k)} plants`}`);
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : (parts[0] ?? '');
 }
+
+/**
+ * The tick over the fills, as what it does and to which plants (round 436): "Fill the empty fields of 2026-0001 and
+ * 2026-0002 from this sheet: the pot on 2 plants". It said "Fill what 1 plant you have lacks and this sheet gives".
+ */
+export function fillSays(nos: string[], fills: Array<Partial<Record<FillField, unknown>>>): string {
+  const list = nos.length > 5 ? `${nos.length} plants you have (${nos.slice(0, 3).join(', ')} and ${nos.length - 3} more)` : nos.length > 1 ? `${nos.slice(0, -1).join(', ')} and ${nos.at(-1)}` : (nos[0] ?? '');
+  return `Fill the empty fields of ${list} from this sheet: ${fillWords(fills)}`;
+}

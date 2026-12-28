@@ -80,12 +80,13 @@
       // The mother's name, key and kind, as Propagate takes the parent's: an offset is the plant it came from.
       name = mp.taxonName; known = knownName(mp); taxonKey = mp.taxonKey ?? null; cultivar = mp.cultivar ?? null; kind = kindOf(mp); parentage = mp.parentage ?? null; nameArmed = taxonKey == null; // a mother matched to the reference is added with "Add"; one with no key as typed (round 430)
       locationId = mp.locationId ?? null;
+      came = { name: name.trim(), locationId };
       return;
     }
     // Arriving from a species page: /plants/new?species=Copiapoa%20cinerea&key=7284333
     const sp = page.url.searchParams.get('species');
     const k = Number(page.url.searchParams.get('key'));
-    if (sp) name = sp;
+    if (sp) { name = sp; came.name = sp.trim(); }
     // Arriving from a bench page: /plants/new?loc=<id>. Otherwise the place you used last time. Set now, before the
     // reference is asked anything: the form is live during that wait, and a default applied after it would overwrite a
     // place the grower had already chosen (round seventeen, A3). Only a place not yet touched by hand takes it.
@@ -94,7 +95,7 @@
     const last = readSetting('cultifolio.lastLocation', 'collection');
     // A ?loc= naming a bench since removed falls back to the last-used one rather than dropping both (round eighteen, 18).
     const want = loc && collection.location(loc) ? loc : last;
-    if (want && collection.location(want) && locationId == null) { locationId = want; if (want === last && !(loc && collection.location(loc))) lastUsedLoc = want; }
+    if (want && collection.location(want) && locationId == null) { locationId = want; if (want === last && !(loc && collection.location(loc))) lastUsedLoc = want; came.locationId = want; }
     // The key in the link is not trusted on its own: a copied, edited or stale link can pair a name with another species'
     // key. For a name at species rank the reference's own key for that name is the one kept (round eleven, 2). The answer
     // is taken only if the name is still the one asked about: the form is live during the wait, and a grower who has
@@ -211,8 +212,13 @@
   $effect(() => { if (name.trim()) nameMsg = ''; });
   /** "Save and add another" keeps the form open with the place, the date, the source and the provenance; the name and what belongs to the one plant are cleared (round forty-nine, 3). */
   let addAnother = $state(false);
+  /**
+   * What the address filled in (the species, or an offset's mother) and the space the form chose by itself: no more than
+   * that is nothing typed, and leaving asks nothing (round 436).
+   */
+  let came = $state({ name: '', locationId: null as string | null });
   /** Whether the form has anything typed that leaving would lose; a save clears it before the page moves on. */
-  const dirty = $derived(!!(name.trim() || nameAsReceived.trim() || fieldNumber.trim() || collector.trim() || collected.trim() || locality.trim() || collLatT.trim() || collLonT.trim() || collAltT.trim() || exChain.trim() || clone.trim() || notes.trim() || sourceFrom.trim() || price.trim() || (count ?? 1) !== 1 || provenance !== 'unknown' || !!acquired || !!lastWatered || placeTyped || mediumSet(medium) || Object.values(ownF).some((v) => v.trim())));
+  const dirty = $derived(!!((name.trim() && name.trim() !== came.name) || locationId !== came.locationId || sourceForm !== 'plant' || nameAsReceived.trim() || fieldNumber.trim() || collector.trim() || collected.trim() || locality.trim() || collLatT.trim() || collLonT.trim() || collAltT.trim() || exChain.trim() || clone.trim() || notes.trim() || sourceFrom.trim() || price.trim() || (count ?? 1) !== 1 || provenance !== 'unknown' || !!acquired || !!lastWatered || placeTyped || mediumSet(medium) || Object.values(ownF).some((v) => v.trim())));
   let saved = $state(false);
   beforeNavigate((nav) => {
     // An in-app move away from a half-filled form asks first (a tab-bar tap, the back button); a full unload is asked about below (round forty-nine, 3; round fifty-one, 4).
@@ -375,6 +381,7 @@
         const undo = { label: 'Undo', run: () => { void Promise.all(recs.map((r) => collection.remove('accession', r.id))).then(() => toast.show(wanted > 1 ? `Undone: the ${wanted} plants removed; their numbers stay reserved.` : `Undone: ${firstId} removed; its number stays reserved.`)); } };
         toast.show(addedWords({ count: wanted, firstId, waterFailed }), waterFailed ? 12000 : 8000, undo);
         name = ''; known = null; taxonKey = null; cultivar = null; kind = 'species'; parentage = null; nameAsReceived = ''; fieldNumber = ''; collector = ''; collected = ''; locality = ''; collLatT = ''; collLonT = ''; collAltT = ''; clone = ''; notes = ''; price = ''; ownF = {}; count = 1; useOwnNumber = false; ownNumber = ''; nameArmed = false;
+        came = { name: '', locationId }; // the space kept for the next plant is nothing typed
         setTimeout(() => document.querySelector<HTMLElement>('.picker input')?.focus(), 0);
         return;
       }

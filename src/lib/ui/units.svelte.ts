@@ -30,6 +30,14 @@ class UnitsStore {
     const own = browser && sampleTab() ? parseUnits(readSetting(KEY, 'device')) : null;
     this.current = own ?? fromCookie() ?? u ?? (browser ? unitsForLocale(navigator.language) : METRIC);
   }
+  /**
+   * The choice as it stands now, for a page the browser kept whole and shows again on Back (round 436): it was seeded once,
+   * so a choice made in Settings meanwhile was not on it until a reload. Nothing chosen leaves the page as it was.
+   */
+  again() {
+    const now = (browser && sampleTab() ? parseUnits(readSetting(KEY, 'device')) : null) ?? fromCookie();
+    if (now) this.current = now;
+  }
   set(u: Units) {
     this.current = u;
     if (!browser) return;

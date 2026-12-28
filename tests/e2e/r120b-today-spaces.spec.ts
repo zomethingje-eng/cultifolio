@@ -40,7 +40,7 @@ test('r120b 1: spaces in walking order, those to look at first; the rest follow 
   ], 'r120bbbbbbbbb001');
   const names = page.locator('#water .stop .sname');
   await expect(names).toHaveText(['Bench 2', 'Cold frame', 'Bench 1']);
-  await expect(page.locator('#today-count')).toContainText('2 spaces to look at');
+  await expect(page.locator('#today-count')).toContainText('2 plants to look at in 2 spaces');
   await expect(page.locator('#stop-s2 .spacestate')).toHaveText('1 to look at');
   await expect(page.locator('#stop-s1 .spacestate')).toHaveText(/^next due /);
   await expect(page.locator('#stop-s2 .spacehead')).toHaveAttribute('aria-expanded', 'true');

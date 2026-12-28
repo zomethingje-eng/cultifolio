@@ -55,6 +55,12 @@ class PrefStore {
       window.addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) { this.loaded = false; this.load(); } });
     }
   }
+  /** Read again, for a page the browser kept whole and shows again on Back (round 436): the length units among them. */
+  again() {
+    if (!this.loaded) return;
+    this.loaded = false;
+    this.load();
+  }
   private listening = false;
   set(p: Partial<Prefs>) {
     this.current = { ...this.current, ...p };

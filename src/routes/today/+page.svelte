@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { hemisphereAsk, plantsToLook } from '$lib/ui/grow/my-plants-head';
   import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
   import { spanOf, sheetReadRow } from '$dossier/read-day';
   /**
@@ -603,8 +604,8 @@
       <!-- Round 120 (MYPLANTS 28): spaces, not a list of plants. One line of how many have something to look at; each space
            one row in walking order, those to look at first; the one open shows its plants with a tick each and one Done. -->
       {#if !anyRhythm}<NoRhythm {growing} />{/if}
-      <p class="small" id="today-count">{#if workPlaces || workNoPlace}<b>{workPlaces + (workNoPlace ? 1 : 0)} {workPlaces + (workNoPlace ? 1 : 0) === 1 ? 'space' : 'spaces'} to look at</b>, in your walking order.{:else if anyRhythm}Nothing to look at; your spaces, in your walking order.{:else}Your spaces, in your walking order.{/if}</p>
-      {#if restAsks}<p class="small" id="rest-ask">{restAsks === 1 ? 'One plant' : `${restAsks} plants`} to look at. Say which hemisphere you grow in to see {restAsks === 1 ? "it grouped by its habitat's season" : "them grouped by their habitat's season"}. <HemiChoice id="today-hemi" lead={false} onpick={hemiSaid} /></p>{/if}
+      <p class="small" id="today-count">{#if todo}<b>{plantsToLook(todo)}</b> in {workPlaces + (workNoPlace ? 1 : 0)} {workPlaces + (workNoPlace ? 1 : 0) === 1 ? 'space' : 'spaces'}, in your walking order.{:else if anyRhythm}Nothing to look at; your spaces, in your walking order.{:else}Your spaces, in your walking order.{/if}</p>
+      {#if restAsks}<p class="small" id="rest-ask">{hemisphereAsk(restAsks, todo)} <HemiChoice id="today-hemi" lead={false} onpick={hemiSaid} /></p>{/if}
       <ol class="stops spaces">
         {#each stops as s (s.key)}
           {@const ls = shown(s)}

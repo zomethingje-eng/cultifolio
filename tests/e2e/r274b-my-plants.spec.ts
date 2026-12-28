@@ -95,7 +95,7 @@ test('r274b 2: with plants on a phone, the head, the line to Today and the rows 
   await page.locator('#select-toggle').click();
   await line.click();
   await expect(page).toHaveURL(/\/today$/);
-  await expect(page.locator('#today-count')).toContainText('1 space to look at');
+  await expect(page.locator('#today-count')).toContainText('1 plant to look at in 1 space');
 });
 
 test('r274b 3: on a desktop, the left column and the columns', async ({ page }) => {

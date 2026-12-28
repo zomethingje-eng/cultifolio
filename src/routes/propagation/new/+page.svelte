@@ -85,7 +85,13 @@
   let placeTyped = $state<{ name: string; kind: string; inside: { name: string; kind: string | null } | null } | null>(null);
   /** A place carried from the example that the grower does not have: the picker opens "New…" with it (triage-68 X3). */
   let startPlace = $state<StartPlace | null>(null);
-  const formDirty = () => !saved && !busy && !!(name.trim() || count != null || sourceFrom.trim() || notes.trim() || placeTyped);
+  /**
+   * What the address filled in, and what the form chose by itself: no more than that is nothing typed, and leaving asks
+   * nothing (round 436; from a species page, Back asked "What you typed here will be lost"). Anything else asks.
+   */
+  let came = $state({ name: '', parentAcc: null as string | null, cross: null as string | null, locationId: null as string | null, sourceFrom: '', provenance: 'unknown' });
+  const cameWith = (n: string) => { came = { name: n.trim(), parentAcc, cross, locationId, sourceFrom: sourceFrom.trim(), provenance }; };
+  const formDirty = () => !saved && !busy && !!((name.trim() && name.trim() !== came.name) || numberOrNull(count) != null || (sourceFrom.trim() && sourceFrom.trim() !== came.sourceFrom) || [sourceRef, fieldNumber, medium, container, treatment, notes].some((x) => x.trim()) || numberOrNull(bottomHeat) != null || covered || mediumSet(medGroup) || provenance !== came.provenance || sown !== sownDefault || methodPicked || parentAcc !== came.parentAcc || cross !== came.cross || !!stockAcc || locationId !== came.locationId || placeTyped);
   // A half-done form is not lost to a tab-bar tap or a reload without asking (round fifty-two, 4; the Add form has had this since round forty-nine).
   beforeNavigate((nav) => {
     if (!formDirty() || nav.type === 'leave' || nav.willUnload) return;
@@ -152,6 +158,8 @@
    * over a method the grower chose, a parent plant's or a cross's.
    */
   let methodChosen = false;
+  /** The reader chose the method by hand: something to lose (`formDirty`). */
+  let methodPicked = false;
   $effect(() => {
     const k = taxonKey, sp = speciesName(name);
     if (k == null || !sp) return;
@@ -190,7 +198,7 @@
     // /propagation/new?species=…&key=… from a species page
     const sp = page.url.searchParams.get('species');
     const k = Number(page.url.searchParams.get('key'));
-    if (sp) name = sp;
+    if (sp) { name = sp; cameWith(sp); } // before the key is checked: a reader who leaves meanwhile typed nothing
     // The key in the link is not trusted on its own: a copied, edited or stale link can pair a name with another species'
     // key. For a name at species rank the reference's own key for that name is the one kept (round eleven, 2).
     if (k) taxonKey = await checkedKey(sp, k);
@@ -201,7 +209,7 @@
     } catch {
       /* fine */
     }
-    if (want && collection.location(want)) { locationId = want; if (!loc) lastUsedLoc = want; }
+    if (want && collection.location(want)) { locationId = want; came.locationId = want; if (!loc) lastUsedLoc = want; }
     // /propagation/new?parent=2026-0004 → a vegetative batch from that plant, species prefilled. By identity first, then
     // by number, and never one of two plants that share a number: one picked by load order recorded the wrong parent
     // (round sixty-one; the records review's 4). For two, the method is set and the parent list is filtered to them,
@@ -209,7 +217,7 @@
     // /propagation/new?cross=<line id> from a plant's page: seed sown from that cross (round eighty-seven, F4).
     const cx = page.url.searchParams.get('cross');
     if (page.url.searchParams.get('method') === 'spore') method = 'spore'; // round 432: from a fern's page
-    if (cx && crossOf(collection.event(cx))) { methodChosen = true; method = 'seed'; cross = cx; takeCross(); }
+    if (cx && crossOf(collection.event(cx))) { methodChosen = true; method = 'seed'; cross = cx; takeCross(); cameWith(name); }
     const p = page.url.searchParams.get('parent');
     const hits = p ? collection.withNumber('accession', p) : [];
     if (p && hits.length > 1) { method = 'offset'; parentQ = p; }
@@ -223,6 +231,7 @@
       parentage = a.parentage ?? null;
       method = 'offset';
       locationId = a.locationId ?? null;
+      cameWith(name);
     }
   });
 
@@ -325,7 +334,7 @@
   <div class="cult sheet">
 
   <label class="field"><span>Method</span>
-    <select id="s-method" bind:value={method} onchange={() => (methodChosen = true)}>{#each PROP_METHODS as pm}<option value={pm.k}>{pm.label}</option>{/each}</select>
+    <select id="s-method" bind:value={method} onchange={() => { methodChosen = true; methodPicked = true; }}>{#each PROP_METHODS as pm}<option value={pm.k}>{pm.label}</option>{/each}</select>
   </label>
 
   {#if m.veg}
@@ -370,7 +379,7 @@
 
   {#if !m.veg}
     <div class="two">
-      <label class="field"><span>{Sown} from</span><input id="s-from" type="text" bind:value={sourceFrom} placeholder="Seller, society exchange, own pollination" /></label>
+      <label class="field"><span>{Sown} from</span><input id="s-from" type="text" bind:value={sourceFrom} placeholder={pots ? 'Seller, society exchange, own plant' : 'Seller, society exchange, own pollination'} /></label>
       <label class="field"><span>Field number</span><input id="s-fn" type="text" bind:value={fieldNumber} placeholder="e.g. KK 1462: carried to every plant potted up" /></label>
       <label class="field"><span>Lot</span><input id="s-ref" type="text" bind:value={sourceRef} placeholder="the seller's or the exchange's lot number" /></label>
     </div>
@@ -394,7 +403,7 @@
     <p class="faint small">The plants potted up from this batch take it, with the container as their pot.</p>
   </details>
   <div class="two">
-    <label class="field"><span>Pre-treatment</span><input id="s-treat" type="text" bind:value={treatment} placeholder="soak, GA3, smoke, scarified, callused 5 days…" /></label>
+    <label class="field"><span>Pre-treatment</span><input id="s-treat" type="text" bind:value={treatment} placeholder={pots ? undefined : 'soak, GA3, smoke, scarified, callused 5 days…'} /></label>
     <label class="field"><span>Bottom heat {tempUnit(units.current)}</span><input id="s-heat" type="number" inputmode="decimal" step="0.5" bind:value={bottomHeat} placeholder="blank if none" oninput={() => (heatMsg = '')} aria-invalid={!!heatMsg} aria-describedby={heatMsg ? 's-heat-bad' : undefined} />{#if heatMsg}<span class="bad small" id="s-heat-bad">{heatMsg}</span>{/if}</label>
   </div>
   <label class="check"><input id="s-covered" type="checkbox" bind:checked={covered} /> Covered (bag, lid, propagator)</label>
