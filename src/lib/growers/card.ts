@@ -11,7 +11,7 @@ import { MEASURES } from '$lib/db/types';
 const SETTING_SHORT: Record<string, string> = { outdoors: 'outdoors', greenhouse: 'greenhouse', coldframe: 'cold frame', windowsill: 'windowsill', lights: 'under lights', indoors: 'indoors', seasons: 'indoors in winter, outside in summer' };
 const RAISED_SHORT: Record<string, string> = { seed: 'from seed', cutting: 'from a cutting', offset: 'from an offset', division: 'from a division', graft: 'grafted', bought: 'bought as a plant' };
 const STEP: Record<string, string> = { all: 'all mineral', most: 'mostly mineral', half: 'half mineral', some: 'some mineral', none: 'no mineral' };
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** The UTC day of an instant the server stamped (a post's, a change's): the day as the server's log says it. */
 export const utcDay = (iso: string): string => new Date(iso).toISOString().slice(0, 10);
@@ -128,13 +128,36 @@ export function germinationWords(r: Report): string | null {
   return parts.length ? parts.join(' · ') : null;
 }
 
-/** Round 187 (65.8): the waterings by month in words, for the bars' label and the copied text: "waterings by month, Apr 2022 to Dec 2026: J 0, F 0, M 1, …". */
-export const wateringsSpan = (w: NonNullable<Report['waterings']>) => (w.from === w.to ? mon(w.from) : `${mon(w.from)} to ${mon(w.to)}`);
-export function wateringsWords(r: Report): string | null {
+/**
+ * Round 431 (an outside review): the months a report's log covers, in the order they came, with the waterings of each. A log begun
+ * in December said "Jan 0, Feb 0" of months nobody had logged (rule 2). The log's first and last months where the report
+ * gives them, else the first and last watering's. A log that reaches every month of the year reads January first.
+ */
+export function wateringMonths(r: Report): Array<{ m: number; n: number }> {
   const w = r.waterings;
-  if (!w) return null;
-  const span = wateringsSpan(w);
-  return `waterings by month, ${span}: ${w.byMonth.map((n, i) => `${MON[i]} ${n}`).join(', ')}`;
+  if (!w) return [];
+  const no = (x: string) => Number(x.slice(0, 4)) * 12 + Number(x.slice(5, 7)) - 1;
+  const from = Math.min(no(r.evidence?.first ?? w.from), no(w.from)), to = Math.max(no(r.evidence?.last ?? w.to), no(w.to));
+  const ms = Array.from({ length: Math.min(12, to - from + 1) }, (_, i) => (from + i) % 12);
+  w.byMonth.forEach((n, m) => { if (n && !ms.includes(m)) ms.push(m); });
+  if (ms.length === 12) ms.sort((a, b) => a - b);
+  return ms.map((m) => ({ m, n: w.byMonth[m] }));
+}
+const inAll = (r: Report) => r.waterings!.byMonth.reduce((a, b) => a + b, 0);
+/** One month logged: said, and not drawn: "1 watering, in the log of Dec 2026". */
+export const wateringsOneMonth = (r: Report): string => `${inAll(r).toLocaleString('en-GB')} watering${inAll(r) === 1 ? '' : 's'}, in the log of ${mon(r.waterings!.to)}`;
+/** The span the counts cover; `none`, said after them, where months are left: a log whose own span the grower left out may reach further. */
+export function wateringsSpan(r: Report): { span: string; none: string } {
+  const w = r.waterings!, e = r.evidence, part = wateringMonths(r).length < 12;
+  const of = (a: string, b: string) => (a === b ? mon(a) : `${mon(a)} to ${mon(b)}`);
+  if (part && e?.first && e.last) return { span: `in a log from ${of(e.first, e.last)}`, none: '; no log for the other months' };
+  return { span: of(w.from, w.to), none: part ? '; no log shown for the other months' : '' };
+}
+/** Round 187 (65.8): the waterings by month in words, for the bars' label and the copied text: "waterings by month, Apr 2022 to Dec 2026: Jan 0, Feb 0, Mar 1, …". */
+export function wateringsWords(r: Report): string | null {
+  if (!r.waterings) return null;
+  const ms = wateringMonths(r), { span, none } = wateringsSpan(r);
+  return ms.length === 1 ? wateringsOneMonth(r) : `waterings by month, ${span}: ${ms.map((x) => `${MON[x.m]} ${x.n}`).join(', ')}${none}`;
 }
 
 /** Round 187 (65.10): one measure then and now, "diameter 12 mm (Mar 2023) to 48 mm (Oct 2026)". */

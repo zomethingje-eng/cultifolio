@@ -7,7 +7,7 @@
    * plant needs. The grower's words are text, never run and never made into a link.
    */
   import type { Report } from './report';
-  import { cardTitle, factsLine, stateChip, basisChip, kindTag, causeWords, cutWords, wordParts, ownWords, stepWords, settingWords, evidenceLine, wateringsWords, wateringsSpan } from './card';
+  import { cardTitle, factsLine, stateChip, basisChip, kindTag, causeWords, cutWords, wordParts, ownWords, stepWords, settingWords, evidenceLine, MON, wateringMonths, wateringsOneMonth, wateringsWords, wateringsSpan } from './card';
   import { partLabel } from '$core/medium';
   import Helpful from './Helpful.svelte';
   import { utcDay } from './card';
@@ -41,8 +41,10 @@
   const day = (iso: string) => utcDay(iso);
   // Round 187 (65.2): the zone or class is the grower's statement of their site, said as theirs.
   const where = $derived([settingWords(report.setting), `${report.hemisphere}ern hemisphere`, report.climate?.usda ? `their zone ${report.climate.usda}` : '', report.climate?.koppen ? `their climate ${report.climate.koppen} (Köppen)` : ''].filter(Boolean).join(' · '));
-  const MI = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-  const wmax = $derived(report.waterings ? Math.max(1, ...report.waterings.byMonth) : 1);
+  /** Round 431: the months the log covers alone, each named by its three letters while there is room for them. */
+  const wm = $derived(wateringMonths(report));
+  const wmax = $derived(Math.max(1, ...wm.map((x) => x.n)));
+  const span = $derived(report.waterings ? wateringsSpan(report) : null);
 </script>
 
 <article class="rcard" class:loss={report.kind === 'loss'} class:withphoto={!!photo} id="report-{rid}" aria-labelledby="report-{rid}-h">
@@ -58,11 +60,12 @@
     <p class="rwho small">{#if link}<a href="/growers/{grower.id}">{grower.name}</a>{:else}<b>{grower.name}</b>{/if} <span class="faint">{grower.reports} report{grower.reports === 1 ? '' : 's'}</span>{#if tally && tally.total > 0}<span class="faint gtally">{' '}· marked helpful {tally.total.toLocaleString('en-GB')} time{tally.total === 1 ? '' : 's'}</span>{/if}{#if grower.recognised}{#if link}<a class="recog" href="/growers/{grower.id}#recognised" title="Marked by the editor on {grower.recognised}: a grower the editor knows. Not a count, and no judgment of what a report says">Known to the editor</a>{:else}<span class="recog" title="Marked by the editor on {grower.recognised}: a grower the editor knows. Not a count, and no judgment of what a report says">Known to the editor</span>{/if}{/if} · {where} · <span title="The day in UTC">{day(updated ?? posted)}</span>{#if updated && !full}{' '}(updated){/if}</p>
     {#if evidenceLine(report)}<p class="revid small" id="report-{rid}-evidence"><b>From their record:</b> {evidenceLine(report)}</p>{/if}
     {#if report.waterings}
-      <!-- Round 187 (65.8): the waterings counted by month of the year over the whole record, as twelve small bars, the
-           span said; a count, beside the habitat's rain and never merged with it. -->
-      <div class="rwater small" id="report-{rid}-waterings"><span class="eyebrow">Waterings by month</span>
-        <span class="wbars" role="img" aria-label={wateringsWords(report)}>{#each report.waterings.byMonth as n, i (i)}<span class="wb"><i style="height: {Math.round((n / wmax) * 100)}%"></i><b>{MI[i]}</b></span>{/each}</span>
-        <span class="faint">{report.waterings.byMonth.reduce((a, b) => a + b, 0).toLocaleString('en-GB')} in all, {wateringsSpan(report.waterings)}</span>
+      <!-- Round 187 (65.8): the waterings counted by month of the year over the whole record, as small bars, the
+           span said; a count, beside the habitat's rain and never merged with it. Round 431: a bar for a month the log
+           covers, none for one it does not; one month is said, and not drawn. -->
+      <div class="rwater small" id="report-{rid}-waterings">{#if wm.length === 1}<span class="eyebrow">Waterings</span> <span>{wateringsOneMonth(report)}</span>{:else}<span class="eyebrow">Waterings by month</span>
+        <span class="wbars" class:some={wm.length <= 6} role="img" aria-label={wateringsWords(report)}>{#each wm as x (x.m)}<span class="wb"><i style="height: {Math.round((x.n / wmax) * 100)}%"></i><b>{wm.length > 6 ? MON[x.m][0] : MON[x.m]}</b></span>{/each}</span>
+        <span class="faint">{report.waterings.byMonth.reduce((a, b) => a + b, 0).toLocaleString('en-GB')} in all, {span?.span}{span?.none}</span>{/if}
       </div>
     {/if}
     {#if facts.length}<p class="rfacts small">{#each facts as f, i (i)}{i ? ' · ' : ''}{f}{/each}</p>{/if}
@@ -80,7 +83,8 @@
 
 <style>
   .rwater { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 10px; margin: 0; }
-  .wbars { display: inline-grid; grid-template-columns: repeat(12, 14px); gap: 2px; height: 44px; align-items: end; }
+  .wbars { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 14px; gap: 2px; height: 44px; align-items: end; }
+  .wbars.some { grid-auto-columns: 26px; }
   .wb { display: grid; grid-template-rows: 1fr auto; height: 100%; text-align: center; }
   .wb i { display: block; align-self: end; background: var(--ink2, var(--ink)); min-height: 1px; border-radius: 1px; }
   .wb b { font-weight: 400; font-size: 12px; line-height: 14px; color: var(--mut); } /* 12 px, the species page's least (r154a) */

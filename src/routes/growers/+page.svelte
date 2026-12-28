@@ -40,6 +40,20 @@
   onMount(() => { const t = setTimeout(() => (pastCeiling = true), OPEN_CEILING_MS); return () => clearTimeout(t); });
   const held = $derived(!mounted || (hinted && !collection.ready && !collection.failed && !pastCeiling));
   const hasKey = $derived(mounted && collection.ready && !!collection.grower?.key);
+  /**
+   * Round 431 (an outside review): on a phone the fold opened under the screen's foot and the press looked dead. Opened by a press,
+   * its box is brought to the middle of the screen, clear of the bars, with the cursor in it. Within the press itself, or a phone
+   * gives the box no keyboard. With no script the fold opens as any other.
+   */
+  function openMemory(e: MouseEvent) {
+    const d = (e.currentTarget as HTMLElement).parentElement as HTMLDetailsElement;
+    if (d.open) return;
+    e.preventDefault();
+    d.open = true;
+    const box = d.querySelector<HTMLInputElement>('#growers-species');
+    box?.focus({ preventScroll: true });
+    box?.scrollIntoView({ block: 'center' });
+  }
 </script>
 
 <SiteHead title="Growers" path="/growers" description="Growers who post on Cultifolio, each with the reports and guides they signed and dated. A grower's words are their own." />
@@ -62,10 +76,6 @@
   {:else if mounted}
     <p class="small">No plant in your record on this device. A report from your own plant's record takes a few minutes: <a href="/plants/new">add one</a>, or write from memory.</p>
   {/if}
-{/snippet}
-{#snippet memoryForm()}
-  <SpeciesForReport />
-  {#if hasKey}<p class="small" id="growers-my-reports"><a href="/growers/mine" class="hit">My reports ›</a> every report this device's key has posted, with Change and Withdraw.</p>{/if}
 {/snippet}
 {#snippet howRules()}
   <ul class="rules">
@@ -108,8 +118,8 @@
     <h2 id="write-h">Write your own</h2>
     <p>From one of your plants’ records, in a few minutes. Or from memory, for a plant you grow or grew.</p>
     <details class="wway" id="growers-pick"><summary class="btn pri">Pick one of my plants</summary>{@render mineList()}</details>
-    <details class="wway" id="growers-frommem"><summary class="btn">Write from memory</summary>{@render memoryForm()}</details>
-    <p class="small"><a class="hit" href="#growers-how" onclick={() => { const h = document.getElementById('growers-how') as HTMLDetailsElement | null; if (h) h.open = true; }}>How reports work ›</a></p>
+    <details class="wway" id="growers-frommem"><!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions --><summary class="btn" onclick={openMemory}>Write from memory</summary><SpeciesForReport /></details>
+    <p class="small wlinks"><a class="hit" href="#growers-how" onclick={() => { const h = document.getElementById('growers-how') as HTMLDetailsElement | null; if (h) h.open = true; }}>How reports work ›</a>{#if hasKey}{' '}<span id="growers-my-reports"><a class="hit" href="/growers/mine">My reports ›</a></span>{/if}</p>
   </section>
   <details class="how" id="growers-how"><summary><h2 class="sec" id="how-h">How this works</h2></summary>{@render howRules()}</details>
 {:else}
@@ -134,7 +144,8 @@
   <section class="write" aria-labelledby="write-h" id="growers-write">
     <h2 class="sec" id="write-h">Write a report</h2>
     {@render mineList()}
-    {@render memoryForm()}
+    <SpeciesForReport />
+    {#if hasKey}<p class="small" id="growers-my-reports"><a href="/growers/mine" class="hit">My reports ›</a> every report this device's key has posted, with Change and Withdraw.</p>{/if}
   </section>
 
   {#if data.latest}
@@ -207,6 +218,7 @@
   .writecard { background: var(--card-bg); border: 1px solid var(--rule); border-radius: var(--r-card); padding: 14px 16px; margin: 20px 0; }
   .writecard h2 { margin: 0 0 4px; font-size: var(--fs-lg); }
   .wway { margin: 8px 0; }
+  .wlinks > :global(* + *) { margin-left: 14px; }
   .wway > summary { list-style: none; display: inline-flex; align-items: center; min-height: var(--tap); cursor: pointer; }
   .wway > summary::-webkit-details-marker { display: none; }
   .wway[open] > summary { margin-bottom: 6px; }

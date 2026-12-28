@@ -93,8 +93,8 @@ async function grower() {
   return { gid: 'g' + [...d.subarray(0, 26)].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join(''), token };
 }
 const desk = (request: APIRequestContext, data: Record<string, unknown>) => request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', ...data } });
-async function live(request: APIRequestContext, g: { gid: string; token: string }, name: string, stoodMonths: number, words: string) {
-  const report = { format: 5, draft: `d${id30(20)}`, kind: 'growing', basis: 'memory', subject: 'plant', species: { key: 'k1', name: 'Hesperocyparis lusitanica' }, written: '2026-12-04', setting: 'outdoors', hemisphere: 'north', status: { state: 'alive' }, stoodMonths, licence: 'CC-BY-4.0', words, asked: 'how' };
+async function live(request: APIRequestContext, g: { gid: string; token: string }, name: string, stoodMonths: number, words: string, o: Record<string, unknown> = {}) {
+  const report = { format: 5, draft: `d${id30(20)}`, kind: 'growing', basis: 'memory', subject: 'plant', species: { key: 'k1', name: 'Hesperocyparis lusitanica' }, written: '2026-12-04', setting: 'outdoors', hemisphere: 'north', status: { state: 'alive' }, stoodMonths, licence: 'CC-BY-4.0', words, asked: 'how', ...o };
   const p = await (await request.post('/api/growers/post', { data: { ...g, name, report } })).json();
   expect(p.rid, JSON.stringify(p)).toBeTruthy();
   if (p.state !== 'live') await desk(request, { act: 'accept', rid: p.rid });
@@ -123,7 +123,34 @@ test('r424b 2: three growers before one grower\'s second, each named; the whole 
   for (const rid of rids) await desk(request, { act: 'take-down', rid, reason: 'not about this plant' });
 });
 
-test('r424b 3: a writer is told once that a report is up, and that one needs a line more', chromiumOnly(POSTS_WHY), async ({ page, context, request }) => {
+test("r424b 2b (round 431): on a phone the card's lines are ways to their reports, the loss is in the section, and the memory box comes into view", chromiumOnly(POSTS_WHY), async ({ page, request }) => {
+  test.setTimeout(150_000); // the page cache's minute
+  const by = async (name: string, months: number, o = {}) => live(request, await grower(), name, months, 'Sample words.', o);
+  const grow = [await by('Sample Grower Alder', 900), await by('Sample Grower Birch', 890), await by('Sample Grower Cherry', 880)];
+  const lost = await by('Sample Grower Dogwood', 1, { kind: 'loss', status: { state: 'lost' } });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const lines = page.locator('#growers-card .gthree a');
+  await expect(async () => {
+    await page.goto(`/species/${SLUG}`); await ready(page);
+    expect(await lines.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual([grow[0], grow[1], lost].map((r) => `/growers/report/${r}`));
+  }).toPass({ timeout: 90_000, intervals: [1000, 5000] });
+  for (const h of await lines.evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  // In the section, drawn, though it is the oldest of what it opens with.
+  expect(await page.locator('.growers .rc .rcard').evaluateAll((es) => es.map((e) => [e.id.replace('report-', ''), (e as HTMLElement).checkVisibility({ contentVisibilityAuto: false })]))).toEqual([...grow, lost].map((r) => [r, true]));
+  await page.locator('#growers-card').screenshot({ path: 'test-results/r431-card.png' });
+  await lines.last().click();
+  await expect(page).toHaveURL(new RegExp(`/growers/report/${lost}$`));
+  await page.goto('/growers'); await ready(page); await opened(page);
+  await page.locator('#growers-frommem > summary').click();
+  await expect(page.locator('#growers-species')).toBeFocused();
+  // Wholly on the screen, and what is drawn there is the box itself, not a bar over it.
+  await expect.poll(() => page.locator('#growers-species').evaluate((e) => { const b = e.getBoundingClientRect(); return [b.top + 4, b.bottom - 4].every((y) => document.elementFromPoint(b.left + 20, y) === e); })).toBe(true);
+  await page.screenshot({ path: 'test-results/r431-growers.png' });
+  for (const rid of [...grow, lost]) await desk(request, { act: 'take-down', rid, reason: 'not about this plant' });
+});
+
+test('r424b 3: a writer is told once that a report is up, and until it is put away that one needs a line more', chromiumOnly(POSTS_WHY), async ({ page, context, request }) => {
   const asks: string[] = [];
   context.on('request', (q) => { if (q.url().endsWith('/api/growers/mine')) asks.push(new URL(q.frame().url()).pathname); });
   await page.goto(`/growers/write?species=${SLUG}`); await ready(page); await opened(page);
@@ -163,13 +190,21 @@ test('r424b 3: a writer is told once that a report is up, and that one needs a l
   await desk(request, { act: 'take-down', rid, reason: TOO_LITTLE });
   const next = await context.newPage();
   await next.goto('/growers'); await ready(next); await opened(next);
-  await expect(next.locator('#report-news')).toHaveText('Your report on Hesperocyparis lusitanica needs one more line before it can go up. Add to it');
+  await expect(next.locator('#report-news')).toHaveText('Your report on Hesperocyparis lusitanica needs one more line before it can go up. Add to it Put away');
   await next.locator('#report-news a').click();
   await expect(next.locator(`#mine-correct-${rid}`)).toHaveText('Add to it');
-  const third = await context.newPage();
-  const answered = third.waitForResponse((r) => r.url().endsWith('/api/growers/mine'));
-  await third.goto('/plants'); await ready(third); await answered;
-  await expect(third.locator('#report-news')).toHaveCount(0);
+  // Round 431: said on the next visit too, until it is put away; then on none.
+  for (const kept of [true, false]) {
+    const visit = await context.newPage();
+    const answered = visit.waitForResponse((r) => r.url().endsWith('/api/growers/mine'));
+    await visit.goto('/plants'); await ready(visit); await answered;
+    if (kept) {
+      await expect(visit.locator('#report-news')).toContainText('needs one more line');
+      await visit.locator('#report-news').getByRole('button', { name: 'Put away' }).click();
+    }
+    await expect(visit.locator('#report-news')).toHaveCount(0);
+    await visit.waitForTimeout(500); // the record's own write
+  }
 });
 
 test('r424b 3b: My plants says a report is with the editor from the start; Growers, drawn before the collection opens, does not and does not move @phone', async ({ page }) => {

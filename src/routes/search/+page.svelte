@@ -35,10 +35,12 @@
   /** The words are an older name of two species here or more, and no species' own (as the box reads it): each row says where it grows wild. */
   const bare = (x: string) => x.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const sharing = $derived.by(() => { const t = bare(data.q), hs = hits.filter((h) => !mergedOf(data.q, h) && bare(olderNameOf(data.q, h) ?? '') === t); return hs.length > 1 && !hits.some((h) => bare(h.name) === t) ? hs : []; });
+  /** What a row says in place of the figures: where it grows wild, where several plants share the name typed (round 431: an everyday name too); else its count under an everyday name. Empty: the figures. */
+  const instead = (h: (typeof hits)[number]) => (leads.includes(h) ? (leads.length > 1 && nativeTo(h)) || everydayCount(h.grown) : everydayCountOf(everyday, as, h) || (sharing.includes(h) && nativeTo(h)) || '');
   const placeFirst = $derived(placeTyped(data.q, data.browse));
   // Round 311 (the owner's D52): the rows' habitat figures, their sources and the span of days the rows shown were read
   // (each row's `rd`, from its card or index entry); no line where no row shown has a habitat climate.
-  const readLine = $derived(listReadLine(LIST_SOURCES, spanOf((everydayCount(lead?.grown) ? hits.filter((h) => !(leads.includes(h) ? everydayCount(h.grown) : everydayCountOf(everyday, as, h))) : hits) as Array<{ climate?: string; rd?: unknown }>)));
+  const readLine = $derived(listReadLine(LIST_SOURCES, spanOf(hits.filter((h) => !instead(h)) as Array<{ climate?: string; rd?: unknown }>)));
   const addHref = $derived(`/plants/new?species=${encodeURIComponent(data.q)}`);
   /** What the search reads, said once (68.35): a name in another language is not one of them. */
   const READS = 'Botanical names and English names are searched.';
@@ -54,7 +56,7 @@
   <section aria-labelledby="search-everyday-h">
     <h2 class="sec" id="search-everyday-h">{everyday}</h2>
     <ul class="rows" id="search-everyday">
-      {#each leads as h (h.slug)}{@const name = everydayName(as, h) ?? h.common}<li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{#if name}<b>{name}</b>{' · '}{/if}{everydayCount(h.grown) || rowFigures(h as never, units.current) || h.family}</span></li>{/each}
+      {#each leads as h (h.slug)}{@const name = everydayName(as, h) ?? h.common}<li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{#if name}<b>{name}</b>{' · '}{/if}{instead(h) || rowFigures(h as never, units.current) || h.family}</span></li>{/each}
     </ul>
     {#if !rest.length}<p class="count" role="status">{leads.length} species</p>{#if readLine}<p class="note small" id="read-line">{readLine}</p>{/if}{/if}
   </section>
@@ -99,7 +101,7 @@
         <p class="count" role="status">{data.at ? `${fmt(data.at + 1)} to ${fmt(data.at + hits.length)} of ` : hits.length < total ? `${fmt(rest.length)} of ` : ''}{everyday && total > leads.length ? `${fmt(total - leads.length)} more` : fmt(total)} species</p>
         <ul class="rows" id="search-hits">
           {#each rest as h (h.slug)}
-            <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{[foundBy(data.q, h), everydayName(as, h) ?? h.common, everydayCountOf(everyday, as, h) || (sharing.includes(h) && nativeTo(h)) || rowFigures(h as never, units.current) || h.family].filter(Boolean).join(' · ')}</span></li>
+            <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{[foundBy(data.q, h), everydayName(as, h) ?? h.common, instead(h) || rowFigures(h as never, units.current) || h.family].filter(Boolean).join(' · ')}</span></li>
           {/each}
         </ul>
         {#if readLine}<p class="note small" id="read-line">{readLine}</p>{/if}

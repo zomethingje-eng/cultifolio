@@ -118,18 +118,23 @@ export function settingOf(space: RecordInput['space']): Setting | null {
   }
 }
 
-/** How it was raised, by the record's own words: the batch's method, the plant's source form and how it was taken. */
+/**
+ * Round 431 (an outside review): "plant" is the add form's own default, so a gift was titled "bought as a plant". A plant is said
+ * to be bought only where its price is written, a figure over nothing; the price itself is in no report.
+ */
+const priced = (p: string | null | undefined): boolean => /[1-9]/.test(p ?? '') && !/\b(?:free|gift|given|swap(?:ped)?|traded?|exchanged?)\b/i.test(p!);
+/** How it was raised, by the record's own words: the batch's method, the plant's source form and how it was taken. A bulbil is no cutting, and the report has no word for one: nothing is said (round 431). */
 export function raisedOf(plant: Accession | undefined, batch: Sowing | undefined): Raised | null {
   const m = batch?.method;
-  if (m) return m === 'seed' ? 'seed' : m === 'graft' ? 'graft' : m === 'division' ? 'division' : m === 'offset' ? 'offset' : 'cutting';
+  if (m) return m === 'seed' ? 'seed' : m === 'graft' ? 'graft' : m === 'division' ? 'division' : m === 'offset' ? 'offset' : m === 'bulbil' ? null : 'cutting';
   if (!plant) return null;
   if (plant.motherHow === 'offset' || plant.motherHow === 'division') return plant.motherHow;
-  if (plant.motherHow) return 'cutting';
+  if (plant.motherHow) return plant.motherHow === 'bulbil' ? null : 'cutting';
   switch (plant.sourceForm) {
     case 'seed': case 'seedling': return 'seed';
     case 'cutting': return 'cutting';
     case 'graft': return 'graft';
-    case 'plant': return 'bought';
+    case 'plant': return priced(plant.price) ? 'bought' : null;
     default: return null;
   }
 }
