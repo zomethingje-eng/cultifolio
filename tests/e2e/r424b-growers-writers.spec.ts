@@ -109,7 +109,7 @@ test('r424b 2: three growers before one grower\'s second, each named; the whole 
   const rids = [await live(request, a, 'Sample Grower Ash', 900, 'Sample one.'), await live(request, a, 'Sample Grower Ash', 890, 'Sample two.'), await live(request, a, 'Sample Grower Ash', 880, 'Sample three.'), await live(request, b, 'Sample Grower Beech', 870, 'Sample four.'), await live(request, c, 'Sample Grower Cedar', 860, 'Sample five.')];
   await expect(async () => {
     await page.goto(`/species/${SLUG}`); await ready(page);
-    await expect(page.locator('#growers-card .gthree li b')).toHaveText([/^75 years outdoors · .* · by Sample Grower Ash$/, /by Sample Grower Beech$/, /by Sample Grower Cedar$/], { timeout: 3000 });
+    await expect(page.locator('#growers-card .gthree li b')).toHaveText([/^75 years outdoors, northern hemisphere · .* · by Sample Grower Ash$/, /by Sample Grower Beech$/, /by Sample Grower Cedar$/], { timeout: 3000 });
   }).toPass({ timeout: 90_000, intervals: [1000, 5000] });
   const shown = () => page.locator('.growers .rc .rcard').evaluateAll((es) => es.map((e) => e.id.replace('report-', '')));
   expect((await shown()).slice(0, 3)).toEqual([rids[0], rids[3], rids[4]]);
@@ -210,6 +210,9 @@ test('r424b 3: a writer is told once that a report is up, and until it is put aw
 });
 
 test('r424b 3b: My plants says a report is with the editor from the start; Growers, drawn before the collection opens, does not and does not move @phone', async ({ page }) => {
+  // Round 436: the italic face comes after the first drawing and moves a list of reports by 3.5 px on a phone (WebKit, 12 of 12
+  // probes). That is the face's, not the collection's, which this test is about: so no face is served.
+  await page.route(/\.woff2/, (r) => r.abort());
   await page.goto('/growers'); await ready(page); await opened(page);
   await inject(page, [['setting', 'reports-seen', 'states', { r1: 'waiting', r2: 'live' }], ['setting', 'reports-seen', 'names', { r1: 'Aloe ferox' }]], Date.now() - 86_400_000, 'r424cccccccccccc');
   await page.goto('/plants'); await ready(page); await opened(page);

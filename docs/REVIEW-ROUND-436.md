@@ -40,3 +40,9 @@
 **After the deploy:** the seagrass fill and the index, by the daily plan. Its review will stop on the season words and places that moved.
 
 **Tests:** r436a, r436b, r436c, r436d.
+
+## GitHub's first check, 28 December 2026: three tests, no fault of the pages
+
+- **r427b 3** forbade the words "wet winters" anywhere on the page; the rainy season's reason now says "so it is not called wet winters." The test holds that sentence and that the page calls it so nowhere.
+- **r424b 2** read the card's line without the hemisphere this round adds. **r424b 2b** failed after it: a test that stops does not take its sample reports down.
+- **r424b 3b** passed only on its retry on this PC. The italic face comes after the first drawing and moves a list of reports by up to 3.5 px on a phone in WebKit (every probe with the site's faces and a list of reports; none with the faces held back). It was so before this round, and is not what the test is about, so the test is served no face; run 20 times over on each phone engine with reports listed.
