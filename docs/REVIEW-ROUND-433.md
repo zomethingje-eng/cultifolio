@@ -17,3 +17,7 @@ Six findings of an outside review, each read in the code and seen before it was 
 The answers to words so common that the build keeps them ready, and the plant sheets My plants reads, are written by the index step: items 3 and 6 reach those at the next one.
 
 Tests: `r433a` to `r433d` and `r433f` (unit), `r433e` (browser), each seen to fail on the code before. Changed because the words they hold were meant to change: `r425b` 1 (two lines of cold, now one), `r371a` 5 (the front plant's sentence), `r412a` 2 (where a low was read, shown and heard), `r419a` (the two about pages' words), `r74-growers` (the file a sentence stands in).
+
+## The method page, lighter
+
+The five rounds joined put /about/how 43 bytes over what its first download may weigh. What draws its table of coverage (and the sentence on /about) now loads with the counts themselves, since nothing of it can be shown before they answer; the words said meanwhile are the same.
