@@ -1,8 +1,8 @@
 /**
  * Round 425 (docs/REVIEW-ROUND-425.md; the reviewer's replies 128 and 129, Design's replies 30 and 31), on the pages as served:
  *
- * 1. Every tile with a habitat climate gives the coldest month's nights first and, on a line of its own under it, the record low or
- *    that the page has none, the figure before its label, both whole at 320 px.
+ * 1. Every tile with a habitat climate gives the coldest month's nights first and beside it the record low or that the page has none,
+ *    both whole at 320 px; read aloud, each figure stands before its whole label (round 433 made the two lines one).
  * 2. The two orders by their names, the nights first; a saved link by the record low still sorts by it.
  * 3. A flora's habitat text stands under "Habitat in brief", in sight with nothing pressed, and nowhere else; the flowering time stays.
  * 4. The Light sheet says first that it counts no shade.
@@ -15,7 +15,7 @@ import { ready } from './helpers/smoke';
 
 test.use({ serviceWorkers: 'block' });
 
-test('r425b 1: one cold figure on every tile, the record low under it, whole on a narrow screen @phone', async ({ page }) => {
+test('r425b 1: one cold figure on every tile, the record low beside it, whole on a narrow screen @phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/browse?climate=1');
   await ready(page);
@@ -25,9 +25,9 @@ test('r425b 1: one cold figure on every tile, the record low under it, whole on 
   expect(n).toBeGreaterThan(1);
   for (let i = 0; i < n; i++) {
     const cold = tiles.nth(i).locator('.meta.cold');
-    await expect(cold).toHaveCount(2);
-    await expect(cold.first()).toHaveText(/^\u2212?[\d.]+\s°[CF] · coldest month's nights, average/);
-    await expect(cold.last()).toHaveText(/^(\u2212?[\d.]+\s°[CF] · record low|no record low on this page)/);
+    await expect(cold).toHaveCount(1);
+    await expect(cold.locator('[aria-hidden="true"]')).toHaveText(/^\u2212?[\d.]+\s°[CF], (\u2212?[\d.]+ record low|no record low on this page)/);
+    await expect(cold.locator('.sr')).toHaveText(/^\u2212?[\d.]+\s°[CF] · coldest month's nights, average.*, (\u2212?[\d.]+\s°[CF] · record low|no record low on this page)/);
   }
   expect(await page.locator('.tiles .meta.cold').evaluateAll((xs) => xs.filter((x) => x.scrollWidth > x.clientWidth + 1 || getComputedStyle(x).textOverflow === 'ellipsis').length)).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);

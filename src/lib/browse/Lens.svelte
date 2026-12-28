@@ -50,7 +50,7 @@
         <button type="button" aria-pressed={ls.show === 'mine'} disabled={!done || !mine} onclick={() => show('mine')}>Yours</button>
         <button type="button" aria-pressed={ls.show === 'not'} disabled={!done || !mine} onclick={() => show('not')}>Not yours</button>
       </div>
-      {#if ls.show !== 'all'}<p class="note">Of this page of results only: the lens filters what this page shows, in this browser, and asks the server for nothing.</p>{/if}
+      {#if ls.show !== 'all'}<p class="note">{ls.show === 'mine' ? 'Every species here that you grow, A to Z. Worked out in this browser: the server is asked for nothing.' : 'Of this page of results only: the lens filters what this page shows, in this browser, and asks the server for nothing.'}</p>{/if}
       <details class="more">
         <summary>Your plants here</summary>
         {#if done && l}

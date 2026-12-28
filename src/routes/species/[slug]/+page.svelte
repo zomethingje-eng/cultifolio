@@ -19,7 +19,7 @@
   import UnitSwitch from '$lib/ui/ref/UnitSwitch.svelte';
   import HabitatLine from '$lib/ui/ref/HabitatLine.svelte';
   import { besideHabitat, coldBeside } from '$core/beside';
-  import { roundedSeen, roundedWords } from '$core/cites-points';
+  import { roundedSeen, roundedWords } from '$core/rounded-words';
   import { zoneWords } from '$core/alike-words';
   import SetBeside from '$lib/ui/ref/SetBeside.svelte';
   import { sixPropsOf } from '$lib/ui/ref/six-props';

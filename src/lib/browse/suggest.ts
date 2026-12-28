@@ -9,7 +9,7 @@
  */
 import { slugify, withoutSign } from '$core/names';
 import { regionsTyped } from '$core/region-names';
-import { nearestGenus, singulars } from '$core/search';
+import { ANY_PLANT, nearestGenus, singulars } from '$core/search';
 import { nameOrder } from './order';
 import { queryString, wholeCounts, countIn, facetsOf, EMPTY, GENUS_PAGE_MIN, type Prepared } from './engine';
 import { GROUPS, GROUP_SLUG, groupTitle, groupsTyped, LIFE_WORD } from './habitat-filters';
@@ -72,7 +72,6 @@ function genusAs(p: Prepared, word: string): string {
  * for plants or a part of any (`ANY_PLANT`) offers none: "plant" ends 47 of the 48 of Nepenthes, "pitcher plant".
  */
 export const GENUS_WORD = { least: 5, share: 0.5, ofWord: 0.15, ofMost: 1 / 3, grown: 0.5, rows: 3 } as const;
-const ANY_PLANT = /^(?:plant|wort|weed|root|tree|bush|shrub|grass|flower|leaf|bill|ear|star|glory)s?$/i;
 export function generaNamed(p: Prepared, text: string): Array<{ i: number; n: number; word: string }> {
   const typed = text.toLowerCase().replace(/[’‘`ʼ]/g, "'").trim();
   if (fold(typed).length < 3 || genusAs(p, typed) !== typed || taxa(p).genera.includes(fold(typed))) return [];

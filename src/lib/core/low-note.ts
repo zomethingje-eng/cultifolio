@@ -30,3 +30,15 @@ export function coldLines(e: { night?: number | null; low?: number | null; rec?:
   const low = e.low != null ? `${said(e.low, 'record low', lowNote(e.rec, !!e.sea))}${after}` : '';
   return e.night != null ? [said(e.night, "coldest month's nights, average", lowNote(e.rec, false)), low || NO_LOW] : low ? [low] : [];
 }
+/**
+ * Round 433 (an outside review): the same two figures as a tile and a row show them, in one line: "59.0 °F, 53.1 record low". What the first
+ * is, is said once over the list (`FIRST_FIGURE`), and in full on each tile for a reader who hears the page (`coldLines`, unseen).
+ * The low's words follow it as before; few spots are of both figures, so they are said once, of both.
+ */
+export const FIRST_FIGURE = "First figure: the average of the coldest month's nights.";
+export function coldShort(e: { night?: number | null; low?: number | null; rec?: number | null; sea?: boolean | 1 }, t: (c: number) => string, after = '', none = NO_LOW): string {
+  if (e.night == null) return coldLines(e, t, after)[0] ?? '';
+  const few = fromRecords(e.rec);
+  if (e.low == null) return `${t(e.night)}${few ? `, ${few}` : ''}, ${none}`;
+  return `${t(e.night)}, ${t(e.low).replace(/\s*°[CF]$/, '')} record low${e.sea ? `, ${READS_WARM}` : ''}${after}${few ? `; both ${few}` : ''}`;
+}

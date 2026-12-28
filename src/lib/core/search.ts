@@ -1336,6 +1336,34 @@ function genusWord<P extends Prepared<unknown>>(first: P, others: readonly P[], 
   top.sort((a, b) => grownOf(b) - grownOf(a));
   return grownOf(first) <= LEVEL_NAME.share * grownOf(top[0]) ? top.slice(0, LEVEL_NAME.headlines) : [];
 }
+/** A word for plants or a part of any, which is the everyday word of no genus: "plant" ends 47 of the 48 headlines of Nepenthes, "pitcher plant" (rounds 426 and 433). */
+export const ANY_PLANT = /^(?:plant|wort|weed|root|tree|bush|shrub|grass|flower|leaf|bill|ear|star|glory)s?$/i;
+/**
+ * The genus one everyday word is the word of (round 433; an outside review: "roses" gave Rosa mollis, then a desert rose, a Lenten rose and
+ * a moss rose, before any other Rosa). A genus is the word's where at least `least` of the headlines that end with it are its own, and a
+ * third of them all (`share`), or `many` and `some` of them ("lily" is Lilium, "fern" no one genus); of two such genera one with a third as
+ * many as the other or more stands beside it ("primrose" is Primula and Oenothera). Its species come next after the first hit and those under
+ * it whose own name is the word and nothing more (Crocus sativus, "Saffron", before the saffrons of Colchicum): the `rows` most recorded in
+ * cultivation, and of those only the ones no less than a `known`th as recorded as each plant they pass in the first `seen`, and no less than
+ * one of their own genus or the first hit's there ("box" is Buxus, "rue" is Ruta), so that a Lilium
+ * no one grows does not send the peace lily down, nor a mock orange the oranges. The rows for the genus itself, in the search box, go by the
+ * count of all its headlines (`generaNamed`), which one answer's species do not hold.
+ */
+export const GENUS_OF_WORD = { least: 5, share: 1 / 3, many: 50, some: 0.15, ofMost: 1 / 3, known: 10, rows: 5, seen: 8 } as const;
+/** The hits (`hits`, in their order, from `from` on) that come up for it. */
+function genusOfWord<P extends Prepared<unknown>>(hits: readonly P[], q: string, from: number): P[] {
+  const R = GENUS_OF_WORD;
+  if (!hits.length || hits[0].genera.has(q) || ANY_PLANT.test(q)) return [];
+  const by = new Map<string, P[]>();
+  let all = 0;
+  for (const p of hits) if (p.headed && p.commonNames[0].at(-1) === q) { const its = by.get(p.nameWords[0]); if (its) its.push(p); else by.set(p.nameWords[0], [p]); all++; }
+  const most = Math.max(0, ...[...by.values()].map((x) => x.length));
+  const own = new Set([...by.values()].filter((ps) => ps.length >= R.least && ps.length >= R.ofMost * most && (ps.length >= R.share * all || (ps.length >= R.many && ps.length >= R.some * all))).flat());
+  if (!own.size) return [];
+  const rest = hits.slice(from), others = rest.slice(0, R.seen).filter((p) => !own.has(p));
+  const near = (x: P, p: P) => x.nameWords[0] === p.nameWords[0] || x.nameWords[0] === hits[0].nameWords[0];
+  return rest.filter((p) => own.has(p) && others.every((x) => (near(x, p) ? 1 : R.known) * grownOf(p) >= grownOf(x))).sort((x, y) => grownOf(y) - grownOf(x)).slice(0, R.rows);
+}
 /** The species an everyday name typed whole means equally, the first of the answer among them; none where one stands clear. */
 export function everydayLevel<T extends Searchable>(typed: string, hits: readonly T[]): T[] {
   const qs = wholeReading(typed) ?? rankedWords(typed);
@@ -1481,7 +1509,15 @@ function collect<T>(prepared: Prepared<T>[], qs: string[], match: (q: string, w:
   hits.sort((a, b) => a.g - b.g || a.d - b.d || a.o - b.o || a.c - b.c || a.k - b.k || a.t[0] - b.t[0] || a.t[1] - b.t[1] || a.t[2] - b.t[2] || a.t[3] - b.t[3] || (a.p.sortKey < b.p.sortKey ? -1 : a.p.sortKey > b.p.sortKey ? 1 : 0));
   // An everyday name typed whole puts the species it means before all of them, the rest as they stand (round 355).
   const first = near ? null : everydayFirst(hits, qs, hits[0]);
-  if (!first) return hits;
+  // Round 433: after it, the most recorded species of the genus the one word is the everyday word of.
+  const next = (hs: typeof hits): typeof hits => {
+    if (near || qs.length > 1) return hs;
+    let from = 1;
+    while (hs[from]?.p.commonNames.some((ws) => ws.length === 1 && ws[0] === qs[0])) from++;
+    const its = genusOfWord(hs.map((h) => h.p), qs[0], from);
+    return its.length ? [...hs.slice(0, from), ...its.map((p) => hs.find((h) => h.p === p)!), ...hs.slice(from).filter((h) => !its.includes(h.p))] : hs;
+  };
+  if (!first) return next(hits);
   // The other species that show the name keep the places they hold between them, the most recorded in cultivation first and
   // one with no count last, as their rows say (Design's reply 1, entry 3): Cylindropuntia leptocaulis (383) above
   // Schlumbergera kautskyi (2) under "christmas cactus".
@@ -1490,5 +1526,5 @@ function collect<T>(prepared: Prepared<T>[], qs: string[], match: (q: string, w:
   at.forEach((i, n) => { rest[i] = by[n]; });
   // Round 412: where the phrase is another genus's word too, that genus's own stand next to the first (`everydayLevel`, 3).
   const word = genusWord(first.p, rest.map((h) => h.p), qs);
-  return [first, ...word.map((p) => rest.find((h) => h.p === p)!), ...rest.filter((h) => !word.includes(h.p))];
+  return next([first, ...word.map((p) => rest.find((h) => h.p === p)!), ...rest.filter((h) => !word.includes(h.p))]);
 }

@@ -18,10 +18,10 @@
   // The collection lens (C8): the grower's plants of this genus, matched in this browser alone.
   const lens = new LensState(() => ({ kind: 'genus', genus: data.genus }));
   const yours = $derived(lens.mine?.size ?? 0);
-  /** Round 422: the first press shows them, among the plants, as "Yours" in the collection's own box does. Where none is on this page of the
-   *  results, the link goes down to that box, which lists every one. */
+  /** Round 422: the first press shows them, among the plants, as "Yours" in the collection's own box does: every one, on
+   *  whatever page of the results it stands (round 433). */
   function onlyYours(e: MouseEvent) {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || !data.view.items.some((it) => lens.mine?.has(it.slug))) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     lens.show = 'mine';
     void focusNext('#bv-lens-show button').then(() => document.querySelector('.bv .count')?.scrollIntoView({ block: 'nearest' }));
