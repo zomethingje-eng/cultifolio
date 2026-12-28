@@ -668,7 +668,7 @@ device.json          the exporting device's settings { site: { lat, lon, name?, 
   <!-- ─────────────────────────── Import ─────────────────────────── -->
   <section aria-labelledby="import">
   <h2 id="import">Import, the watering calendar and the label code</h2>
-  <p class="sum">An import reads a pasted list or a spreadsheet on the device, and shows you every line before anything is saved. Nothing in the sheet is dropped unseen. Running the same sheet again adds only the plants still missing, and fills a field still empty on the plants it added before.</p>
+  <p class="sum">An import reads a pasted list or a spreadsheet on the device, and shows you every line before anything is saved. Nothing in the sheet is dropped unseen. Running the same sheet again adds only the plants still missing and, unless you untick it, fills a field still empty on the plants it added before.</p>
   <details class="full in-full"><summary>The format in full<span class="sr">: import, the watering calendar and the label code</span></summary>
   <h3 id="import-read">Reading a sheet</h3>
   <ul class="rules">
@@ -721,7 +721,7 @@ device.json          the exporting device's settings { site: { lat, lon, name?, 
     <li>Otherwise, or past a padded pattern's last number (9999 for four digits), or past the largest whole number a browser counts exactly (9007199254740991), it is this collection's next number (2026-0009).</li>
     <li>A sheet numbered as this collection numbers, over one year or several, is numbered by its rule.</li>
     <li>The further plants of a line of several (Qty) that gives a number are numbered the same way, whether the line keeps its own number or not. The review says which, and the number it carried on from.</li>
-    <li>Each plant an import adds carries its line's import key. Running the same sheet again, or the sheet saved again by a spreadsheet or given a column, leaves out every line whose plants are all here, removed plants included. It offers only the missing plants of a line partly added, numbered on in the sheet's pattern. On the plants already here from such a line it fills a field still empty (space, cultivar, field number, date acquired, source, price, notes, parentage, provenance, pot), never one already set.</li>
+    <li>Each plant an import adds carries its line's import key. Running the same sheet again, or the sheet saved again by a spreadsheet or given a column, leaves out every line whose plants are all here, removed plants included. It offers only the missing plants of a line partly added, numbered on in the sheet's pattern. On the plants already here from such a line it fills a field still empty (space, cultivar, field number, date acquired, source, price, notes, parentage, provenance, pot), never one already set, unless you untick it. Where the line gives a later watering or repotting than the plant holds, the review offers to record it.</li>
     <li>The key reads a date by its exact day, so 2024-01-05 and 2024-05-01 are two lines.</li>
     <li>A date cell that reads either way round (09/03/2024), left as written, is keyed by its year with day and month in either order. That also finds a plant filed under either reading. Answered by the sheet's choice, it is keyed by the day the answer reads, which finds a plant of that day, or one an unanswered run filed with no date.</li>
     <li>A date whose two-digit year could come first or last (05/01/24) is keyed as such a cell is, by its readings with the year last; read year first, by the day it reads.</li>

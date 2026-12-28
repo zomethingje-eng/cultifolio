@@ -43,6 +43,9 @@ export function plantsOfDone(r: ImportRow, byKey: (k: string) => Accession | und
   return out;
 }
 
+/** "space, notes": what one plant would be given. */
+export const fieldWords = (f: Partial<Record<FillField, unknown>>): string => FILL_FIELDS.filter((k) => k in f).map((k) => FILL_WORDS[k]).join(', ');
+
 /** "the space on 6 plants and the cultivar on 2": what a run fills, field by field. */
 export function fillWords(fills: Array<Partial<Record<FillField, unknown>>>): string {
   const n = new Map<FillField, number>();

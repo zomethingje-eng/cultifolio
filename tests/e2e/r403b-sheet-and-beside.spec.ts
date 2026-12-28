@@ -108,7 +108,7 @@ test('r403b 3: an import cut short is said, can be undone, and is finished by th
   await page.close();
   const next = await context.newPage();
   await next.goto('/plants'); await ready(next);
-  await expect(next.locator('#import-cut-short')).toHaveText(/^The import of your list stopped at 50 of 110 plants, when its page was closed\. Finish it\.$/);
+  await expect(next.locator('#import-cut-short')).toHaveText(/^The import of your list stopped at 50 of 110 plants, when its page was closed\. Finish it\. Put this away$/); // round 430: it can be put away with plants still missing
   await expect(next.locator('#imported-undo-btn')).toBeVisible();
   await next.locator('#import-cut-short a').click();
   await expect(next.locator('#imp-cut-short')).toContainText('stopped at 50 of 110 plants');
