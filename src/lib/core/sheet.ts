@@ -437,7 +437,7 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
       s = `The rain rule reads a rainy season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, the cooler part of the year, with the mean nightly low below freezing in ${frost(0)}. ${hemi}`;
       short = `Rain rule: a rainy season, ${forYou}, with mean nightly lows below freezing in ${bare ? monthThere(frost(by), frost(0)) : frost(by)}.`;
       if (year.grow === 'rainy') s = s.replace(` ${hemi}`, ` ${notWinter} ${hemi}`);
-      lead = year.grow === 'rainy' ? `A rainy season, ${yours}, with nights below freezing.` : `Wet winters: the rain comes ${yours}, with nights below freezing.`;
+      lead = `${year.grow === 'rainy' ? 'A rainy season' : 'Wet winters: the rain comes'}${year.grow === 'rainy' ? ',' : ''} ${yours}, with nights below freezing.`;
       closed = `${year.grow === 'rainy' ? 'A rainy season' : 'Wet winters'}, ${once}, nights below freezing`;
     } else if (year.grow === 'rainy') {
       // Round 427 (the reviewer's reply 131, 6): "cooler than the rest of the year" would be contradicted by the page's own chart, where a dry month is the coldest.
