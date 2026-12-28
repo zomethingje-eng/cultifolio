@@ -2382,11 +2382,11 @@
   .gthree { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; font-size: var(--fs-sm); overflow-wrap: anywhere; }
   /* Round 431: each line is the way to its own report, a finger's height on a phone. */
   .gthree a { display: block; color: var(--ink); text-decoration: none; }
-  .gthree b { display: block; font-size: var(--fs-md); font-weight: 400; line-height: 1.4; }
+  .gthree b { display: block; font-size: var(--fs-md); font-weight: 400; line-height: 1.3; }
   .gthree a b, .gthree a .gwho:only-child { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
   .gthree a:hover b, .gthree a:hover .gwho:only-child { text-decoration-color: currentColor; }
   @media (max-width: 700px), (pointer: coarse) { .gthree { gap: 0; } .gthree a { min-height: 44px; padding: 4px 0; box-sizing: border-box; align-content: center; } }
-  .gwho { display: block; color: var(--ink2); }
+  .gwho { display: block; line-height: 1.3; color: var(--ink2); }
   /* Round 379 (Design's reply 14, 3): the phone's own order. The quoted sentence is three lines at most: the cut's ellipsis
      (`.pqdots`) is laid over the third line's end only where the sentence is taller than three, by its own height, so no
      script measures it; `.pqroom` keeps the source's room at the sentence's end. Design's reply 15: a sentence that fills three
