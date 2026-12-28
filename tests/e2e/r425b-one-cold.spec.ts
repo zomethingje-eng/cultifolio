@@ -26,7 +26,7 @@ test('r425b 1: one cold figure on every tile, the record low beside it, whole on
   for (let i = 0; i < n; i++) {
     const cold = tiles.nth(i).locator('.meta.cold');
     await expect(cold).toHaveCount(1);
-    await expect(cold.locator('[aria-hidden="true"]')).toHaveText(/^\u2212?[\d.]+\s°[CF], (\u2212?[\d.]+ record low|no record low on this page)/);
+    await expect(cold.locator('[aria-hidden="true"]')).toHaveText(/^\u2212?[\d.]+\s°[CF]\saverage, (\u2212?[\d.]+\s°[CF]\srecord\slow|no record low on this page)/);
     await expect(cold.locator('.sr')).toHaveText(/^\u2212?[\d.]+\s°[CF] · coldest month's nights, average.*, (\u2212?[\d.]+\s°[CF] · record low|no record low on this page)/);
   }
   expect(await page.locator('.tiles .meta.cold').evaluateAll((xs) => xs.filter((x) => x.scrollWidth > x.clientWidth + 1 || getComputedStyle(x).textOverflow === 'ellipsis').length)).toBe(0);

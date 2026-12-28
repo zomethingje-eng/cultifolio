@@ -18,6 +18,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { growsIn } from './helpers/hemisphere';
+import { goneQuiet } from './helpers/settled';
 
 test.use({ serviceWorkers: 'block', locale: 'en-GB' });
 
@@ -82,6 +83,7 @@ test('r432c 3: Back keeps the table, the halves and the place @phone', async ({ 
   await page.locator('#year-panel').getByRole('button', { name: 'Table', exact: true }).click();
   await page.locator('#year-halves > summary').click();
   await expect(page.locator('#year-halves')).toHaveAttribute('open', '');
+  await goneQuiet(page);
   await page.locator('#year-halves').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 260));
   await expect.poll(async () => Math.abs((await at(page, '#year-halves')).top - 260)).toBeLessThanOrEqual(1);
   const marked = () => page.evaluate(() => [...document.querySelectorAll('nav.tabs a.on, nav.sindex a.on')].map((a) => a.getAttribute('href')));
@@ -116,7 +118,8 @@ test('r432c 5: Back marks the section on the screen, the chart as it was @phone'
   await expect(page).toHaveURL(/copiapoa-cinerea/); await ready(page);
   for (const id of ['#s-climate', '#s-habitat']) { const s = page.locator(id); if (await s.evaluate((d) => (d as HTMLDetailsElement).open === false)) await s.locator('> summary').click(); }
   await expect(page.locator('#growing-panels')).toBeAttached();
-  await expect(page.locator('#year-panel table, #year-panel svg').first()).toBeAttached(); // the year is drawn, so the place is read at the page's full length
+  await expect(page.locator('#year-panel')).toBeVisible();
+  await goneQuiet(page); // every late part is drawn, so the place is read at the page's full length
   // Under the year, which is drawn after the page is put back: until then a later section stands on the screen.
   await page.locator('#s-habitat').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 60));
   const marked = () => page.evaluate(() => [...document.querySelectorAll('nav.tabs a.on, nav.sindex a.on')].map((a) => a.getAttribute('href')));
