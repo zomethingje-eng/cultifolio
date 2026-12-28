@@ -39,9 +39,9 @@ it('r433d 2: the front plant\'s dry year', async () => {
   const dry = 'No rainy season read; the cooler months are June to November';
   units.current = 'metric';
   expect(shown({ year: dry })).toContain("78 mm of rain in an average year, too little for the site to name a rainy season. The cooler months are June to November.");
-  expect(shown({ year: dry })).toContain('A rainy season needs 120 mm · ');
+  expect(shown({ year: dry })).toContain('A rainy season is named from 120 mm · ');
   units.current = 'us';
-  expect(shown({ year: dry })).toMatch(/3\.1 in of rain in an average year, too little for the site to name a rainy season\..*A rainy season needs 4\.7 in · /);
+  expect(shown({ year: dry })).toMatch(/3\.1 in of rain in an average year, too little for the site to name a rainy season\..*A rainy season is named from 4\.7 in · /);
   units.current = 'metric';
   expect(shown({ year: 'A rainy season, May to August' })).not.toMatch(/too little|season needs/);
 });

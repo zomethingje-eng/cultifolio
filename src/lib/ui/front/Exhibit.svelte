@@ -26,7 +26,7 @@
   const none = $derived(/^No rainy season read(?:; the cooler months are (.+)|, and an even temperature)$/.exec(today.year ?? ''));
   const cooler = $derived(none?.[1] ? `The cooler months are ${none[1]}` : 'The temperature is even');
   const year = $derived(none ? `${rain(today.rainMm, units.current)} of rain in an average year${rainTail(today.rainHigh)}, too little for the site to name a rainy season. ${cooler}` : today.year);
-  const rule = $derived(none ? `A rainy season needs ${rain(120, units.current)}${today.turn ? `. ${cooler}` : ''} · ` : today.turn && year ? `${year} · ` : '');
+  const rule = $derived(none ? `A rainy season is named from ${rain(120, units.current)}${today.turn ? `. ${cooler}` : ''} · ` : today.turn && year ? `${year} · ` : '');
   /** The front page's own plant (round 371), or the day's standing in for it. */
   const chosen = $derived(today.chosen);
   const mark = $derived(markWords(today.photo));
