@@ -58,5 +58,7 @@ test('r427b 3: a tropical rainy season cooler than the dry months @phone', async
     delete c.p10; delete c.p90; delete c.hemispheres;
   });
   await expect(page.locator('#year-lines')).toContainText(/A rainy season, June to September at the habitat \(northern hemisphere\), on average cooler than the dry months\./);
-  await expect(page.locator('main')).not.toContainText(/wet winters/i);
+  // Round 436: the page says why it is not called so, and nowhere calls it so.
+  await expect(page.locator('main')).toContainText('so it is not called wet winters.');
+  await expect(page.locator('main')).not.toContainText(/Wet winters|(?<!not called )wet winters/);
 });
