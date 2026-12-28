@@ -123,7 +123,7 @@ describe('the growers find a species through the lookups', () => {
 
   it('the write page opens for a species on the files-read corpus; an address no page has is a 404; a lookup not read is a 503', async () => {
     let { platform } = platformOf();
-    expect(await settle(writeLoad(writeEv(platform, 'welwitschia-mirabilis')))).toEqual({ ok: { species: { key: 'k339841', name: 'Welwitschia mirabilis', slug: 'welwitschia-mirabilis' }, hasClimate: true, spores: false } });
+    expect(await settle(writeLoad(writeEv(platform, 'welwitschia-mirabilis')))).toEqual({ ok: { species: { key: 'k339841', name: 'Welwitschia mirabilis', slug: 'welwitschia-mirabilis' }, hasClimate: true, noFlowers: true } });
     expect(await settle(writeLoad(writeEv(platform, 'welwitschia-nonesuch')))).toMatchObject({ status: 404 });
     _forgetIndex();
     const store = bucket();
