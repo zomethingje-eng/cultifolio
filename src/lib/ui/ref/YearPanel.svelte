@@ -32,7 +32,8 @@
   import HemiChoice from '$lib/ui/HemiChoice.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[]; south?: boolean } | null;
-  let { months, p10, p90, lat, shift = 0, ask = false, own = false, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, high = false, records = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom }: {
+  let { months, p10, p90, lat, shift = 0, ask = false, own = false, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, high = false, records = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom, table: tableKept = false, halvesOpen = false, keep }: {
+    /** Round 432: whether the page was left with the table shown and the halves open, and the way it is told (its snapshot). */ table?: boolean; halvesOpen?: boolean; keep?: (o: { table?: boolean; halves?: boolean }) => void;
     months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; /** Round 380: the year can be moved and the reader has not said where they grow. */ ask?: boolean; /** Round 409: the reader last chose the habitat's own months. */ own?: boolean; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; /** Round 395: the records the climate rests on, said with its lows where they are few. */ records?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; /** Round 414: weather stations show that rain far too high. */ high?: boolean; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
     /** Round 299: the lens bus's count when the page started. The panel's code arrives after the page's (Late.svelte), so
      *  a "Month by month on the year's charts" pressed before it is a send this panel has not seen, and is shown as it
@@ -46,7 +47,8 @@
 
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  let view = $state<'chart' | 'table'>('chart');
+  let view = $derived<'chart' | 'table'>(tableKept ? 'table' : 'chart');
+  const show = (v: 'chart' | 'table') => { view = v; keep?.({ table: v === 'table' }); };
   // The month table's right edge fades while there is more to the right (round 256; the batches table's cue).
   let scroller = $state<HTMLDivElement | null>(null);
   let atEnd = $state(true);
@@ -361,12 +363,12 @@
     const dayP = Number(fixed(units === 'us' ? cToF(h.dayC) : h.dayC, 0)), nightP = Number(fixed(units === 'us' ? cToF(h.nightC) : h.nightC, 0));
     const word = h.kind === 'wet' ? 'The wet months' : h.kind === 'dry' ? 'The dry months' : h.kind === 'warmer' ? 'The warmer six months' : 'The cooler six months';
     const dl = h.months.map((m) => days[m - 1]);
-    return `${word}, ${habit} at the habitat${yours ? ` (${yours} in your months)` : ''}: days of ${tempN(h.dayC, units, 0)}\u00a0${tu} and nights of ${tempN(h.nightC, units, 0)}\u00a0${tu}, ${dayP - nightP}\u00a0${tu} apart; ${rain(h.rainMm, units)}, ${yearRain > 0 ? Math.round((h.rainMm / yearRain) * 100) : 0}% of the twelve typical months' rain${h.rh != null ? `; humidity ${Math.round(h.rh)}%` : ''}${h.dli != null ? `; light ${Math.round(h.dli)} DLI` : ''}; days ${Math.min(...dl).toFixed(1)} to ${Math.max(...dl).toFixed(1)}\u00a0h long.`;
+    return `${word}, ${habit} at the habitat${yours ? ` (${yours} in your months)` : ''}: days of ${tempN(h.dayC, units, 0)}\u00a0${tu} and nights of ${tempN(h.nightC, units, 0)}\u00a0${tu}, ${dayP - nightP}\u00a0${tu} apart; ${rain(h.rainMm, units)}${rainTail(high)}, ${yearRain > 0 ? Math.round((h.rainMm / yearRain) * 100) : 0}% of the twelve typical months' rain${h.rh != null ? `; humidity ${Math.round(h.rh)}%` : ''}${h.dli != null ? `; light ${Math.round(h.dli)} DLI` : ''}; days ${Math.min(...dl).toFixed(1)} to ${Math.max(...dl).toFixed(1)}\u00a0h long.`;
   };
 
   /** What the read-out says, for a screen reader too: the month, whose, and each chart's figure for it. */
   const also = (v: string | null) => (v ? ` (${yWord} ${v})` : '');
-  const readText = $derived(`${MONTH[sel]}${s ? `, ${MONTH[hm(sel)]} at the habitat` : ''}: days ${tN(tDay[sel])}\u00a0${tu}${also(yT(yours?.day, sel))}, nights ${tN(tNight[sel])}\u00a0${tu}${also(yT(yours?.night, sel))}, rain ${rain(rMm[sel] ?? 0, units)}${also(yR(yours?.rain, sel))}${lSc ? `, light ${fmt(lDli[sel], 0)} DLI${also(yL(yours?.dli, sel))}` : ''}`);
+  const readText = $derived(`${MONTH[sel]}${s ? `, ${MONTH[hm(sel)]} at the habitat` : ''}: days ${tN(tDay[sel])}\u00a0${tu}${also(yT(yours?.day, sel))}, nights ${tN(tNight[sel])}\u00a0${tu}${also(yT(yours?.night, sel))}, rain ${rain(rMm[sel] ?? 0, units)}${rainTail(high)}${also(yR(yours?.rain, sel))}${lSc ? `, light ${fmt(lDli[sel], 0)} DLI${also(yL(yours?.dli, sel))}` : ''}`);
   // Small charts: each on its own scale (rounds 165 and 166), drawn 240 units wide.
   const SW = 240, SL = 2, SR = 2;
   const xs = (k: number) => SL + ((k + 0.5) * (SW - SL - SR)) / 12;
@@ -429,8 +431,8 @@
       {/if}
       <UnitSwitch back={slug ? `/species/${slug}#year-panel` : '/'} />
       <div class="yps" role="group" aria-label="Chart or table">
-        <button type="button" aria-pressed={view === 'chart'} onclick={() => (view = 'chart')}>Chart</button>
-        <button type="button" aria-pressed={view === 'table'} onclick={() => (view = 'table')}>Table</button>
+        <button type="button" aria-pressed={view === 'chart'} onclick={() => show('chart')}>Chart</button>
+        <button type="button" aria-pressed={view === 'table'} onclick={() => show('table')}>Table</button>
       </div>
     </div>
   </div>
@@ -502,7 +504,7 @@
           {#if sp?.ppfd == null || sp.lightHours == null}<p id="lens-ask">Set the light at {here.l.name} and its hours on <a href={editHref(here.l.id)}>its page</a> (in µmol/m²/s or lux) to compare its light.</p>{/if}
           {#if sp?.floorC == null}<p id="lens-ask-night">Set {here.l.name}'s coldest temperature on <a href={editHref(here.l.id)}>its page</a> to compare its winter night.</p>{/if}
           {@render where()}
-          {#if wsLines.length}<p class="small muted">mol/m²/day = µmol/m²/s × hours × 3,600 ÷ 1,000,000; the habitat's light is under open sky.</p>{/if}
+          {#if wsLines.length}<p class="small muted">mol/m²/day = µmol/m²/s × hours × 3,600 ÷ 1,000,000.</p>{/if}
         {:else if lens === 'lights'}
           {#each ltLines as l (l.k)}<p id="lens-{l.k}">{l.text}</p>{/each}
           {@render where()}
@@ -512,8 +514,9 @@
         <p class="small muted">{CLOSING} Your figures are the space's own, or the nearest space above it that sets them, and stay on this device unless you turn on sync.</p>
       {/if}
       {#if lens === 'lights' && table}
-        <div class="scroll-x" role="region" aria-label="Light at the plant for the habitat's darkest month">
+        <div class="scroll-x" role="region" aria-label="What its habitat's light comes to, under open sky">
           <table class="wx lamptable" id="lamp-table">
+            <caption class="small muted">What its habitat&rsquo;s light comes to, under open sky</caption>
             <thead><tr><th scope="col">µmol/m²/s at the plant</th>{#each LAMP_HOURS as h (h)}<th scope="col">{h}&nbsp;h</th>{/each}</tr></thead>
             <tbody>{#each table.rows as r, i (r.label)}<tr><th scope="row">{r.label}</th>{#each r.cells as c, j (j)}<td class:mine={mark?.[0] === i && mark?.[1] === j}>{c}{#if mark?.[0] === i && mark?.[1] === j}<span class="sr"> (your lamp)</span>{/if}</td>{/each}</tr>{/each}</tbody>
           </table>
@@ -622,7 +625,7 @@
            cell holds (the paragraph above, since round 256), each month is its row's header, and each span is named as the
            10th to 90th percentile. -->
       <caption class="small muted">Habitat climate by month</caption>
-      <thead><tr><th scope="col">Month</th><th scope="col">Day {tu}</th><th scope="col">Night {tu}</th><th scope="col">Day to night {tu}</th><th scope="col">Rain {rainUnit(units)}</th><th scope="col">Light, DLI</th><th scope="col">Humidity, %</th><th scope="col">Dryness of the air, kPa</th><th scope="col">Wind m/s</th><th scope="col">Day h</th>{#if hasCloud}<th scope="col">Cloud %</th>{/if}{#each yCols as c (c.key)}<th scope="col" class="ycol">{c.head} {c.unit}</th>{/each}</tr></thead>
+      <thead><tr><th scope="col">Month</th><th scope="col">Day {tu}</th><th scope="col">Night {tu}</th><th scope="col">Day to night {tu}</th><th scope="col">Rain {rainUnit(units)}{rainTail(high)}</th><th scope="col">Light, DLI</th><th scope="col">Humidity, %</th><th scope="col">Dryness of the air, kPa</th><th scope="col">Wind m/s</th><th scope="col">Day h</th>{#if hasCloud}<th scope="col">Cloud %</th>{/if}{#each yCols as c (c.key)}<th scope="col" class="ycol">{c.head} {c.unit}</th>{/each}</tr></thead>
       <tbody>
         {#each MON as mo, k (k)}
           {@const h = hm(k)}
@@ -636,7 +639,7 @@
 
   {#if halves}
     <!-- Round 158: the two halves in words, in a fold under the charts, in the HTML the server sends. -->
-    <details class="yfold halves" id="year-halves"><summary>The two halves of the year in words</summary>{#each halves as h (h.kind)}<p class="small">{half(h)}</p>{/each}</details>
+    <details class="yfold halves" id="year-halves" open={halvesOpen} ontoggle={(e) => keep?.({ halves: e.currentTarget.open })}><summary>The two halves of the year in words</summary>{#each halves as h (h.kind)}<p class="small">{half(h)}</p>{/each}</details>
   {/if}
 </section>
 

@@ -223,7 +223,7 @@
       <!-- Round 241 (the owner's note of 8 December 2026): the table's words on a line of their own, so the line above is one line
            opening and opened. Joined, "No space with a lamp yet · …" wrapped at 390 px where "Your spaces · opening · …" did not,
            and everything below moved 20 px as the collection opened, under a tab just tapped. -->
-      <p class="pwho">{collection.ready ? 'No space with a lamp yet' : 'Your spaces · opening'}<span class="pwhat">What its habitat&rsquo;s light comes to</span></p>
+      <p class="pwho">{collection.ready ? 'No space with a lamp yet' : 'Your spaces · opening'}<span class="pwhat">What its habitat&rsquo;s light comes to, under open sky</span></p>
     {/if}
     {#if table}
       <div class="lampwrap"><table class="wx lamp" id="gp-lamp">

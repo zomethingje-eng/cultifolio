@@ -57,10 +57,10 @@ export function batchLossAsked(b: { failed: boolean; germinated: number; lost: n
   return b.failed || (b.lost > 0 && b.lost * 2 >= Math.max(b.germinated, 1));
 }
 
-export function batchMoments(b: { veg: boolean; failed: boolean; germinated: number; potted: number; restored: boolean; lossAsked: boolean }): Moment[] {
+export function batchMoments(b: { veg: boolean; failed: boolean; germinated: number; potted: number; restored: boolean; lossAsked: boolean; /** Round 432: a batch of spores. */ pots?: boolean }): Moment[] {
   if (b.veg || b.failed || b.restored || b.lossAsked) return [];
-  if (b.potted > 0) return [m('potted')];
-  if (b.germinated > 0) return [m('germ')];
+  if (b.potted > 0) return [b.pots ? { k: 'potted', text: 'Young plants potted up. Write up how you raised them?' } : m('potted')];
+  if (b.germinated > 0) return [b.pots ? { k: 'germ', text: 'First young plants recorded. Write up how you sowed the spores?' } : m('germ')];
   return [];
 }
 

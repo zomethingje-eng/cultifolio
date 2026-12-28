@@ -47,6 +47,7 @@ export function firstsOf(ids: Iterable<string>, src: FirstsSource, today: string
  */
 const FIRST_UP: Record<string, string> = {
   seed: 'First seedlings up',
+  spore: 'First young plants up',
   cutting: 'First cuttings struck',
   offset: 'First offsets struck',
   leaf: 'First leaf cuttings struck',

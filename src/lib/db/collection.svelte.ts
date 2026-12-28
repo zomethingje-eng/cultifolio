@@ -73,7 +73,7 @@ import { allChanges, appendChanges, appendChangesClaiming, onOtherTabWrite, devi
 import { version as buildVersion } from '$app/environment';
 import { askToKeep } from '$lib/ui/keep-ask';
 import type { Accession, PlantEvent, Taxon, Location, Sowing, Provenance, Photo } from './types';
-import { PROP_METHODS, accNo, sowNo, NUMBERING_SETTING, EVENT_LABEL, KEPT_NUMBERS, keptNumbers } from './types';
+import { inPots, PROP_METHODS, accNo, sowNo, NUMBERING_SETTING, EVENT_LABEL, KEPT_NUMBERS, keptNumbers } from './types';
 import { SHEET_LINE } from './sheet-line';
 import { PIN_PREFIX } from '$lib/browse/pins';
 import { fieldWords } from '$lib/ui/held-words';
@@ -1548,7 +1548,7 @@ class Collection {
       remaining: Math.max(0, germinated - potted - lost),
       // Below zero after a merge: two devices potted the same last seedlings offline. Said on the page, not clamped away (round fifty-two, 3; the second reviewer's finding 1).
       overdrawn: Math.max(0, potted + lost - germinated),
-      rate: s && s.count > 0 && germ.length ? germinated / s.count : null, // no count yet is not 0% (round twenty-eight, 3)
+      rate: s && s.count > 0 && germ.length && !inPots(s.method) ? germinated / s.count : null, // no count yet is not 0% (round twenty-eight, 3)
       firstUp,
       daysToFirst: s && firstUp ? since(s.sown, firstUp) : null,
       days: s ? since(s.sown, localDate()) : 0
@@ -1620,7 +1620,7 @@ class Collection {
         acquired: date,
         sourceFrom: veg ? (parent ? `own plant ${accNo(parent)}` : null) : (s.sourceFrom ?? null),
         sourceRef: s.sourceRef ?? null,
-        sourceForm: !known ? null : veg ? (m.k === 'graft' ? 'graft' : 'cutting') : 'seedling',
+        sourceForm: !known ? null : veg ? (m.k === 'graft' ? 'graft' : 'cutting') : inPots(s.method) ? 'sporeling' : 'seedling',
         locationId: opts.locationId ?? s.locationId ?? null,
         sowingId: s.id,
         notes: null,

@@ -35,7 +35,7 @@ describe('the lens on the reader\'s spaces', () => {
     const ppfd = luxToPpfd(16000);
     expect(ppfd).toBe(296);
     const l = windowsillLines({ ppfd, hours: 8, nightC: 15, yearLowC: null, habitat, ...fmt });
-    expect(l[0].text).toBe('296\u00a0µmol/m²/s for 8\u00a0h is 8.5\u00a0mol/m²/day: 28% of its darkest month (30.4) and 16% of its brightest (53.3).');
+    expect(l[0].text).toBe('296\u00a0µmol/m²/s for 8\u00a0h is 8.5\u00a0mol/m²/day: 28% of its darkest month (30.4) and 16% of its brightest (53.3). Your reading is at the leaf; the habitat\'s figure is open sky, above any shade.'); // round 432: the last sentence
     expect(l[1].text).toBe("Its coldest night, 15.0 °C. This page has no yearly lows. The average nightly low in its habitat's coldest month is 12.5 °C, an average, not a coldest night.");
     expect(windowsillLines({ ppfd: null, hours: null, nightC: 15, yearLowC: 5.5, habitat, ...fmt }).map((x) => x.text)).toEqual(['Its coldest night, 15.0 °C: 9.5 °C over the average coldest night of the year where it grows wild (5.5 °C).']); // round 363: the box's figure
     expect(windowsillLines({ ppfd: null, hours: 8, nightC: null, yearLowC: 5.5, habitat, ...fmt })).toEqual([]); // inputs missing: no figure
@@ -48,7 +48,7 @@ describe('the lens on the reader\'s spaces', () => {
     expect(lampCell(t, 300, 14)).toEqual([1, 1]);
     expect(lampCell(t, 300, 13)).toBeNull();
     const l = lightsLines({ ppfd: 300, hours: 14, habitat, days: dayLengths(-20.5), ...fmt });
-    expect(l[0].text).toBe('Your lamp, 300\u00a0µmol/m²/s for 14\u00a0h, is 15.1\u00a0mol/m²/day: 50% of its darkest month (30.4).');
+    expect(l[0].text).toBe('Your lamp, 300\u00a0µmol/m²/s for 14\u00a0h, is 15.1\u00a0mol/m²/day: 50% of its darkest month (30.4). Your lamp\'s light is at the leaf; the habitat\'s figure is open sky, above any shade.');
     expect(l[1].text).toMatch(/^Its day length runs 10\.9 to 13\.4\u00a0h through the year, and its nights average 13\.5 °C cooler than its days\.$/);
   });
   it('a space\'s kind chooses its view; a room with a lamp is under lights, without one a windowsill', () => {

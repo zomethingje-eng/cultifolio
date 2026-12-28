@@ -98,6 +98,8 @@ test('r127b 2: with no plant the view used last opens; Windowsill and Under ligh
   await expect(row.getByRole('button', { name: 'Windowsill' })).toHaveAttribute('aria-pressed', 'true'); // the view used last
   await row.getByRole('button', { name: 'Under lights' }).click();
   const table = page.locator('#lamp-table');
+  // Round 432: the heading says what the light is of. On b2741a37: FAILED (no heading).
+  await expect(table.locator('caption')).toHaveText('What its habitat’s light comes to, under open sky');
   await expect(table.locator('tbody tr').first().locator('td').first()).toHaveText(String(Math.round((h.dark * 0.25 * 1e6) / (12 * 3600))));
   await expect(table.locator('tbody tr').nth(4)).toContainText("The year's mean");
   await expect(page.locator('#lens-lamp')).toContainText(`15.1 mol/m²/day: ${Math.round((15.12 / h.dark) * 100)}% of its darkest month (${c1(h.dark)})`);

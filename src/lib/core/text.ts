@@ -1,7 +1,7 @@
 /** Text handling for quoted prose. Nothing here writes; it only decides where a quotation stops. */
 
-/** Abbreviations a botanical text ends words with that are not sentence ends: ranks, citation words, titles, initials. Round 426: "syns.", "Syn.", "lit.", "viz.", "incl." and six more, each read cutting a quotation of the corpus; "fig", "figs", "comb" and the S of "45°S" are not, since they end sentences there ("a species of climbing fig."), and "fig. 3" is kept by the number after it. */
-export const ABBR = /(?:\b(?:subsp|ssp|var|f|fa|cv|cf|aff|ca|approx|[Ss]yns?|sin|lit|viz|incl|Capt|Gr|Kep|Th|Acad|Canad|sp|spp|nov|sect|ser|subg|subsect|no|vol|ed|eds|pp|i\.e|e\.g|et al|St|Mt|Dr|Mr|Mrs|Ms|Prof|Jr|Sr|Sp|Pl|Syst|Nat|Hort|Bot|Gard|Cact|Succ|J|Bull|Ann|Mem|Contr|Fl|Gen|Hist|Veg|Ind|Enum|Prodr|Icon|Rev|Notul|Kew|z|B|u|a|d|usw|bzw|vgl|ca|env|p\.ex|c\.-à-d|(?<!°)[A-Z\u00C0-\u00DE])\.)$/;
+/** Abbreviations a botanical text ends words with that are not sentence ends: ranks, citation words, titles, initials. Round 432: "Kg." and "transl.". Round 426: "syns.", "Syn.", "lit.", "viz.", "incl." and six more, each read cutting a quotation of the corpus; "fig", "figs", "comb" and the S of "45°S" are not, since they end sentences there ("a species of climbing fig."), and "fig. 3" is kept by the number after it. */
+export const ABBR = /(?:\b(?:subsp|Kg|transl|ssp|var|f|fa|cv|cf|aff|ca|approx|[Ss]yns?|sin|lit|viz|incl|Capt|Gr|Kep|Th|Acad|Canad|sp|spp|nov|sect|ser|subg|subsect|no|vol|ed|eds|pp|i\.e|e\.g|et al|St|Mt|Dr|Mr|Mrs|Ms|Prof|Jr|Sr|Sp|Pl|Syst|Nat|Hort|Bot|Gard|Cact|Succ|J|Bull|Ann|Mem|Contr|Fl|Gen|Hist|Veg|Ind|Enum|Prodr|Icon|Rev|Notul|Kew|z|B|u|a|d|usw|bzw|vgl|ca|env|p\.ex|c\.-à-d|(?<!°)[A-Z\u00C0-\u00DE])\.)$/;
 
 /**
  * The first `n` sentences of a text, and whether more followed. A sentence ends

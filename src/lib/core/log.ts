@@ -113,7 +113,7 @@ export const FIELD_ENUMS: Partial<Record<Kind, Record<string, readonly string[]>
   // was taken from the plant it came from (lineage's MOTHER_HOW). (t3): a plant's growing season and what
   // it was confirmed from ($core/season).
   accession: { status: ['growing', 'archived', 'dead'], provenance: ['wild', 'f1', 'fn', 'veg', 'unknown'], nameKind: ['species', 'cultivar', 'hybrid'], olderKind: ['gbif', 'older'], deacc: ['died', 'given', 'lost', 'failed', 'stolen', 'reaccessioned'], provType: ['W', 'Z', 'G', 'U'], propHistory: ['I', 'S', 'SA', 'SB', 'SC', 'V', 'VA', 'VB', 'U'], idLevel: ['U', '0', '1', '2', '3', '4'], motherHow: ['offset', 'cutting', 'division', 'leaf', 'bulbil'], season: ['winter', 'summer', 'none'], seasonFrom: ['rain', 'cool', 'spread', 'grower'] },
-  sowing: { status: ['active', 'done', 'failed'], method: ['seed', 'cutting', 'offset', 'leaf', 'division', 'bulbil', 'graft'], provenance: ['wild', 'f1', 'fn', 'veg', 'unknown'], nameKind: ['species', 'cultivar', 'hybrid'] },
+  sowing: { status: ['active', 'done', 'failed'], method: ['seed', 'spore', 'cutting', 'offset', 'leaf', 'division', 'bulbil', 'graft'], provenance: ['wild', 'f1', 'fn', 'veg', 'unknown'], nameKind: ['species', 'cultivar', 'hybrid'] },
   photo: { dFrom: ['exif', 'added'], mime: ['application/pdf', 'image/jpeg', 'image/png'], doc: ['cites', 'phyto', 'invoice', 'other'] },
   location: { type: ['room', 'shelf', 'bench', 'tray', 'windowsill', 'greenhouse', 'coldframe', 'garden', 'outdoor', 'other'] }
 };

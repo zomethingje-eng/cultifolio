@@ -4,7 +4,7 @@
  * absent from the document, never present and empty. What is never in a report is never read into it: the plant's town
  * or coordinates, its number, its source and price, its notes, and any other plant. Pure.
  */
-import type { Accession, Location, PlantEvent, Sowing } from '$lib/db/types';
+import { inPots, type Accession, type Location, type PlantEvent, type Sowing } from '$lib/db/types';
 import { cameThrough } from '$core/cold';
 import { fromFlat, isSet, stepOf } from '$core/medium';
 import { raisedWords, sinceWords } from './card';
@@ -121,12 +121,13 @@ export function settingOf(space: RecordInput['space']): Setting | null {
 /** How it was raised, by the record's own words: the batch's method, the plant's source form and how it was taken. */
 export function raisedOf(plant: Accession | undefined, batch: Sowing | undefined): Raised | null {
   const m = batch?.method;
-  if (m) return m === 'seed' ? 'seed' : m === 'graft' ? 'graft' : m === 'division' ? 'division' : m === 'offset' ? 'offset' : 'cutting';
+  if (m) return m === 'seed' || m === 'spore' ? m : m === 'graft' ? 'graft' : m === 'division' ? 'division' : m === 'offset' ? 'offset' : 'cutting';
   if (!plant) return null;
   if (plant.motherHow === 'offset' || plant.motherHow === 'division') return plant.motherHow;
   if (plant.motherHow) return 'cutting';
   switch (plant.sourceForm) {
     case 'seed': case 'seedling': return 'seed';
+    case 'sporeling': return 'spore'; // round 432
     case 'cutting': return 'cutting';
     case 'graft': return 'graft';
     case 'plant': return 'bought';
@@ -190,7 +191,7 @@ export function fromRecord(x: RecordInput): Report {
   if (start && out('since')) r.since = start.slice(0, 7);
   if (x.batch && out('count')) {
     // Round 173 (64.2): alive is what came up less what was lost; with nothing recorded as up, no count at all.
-    const c = x.kind === 'loss' ? { lost: x.batch.lost || undefined, of: x.batch.count } : { alive: batchAlive(x.batch.germinated, x.batch.lost) ?? undefined };
+    const c = x.kind === 'loss' ? { lost: x.batch.lost || undefined, of: (inPots(x.batch.method) ? x.batch.germinated : x.batch.count) || undefined } : { alive: batchAlive(x.batch.germinated, x.batch.lost) ?? undefined };
     const kept = Object.fromEntries(Object.entries(c).filter(([, v]) => typeof v === 'number'));
     if (Object.keys(kept).length) r.count = kept;
   }
@@ -211,8 +212,8 @@ export function fromRecord(x: RecordInput): Report {
     const first = g[0] ? day(g[0].d) : null, last = g.length ? day(g[g.length - 1].d) : null;
     const up = x.batch.germinated ?? g.reduce((m, e) => Math.max(m, e.n ?? 0), 0);
     const ge = {
-      ...(x.batch.count > 0 ? { sown: x.batch.count } : {}),
-      ...(g.length || up ? { up: Math.min(up, x.batch.count || up) } : {}),
+      ...(x.batch.count > 0 && !inPots(x.batch.method) ? { sown: x.batch.count } : {}),
+      ...(g.length || up ? { up: inPots(x.batch.method) ? up : Math.min(up, x.batch.count || up) } : {}),
       ...(first != null && first >= 0 ? { firstDay: first } : {}),
       ...(last != null && last >= 0 ? { lastDay: last } : {}),
       ...(x.batch.treatment?.trim() ? { treatment: x.batch.treatment.trim().slice(0, 60) } : {}),

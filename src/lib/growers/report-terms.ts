@@ -4,7 +4,7 @@
  * and never checks a report, and it loaded the whole of report.ts for these.
  */
 export type Setting = 'outdoors' | 'greenhouse' | 'coldframe' | 'windowsill' | 'lights' | 'indoors' | 'seasons';
-export type Raised = 'seed' | 'cutting' | 'offset' | 'division' | 'graft' | 'bought';
+export type Raised = 'seed' | 'spore' | 'cutting' | 'offset' | 'division' | 'graft' | 'bought';
 export type Cause = 'rot' | 'pests' | 'cold' | 'heat' | 'dry' | 'rooted' | 'scorch' | 'unsure';
 export type Water = 'rain' | 'ro' | 'tap' | 'well';
 export type Sun = 'full' | 'part' | 'shade';
@@ -40,6 +40,7 @@ export const SUNS: ReadonlyArray<{ k: Sun; label: string }> = [
 ];
 export const RAISED: ReadonlyArray<{ k: Raised; label: string }> = [
   { k: 'seed', label: 'from seed' },
+  { k: 'spore', label: 'from spores' },
   { k: 'cutting', label: 'from a cutting' },
   { k: 'offset', label: 'from an offset' },
   { k: 'division', label: 'from a division' },

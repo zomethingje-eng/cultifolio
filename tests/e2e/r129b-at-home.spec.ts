@@ -20,4 +20,5 @@ test('r129b 1: no "At home, aim for"; #at-home lands on the year panel; its grow
   const sel = page.locator('#year-panel .lenssel select');
   if (await sel.isVisible()) await sel.selectOption('lights'); else await page.locator('#lens-row').getByRole('button', { name: 'Under lights' }).click();
   await expect(page.locator('#lamp-table tbody tr').last()).toContainText("The year's mean");
+  await expect(page.locator('#growing-lights .pwhat')).toHaveText('What its habitat’s light comes to, under open sky'); // round 432; on b2741a37 it did not say under what
 });

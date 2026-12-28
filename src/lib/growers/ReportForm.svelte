@@ -484,7 +484,7 @@
     if (memory && !mSetting) { msg = 'Say where it grew.'; return goTo('m-setting'); }
     if (memory && photoData && !/^\d{4}-\d{2}$/.test(mPhotoMonth)) { msg = 'Give the month the photograph was taken.'; return goTo('m-photo-month'); }
     // The years in the place against the years held (the reviewer's reply 106, 4): asked beside the box, neither changed.
-    stoodAsk = stoodQuestion({ stoodMonths: report.stoodMonths, since: memory ? mSince : full?.since, heldMonths: memory && numberOf(mAge) != null ? Math.round(numberOf(mAge)! * 12) : null, until: (report.kind === 'loss' && (memory ? mLost : lostOn)) || today, batch: batch ? (full?.raised === 'seed' ? 'sown' : 'started') : null, seasons: report.setting === 'seasons' }) ?? '';
+    stoodAsk = stoodQuestion({ stoodMonths: report.stoodMonths, since: memory ? mSince : full?.since, heldMonths: memory && numberOf(mAge) != null ? Math.round(numberOf(mAge)! * 12) : null, until: (report.kind === 'loss' && (memory ? mLost : lostOn)) || today, batch: batch ? (full?.raised === 'seed' || full?.raised === 'spore' ? 'sown' : 'started') : null, seasons: report.setting === 'seasons' }) ?? '';
     if (stoodAsk) return goTo('r-stood');
     // Kept with the name for the next report; the step does not wait for the write (the form holds it meanwhile).
     if (hemiChosen && hemiChosen !== collection.growerHemisphere) void collection.setGrower({ hemisphere: hemiChosen });

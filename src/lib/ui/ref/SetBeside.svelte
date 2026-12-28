@@ -30,7 +30,7 @@
   import { readSetting, writeSetting } from '$lib/ui/stored';
   import { readSpaces, viewOf, holdingOf, spaceFor, readSite, openWhere, whereBus, besideSaved, showOnCharts, type SpaceIn, type WhereView } from './lens-bus.svelte';
 
-  let { climate, units, slug, plants = [], growing = 0, plantsHref }: {
+  let { climate, units, slug, plants = [], growing = 0, plantsHref, flora = false }: { /** Round 432: the page quotes a flora on where the plant grows. */ flora?: boolean;
     climate: { records?: number | null; months: ReadonlyArray<{ tmin: number; dli?: number }>; at: { lat: number }; extremes?: { lows?: { t: ReadonlyArray<number | null> } | null } | null };
     units: Units;
     slug: string;
@@ -108,7 +108,7 @@
     if (view === 'outdoors' && !here) return { cold: site == null || typeof site === 'string' ? null : outdoorsBeside({ coldMonthC: Math.min(...site.map((m) => m.tmin)), habitat, units }), light: null, say: site == null ? READING : site === 'sea' ? SEA : site === 'unreached' ? UNREACHED : undefined };
     if (!here) return null;
     const name = nameOf(here), yours = here.c, lamp = here.v === 'lights';
-    return { cold: coldBeside({ name, yours, habitat, units }), light: lamp && yours.ppfd == null && yours.lightHours != null ? lampBeside(yours.lightHours, days) : lightBeside({ name, yours, habitat, lamp }) };
+    return { cold: coldBeside({ name, yours, habitat, units }), light: lamp && yours.ppfd == null && yours.lightHours != null ? lampBeside(yours.lightHours, days) : lightBeside({ name, yours, habitat, lamp, flora }) };
   });
   const both = $derived(!!answer?.cold && !!answer?.light);
   /** One sentence at a time: the temperature first (a lamp's light first), the other a press away. */
@@ -143,7 +143,7 @@
       [habitat.yearLowC == null ? 'year within nearest' : inside ? 'year nearest' : 'year nearest within', far],
       ['within', inside ? near : null],
       ['night', cold(12.5, true)],
-      ['light', lightBeside({ name: NAME, yours: { ...off, ppfd: 296, lightHours: 8 }, habitat })],
+      ['light', lightBeside({ name: NAME, yours: { ...off, ppfd: 296, lightHours: 8 }, habitat, flora })],
       ['reading', lightBeside({ name: NAME, yours: { ...off, ppfd: 296 }, habitat })],
       ['lamp', lampBeside(14, days)],
       ['outdoors', outdoorsBeside({ coldMonthC: 12.5, ...H })]

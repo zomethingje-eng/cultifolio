@@ -8,7 +8,7 @@
    */
   import { yearLows, lowsScale, belowZone } from './year-lows';
   import { tempN, tempUnit, type Units } from '$core/units';
-  let { lows, floorC, zone, units }: { lows: { from: number; t: ReadonlyArray<number | null> }; floorC: number; zone: string | null; units: Units } = $props();
+  let { lows, floorC, zone, units, warm = '' }: { /** Round 432: "reads warm" where the weather cell is part sea, or nothing. */ warm?: string; lows: { from: number; t: ReadonlyArray<number | null> }; floorC: number; zone: string | null; units: Units } = $props();
   const y = $derived(yearLows(lows));
   const W = 640;
   /** Round 154: the chart's words held at 12 px as drawn, whatever its width (an SVG's text scales with its frame); the
@@ -56,7 +56,7 @@
 
 {#if y && scale}
   <figure class="lows" class:measured={figW > 0} bind:clientWidth={figW} style="--fsu: {fsu}px">
-    {#if narrow}<p class="lowskey" aria-hidden="true"><span class="km">mean {t(y.meanC)}{zone ? `, zone ${zone}` : ''}</span> <span class="kf">1 night in 100 is colder</span></p>{/if}
+    {#if narrow}<p class="lowskey" aria-hidden="true"><span class="km">mean {t(y.meanC)}{zone ? `, zone ${zone}` : warm ? `, ${warm}` : ''}</span> <span class="kf">1 night in 100 is colder</span></p>{/if}
     <svg viewBox="0 0 {W} {H}" role="img" aria-labelledby="lows-title" preserveAspectRatio="xMinYMin meet">
       <!-- A short name; the figure's caption, read with the figure, is the description (round 219; it was read three times). -->
       <title id="lows-title">The lowest night of each year, {y.from} to {y.to}</title>
@@ -72,14 +72,14 @@
       {/each}
       {#if asBars}<line x1={L} x2={W - R} y1={yOf(zeroC)} y2={yOf(zeroC)} class="zero" />{/if}
       <line x1={L} x2={W - R} y1={yOf(y.meanC)} y2={yOf(y.meanC)} class="mean" />
-      {#if !narrow}<text x={W - R + 6} y={labs.mean} class="lab">mean {t(y.meanC)}{zone ? `, zone ${zone}` : ''}</text>{/if}
+      {#if !narrow}<text x={W - R + 6} y={labs.mean} class="lab">mean {t(y.meanC)}{zone ? `, zone ${zone}` : warm ? `, ${warm}` : ''}</text>{/if}
       <line x1={L} x2={W - R} y1={yOf(floorC)} y2={yOf(floorC)} class="floor" />
       {#if !narrow}<text x={W - R + 6} y={labs.floor} class="lab">1 night in 100 is colder</text>{/if}
       <text x={L + y.bars.findIndex((b) => b.year === y.coldest.year) * bw + bw / 2} y={yOf(y.coldest.c) + 13 * (narrow ? u : 1)} class="lab cold" text-anchor="middle">{t(y.coldest.c)}</text>
       <text x={L} y={H - 4 * (narrow ? u : 1)} class="tick">{y.from}</text>
       <text x={W - R} y={H - 4 * (narrow ? u : 1)} class="tick" text-anchor="end">{y.to}</text>
     </svg>
-    <figcaption id="lows-cap">The lowest night of each year at the typical spot, {y.from}–{y.to} ({y.n} years with a low): the coldest {t(y.coldest.c)} in {y.coldest.year}, the warmest {t(y.warmest.c)}, their mean {t(y.meanC)}{zone ? ` (USDA zone ${zone})` : ''}. The dotted line is the cold floor, {t(floorC)}: 1 night in 100 is colder.</figcaption>
+    <figcaption id="lows-cap">The lowest night of each year at the typical spot, {y.from}–{y.to} ({y.n} years with a low): the coldest {t(y.coldest.c)} in {y.coldest.year}, the warmest {t(y.warmest.c)}, their mean {t(y.meanC)}{zone ? ` (USDA zone ${zone})` : ''}{warm ? `, ${warm}` : ''}. The dotted line is the cold floor, {t(floorC)}: 1 night in 100 is colder.</figcaption>
   </figure>
   {#if below}<p class="below" id="lows-below">In {below.n} years, the lowest night fell below {edge(below)}, the lower edge of zone {below.zone}, in {below.k} of them.</p>{/if}
 {/if}

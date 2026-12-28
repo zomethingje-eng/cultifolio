@@ -108,13 +108,16 @@ export function greenhouseLines(o: { from?: string; heldC: number; held: boolean
   return out;
 }
 
+/** Round 432 (an outside review): said after each comparison of light, once: the two figures are not read at one place. */
+const AT_LEAF = (whose: string) => ` ${whose} is at the leaf; the habitat's figure is open sky, above any shade.`;
+
 /** Windowsill: the space's light and hours as mol/m²/day against the habitat's darkest and brightest months; its coldest night against the average coldest night of the year, and the coolest month's average for a room at night. */
 export function windowsillLines(o: { from?: string; ppfd: number | null; hours: number | null; nightC: number | null; room?: boolean; yearLowC: number | null; alike?: Alike | null; land?: number | null; units?: Units; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
   const out: SpaceLine[] = [];
   const dli = o.habitat.map((m) => m.dli).filter((v): v is number => v != null);
   if (o.ppfd != null && o.hours != null && dli.length === 12) {
     const mol = molADay(o.ppfd, o.hours), dark = Math.min(...dli), bright = Math.max(...dli);
-    out.push({ k: 'light', text: `${o.ppfd}\u00a0µmol/m²/s for ${o.hours}\u00a0h is ${mol.toFixed(1)}\u00a0mol/m²/day: ${Math.round((mol / dark) * 100)}% of its darkest month (${dark.toFixed(1)}) and ${Math.round((mol / bright) * 100)}% of its brightest (${bright.toFixed(1)}).` });
+    out.push({ k: 'light', text: `${o.ppfd}\u00a0µmol/m²/s for ${o.hours}\u00a0h is ${mol.toFixed(1)}\u00a0mol/m²/day: ${Math.round((mol / dark) * 100)}% of its darkest month (${dark.toFixed(1)}) and ${Math.round((mol / bright) * 100)}% of its brightest (${bright.toFixed(1)}).${AT_LEAF('Your reading')}` });
   }
   if (o.nightC != null && o.yearLowC != null && !o.room) out.push({ k: 'year', text: `Its coldest night, ${o.temp(o.nightC)}: ${againstYear(o.nightC, o.yearLowC, o, o)}` });
   else if (o.nightC != null && !o.room) out.push(noYearLows(`Its coldest night, ${o.temp(o.nightC)}`, coolestNight(o.habitat), o));
@@ -140,7 +143,7 @@ export function lightsLines(o: { ppfd: number | null; hours: number | null; habi
   const dli = o.habitat.map((m) => m.dli).filter((v): v is number => v != null);
   if (o.ppfd != null && o.hours != null && dli.length === 12) {
     const mol = molADay(o.ppfd, o.hours), dark = Math.min(...dli);
-    out.push({ k: 'lamp', text: `Your lamp, ${o.ppfd}\u00a0µmol/m²/s for ${o.hours}\u00a0h, is ${mol.toFixed(1)}\u00a0mol/m²/day: ${Math.round((mol / dark) * 100)}% of its darkest month (${dark.toFixed(1)}).` });
+    out.push({ k: 'lamp', text: `Your lamp, ${o.ppfd}\u00a0µmol/m²/s for ${o.hours}\u00a0h, is ${mol.toFixed(1)}\u00a0mol/m²/day: ${Math.round((mol / dark) * 100)}% of its darkest month (${dark.toFixed(1)}).${AT_LEAF("Your lamp's light")}` });
   }
   const gap = o.habitat.reduce((a, m) => a + (m.tmax - m.tmin), 0) / o.habitat.length;
   out.push({ k: 'day', text: `Its day length runs ${Math.min(...o.days).toFixed(1)} to ${Math.max(...o.days).toFixed(1)}\u00a0h through the year, and its nights average ${o.dtemp(gap)} cooler than its days.` });

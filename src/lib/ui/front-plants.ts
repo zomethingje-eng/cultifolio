@@ -9,7 +9,7 @@
  */
 /** `acquired`: what the rows are ordered by, never printed: the day acquired, or the day added where that is not known (round 380). */
 export type PreviewPlant = { no: string; name: string; space: string | null; acquired: string | null };
-export type PreviewBatch = { no: string; name: string; sown: number; up: number };
+export type PreviewBatch = { no: string; name: string; sown: number; up: number; /** Round 432: `sown` is pots of spores (`inPots`). */ pots?: boolean };
 export type Preview = {
   plants: number;
   spaces: number;
@@ -28,7 +28,7 @@ export function previewOf(plants: ReadonlyArray<PreviewPlant>, spaces: number, b
   for (const p of byNew) if (picked.length < want && !seen.has(p.name)) { picked.push(p); seen.add(p.name); }
   for (const p of byNew) if (picked.length < want && !picked.includes(p)) picked.push(p);
   const plantRows = picked.map((p) => ({ no: p.no, name: p.name, what: p.space ?? 'no space set' }));
-  const rows = batch ? [...plantRows, { no: batch.no, name: batch.name, what: `${batch.sown} sown, ${batch.up} up` }] : plantRows;
+  const rows = batch ? [...plantRows, { no: batch.no, name: batch.name, what: `${batch.sown} ${batch.pots ? `pot${batch.sown === 1 ? '' : 's'} ` : ''}sown, ${batch.up} up` }] : plantRows;
   return { plants: plants.length, spaces, batches: batches.length, rows };
 }
 
@@ -44,6 +44,6 @@ export async function examplePreview(): Promise<Preview> {
   const of = (k: string) => recs.filter((r) => r.kind === k).map((r) => r.fields as Record<string, unknown>);
   const spaceName = new Map(of('location').map((l) => [l.id as string, l.name as string]));
   const plants = of('accession').filter((a) => a.status === 'growing').map((a) => ({ no: (a.acc ?? a.id) as string, name: a.taxonName as string, space: spaceName.get(a.locationId as string) ?? null, acquired: (a.acquired as string) ?? null }));
-  const batches = of('sowing').filter((s) => s.status === 'active').map((s) => ({ no: (s.no ?? s.id) as string, name: s.taxonName as string, sown: s.count as number, up: Math.max(0, ...events.filter((e) => e.acc === s.id && e.t === 'germinate').map((e) => e.n ?? 0)) }));
+  const batches = of('sowing').filter((s) => s.status === 'active').map((s) => ({ no: (s.no ?? s.id) as string, name: s.taxonName as string, sown: s.count as number, up: Math.max(0, ...events.filter((e) => e.acc === s.id && e.t === 'germinate').map((e) => e.n ?? 0)), pots: s.method === 'spore' }));
   return previewOf(plants, spaceName.size, batches);
 }

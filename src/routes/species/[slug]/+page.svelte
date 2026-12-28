@@ -531,7 +531,11 @@
     onScroll();
     const settled = requestAnimationFrame(onScroll);
     addEventListener('scroll', onScroll, { passive: true });
-    return () => { cancelAnimationFrame(settled); removeEventListener('scroll', onScroll); };
+    // Round 432: and when the page has grown. A page come Back to was marked before its year panel was drawn, the section then
+    // on the screen being one further down, and stayed so until the next scroll.
+    const grown = new ResizeObserver(() => requestAnimationFrame(onScroll));
+    grown.observe(document.body);
+    return () => { cancelAnimationFrame(settled); grown.disconnect(); removeEventListener('scroll', onScroll); };
   });
   // Yours: by the name's slug, or by the reference key, so a suffixed homonym's page lists its own plants (round eighteen, 6).
   /**
@@ -619,8 +623,17 @@
   // An open notes draft with changes is not lost to a related-species tile, a tab-bar tap or a reload without asking: the
   // plant page's guard (round sixty-two; outside review A13). The keyed layout then makes the next species' page afresh.
   const myDirty = () => editingMy && myDraft.trim() !== myOpen.trim();
-  // Back to this page keeps the reader where they left it while its late parts are drawn (round 412).
-  export const snapshot = { capture: () => Math.round(scrollY), restore: holdScroll };
+  // Back to this page keeps the reader where they left it while its late parts are drawn (round 412). Round 432: and the year's
+  // table and its two halves as they were left, each being part of the height above the place. A tab's older snapshot is the number alone.
+  let yearKept = $state({ table: false, halves: false });
+  export const snapshot = {
+    capture: () => ({ y: Math.round(scrollY), ...yearKept }),
+    restore: (was: number | { y: number; table: boolean; halves: boolean }) => {
+      const { y, table, halves } = typeof was === 'number' ? { y: was, table: false, halves: false } : was;
+      yearKept = { table, halves };
+      holdScroll(y, table || halves);
+    }
+  };
   beforeNavigate(() => releaseScroll());
   beforeNavigate((nav) => {
     if (!myDirty() || nav.type === 'leave' || nav.willUnload) return;
@@ -1014,7 +1027,7 @@
   <!-- Round 270 (UX-5 4.3): from 900 px two columns: at the left the photograph, the name card, the six, the compare row
        and an index of the sections; at the right the brief and the sections. Under 900 px one column, as before. -->
   {#snippet addOne()}<a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}><span class="addw"><span>{collection.ready && mine.length ? 'Add another' : 'Add one to my plants'}</span></span></a>{/snippet}
-  {#snippet sow()}<a class="btn" href="/propagation/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/propagation/new?${addQuery}`)}>Sow seed</a><!-- leads out of the example first (round sixty-nine; triage-68 X7; S-C4) -->{/snippet}
+  {#snippet sow()}{@const to = `/propagation/new?${addQuery}${data.spore ? '&method=spore' : ''}`}<a class="btn" href={to} onclick={(e) => addLeavesExample(e, to)}>{data.spore ? 'Sow spores' : 'Sow seed'}</a><!-- leads out of the example first (round sixty-nine; triage-68 X7; S-C4) -->{/snippet}
   {#snippet verbs(sowFirst: boolean)}
     <span class="acts2">
       {#if sowFirst}{@render sow()}{/if}
@@ -1109,7 +1122,7 @@
     {#if glance}
       <!-- Round 265 (UX-3's round 109, item 2): one row under the units switch, every width, to Cultivation. Round 269 (UX-5 4.1,
            point 5): its own component, and on a phone before the brief (board 27). -->
-      <div class="cmpw"><SetBeside climate={okClimate()} units={u} slug={d.slug} plants={mine} growing={growingN} plantsHref="/plants?q={encodeURIComponent(d.name.scientific)}" /></div>
+      <div class="cmpw"><SetBeside climate={okClimate()} units={u} slug={d.slug} plants={mine} growing={growingN} flora={!!data.briefRows?.includes('ls-eflora-habitat')} plantsHref="/plants?q={encodeURIComponent(d.name.scientific)}" /></div>
     {/if}
   {/if}
   <!-- Round 270 (UX-5 4.3): the desktop's index of the sections, each row a link with its one fact at the right (indexFacts
@@ -1247,7 +1260,7 @@
     <!-- The habitat's hardiness, its two scales beside "neither is a tested hardiness of the plant"; the grower's own place
          against the cold floor under it (round fifty, 3; under the figures until round 106). -->
     {#if coldDrawn}<Fold id="s-cold" hid="hard-t" hclass="hsec" line={lines.cold} anchors={['hardiness', 'rhs-night', 'zone-why']}>{#snippet heading()}How cold it gets{/snippet}
-        <Hardiness heading={false} alike={d.climate.alike ?? null} land={d.climate.landFraction ?? null} records={d.climate.records} hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} cells={d.climate.status === 'ok' ? d.climate.cells : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />{#if data.coldLine}<div class="spotcold" data-units={u}>{@html data.coldLine}</div>{/if}
+        <Hardiness heading={false} food={!!data.food} alike={d.climate.alike ?? null} land={d.climate.landFraction ?? null} records={d.climate.records} hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} cells={d.climate.status === 'ok' ? d.climate.cells : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />{#if data.coldLine}<div class="spotcold" data-units={u}>{@html data.coldLine}</div>{/if}
     </Fold>{/if}
     {#if placeLine}
       <a class="placeline" href={placeLine.href}>{placeLine.text}<span class="chev">›</span></a>
@@ -1280,7 +1293,7 @@
     {#if coarse}<p class="notice small" id="coarse-records">{coarseSentence(coarse, d.climate.records)} <a class="help" href="/about/how#coarse">The rule</a>.</p>{/if}<!-- round 108 -->
     {#if few}<p class="notice small" id="few-records">{fewRecordsSentence(few, kewArea)} <a class="help" href="/about/how#few">The rule</a>.</p>{/if}{#if data.food}<p class="notice small" id="food-note">{data.food} <a class="help" href="/about/how#food">The rule</a>.</p>{/if}<!-- linked to its rule, as the other notices are (round eighty-six; review P's P11) -->
     <!-- Round 118 (SPECIES 19): the year panel, three charts and four thin rows on one month axis, Chart | Table, the halves. -->
-    <Late name="YearPanel" props={() => ({ months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, lat: okClimate().at.lat, shift: myShift, ask: askSide, own: ownMonths, floorC: okClimate().extremes?.minP01 ?? null, yearLowC: meanOfLows(okClimate().extremes?.lows), alike: okClimate().alike ?? null, land: okClimate().landFraction ?? null, annualMm: okClimate().annualRain?.p50 ?? null, high: rainHigh, records: okClimate().records, units: u, year: sheet.year ?? null, dossierKey: d.key, name: d.name.scientific, src: `CHELSA V2.1, 1981–2010; ${count(okClimate().cells)} ${coarse ? 'areas' : 'cells'}`, plants: mine, slug: d.slug, busFrom })} />
+    <Late name="YearPanel" props={() => ({ months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, lat: okClimate().at.lat, shift: myShift, ask: askSide, own: ownMonths, floorC: okClimate().extremes?.minP01 ?? null, yearLowC: meanOfLows(okClimate().extremes?.lows), alike: okClimate().alike ?? null, land: okClimate().landFraction ?? null, annualMm: okClimate().annualRain?.p50 ?? null, high: rainHigh, records: okClimate().records, units: u, year: sheet.year ?? null, dossierKey: d.key, name: d.name.scientific, src: `CHELSA V2.1, 1981–2010; ${count(okClimate().cells)} ${coarse ? 'areas' : 'cells'}`, plants: mine, slug: d.slug, busFrom, table: yearKept.table, halvesOpen: yearKept.halves, keep: (o: Partial<typeof yearKept>) => { yearKept = { ...yearKept, ...o }; } })} />
     {#if glance && sheet.year}
       <!-- One line on whose months are shown (round 158). -->
       <p class="small muted yhemi" id="year-hemi">{#if !sheet.year.shiftable}The habitat's own months: it lies too near the equator, or its warmth changes too little, for them to be moved to your hemisphere.{:else if askSide}The habitat's own months ({sheet.year.south ? 'southern' : 'northern'} hemisphere){ownMonths ? ', as you last chose. "My months" above asks which hemisphere you grow in.' : '.'}{#if !ownMonths}{' '}<HemiChoice />{/if}{:else}{myShift && ownMonths ? `The habitat's own months (${sheet.year.south ? 'southern' : 'northern'} hemisphere), as you last chose. "My months" above moves the charts six months, into yours.` : myShift ? 'Your hemisphere is not the habitat\'s, so the charts are moved six months, into yours. "Its months" above shows the habitat\'s own, and "Show in my months" turned off does so in the folded chart.' : 'Your hemisphere is the habitat\'s, so its months are yours.'}{' '}{#if readerFrom === 'site'}Your hemisphere from your location.{:else if readerFrom === 'cookie'}Your hemisphere as this device keeps it.{:else if readerFrom === 'places'}Your hemisphere from your spaces.{:else}<HemiChoice />{/if}{/if}</p>
@@ -1327,7 +1340,7 @@
       <div class="whybody">
       {#if coarse}Each figure is the median across the {count(d.climate.cells)} areas of the {count(d.climate.records)} wild spots placed only to within {coarse.km}&nbsp;km, each area the mean of the land <Term k="cell">cells</Term> around it, with the <Term k="range">10th–90th percentile span</Term> across those areas under it where it differs. No cold floor or other daily extreme is derived from such spots. The typical area, near {d.climate.at.lat}, {d.climate.at.lon}, is the one whose coldest month is nearest the median.
       {:else}Each figure is the median across the {count(d.climate.cells)} grid <Term k="cell">cells</Term> {#if d.climate.seaCells}on land that hold in-range records ({count(d.climate.records)} wild spots in those cells; {d.climate.seaCells} more {d.climate.seaCells === 1 ? 'cell holds' : 'cells hold'} records but no land by the elevation layer, so those records sit at sea and the {d.climate.seaCells === 1 ? 'cell is' : 'cells are'} left out){:else}holding the {count(d.climate.records)} wild spots{/if}, with the <Term k="range">10th–90th percentile span</Term> across those cells under it where it differs. A dash is a month one or more of those cells has no figure for in the grid (a variable CHELSA does not carry there), so no median is taken rather than one over fewer cells. Extremes and elevation were read at <Term k="typicalSpot">a typical spot in the range</Term>, {d.occurrences.pointsRounded ? 'rounded to 0.1°' : `cell ${d.climate.cell}`} ({d.climate.at.lat}, {d.climate.at.lon}).{@const spot = chosenOf(d)}{#if spot}{' '}{chosenWords(spot)}{/if}{#if d.climate.readInPart}{' '}{IN_PART}{:else if d.occurrences.part === 'sample'}{' '}{ONE_IN_FORTY}{/if}{/if}
-      {#if d.climate.extremes}Over {d.climate.extremes.years} years there: absolute minimum {temp(d.climate.extremes.minAbs, u, 1)}{lowTail(d.climate.records, isPartSea(d.climate.landFraction))}, 1st-percentile night {temp(d.climate.extremes.minP01, u, 1)}, 99th-percentile day {temp(d.climate.extremes.maxP99, u, 1)}.{/if}{#if u === 'us'}{' '}Shown in Fahrenheit and inches. The sources measure in °C and mm.{/if}
+      {#if d.climate.extremes}Over {d.climate.extremes.years} years there: absolute minimum {temp(d.climate.extremes.minAbs, u, 1)}{lowTail(d.climate.records, isPartSea(d.climate.landFraction))}, 1st-percentile night {temp(d.climate.extremes.minP01, u, 1)}{lowTail(null, isPartSea(d.climate.landFraction))}, 99th-percentile day {temp(d.climate.extremes.maxP99, u, 1)}.{/if}{#if u === 'us'}{' '}Shown in Fahrenheit and inches. The sources measure in °C and mm.{/if}
       Each small chart under the year is scaled to this species, from its lowest figure to its highest (10th to 90th percentile included), and never tighter than {SPAN_WORDS}. The two ends of its scale are printed at its right edge.
       Normals: {srcWords(d.climate.src.normals)}. Across the range: {srcWords(rangeWords(d.climate.src.envelope))}.{#if d.climate.src.extremes}{' '}Extremes: {srcWords(d.climate.src.extremes)}.{/if}{#if d.climate.src.elevation}{' '}Elevation: {srcWords(d.climate.src.elevation, u)}.{/if}
       </div>
@@ -1394,7 +1407,8 @@
         {#if d.distribution.introduced.length}<div class="wide" id="introduced"><b>Introduced in</b>{d.distribution.introduced.slice(0, FOLD_AT).map((r) => unitName(r.name)).join(', ')}{#if d.distribution.introduced.length > FOLD_AT}<span class="foldrest" hidden={!listsOpen.introduced}>, {d.distribution.introduced.slice(FOLD_AT).map((r) => unitName(r.name)).join(', ')}</span>{/if}{@render more('introduced', d.distribution.introduced.length)}<span class="small muted">{' · '}WCVP, RBG Kew</span></div>{/if}{#if data.wildRows}{@html data.wildRows}{/if}
       </div>
       <!-- When wild plants were seen in flower, by month (round eighty-seven, stage 2; the links agent's section). -->
-      <div class="wgflower"><Flowering dossier={d} {readerLat} published={data.flowerRows ?? ''} /></div>
+      <!-- Round 432: none on a plant that bears spores, where a count of none in flower would be read as a finding. -->
+      {#if !data.spore}<div class="wgflower"><Flowering dossier={d} {readerLat} published={data.flowerRows ?? ''} /></div>{/if}
   {#if unchecked && data.heldUnder?.length}
     <!-- A page that reads no key because GBIF files its names under other pages of the reference (round eighty): those pages, linked. -->
     <p class="small muted" id="kew-held-under">GBIF's records under this species' names are on {#each data.heldUnder as h, i}{i ? (i === data.heldUnder.length - 1 ? ' and ' : ', ') : ''}<a href="/species/{h.slug}"><i>{h.name}</i></a>{/each}'s page{data.heldUnder.length === 1 ? '' : 's'}, where GBIF's backbone files them. <a class="help" href="/about/how#no-gbif-key">How</a>.</p>

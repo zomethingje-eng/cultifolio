@@ -7,26 +7,27 @@
  * touch, wheel, key or press, at a scroll that is not its own, when the page is left, and after three seconds. Round 422: Safari's
  * engine still moves the page by itself as a part is drawn above, and the hold took that for the reader's and let go, 910 px too far down.
  * The two are told apart by what is in view: the browser's move keeps it where it stood, a reader's moves it.
+ * Round 432: a page the server drew is held too where a part of it is about to open again (`opens`). And three places are
+ * looked at, not the middle alone: the panels' waiting box stood there, was replaced as they came, and the hold let go.
  */
 let letGo: (() => void) | null = null;
 export const releaseScroll = (): void => letGo?.();
 
-export function holdScroll(y: number): void {
+export function holdScroll(y: number, opens = false): void {
   letGo?.();
-  if (!(y > 0) || document.querySelector('.late-in')) return; // drawn by the server: every part is there already
+  if (!(y > 0) || (!opens && document.querySelector('.late-in'))) return; // drawn by the server: every part is there already
   const root = document.documentElement;
-  // What stood in the middle of the window when the page was last held, and where.
-  let seen: Element | null = null, at = 0;
+  // What stood at three heights of the window when the page was last held, and where.
+  let seen: Array<[Element, number]> = [];
   const put = () => {
     if (Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: 'instant' });
-    seen = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-    at = seen?.getBoundingClientRect().top ?? 0;
+    seen = [0.3, 0.5, 0.8].flatMap((h) => { const e = document.elementFromPoint(innerWidth / 2, innerHeight * h); return e ? [[e, e.getBoundingClientRect().top] as [Element, number]] : []; });
   };
-  // A page still too short for the place is at its own end; any other scroll away is somebody's, unless what is
+  // A page still too short for the place is at its own end; any other scroll away is somebody's, unless something
   // in view did not move.
   const moved = () => {
     if (Math.abs(scrollY - y) <= 1 || scrollY >= root.scrollHeight - innerHeight - 2) return;
-    if (seen?.isConnected && Math.abs(seen.getBoundingClientRect().top - at) <= 1) put();
+    if (seen.some(([e, at]) => e.isConnected && Math.abs(e.getBoundingClientRect().top - at) <= 1)) put();
     else stop();
   };
   const kinds = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;

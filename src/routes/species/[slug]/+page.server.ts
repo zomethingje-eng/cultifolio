@@ -38,6 +38,7 @@ import { drawOnce } from '$lib/server/drawn';
 import { getRedList } from '$lib/server/redlist';
 import { getLists } from '$lib/server/lists';
 import { listSpots } from '$dossier/lists';
+import { isSporePlant } from '$core/spore-plant';
 import { rangeNamedByCode } from '$dossier/tdwg';
 // Round 299: the server's renderer for the page's late parts (the year section), set when this module loads.
 import '$lib/server/late-ssr';
@@ -420,7 +421,9 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   const photo = groundPhotoOf(d);
   // Round 315: the page says which sections it draws by the rule its `{#if}` reads, so a fact whose section is not drawn
   // is drawn nowhere and the closed list says why (lists.ts, `noHomeWords`).
-  const spot = listSpots(lists, { lifeform: d.distribution.kew?.lifeform?.trim() || null, wildPhoto: !!photo, homes: { cold: coldSectionDrawn(d.climate), flower: fewFlowering(d) } });
+  // Round 432: a plant that bears spores is given no flowering time, and no line that says why none is shown.
+  const spore = isSporePlant(d.name.family), shownLists = spore ? lists.map((s) => s && { ...s, cards: s.cards.filter((c) => c.section !== 'flower') }) : lists;
+  const spot = listSpots(shownLists, { lifeform: d.distribution.kew?.lifeform?.trim() || null, wildPhoto: !!photo, homes: { cold: coldSectionDrawn(d.climate), flower: fewFlowering(d) } });
   const listRows = { what: spot.what, wild: spot.wild };
   // Round 427: the English names GBIF holds under an older name of the plant, with that name, among the names' sources.
   const commonNames = shownNames(names, d.slug);
@@ -454,6 +457,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     /** Round 427 (the reviewer's reply 131): why a plant extinct in the wild has no climate; and, over a climate, that the plant is a food by GRIN. */
     ...(wildWhy ? { wildWhy } : {}),
     ...(food ? { food } : {}),
+    ...(spore ? { spore: true as const } : {}),
     /** Round 395: how many the source counts in cultivation, a fact of The record; null where the index holds no
      *  count (the species list does not count every species, and none is never said of it). */
     grown: me?.grown ? [`${me.grown.toLocaleString('en-GB')} observation${me.grown === 1 ? '' : 's'}`, `marked captive or cultivated on iNaturalist, counted ${GROWN_DAY}`] : null,

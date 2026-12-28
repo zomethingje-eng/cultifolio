@@ -28,7 +28,7 @@
   import { settlePlaces } from '$lib/ui/places-pending';
   import LocationPicker from '$lib/ui/LocationPicker.svelte';
   import { slugify, speciesSlug } from '$core/names';
-  import { EVENT_LABEL, PROP_METHODS, kindOf, type PropMethod, type Provenance } from '$lib/db/types';
+  import { EVENT_LABEL, PROP_METHODS, inPots, kindOf, type PropMethod, type Provenance } from '$lib/db/types';
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { entriesFor } from '$lib/ui/index.svelte';
   import type { IndexEntry } from '$lib/server/dossiers';
@@ -83,14 +83,16 @@
   const crossFrom = $derived(s?.cross ? crossOf(collection.event(s.cross)) : null);
   const stockOf = $derived(s?.method === 'graft' ? linkId(s.stockAcc) : null);
   /** Each count with what was in the pot that day, and the losses by what the grower said caused them (round eighty-seven, F5). */
-  const checkpoints = $derived(s ? checkpointsOf(events, s.count) : []);
+  /** Round 432: spores, whose count is the pots sown: no share of them, and more young plants than pots. */
+  const pots = $derived(inPots(s?.method));
+  const checkpoints = $derived(s ? checkpointsOf(events, pots ? null : s.count) : []);
   const causes = $derived(lossesByCause(events));
   const today = () => localDate();
   // A batch of cuttings is not sown and does not germinate: the verbs and the count's name follow the method
   // (round twenty-three, 15). The record kinds and event types underneath are unchanged.
   const upWord = $derived(m.veg ? 'struck' : 'up');
-  const countFirst = $derived(m.veg ? 'Count what has struck first' : 'Count the seedlings first');
-  const eventLabel = (t: string) => (t === 'germinate' ? (m.veg ? 'Struck count' : 'Germination count') : (EVENT_LABEL[t as keyof typeof EVENT_LABEL] ?? t));
+  const countFirst = $derived(m.veg ? 'Count what has struck first' : pots ? 'Count the young plants first' : 'Count the seedlings first');
+  const eventLabel = (t: string) => (t === 'germinate' ? (m.veg ? 'Struck count' : pots ? 'Young plants counted' : 'Germination count') : (EVENT_LABEL[t as keyof typeof EVENT_LABEL] ?? t));
   let idx = $state<IndexEntry | undefined>(undefined);
   let thumbFailed = $state(false);
   $effect(() => {
@@ -167,7 +169,7 @@
     const n = gTotal; // whole seedlings: 2.5 is 2, as on the Add form (round fifty-eight; the grower review)
     // The same checks on the total in either mode; in "In the pot now" the sentence shows the sum it judged.
     const said = gmode === 'now' ? `${gNow} in the pot, ${gOut.potted} potted up and ${gOut.lost} lost make ${n} ${upWord},` : `${n} is`;
-    gmsg = dateProblem(gd, 'count') ?? (n > s.count ? `${said} more than the ${s.count} that went in; edit the batch if the count was wrong.` : n < st.germinated ? (gmode === 'now' ? `${said} fewer than the ${st.germinated} already counted; record what died or went missing as losses first.` : `${n} is fewer than the ${st.germinated} already counted; the count is the total ${upWord} so far, so record losses instead.`) : '');
+    gmsg = dateProblem(gd, 'count') ?? (n > s.count && !pots ? `${said} more than the ${s.count} that went in; edit the batch if the count was wrong.` : n < st.germinated ? (gmode === 'now' ? `${said} fewer than the ${st.germinated} already counted; record what died or went missing as losses first.` : `${n} is fewer than the ${st.germinated} already counted; the count is the total ${upWord} so far, so record losses instead.`) : '');
     if (gmsg) return;
     countBusy = true;
     try {
@@ -311,7 +313,7 @@
       if (first && sown > first) return `The ${m.veg ? 'start' : 'sowing'} date ${sown} is after the batch's first log entry on ${first}.`;
     }
     const count = Math.max(1, Number(f.count) || s.count);
-    if (count !== s.count && count < st.germinated) return `${count} started is fewer than the ${st.germinated} already counted ${upWord}.`;
+    if (count !== s.count && !inPots(f.method) && count < st.germinated) return `${count} started is fewer than the ${st.germinated} already counted ${upWord}.`;
     return '';
   };
   /** A Save under way: a second press writes nothing (round sixty-seven; triage-66 R11). */
@@ -421,7 +423,7 @@
         {#if parent}{' '}from <a class="mono" href={plantHref(parent)}>{accNo(parent)}</a>{:else if s.sourceFrom}{' '}from {s.sourceFrom}{/if}{#if !m.veg && s.fieldNumber}{' · '}<span class="fnchip">{s.fieldNumber}</span>{/if}{#if !m.veg && s.sourceRef}{' · lot '}{s.sourceRef}{/if}
         {#if crossFrom}{' · '}<span id="batch-cross">seed from the cross <PlantRef id={crossFrom.seed} short /> × <PlantRef id={crossFrom.pollen} short />{crossFrom.d ? `, ${crossFrom.d}` : ''}</span>{:else if s.cross && collection.isRemoved('event', s.cross)}{' · '}<span id="batch-cross">from a cross: the line it came from was removed <button class="linkish" type="button" id="batch-cross-back" onclick={() => void collection.restore('event', s.cross!)}>Bring the line back</button></span>{:else if s.cross}{' · '}<span id="batch-cross">from a cross whose line is not on this device</span>{/if}
         {#if stockOf}{' · '}on stock <PlantRef id={stockOf} short />{/if}
-        {#if !m.veg}{' · '}{s.provenance === 'wild' ? 'wild-collected seed' : s.provenance === 'f1' ? 'seed from F1 plants in cultivation' : s.provenance === 'fn' ? 'seed from cultivated plants' : 'seed provenance not stated'}{/if}
+        {#if !m.veg}{' · '}{@const w = pots ? 'spores' : 'seed'}{s.provenance === 'wild' ? `wild-collected ${w}` : s.provenance === 'f1' ? `${w} from F1 plants in cultivation` : s.provenance === 'fn' ? `${w} from cultivated plants` : `${pots ? 'spore' : 'seed'} provenance not stated`}{/if}
       </p>
       <div class="pills">
         <span class="pill {s.status === 'active' ? 'a' : s.status === 'failed' ? 'b' : ''}">{s.status === 'active' ? 'in progress' : s.status}</span>
@@ -458,10 +460,10 @@
       <label><span>Date</span><input id="se-date" type="date" bind:value={f.sown} /></label>
       <label><span>Started</span><input id="se-count" type="number" inputmode="numeric" min="1" bind:value={f.count} /></label>
       {#if !(PROP_METHODS.find((x) => x.k === f.method) ?? m).veg}
-        <label><span>Seed from</span><input id="se-from" type="text" bind:value={f.sourceFrom} /></label>
+        <label><span>{inPots(f.method) ? 'Spores' : 'Seed'} from</span><input id="se-from" type="text" bind:value={f.sourceFrom} /></label>
         <label><span>Field number</span><input id="se-fn" type="text" bind:value={f.fieldNumber} placeholder="e.g. KK 1462" /></label>
         <label><span>Lot</span><input id="se-ref" type="text" bind:value={f.sourceRef} placeholder="the seller's or the exchange's lot number" /></label>
-        <label><span>Seed provenance</span><select id="se-prov" bind:value={f.provenance}>{#if !['unknown', 'wild', 'f1', 'fn', 'veg'].includes(f.provenance)}<option value={f.provenance}>{f.provenance} (a word this version of the app does not know)</option>{/if}<option value="unknown">Not stated</option><option value="wild">Wild-collected seed (plants raised will be F1)</option><option value="f1">Seed from F1 plants in cultivation (plants raised will be Fn)</option><option value="fn">Seed from cultivated plants (Fn)</option></select></label>
+        <label><span>{inPots(f.method) ? 'Spores' : 'Seed'} provenance</span><select id="se-prov" bind:value={f.provenance}>{#if !['unknown', 'wild', 'f1', 'fn', 'veg'].includes(f.provenance)}<option value={f.provenance}>{f.provenance} (a word this version of the app does not know)</option>{/if}<option value="unknown">Not stated</option><option value="wild">Wild-collected {inPots(f.method) ? 'spores' : 'seed'} (plants raised will be F1)</option><option value="f1">{inPots(f.method) ? 'Spores' : 'Seed'} from F1 plants in cultivation (plants raised will be Fn)</option><option value="fn">{inPots(f.method) ? 'Spores' : 'Seed'} from cultivated plants (Fn)</option></select></label>
       {/if}
       <label><span>Medium</span><input id="se-medium" type="text" bind:value={f.medium} /></label>
       <label><span>Container</span><input id="se-container" type="text" bind:value={f.container} /></label>
@@ -479,14 +481,14 @@
   <Parked kind="sowing" id={id} />
   <div class="cards">
     <div class="card"><div class="lab">Day</div><div class="val">{st.days}</div><div class="sub">since {s.sown}</div></div>
-    <div class="card"><div class="lab">{m.veg ? 'Struck' : 'Germinated'}</div><div class="val">{st.germinated}<span class="u">{' / '}{s.count}</span></div><div class="gauge"><i style="width: {Math.min(100, (st.rate ?? 0) * 100)}%"></i></div><div class="sub">{pct(st.rate)}{#if st.daysToFirst != null}{' · '}first at day {st.daysToFirst}{/if}</div></div>
+    <div class="card"><div class="lab">{m.veg ? 'Struck' : pots ? 'Young plants up' : 'Germinated'}</div><div class="val">{st.germinated}{#if !pots}<span class="u">{' / '}{s.count}</span>{/if}</div>{#if !pots}<div class="gauge"><i style="width: {Math.min(100, (st.rate ?? 0) * 100)}%"></i></div>{/if}<div class="sub">{pots ? `from ${plural(s.count, 'pot', 'pots')}` : pct(st.rate)}{#if st.daysToFirst != null}{' · '}first at day {st.daysToFirst}{/if}</div></div>
     <div class="card"><div class="lab">Potted up</div><div class="val">{st.potted}</div><div class="sub">{raised.length ? `${raised.length} numbered plant${raised.length === 1 ? '' : 's'}` : 'none yet'}</div></div>
     <div class="card"><div class="lab">{m.veg ? 'Struck, not yet potted' : 'Still in the pot'}</div>{#if !events.some((e) => e.t === 'germinate') && !st.potted && !st.lost}<div class="val">–</div><div class="sub">not counted yet</div>{:else}<div class="val">{st.remaining}</div><div class="sub">{st.lost ? `${st.lost} lost` : 'no losses recorded'}</div>{/if}</div>
   </div>
 
   {#if st.overdrawn}
     <!-- Two devices that potted or counted losses from the same pot offline merge to more out than came up: said, not clamped to zero (round fifty-two, 3). -->
-    <div class="notice err" id="overdrawn">{st.potted + st.lost} potted or lost against {st.germinated} counted up: {st.overdrawn} more than the pot held. Two devices may have potted the same seedlings while apart, or a count was missed; correct the count, or remove the line that is wrong.</div>
+    <div class="notice err" id="overdrawn">{st.potted + st.lost} potted or lost against {st.germinated} counted up: {st.overdrawn} more than the pot held. Two devices may have potted the same {pots ? 'young plants' : 'seedlings'} while apart, or a count was missed; correct the count, or remove the line that is wrong.</div>
   {/if}
   {#if potted.length}
     <!-- New pots want labels: the notice opens the labels page with just these plants picked (round fifty-eight; the grower review). -->
@@ -498,7 +500,7 @@
   {:else}
   <div class="acts3">
     <form class="cult act" onsubmit={count}>
-      <div class="sum">{m.veg ? 'Count what has struck' : 'Count seedlings'} <span class="hint">{gmode === 'now' ? 'what is in the pot now' : `the total ${upWord} so far`}</span></div>
+      <div class="sum">{m.veg ? 'Count what has struck' : pots ? 'Count young plants' : 'Count seedlings'} <span class="hint">{gmode === 'now' ? 'what is in the pot now' : `the total ${upWord} so far`}</span></div>
       <div class="fields">
         <!-- What the figure means, chosen by the grower; the log still records the total (round fifty-eight; the grower review). The one toggle group (round fifty-eight; the accessibility review). -->
         <ToggleGroup label="What the figure counts" options={[{ value: 'total', label: `Total ${upWord} so far`, id: 'g-mode-total' }, { value: 'now', label: 'In the pot now', id: 'g-mode-now' }]} value={gmode} onchange={setCountMode} />
@@ -537,7 +539,7 @@
           <div class="end"><button class="btn" type="button" onclick={() => (potting = false)}>Cancel</button><button class="btn pri" type="submit" disabled={pottingBusy}>Pot up {Math.floor(numberOrNull(pn) ?? 0) || ''}</button></div>
         </form>
       {:else}
-        <div class="fields"><p class="small muted" style="margin: 0">{st.remaining ? `${st.remaining} in the pot. ` : ''}The batch becomes their provenance: {m.veg ? 'the parent plant and the method' : 'seed source, lot and the right provenance class'} carry to every plant.</p><div class="end"><button class="btn pri" disabled={st.remaining < 1} title={st.remaining < 1 ? countFirst : undefined} onclick={() => { potting = true; pmsg = ''; pn = 1; ploc = s.locationId ?? null; }}>Pot up…</button></div></div>
+        <div class="fields"><p class="small muted" style="margin: 0">{st.remaining ? `${st.remaining} in the pot. ` : ''}The batch becomes their provenance: {m.veg ? 'the parent plant and the method' : `${pots ? 'spore' : 'seed'} source, lot and the right provenance class`} carry to every plant.</p><div class="end"><button class="btn pri" disabled={st.remaining < 1} title={st.remaining < 1 ? countFirst : undefined} onclick={() => { potting = true; pmsg = ''; pn = 1; ploc = s.locationId ?? null; }}>Pot up…</button></div></div>
       {/if}
     </div>
   </div>
@@ -548,10 +550,10 @@
     <div class="secrule" id="checkpoints"><h2>Checkpoints</h2><div class="line"></div><span class="n">{checkpoints.length}</span></div>
     <table class="cp">
       <caption class="sr">Each count recorded, with what was in the pot that day</caption>
-      <thead><tr><th scope="col">Date</th><th scope="col">Day</th><th scope="col">{m.veg ? 'Struck so far' : 'Up so far'}</th><th scope="col">Of {s.count}</th><th scope="col">Potted by then</th><th scope="col">Lost by then</th><th scope="col">Alive in the pot</th></tr></thead>
+      <thead><tr><th scope="col">Date</th><th scope="col">Day</th><th scope="col">{m.veg ? 'Struck so far' : 'Up so far'}</th>{#if !pots}<th scope="col">Of {s.count}</th>{/if}<th scope="col">Potted by then</th><th scope="col">Lost by then</th><th scope="col">Alive in the pot</th></tr></thead>
       <tbody>
         {#each checkpoints as c (c.id)}
-          <tr><th scope="row" data-l="Date">{c.d}</th><td data-l="Day">{s.sown && c.d >= s.sown ? Math.round((Date.parse(c.d) - Date.parse(s.sown)) / 86_400_000) : '–'}</td><td data-l={m.veg ? 'Struck so far' : 'Up so far'}>{c.up}</td><td data-l="Of {s.count}">{c.pct == null ? '–' : `${c.pct}%`}</td><td data-l="Potted by then">{c.potted}</td><td data-l="Lost by then">{c.lost}</td><td data-l="Alive in the pot">{c.alive}</td></tr>
+          <tr><th scope="row" data-l="Date">{c.d}</th><td data-l="Day">{s.sown && c.d >= s.sown ? Math.round((Date.parse(c.d) - Date.parse(s.sown)) / 86_400_000) : '–'}</td><td data-l={m.veg ? 'Struck so far' : 'Up so far'}>{c.up}</td>{#if !pots}<td data-l="Of {s.count}">{c.pct == null ? '–' : `${c.pct}%`}</td>{/if}<td data-l="Potted by then">{c.potted}</td><td data-l="Lost by then">{c.lost}</td><td data-l="Alive in the pot">{c.alive}</td></tr>
         {/each}
       </tbody>
     </table>
@@ -636,9 +638,9 @@
     <div class="wide"><ReplacedNotes kind="sowing" id={s.id} /></div>
   </div>
   <!-- Round 189 (65.1, 65.26): losses asked about only when the batch is given up or has lost half or more of those up; one card at a time, the loss first, then potted up, then the first germination. -->
-  {#if lossAsk}<LossOffer id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report?kind=loss" recorded={s.status === 'failed' ? `given up, ${st.lost} of ${s.count} lost` : `${st.lost} of ${s.count} lost`} />{/if}
+  {#if lossAsk}<LossOffer id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report?kind=loss" recorded={`${s.status === 'failed' ? 'given up, ' : ''}${st.lost}${pots ? '' : ` of ${s.count}`} lost`} />{/if}
   <PlantReportLine id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report" loss={s.status === 'failed'} />
-  <MomentOffer id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report" moments={batchMoments({ veg: m.veg, failed: s.status === 'failed', germinated: st.germinated, potted: st.potted, restored: restoredWithin(), lossAsked: lossAsk && !lossAnswered(collection.settingRecord(`report-${s.id}`)) })} />
+  <MomentOffer id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report" moments={batchMoments({ veg: m.veg, pots, failed: s.status === 'failed', germinated: st.germinated, potted: st.potted, restored: restoredWithin(), lossAsked: lossAsk && !lossAnswered(collection.settingRecord(`report-${s.id}`)) })} />
   <!-- Round 142 (GROWERS 38): a grower's report from this batch's record; after its losses, a loss report. -->
   <p class="small" id="batch-report"><a href="/propagation/{encodeURIComponent(s.id)}/report{s.status === 'failed' ? '?kind=loss' : ''}" class="hit">{s.status === 'failed' ? 'Write up what happened' : "Write a grower's report on this batch"} ›</a></p>
 

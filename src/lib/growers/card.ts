@@ -9,7 +9,7 @@ import { CAUSES, SETTINGS, WATERS, SUNS } from './report-terms';
 import { MEASURES } from '$lib/db/types';
 
 const SETTING_SHORT: Record<string, string> = { outdoors: 'outdoors', greenhouse: 'greenhouse', coldframe: 'cold frame', windowsill: 'windowsill', lights: 'under lights', indoors: 'indoors', seasons: 'indoors in winter, outside in summer' };
-const RAISED_SHORT: Record<string, string> = { seed: 'from seed', cutting: 'from a cutting', offset: 'from an offset', division: 'from a division', graft: 'grafted', bought: 'bought as a plant' };
+const RAISED_SHORT: Record<string, string> = { seed: 'from seed', spore: 'from spores', cutting: 'from a cutting', offset: 'from an offset', division: 'from a division', graft: 'grafted', bought: 'bought as a plant' };
 const STEP: Record<string, string> = { all: 'all mineral', most: 'mostly mineral', half: 'half mineral', some: 'some mineral', none: 'no mineral' };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -28,7 +28,7 @@ export function ageWords(months: number): string {
 }
 
 /** Round 406: `since` said as what it is: a plant's month of acquisition, a batch's of sowing or starting; "since" where an older report from memory was asked no more than that. */
-const began = (r: Report) => (r.subject === 'plant' ? (r.basis === 'memory' && r.format < 4 ? 'since' : 'acquired') : r.raised === 'seed' ? 'sown' : 'started');
+const began = (r: Report) => (r.subject === 'plant' ? (r.basis === 'memory' && r.format < 4 ? 'since' : 'acquired') : r.raised === 'seed' || r.raised === 'spore' ? 'sown' : 'started');
 export const sinceWords = (r: Report): string | null => (r.since ? `${began(r)} ${mon(r.since)}` : null);
 
 /**

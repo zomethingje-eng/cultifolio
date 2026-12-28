@@ -291,8 +291,8 @@
   let addWays = $state<{ C: WayRowsT; waysFor: typeof import('$lib/ui/grow/ways').waysFor } | null>(null);
   /** The species the page is about, for the "+" (round 184, 68.11): its name and GBIF key, on a species page only. */
   const pageSpecies = $derived.by(() => {
-    const d = page.route.id === '/species/[slug]' ? (page.data as { d?: { name?: { scientific?: string }; ids?: { gbif?: number | null } } }).d : undefined;
-    return d?.name?.scientific ? { name: d.name.scientific, gbif: d.ids?.gbif ?? null } : null;
+    const d = page.route.id === '/species/[slug]' ? (page.data as { d?: { name?: { scientific?: string }; ids?: { gbif?: number | null } }; spore?: true }) : undefined, n = d?.d;
+    return n?.name?.scientific ? { name: n.name.scientific, gbif: n.ids?.gbif ?? null, spore: d?.spore } : null;
   });
   const addHref = $derived(adds.path === '/plants/new' && pageSpecies ? `/plants/new?species=${encodeURIComponent(pageSpecies.name)}${pageSpecies.gbif != null ? `&key=${pageSpecies.gbif}` : ''}` : adds.href);
   let addOpen = $state(false);

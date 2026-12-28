@@ -19,7 +19,8 @@
   import LocationPicker from '$lib/ui/LocationPicker.svelte';
   import { parseName, slugify, type NameKind, speciesSlug, speciesOf, speciesName } from '$core/names';
   import { sheetForName } from '$lib/ui/index.svelte';
-  import { PROP_METHODS, kindOf, type Accession, type PropMethod, type Provenance } from '$lib/db/types';
+  import { isSporePlant } from '$core/spore-plant';
+  import { PROP_METHODS, inPots, kindOf, type Accession, type PropMethod, type Provenance } from '$lib/db/types';
   import ExampleAddLine from '$lib/ui/grow/ExampleAddLine.svelte';
   import { CLOSED_WORDS } from '$lib/db/demo';
   // Round eighty-seven, F4: a seed batch sown from a cross of the grower's own, and a graft batch's stock.
@@ -103,6 +104,8 @@
 
 
   const m = $derived(PROP_METHODS.find((x) => x.k === method) ?? PROP_METHODS[0]);
+  /** Round 432: spores, counted by the pot, and the word of what was sown. */
+  const pots = $derived(inPots(method)), Sown = $derived(pots ? 'Spores' : 'Seed'), sownWord = $derived(pots ? 'spores' : 'seed');
   const parent = $derived(parentAcc ? collection.accession(parentAcc) : undefined);
   /**
    * The parent list, by number from the first, narrowed by what is typed above it (number, name or cultivar, every word):
@@ -144,6 +147,19 @@
     // The reference's GBIF key, never its page id (round seventy-eight); none for a page without one (round seventy-nine).
     return s && s !== 'none' ? (s.gbif ?? null) : k;
   }
+  /**
+   * Round 432: spores for a plant of a family that bears them, seed for any other, once the name is known by its key; never
+   * over a method the grower chose, a parent plant's or a cross's.
+   */
+  let methodChosen = false;
+  $effect(() => {
+    const k = taxonKey, sp = speciesName(name);
+    if (k == null || !sp) return;
+    void sheetForName(sp, k).then((s) => {
+      if (methodChosen || k !== taxonKey || !s || s === 'none' || (method !== 'seed' && method !== 'spore')) return;
+      method = isSporePlant(s.name.family) ? 'spore' : 'seed';
+    });
+  });
   const METHODS = PROP_METHODS.map((x) => x.k);
   const SEED_PROV = ['unknown', 'wild', 'f1', 'fn'] as const;
   /** The form as it stands, for "Keep it as my own" (round sixty-nine; triage-68 X3): every field but the parent plant, which is the example's, and the place by name. */
@@ -156,7 +172,7 @@
   function applyDraft(d: Draft) {
     const f = d.fields;
     name = str(f.name, ''); cultivar = typeof f.cultivar === 'string' ? f.cultivar : null; kind = oneOf(f.kind, ['species', 'cultivar', 'hybrid'] as const, 'species');
-    parentage = typeof f.parentage === 'string' ? f.parentage : null; method = oneOf(f.method, METHODS, 'seed'); sown = str(f.sown, sown);
+    parentage = typeof f.parentage === 'string' ? f.parentage : null; methodChosen = true; method = oneOf(f.method, METHODS, 'seed'); sown = str(f.sown, sown);
     count = num(f.count, null); sourceFrom = str(f.sourceFrom, ''); sourceRef = str(f.sourceRef, ''); fieldNumber = str(f.fieldNumber, '');
     provenance = oneOf(f.provenance, SEED_PROV, 'unknown'); medium = str(f.medium, ''); container = str(f.container, ''); treatment = str(f.treatment, ''); medGroup = fromFlat(f.medGroup && typeof f.medGroup === 'object' ? (f.medGroup as MediumFlat) : null); medGroupOpen = f.medGroupOpen === true;
     bottomHeat = typeof f.bottomHeat === 'number' || typeof f.bottomHeat === 'string' ? f.bottomHeat : ''; covered = bool(f.covered, false); notes = str(f.notes, '');
@@ -192,7 +208,8 @@
     // so the grower picks one, as the labels page asks.
     // /propagation/new?cross=<line id> from a plant's page: seed sown from that cross (round eighty-seven, F4).
     const cx = page.url.searchParams.get('cross');
-    if (cx && crossOf(collection.event(cx))) { method = 'seed'; cross = cx; takeCross(); }
+    if (page.url.searchParams.get('method') === 'spore') method = 'spore'; // round 432: from a fern's page
+    if (cx && crossOf(collection.event(cx))) { methodChosen = true; method = 'seed'; cross = cx; takeCross(); }
     const p = page.url.searchParams.get('parent');
     const hits = p ? collection.withNumber('accession', p) : [];
     if (p && hits.length > 1) { method = 'offset'; parentQ = p; }
@@ -264,7 +281,7 @@
         method,
         parentAcc: m.veg ? parentAcc : null,
         // Each only for its method, as the parent plant is: a batch switched to cuttings does not keep a cross it was not sown from.
-        ...(!m.veg && crossNow ? { cross } : {}),
+        ...(method === 'seed' && crossNow ? { cross } : {}),
         ...(method === 'graft' && linkId(stockAcc) ? { stockAcc } : {}),
         sown,
         count: n,
@@ -308,7 +325,7 @@
   <div class="cult sheet">
 
   <label class="field"><span>Method</span>
-    <select id="s-method" bind:value={method}>{#each PROP_METHODS as pm}<option value={pm.k}>{pm.label}</option>{/each}</select>
+    <select id="s-method" bind:value={method} onchange={() => (methodChosen = true)}>{#each PROP_METHODS as pm}<option value={pm.k}>{pm.label}</option>{/each}</select>
   </label>
 
   {#if m.veg}
@@ -325,7 +342,7 @@
     </div>
   {/if}
 
-  {#if !m.veg && crosses.length}
+  {#if method === 'seed' && crosses.length}
     <!-- Seed from a cross the grower recorded on a plant's page (Record…, Pollinated, with its pollen parent): seed parent first (round eighty-seven, F4). -->
     <label class="field"><span>From a cross of mine</span>
       <select id="s-cross" bind:value={cross} onchange={takeCross}>
@@ -348,21 +365,21 @@
 
   <div class="two">
     <label class="field"><span>Date</span><input id="s-date" type="date" max={localDate()} bind:value={sown} oninput={() => (dateMsg = '')} aria-invalid={!!dateMsg} aria-describedby={dateMsg ? 's-date-bad' : undefined} />{#if dateMsg}<span class="bad small" id="s-date-bad">{dateMsg}</span>{/if}</label>
-    <label class="field"><span>How many {m.unit}</span><input id="s-count" type="number" inputmode="numeric" min="1" max="5000" required bind:value={count} oninput={() => (countMissing = false)} aria-invalid={countMissing} aria-describedby={countMissing ? 's-count-missing' : undefined} />{#if countMissing}<span class="bad small" id="s-count-missing">Say how many {m.unit} went in; the germination figures divide by it.</span>{/if}</label>
+    <label class="field"><span>How many {m.unit}</span><input id="s-count" type="number" inputmode="numeric" min="1" max="5000" required bind:value={count} oninput={() => (countMissing = false)} aria-invalid={countMissing} aria-describedby={countMissing ? 's-count-missing' : undefined} />{#if countMissing}<span class="bad small" id="s-count-missing">{#if pots}Say how many pots were sown; spores are not counted.{:else}Say how many {m.unit} went in; the germination figures divide by it.{/if}</span>{/if}</label>
   </div>
 
   {#if !m.veg}
     <div class="two">
-      <label class="field"><span>Seed from</span><input id="s-from" type="text" bind:value={sourceFrom} placeholder="Seller, society exchange, own pollination" /></label>
+      <label class="field"><span>{Sown} from</span><input id="s-from" type="text" bind:value={sourceFrom} placeholder="Seller, society exchange, own pollination" /></label>
       <label class="field"><span>Field number</span><input id="s-fn" type="text" bind:value={fieldNumber} placeholder="e.g. KK 1462: carried to every plant potted up" /></label>
       <label class="field"><span>Lot</span><input id="s-ref" type="text" bind:value={sourceRef} placeholder="the seller's or the exchange's lot number" /></label>
     </div>
-    <label class="field"><span>Seed provenance</span>
+    <label class="field"><span>{Sown} provenance</span>
       <select id="s-prov" bind:value={provenance}>
         <option value="unknown">Not stated</option>
-        <option value="wild">Wild-collected seed (plants raised will be F1)</option>
-        <option value="f1">Seed from F1 plants in cultivation (plants raised will be Fn)</option>
-        <option value="fn">Seed from cultivated plants (Fn)</option>
+        <option value="wild">Wild-collected {sownWord} (plants raised will be F1)</option>
+        <option value="f1">{Sown} from F1 plants in cultivation (plants raised will be Fn)</option>
+        <option value="fn">{Sown} from cultivated plants (Fn)</option>
       </select>
     </label>
   {/if}

@@ -38,7 +38,7 @@
 
 <svelte:head><title>Batches · Cultifolio</title></svelte:head>
 
-<PageHead compact title="Propagation" sub="Seed, cuttings, offsets and divisions, a batch each, counted up; each potted survivor gets its own number." count="{collection.sowings.filter((s) => s.status === 'active').length} in progress · {plural(collection.sowings.length, 'batch', 'batches')}">
+<PageHead compact title="Propagation" sub="Seed, spores, cuttings, offsets and divisions, a batch each, counted up; each potted survivor gets its own number." count="{collection.sowings.filter((s) => s.status === 'active').length} in progress · {plural(collection.sowings.length, 'batch', 'batches')}">
   <a class="btn pri" href="/propagation/new" onclick={(e) => addLeavesExample(e, '/propagation/new')}>New batch</a>
 </PageHead>
 <CollectionSwitch /><!-- round 121 (MYPLANTS 29): one home, Plants, Spaces, Batches -->
@@ -61,7 +61,7 @@
           <span class="top"><span class="accno">{sowNo(s)}</span><span class="pill {s.status === 'active' ? 'ok' : s.status === 'failed' ? 'bad' : ''}">{s.status === 'active' ? 'in progress' : s.status}</span></span>
           <span class="nm"><PlantName plant={s} /></span>
           <span class="meta">{m.label}{#if s.parentAcc}{' '}from <span class="mono">{parentNo(s.parentAcc)}</span>{/if} · {m.veg ? 'started' : 'sown'} {s.sown} · day {st.days}</span>
-          <span class="figs">{s.count} {m.unit} · {#if counted}{st.germinated} {m.veg ? 'struck' : 'up'} ({pct(st.rate)}){:else}not counted yet{/if} · {st.potted} potted · {st.lost} lost</span>
+          <span class="figs">{s.count} {m.unit} · {#if counted}{st.germinated} {m.veg ? 'struck' : 'up'}{st.rate != null ? ` (${pct(st.rate)})` : ''}{:else}not counted yet{/if} · {st.potted} potted · {st.lost} lost</span>
         </a></li>
       {/each}
     </ul>

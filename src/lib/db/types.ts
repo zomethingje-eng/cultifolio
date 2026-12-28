@@ -303,13 +303,13 @@ export const EVENT_LABEL: Record<EventType, string> = {
 };
 
 /**
- * A sowing is any propagation batch: seed, or a set of cuttings, offsets,
+ * A sowing is any propagation batch: seed, spores (round 432), or a set of cuttings, offsets,
  * leaves, divisions or bulbils taken from one parent plant. It has its own
  * number, a timeline (germination counts, losses, pottings), and it mints
  * accessions when seedlings are potted up, so every plant raised here knows
  * its batch and every batch knows what it produced.
  */
-export type PropMethod = 'seed' | 'cutting' | 'offset' | 'leaf' | 'division' | 'bulbil' | 'graft';
+export type PropMethod = 'seed' | 'spore' | 'cutting' | 'offset' | 'leaf' | 'division' | 'bulbil' | 'graft';
 export type SowingStatus = 'active' | 'done' | 'failed';
 
 export interface Sowing {
@@ -326,7 +326,7 @@ export interface Sowing {
   /** For vegetative methods: the accession the material came from. */
   parentAcc?: string | null;
   sown: string; // YYYY-MM-DD
-  /** Seeds sown, or cuttings/offsets started. */
+  /** Seeds sown, or cuttings/offsets started; of spores, the pots sown (`inPots`). */
   count: number;
   /** Where the seed came from, the seller's lot code, and the collector's field number; the provenance the seed carries. */
   sourceFrom?: string | null;
@@ -359,6 +359,7 @@ export interface Sowing {
 
 export const PROP_METHODS: Array<{ k: PropMethod; label: string; unit: string; veg: boolean }> = [
   { k: 'seed', label: 'Seed', unit: 'seeds', veg: false },
+  { k: 'spore', label: 'Spores', unit: 'pots', veg: false },
   { k: 'cutting', label: 'Cuttings', unit: 'cuttings', veg: true },
   { k: 'offset', label: 'Offsets / pups', unit: 'offsets', veg: true },
   { k: 'leaf', label: 'Leaf cuttings', unit: 'leaves', veg: true },
@@ -366,6 +367,12 @@ export const PROP_METHODS: Array<{ k: PropMethod; label: string; unit: string; v
   { k: 'bulbil', label: 'Bulbils / bulblets', unit: 'bulbils', veg: true },
   { k: 'graft', label: 'Grafts', unit: 'scions', veg: true }
 ];
+
+/**
+ * Round 432: a method whose sowing cannot be counted one by one. Spores are dust: the batch's count is the pots sown, more
+ * young plants than pots can come up, and no share is worked out of them.
+ */
+export const inPots = (method: string | null | undefined): boolean => method === 'spore';
 
 /** How a plant added from one of the grower's own was taken from it (`motherAcc`): the vegetative methods a batch knows, but grafting, which is a graft line (round eighty-seven, F4). */
 export const MOTHER_HOW = ['offset', 'cutting', 'division', 'leaf', 'bulbil'] as const;
