@@ -196,3 +196,7 @@ Repeated causes and their guards:
 - **The same rounds, r432c 5 in phone WebKit, 900 px too far down after Back: a real fault**, first taken for the test's.
   `hold-scroll.ts` let go where everything in view was replaced at once; and its first mend held a reader's own scroll
   (r412c 1). Mended both ways: docs/REVIEW-ROUND-432.md.
+- **Round 433's first run on GitHub (6c47be55), r379c 2 and 3 at 390 px, Firefox alone: LATE DRAW, a sentence at the edge of a line.** The light
+  sentence gained "here" (the reviewer's word); in the box's 324 px it then stands in 8 lines of the site's face and 7 of the stand-in's (measured in
+  Firefox; the old sentence was 7 in both), so what is under it went down by 24 px where the face came late. No fault of the room kept, which
+  holds the same sentence. That one case may now move by its one line. A round that changes this sentence measures it in both faces.
