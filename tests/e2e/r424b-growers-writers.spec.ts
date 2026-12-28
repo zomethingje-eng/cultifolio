@@ -109,7 +109,7 @@ test('r424b 2: three growers before one grower\'s second, each named; the whole 
   const rids = [await live(request, a, 'Sample Grower Ash', 900, 'Sample one.'), await live(request, a, 'Sample Grower Ash', 890, 'Sample two.'), await live(request, a, 'Sample Grower Ash', 880, 'Sample three.'), await live(request, b, 'Sample Grower Beech', 870, 'Sample four.'), await live(request, c, 'Sample Grower Cedar', 860, 'Sample five.')];
   await expect(async () => {
     await page.goto(`/species/${SLUG}`); await ready(page);
-    await expect(page.locator('#growers-card .gthree li b')).toHaveText([/^75 years outdoors · .* · by Sample Grower Ash$/, /by Sample Grower Beech$/, /by Sample Grower Cedar$/], { timeout: 3000 });
+    await expect(page.locator('#growers-card .gthree li .gwho')).toHaveText([/^Sample Grower Ash · 75 years outdoors, /, /^Sample Grower Beech · /, /^Sample Grower Cedar · /], { timeout: 3000 });
   }).toPass({ timeout: 90_000, intervals: [1000, 5000] });
   const shown = () => page.locator('.growers .rc .rcard').evaluateAll((es) => es.map((e) => e.id.replace('report-', '')));
   expect((await shown()).slice(0, 3)).toEqual([rids[0], rids[3], rids[4]]);

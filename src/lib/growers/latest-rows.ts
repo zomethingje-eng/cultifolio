@@ -43,20 +43,20 @@ export function latestRow(c: { rid: string; report: unknown; grower: { name: str
  * Round 411: a report as one line of the card in the middle of a species page: where and how long, alive or lost, from
  * what, and its opening words. Round 424: and by whom; where it is the only report, that it is one grower's account.
  * Round 436 (outside reviews): in which hemisphere, since its months are read by it ("Bone dry from May to September" is a
- * southern winter); and what a lost plant was lost to, where its grower said.
+ * southern winter); and what a lost plant was lost to, where its grower said. Round 437 (Design's reply 33): the grower's
+ * words first, quoted, and `what` under them as their credit, the name leading it. The basis stays in it (rule 7).
  */
 export type GlanceLine = { rid: string; what: string; opening: string | null };
 export function glanceLine(c: { rid: string; report: unknown; grower: { name: string } }, alone = false): GlanceLine {
   const r = c.report as Report;
   const place = SETTINGS.find((s) => s.k === r.setting)?.label ?? r.setting;
-  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
   const lost = r.status.state === 'lost', m = r.status.ageMonths;
   // The years held and the years in the place are two answers, never joined for the grower (round 406).
   const long = r.stoodMonths ? null : r.subject === 'batch' || lost ? heldWords(r) : m ? `held ${ageWords(m)}` : sinceWords(r);
   const to = lost ? lostTo(r) : '', said = lost && long?.startsWith('lost');
   const state = said ? null : stateChip(r).toLowerCase() + to;
-  const by = `by ${c.grower.name}${alone ? ", one grower's account" : ''}`;
-  return { rid: c.rid, what: [`${cap(r.stoodMonths ? `${ageWords(r.stoodMonths)} ${place}` : place)}, ${r.hemisphere}ern hemisphere`, said ? long + to : long, state, basisChip(r).toLowerCase(), by].filter(Boolean).join(' · '), opening: openingLine(leadWords(r), 110) };
+  const by = `${c.grower.name}${alone ? ", one grower's account" : ''}`;
+  return { rid: c.rid, what: [by, `${r.stoodMonths ? `${ageWords(r.stoodMonths)} ` : ''}${place}, ${r.hemisphere}ern hemisphere`, said ? long + to : long, state, basisChip(r).toLowerCase()].filter(Boolean).join(' · '), opening: openingLine(leadWords(r), 110) };
 }
 /**
  * The card's lines: `cardThree`, the first three in the records-first order, one a grower before anyone has a second, a loss among them.

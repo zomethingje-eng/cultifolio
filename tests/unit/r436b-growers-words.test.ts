@@ -23,11 +23,11 @@ const lost = (cause: Report['cause'], ageMonths?: number) => what({ kind: 'loss'
 
 describe('1. the card on a species page', () => {
   it('says the hemisphere, beside where the plant grew', () => {
-    expect(what({ hemisphere: 'south', stoodMonths: 300 })).toBe('25 years in a greenhouse, southern hemisphere · alive when written · from memory · by Ana');
-    expect(what({})).toBe('In a greenhouse, northern hemisphere · alive when written · from memory · by Ana');
+    expect(what({ hemisphere: 'south', stoodMonths: 300 })).toBe('Ana · 25 years in a greenhouse, southern hemisphere · alive when written · from memory');
+    expect(what({})).toBe('Ana · in a greenhouse, northern hemisphere · alive when written · from memory');
   });
   it('says what a lost plant was lost to, where its grower said', () => {
-    expect(lost('cold', 24)).toBe('In a greenhouse, southern hemisphere · lost after 2 years to cold · from memory · by Ana');
+    expect(lost('cold', 24)).toBe('Ana · in a greenhouse, southern hemisphere · lost after 2 years to cold · from memory');
     expect(lost('cold')).toContain(' · lost to cold · ');
     expect(lost('dry', 24)).toContain(' · lost after 2 years, too dry · ');
     expect(lost('rooted')).toContain(' · lost, never rooted · ');

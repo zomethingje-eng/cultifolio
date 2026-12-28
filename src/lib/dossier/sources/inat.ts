@@ -353,6 +353,12 @@ export async function judgeTaxon(f: JsonFetcher, name: string, s: JudgeFor, leni
     const [g, ep] = name.split(' ');
     const same = ep && !s.reference.hasGenus(g) ? s.reference.byEpithet(ep, s.family) : [];
     if (same.length === 1 && same[0].key !== s.key) return ok(false, `iNaturalist's ${name}, in a genus this reference does not hold, is ${same[0].name}, another species of this reference`);
+    // Round 437: iNaturalist follows a name to whatever plant bore it, and an older plant of the same spelling can be another:
+    // it files Genista involucrata (Thunb.) Briq. under Polhillia involucrata, and the page of Genista involucrata Spach, of
+    // Türkiye, showed 76 photographs of the South African shrub. A name Kew accepts beside this species' own is not taken.
+    const k = await kewSays(f, name, s);
+    if (k.status !== 'ok') return k;
+    if (!k.data.verdict && k.data.word.kew === 'accepted' && k.data.word.kewOurs === 'accepted') return ok(false, `Kew accepts ${name} and ${s.scientific} as two species`);
     return ok(true, `filed by iNaturalist as ${name}`);
   }
   // Kew's word, where the backbone's is not this reference's (round seventy, the owner's run): Ficaria verna is Kew's
@@ -422,7 +428,8 @@ async function kewSays(f: JsonFetcher, name: string, s: JudgeFor): Promise<Fetch
   const back = await rows(s.scientific);
   if (back.status !== 'ok') return back;
   word.kewOurs = held(back.data);
-  const to = back.data.find((x) => /synonym/i.test(x.taxonomicStatus ?? '') && x.accepted && binomialOf(x.accepted).toLowerCase() === binomialOf(name).toLowerCase());
+  // Round 437: where Kew accepts this species' name too, a synonym spelt the same is an older plant's, not this one.
+  const to = word.kewOurs === 'accepted' ? undefined : back.data.find((x) => /synonym/i.test(x.taxonomicStatus ?? '') && x.accepted && binomialOf(x.accepted).toLowerCase() === binomialOf(name).toLowerCase());
   if (to) return { status: 'ok', data: { word, rows: mine.data, verdict: { take: true, why: `Kew holds ${s.scientific} as a synonym of ${to.accepted}` } } };
   return { status: 'ok', data: { word, rows: mine.data } };
 }

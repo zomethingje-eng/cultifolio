@@ -3,7 +3,7 @@
 # The rule: every species Kew accepts that neither the list, its additions nor the first queue holds, with at least 2 open-licence, research-grade observations not marked cultivated in iNaturalist's open data of 2026-09-27, of a genus where at least one species has 3 cultivated records or more, counted as the list counts them. A species' subspecies are counted once, in it. Most observed first, then Kew's name. Taken only when the first queue is empty, until the list holds 100,000.
 # reason: "open <observations> as <iNaturalist taxon> <its name>": the taxon the observations were counted from, which the page takes. Where Kew joins several, each is named and the page takes the first: iNaturalist's taxon of Kew's own name, else the most observed.
 # Having no cultivated record counted does not mean that nobody grows the species.
-# Queued: 26,330 species, 24,645 with a GBIF key.
+# Queued: 26,329 species, 24,644 with a GBIF key. One line was taken out by hand on 28 December 2026 (round 437): Primula × pumila A.Kern., whose 11 observations are of Primula pumila (Ledeb.) Pax, Kew's synonym of Primula eximia, a page here since before.
 # iNaturalist's open data: 101,718 species read (14,131 taxa below species rank passed over, their observations being in their species'); 97,334 matched (92,363 strict; 4,971 framework), 4,384 refused (3,903 no Kew row of these words; 206 Kew rows lead to two or more species; 139 Kew rows only unplaced, misapplied or leading to no species; 135 Kew holds it as an artificial hybrid, not an accepted species; 1 its observations are of taxa that share no species name): bulk/select/second-refused.tsv.
 # Source: iNaturalist's open data (https://inaturalist-open-data.s3.amazonaws.com/), the files of 2026-09-27: observations with at least one photograph under CC0, CC BY or CC BY-SA, counted by scripts/inat-open-load.ts.
 # The dataset rule: A GBIF dataset of living-specimen plant records is excluded when its title, keywords, publisher or description uses a word for a genebank (genebank, germplasm, seed bank or seed collection, plant genetic resources, passport data: FAO Genebank Standards 2014), counted when it does not and its title, keywords or publisher names a living collection (botanic garden, arboretum, living collection: BGCI), and otherwise not decided and not counted. (scripts/counted-datasets.txt, excluded-datasets.txt and undecided-datasets.txt list every dataset and why.)
@@ -7307,7 +7307,6 @@
 7291	2954573	Potentilla elegantissima	Polozhij	Rosaceae	open 11 as 1496600 Potentilla elegantissima	-
 7292	2956190	Potentilla newberryi	A.Gray	Rosaceae	open 11 as 78735 Potentilla newberryi	5368473
 7293	2956706	Potentilla plattensis	Nutt.	Rosaceae	open 11 as 167371 Potentilla plattensis	5365983
-7294	2564094	Primula × pumila	A.Kern.	Primulaceae	open 11 as 554861 Primula pumila	7506537
 7295	2565147	Primula borealis	Duby	Primulaceae	open 11 as 167418 Primula borealis	5414303
 7296	2564181	Protea asymmetrica	Beard	Proteaceae	open 11 as 637295 Protea asymmetrica	5638364
 7297	2564298	Protea enervis	Wild	Proteaceae	open 11 as 603679 Protea enervis	5637822

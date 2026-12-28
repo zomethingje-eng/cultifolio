@@ -7,7 +7,10 @@
 # The number after --grow is how many species a day's run builds (the list's unbuilt first, then the queue's next): set
 # from the trial's time a page (PLAN-110, the measures).
 each-day
-dossier --grow 1000
+# Round 437: when the first queue is empty the day is made up from scripts/species-queue-second.txt, until the list holds
+# 100,000. On the first such day the run waits at its review: SECOND_SINCE (src/lib/ui/second-since.ts) is set to that day and
+# deployed before the upload, so /about/how says the second rule when its first pages come.
+dossier --grow 1000 --second-queue
 if-exists grow-keys.txt dossier --keys grow-keys.txt --grid climate --bulk bulk --skip inat
 dossier --fill elsewhere
 # Round 242: the English names of the pages GBIF gives none, from each page's Wikidata item (the new pages of the day

@@ -117,6 +117,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 437,
+    date: '2026-12-28',
+    reader: 'Four pages lose photographs of another plant that once had the same name, and a grower\'s own words come first on a species page.',
+    lines: [
+      'Genista involucrata of Türkiye showed a shrub of South Africa that had the name before. So did Lampranthus arenarius, Geonoma calyptrogynoidea and Passiflora × lawsoniana, each with its own namesake or relative.',
+      'A report\'s line near the top of a species page begins with what the grower wrote, and says under it who, where and for how long.'
+    ],
+    figures: 'Four pages lose 100 photographs of other plants.'
+  },
+  {
     n: 436,
     date: '2026-12-28',
     reader: 'An import asks about a plant that has only its name in common with yours, and does not leave it out by itself.',
