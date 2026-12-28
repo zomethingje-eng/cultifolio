@@ -26,7 +26,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { listExtraKeys } from './extra-keys-list';
 import { formatExtraKeys, formatNoKeys, parseMerges, type NoKeyLine } from '../src/lib/dossier/extra-keys';
-import { parseSpeciesList, everySpecies, ADDED_FILE, SECOND_FILE } from './select-species-lib';
+import { parseSpeciesList, everySpecies, ADDED_FILE, SECOND_FILE, SECOND_HELD_FILE } from './select-species-lib';
 
 export const KEW_EXTRA_KEYS = 'scripts/extra-keys-kew.txt';
 /** Round eighty (R): why each page that reads no key reads none, for its page to say (the build and `--fill kew-why` read it). */
@@ -40,7 +40,7 @@ const listFile = only ?? 'scripts/species-list.txt', QUEUE = 'scripts/species-qu
 if (!bulk || !backbone) { console.error('usage: npx tsx scripts/kew-extra-keys.ts --bulk <dir with wcvp_names.csv> --backbone <simple.txt.gz> [--list scripts/species-list.txt]'); process.exit(2); }
 
 const text = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : null);
-const list = only ? parseSpeciesList(readFileSync(only, 'utf8')) : everySpecies(readFileSync(listFile, 'utf8'), text(ADDED_FILE), text(QUEUE), text(SECOND_FILE));
+const list = only ? parseSpeciesList(readFileSync(only, 'utf8')) : everySpecies(readFileSync(listFile, 'utf8'), text(ADDED_FILE), text(QUEUE), text(SECOND_FILE), text(SECOND_HELD_FILE));
 const from = only ?? `${listFile}, ${ADDED_FILE}, ${QUEUE} and ${SECOND_FILE}`;
 const keyless = list.filter((e) => e.gbifKey == null && e.kewId);
 const reference = new Set(list.flatMap((e) => (e.gbifKey != null ? [e.gbifKey] : [])));

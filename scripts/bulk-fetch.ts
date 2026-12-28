@@ -42,7 +42,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { makeFetcher } from '../src/lib/dossier/fetch';
 import { matchName, BACKBONE } from '../src/lib/dossier/sources/gbif';
-import { isSpeciesList, everySpecies, everyListText, ADDED_FILE, SECOND_FILE } from './select-species-lib';
+import { isSpeciesList, everySpecies, everyListText, ADDED_FILE, SECOND_FILE, SECOND_HELD_FILE } from './select-species-lib';
 import { listRequest, READ_KEY_FILES } from './read-keys';
 import { dwcaRequest, sqlRequest, mediaRequest, floweringRequest, predicateItems, splitKeys, partsNeeded, countUrl, sizes, PREDICATE_ITEMS_MAX, INAT_DATASET } from './gbif-request-lib';
 
@@ -108,7 +108,7 @@ async function keysFor(file: string): Promise<number[]> {
   const cachePath = `${DIR}/keys.json`;
   const cache: Record<string, number | null> = existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, 'utf8')) : {};
   const from = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : null);
-  const text = file === EVERY ? everyListText(everySpecies(readFileSync('scripts/species-list.txt', 'utf8'), from(ADDED_FILE), from('scripts/species-queue.txt'), from(SECOND_FILE))) : readFileSync(file, 'utf8');
+  const text = file === EVERY ? everyListText(everySpecies(readFileSync('scripts/species-list.txt', 'utf8'), from(ADDED_FILE), from('scripts/species-queue.txt'), from(SECOND_FILE), from(SECOND_HELD_FILE))) : readFileSync(file, 'utf8');
   if (isSpeciesList(text)) {
     // Round 335 (the reviewer's reply 48): every key a page reads, from the build's own key files, not only Kew's
     // synonymy for the pages with no key: a page's second key left out of the download leaves the page out offline.

@@ -34,11 +34,12 @@ import { WCVP_LICENCE } from '../src/lib/dossier/wcvp-licence';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
+import { unzipSync, strFromU8 } from 'fflate';
 import { writeAtomic } from './write-atomic';
 import { gbifLiving, inatCaptive, cacheDays, datasetFacetUrl, inatPageUrl, speciesFacetUrl, type Cache, type LivingDataset } from './select-species-sources';
 import {
   DATASET_RULE, MIN_RECORDS, REFUSALS, backboneLine, backboneHigher, backboneTaxa, classifyDataset, collectorSpecies, deviationsOf, formatSpeciesList, gbifKeyFor, kewLoader,
-  matchInat, matchStrict, referenceSpecies, select, heldThroughRange, REASON_REFERENCE, queueOf, formatQueue, openSpecies, vascularGenera, withAncestry, secondQueueOf, formatSecondQueue, trialOf, SECOND_FILE, SECOND_TAXA_NOTE, SECOND_MIN, SECOND_STOP, type OpenLine, type OpenCount, ADDED_FILE, QUEUED, type ReferencePage, words, type BackboneName, type DatasetFacts, type DatasetVerdict, type FrameworkRelationship, type Kew
+  matchInat, matchStrict, referenceSpecies, select, heldThroughRange, REASON_REFERENCE, queueOf, formatQueue, openSpecies, vascularGenera, withAncestry, secondQueueOf, formatSecondQueue, trialOf, SECOND_FILE, SECOND_HELD_FILE, SECOND_TAXA_NOTE, SECOND_GROUPS, SECOND_OUT, groupSecond, grownShares, grinGrown, nativeInUsCanada, SECOND_MIN, SECOND_STOP, type OpenLine, type OpenCount, ADDED_FILE, QUEUED, type ReferencePage, words, type BackboneName, type DatasetFacts, type DatasetVerdict, type FrameworkRelationship, type Kew
 } from './select-species-lib';
 
 const args = process.argv.slice(2);
@@ -68,6 +69,27 @@ function lines(p: string) {
 const readList = (p: string) => readFileSync(p, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
 const n = (x: number) => x.toLocaleString('en-GB');
 const tsv = (...c: Array<string | number>) => c.map((x) => String(x).replace(/[\t\r\n]+/g, ' ')).join('\t');
+
+/** GRIN's archive, as the owner's downloads hold it (version of 13 December 2026). */
+const GRIN_ZIP = 'data1/09-grin/grin.zip';
+/** The species GRIN says are grown in gardens or eaten, by Kew's plant_name_id: matched by name and author under rule 3, or left out. */
+async function grinSpecies(kew: Kew): Promise<Set<string>> {
+  const z = unzipSync(new Uint8Array(readFileSync(`${bulkDir}/${GRIN_ZIP}`)), { filter: (f) => ['NameUsage.tsv', 'TaxonProperty.tsv'].includes(f.name) });
+  const rows = (f: string) => { const [head, ...r] = strFromU8(z[f]).split('\n').map((l) => l.split('\t')); const at = (c: string) => { const i = head.indexOf(`col:${c}`); if (i < 0) throw new Error(`${GRIN_ZIP}: ${f} has no col:${c}`); return i; }; return { r, at }; };
+  const uses = rows('TaxonProperty.tsv'), names = rows('NameUsage.tsv');
+  const u = [uses.at('taxonID'), uses.at('property'), uses.at('value')], k = [names.at('ID'), names.at('scientificName'), names.at('authorship')];
+  const grown = new Set(uses.r.filter((c) => c.length > 2 && grinGrown(c[u[1]], c[u[2]])).map((c) => c[u[0]]));
+  const out = new Set<string>();
+  for (const c of names.r) if (grown.has(c[k[0]])) { const m = matchStrict(kew, c[k[1]], c[k[2]]); if (m.id !== null) out.add(m.id); }
+  log(`  GRIN: ${n(grown.size)} names grown in gardens or eaten, ${n(out.size)} species matched`);
+  return out;
+}
+async function nativeSpecies(): Promise<Set<string>> {
+  const out = new Set<string>();
+  for await (const l of lines(`${bulkDir}/wcvp_distribution.csv`)) { const id = nativeInUsCanada(l); if (id) out.add(id); }
+  log(`  Kew: ${n(out.size)} plants native in Canada or the United States`);
+  return out;
+}
 
 async function main() {
   const wcvpPath = `${bulkDir}/wcvp_names.csv`;
@@ -292,11 +314,18 @@ async function main() {
     if (!openDay) throw new Error(`${openPath} has no header naming its day`);
     const all = secondQueueOf(kew, open, inatBy, gbifBy.counted, taken, (r) => gbifKeyFor(r, byWords, kew, taxa));
     const heldBy = heldThroughRange(all.map((x) => ({ kewId: x.id, name: x.name, author: x.author, gbifKey: x.gbifKey == null ? null : Number(x.gbifKey) })), pages);
-    const second = all.filter((x) => !heldBy.has(x.id));
+    // Round 438: the groups people grow most first, then North America's own, and no species of neither.
+    const { groups, held: heldBack } = groupSecond(all.filter((x) => !heldBy.has(x.id)), (id) => kew.rows.get(id)!.genus, grownShares(kew, inatBy, gbifBy.counted), await grinSpecies(kew), await nativeSpecies());
+    const second = groups.flat();
+    const days = { open: openDay, counts: [inatDays?.last, gbifDays?.last].filter((x): x is string => !!x).sort()[0] ?? day };
     const listNow = listedLines;
     writeAtomic(SECOND_FILE, formatSecondQueue([
       `Written by scripts/select-species.ts --second on ${day} (round 352; the owner's plan for ${n(SECOND_STOP)} species).`,
-      `The rule: every species Kew accepts that neither the list, its additions nor the first queue holds, with at least ${SECOND_MIN} open-licence, research-grade observations not marked cultivated in iNaturalist's open data of ${openDay}, of a genus where at least one species has ${MIN_RECORDS} cultivated records or more, counted as the list counts them. A species' subspecies are counted once, in it. Most observed first, then Kew's name. Taken only when the first queue is empty, until the list holds ${n(SECOND_STOP)}.`,
+      `The rule: every species Kew accepts that neither the list, its additions nor the first queue holds, with at least ${SECOND_MIN} open-licence, research-grade observations not marked cultivated in iNaturalist's open data of ${openDay}, of a genus where at least one species has ${MIN_RECORDS} cultivated records or more, counted as the list counts them. A species' subspecies are counted once, in it. Taken only when the first queue is empty.`,
+      `The order (round 438), each group whole before the next, and in each the most observed first, then Kew's name: ${groups.map((g, i) => `${i + 1}, ${SECOND_GROUPS[i]}, ${n(g.length)}`).join('; ')}. A species is in the first group that holds it. "Grown" is one cultivated record or more, of the species Kew accepts in the genus. ${n(heldBack.length)} species in none of the groups are not queued: ${SECOND_HELD_FILE}.`,
+      `Kept out by hand: ${[...SECOND_OUT.values()].join('; ')}.`,
+      `Source: GRIN Taxonomy (USDA), ${GRIN_ZIP}, CC0 1.0 by GBIF's record of it: a species with an economic use of class "ornamental" or "Human food", matched by Kew's name and author under rule 3.`,
+      `Source: Kew's distribution file (World Checklist of Vascular Plants, bulk/wcvp_distribution.csv, CC BY 3.0): native in a region of Canada or the United States (Alaska with them; Hawaii and Greenland not), never introduced, extinct or doubtful there.`,
       SECOND_TAXA_NOTE,
       `Having no cultivated record counted does not mean that nobody grows the species.`,
       `Queued: ${n(second.length)} species, ${n(second.filter((x) => x.gbifKey !== null).length)} with a GBIF key.`,
@@ -304,11 +333,18 @@ async function main() {
       `Source: iNaturalist's open data (https://inaturalist-open-data.s3.amazonaws.com/), the files of ${openDay}: observations with at least one photograph under CC0, CC BY or CC BY-SA, counted by scripts/inat-open-load.ts.`,
       ...header.filter((h) => h.startsWith('Source:') || h.startsWith('Names:') || h.startsWith('The dataset rule:'))
       // A run from a worktree reads the project's bulk/ by its full path, which is no part of the record.
-    ].map((h) => h.replaceAll(bulkDir, 'bulk')), second, { open: openDay, counts: [inatDays?.last, gbifDays?.last].filter((x): x is string => !!x).sort()[0] ?? day }));
+    ].map((h) => h.replaceAll(bulkDir, 'bulk')), second, days));
+    writeAtomic(SECOND_HELD_FILE, formatSecondQueue([
+      `Written by scripts/select-species.ts --second on ${day} (round 438), beside ${SECOND_FILE}: the species of its rule in none of its groups. No day's growth takes from this file.`,
+      SECOND_TAXA_NOTE,
+      `Held: ${n(heldBack.length)} species, most observed first, then Kew's name.`,
+      `Its sources and their licences are those of ${SECOND_FILE}.`
+    ], heldBack, days));
     writeAtomic(`${cacheDir}/second-refused.tsv`, ['inat_taxon\tname\tobservations\treason', ...refusedOpen].join('\n') + '\n');
     const trial = trialOf(second);
-    writeAtomic(`${cacheDir}/second-trial-keys.txt`, [`# The trial of ${trial.length}: ten each from the second queue's top, its bottom and three places between (${day}). Built, not published.`, ...trial.map((x) => (x.gbifKey != null ? `${x.gbifKey} ${x.name}` : `k${x.id} -`))].join('\n') + '\n');
+    if (!existsSync(`${cacheDir}/second-trial-keys.txt`)) writeAtomic(`${cacheDir}/second-trial-keys.txt`, [`# The trial of ${trial.length}: ten each from the second queue's top, its bottom and three places between (${day}). Built, not published.`, ...trial.map((x) => (x.gbifKey != null ? `${x.gbifKey} ${x.name}` : `k${x.id} -`))].join('\n') + '\n');
     const first = queued.length, at = (k: number) => second.filter((x) => x.open >= k).length;
+    log(`  groups: ${groups.map((g) => n(g.length)).join(', ')}; held back ${n(heldBack.length)}`);
     log(`${SECOND_FILE}: ${n(second.length)} species (3 observations or more: ${n(at(3))}; 10: ${n(at(10))}; 24: ${n(at(24))}). The list holds ${n(listNow)}, the first queue ${n(first)}: ${n(listNow + first + second.length)} in all, the stop ${n(SECOND_STOP)}. Refused: ${fmt(not)}.`);
     return;
   }

@@ -19,7 +19,7 @@ import { resolve, sep } from 'node:path';
 import { memberStream } from '../lists/zip-member';
 import { readPages, readUnder, pageMap, queuedPages, sourceOf } from '../lists/habitat-pass';
 import { readKeyLines } from '../read-keys';
-import { everySpecies, ADDED_FILE, SECOND_FILE } from '../select-species-lib';
+import { everySpecies, ADDED_FILE, SECOND_FILE, SECOND_HELD_FILE } from '../select-species-lib';
 import { matcherOf } from '../../src/lib/dossier/habitat-words';
 import { countPass, mergeCounts, pageShares, summary, VERDICTS, TAKEN_HEADER, type LeaveOutCounts, type PageCount, type Verdict, type VerdictOf } from '../lists/habitat-leave-out';
 import { rangeTest } from '../../src/lib/dossier/build';
@@ -90,7 +90,7 @@ const pagesDir = opt('--pages', 'static/s/v3')!;
 const t0 = Date.now();
 // Round 357: --every reads the notes of every species queued too, whose pages the next days build from the same download.
 const text = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : null);
-const every = args.includes('--every') ? everySpecies(readFileSync('scripts/species-list.txt', 'utf8'), text(ADDED_FILE), text('scripts/species-queue.txt'), text(SECOND_FILE)) : [];
+const every = args.includes('--every') ? everySpecies(readFileSync('scripts/species-list.txt', 'utf8'), text(ADDED_FILE), text('scripts/species-queue.txt'), text(SECOND_FILE), text(SECOND_HELD_FILE)) : [];
 const pages = [...readPages(pagesDir), ...queuedPages(every, readKeyLines())];
 const map = pageMap(pages);
 const under = readUnder(opt('--infra', 'scripts/extra-keys-infra.txt')!);

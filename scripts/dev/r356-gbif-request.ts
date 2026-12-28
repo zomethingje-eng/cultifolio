@@ -15,7 +15,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { everySpecies, everyListText, ADDED_FILE, SECOND_FILE } from '../select-species-lib';
+import { everySpecies, everyListText, ADDED_FILE, SECOND_FILE, SECOND_HELD_FILE } from '../select-species-lib';
 import { listRequest } from '../read-keys';
 import { BACKBONE } from '../../src/lib/dossier/sources/gbif';
 import { mediaRequest, predicateItems, PREDICATE_ITEMS_MAX } from '../gbif-request-lib';
@@ -26,7 +26,7 @@ const OUT = arg('--out')!, COUNTS = arg('--counts') ?? 'bulk/counts.json', SEND 
 if (!OUT) { console.error('usage: --out <folder> [--counts bulk/counts.json] [--send]'); process.exit(2); }
 const API = 'https://api.gbif.org/v1/occurrence/download/request';
 const text = (f: string) => readFileSync(f, 'utf8');
-const all = listRequest(everyListText(everySpecies(text('scripts/species-list.txt'), text(ADDED_FILE), text('scripts/species-queue.txt'), text(SECOND_FILE)))).all;
+const all = listRequest(everyListText(everySpecies(text('scripts/species-list.txt'), text(ADDED_FILE), text('scripts/species-queue.txt'), text(SECOND_FILE), text(SECOND_HELD_FILE)))).all;
 const counts = JSON.parse(text(COUNTS)) as Record<string, number>;
 // GBIF's limit of 101,000 items holds for a table request too (HTTP 413 on 22 December 2026, for 104,578, which its
 // validation had accepted). A key with no record adds nothing to the file, so those are left out, counted again first:

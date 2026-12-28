@@ -30,12 +30,12 @@ describe('r354a', () => {
   it('2. every species without a GBIF key is read, or says why it reads none', () => {
     const ids = (f: string) => read(f).split(/\r?\n/).filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t')[0]);
     const said = new Set([...ids('scripts/extra-keys-kew.txt'), ...ids('scripts/extra-keys-kew-none.txt'), ...ids('scripts/extra-keys-infra.txt')]);
-    const all = everySpecies(read('scripts/species-list.txt'), read('scripts/species-added.txt'), read('scripts/species-queue.txt'), read('scripts/species-queue-second.txt'));
+    const all = everySpecies(read('scripts/species-list.txt'), read('scripts/species-added.txt'), read('scripts/species-queue.txt'), read('scripts/species-queue-second.txt'), read('scripts/species-second-held.txt'));
     const left = all.filter((e) => e.gbifKey == null && e.kewId && !said.has(e.pageId));
     expect(left.map((e) => `${e.pageId} ${e.name}`).slice(0, 10)).toEqual([]);
   }, 30_000);
   it('3. one request names every key: the species\' own and those their pages read', () => {
-    const all = everySpecies(read('scripts/species-list.txt'), read('scripts/species-added.txt'), read('scripts/species-queue.txt'), read('scripts/species-queue-second.txt'));
+    const all = everySpecies(read('scripts/species-list.txt'), read('scripts/species-added.txt'), read('scripts/species-queue.txt'), read('scripts/species-queue-second.txt'), read('scripts/species-second-held.txt'));
     const text = everyListText(all);
     expect(parseSpeciesList(text)).toEqual(all);
     const asked = new Set(listRequest(text).all);

@@ -712,6 +712,8 @@ export function formatQueue(header: string[], q: Queued[]): string {
 /** The first line of scripts/species-queue-second.txt. */
 export const SECOND_MAGIC = '# Cultifolio second species queue, v1';
 export const SECOND_FILE = 'scripts/species-queue-second.txt';
+/** The species of the second rule in none of its groups (round 438), in the same form: never taken from, but still asked for in a GBIF request and given their older-name keys, so they can be queued later. */
+export const SECOND_HELD_FILE = 'scripts/species-second-held.txt';
 /** At least this many open-licence, research-grade observations not marked cultivated (iNaturalist's open data). */
 export const SECOND_MIN = 2;
 /** What the second queue's reason says after "as" (round 353). */
@@ -783,6 +785,45 @@ export function secondQueueOf(kew: Kew, open: ReadonlyMap<string, OpenCount>, in
   }
   return out.sort((a, b) => b.open - a.open || a.name.localeCompare(b.name) || Number(a.id) - Number(b.id));
 }
+/**
+ * The groups the second queue is taken in, in order (round 438; the owner, 28 December 2026). A species is in the first
+ * group that holds it; one in none is not queued.
+ */
+export const SECOND_GROUPS = ['garden or food plants in GRIN Taxonomy', 'of a genus of which half the species or more are grown', 'native in Canada or the United States', 'of a genus of which 30% to 50% of the species are grown'] as const;
+export const SECOND_HALF = 0.5, SECOND_SHARE = 0.3;
+/** Species kept out by hand, by Kew's plant_name_id, and why. */
+export const SECOND_OUT: ReadonlyMap<string, string> = new Map([['2564094', "Primula × pumila A.Kern., whose observations are of Primula pumila (Ledeb.) Pax, Kew's synonym of Primula eximia, a page here since before (round 437)"]]);
+/** Of each genus, the part of the species Kew accepts that have a cultivated record, counted as the list counts them. */
+export function grownShares(kew: Kew, inat: ReadonlyMap<string, number>, gbif: ReadonlyMap<string, number>): Map<string, number> {
+  const all = new Map<string, { of: number; grown: number }>();
+  for (const [id, r] of kew.rows) {
+    if (r.rank !== 'Species' || r.status !== 'Accepted') continue;
+    const g = all.get(r.genus) ?? { of: 0, grown: 0 };
+    g.of++; if ((inat.get(id) ?? 0) + (gbif.get(id) ?? 0) >= 1) g.grown++;
+    all.set(r.genus, g);
+  }
+  return new Map([...all].map(([g, x]) => [g, x.grown / x.of]));
+}
+/** Kew's level 2 regions of Canada and the United States with Alaska (Hawaii is the Pacific's), and Greenland, which is neither. */
+const US_CANADA = new Set(['70', '71', '72', '73', '74', '75', '76', '77', '78']), GREENLAND = 'GNL';
+/** The plant a line of Kew's wcvp_distribution.csv says is native in Canada or the United States, else null: never an introduced, extinct or doubtful presence. */
+export function nativeInUsCanada(line: string): string | null {
+  const c = line.split('|');
+  return US_CANADA.has(c[4]) && c[6] !== GREENLAND && c[8] === '0' && c[9] === '0' && c[10] === '0' ? c[1] : null;
+}
+/** GRIN Taxonomy's economic classes that say people grow a plant in gardens or eat it ("Environmental: ornamental", "Human food: fruit"). */
+export const grinGrown = (property: string, value: string): boolean => /\bornamental\b/.test(value) || /^Economic Use - Human food$/.test(property);
+/** The second queue in its groups' order, each group as the queue had it (most observed first, then by name); those of no group apart. */
+export function groupSecond(q: readonly SecondQueued[], genusOf: (id: string) => string, shares: ReadonlyMap<string, number>, grin: ReadonlySet<string>, native: ReadonlySet<string>): { groups: SecondQueued[][]; held: SecondQueued[] } {
+  const groups: SecondQueued[][] = SECOND_GROUPS.map(() => []), held: SecondQueued[] = [];
+  for (const x of q) {
+    if (SECOND_OUT.has(x.id)) continue;
+    const share = shares.get(genusOf(x.id)) ?? 0;
+    const at = grin.has(x.id) ? 0 : share >= SECOND_HALF ? 1 : native.has(x.id) ? 2 : share >= SECOND_SHARE ? 3 : -1;
+    (at < 0 ? held : groups[at]).push(x);
+  }
+  return { groups, held };
+}
 /** The days the second queue rests on: the open data's, and the cultivated counts'. */
 export interface SecondDays { open: string; counts: string }
 const SECOND_DAYS = /^# Days: open (\d{4}-\d{2}-\d{2}), counts (\d{4}-\d{2}-\d{2})$/m;
@@ -843,14 +884,14 @@ export function parseQueue(text: string, second = false): QueueEntry[] {
 /** The days' growth (round 110): its own file beside the list, in the list's form. The list as made is never written with it. */
 export const ADDED_FILE = 'scripts/species-added.txt';
 /**
- * Every species the site has or will have (round 354): the list as made, the days' additions, then what both queues still
- * wait to add, once each, in the list's form. `scripts/kew-extra-keys.ts` reads it, so a species added after the list was
+ * Every species the site has or may have (round 354): the list as made, the days' additions, what both queues still wait
+ * to add, then what the second rule holds back (round 438), once each, in the list's form. `scripts/kew-extra-keys.ts` reads it, so a species added after the list was
  * made has its older-name keys too, and one still queued has them before its page is built.
  */
-export function everySpecies(listText: string, addedText: string | null, queueText: string | null, secondText: string | null): ListEntry[] {
+export function everySpecies(listText: string, addedText: string | null, queueText: string | null, secondText: string | null, heldText: string | null = null): ListEntry[] {
   const out = [...parseSpeciesList(listText), ...(addedText ? parseSpeciesList(addedText) : [])];
   const seen = new Set(out.map((e) => e.pageId));
-  for (const q of [...(queueText ? parseQueue(queueText) : []), ...(secondText ? parseQueue(secondText, true) : [])]) {
+  for (const q of [...(queueText ? parseQueue(queueText) : []), ...(secondText ? parseQueue(secondText, true) : []), ...(heldText ? parseQueue(heldText, true) : [])]) {
     const pageId = kewPage(q.kewId);
     if (seen.has(pageId)) continue;
     seen.add(pageId);

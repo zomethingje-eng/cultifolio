@@ -56,12 +56,13 @@ describe('r353b 2: the taxon goes with the queue and the additions', () => {
     expect(lib.countedTaxa('Zygophyllum madagascariense', [t(5, 'Zygophyllum depauperatum', 1), t(4, 'Tetraena madagascariensis', 2)]).map((x) => x.id)).toEqual([4, 5]);
     expect(lib.countedTaxa('Primula × pumila', [t(9, 'Primula altera', 30), t(8, 'Primula pumila', 1)]).map((x) => x.id)).toEqual([8, 9]); // the hybrid sign apart
   });
-  const text = readFileSync(lib.SECOND_FILE, 'utf8');
+  // Round 438: the queue holds the groups people grow most, and the rest of the rule's species are held in a file beside it.
+  const text = readFileSync('scripts/species-queue-second.txt', 'utf8') + readFileSync('scripts/species-second-held.txt', 'utf8');
   const pagesOf = () => {
     const first = lib.formatQueue(['test'], []), none = lib.formatSpeciesList(['test'], []);
     return lib.secondRulePages(lib.growList(none, null, first, () => false, 100_000, '2027-01-02', text).addedText);
   };
-  it('every species of the queue as committed carries its taxon to its page', () => {
+  it('every species of the queue as committed, and of those held back, carries its taxon to its page', () => {
     const q = lib.parseQueue(text, true), pages = pagesOf();
     expect(q.length).toBeGreaterThan(26_000);
     expect(q.filter((e) => !(pages.get(`k${e.kewId}`)?.inat.id ?? 0))).toEqual([]);

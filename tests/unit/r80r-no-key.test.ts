@@ -92,7 +92,7 @@ describe('the words, and the file', () => {
   it('scripts/extra-keys-kew-none.txt: 1,968 of the 1,969 that read no key, each once, none of them a page that reads keys', () => {
     // Round 354 (docs/REVIEW-ROUND-354.md): every species the site has or has queued, not October's list alone; 912 of 913
     // before; on 5a33184d this FAILED with 1971. Round 391: 1,971 before.
-    const list = everySpecies(readFileSync('scripts/species-list.txt', 'utf8'), readFileSync('scripts/species-added.txt', 'utf8'), readFileSync('scripts/species-queue.txt', 'utf8'), readFileSync('scripts/species-queue-second.txt', 'utf8'));
+    const list = everySpecies(readFileSync('scripts/species-list.txt', 'utf8'), readFileSync('scripts/species-added.txt', 'utf8'), readFileSync('scripts/species-queue.txt', 'utf8'), readFileSync('scripts/species-queue-second.txt', 'utf8'), readFileSync('scripts/species-second-held.txt', 'utf8'));
     const keyless = new Set(list.filter((e) => e.gbifKey == null).map((e) => e.pageId as string));
     const keyed = new Set(parseExtraKeys(readFileSync('scripts/extra-keys-kew.txt', 'utf8')).map((k) => k.pageId));
     const text = readFileSync('scripts/extra-keys-kew-none.txt', 'utf8');

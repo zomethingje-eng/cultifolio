@@ -56,7 +56,7 @@ describe('the rule, for a page without a GBIF key', () => {
 });
 
 describe('the download asks for them', () => {
-  const list = everySpecies(readFileSync('scripts/species-list.txt', 'utf8'), readFileSync('scripts/species-added.txt', 'utf8'), readFileSync('scripts/species-queue.txt', 'utf8'), readFileSync('scripts/species-queue-second.txt', 'utf8'));
+  const list = everySpecies(readFileSync('scripts/species-list.txt', 'utf8'), readFileSync('scripts/species-added.txt', 'utf8'), readFileSync('scripts/species-queue.txt', 'utf8'), readFileSync('scripts/species-queue-second.txt', 'utf8'), readFileSync('scripts/species-second-held.txt', 'utf8'));
   const kew = parseExtraKeys(readFileSync('scripts/extra-keys-kew.txt', 'utf8'));
   it('scripts/extra-keys-kew.txt: 4,469 keys on 3,456 of the pages without a GBIF key, listed, added or queued (round eighty, A: Xanthoceras sorbifolium\'s key refused), none of them a page\'s own key', () => {
     const keyless = new Set(list.filter((e) => e.gbifKey == null).map((e) => e.pageId as string));
