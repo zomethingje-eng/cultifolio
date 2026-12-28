@@ -237,7 +237,7 @@
 
   async function save(e: SubmitEvent) {
     e.preventDefault();
-    if (!name.trim() || busy || checking) return;
+    if (!name.trim() || busy || checking || saved) return; // saved: a press before the page has changed filed a second batch (round 436)
     const n = numberOrNull(count) == null ? null : Math.floor(numberOrNull(count)!); // whole seeds or cuttings: 2.5 is 2, a cleared box is missing (round fifteen, 10)
     if (n == null || !Number.isFinite(n) || n < 1) {
       countMissing = true;
@@ -309,7 +309,7 @@
       });
       if (locationId) writeSetting('cultifolio.lastSowLocation', 'collection', locationId); // the sample keeps its own (round sixty-one; decision 10)
       saved = true;
-      goto(batchHref(rec)); // by identity while another batch shares the number (round sixty)
+      await goto(batchHref(rec)); // by identity while another batch shares the number (round sixty)
     } catch {
       /* lastWriteError is shown above the form; the form stays open (round fifteen, 9) */
     } finally {
@@ -416,7 +416,7 @@
   <div class="actions sticky" bind:this={actsEl}>
     {#if startBlocked}<span class="why small" id="s-start-why" role="status">{startBlocked}</span>{/if}
     <a class="btn" href="/propagation">Cancel</a>
-    <button class="btn pri" type="submit" disabled={!name.trim() || busy || checking} aria-describedby={startBlocked ? 's-start-why' : undefined}>{checking ? 'Checking the name…' : 'Start batch'}</button>
+    <button class="btn pri" type="submit" disabled={!name.trim() || busy || checking || saved} aria-describedby={startBlocked ? 's-start-why' : undefined}>{checking ? 'Checking the name…' : 'Start batch'}</button>
   </div>
 </form>
 

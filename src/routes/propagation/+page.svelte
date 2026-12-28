@@ -71,7 +71,7 @@
       <table class="wx">
         <thead><tr><th>Batch</th><th class="left">Species</th><th class="left">Method</th><th class="left">Date</th><th>Days</th><th>Started</th><th>Up</th><th>Rate</th><th>Potted</th><th class="left">Status</th></tr></thead>
         <tbody>
-          {#each rows as { s, st, m }}
+          {#each rows as { s, st, m, counted }}
             <tr>
               <td><a class="mono" href={batchHref(s)}>{sowNo(s)}</a></td>
               <td class="left"><PlantName plant={s} /></td>
@@ -79,8 +79,8 @@
               <td class="left">{s.sown}</td>
               <td>{st.days}</td>
               <td>{s.count}</td>
-              <td>{st.germinated}</td>
-              <td>{pct(st.rate)}</td>
+              <td>{#if counted}{st.germinated}{:else}<span class="faint">not counted</span>{/if}</td>
+              <td>{pct(counted ? st.rate : null)}</td>
               <td>{st.potted}</td>
               <td class="left"><span class="pill {s.status === 'active' ? 'ok' : s.status === 'failed' ? 'bad' : ''}">{s.status === 'active' ? 'in progress' : s.status}</span></td>
             </tr>

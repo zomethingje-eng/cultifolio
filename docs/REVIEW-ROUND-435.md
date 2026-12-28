@@ -9,3 +9,7 @@
 3. How a page knows: the list reader adds, for a species, whether GRIN holds a use, a food, or a food beside a poison class under a subspecies or variety of it, and never which. The notes come with the next read of the lists, uploaded after this round is live.
 
 **Tests:** r435a.
+
+## Rounds 434 and 435, as deployed
+
+Live since 13:32 UTC (8:32 am Eastern) on 28 December 2026: main b40a0736, version 8d9eeb4f, live check 27 of 27, corpus f1c9b9f551def28c unchanged. GitHub's strict passes had 18 jobs each and no retry. The lists read 2026-12-28-6d9a0586 followed at 13:32 UTC, 256 files, 0 differences (before: 2026-12-28-b7ca1da9), and the live check passed again.

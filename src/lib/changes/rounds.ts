@@ -117,6 +117,21 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 436,
+    date: '2026-12-28',
+    reader: 'An import asks about a plant that has only its name in common with yours, and does not leave it out by itself.',
+    lines: [
+      'Such a line stands beside the plant you have, with "Another plant" and "Same plant". The import is not finished until you answer.',
+      'A measurement half typed is still there after a visit to Settings, and Back shows your new units.',
+      'Growers lists the plants that have reports, and a report on a species page says which hemisphere it is from.',
+      'A page that meets an update as it goes live opens itself again, where it had said "500 Internal Error".',
+      '"Wet winters" needs 55% of the year\'s rain in the winter half of the year. Under that it is a rainy season.',
+      'Seagrasses have no habitat climate, since the climates here are read from maps of the land. Conifers, cycads and their kin have no flowering section.',
+      'A search for roses opens the genus, and one for palms offers the family.'
+    ],
+    figures: 'The season word changes on 117 pages, Aloe vera among them, and 17 seagrasses lose a climate that was the land\'s.'
+  },
+  {
     n: 435,
     date: '2026-12-28',
     reader: 'The olive, the grape and maize now say that some of their records may be of planted ones.',
@@ -244,6 +259,7 @@ export const ROUNDS: readonly Round[] = [
     n: 423,
     date: '2026-12-27',
     reader: 'An import that was cut off is finished by opening its sheet again.',
+    check: 'If an import was cut off and you ran its sheet again before 27 December 2026, the plants added the first time may lack the watering, repotting or mother plant the sheet gives. Check them against it.',
     lines: [
       'An import whose page was closed is finished by opening its sheet again. The plants already in get the waterings, repottings and mother plants they lacked, once, and the lines you had left out stay out.',
       "In a corrected sheet's review, a box over several plants shows when only some are ticked, and ticking one no longer moves the list."
