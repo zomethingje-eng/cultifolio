@@ -63,8 +63,8 @@ describe('r433a', () => {
       expect(await m.page.getByText("Average: of the coldest month's nights.").count()).toBe(1);
       expect(said((await m.page.locator('.tiles li').filter({ hasText: 'n03' }).textContent())!)).toContain('climate not checked');
       const lines = await first.locator('.meta.cold').evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
-      expect(lines).toBe(1);
-      expect(h).toBeLessThanOrEqual(320);
+      expect(lines).toBeLessThanOrEqual(2); // a figure whole on each line: one line in all until the reviewer's reply 135 asked for "average" beside the first
+      expect(h).toBeLessThanOrEqual(340);
     } finally { await m.close(); }
   }, 240_000);
   it('1: a row on a phone says it the same way', async () => {

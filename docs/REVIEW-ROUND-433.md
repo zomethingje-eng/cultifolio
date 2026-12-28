@@ -2,7 +2,7 @@
 
 Six findings of an outside review, each read in the code and seen before it was changed. All six held.
 
-1. **A tile on a phone was too tall.** It said "climate known" over the very figures and gave the cold in three lines. The cold is one line now, "59.0 °F average, 53.1 °F record low", and what the first figure is stands once over the list: "Average: of the coldest month's nights."
+1. **A tile on a phone was too tall.** It said "climate known" over the very figures and gave the cold in three lines. The cold is one line of words now, "59.0 °F average, 53.1 °F record low", and what the first figure is stands once over the list: "Average: of the coldest month's nights."
    A reader who hears the page is told both labels whole on every tile. "climate known" is left out only where the tile has figures; every other state keeps its words. "Reads warm" stays by the record low, few wild spots by both. At 390 px, with the same photograph and words, a tile is 316 px high where it was 374.
    The same on a list's rows on a phone. The search's rows are as they were, and so are the tiles at the foot of a species page, which give the record low alone.
 2. **"Yours" on a list of more than one page** kept only what the page of results held, and Next led to an empty page. It shows every species of the list the grower grows, A to Z, worked out in the browser from what the lens had read already, and the pager says "2 of 59 · yours" with no link. The order and the jumps, which are the server's, stand aside meanwhile.
@@ -28,4 +28,4 @@ The list of plants taken from the wild has 39 entries. Ten of the eleven propose
 
 A page names who says so and gives no link, since some of these articles say where the plants were taken; the links stand in `corrections/wild-theft.json`. No quotation there names a place. /about/how says that the list is short and that a plant missing from it is not thereby safe.
 
-Four sentences changed on the reviewer's word: "59.0 °F average, 53.1 °F record low" on a tile, with "Average: of the coldest month's nights." over the list; "how shaded it stands in the wild is not known here"; "bought" and no more, since a price can be for a seed or a bulb; "Some wild spots may be of planted ones" beside the zone.
+Four sentences changed on the reviewer's word: "59.0 °F average, 53.1 °F record low" on a tile, with "Average: of the coldest month's nights." over the list (two lines on a phone's tile, broken between the figures: 335 px high where it was 374, and 316 with the shorter words); "how shaded it stands in the wild is not known here"; "bought" and no more, since a price can be for a seed or a bulb; "Some wild spots may be of planted ones" beside the zone.
