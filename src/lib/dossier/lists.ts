@@ -283,7 +283,12 @@ export const LIST_WHY: Readonly<Record<number, string>> = {
   // Round 323 (the reviewer's reply 38, part 4, wording A; the owner's yes): the ultramafic map's no entry in three lines.
   // 51 and 52 are two of them; the third, hits under a tenth, is a no entry with no code, in the card's own words.
   51: 'mapped ultramafic rock under none of its records with exact coordinates',
-  52: 'mapped ultramafic rock under one of its records only'
+  52: 'mapped ultramafic rock under one of its records only',
+  // Round 435 (the reviewer's reply 136): GRIN has the plant's uses under a subspecies or variety alone. Said without "no entry", which stays for a plant GRIN
+  // does not have; 54 and 55 are the same words where one of those uses is a human food (food-note.ts).
+  53: 'recorded under a subspecies or variety, not the species',
+  54: 'recorded under a subspecies or variety, not the species',
+  55: 'recorded under a subspecies or variety, not the species'
 };
 export const NOT_MATCHED = { twoSpecies: 10, synonym: 11 } as const;
 /**
@@ -300,7 +305,7 @@ export const NOT_SHOWN = { own: 30, twoEntries: 36, notWorded: 37, roundedOnly: 
  * none of them on a mapped unit (a gap, water, a unit with no rock type), has nothing to say: no entry, not "not asked".
  * Stored where the reason must be said; a page with no entry and no reason has none stored, as before.
  */
-export const NO_ENTRY = { noUnit: 50, noHit: 51, oneHit: 52 } as const;
+export const NO_ENTRY = { noUnit: 50, noHit: 51, oneHit: 52, below: 53, belowFood: 54, belowFoodKept: 55 } as const;
 /** "What it grows on"'s foot, of the maps: the kind looked for and not found where no map read covers the page's places (reply 11, part 6; reply 26). */
 export const GROUND_NO_MAP = 'mapped rock (no map read covers its places)';
 /** Before the words of an entry taken by the page's accepted name, where the same words are a synonym of another species. */
@@ -637,7 +642,7 @@ export function askedLines(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS
     let says: string;
     if (lost) says = `not shown: ${noHomeWords(spots[0])}${accepted ? `; ${LIST_ACCEPTED_WORDS}` : ''}`;
     else if (state === 'taken') says = accepted ? `taken: ${LIST_ACCEPTED_WORDS}` : 'taken';
-    else if (state === 'none') says = card.asked?.noneSays ?? (why !== undefined && LIST_WHY[why] ? `no entry: ${LIST_WHY[why]}` : card.asked?.none ? `no entry: ${card.asked.none}` : 'no entry');
+    else if (state === 'none') says = card.asked?.noneSays ?? (why !== undefined && why >= NO_ENTRY.below && LIST_WHY[why] ? LIST_WHY[why] : why !== undefined && LIST_WHY[why] ? `no entry: ${LIST_WHY[why]}` : card.asked?.none ? `no entry: ${card.asked.none}` : 'no entry');
     else if (state === 'not-shown') {
       const q = card.asked?.quiet, own = why === undefined || why < NOT_SHOWN.own || why >= NOT_SHOWN.twoEntries ? undefined : typeof q === 'string' ? (why === NOT_SHOWN.own ? q : undefined) : q?.[why - NOT_SHOWN.own];
       const reason = own ?? (why === undefined ? undefined : LIST_WHY[why]);

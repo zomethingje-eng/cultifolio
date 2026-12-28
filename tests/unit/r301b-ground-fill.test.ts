@@ -514,11 +514,11 @@ describe('r301b 14: round 301b, the five states (the reviewer\'s reply 16, parts
     // The page-wide words are on no map's line.
     for (const r of [{ places: 4, rounded: 0, by: [], notMapped: 0, offMap: 4 }, { places: 4, rounded: 0, by: [], notMapped: 3, offMap: 1 }]) expect(usgs(r).says).not.toContain('none of the maps read');
     expect(listState({ x: NO_ENTRY.noUnit }, 'x')).toEqual({ state: 'none', why: 50 });
-    // An unused number inside the opened range (53 to 59; round 323 gave 51 and 52 the ultramafic map's words) is no
+    // An unused number inside the opened range (56 to 59; round 323 gave 51 and 52 the ultramafic map's words, round 435 gave 53 to 55 GRIN's) is no
     // entry with a reason the words do not hold: the line says the card's own words for none, or "no entry", and never
     // an unnamed reason.
-    expect(listState({ x: 53 }, 'x')).toEqual({ state: 'none', why: 53 });
-    expect(asked({ 'rock-usgs': 53 }).find((l) => l.id === 'rock-usgs')!.says).toBe('no entry: fewer than three of its places lie on a mapped unit'); // round 325: the card's own words (wording B)
+    expect(listState({ x: 56 }, 'x')).toEqual({ state: 'none', why: 56 });
+    expect(asked({ 'rock-usgs': 56 }).find((l) => l.id === 'rock-usgs')!.says).toBe('no entry: fewer than three of its places lie on a mapped unit'); // round 325: the card's own words (wording B)
     expect(asked({ 'rock-ultramafic': 59 }).find((l) => l.id === 'rock-ultramafic')!.says).toBe('no entry: mapped ultramafic rock under fewer than a tenth of its records');
     for (const n of [53, 59]) expect(asked({ 'rock-usgs': n }).find((l) => l.id === 'rock-usgs')!.says).not.toMatch(/undefined|\d/);
   });

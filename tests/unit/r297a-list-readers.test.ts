@@ -113,7 +113,7 @@ group('r297a 1: seven descriptions, none shown', () => {
     // Why nothing is drawn on a page the list holds, after "not shown: ": the reviewer's reply 12, 1d.
     expect(card('growth-form').asked!.quiet).toBe('the list gives it as free-standing');
     expect(card('storage-organ').asked!.quiet).toBe('the list gives it as a non-geophyte');
-    expect(card('grin-uses').asked!.quiet).toEqual(Array(2).fill('its uses in the list are not ones the site shows')); // round 429: the second is a food kept back
+    expect(card('grin-uses').asked!.quiet).toEqual(Array(4).fill('its uses in the list are not ones the site shows')); // round 429: the second is a food kept back; round 435: the third and fourth, a food below the species
     // Brazil's are two, since the build knows which; and a third for a plant whose origin the list does not state (rule 2).
     expect(card('brazil-flora').asked!.quiet).toEqual(['the list gives it as not native to Brazil', 'the list gives no substrate or vegetation for it', 'the list does not say whether it is native to Brazil']);
     // Round 348b: GloNAF's, for a page whose every area Kew gives as native (no row left to draw).

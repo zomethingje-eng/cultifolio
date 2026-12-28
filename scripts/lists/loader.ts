@@ -11,7 +11,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { cardFaults, LIST_ACCEPTED_SHIFT, LIST_BY_ACCEPTED, LIST_SETS_READ, LIST_SHARDS, NOT_ASKED, NOT_MATCHED, NOT_SHOWN, listNowPath, listShardOf, listShardPath, type ListCard, type ListEntry, type ListNow, type ListSet, type ListShard } from '../../src/lib/dossier/lists';
+import { cardFaults, LIST_ACCEPTED_SHIFT, LIST_BY_ACCEPTED, LIST_SETS_READ, LIST_SHARDS, NO_ENTRY, NOT_ASKED, NOT_MATCHED, NOT_SHOWN, listNowPath, listShardOf, listShardPath, type ListCard, type ListEntry, type ListNow, type ListSet, type ListShard } from '../../src/lib/dossier/lists';
 import { col, guard, matchRow, parseDelimited, readText, type How, type KewAll, type Places, type Row } from './list-lib';
 
 /** A page as the loader needs it: its key ("k" and Kew's number where Kew holds the species), and what a scope may read. */
@@ -51,7 +51,7 @@ export interface ListReader {
    * How a page's facts are worded. A string: the row's words. Several strings: the parts of the entry, one a row or a
    * part of a row as the card's rows say ('' for a part the page has none of). Null: these facts are not worded (a code
    * the reader has no words for), and the page shows nothing. A number: the page shows nothing, for that reason
-   * (`NOT_SHOWN`, src/lib/dossier/lists.ts).
+   * (`NOT_SHOWN`, src/lib/dossier/lists.ts), or from 50 up has no entry, for that reason (`NO_ENTRY`; round 435).
    */
   word(facts: readonly string[], page?: ReaderPage): string | readonly string[] | number | null;
 }
@@ -176,6 +176,8 @@ export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index:
       const q = d.reader.quiet?.(f, page);
       if (q !== undefined && q !== false) { entries.set(e.key, NOT_SHOWN.own + (q === true ? 0 : q) + shift); count.quiet++; count.notShown++; continue; }
       const words = d.reader.word(f, page);
+      // The source holds the name below the species alone: no entry of the species, with why. The words taken from no accepted name, so none is counted.
+      if (typeof words === 'number' && words >= NO_ENTRY.noUnit) { if (acc) count.byAccepted--; entries.set(e.key, words); count.none++; continue; }
       const entry = typeof words === 'string' ? words : Array.isArray(words) ? words.join('\n') : '';
       if (entry.replace(/\n/g, '')) { entries.set(e.key, (acc ? LIST_BY_ACCEPTED : '') + entry); count.taken++; }
       else { entries.set(e.key, (typeof words === 'number' ? words : NOT_SHOWN.notWorded) + shift); count.notWorded++; count.notShown++; }

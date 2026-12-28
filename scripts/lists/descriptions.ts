@@ -31,7 +31,8 @@ import { LIST_READERS_UX4 } from './descriptions-ux4';
 import { LIST_READERS_EFLORA } from './eflora';
 import { unitName } from '../../src/lib/core/regions';
 import { BR_NOT_KNOWN, BR_SUBSTRATE, BR_VEGETATION, DORMANCY, EIVE_DIMS, GLONAF_COUNTRY, GLONAF_STRETCH, GRIN_ALONE_NOT_SHOWN, GRIN_LEFT_OUT, GRIN_FOOD, GRIN_POISON, GRIN_USES, ORGAN, ORGAN_QUIET, SUPPORT, SUPPORT_QUIET } from '../../src/lib/dossier/list-terms';
-import { NOT_SHOWN } from '../../src/lib/dossier/lists';
+import { NO_ENTRY, NOT_SHOWN } from '../../src/lib/dossier/lists';
+import { BELOW } from '../../src/lib/dossier/food-note';
 import { GRIN_NAMES_SHOWN, grinExcluded, grinNameOdd } from '../../src/lib/dossier/grin-names';
 
 export { DORMANCY };
@@ -247,7 +248,14 @@ export const USES_LINE = { use: '{class} ({kinds})', between: '; ', more: ' and 
  * The ColDP archive's NameUsage.tsv (a row a name: its id, rank, name, author and, for a synonym, its status) and
  * TaxonProperty.tsv (a row a use: the name's id, "Economic Use - <class>", the kind). Only accepted names of species
  * rank are read: a use recorded of a subspecies or a genus is not given to a species.
+ *
+ * Round 435 (the reviewer's reply 136): that GRIN holds a use under a subspecies or variety of the species is a row of the species
+ * too, naming no use: only whether one of them is a human food and whether GRIN holds a poison class of that same subspecies or
+ * variety (`BELOW_FACT`). The species is the one GRIN names in the lower name's own words, by its accepted row; a form is left out,
+ * since the page's words say "a subspecies or variety".
  */
+export const BELOW_FACT = { food: 'Below the species: food', kept: 'Below the species: food, kept back', use: 'Below the species: a use' } as const;
+const isBelow = (f: string) => f.startsWith('Below the species: ');
 export function grinUseRows(nameUsage: readonly string[][], taxonProperty: readonly string[][]): Row[] {
   const names = new Map<string, { rank: string; name: string; author: string; status: string }>();
   for (const r of nameUsage.slice(1)) names.set(r[0], { rank: r[3], name: r[4], author: r[5] ?? '', status: r[6] ?? '' });
@@ -257,7 +265,24 @@ export function grinUseRows(nameUsage: readonly string[][], taxonProperty: reado
     if (!u || u.rank !== 'species' || u.status || !r[1]) continue;
     rows.push({ name: u.name, author: u.author || undefined, fact: `${r[1].replace(/^Economic Use - /, '')}: ${r[2] ?? ''}` });
   }
+  const species = new Map<string, { name: string; author: string }>(), below = new Map<string, Set<string>>();
+  for (const u of names.values()) if (u.rank === 'species' && !u.status) species.set(u.name, u);
+  for (const r of taxonProperty.slice(1)) {
+    const u = names.get(r[0]);
+    if (!u || (u.rank !== 'subspecies' && u.rank !== 'variety') || u.status || !r[1]) continue;
+    below.set(r[0], (below.get(r[0]) ?? new Set()).add(r[1].replace(/^Economic Use - /, '')));
+  }
+  for (const [id, classes] of below) {
+    const s = species.get(names.get(id)!.name.split(/ (?:notho)?(?:subsp|var)\. /)[0]);
+    if (s) rows.push({ name: s.name, author: s.author || undefined, fact: !classes.has(GRIN_FOOD) ? BELOW_FACT.use : GRIN_POISON.some((p) => classes.has(p)) ? BELOW_FACT.kept : BELOW_FACT.food });
+  }
   return rows;
+}
+/** A page's facts: the species' own, and what GRIN holds below it. The food below is read only where the species has none of its own. */
+function grinFacts(facts: readonly string[]): { own: string[]; below: 'food' | 'kept' | null } {
+  const own = facts.filter((f) => !isBelow(f)), kept = facts.includes(BELOW_FACT.kept), food = kept || facts.includes(BELOW_FACT.food);
+  if (!food || own.some((f) => useOf(f).cls === GRIN_FOOD)) return { own, below: null };
+  return { own, below: kept || own.some((f) => GRIN_POISON.includes(useOf(f).cls)) ? 'kept' : 'food' };
 }
 const useOf = (f: string) => { const i = f.indexOf(': '); return i < 0 ? { cls: f, kind: '' } : { cls: f.slice(0, i), kind: f.slice(i + 2) }; };
 // ---- 9. GRIN Taxonomy: common names ---------------------------------------------------------------------------------
@@ -338,11 +363,16 @@ const grinUses: ListReader = {
   // No use is shown where GRIN holds a poison class of the plant, where it holds only classes that are no uses, or
   // where the one use left is "environmental (ornamental)" (reply 11, call 1 and part 2).
   quiet(facts) {
-    if (facts.some((f) => GRIN_POISON.includes(useOf(f).cls))) return facts.some((f) => useOf(f).cls === GRIN_FOOD) ? 1 : true; // round 429: the second reason
-    const uses = facts.filter((f) => !(useOf(f).cls in GRIN_LEFT_OUT));
-    return uses.every((f) => f === GRIN_ALONE_NOT_SHOWN);
+    const { own, below } = grinFacts(facts);
+    if (!own.length) return false; // nothing of the species: `word` says so (round 435)
+    const first = below === 'kept' ? 2 : below === 'food' ? 3 : true; // round 435: the third and fourth reasons
+    if (own.some((f) => GRIN_POISON.includes(useOf(f).cls))) return own.some((f) => useOf(f).cls === GRIN_FOOD) ? 1 : first; // round 429: the second reason
+    const uses = own.filter((f) => !(useOf(f).cls in GRIN_LEFT_OUT));
+    return uses.every((f) => f === GRIN_ALONE_NOT_SHOWN) && first;
   },
-  word(facts) {
+  word(all) {
+    const { own: facts, below } = grinFacts(all);
+    if (!facts.length) return below === 'kept' ? NO_ENTRY.belowFoodKept : below === 'food' ? NO_ENTRY.belowFood : NO_ENTRY.below;
     const by = new Map<string, string[]>();
     for (const f of facts) {
       const { cls, kind } = useOf(f);
@@ -358,9 +388,10 @@ const grinUses: ListReader = {
     // A human food past the line's length takes the last place shown (round 429): the climate's caution reads the line, and four plants' food was cut off it.
     const order = [...by], at = order.findIndex(([c]) => c === GRIN_FOOD);
     if (at >= USES_LINE.show) order.splice(USES_LINE.show - 1, 0, ...order.splice(at, 1));
-    const all = order.map(([c, kinds]) => (kinds.length ? fill(USES_LINE.use, { class: c.toLowerCase(), kinds: kinds.join(', ') }) : c.toLowerCase()));
-    const more = all.length - USES_LINE.show;
-    return all.slice(0, USES_LINE.show).join(USES_LINE.between) + (more > 1 ? fill(USES_LINE.more, { n: more }) : more === 1 ? USES_LINE.more1 : '');
+    const named = order.map(([c, kinds]) => (kinds.length ? fill(USES_LINE.use, { class: c.toLowerCase(), kinds: kinds.join(', ') }) : c.toLowerCase()));
+    const more = named.length - USES_LINE.show;
+    const line = named.slice(0, USES_LINE.show).join(USES_LINE.between) + (more > 1 ? fill(USES_LINE.more, { n: more }) : more === 1 ? USES_LINE.more1 : '');
+    return below ? [line, BELOW[below]] : line;
   }
 };
 
