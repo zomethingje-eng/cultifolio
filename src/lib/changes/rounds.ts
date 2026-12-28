@@ -129,7 +129,7 @@ export const ROUNDS: readonly Round[] = [
       'Seagrasses have no habitat climate, since the climates here are read from maps of the land. Conifers, cycads and their kin have no flowering section.',
       'A search for roses opens the genus, and one for palms offers the family.'
     ],
-    figures: 'The season word changes on 117 pages, Aloe vera among them, and 17 seagrasses lose a climate that was the land\'s.'
+    figures: 'The season word changes on 337 pages, Aloe vera among them, and 17 seagrasses lose a climate that was the land\'s.'
   },
   {
     n: 435,

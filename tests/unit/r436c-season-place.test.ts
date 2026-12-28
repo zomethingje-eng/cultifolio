@@ -14,6 +14,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { cultivationSheet, growingYear } from '$core/sheet';
+import { seasonKey } from '$core/season-key';
+import { seasonWords } from '../../src/lib/ui/ref/season';
 import { suggestSeason } from '$core/season';
 import { asServed } from '../../src/lib/core/cites-points';
 
@@ -42,7 +44,7 @@ describe('r436c 1: wet winters', () => {
   it('the words', () => {
     const y = growingYear(mk(T, SPLIT), 30)!, r = row(mk(T, SPLIT), 30), rs = row(mk(south(T), south(SPLIT)), -30);
     expect(r.plain!.lead).toMatch(/^A rainy season, /);
-    expect(r.s).toContain('Under 55% of the year\'s rain falls in October to March, the winter half of the year there, so the rule does not call it winter.');
+    expect(r.s).toContain('Under 55% of the year\'s rain falls in October to March, the winter half of the year there, so it is not called wet winters.');
     expect(rs.s).toContain('Under 55% of the year\'s rain falls in April to September, the winter half of the year there');
     expect(r.s).not.toContain('in the tropics and its coldest nights');
     expect(suggestSeason(y, 30)).toMatchObject({ rainy: true, grow: [1, 2, 3, 4] }); // offered as rainy months, never as a winter's
@@ -50,7 +52,13 @@ describe('r436c 1: wet winters', () => {
   });
   it('freezing nights, a year of fog, and the tropics as before', () => {
     const cold = growingYear(mk(T.map((t) => t - 14), SPLIT, 8), 45)!;
-    expect([cold.grow, cold.frozen]).toEqual(['winter', true]);
+    expect([cold.grow, cold.frozen, seasonKey(cold)]).toEqual(['rainy', true, 'even']); // the reviewer's reply 137: frost does not move the rain
+    const r = row(mk(T.map((t) => t - 14), SPLIT, 8), 45);
+    expect(r.plain!.lead).toMatch(/^A rainy season, .+, with nights below freezing\.$/);
+    expect(r.s).toMatch(/below freezing in .+\. Under 55% of the year's rain falls in October to March, .+ so it is not called wet winters\./);
+    expect(seasonWords(cold, 45)).toMatchObject({ head: 'Rainy season', months: expect.stringMatching(/; nights below freezing$/) });
+    expect(suggestSeason(cold, 45)).toBeNull();
+    expect(growingYear(mk(T.map((t) => t - 14), WINTER, 8), 45)).toMatchObject({ grow: 'winter', frozen: true });
     expect(growingYear(mk(T, SPLIT.map((x) => x / 3)), 30)!.fog).toBe(true);
     const tropic = growingYear(mk(T, SPLIT), 15)!;
     expect(tropic.winterRain === undefined || tropic.grow === 'rainy').toBe(true);
@@ -58,7 +66,7 @@ describe('r436c 1: wet winters', () => {
   it('2: the How page', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
     expect(how).toContain("It is a rainy season, not wet winters, where under 55% of the year's rain falls in October to March (south, April to September), or, within 23.5° of the equator, where the month of the coldest nights is outside it.");
-    expect(how).toContain('wet winters are printed with nights below freezing, whatever that share.');
+    expect(how).toContain('Where a month of the cooler wet season has a mean nightly low below 0&nbsp;°C, the words add nights below freezing.');
   });
 });
 

@@ -64,7 +64,7 @@ describe('2. My reports', () => {
       const m = await mount('src/routes/growers/mine/+page.svelte', {}, { into: s.page, setup: SUBTLE + now, answer: (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, grower: { id: 'g', name: 'A' }, reports: [mine('r1', 'waiting'), mine('r2', 'down'), mine('r3', 'live'), mine('r4', 'waiting', 'waiting')] }) }) });
       const says = async (rid: string) => (await m.page.locator(`[data-rid=${rid}] .small`).first().textContent())!.split(' · ')[0];
       await m.page.locator('#mine-list').waitFor();
-      expect([await says('r1'), await says('r2'), await says('r3'), await says('r4')]).toEqual(['On the species page; its photograph waits to be looked at', 'On the species page, without its photograph, which the editor did not take', 'On the species page', 'Waits for the editor; only you can see it']);
+      expect([await says('r1'), await says('r2'), await says('r3'), await says('r4')]).toEqual(['On the species page; its photograph waits to be looked at', 'On the species page, without its photograph, which the editor did not accept', 'On the species page', 'Waits for the editor; only you can see it']);
     } finally { await s.close(); }
   }, SLOW);
 });

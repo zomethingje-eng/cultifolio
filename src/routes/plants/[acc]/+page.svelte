@@ -1568,7 +1568,7 @@
               <label><span class="lab">{m.label}{m.unit ? ` (${flu})` : ''}</span><input type="number" step="any" inputmode="decimal" bind:value={measures[m.k]} /></label>
             {/each}
           </div>
-          <p class="small muted" id="ev-units">{#if flu === lu}Lengths in {lu === 'in' ? 'inches' : 'millimetres'}, as <a href="/settings#units">Settings, Lengths</a> sets them.{:else}What you typed is in {flu === 'in' ? 'inches' : 'millimetres'} and is recorded so. <a href="/settings#units">Settings, Lengths</a> says {lu === 'in' ? 'inches' : 'millimetres'} now: clear the boxes to type in {lu === 'in' ? 'inches' : 'millimetres'}.{/if}</p>
+          <p class="small muted" id="ev-units">{#if flu === lu}Lengths in {lu === 'in' ? 'inches' : 'millimetres'}, as <a href="/settings#units">Settings, Lengths</a> sets them.{:else}What you typed is in {flu === 'in' ? 'inches' : 'millimetres'} and will be recorded as {flu === 'in' ? 'inches' : 'millimetres'}. <a href="/settings#units">Settings</a> says {lu === 'in' ? 'inches' : 'millimetres'} now. To type in {lu === 'in' ? 'inches' : 'millimetres'}, clear the boxes first.{/if}</p>
         {/if}
         {#if et === 'repot'}
           <!-- Both optional: the pot in the grower's length units, stored in millimetres; the medium into the note (round fifty-eight; the grower review). -->

@@ -768,7 +768,7 @@
       <li id="r-dated">Dated <b>{dayPosted}</b><span class="faint">{dayHere === dayPosted ? ', the day in UTC, as every report is' : `, the day in UTC, as every report is; where you are it is ${dayHere}`}</span></li>
       <li id="r-licence">Free to reuse with credit (CC BY 4.0)</li>
     </ul>
-    <div class="sechead"><span class="eyebrow">We leave these private fields out</span></div>
+    <div class="sechead"><span class="eyebrow">These private fields are left out</span></div>
     <p class="small" id="never-list">{cap(NEVER.join(', '))}.</p>
     <p class="small">By posting you say this is your own experience with your own plant, and that anyone may reuse it with credit. <a href="/about/posting" target="_blank" rel="noopener" id="r-terms">The posting terms</a> <span class="faint">(open in a new tab; this preview stays)</span></p>
     {#if msg}<p class="bad small" role="alert" id="r-msg">{msg}</p>{/if}

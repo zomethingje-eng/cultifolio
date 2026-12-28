@@ -76,7 +76,7 @@ describe('r427a: a tropical rainy season cooler than the dry months', () => {
     expect(row.plain!.lead).toBe('A rainy season, June to September, on average cooler than the dry months.');
     expect(row.plain!.closed).toBe('A rainy season, June to September');
     expect(row.s).toContain('falls in June to September, on average cooler than the dry months');
-    for (const w of [row.s, row.short, row.plain!.lead]) expect(w).not.toMatch(/wet winter/i);
+    for (const w of [row.s.replace('so it is not called wet winters', ''), row.short, row.plain!.lead]) expect(w).not.toMatch(/wet winter/i); // round 436: the sentence says why the word is not used
     expect(yearHalves(year() as never, y)!.map((h) => h.kind)).toEqual(['wet', 'dry']);
   });
   it('stays wet winters outside the tropics where most of the rain is in the winter half (round 436), and in them where the coldest month is a wet one', () => {

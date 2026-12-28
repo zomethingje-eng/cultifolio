@@ -103,6 +103,6 @@ test('r358b 6: the growers\' card says what the section holds', async ({ page })
   const card = page.locator('#growers-card');
   await expect(card).toBeVisible();
   // Other tests publish reports on this plant while this one runs: the card is held to what it says itself.
-  if (/\d+ reports? on this plant/.test((await card.textContent()) ?? '')) await expect(card.getByRole('link')).toHaveAttribute('href', '#s-growers');
+  if (/\d+ reports? on this plant/.test((await card.textContent()) ?? '')) await expect(card.getByRole('link', { name: /^Read (them|it)$/ })).toHaveAttribute('href', '#s-growers'); // each report's line is a link of its own (round 431)
   else { await expect(card).toContainText('Reports are just opening. None for this plant yet.'); await expect(card.getByRole('link', { name: 'Write the first' })).toHaveAttribute('href', '/growers/write?species=welwitschia-mirabilis'); }
 });

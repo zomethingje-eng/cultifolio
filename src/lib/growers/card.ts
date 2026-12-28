@@ -233,7 +233,7 @@ export const causeWords = (r: Report): string | null => (r.cause ? (typeof r.cau
  * 2 years to cold". Nothing where the report gives no cause, or its grower was not sure.
  */
 const LOST_TO: Partial<Record<Cause, string>> = { rot: ' to rot', pests: ' to pests', cold: ' to cold', heat: ' to heat', scorch: ' to sun scorch', dry: ', too dry', rooted: ', never rooted' };
-export const lostTo = (r: Report): string => (!r.cause ? '' : typeof r.cause === 'string' ? LOST_TO[r.cause] ?? '' : `: ${r.cause.other}`);
+export const lostTo = (r: Report): string => (!r.cause ? '' : typeof r.cause === 'string' ? LOST_TO[r.cause] ?? '' : `: “${r.cause.other}”`);
 
 /** The grower's words cut at a sentence end near `near` characters; one long sentence is cut at a word, with an ellipsis. */
 export function cutWords(text: string, near = 280): { text: string; cut: boolean } {

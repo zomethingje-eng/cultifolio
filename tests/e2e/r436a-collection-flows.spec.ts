@@ -118,7 +118,7 @@ test('r436a 3: a measurement half typed is there after Settings, in its own unit
   await expect(page.locator('#ev-date')).toHaveValue(ago(3));
   await expect(page.locator('#ev-note')).toHaveValue('beside the new one');
   await expect(form.locator('.measures .lab').first()).toContainText('(mm)');
-  await expect(form.locator('#ev-units')).toContainText('What you typed is in millimetres and is recorded so.');
+  await expect(form.locator('#ev-units')).toContainText('What you typed is in millimetres and will be recorded as millimetres.');
   await page.click('#ev-save');
   await expect(form).toHaveCount(0);
   const stored = await page.evaluate(async () => {
@@ -166,7 +166,7 @@ test('r436a 5: a batch of spores has its own words, and no 0 before a count @pho
   await page.getByRole('button', { name: /^Start batch/ }).click();
   await expect(page).toHaveURL(/propagation\/(?!new)/, { timeout: 20_000 });
   const up = page.locator('.cards .card', { hasText: 'Young plants up' });
-  await expect(up).toContainText('3 pots · young plants not counted');
+  await expect(up).toContainText('3 pots · no count of young plants');
   await expect(up).not.toContainText(/\b0\b/);
   await page.locator('#g-n').fill('0');
   await page.locator('#g-n').press('Enter');

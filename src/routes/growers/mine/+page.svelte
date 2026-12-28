@@ -38,7 +38,7 @@
 
   const STATE: Record<string, string> = { waiting: 'Waits for the editor; only you can see it', held: 'Waits for the editor: its words hold an address or a number', live: 'On the species page', down: 'Taken down by the editor', withdrawn: 'Withdrawn by you' };
   /** Round 436: of a live report, its photograph where readers do not see it: the two are looked at apart. */
-  const PHOTO: Record<string, string> = { waiting: '; its photograph waits to be looked at', down: ', without its photograph, which the editor did not take' };
+  const PHOTO: Record<string, string> = { waiting: '; its photograph waits to be looked at', down: ', without its photograph, which the editor did not accept' };
   /** Where this device can change a report: the plant's or batch's form, or the one from memory by its draft. */
   function changeHref(m: Mine): string | null {
     for (const s of collection.settingsWith('report-')) {

@@ -242,13 +242,13 @@ export function growingYear(months: Month[], lat: number | null | undefined): Ye
   // Round 436: nor is it winter where less than `WINTER_RAIN` of the rain falls in the winter half of its year, October to March north of
   // the equator (Aloe vera's 51%, in January to April and again in July and August): two rains a year, or a spring one.
   const winterRain = annual > 0 ? months.reduce((a, m, i) => a + ((i < 3 || i > 8) !== (lat ?? 0) < 0 ? m.precipMm : 0), 0) / annual : 0;
-  // Without a latitude there is no telling which half is winter's, and the word stands. One with freezing nights keeps its word whatever that share (220 pages): the word is what says the frost, and offers no months.
-  const tropical = inTropics(lat) && coldest(dryMonths) < coldest(wet), split = !tropical && lat != null && winterRain < WINTER_RAIN && coldest(wet) >= 0;
+  // Without a latitude there is no telling which half is winter's, and the word stands. One with freezing nights loses the word as any other and keeps its frost (220 pages; the reviewer's reply 137).
+  const tropical = inTropics(lat) && coldest(dryMonths) < coldest(wet), split = !tropical && lat != null && winterRain < WINTER_RAIN;
   const cooler: Year['grow'] = tropical || split ? 'rainy' : 'winter';
   const grow: Year['grow'] = fog ? 'cool' : spread || flat ? 'even' : wetT < meanT - 0.5 ? cooler : wetT > meanT + 0.5 ? 'summer' : 'even';
-  // Winter only: a summer wet season whose shoulder month dips below freezing (Echinocereus coccineus's December at
+  // The cooler wet season only: a summer wet season whose shoulder month dips below freezing (Echinocereus coccineus's December at
   // −0.5 °C beside a May to October monsoon) is still the warm half's rain, and 40 pages would lose a true reading.
-  const frozenMonths = grow === 'winter' ? wet.filter((m) => months[m - 1].tmin < 0) : [];
+  const frozenMonths = grow === 'winter' || grow === 'rainy' ? wet.filter((m) => months[m - 1].tmin < 0) : [];
   const frozen = frozenMonths.length > 0;
   const south = (lat ?? 0) < 0;
   const shiftable = !none && !flat && rangeT >= 4 && Math.abs(lat ?? 40) >= 10;
@@ -399,6 +399,8 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
     const high = input.gauges === 'high', YR = `${RAIN(year.annualMm)}${high ? ' (reads high)' : ''}`;
     // Round 412: the rule said by what it asks, not "under 120 mm", which beside a year's own 78 mm read as another figure of it.
     const FROM_120 = `The rain rule names a rainy season only where the median year brings ${ruleRain(120, U)} or more,`;
+    /** Why a cooler wet season is a rainy season and not wet winters (rounds 427 and 436). */
+    const notWinter = `${year.winterRain != null ? `Under ${Math.round(WINTER_RAIN * 100)}% of the year's rain falls in ${year.south ? 'April to September' : 'October to March'}, the winter half of the year there` : 'The habitat is in the tropics and its coldest nights are in a dry month'}, so it is not called wet winters.`;
     if (year.none) {
       s = `Rain at the habitat is ${YR} in the median year (${ENV_YEAR}). ${FROM_120} so it reads none here. The temperature curve moves ${DT(year.rangeT)} between the warmest and coldest month and the coolest six months are within a degree of the warmest six, so the temperature rule names no cooler half either.`;
       short = `Rain rule: no rainy season to read (${YR} in the median year); the temperature curve is flat (${DT(year.rangeT)} of range), so no cooler half is named.`;
@@ -434,11 +436,12 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
       const frost = (turn: number) => monthNames(year.frozenMonths.map((x) => (x - 1 + turn) % 12).sort((a, b) => a - b));
       s = `The rain rule reads a rainy season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, the cooler part of the year, with the mean nightly low below freezing in ${frost(0)}. ${hemi}`;
       short = `Rain rule: a rainy season, ${forYou}, with mean nightly lows below freezing in ${bare ? monthThere(frost(by), frost(0)) : frost(by)}.`;
-      lead = `Wet winters: the rain comes ${yours}, with nights below freezing.`;
-      closed = `Wet winters, ${once}, nights below freezing`;
+      if (year.grow === 'rainy') s = s.replace(` ${hemi}`, ` ${notWinter} ${hemi}`);
+      lead = year.grow === 'rainy' ? `A rainy season, ${yours}, with nights below freezing.` : `Wet winters: the rain comes ${yours}, with nights below freezing.`;
+      closed = `${year.grow === 'rainy' ? 'A rainy season' : 'Wet winters'}, ${once}, nights below freezing`;
     } else if (year.grow === 'rainy') {
       // Round 427 (the reviewer's reply 131, 6): "cooler than the rest of the year" would be contradicted by the page's own chart, where a dry month is the coldest.
-      s = `The rain rule reads a rainy season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, on average cooler than the dry months (wet-season mean ${T1(year.wetT)} against a yearly mean of ${T1(year.meanT)}). ${year.winterRain != null ? `Under ${Math.round(WINTER_RAIN * 100)}% of the year's rain falls in ${year.south ? 'April to September' : 'October to March'}, the winter half of the year there` : 'The habitat is in the tropics and its coldest nights are in a dry month'}, so the rule does not call it winter. ${hemi}`;
+      s = `The rain rule reads a rainy season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, on average cooler than the dry months (wet-season mean ${T1(year.wetT)} against a yearly mean of ${T1(year.meanT)}). ${notWinter} ${hemi}`;
       short = `Rain rule: a rainy season, ${forYou}, on average cooler than the dry months.`;
       lead = `A rainy season, ${yours}, on average cooler than the dry months.`;
       closed = `A rainy season, ${once}`;

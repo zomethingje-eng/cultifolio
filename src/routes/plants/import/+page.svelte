@@ -1194,6 +1194,7 @@
                   {#each besides(r) as x (x.k)}<span role="row"><span role="rowheader">{x.k}</span><span role="cell">{x.here}</span><span role="cell">{x.line}</span></span>{/each}
                 </span>
                 <span class="cmpgo" role="group" aria-label="Line {r.line} is"><button class="btn small" type="button" aria-pressed={r.decided === 'new'} onclick={() => say([r], 'new')}>Another plant</button><button class="btn small" type="button" aria-pressed={r.decided === 'same'} onclick={() => say([r], 'same')}>Same plant</button></span>
+                <span class="faint cmpsay">Another plant: added as a new plant with its own number. Same plant: nothing is added, and the plant you have is not changed.</span>
               </span>
             {/if}
           </span>
@@ -1244,6 +1245,7 @@
   .cmpt > [role='row'] > :first-child { width: 6.5rem; color: var(--ink2); }
   .cmpt [role='columnheader'] { font-weight: 600; border-top: 0; }
   .cmpgo { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cmpsay { display: block; margin-top: 6px; }
   .cmpgo .btn { min-height: var(--tap); }
   .cmpgo .btn[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
   .rvrow .ln { color: var(--ink3); font-size: var(--fs-sm); text-align: right; }

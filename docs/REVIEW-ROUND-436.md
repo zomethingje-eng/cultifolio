@@ -1,12 +1,12 @@
 # Round 436: what three outside readings found on 28 December 2026
 
-28 December 2026. Three outside reviews of the site as served that day were read against the code; what stood is here. The owner said yes to the list the same day. The words are the reviewer's to agree (entry 116).
+28 December 2026. Three outside reviews of the site as served that day were read against the code; what stood is here. The owner said yes to the list the same day. The words are as the reviewer's reply 137 on entry 116 has them, and Design's reply 33 on entry 40 adds a line under the import's two answers. One is said a little apart from the reply: the frost is added to the cooler wet season alone, since a wet summer whose edge month dips below freezing never said it.
 
 ## The collection
 
 1. **An import left out a plant of the same name.** A line was "here already" where only its species name matched and neither side had a date or source to compare. It is now shown beside the plant held, with "Another plant" and "Same plant", and is not added until answered. The receipt says "The import is not finished" while one waits.
 2. **The review's last line and the fills** say what the sheet can still give, and name the plants.
-3. **A measurement half typed** is kept when the grower goes to Settings by the form's link, with the unit it was typed in; no figure is read again in another unit. `cultifolio.measureDraft` is on /about/privacy.
+3. **A measurement half typed** is kept when the grower goes to Settings by the form's link, with the unit it was typed in; no figure is read again in another unit. It is held in the open page's memory and written in no storage, since its note is the grower's own (the reviewer's reply 137).
 4. **Units after Back.** Reproduced in Chrome: a page the browser kept whole came back with 30 temperatures in the old unit. Such a page now reads the units again as it is shown. WebKit under test keeps no page, and Firefox's attempt timed out, so neither is known.
 5. **"What you typed here will be lost"** no longer asks where only the name from the link stands, on the plant and batch forms.
 6. **Spores:** no words of pollination or seed treatments, and an uncounted batch says so and not 0, on its page and in the list.
@@ -26,7 +26,7 @@
 
 ## The reference
 
-14. **Wet winters** needs 55% of the year's rain in the winter half, October to March north and April to September south; under it, a rainy season. 117 of 8,820 pages change. The 220 that say "nights below freezing" with less keep their words. The fog case is untouched.
+14. **Wet winters** needs 55% of the year's rain in the winter half, October to March north and April to September south; under it, a rainy season. 117 of 8,820 pages change, and 220 of the 2,655 with nights below freezing: those say "Rainy season" with the frost beside it, since a frost does not move the rain. The fog case is untouched. Counted for the reviewer, and not changed: 217 of 21,328 pages say wet summers with under 55% of the rain in the summer half, 103 of them in the tropics and 115 under half.
 15. **Seagrasses**, 17 pages by family and genus: no figure read from maps of the land, and why. Ruppia, of brackish and inland water, and the mangroves keep theirs.
 16. **Plants that bear cones**, 890 pages: no flowering section. Two hold a count above 0, which is not shown.
 17. **The typical spot in words** names the country or island group alone where the places are rounded and the province is smaller than the rounding: 130 pages.

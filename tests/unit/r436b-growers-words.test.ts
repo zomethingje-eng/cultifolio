@@ -31,7 +31,7 @@ describe('1. the card on a species page', () => {
     expect(lost('cold')).toContain(' · lost to cold · ');
     expect(lost('dry', 24)).toContain(' · lost after 2 years, too dry · ');
     expect(lost('rooted')).toContain(' · lost, never rooted · ');
-    expect(lost({ other: 'vine weevil' }, 24)).toContain(' · lost after 2 years: vine weevil · ');
+    expect(lost({ other: 'vine weevil' }, 24)).toContain(' · lost after 2 years: “vine weevil” · ');
   });
   it('and says no cause where the report gives none, or its grower was not sure', () => {
     expect(lost(undefined, 24)).toContain(' · lost after 2 years · ');
@@ -90,9 +90,9 @@ describe('4. the plants that have a report', () => {
 describe('5. what is left out, and what is read', () => {
   it('the form and /about/how name the fields left out, and neither says what is typed is never posted', () => {
     const form = readFileSync('src/lib/growers/ReportForm.svelte', 'utf8'), how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
-    expect(form).toContain('<span class="eyebrow">We leave these private fields out</span>');
+    expect(form).toContain('<span class="eyebrow">These private fields are left out</span>');
     expect(form).toContain('Readers see everything you type here, including any place you name.');
-    expect(how).toContain("We leave these private fields out: {NEVER.join(', ')}.");
+    expect(how).toContain("These private fields are left out: {NEVER.join(', ')}.");
     expect(form.includes('>Never posted<') || how.includes('Never posted:')).toBe(false);
   });
 });
