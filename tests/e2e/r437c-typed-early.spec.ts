@@ -18,7 +18,7 @@ async function held(page: Page, path: string): Promise<() => void> {
   let go = () => {};
   const until = new Promise<void>((r) => (go = r));
   await page.route(/\/_app\/immutable\/.*\.js(\?.*)?$/, async (r) => { await until; await r.continue(); });
-  await page.goto(path, { waitUntil: 'commit' });
+  await page.goto(path, { waitUntil: 'commit' }); // before the start, on purpose
   return go;
 }
 
