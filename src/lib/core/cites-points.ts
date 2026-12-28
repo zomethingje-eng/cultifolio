@@ -19,7 +19,7 @@
  * (`$lib/server/wild-theft`). A page says one reason, the first that applies: CITES, few places, taken from the wild.
  */
 
-import { kewWordsShown, LEFT_OUT, type Native } from './kew-words';
+import { kewWordsShown, placeShown, LEFT_OUT, type Native } from './kew-words';
 import { takenFromWild } from '../server/wild-theft';
 export { roundedSeen, roundedWords } from './rounded-words';
 
@@ -152,11 +152,22 @@ function withKewWordsShown<D>(d: D): D {
 }
 
 /**
+ * The typical spot's place in words (`climate.place`), where the page's points are rounded (round 436): its country, or its island group and
+ * country, where the province it lies in is finer than the rounding (`placeShown`). The index gives the same (`spot`).
+ */
+export function withPlaceShown<D>(d: D): D {
+  const x = d as { distribution?: { native?: Native } | null; climate?: { place?: string } | null } | null, was = x?.climate?.place;
+  if (!was || !roundedWhy(d as never)) return d;
+  const now = placeShown(was, x!.distribution?.native ?? []);
+  return now === was ? d : ({ ...(d as object), climate: { ...x!.climate, place: now } } as D);
+}
+
+/**
  * The dossier as it is served and published (round 375): `withRoundedPoints`, no photograph's words of place, and on a page with
- * rounded points no place in Kew's words narrower than a province (round 427). The stored dossier is not changed.
+ * rounded points no place in Kew's words narrower than a province (round 427), nor in the typical spot's (round 436). The stored dossier is not changed.
  */
 export function asServed<D>(d: D): D {
-  const rounded = withRoundedPoints(d), r = roundedWhy(d as never) ? withKewWordsShown(rounded) : rounded, photos = (r as { photos?: ReadonlyArray<{ place?: string }> } | null)?.photos;
+  const rounded = withRoundedPoints(withPlaceShown(d)), r = roundedWhy(d as never) ? withKewWordsShown(rounded) : rounded, photos = (r as { photos?: ReadonlyArray<{ place?: string }> } | null)?.photos;
   if (!photos?.some((p) => p.place != null)) return r;
   return { ...(r as object), photos: photos.map(({ place: _left, ...p }) => p) } as D;
 }

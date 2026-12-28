@@ -4,6 +4,7 @@ import { lookupOf } from '$lib/server/lookup';
 import { limited } from '$lib/server/sync';
 import { whyNoZone } from '$dossier/read-in-part';
 import { isSporePlant } from '$core/spore-plant';
+import { isConePlant } from '$core/cone-plant';
 import { isPageId, gbifKeyOf } from '$core/page-id';
 import type { RequestHandler } from './$types';
 
@@ -45,7 +46,7 @@ export const GET: RequestHandler = async ({ params, platform, fetch, getClientAd
     error(404, 'no species page for that key');
   }
   const why = whyNoZone(d); // round 396: a program is told why there is no zone, as a reader is
-  // Round 432: no flowering count on a plant that bears spores, as on its page.
-  const spore = isSporePlant(d.name.family);
-  return json(why || spore ? { ...d, ...(why ? { hardiness: { usdaWhy: why } } : {}), ...(spore ? { flowering: undefined } : {}) } : d, { headers: { 'cache-control': 'no-store' } });
+  // Round 432: no flowering count on a plant that bears spores, as on its page; round 436: nor on one that bears cones.
+  const none = isSporePlant(d.name.family) || isConePlant(d.name.family);
+  return json(why || none ? { ...d, ...(why ? { hardiness: { usdaWhy: why } } : {}), ...(none ? { flowering: undefined } : {}) } : d, { headers: { 'cache-control': 'no-store' } });
 };

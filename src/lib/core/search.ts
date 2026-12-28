@@ -1271,6 +1271,11 @@ export function everydayName(typed: string, hit: Searchable): string | null {
     ?? names.find((n) => holds(words(n), qs, begins))
     ?? null;
 }
+/** A name a hit is searched by and never shown, where it is the words typed whole ("dragon fruit" of Selenicereus undatus, whose rows said nothing of why it came first; round 436). A name of two words or more: one word is most often a genus's or a generic noun, which names no species. */
+export function searchedName(typed: string, hit: Searchable): string | null {
+  const qs = askedOf(typed, prepare([hit]));
+  return qs.length > 1 ? (hit.spellings ?? []).find((n) => sameName(words(n), qs)) ?? null : null;
+}
 /**
  * Whether Enter may open a hit's page from the words typed (round 355; Design's amendment of 22 December 2026): the words
  * are one of its shown English names whole, closed up or not, or how its scientific name begins. A page headed "False

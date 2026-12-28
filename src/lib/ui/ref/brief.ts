@@ -53,6 +53,8 @@ export interface BriefIn {
   noZone?: boolean;
   /** Round 395 (the owner's D229): the records, where they are too few for a zone. */
   tooFew?: number | null;
+  /** Round 436: some of its records may be of planted ones: spots, not wild spots. */
+  planted?: boolean;
 }
 
 /** The year a record low fell in, from the yearly lows (the same series), or null where none of them is it. */
@@ -135,7 +137,7 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
   }
   // What the figures rest on, where it is thin (finding 69.14).
   if (b.coarse && (m || e)) say(`Read from records placed only to within ${b.coarse.km}\u00a0km. `);
-  else if (b.few && (m || e)) say(`Read from only ${b.few.records.toLocaleString('en-GB')} wild spot${b.few.records === 1 ? '' : 's'} in ${b.few.cells.toLocaleString('en-GB')} cell${b.few.cells === 1 ? '' : 's'}${b.tooFew ? ', too few for a zone' : ''}. `);
+  else if (b.few && (m || e)) say(`Read from only ${b.few.records.toLocaleString('en-GB')} ${b.planted ? '' : 'wild '}spot${b.few.records === 1 ? '' : 's'} in ${b.few.cells.toLocaleString('en-GB')} cell${b.few.cells === 1 ? '' : 's'}${b.tooFew ? ', too few for a zone' : ''}. `);
   // 3. The hardiness of the habitat, as the page shows it.
   const zone = e && b.hardiness?.usda ? usdaRead(b.hardiness.usda, e.lows).zone : null;
   const band = e && b.hardiness?.rhs ? b.hardiness.rhs.band : null;
@@ -207,7 +209,7 @@ export function briefDescription(b: BriefIn, u: Units): string | null {
   if (!m && !e) return null;
   const zone = e && b.hardiness?.usda ? usdaRead(b.hardiness.usda, e.lows).zone : null;
   const band = e && b.hardiness?.rhs ? b.hardiness.rhs.band : null;
-  const head = zone ? `USDA zone ${zone} (NASA POWER)` : band ? `habitat RHS ${band} (NASA POWER)` : e && b.tooFew ? tooFewWords(b.tooFew) : e && b.noZone ? (isPartSea(b.landFraction) ? 'no hardiness zone, nights read warm' : 'no hardiness zone derived') : null; // round 398: a search engine prints this line away from the page
+  const head = zone ? `USDA zone ${zone} (NASA POWER)` : band ? `habitat RHS ${band} (NASA POWER)` : e && b.tooFew ? tooFewWords(b.tooFew, b.planted) : e && b.noZone ? (isPartSea(b.landFraction) ? 'no hardiness zone, nights read warm' : 'no hardiness zone derived') : null; // round 398: a search engine prints this line away from the page
   let coldFull: string | null = null, coldShort: string | null = null;
   if (e) {
     const frost = frostCount(e);

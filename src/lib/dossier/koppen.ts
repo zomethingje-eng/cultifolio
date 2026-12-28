@@ -139,7 +139,7 @@ export function shareWords(share: number, side: (pct: number) => boolean, near: 
 const at70 = (share: number, over: boolean, from = 0) => shareWords(share, (p) => (p >= 70) === over, over ? '70%' : 'just under 70%', from);
 /** The places a share took to print (0 to 2), so the other half's share is printed to as many. */
 const placesOf = (words: string) => /\.(\d+)%$/.exec(words)?.[1].length ?? 0;
-const mm = (x: number) => `${Math.round(x)}\u00a0mm`;
+const mm = (x: number) => `${Math.round(x).toLocaleString('en-GB')}\u00a0mm`;
 const c1 = (x: number) => `${n1(x)}\u00a0°C`;
 
 /**

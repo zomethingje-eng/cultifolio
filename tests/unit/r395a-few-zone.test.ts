@@ -34,7 +34,7 @@ describe('r395a 1: the line and its words', () => {
     expect(FEW_RECORDS).toBe(12);
     expect([1, 11, 12, 400, 0, null, undefined].map(tooFewForZone)).toEqual([1, 11, null, null, null, null, null]);
     expect(tooFewWords(3)).toBe('3 wild spots: too few for a zone');
-    expect([1, 3, 12, null].map(fromRecords)).toEqual(['from 1 wild spot', 'from 3 wild spots', '', '']);
+    expect([1, 3, 12, null].map((n) => fromRecords(n))).toEqual(['from 1 wild spot', 'from 3 wild spots', '', '']);
   });
 });
 

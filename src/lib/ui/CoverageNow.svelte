@@ -9,7 +9,7 @@
 
 {#if as === 'sentence'}
   {@const a = cov.all}
-  <p id="coverage-now">Of the reference's {n(a.species)} species pages, {n(without(a))} have no habitat climate. For {n(a.none)}, no wild record was placed well enough inside a verified native range, the range could not be verified, or the plant is a cultigen; {n(a.refused)} were refused by a source; {n(a.pending)} are not built yet or have no GBIF key, so their records were not asked. Each page says which. {#if a.okNoLow === null}Which of the {n(a.ok)} with a climate show no cold figures is not counted in this build.{:else}Of the {n(a.ok)} with a climate, {n(a.okNoLow)} have no cold figures: none were read at the typical spot, the cell is mostly sea, or they were set aside.{/if} <a href="/about/how#coverage">Coverage by family</a>.</p>
+  <p id="coverage-now">Of the reference's {n(a.species)} species pages, {n(without(a))} have no habitat climate. For {n(a.none)}, no wild record was placed well enough inside a verified native range, the range could not be verified, or the plant is a cultigen or a seagrass; {n(a.refused)} were refused by a source; {n(a.pending)} are not built yet or have no GBIF key, so their records were not asked. Each page says which. {#if a.okNoLow === null}Which of the {n(a.ok)} with a climate show no cold figures is not counted in this build.{:else}Of the {n(a.ok)} with a climate, {n(a.okNoLow)} have no cold figures: none were read at the typical spot, the cell is mostly sea, or they were set aside.{/if} <a href="/about/how#coverage">Coverage by family</a>.</p>
 {:else}
   <div class="tablewrap" role="region" aria-label="Coverage by family" tabindex="-1">
     <table id="coverage-table">

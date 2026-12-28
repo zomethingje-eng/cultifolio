@@ -19,6 +19,8 @@ export interface SourceIn {
   climate: { records: number; cells: number; coarse?: { km: number } | null; /** The cells the map of heights reads on land. */ elevationRange?: { cells: number } | null; hemispheres?: unknown; place?: string | null; /** Round 376: `climate.readInPart`. */ inPart?: boolean; /** When the typical spot was chosen (round 372, `chosenOf`). */ chosen?: Chosen | null; /** The other places as close to the middle (round 373, `alikeOf`). */ alike?: number; /** The page holds what they read, said on the sheet in its place (round 374). */ spanned?: boolean };
   /** Kew gives a native range the records were tested by, and the plant is no cultigen. */
   wild: boolean;
+  /** Round 436: the page says some of them may be of planted ones: tested against the range as any, and counted as spots. */
+  planted?: boolean;
 }
 const n = (x: number) => x.toLocaleString('en-GB');
 const plural = (x: number, one: string, many = `${one}s`) => `${n(x)} ${x === 1 ? one : many}`;
@@ -124,6 +126,6 @@ export function howWeKnow(s: SourceIn, years: number | null): string {
   const c = s.climate;
   // Round 395: "127 of 824" where fewer than half of the records in range are kept (most are placed only roughly); "of nights" gives it the room, so the line is no taller.
   const all = s.occurrences.nOpenInRange + s.occurrences.nRestrictedInRange, few = !s.occurrences.part && c.records < all / 2;
-  const recs = plural(few ? all : c.records, s.wild ? 'wild spot' : 'spot');
+  const recs = plural(few ? all : c.records, s.wild && !s.planted ? 'wild spot' : 'spot');
   return `${few ? `${n(c.records)} of ` : ''}${recs}${s.wild ? ", inside Kew's native range" : ''}${c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}.${s.occurrences.part ? ` ${notesNotRead(s)}` : ''}${years ? ` Cold from ${years} years${few ? '' : ' of nights'} at one place.` : ''}${c.inPart ? ` ${IN_PART}` : s.occurrences.part === 'sample' ? ` ${ONE_IN_FORTY}` : ''}`;
 }

@@ -36,7 +36,7 @@ export interface HeadInput {
   /** Open records inside the range (GBIF). */
   /** The spots with a record in the native range, whatever the licence (round 429; the open ones alone before). */
   records?: number;
-  /** Kew lists the plant only as a cultigen: its spots are not called wild. */
+  /** Kew lists the plant only as a cultigen, IUCN as extinct in the wild, or some of its records may be of planted ones (round 436): its spots are not called wild. */
   cultigen?: boolean;
 }
 
@@ -172,7 +172,7 @@ export function speciesDescription(h: HeadInput, u: Units = METRIC): string {
     const wet = yr.cells ? `${rain(yr.mm, u)} of rain a year (median across the range, CHELSA${rainTail(isHigh(c))})` : `${rain(yr.mm, u)} of rain in the median year (CHELSA)`;
     const light = dl.length ? `${Math.round(Math.min(...dl))}–${Math.round(Math.max(...dl))} DLI open-sky light (CHELSA)` : '';
     const n = c.records ?? 0;
-    const parts = [night, wet, light, `from ${n.toLocaleString('en-US')} wild spot${n === 1 ? '' : 's'}`].filter(Boolean);
+    const parts = [night, wet, light, `from ${n.toLocaleString('en-US')} ${h.cultigen ? '' : 'wild '}spot${n === 1 ? '' : 's'}`].filter(Boolean);
     const line = (k: number) => `${h.name.scientific} habitat: ${parts.slice(0, k).join('; ')}.`;
     let k = parts.length;
     while (k > 1 && line(k).length > 155) k--;

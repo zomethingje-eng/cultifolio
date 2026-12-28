@@ -51,7 +51,7 @@
     <div class="hcols">
       <div class="hleft">
         {#if heading}<h2 id="hard-t">How cold it gets</h2>{/if}
-        {#if extremes?.lows}<p class="sub">The lowest night of each year at the habitat&rsquo;s typical spot, {extremes.lows.from}&ndash;{extremes.lows.from + extremes.lows.t.length - 1}{few ? `, ${fromRecords(few)}` : ''}.</p>{/if}
+        {#if extremes?.lows}<p class="sub">The lowest night of each year at the habitat&rsquo;s typical spot, {extremes.lows.from}&ndash;{extremes.lows.from + extremes.lows.t.length - 1}{few ? `, ${fromRecords(few, food)}` : ''}.</p>{/if}
         {#if extremes}
           <div class="tiles">
             <!-- Round 280 (the owner's note of 15 December): "How cold it gets" leads with the lowest night of the series, its year
@@ -62,18 +62,18 @@
             {#if yl}<div class="htile" id="mean-low"><div class="tl">Average coldest night of the year</div><div class="tv">{minus(t(yl.mean)).replace(UNIT_SPACE, ' ')}</div><div class="ty">the average of each year&rsquo;s lowest, {yl.n} years{warm ? `, ${warm}` : ''}</div></div>{/if}
             {#if extremes.minP01 != null}<div class="htile" id="cold-floor"><div class="tl">Cold floor</div><div class="tv">{minus(t(extremes.minP01)).replace(UNIT_SPACE, ' ')}</div><div class="ty">one night in a hundred is colder than this{warm ? `; ${warm}` : ''}</div></div>{/if}
             {#if h}<div class="htile"><div class="tl">{#if h.usda && u}<Term k="usda">USDA zone</Term> ·{' '}{/if}<Term k="rhs">RHS band</Term></div><div class="tv">{#if h.usda && u}{u.zone} ·{' '}{/if}{h.rhs.band}</div><div class="ty" id="rhs-night">{yl && lowY != null && yl.low.year === lowY ? `${h.usda && u ? 'the zone from the average, the band ' : ''}from the lowest night` : `${h.usda && u ? 'the zone from the average, the band ' : ''}from one night, ${minus(t(h.rhs.lowC))}${lowY != null ? `, in ${lowY}` : ''}`}</div></div>
-            {:else if few}<div class="htile" id="zone-few"><div class="tl">USDA zone · RHS band</div><div class="tv small">{tooFewWords(few)}</div></div>{/if}
+            {:else if few}<div class="htile" id="zone-few"><div class="tl">USDA zone · RHS band</div><div class="tv small">{tooFewWords(few, food)}</div></div>{/if}
             <div class="htile"><div class="tl">Frost</div><div class="tv small">{frostWording(extremes, land)}</div></div>
           </div>
         {/if}
-        {#if few}<p class="lead" id="zone-few-why">These figures rest on {few} wild spot{few === 1 ? '' : 's'}. A zone would say more than so few can show, so none is given under {FEW_RECORDS}. The temperatures are shown as read. <a href="/about/how#zone-few">The rule</a></p>{/if}
+        {#if few}<p class="lead" id="zone-few-why">These figures rest on {few} {food ? '' : 'wild '}spot{few === 1 ? '' : 's'}. A zone would say more than so few can show, so none is given under {FEW_RECORDS}. The temperatures are shown as read. <a href="/about/how#zone-few">The rule</a></p>{/if}
         {#if isPartSea(land)}<p class="lead" id="zone-why">{few ? '' : 'Habitat zone: not given. '}{NO_ZONE_SEA} {seaWarning(land!).replace('this figure is', 'these figures are')}</p>{/if}
         {#if h}<p class="lead" id="hard-habitat">These describe the place, not a tested limit for the plant. The zone and the band are the habitat&rsquo;s too, worked out from where it grows wild.</p>
           {#if h.usda && u}<p class="lead" id="zone-run">{zoneWords(alike, u.zone, units, yl?.mean)}</p>{/if}
           <p class="lead" id="record-low">The lowest night was {minus(t(h.rhs.lowC))}{lowY != null ? `, in ${lowY}` : ''}{nextLow ? `; the next lowest ${minus(t(nextLow.c))}, in ${nextLow.year}` : ''}. The RHS band rests on that one night of a coarse weather model. The USDA zone rests on the mean of every year&rsquo;s lowest.{#if extremes}{' '}The cold floor, 1 night in 100 colder, is {minus(t(extremes.minP01))}.{/if}</p>{:else if !few && !isPartSea(land)}<p class="note">Not worked out for this page yet: its record was written before the hardiness figures were.</p>{/if}
         {#if extremes && extremes.lapseAppliedM != null && Math.abs(extremes.lapseAppliedM) > BIG_LAPSE_M}<p class="note" id="lapse-big">The typical cell lies {heightWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'above' : 'below'} NASA POWER's cell, so these figures are corrected {degWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'colder' : 'warmer'}. At mountain stations, corrections this large missed by several degrees, most often too cold on summits. <a href="/about/how#stations">The stations</a></p>{/if}
         {#if chelsa}<p class="note" id="cold-chelsa">{chelsa}</p>{/if}
-        {#if food}<p class="note" id="cold-food"><a href="#food-note">Some wild spots may be of planted ones</a></p>{/if}
+        {#if food}<p class="note" id="cold-food"><a href="#food-note">Some spots may be of planted ones</a></p>{/if}
       </div>
       {#if extremes?.lows}
         <div class="hcard">

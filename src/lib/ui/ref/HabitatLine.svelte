@@ -140,7 +140,7 @@
   /** Round 178 (finding 69.8): the card leads with the mean of the yearly lowest nights, the figure a USDA zone is built on. */
   const yl = $derived(yearLowsOf(extremes?.lows));
   /** Round 395: "from 3 records", where they are too few for a zone; on the cold card in the place of the count of yearly lows. */
-  const lowsFrom = $derived(fromRecords(records));
+  const lowsFrom = $derived(fromRecords(records, source?.planted));
   const lowY = $derived(extremes?.minAbs != null ? lowYear(extremes.minAbs, extremes.lows) : null);
   /** Round 178 (finding 69.11): where the coldest month's nights span widely across the range, one spot cannot stand for it. */
   const WIDE_SPAN_C = 15;
@@ -149,12 +149,12 @@
   /** Round 376 (the reviewer's reply 92): where the weather cell is part sea the card says it reads warm, and the span goes to the sheet. */
   const sea = $derived(isPartSea(landFraction) && six?.cold.floor != null ? landFraction! : null);
   /** Round 412: on a plant's own page, which draws the six with no sheet behind them, the same is said after the words. */
-  const coldNote = $derived(lowTail(records, sea != null));
+  const coldNote = $derived(lowTail(records, sea != null, source?.planted));
   const alikeLine = $derived(sea != null ? readsWarm(sea) : yl ? cardLine(alike, units, yl.mean) : null);
   const minus = (x: string) => x.replace(/(^|[\s–(])-(?=\d)/g, '$1−');
   const t1 = (c: number) => minus(temp(c, units, 1));
   const tRange = (a: number | null | undefined, b: number | null | undefined) => (a == null || b == null ? null : `${tempRangeN(a, b, units, 0)}\u00a0${tempUnit(units)}`);
-  const gapRange = (a: number, b: number) => (units === 'us' ? `${Math.round(a * 1.8)}–${Math.round(b * 1.8)}\u00a0°F` : `${Math.round(a)}–${Math.round(b)}\u00a0°C`);
+  const gapRange = (a: number, b: number) => { const [lo, hi] = [a, b].map((x) => Math.round(units === 'us' ? x * 1.8 : x)); return `${lo === hi ? lo : `${lo}–${hi}`}\u00a0°${units === 'us' ? 'F' : 'C'}`; }; // round 436: one number where the two round to it
   const r2 = (x: number) => x.toFixed(2);
   const r1 = (x: number) => x.toFixed(1);
   /** A figure as its number and its unit, so the unit can be set smaller: "5.5 °C" is "5.5" and "°C". */
@@ -227,7 +227,7 @@
     // Round 178 (findings 69.3, 69.14): what the cold figure rests on, on the card itself.
     const tags: string[] = [];
     if (coarse) tags.push(`Placed to ${coarse.km}\u00a0km.`);
-    else if (few && !(yl && lowsFrom)) tags.push(`From ${few.records} wild spot${few.records === 1 ? '' : 's'} in ${few.cells} cell${few.cells === 1 ? '' : 's'}.`);
+    else if (few && !(yl && lowsFrom)) tags.push(`From ${few.records} ${source?.planted ? '' : 'wild '}spot${few.records === 1 ? '' : 's'} in ${few.cells} cell${few.cells === 1 ? '' : 's'}.`);
     if (tags.length) out.cold = tags.join(' ');
     return out;
   });

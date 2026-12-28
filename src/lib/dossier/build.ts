@@ -7,6 +7,7 @@
  * other section degrades independently and says so.
  */
 import { cultigenClimateWhy, cultigenOf } from '../core/cultigen';
+import { isSeagrass, SEAGRASS_WHY } from '../core/seagrass';
 import { fromWikidata, WD_NAMES } from './wikidata-names';
 import { gbifThumb } from './md5';
 import { dedupePhotos } from './dedupe';
@@ -672,7 +673,10 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   // A refusal said as a refusal, a failure as "did not answer" (round sixty-two; the grower review's 2, rule 2), each as a
   // full clause with its article and its time, as the page says it: the page still words the bare form of a dossier built
   // before (`detailSentence`, `climateDetail`), so both read the same (round sixty-three; review-60 visitor-words 16).
-  if (occ.status === 'refused' || occ.status === 'error') climate = { status: 'refused', detail: `the occurrence source ${occ.status === 'refused' ? 'refused the request' : 'did not answer'} when this page was built` };
+  // Round 436: a seagrass grows under the sea, and the climate is read over land.
+  const sea = isSeagrass(u(s.family), scientific);
+  if (sea) climate = { status: 'none', detail: SEAGRASS_WHY };
+  else if (occ.status === 'refused' || occ.status === 'error') climate = { status: 'refused', detail: `the occurrence source ${occ.status === 'refused' ? 'refused the request' : 'did not answer'} when this page was built` };
   else if (dist.status === 'refused' || dist.status === 'error') climate = { status: 'refused', detail: `the distribution source ${dist.status === 'refused' ? 'refused the request' : 'did not answer'} when this page was built, so the range could not be verified` };
   // A source the build did not ask (an offline re-derivation) refused nothing: the climate waits for a build that asks,
   // and the builder carries the previous build's range and climate where it has them (round sixty-seven; triage-66 N4).
@@ -696,7 +700,7 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   else if (allPts.length) climate = await withCoarse({ status: 'none', detail: noPlacedWords(nInRangeRecords, allPts.length) }, recs.forCoarse, o);
   // Reply 64: a habitat climate not shown says when records inside the range were left out by their own notes, in the words
   // of the line under the map (19 pages of the trial of 20 December lost their climate so: too few cells were left).
-  if (climate.status === 'none' && verified && boxes.length && (recs.notes?.mixed ? recs.notes.outRec : recs.notes?.outIn)) climate = { ...climate, detail: `${climate.detail ?? 'no habitat climate'}; ${notesClimateWords(recs.notes!)}` };
+  if (!sea && climate.status === 'none' && verified && boxes.length && (recs.notes?.mixed ? recs.notes.outRec : recs.notes?.outIn)) climate = { ...climate, detail: `${climate.detail ?? 'no habitat climate'}; ${notesClimateWords(recs.notes!)}` };
   // Extremes read at a POWER cell that is mostly sea are set aside at the build, as the reader sets them aside (round
   // thirty-five, R1-11): a fresh file carries what the page will show, and every read-time mend is a no-op on it (round forty-one, R5).
   // Extremes beyond a lapse correction's reach, or whose nights and the habitat's months disagree, are set aside too, and the record says why (round eighty, A; round eighty-four's words, `lapseCause`).

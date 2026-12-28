@@ -71,8 +71,8 @@ describe('S4: /about/how and /about/formats say what the code does', () => {
     const s = said('how', 'The English name shown is one GBIF');
     expect(s.text).not.toContain('Every English name a source gives is searched'); // base
     // Since round eighty-six (the sources agent; review S's S2): NCBI's rows with no language are searched, never shown.
-    expect(said('how', 'A row with no language marked is never shown').text).toBeTruthy();
-    expect(said('how', "The rows NCBI's taxonomy gives with no language marked").text).toContain('searched, never shown');
+    expect(said('how', 'A row with no language marked is on a page only as the heading').text).toBeTruthy();
+    expect(said('how', "The rows NCBI's taxonomy gives with no language marked").text).toMatch(/are searched\.$/);
     // Lophophora williamsii's rows as its dossier holds them: "Peyote" from Catalogue of Life with no language.
     const rows = [{ name: 'Indian-dope', lang: 'eng', source: 'x' }, { name: 'Peyote', lang: '', source: 'Catalogue of Life Checklist' }, { name: 'peyote', lang: '', source: 'NCBI Taxonomy' }];
     const names = englishNames(rows as never);

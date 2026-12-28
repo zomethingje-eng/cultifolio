@@ -90,7 +90,8 @@ describe('r327a 1: with no card shown, a species page is what it was', () => {
     expect(waiting.map((c) => c.id)).toEqual([]);
     expect(LIST_CARDS.filter((c) => spots(c).includes('cold')).map((c) => c.id)).toEqual(['soil-temperature']);
     const asked = String(read.askedHtml);
-    expect(asked.match(/<tr data-ls="/g)?.length).toBe(LIST_CARDS.length);
+    // Round 436: a plant that bears cones has no flowering section, nor a line for a list that stands in it.
+    expect(asked.match(/<tr data-ls="/g)?.length).toBe(LIST_CARDS.filter((c) => !spots(c).includes('flower')).length);
     // This page draws no "How cold it gets": the figure is nowhere in its load, and its line says not shown, with that reason.
     expect('coldLine' in read).toBe(false);
     expect(JSON.stringify(read)).not.toContain('ls-soil-temperature');

@@ -12,7 +12,8 @@
  *
  * `asServed` (`cites-points.ts`) calls it, so the page, its data, the API and the export all give the same words. The stored dossier keeps Kew's.
  */
-import { oneEdit, regionWords } from './region-names';
+import { oneEdit, regionWords, unitName } from './region-names';
+import { readerCountry } from './place-words';
 import { namesAPlace } from './place-rule';
 import levels from '../browse/tdwg-levels.json';
 
@@ -86,6 +87,29 @@ function known(): Known {
   for (const [c, name] of l2) codes.set(keyOf(name), l3.filter((x) => x[2] === c).map((x) => x[0]));
   for (const [c, name] of l1) codes.set(keyOf(name), l3.filter((x) => l2.some((y) => y[0] === x[2] && y[2] === c)).map((x) => x[0]));
   return (made = { anywhere, typed, by, codes, longest: 6 });
+}
+
+type CountryRow = { name: string; own: string[]; main: string[]; also: string[] };
+let provinces: { countries: Map<string, string[]>; at: Map<string, string[]>; names: Map<string, string> } | null = null;
+/**
+ * The typical spot's place in words, on a page whose points are rounded (round 436): in one of the regions above a "province" is a parish
+ * or one small island, finer than the rounding, so the place is the country, or the region and its country where the country has others. The
+ * regions are the page's own and the spot's country's; the province says which where they are several.
+ */
+export function placeShown(place: string, native: Native): string {
+  const t = (provinces ??= {
+    countries: new Map(Object.values(levels.countries as Record<string, CountryRow>).map((c) => [keyOf(readerCountry(c.name)), [...c.own, ...c.main, ...c.also]])),
+    // A state that is a region of its own name (Texas) is not in the list of provinces.
+    at: [...(levels.aliases as Array<[string, string[], string]>).filter((a) => /n/.test(a[2])), ...(levels.l3 as Array<[string, string, string]>).map((x): [string, string[]] => [x[1], [x[0]]])].reduce((m, [name, codes]) => m.set(keyOf(name), [...(m.get(keyOf(name)) ?? []), ...codes]), new Map<string, string[]>()),
+    names: new Map((levels.l3 as Array<[string, string, string]>).map((x) => [x[0], x[1]]))
+  });
+  const cut = place.lastIndexOf(', '), country = readerCountry(place.slice(cut + 2)), all = t.countries.get(keyOf(country));
+  if (cut < 0 || !all) return place;
+  const own = new Set(native.map((r) => r.code)), province = t.at.get(keyOf(place.slice(0, cut))) ?? [];
+  const some = (xs: string[], ys: (c: string) => boolean): string[] => { const x = xs.filter(ys); return x.length ? x : xs; };
+  const in_ = [...new Set(some(some(all, (c) => province.includes(c)), (c) => own.has(c)))];
+  if (!in_.some((c) => SMALL_DIVISIONS.has(c))) return place;
+  return in_.length === 1 && !all.every((c) => SMALL_DIVISIONS.has(c)) ? `${unitName(t.names.get(in_[0])!)}, ${country}` : country;
 }
 
 /** The native regions as a dossier holds them. */
