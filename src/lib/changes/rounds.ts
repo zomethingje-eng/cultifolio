@@ -120,7 +120,10 @@ export const ROUNDS: readonly Round[] = [
     n: 434,
     date: '2026-12-28',
     reader: "A species page's similar plants say how cold their nights are on average, beside the record low.",
-    lines: ["A similar species' tile gives the average of its coldest month's nights and its record low, as the lists do."]
+    lines: [
+      "A similar species' tile gives the average of its coldest month's nights and its record low, as the lists do.",
+      'No figure of any species changed.'
+    ]
   },
   {
     n: 433,
