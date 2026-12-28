@@ -16,13 +16,15 @@
 import { collection, vault } from '$lib/db/open';
 import { PAGE_IN_DEMO } from '$lib/db/demo';
 import { LAST_UPDATE_META } from '$lib/db/seal';
-import { BLANK_UPDATE, LAST_UPDATE, UNDO_MS, endUpdate, type UpdateMark } from './undo';
+import { BLANK_UPDATE, LAST_UPDATE, UNDO_MS, endUpdate, type ImportMark, type TakenBack, type UpdateMark } from './undo';
+import { FILL_WORDS, type FillField } from './fill';
+import { laterOf, type LaterLine, type Line } from './finish';
 import { accNo, kindOf, PROV_LABEL, type Accession, type Provenance } from '$lib/db/types';
 import { parseName, speciesOf, tidyName, withoutSign, QUOTES } from '$core/names';
 import { SHARED_FIELDS, exChainOf, exChainText, identityOf, isItemLetter, itf2Problem, PROV_TYPE_LABEL, PROP_HISTORY_LABEL, ID_LEVEL_LABEL, DEACC_LABEL, type DeaccReason, type IdentFields, type IdLevel, type PropHistory, type ProvType } from '$core/identity';
 import { OWN_KEYS, type OwnField } from '$core/own-fields';
 import { checkKey, type NameCheck } from './check';
-import { current, oneAtATime, parentsForNotes } from './commit';
+import { current, lineStamp, oneAtATime, parentsForNotes } from './commit';
 import { changedHere, fromSheet } from './sheet-set';
 import { numberKey, placesToMake, resolvePlace, splitPath, useSpecies, type ImportRow, type PlaceNode } from './plan';
 import { priceKey } from './rows';
@@ -57,7 +59,9 @@ export interface Choice { key: string; id: string; no: string; name: string; lin
 /** Lines that update nothing, and why. `adding`: they are in the review as new plants. */
 export interface LeftLine { lines: number[]; no: string; why: string; adding?: boolean }
 /** `whose`: a line with the number of one plant or more here, by its key: a plant the grower has, or another plant's number. */
-export interface UpdatePlan { changed: PlantUpdate[]; same: number; left: LeftLine[]; makes: string[][]; whose: Map<string, 'mine' | 'other'>; /** Changed here since the import, so kept. */ kept: Choice[]; /** Filled at the import, blank in the sheet. */ blanks: Choice[] }
+/** A plant whose line gives a later watering or repotting than it holds (round 430): offered with a tick, and written by the import. */
+export interface LaterPlant { id: string; no: string; name: string; r: ImportRow; lines: LaterLine[] }
+export interface UpdatePlan { changed: PlantUpdate[]; same: number; later: LaterPlant[]; /** Numbers of plants whose sheet line's day the grower put right here, so the sheet's is said and not offered. */ corrected: string[]; left: LeftLine[]; makes: string[][]; whose: Map<string, 'mine' | 'other'>; /** Changed here since the import, so kept. */ kept: Choice[]; /** Filled at the import, blank in the sheet. */ blanks: Choice[] }
 
 export interface UpdateCtx {
   /** The plants held: removed ones left out. */
@@ -79,6 +83,8 @@ export interface UpdateCtx {
   blankCell?: (r: ImportRow, field: string) => boolean;
   /** The plant held that an import key made, for a line with no number. */
   byKey?: (key: string) => Accession | undefined;
+  /** The waterings and repottings of plants here (`collection.linesOf`), for the sheet's later ones. */
+  lines?: (ids: ReadonlySet<string>) => ReadonlyMap<string, readonly Line[]>;
   /** The choices ticked, by `Choice.key`. */
   take?: ReadonlySet<string>;
 }
@@ -225,7 +231,7 @@ export function alreadySaid<R extends { key: string; line: number; drop?: boolea
   const mine = by('mine'), other = by('other'), words: string[] = [];
   if (mine.length) {
     const one = mine.length === 1, refused = u.left.some((x) => !x.adding && x.lines.some((l) => mine.some((r) => r.line === l)));
-    const differs = u.changed.length || u.kept.length || u.blanks.length;
+    const differs = u.changed.length || u.kept.length || u.blanks.length || u.later.length;
     words.push(`${one ? 'One line is for a plant' : `${mine.length} lines are for plants`} you already have, so ${one ? 'it is' : 'they are'} not added again. ${differs ? 'What differs is below.' : refused ? 'The box says why nothing is updated.' : 'Nothing the sheet gives differs.'}`);
   }
   if (other.length) words.push(other.length === 1 ? 'One line gives a number that another plant here holds, so it is not added. The box says which.' : `${other.length} lines give numbers that other plants here hold, so they are not added. The box says which.`);
@@ -278,6 +284,22 @@ export function planUpdate(rows: ImportRow[], ctx: UpdateCtx): UpdatePlan {
       matched.push({ r, a, gives: {}, u, asks: empty.length });
     }
   }
+  // A later watering or repotting (round 430): of the plants matched by number, and of every plant a line's own import keys made.
+  const later: LaterPlant[] = [], corrected: string[] = [], dated = new Set<string>();
+  if (ctx.lines) {
+    const by = new Map<string, { a: Accession; rs: Set<ImportRow> }>();
+    const take = (r: ImportRow, a: Accession | undefined) => { if (a && a.status === 'growing' && (r.watered || r.repotted)) (by.get(a.id) ?? by.set(a.id, { a, rs: new Set() }).get(a.id)!).rs.add(r); };
+    for (const m of matched) take(m.r, m.a);
+    if (ctx.byKey) for (const r of rows) if (!ctx.adding?.has(r.key)) for (const k of [...(r.importKeys ?? []), ...(r.matchedKeys ?? [])]) take(r, ctx.byKey(k));
+    const has = by.size ? ctx.lines(new Set(by.keys())) : new Map<string, readonly Line[]>();
+    for (const { a, rs } of by.values()) {
+      const got = [...rs].map((r) => ({ r, ...laterOf(r, a, has.get(a.id) ?? []) }));
+      if (got.some((x) => x.corrected)) corrected.push(accNo(a));
+      const best = got.filter((x) => x.lines.length);
+      if (best.length) later.push({ id: a.id, no: accNo(a), name: said(a.taxonName, a.cultivar), r: best[0].r, lines: best[0].lines });
+      if (best.length || got.some((x) => x.corrected)) dated.add(a.id);
+    }
+  }
   // The plants of one accession share where they came from: lines that disagree on it update none of them.
   const groups = new Map<string, typeof matched>();
   for (const m of matched) (groups.get(m.u.group) ?? groups.set(m.u.group, []).get(m.u.group)!).push(m);
@@ -304,12 +326,12 @@ export function planUpdate(rows: ImportRow[], ctx: UpdateCtx): UpdatePlan {
     for (const m of ms) {
       if (m.u.changes.length) changed.push(m.u);
       else if (m.u.notes.length) left.push({ lines: [m.r.line], no: m.u.no, why: m.u.notes.join('; ') });
-      else if (!m.asks) same++;
+      else if (!m.asks && !dated.has(m.a.id)) same++;
     }
   }
   changed.sort((x, y) => (x.line ?? Infinity) - (y.line ?? Infinity) || 0);
   left.sort((x, y) => x.lines[0] - y.lines[0]);
-  return { changed, same, left, whose, kept, blanks, makes: placesToMake([...new Set(changed.map((u) => u.place).filter((p): p is string => !!p))], ctx.places) };
+  return { changed, same, later, corrected, left, whose, kept, blanks, makes: placesToMake([...new Set(changed.map((u) => u.place).filter((p): p is string => !!p))], ctx.places) };
 }
 
 /** A field written on a plant's update: its value now, and the two as the page says them. */
@@ -536,6 +558,45 @@ export function undoUpdate(done: UpdateDone): Promise<UpdateUndone> {
     if (writes.length) await writeAll(writes);
     const places: { places: number; kept: string[]; changed?: string[] } = done.placeIds.length ? await collection.undoImport([], done.placeIds) : { places: 0, kept: [] };
     return { back: back.length, left: done.plants.filter((p) => stay.has(p.group)).map((p) => p.no), places: places.places, kept: places.kept, ...(places.changed ? { changed: places.changed } : {}) };
+  });
+}
+
+/**
+ * An import undone with what it wrote on plants it did not make (round 430; `ImportMark.fills` and `lines`): each blank it
+ * filled is blank again and each line it recorded taken off, in one commit, where nothing has been written over it since,
+ * and what the grower changed stays and is named. Before `collection.undoImport`, which then finds a space it made empty
+ * when this import alone had filled it. `keep`: plants of the import worked on since, which stay as they are.
+ */
+export function undoImported(m: ImportMark, keep: readonly string[] = []): Promise<Awaited<ReturnType<typeof collection.undoImport>> & TakenBack> {
+  return oneAtATime(async () => {
+    await current();
+    const made = new Set(m.plants), stay = new Set(keep), left: string[] = [];
+    const plants: Array<{ kind: 'accession' | 'event'; id: string; fields: Record<string, unknown> }> = [];
+    for (const { id, f } of m.fills ?? []) {
+      if (made.has(id) || !here(id)) continue;
+      const a = collection.accession(id)!, now = record(id), fields: Record<string, unknown> = {}, mine: string[] = [];
+      for (const [k, t] of Object.entries(f)) {
+        if (blank(now[k]) || (k === 'provenance' && now[k] === 'unknown')) continue; // blank already: by the grower, or by an Undo that got this far
+        if (collection.stampOf('accession', id, k) === t) { fields[k] = k === 'provenance' ? 'unknown' : null; if (k === 'motherAcc') fields.motherHow = null; }
+        else mine.push(`the ${FILL_WORDS[k as FillField] ?? 'mother plant'}`);
+      }
+      if (mine.length) left.push(`${mine.join(' and ')} of ${accNo(a)}`);
+      // Written as the sheet's, so the same sheet offers it again: this blank is not one the grower made (`changedHere`).
+      if (Object.keys(fields).length) plants.push({ kind: 'accession', id, fields: fromSheet(a, fields) });
+    }
+    const gone: typeof plants = [];
+    for (const l of m.lines ?? []) {
+      const e = collection.event(l.id);
+      if (!e || made.has(l.acc)) continue;
+      const a = collection.accession(l.acc);
+      if (lineStamp(l.id) !== l.t) { left.push(`the ${e.t === 'repot' ? 'repotting' : 'watering'} of ${a ? accNo(a) : 'a plant removed since'}`); continue; }
+      // Its note goes with it: a line with the sheet's note is one the grower took off, and is not offered again (`laterOf`).
+      gone.push({ kind: 'event', id: l.id, fields: { note: null } });
+    }
+    const writes = [...plants, ...gone, ...gone.map((x) => ({ ...x, fields: { _deleted: true } }))];
+    if (writes.length) await collection.putWith(writes[0].kind, writes[0].id, writes[0].fields, [], writes.slice(1));
+    const r = await collection.undoImport(m.plants.filter((x) => !stay.has(x)), m.places);
+    return { ...r, filled: plants.length, dates: gone.length, left };
   });
 }
 

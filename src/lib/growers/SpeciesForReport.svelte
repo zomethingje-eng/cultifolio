@@ -21,7 +21,7 @@
   import { everydayHeading, everydayLeads, everydayWords, levelNote } from '$lib/browse/everyday';
   import { everydayName, namesTheHit } from '$core/search';
   import { units } from '$lib/ui/units.svelte';
-  import { rowFigures } from '$lib/browse/row-words';
+  import { rowFigures, nativeTo } from '$lib/browse/row-words';
 
   type Hit = SearchFound[number];
   const ROWS = 6;
@@ -60,8 +60,10 @@
     if (leads.length) return leads.length === 1 ? leads[0] : null;
     return hits.length === 1 && !hits.near && !hits.relaxed && !hits.narrow && namesTheHit(answered, hits[0]) ? hits[0] : null;
   });
-  /** What a row says beside the botanical name: the English name, why it answers, its figures. */
-  const said = (h: Hit) => ({ name: everydayName(as ?? answered ?? q, h) ?? h.common, sub: [foundBy(answered ?? q, h), rowFigures(h, units.current) || h.family].filter(Boolean).join(' · ') });
+  /** The plants the writer is asked to choose between, by a name they share: where each grows wild tells them apart (round 431). */
+  const between = $derived(whole.length > 1 ? whole : leads.length > 1 ? leads : []);
+  /** What a row says beside the botanical name: the English name, why it answers, its figures or its range. */
+  const said = (h: Hit) => ({ name: everydayName(as ?? answered ?? q, h) ?? h.common, sub: [foundBy(answered ?? q, h), (between.includes(h) && nativeTo(h)) || rowFigures(h, units.current) || h.family].filter(Boolean).join(' · ') });
 
   function ask(text: string) {
     const n = ++asked;
@@ -125,7 +127,7 @@
     <a id="growers-sp-{i}" role="option" aria-selected={i === active} tabindex="-1" href={href(h)} data-slug={h.slug} onmousemove={() => (active = i)}><i>{h.name}</i>{#if s.name || s.sub}<span class="small">{#if s.name}<b>{s.name}</b>{s.sub ? ' · ' : ''}{/if}{s.sub}</span>{/if}</a>
   {/each}
 </div></div>
-  <button class="btn" type="submit">Write from memory</button>
+  <button class="btn" type="submit">Go on</button>
 </form>
 
 <style>

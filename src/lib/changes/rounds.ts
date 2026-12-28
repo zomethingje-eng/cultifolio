@@ -117,6 +117,49 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 433,
+    date: '2026-12-28',
+    reader: 'Lists on a phone are shorter, "Yours" shows every plant of a list that you grow, and a search for roses gives roses.',
+    lines: [
+      'A tile gives its two cold figures in one line, and the list says once what the first is.',
+      '"Yours" on a list no longer leads to an empty page.',
+      'One everyday word is followed by the genus it names.',
+      'This page begins with the newest rounds.'
+    ]
+  },
+  {
+    n: 432,
+    date: '2026-12-28',
+    reader: 'Ferns can be sown from spores, and their pages no longer speak of flowers.',
+    lines: [
+      'A fern, horsetail or clubmoss has no flowering section, and Sow spores in place of Sow seed: 2,133 pages.',
+      'A light set beside the habitat\'s says that the habitat\'s is open sky.',
+      'Back to a species page keeps the year\'s table and what was open.',
+      'Lows that read warm and rain that reads high say so beside each figure.'
+    ]
+  },
+  {
+    n: 431,
+    date: '2026-12-28',
+    reader: 'A grower\'s report says only what is recorded: no "bought" without a price, and no zero for a month with no log.',
+    lines: [
+      'The report form keeps the hemisphere, zone and climate class you gave before.',
+      'A report must say one thing: how you grow it, how long it has stood there, or what went wrong.',
+      'On a species page, the growers\' lines near the top lead to their reports.',
+      'Where several plants share an everyday name, the search says where each grows wild.'
+    ]
+  },
+  {
+    n: 430,
+    date: '2026-12-28',
+    reader: 'Back works after the More menu, and Undo of an import takes back everything it wrote.',
+    lines: [
+      'Back from a page opened out of the menu, a photograph or the Record form had left that page standing under the first one\'s address.',
+      'Undo also blanks what an import filled on plants you had, unless you changed it since. The review names those plants, and you can leave them as they are.',
+      'A later watering or repotting in a sheet you import again is offered.'
+    ]
+  },
+  {
     n: 429,
     date: '2026-12-28',
     reader: 'More plants people grow say that some of their records may be of planted ones, the olive among them.',

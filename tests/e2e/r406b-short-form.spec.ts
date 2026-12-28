@@ -4,7 +4,8 @@
  *
  * 1. At 390 x 844, from memory: the fold is closed, both boxes and the button on to Post are within two screens, and
  *    every field of the fold is still there once it is opened by one press.
- * 2. Either box alone goes on to the preview; none, with no figure, is refused and the first box takes the focus.
+ * 2. Either box alone goes on to the preview; none is refused and the first box takes the focus (round 431: a figure from the
+ *    record alone is not enough, and the words say what is).
  * 3. A figure refused inside the closed fold opens it and takes the focus.
  * 4. From a plant's record the fold is closed, with what the record holds in one line (round 411; it was open).
  * 5. A form kept before this round, with one box, comes back: a growing one in the first box, a loss in the second.
@@ -50,7 +51,7 @@ test('r406b 1: on a phone the two boxes and the way to Post are within two scree
 test('r406b 2: either box is enough; an empty report is refused at the first box', async ({ page }) => {
   await start(page);
   await page.locator('#r-preview').click();
-  await expect(page.locator('#r-msg')).toHaveText('Write in either box, or add a figure: as it stands the report says nothing.');
+  await expect(page.locator('#r-msg')).toHaveText('Say one thing about it: how you grow it, how long it has stood there, or what went wrong.');
   await expect(page.locator('#r-words')).toBeFocused();
   await page.locator('#r-wrong').fill('Two seedlings to rot in their first winter.');
   const card = await toCard(page);

@@ -22,3 +22,9 @@ figure is not that source's row on that page stops the table.
 ```json
 { "day": "2026-12-14", "page": "chamaedorea-seifrizii", "what": "PalmTraits 1.0 gives the stem a maximum height of 0.25 m.", "whose": "source", "source": "PalmTraits 1.0", "done": "withheld", "withheld": { "table": "palmtraits", "figure": "0.25", "unit": "m", "what": "stem maximum" }, "reason": "two other sources give the plant many times that height", "against": ["RBG Victoria's HortFlora: trunks to 3 m", "UF/IFAS: 4 to 12 feet"] }
 ```
+
+`wild-theft.json` (round 433) is the short list of plants known to be taken from the wild illegally: every place shown or published for one is
+rounded to 0.1 degree. Each entry has the page's `key`, the plant's `name`, one published source (`title`, `publisher`, `url`, the `day` it was
+read) and `words`, a quotation of fewer than 15 words that says so. No place is written in it. `src/lib/server/wild-theft.ts` reads it, its
+`checkWildTheft` says why an entry does not hold, and the unit tests refuse one. The pages, the data files and the export follow as soon as the
+code is live; the plant sheets My plants reads are written by the index step, so a new entry asks for one.

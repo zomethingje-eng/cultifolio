@@ -1,0 +1,4 @@
+{
+  "note": "The plants known to be taken from the wild illegally (round 433; the owner's yes of 27 December 2026). Every place this reference shows or publishes for one is rounded to 0.1 degree (about 10 km), as for a plant CITES lists and for one with few wild places. An entry has the page's key (k and Kew's number, or g and GBIF's), the plant's name, and one published source: its title, publisher and address, the day it was read, and a quotation of fewer than 15 words that says the plant is taken from the wild. An entry holds no place and no advice. Read by src/lib/server/wild-theft.ts, which no page's script may import; the unit tests refuse an entry that does not hold.",
+  "entries": []
+}

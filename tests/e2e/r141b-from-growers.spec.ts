@@ -116,7 +116,7 @@ test('r141b 2: one report: the sentence, the card, the guide and "How this works
 
 test('r141b 3: three or more: the tiles say what they count; a withdrawn address says withdrawn', async ({ page, request }) => {
   const g2 = await grower(), g3 = await grower();
-  await postAccepted(request, g2, 'Sample Grower Two', report({ setting: 'windowsill', raised: 'bought', status: { state: 'alive', ageMonths: 132 }, watered: { medianDays: 20, gaps: 4 } }));
+  await postAccepted(request, g2, 'Sample Grower Two', report({ setting: 'windowsill', raised: 'bought', status: { state: 'alive', ageMonths: 132 }, watered: { medianDays: 20, gaps: 4 }, words: 'A bright sill.' })); // round 431: a report is posted with something said
   const loss = await postAccepted(request, g3, 'Sample Grower Three', report({ kind: 'loss', basis: 'memory', setting: 'windowsill', status: { state: 'lost', ageMonths: 14 }, cause: 'rot', words: 'Lost to rot in its first wet winter.' }));
   await page.goto(`/species/${SLUG}`); await ready(page);
   const tiles = page.locator('#growers-tiles');

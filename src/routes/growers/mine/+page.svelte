@@ -10,7 +10,7 @@
   import { collection } from '$lib/db/open';
   import { myReports, withdrawReport } from '$lib/growers/client';
   import { SLIP, sentBack } from '$lib/growers/slip';
-  import { SEEN, seenOf } from '$lib/growers/news';
+  import { SEEN, answered, seenOf } from '$lib/growers/news';
   import { utcDay, shareTitle } from '$lib/growers/card';
   import { toast } from '$lib/ui/toast.svelte';
   import type { Report } from '$lib/growers/report';
@@ -28,8 +28,9 @@
     list = r?.status === 200 && Array.isArray(r.body.reports) ? (r.body.reports as Mine[]).sort((a, b) => ((a.updated ?? a.posted) < (b.updated ?? b.posted) ? 1 : -1)) : 'unread';
     // Round 424: each state is said here, so the line of news on My plants and Growers does not say it again.
     if (Array.isArray(list) && list.length) {
-      const said = seenOf(collection.settingRecord(SEEN));
-      if (list.some((m) => said[m.rid] !== m.state)) void collection.put('setting', SEEN, { states: { ...said, ...Object.fromEntries(list.map((m) => [m.rid, m.state])) } }).catch(() => { /* not kept: the line says it once more */ });
+      // Round 431: but for one sent back or taken down, which it says until it is put away there.
+      const rec = collection.settingRecord(SEEN), said = seenOf(rec), next = answered(list, rec);
+      if (next || list.some((m) => said[m.rid] !== m.state)) void collection.put('setting', SEEN, { ...(next ? { names: next.names, back: next.back } : {}), states: { ...said, ...next?.states, ...Object.fromEntries(list.map((m) => [m.rid, m.state])) } }).catch(() => { /* not kept: the line says it once more */ });
     }
   }
   let asked = false;

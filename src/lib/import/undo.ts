@@ -4,12 +4,17 @@
  * does, so each can be brought back from No longer held's removed list, their import keys cleared so the same sheet
  * imports them again; a space it made goes only when nothing else is in it now. Numbers given are never given again.
  * The mark is this device's (`cultifolio.lastImport`): the import's moment and the records it made, nothing else.
+ *
+ * Round 430 (an outside review of 27 December 2026): a run also fills blanks of plants the grower had, and its Undo left
+ * them, so a space it made stood with "something else is in it" of a plant the import itself had put there. The mark
+ * holds what was filled and dated on those plants by the stamps it wrote, never by the value: a price or a note is the
+ * grower's, and this store is not encrypted. `undoImported` (./update) reads them.
  */
 export const LAST_IMPORT = 'cultifolio.lastImport';
 /** How long My plants offers Undo after an import: a day. */
 export const UNDO_MS = 86_400_000;
 
-export interface ImportMark {
+export interface ImportMark extends Wrote {
   /** When the import was written, ISO. */
   at: string;
   /** The plants it made, by record id. */
@@ -24,7 +29,18 @@ export interface ImportMark {
    * between two presses is still work done since. Absent for an import of one press.
    */
   parts?: ImportPart[];
+  /** The mark this one took the place of, while it adds no plant of its own (round 430): the import before keeps its Undo once this is undone or let go. */
+  under?: ImportMark;
 }
+/** What an import wrote on plants it did not make (round 430). */
+export interface Wrote {
+  /** The blanks it filled: the plant, and each field with the stamp it wrote. */
+  fills?: ImportFill[];
+  /** The dated lines it recorded there: the line, its plant, and its newest stamp. */
+  lines?: ImportLine[];
+}
+export interface ImportFill { id: string; f: Record<string, string> }
+export interface ImportLine { id: string; acc: string; t: string }
 /** One press of Add: the plants it made, and the moment and the newest stamp it ended at. */
 export type ImportPart = Pick<ImportMark, 'at' | 'until' | 'plants'>;
 const partsOf = (m: ImportMark): ImportPart[] => m.parts ?? [{ at: m.at, ...(m.until ? { until: m.until } : {}), plants: m.plants }];
@@ -43,8 +59,18 @@ export async function touchedIn(m: ImportMark, since: (ids: string[], mark: { at
 export function joinImports(first: ImportMark, next: ImportMark, filled?: ImportPart): ImportMark {
   const newer = new Set([...next.plants, ...(filled?.plants ?? [])]);
   const parts = [...partsOf(first).map((p) => ({ ...p, plants: p.plants.filter((x) => !newer.has(x)) })), ...(filled ? [filled] : []), ...partsOf(next)].filter((p) => p.plants.length);
-  return { at: next.at, plants: [...new Set([...first.plants, ...next.plants])], places: [...new Set([...first.places, ...next.places])], parts };
+  const plants = [...new Set([...first.plants, ...next.plants])];
+  return { at: next.at, plants, places: [...new Set([...first.places, ...next.places])], parts, ...bothWrote(first, next, new Set(plants)) };
 }
+/** What two presses wrote on plants neither made; the later stamp of a field is the one it holds. */
+function bothWrote(a: Wrote, b: Wrote, made: ReadonlySet<string>): Wrote {
+  const by = new Map<string, Record<string, string>>();
+  for (const x of [...(a.fills ?? []), ...(b.fills ?? [])]) if (!made.has(x.id)) by.set(x.id, { ...by.get(x.id), ...x.f });
+  const lines = [...new Map([...(a.lines ?? []), ...(b.lines ?? [])].filter((x) => !made.has(x.acc)).map((x) => [x.id, x])).values()];
+  return { ...(by.size ? { fills: [...by].map(([id, f]) => ({ id, f })) } : {}), ...(lines.length ? { lines } : {}) };
+}
+/** Whether a mark holds anything to take back. */
+export const undoable = (m: ImportMark | null | undefined): boolean => !!m && !!(m.plants.length || m.fills?.length || m.lines?.length);
 
 /** "3 of these plants have entries, photographs or changes made since the import (2024-0003, 2024-0007, 2024-0009)." */
 export function touchedWords(numbers: string[]): string {
@@ -53,17 +79,23 @@ export function touchedWords(numbers: string[]): string {
 }
 
 export function keepImport(m: ImportMark): void {
-  try { localStorage.setItem(LAST_IMPORT, JSON.stringify(m)); } catch { /* the done page still offers Undo while it is open */ }
+  try {
+    const had = m.plants.length ? null : stored();
+    const under = had?.plants.length ? had : had?.under;
+    localStorage.setItem(LAST_IMPORT, JSON.stringify(under ? { ...m, under } : m));
+  } catch { /* the done page still offers Undo while it is open */ }
 }
 
-/** The last import's mark, while it is under a day old and something it made is still here; else null. */
+const stored = (): ImportMark | null => { try { return JSON.parse(localStorage.getItem(LAST_IMPORT) ?? 'null') as ImportMark | null; } catch { return null; } };
+const wroteRead = (m: Wrote): boolean => (m.fills === undefined || (Array.isArray(m.fills) && m.fills.every((x) => typeof x?.id === 'string' && !!x.f && typeof x.f === 'object'))) && (m.lines === undefined || (Array.isArray(m.lines) && m.lines.every((x) => typeof x?.id === 'string' && typeof x.acc === 'string')));
+
+/** The last import's mark, while it is under a day old and something it made, or a plant it wrote on, is still here; else null. */
 export function readImport(now: number, here: (id: string) => boolean): ImportMark | null {
-  let m: ImportMark | null = null;
-  try { m = JSON.parse(localStorage.getItem(LAST_IMPORT) ?? 'null') as ImportMark | null; } catch { return null; }
-  if (!m || typeof m.at !== 'string' || !Array.isArray(m.plants) || !Array.isArray(m.places) || (m.parts !== undefined && !(Array.isArray(m.parts) && m.parts.every((p) => typeof p?.at === 'string' && Array.isArray(p.plants))))) return null;
+  const m = stored();
+  if (!m || typeof m.at !== 'string' || !Array.isArray(m.plants) || !Array.isArray(m.places) || (m.parts !== undefined && !(Array.isArray(m.parts) && m.parts.every((p) => typeof p?.at === 'string' && Array.isArray(p.plants)))) || !wroteRead(m)) return null;
   const t = Date.parse(m.at);
   if (!Number.isFinite(t) || now - t > UNDO_MS || now < t - 60_000) return null;
-  if (!m.plants.some(here)) return null;
+  if (!m.plants.some(here) && !m.fills?.some((x) => here(x.id)) && !m.lines?.some((x) => here(x.acc))) return null;
   return m;
 }
 
@@ -73,7 +105,7 @@ export function readImport(now: number, here: (id: string) => boolean): ImportMa
  * import running, is of one cut short. The sheet itself is not kept: opened again, its lines already in are left out.
  */
 export const OPEN_IMPORT = 'cultifolio.importOpen';
-export interface OpenImport {
+export interface OpenImport extends Wrote {
   at: string; name: string; done: number; total: number;
   /** The import key of every plant it was to add (hashes, no name): what is in is counted from the collection, not from the last count written (round 410). */
   keys?: string[];
@@ -99,7 +131,9 @@ export function missingAfter(m: OpenImport, holds: (key: string) => { no: string
   const look = (at: number[], has: 'watered' | 'repotted' | 'mother') => at.flatMap((i) => { const p = holds(m.keys![i]); return p && !p[has] ? [p.no] : []; });
   return { watered: look(m.after.watered, 'watered'), repotted: look(m.after.repotted, 'repotted'), mothers: look(m.after.mothers, 'mother') };
 }
-const named = (what: string, nos: string[]): string[] => (nos.length ? [`${what} (${nos.slice(0, 12).join(', ')}${nos.length > 12 ? ` and ${count(nos.length - 12)} more` : ''})`] : []);
+/** Set round each plant's number in the note's sentence, so the page can keep "C-3" whole on its line (round 430; `openParts`). */
+const EDGE = '\u0001';
+const named = (what: string, nos: string[]): string[] => (nos.length ? [`${what} (${nos.slice(0, 12).map((x) => EDGE + x + EDGE).join(', ')}${nos.length > 12 ? ` and ${count(nos.length - 12)} more` : ''})`] : []);
 /** The end of the sentence on an import whose page was closed: what the sheet gives and these plants lack, or that they have it all. */
 function afterWords(m: OpenImport, missing: AfterMissing | null): string {
   if (!m.after) return '';
@@ -112,7 +146,7 @@ function notWritten(missing: AfterMissing): string {
 }
 /** Whether anything the sheet gives is still off the plants that are in: the same sheet opened again writes it (round 423). */
 export const owes = (missing: AfterMissing | null): boolean => !!missing && missing.watered.length + missing.repotted.length + missing.mothers.length > 0;
-const plantsOf = (nos: string[]): string => (nos.length === 1 ? '1 plant' : `${count(nos.length)} plants`);
+const plantsOf = (nos: string[], n = nos.length): string => (n === 1 ? '1 plant' : `${count(n)} plants`);
 export function markOpen(m: OpenImport | null): void {
   try { if (m) localStorage.setItem(OPEN_IMPORT, JSON.stringify(m)); else localStorage.removeItem(OPEN_IMPORT); } catch { /* the import goes on; only the word on a cut-off one is lost */ }
 }
@@ -137,12 +171,12 @@ export async function readOpen(found?: (keys: string[]) => { all: number; plants
     m.done = Math.min(f.all, m.total);
     const owed = !!holds && owes(missingAfter(m, holds));
     if (m.done >= m.total && !owed && Date.now() - Date.parse(m.at) > UNDO_MS) { markOpen(null); return null; } // all in, and the day over: nothing left to say
-    if (!m.offered && (f.plants.length || m.places?.length)) {
+    if (!m.offered && (f.plants.length || m.places?.length || m.fills?.length || m.lines?.length)) {
       // Two seconds past the last plant: the rest of its own record is written with it, and is no work done since.
       // The keys are the whole sheet's since round 423: the plants of the presses before keep their own moment.
       const had = new Set(m.before?.plants);
-      const part: ImportMark = { at: new Date(f.at ? f.at + 2000 : Date.parse(m.at)).toISOString(), plants: f.plants.filter((x) => !had.has(x)), places: m.places ?? [] };
-      if (part.plants.length || m.before) keepImport(m.before ? joinImports(m.before, part) : part);
+      const part: ImportMark = { at: new Date(f.at ? f.at + 2000 : Date.parse(m.at)).toISOString(), plants: f.plants.filter((x) => !had.has(x)), places: m.places ?? [], ...(m.fills ? { fills: m.fills } : {}), ...(m.lines ? { lines: m.lines } : {}) };
+      if (undoable(part) || m.before) keepImport(m.before ? joinImports(m.before, part) : part);
       markOpen({ ...m, offered: true, ...(owed ? { done: 0 } : {}) }); // counted again when read; a full count reads as over
     }
     return m;
@@ -152,7 +186,10 @@ export async function readOpen(found?: (keys: string[]) => { all: number; plants
 const IMPORT_LOCK = 'cultifolio-import';
 const count = (n: number) => n.toLocaleString('en-GB');
 const spaces = (m: OpenImport) => (m.places?.length ? ` ${m.places.length === 1 ? 'One space it made is' : `${m.places.length} spaces it made are`} here.` : '');
-export const openWords = (m: OpenImport, missing: AfterMissing | null = null): string => m.done >= m.total
+/** The note, cut at each plant's number: every second piece is one (round 430: "C-3" broke at its hyphen on a phone). */
+export const openParts = (m: OpenImport, missing: AfterMissing | null = null): string[] => openSaid(m, missing).split(EDGE);
+export const openWords = (m: OpenImport, missing: AfterMissing | null = null): string => openParts(m, missing).join('');
+const openSaid = (m: OpenImport, missing: AfterMissing | null): string => m.done >= m.total
   ? `The import of ${m.name} finished: ${m.total === 1 ? 'its one plant is' : `all ${count(m.total)} plants are`} in, though its page was closed before it could say so.${afterWords(m, missing)}`
   : m.done === 0 && m.keys ? `The import of ${m.name} stopped before any of its ${count(m.total)} plants was added, when its page was closed.${spaces(m)}`
   : `The import of ${m.name} stopped at ${count(m.done)} of ${count(m.total)} plants, when its page was closed.${missing ? notWritten(missing) : ''}`;
@@ -163,7 +200,8 @@ export const openWords = (m: OpenImport, missing: AfterMissing | null = null): s
  */
 export function stoppedMark(m: OpenImport, landed: string[], last: ImportMark | null): ImportMark {
   const base = (last?.plants.some((x) => landed.includes(x)) ? last : null) ?? m.before ?? { at: m.at, plants: [], places: [] };
-  return { ...base, places: [...new Set([...base.places, ...(m.places ?? [])])] };
+  const { fills: _f, lines: _l, ...rest } = base;
+  return { ...rest, places: [...new Set([...base.places, ...(m.places ?? [])])], ...bothWrote(base, m, new Set(base.plants)) };
 }
 /** The spaces an Undo leaves, each with why. */
 export function keptWords(kept: string[], changed: string[] = []): string {
@@ -173,10 +211,13 @@ export function keptWords(kept: string[], changed: string[] = []): string {
 export const openDone = (m: OpenImport): boolean => m.done >= m.total;
 
 /** What Undo undoes, on its button: with two imports in a day, "Undo" alone did not say which (round 410). */
-export const undoLabel = (m: ImportMark, here: (id: string) => boolean): string => { const n = m.plants.filter(here).length; return `Undo the import of ${n === 1 ? '1 plant' : `${count(n)} plants`}`; };
+export const undoLabel = (m: ImportMark, here: (id: string) => boolean): string => { const n = m.plants.filter(here).length; return !n && undoable({ ...m, plants: [] }) ? 'Undo what it wrote' : `Undo the import of ${n === 1 ? '1 plant' : `${count(n)} plants`}`; };
 
 export function forgetImport(): void {
-  try { localStorage.removeItem(LAST_IMPORT); } catch { /* nothing to forget */ }
+  try {
+    const under = stored()?.under;
+    if (under) localStorage.setItem(LAST_IMPORT, JSON.stringify(under)); else localStorage.removeItem(LAST_IMPORT);
+  } catch { /* nothing to forget */ }
 }
 
 const dayOf = (at: string, today: string): string => {
@@ -187,7 +228,28 @@ const dayOf = (at: string, today: string): string => {
 export function importedWords(m: ImportMark, here: (id: string) => boolean, today: string): string {
   const n = m.plants.filter(here).length;
   const day = dayOf(m.at, today);
-  return `Imported ${n === 1 ? '1 plant' : `${n} plants`}${m.places.length ? ` and ${m.places.length === 1 ? '1 space' : `${m.places.length} spaces`}` : ''} ${day}.`;
+  // What it wrote on plants the grower had is said too, and alone where it added none (round 430).
+  const f = (m.fills ?? []).filter((x) => here(x.id)).length, l = (m.lines ?? []).filter((x) => here(x.acc)).length;
+  const more = [f ? `filled ${plantsOf([], f)} you had` : '', l ? `recorded ${datesOf(l)} on plants you had` : ''].filter(Boolean).join(' and ');
+  if (!n && more) return `${more[0].toUpperCase()}${more.slice(1)} from a sheet ${day}.`;
+  return `Imported ${n === 1 ? '1 plant' : `${n} plants`}${m.places.length ? ` and ${m.places.length === 1 ? '1 space' : `${m.places.length} spaces`}` : ''} ${day}${more ? `, and ${more}` : ''}.`;
+}
+const datesOf = (n: number): string => (n === 1 ? '1 date' : `${count(n)} dates`);
+/** What My plants asks before it undoes an import. */
+export function undoAskWords(m: ImportMark): string {
+  const places = m.places.length ? ', and the spaces it made if nothing else is in them' : '';
+  if (!m.plants.length) return `Take back what it filled or dated on plants you had, where you have not changed it since${places}?`;
+  return `Remove the plants it added${places}?${undoable({ ...m, plants: [] }) ? ' What it filled or dated on plants you had goes too, where you have not changed it since.' : ''}`;
+}
+/** What an Undo took back from plants the import did not make: how many plants' blanks, how many dated lines, and what was changed since and so left. */
+export interface TakenBack { filled: number; dates: number; left: string[] }
+export function takenBackWords(r: Partial<TakenBack>): string {
+  const left = r.left ?? [];
+  return [
+    r.filled ? `What it filled on ${plantsOf([], r.filled)} you had is blank again.` : '',
+    r.dates ? `${r.dates === 1 ? 'The date' : `${count(r.dates)} dates`} it recorded on plants you had ${r.dates === 1 ? 'is' : 'are'} taken off.` : '',
+    left.length ? `Changed since, so left as ${left.length === 1 ? 'it is' : 'they are'}: ${left.slice(0, 12).join('; ')}${left.length > 12 ? `; and ${count(left.length - 12)} more` : ''}.` : ''
+  ].filter(Boolean).join(' ');
 }
 
 /**

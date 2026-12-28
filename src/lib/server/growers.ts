@@ -18,6 +18,7 @@ import { genusOf } from '$core/names';
 import { announceLater } from './indexnow';
 import { json } from '@sveltejs/kit';
 import { checkReport, type Report } from '$lib/growers/report';
+import { SAY_ONE, saysSomething } from '$lib/growers/says';
 import { photoCheck } from '$lib/growers/photo';
 import { utcDay } from '$lib/growers/card';
 import type { Match } from '$lib/growers/match';
@@ -139,6 +140,7 @@ export async function handlePost(platform: Platform, fetch: Fetch, getClientAddr
   const checked = checkReport(body.report);
   if (!checked.ok) return refuse(400, `refused: ${checked.why}`, { field: checked.field });
   const report = checked.report;
+  if (!saysSomething(report)) return refuse(400, SAY_ONE, { field: 'words' }); // round 431
   // Round 173 (64.7): a change may keep the photograph already posted (`keepPhoto`), sending none.
   const keepPhoto = body.keepPhoto === true && !body.photo;
   if (report.photo && !body.photo && !keepPhoto) return refuse(400, 'refused: the report names a photograph and none was sent', { field: 'photo' });

@@ -15,7 +15,7 @@ import { glanceLines } from '$lib/growers/latest-rows';
 import { fromRecord, fromSheet, logEarns } from '$lib/growers/from-record';
 import { counts } from '$lib/growers/counts';
 import { factsLine, plainDegrees } from '$lib/growers/card';
-import { newsOf, seenOf, settledOf, waitingOf } from '$lib/growers/news';
+import { answered, keptOf, newsOf, seenOf, settledOf, waitingOf } from '$lib/growers/news';
 import { SLIP, TOO_LITTLE } from '$lib/growers/slip';
 import { checkReport, type Report } from '$lib/growers/report';
 import type { Accession, PlantEvent } from '$lib/db/types';
@@ -127,13 +127,15 @@ describe('a temperature as the grower gave it', () => {
 describe('a writer\'s news', () => {
   const m = (rid: string, state: string, reason: string | null = null, posted = '2026-12-20') => ({ rid, state, reason, posted, updated: null, report: { species: { name: 'Aloe ferox' } } });
   it('a report up, and one sent back for a line or a slip; the latest first', () => {
-    expect(newsOf([m('a', 'live'), m('b', 'down', TOO_LITTLE, '2026-12-22'), m('c', 'down', SLIP, '2026-12-21')], {})).toEqual([
+    // Round 431: up is news once; one sent back is kept in the record until it is dealt with.
+    const mine = [m('a', 'live'), m('b', 'down', TOO_LITTLE, '2026-12-22'), m('c', 'down', SLIP, '2026-12-21')];
+    expect([...keptOf(answered(mine, null)), ...newsOf(mine, {})]).toEqual([
       { rid: 'b', species: 'Aloe ferox', kind: 'line', href: '/growers/mine' },
       { rid: 'c', species: 'Aloe ferox', kind: 'slip', href: '/growers/mine' },
       { rid: 'a', species: 'Aloe ferox', kind: 'up', href: '/growers/report/a' }
     ]);
   });
-  it('nothing of what was said, waits, was withdrawn, or came down for a reason its author cannot answer', () => {
+  it('nothing of what was said, waits or was withdrawn; what came down is kept and not among these (round 431)', () => {
     expect(newsOf([m('a', 'live'), m('b', 'waiting'), m('c', 'withdrawn'), m('d', 'down', 'not about this plant')], { a: 'live' })).toEqual([]);
     expect(newsOf([m('a', 'live')], { a: 'down' })).toHaveLength(1); // corrected, and up again
   });

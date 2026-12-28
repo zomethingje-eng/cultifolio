@@ -78,7 +78,7 @@
       const mp = moHit[0] as Accession;
       motherAcc = mp.id; motherOpen = true;
       // The mother's name, key and kind, as Propagate takes the parent's: an offset is the plant it came from.
-      name = mp.taxonName; known = knownName(mp); taxonKey = mp.taxonKey ?? null; cultivar = mp.cultivar ?? null; kind = kindOf(mp); parentage = mp.parentage ?? null; nameArmed = true;
+      name = mp.taxonName; known = knownName(mp); taxonKey = mp.taxonKey ?? null; cultivar = mp.cultivar ?? null; kind = kindOf(mp); parentage = mp.parentage ?? null; nameArmed = taxonKey == null; // a mother matched to the reference is added with "Add"; one with no key as typed (round 430)
       locationId = mp.locationId ?? null;
       return;
     }

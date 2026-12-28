@@ -185,9 +185,9 @@ export const Occurrences = v.object({
   nOutsideRange: v.number(),
   /**
    * Set only on the copy served (round 180, `$core/cites-points`): the open points were rounded to `deg` degrees because
-   * the page's CITES line says Appendix `appendix`, or that its listing is `undecided` (round 377), or because the page holds `few` wild places (round 419). Never written to a stored dossier, which keeps the exact points.
+   * the page's CITES line says Appendix `appendix`, or that its listing is `undecided` (round 377), or because the page holds `few` wild places (round 419), or the plant is known to be `taken` from the wild (round 433). Never written to a stored dossier, which keeps the exact points.
    */
-  pointsRounded: v.optional(v.object({ deg: v.number(), appendix: v.optional(v.picklist(['I', 'II', 'III'])), undecided: v.optional(v.literal(true)), few: v.optional(v.literal(true)) })),
+  pointsRounded: v.optional(v.object({ deg: v.number(), appendix: v.optional(v.picklist(['I', 'II', 'III'])), undecided: v.optional(v.literal(true)), few: v.optional(v.literal(true)), taken: v.optional(v.literal(true)) })),
   /**
    * Whether the page's in-range records, open and restricted, fall in few places, where its own points and climate would not say it so
    * (`markFewPlaces`; rounds 419 and 421): true, and the copy served is rounded and carries `pointsRounded` instead of it; false, and it is exact.

@@ -39,7 +39,7 @@ const SPECIES = { key: 'k1', name: 'Copiapoa cinerea' };
 const SLUG = 'copiapoa-cinerea';
 /** The species r161a 1 reads with no report: the fixture's Refusia testii, which no file posts on. */
 const EMPTY = { slug: 'refusia-testii', name: 'Refusia testii' };
-const report = (o: Record<string, unknown>) => ({ format: 1, draft: `d${[...crypto.getRandomValues(new Uint8Array(14))].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join('')}`, kind: 'growing', basis: 'record', subject: 'plant', species: SPECIES, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 40 }, licence: 'CC-BY-4.0', ...o });
+const report = (o: Record<string, unknown>) => ({ format: 1, draft: `d${[...crypto.getRandomValues(new Uint8Array(14))].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join('')}`, kind: 'growing', basis: 'record', subject: 'plant', species: SPECIES, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 40 }, licence: 'CC-BY-4.0', words: 'Hardy here.', ...o }); // round 431: a report is posted with something said
 /** The reports this file posted: its last test takes down these and no other's. Until round 417 it cleared the species, and with it
  * r163a 2's report, which then never reached the front page (four fresh starts of four with the two files side by side). */
 const posted: string[] = [];
@@ -134,9 +134,9 @@ test('r161a 2: three live reports: the chip, Cultivation\'s pointer, and three t
   await expect(page.locator('#growers-tally')).toHaveText(new RegExp(`^${n} reports from \\d+ growers, (none|\\d+ plants?|\\d+ batch(es)?|\\d+ plants? and \\d+ batch(es)?) lost$`)); // round 424: the one line of counts
   await expect(page.locator('#growers-beside')).toHaveText(new RegExp(`^Counts of what growers posted, each shown only where two growers or more recorded it, set beside the habitat's figures\\. Neither changes the other\\. The habitat's figures: [^.]+ · read 20 September 2026\\.$`)); // round 311: the species page's own sources and the day read (the fixture's)
   await expect(page.locator('#s-growers')).not.toContainText(/\b(so|therefore|should|needs)\b/);
-  // On a phone, two cards and the way to all three.
+  // On a phone the three as on a wider screen (round 431: two and a link hid a loss the card near the top had shown).
   await page.setViewportSize({ width: 390, height: 900 });
-  await expect(page.locator('#s-growers ~ * .rc:visible, .growers .rc:visible')).toHaveCount(2);
+  await expect(page.locator('#s-growers ~ * .rc:visible, .growers .rc:visible')).toHaveCount(3);
 });
 
 test('r161a 3: a relative\'s reports are pointed to, never shown or counted here; the list holds them by genus', async ({ page, request }) => {

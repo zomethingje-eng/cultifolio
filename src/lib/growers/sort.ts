@@ -54,3 +54,14 @@ export function sortItems<T extends Item>(items: readonly T[], by: SortBy): T[] 
 
 /** A list of reports as a page reads it (round 424): from records first with a turn a grower; the orders by date or by presses as they are. */
 export const orderReports = <T extends Item & { grower: { id: string } }>(items: readonly T[], by: SortBy): T[] => (by === 'record' ? growerTurns(sortItems(items, by)) : sortItems(items, by));
+
+/**
+ * The three reports the card near the top of a species page gives, for the card and the section below it alike (round 431: the
+ * section left out the loss the card showed). The first three from records first; round 425 (the reviewer's reply 128): where a
+ * plant was lost, the newest such report is one of them, in the third's place if it was not among them.
+ */
+export function cardThree<T extends Item & { grower: { id: string } }>(cards: readonly T[]): T[] {
+  const three = orderReports(cards, 'record').slice(0, 3), lost = sortItems(cards.filter((c) => (c.report as Held)?.status.state === 'lost'), 'newest')[0];
+  if (lost && !three.includes(lost)) three[2] = lost;
+  return three;
+}

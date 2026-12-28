@@ -20,16 +20,13 @@
   /**
    * The season's phrase as this card says it (round 371; the Reviewer's words): the page's row says "No rainy season read",
    * which a first reader cannot place. The reason is said, then the cooler months; since
-   * round 412 by what the rule asks: "under 120 mm" beside the plant's own 78 mm read as another figure of it.
+   * round 412 by what the rule asks: "under 120 mm" beside the plant's own 78 mm read as another figure of it. Round 433 (an outside
+   * review): the sentence says it plainly, and the rule stands by the rain figure alone.
    */
-  const season = (own: boolean) => {
-    const m = /^No rainy season read(?:; the cooler months are (.+)|, and an even temperature)$/.exec(today.year ?? '');
-    if (!m) return today.year;
-    const least = rain(120, units.current);
-    // Round 422: the plant's own rain first, then the rule; beside the rain figure itself, the rule alone.
-    return `${own ? `${rain(today.rainMm, units.current)} of rain in an average year${rainTail(today.rainHigh)}: a rainy season is named from ${least}` : `A rainy season is named from ${least}`}. ${m[1] ? `The cooler months are ${m[1]}` : 'The temperature is even'}`;
-  };
-  const year = $derived(season(true));
+  const none = $derived(/^No rainy season read(?:; the cooler months are (.+)|, and an even temperature)$/.exec(today.year ?? ''));
+  const cooler = $derived(none?.[1] ? `The cooler months are ${none[1]}` : 'The temperature is even');
+  const year = $derived(none ? `${rain(today.rainMm, units.current)} of rain in an average year${rainTail(today.rainHigh)}, too little for the site to name a rainy season. ${cooler}` : today.year);
+  const rule = $derived(none ? `A rainy season is named from ${rain(120, units.current)}${today.turn ? `. ${cooler}` : ''} · ` : today.turn && year ? `${year} · ` : '');
   /** The front page's own plant (round 371), or the day's standing in for it. */
   const chosen = $derived(today.chosen);
   const mark = $derived(markWords(today.photo));
@@ -53,7 +50,7 @@
   <ul class="figs" id="front-figs">
     <li class="heat"><b>{t(today.highC)}, a typical {today.month} day's high</b><span>median across the {n(today.places)} grid cell{today.places === 1 ? '' : 's'} it grows wild in · CHELSA, 1981 to 2010</span></li>
     <li class="cold"><b>{t(today.low.c)}, the coldest night on record{today.low.note ? `, ${today.low.note}` : ''}</b><span>in {today.low.year}, the lowest of {today.years} years of modelled nights at one typical spot · NASA POWER</span></li>
-    <li class="rain"><b>{rain(today.rainMm, units.current)} of rain in an average year{rainTail(today.rainHigh)}</b><span>{today.turn && year ? `${season(false)} · ` : ''}{today.rainAcross ? 'median across its range' : "the months' medians added"} · CHELSA 1981–2010</span></li>
+    <li class="rain"><b>{rain(today.rainMm, units.current)} of rain in an average year{rainTail(today.rainHigh)}</b><span>{rule}{today.rainAcross ? 'median across its range' : "the months' medians added"} · CHELSA 1981–2010</span></li>
   </ul>
   <p class="know"><b>How we know:</b> {today.read != null ? `${n(today.read)} published record${today.read === 1 ? '' : 's'} read` : 'Published records'} → {n(today.kept)} {today.wild ? 'wild ' : ''}spot{today.kept === 1 ? '' : 's'} kept{today.wild ? " inside Kew's native range" : ''}, in {n(today.places)} grid cell{today.places === 1 ? '' : 's'} → the climate there → this chart</p>
   <p class="all">Every plant with a habitat climate has a page like this: {n(withClimate)} so far.</p>
@@ -99,5 +96,7 @@
     .kick .day { display: block; }
     .now { margin: 6px 0 0; font-size: var(--fs-sm); }
     .top { margin-bottom: 12px; }
+    /* Round 433: the rain's rule is a line more, and the card still ends on a 1280 by 800 px first screen (r360b 1). */
+    .figs { margin: 8px 0; gap: 6px; }
   }
 </style>
