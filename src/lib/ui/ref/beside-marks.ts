@@ -6,7 +6,7 @@
  * The line is never shorter than `WIDTH` units (°C, or mol/m²/day), so two figures a degree apart stand beside each other
  * and are not drawn at its two ends.
  */
-import type { BesideAt } from '$core/beside';
+import { FLORA_WORDS, type BesideAt } from '$core/beside';
 
 const WIDTH = 20;
 /** Where each stands along the line, in per cent of it. */
@@ -29,12 +29,15 @@ export function besideNames(yours: string, at: { yours: number; its: number }): 
   return { yours, its, stack: a[0] < b[1] + 8 && b[0] < a[1] + 8, said: `Two marks on one line: ${order}` };
 }
 
+/** The words that point to the flora's quotation, a part of their own: a link to it (round 436). */
+const floraParts = (t: string): Array<{ t: string; k?: 'flora' }> => { const i = t.indexOf(FLORA_WORDS); return i < 0 ? [{ t }] : [{ t: t.slice(0, i) }, { t: FLORA_WORDS, k: 'flora' }, { t: t.slice(i + FLORA_WORDS.length) }]; };
+
 /** The sentence in parts, the reader's figure and the habitat's each marked with its ink; the words are not changed. */
-export function besideParts(text: string, a: BesideAt | undefined): Array<{ t: string; k?: 'yo' | 'its' }> {
+export function besideParts(text: string, a: BesideAt | undefined): Array<{ t: string; k?: 'yo' | 'its' | 'flora' }> {
   if (!a) return [{ t: text }];
   const y = text.indexOf(a.yoursS), from = y + a.yoursS.length;
   // The habitat's figure stands in brackets, or after "reads" where the reader's is inside the typical places' span, or after "gives" where it is light.
   const i = Math.max(text.indexOf(`(${a.itsS})`, from) + 1, text.indexOf(`reads ${a.itsS}`, from) + 6, text.indexOf(`gives ${a.itsS}`, from) + 6);
   if (y < 0 || !text.startsWith(a.itsS, i)) return [{ t: text }];
-  return [{ t: text.slice(0, y) }, { t: a.yoursS, k: 'yo' as const }, { t: text.slice(from, i) }, { t: a.itsS, k: 'its' as const }, { t: text.slice(i + a.itsS.length) }].filter((p) => p.t);
+  return [{ t: text.slice(0, y) }, { t: a.yoursS, k: 'yo' as const }, { t: text.slice(from, i) }, { t: a.itsS, k: 'its' as const }, ...floraParts(text.slice(i + a.itsS.length))].filter((p) => p.t);
 }

@@ -31,7 +31,7 @@
   import { readSpaces, viewOf, holdingOf, spaceFor, readSite, openWhere, whereBus, besideSaved, showOnCharts, type SpaceIn, type WhereView } from './lens-bus.svelte';
 
   let { climate, units, slug, plants = [], growing = 0, plantsHref, flora = false }: { /** Round 432: the page quotes a flora on where the plant grows. */ flora?: boolean;
-    climate: { records?: number | null; months: ReadonlyArray<{ tmin: number; dli?: number }>; at: { lat: number }; extremes?: { lows?: { t: ReadonlyArray<number | null> } | null } | null };
+    climate: { records?: number | null; planted?: boolean; months: ReadonlyArray<{ tmin: number; dli?: number }>; at: { lat: number }; extremes?: { lows?: { t: ReadonlyArray<number | null> } | null } | null };
     units: Units;
     slug: string;
     /** The reader's plants of this species, and how many are growing, once the collection has opened. */
@@ -188,7 +188,7 @@
   <div class="cell">
     {#if !settled}<div class="gh" aria-hidden="true">{#each room as g (g.k)}<div data-k={g.k}><p class="ans">{#each g.t as t, i (i)}{#if i}<span class="nm"></span>{/if}<span data-t={t}></span>{/each}</p>{#if g.line}<span class="pl"></span><span class="pn"></span>{/if}</div>{/each}<span class="gl links">{#each [coldLink, 'See it month by month', 'Change'] as t (t)}<span class:ch={t === 'Change'} data-t={t}></span>{/each}<span class="ocn" data-t={ADD_COLD}></span><span class="two" data-t="Show its light"></span><span class="own" data-t="You grow one of these ›"></span></span><p class="close0" data-t={BESIDE_CLOSING}></p></div>{/if}
     <div class="said" class:wait={!settled}>
-    <p class="ans" id="set-beside-answer" role="status">{#if text}{#each besideParts(text, said?.at) as s, i (i)}{#if s.k}<b class={s.k}>{s.t}</b>{:else}{s.t}{/if}{/each}{#if text === UNREACHED}{' '}<button type="button" class="linkish" onclick={() => tries++}>Try again</button>{/if}{:else}{INTRO}{/if}</p>
+    <p class="ans" id="set-beside-answer" role="status">{#if text}{#each besideParts(text, said?.at) as s, i (i)}{#if s.k === 'flora'}<a href="#flora-brief">{s.t}</a>{:else if s.k}<b class={s.k}>{s.t}</b>{:else}{s.t}{/if}{/each}{#if text === UNREACHED}{' '}<button type="button" class="linkish" onclick={() => tries++}>Try again</button>{/if}{:else}{INTRO}{/if}</p>
     {#if marks}<span class="pl" id="set-beside-marks" role="img" aria-label={names!.said}>{#if marks.lo != null}<i class="span" style:left="{marks.lo}%" style:width="{marks.hi! - marks.lo}%"></i>{/if}<i class="its" style:left="{marks.its}%"></i><i class="yo" style:left="{marks.yours}%"></i></span><span class="pn" class:stack={names!.stack} aria-hidden="true"><span style:left="{marks.yours}%" style:transform="translateX(-{marks.yours}%)">{names!.yours}</span><span class="b" style:left="{marks.its}%" style:transform="translateX(-{marks.its}%)">{names!.its}</span></span>{/if}
     <span class="gl links shown">
       <a href="#hardiness">{coldLink}</a>

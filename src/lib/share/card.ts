@@ -25,6 +25,8 @@ export interface CardInput {
   cells: number;
   /** Round 395: the records behind the figures, said beside the lows where they are few (`fromRecords`). */
   records?: number;
+  /** Round 436: some of them may be of planted ones: spots, not wild spots. */
+  planted?: boolean;
   /** Round 398: the weather cell's share of land; part sea, the lows are said to read warm. */
   landFraction?: number | null;
   /** Round 108 (`$core/coarse`): the cells are areas around records placed only to within 30 km. */

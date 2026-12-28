@@ -63,7 +63,7 @@ describe('3. the flags', () => {
   });
   it('4. the way to the note on planted records, where there is one', () => {
     const html = (food: boolean) => render(Hardiness as never, { props: { heading: false, hardiness: null, extremesShown: true, units: 'metric', extremes: c.extremes, land: 1, records: 146, food } } as never).body;
-    expect(html(true)).toContain('<a href="#food-note">Some wild spots may be of planted ones</a>');
+    expect(html(true)).toContain('<a href="#food-note">Some spots may be of planted ones</a>');
     expect(html(false)).not.toContain('food-note');
   });
   it('rain that reads high, in the month table and the halves', () => {

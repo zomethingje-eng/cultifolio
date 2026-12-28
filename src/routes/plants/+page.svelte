@@ -19,6 +19,7 @@
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
   import { slugify, speciesSlug } from '$core/names';
   import { isSporePlant } from '$core/spore-plant';
+  import { isConePlant } from '$core/cone-plant';
   import { onMount, tick, untrack } from 'svelte';
   import { replaceState, afterNavigate } from '$app/navigation';
   import { page } from '$app/state';
@@ -222,7 +223,7 @@
   const lastRepot = (id: string) => { if (!repotMap.has(id)) repotMap.set(id, collection.lastLine(id, 'repot')); return repotMap.get(id) ?? null; };
   const flowerCut = $derived.by(() => { const t = day.current; return `${Number(t.slice(0, 4)) - years}${t.slice(4)}`; });
   // Round 432: a fern is not among those that have not flowered.
-  const noFlower = (a: Accession) => a.status === 'growing' && (collection.lastLine(a.id, 'flower') ?? '') < flowerCut && !isSporePlant(refOf(a)?.family);
+  const noFlower = (a: Accession) => a.status === 'growing' && (collection.lastLine(a.id, 'flower') ?? '') < flowerCut && !isSporePlant(refOf(a)?.family) && !isConePlant(refOf(a)?.family);
   const anyFlowerLine = $derived(collection.accessions.some((a) => collection.lastLine(a.id, 'flower') != null));
   const noFlowerN = $derived(collection.accessions.filter(noFlower).length);
   const photoDays = $derived(photoDueDays(day.current));

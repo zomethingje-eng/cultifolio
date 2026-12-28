@@ -79,6 +79,8 @@ export interface SheetInput {
   extremesLapse?: { minAbs: number; minP01?: number; lapseAppliedM?: number } | null;
   /** Round 395: the records the climate rests on, said with its lows where they are few. */
   records?: number | null;
+  /** Round 436: the page says some of its records may be of planted ones, so its count is of spots and not of wild ones. */
+  planted?: boolean;
   /** Habitat latitude (the map marker's), for the hemisphere. */
   lat?: number | null;
   /** The grower's latitude, if known: the one-sentence shorts print months for that hemisphere. */
@@ -117,8 +119,11 @@ export interface Year {
    * What the rain rule read: a wet season in the cooler ('winter') or the warmer part of the year ('summer'), or neither ('even'); 'cool'
    * when there was no rainy season to read and the temperature rule named the cooler half instead. 'rainy' (round 427; the reviewer's
    * reply 131, 6): in the tropics, a wet season on average cooler than the dry months whose coldest month is a dry one: not a winter.
+   * Round 436: nor is a cooler wet season anywhere, where under `WINTER_RAIN` of the rain falls in the winter half of the year.
    */
   grow: 'winter' | 'summer' | 'even' | 'cool' | 'rainy';
+  /** Round 436: the share of the rain that falls in the winter half of the year, where 'rainy' is for its being under `WINTER_RAIN`. */
+  winterRain?: number;
   /** Under 120 mm a year: no rainy season to read. `growMonths` then holds the temperature rule's reading, the cooler half. */
   fog: boolean;
   /**
@@ -160,6 +165,8 @@ export interface Year {
 
 /** The tropics: a habitat nearer the equator than this, its latitude read to the tenth, as a rounded page gives it (so the page, the index and the page's own data agree). */
 export const TROPICS_DEG = 23.5;
+/** The share of the year's rain that the six months of winter hold, at least, where a wet season is called wet winters (round 436). */
+export const WINTER_RAIN = 0.55;
 const inTropics = (lat: number | null | undefined): boolean => lat != null && Math.round(Math.abs(lat) * 10) / 10 < TROPICS_DEG;
 
 export const mon = (m: number) => MON[(m - 1 + 12) % 12];
@@ -232,7 +239,12 @@ export function growingYear(months: Month[], lat: number | null | undefined): Ye
   // season is called even rather than given a half of the year it does not have.
   const coldest = (ms: number[]) => Math.min(...ms.map((m) => months[m - 1].tmin));
   const dryMonths = [...months.keys()].map((i) => i + 1).filter((m) => !wet.includes(m));
-  const cooler: Year['grow'] = inTropics(lat) && coldest(dryMonths) < coldest(wet) ? 'rainy' : 'winter';
+  // Round 436: nor is it winter where less than `WINTER_RAIN` of the rain falls in the winter half of its year, October to March north of
+  // the equator (Aloe vera's 51%, in January to April and again in July and August): two rains a year, or a spring one.
+  const winterRain = annual > 0 ? months.reduce((a, m, i) => a + ((i < 3 || i > 8) !== (lat ?? 0) < 0 ? m.precipMm : 0), 0) / annual : 0;
+  // Without a latitude there is no telling which half is winter's, and the word stands. One with freezing nights keeps its word whatever that share (220 pages): the word is what says the frost, and offers no months.
+  const tropical = inTropics(lat) && coldest(dryMonths) < coldest(wet), split = !tropical && lat != null && winterRain < WINTER_RAIN && coldest(wet) >= 0;
+  const cooler: Year['grow'] = tropical || split ? 'rainy' : 'winter';
   const grow: Year['grow'] = fog ? 'cool' : spread || flat ? 'even' : wetT < meanT - 0.5 ? cooler : wetT > meanT + 0.5 ? 'summer' : 'even';
   // Winter only: a summer wet season whose shoulder month dips below freezing (Echinocereus coccineus's December at
   // −0.5 °C beside a May to October monsoon) is still the warm half's rain, and 40 pages would lose a true reading.
@@ -241,7 +253,7 @@ export function growingYear(months: Month[], lat: number | null | undefined): Ye
   const south = (lat ?? 0) < 0;
   const shiftable = !none && !flat && rangeT >= 4 && Math.abs(lat ?? 40) >= 10;
   const shifted = shiftable ? wet.map((m) => ((m + 5) % 12) + 1).sort((a, b) => a - b) : wet;
-  return { grow, fog, frozen, frozenMonths, none, shiftable, spread, flat, growMonths: wet, shifted, south, wetMm, annualMm: annual, wetT, meanT, rangeT, driest, wettest };
+  return { grow, ...(grow === 'rainy' && split ? { winterRain } : {}), fog, frozen, frozenMonths, none, shiftable, spread, flat, growMonths: wet, shifted, south, wetMm, annualMm: annual, wetT, meanT, rangeT, driest, wettest };
 }
 
 // The reader's units, set at the top of cultivationSheet() from its input and read by every formatter below: one
@@ -426,7 +438,7 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
       closed = `Wet winters, ${once}, nights below freezing`;
     } else if (year.grow === 'rainy') {
       // Round 427 (the reviewer's reply 131, 6): "cooler than the rest of the year" would be contradicted by the page's own chart, where a dry month is the coldest.
-      s = `The rain rule reads a rainy season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, on average cooler than the dry months (wet-season mean ${T1(year.wetT)} against a yearly mean of ${T1(year.meanT)}). The habitat is in the tropics and its coldest nights are in a dry month, so the rule does not call it winter. ${hemi}`;
+      s = `The rain rule reads a rainy season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, on average cooler than the dry months (wet-season mean ${T1(year.wetT)} against a yearly mean of ${T1(year.meanT)}). ${year.winterRain != null ? `Under ${Math.round(WINTER_RAIN * 100)}% of the year's rain falls in ${year.south ? 'April to September' : 'October to March'}, the winter half of the year there` : 'The habitat is in the tropics and its coldest nights are in a dry month'}, so the rule does not call it winter. ${hemi}`;
       short = `Rain rule: a rainy season, ${forYou}, on average cooler than the dry months.`;
       lead = `A rainy season, ${yours}, on average cooler than the dry months.`;
       closed = `A rainy season, ${once}`;
@@ -437,7 +449,7 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
       lead = `Wet ${year.grow === 'winter' ? 'winters' : 'summers'}: the rain comes ${yours}, ${year.grow === 'winter' ? 'cooler' : 'warmer'} than the year.`;
       closed = `Wet ${year.grow === 'winter' ? 'winters' : 'summers'}, ${once}`;
     }
-    add('Seasons', 'Its year', s, `Read from the median year of CHELSA monthly rainfall and mean temperature across the grid cells of the range: the rain rule takes the smallest set of months carrying 70% of the rain and calls it winter when its mean is more than ${U === 'us' ? 'a degree Fahrenheit (0.5\u00a0°C)' : 'half a degree'} below the year's (in the tropics only where the month of the coldest nights is among them), summer when more than that above, and neither in between; the temperature rule, used only under ${ruleRain(120, U)}, names the cooler six months when they are at least ${U === 'us' ? '1.8\u00a0°F (1\u00a0°C)' : 'a degree'} cooler than the other six. Months are shifted for the other hemisphere only where the temperature curve moves ${ruleDeltaT(4, U)} or more and the habitat lies 10° or more from the equator. A reading of the curves, not an observation of the plant.`, true, short, { lead, closed, rule: year.fog || year.none ? 'rain and temperature rules, CHELSA' : 'rain rule, CHELSA' });
+    add('Seasons', 'Its year', s, `Read from the median year of CHELSA monthly rainfall and mean temperature across the grid cells of the range: the rain rule takes the smallest set of months carrying 70% of the rain and calls it winter when its mean is more than ${U === 'us' ? 'a degree Fahrenheit (0.5\u00a0°C)' : 'half a degree'} below the year's (only where ${Math.round(WINTER_RAIN * 100)}% of the rain falls in the winter half of the year, or a wet month's nights are below freezing; in the tropics only where the month of the coldest nights is among them), summer when more than that above, and neither in between; the temperature rule, used only under ${ruleRain(120, U)}, names the cooler six months when they are at least ${U === 'us' ? '1.8\u00a0°F (1\u00a0°C)' : 'a degree'} cooler than the other six. Months are shifted for the other hemisphere only where the temperature curve moves ${ruleDeltaT(4, U)} or more and the habitat lies 10° or more from the equator. A reading of the curves, not an observation of the plant.`, true, short, { lead, closed, rule: year.fog || year.none ? 'rain and temperature rules, CHELSA' : 'rain rule, CHELSA' });
 
     /* ---- rain ---- */
     const dry = m.filter((x) => x.precipMm < 5).length;

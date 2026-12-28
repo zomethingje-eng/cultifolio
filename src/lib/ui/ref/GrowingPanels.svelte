@@ -22,15 +22,15 @@
   import { accNo, type Accession } from '$lib/db/types';
   import { readSite, showOnCharts, spaceFor, readSpaces, viewOf, holdingOf, openWhere, whereBus, type SpaceIn } from './lens-bus.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number };
-  let { months, lat, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, high = false, records = null, units, plants = [], slug = '' }: {
-    months: M[]; lat: number; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; annualMm?: number | null; /** Round 414: weather stations show that rain far too high. */ high?: boolean; /** Round 395: said with its lows where they are few. */ records?: number | null; units: Units;
+  let { months, lat, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, high = false, records = null, planted = false, units, plants = [], slug = '' }: {
+    months: M[]; lat: number; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; annualMm?: number | null; /** Round 414: weather stations show that rain far too high. */ high?: boolean; /** Round 395: said with its lows where they are few. */ records?: number | null; /** Round 436: counted as spots, not wild spots. */ planted?: boolean; units: Units;
     /** The reader's plants of this species: of several spaces of one kind, the one holding one is shown. */
     plants?: Accession[];
     /** The page's address name, so a space's page opened from here comes back to the year panel after Save. */
     slug?: string;
   } = $props();
 
-  const from = $derived(fromRecords(records));
+  const from = $derived(fromRecords(records, planted));
   const tu = $derived(tempUnit(units));
   const fmtT = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
   const fmtD = (c: number) => deltaT(c, units);

@@ -128,6 +128,9 @@
  *   npx tsx scripts/build-dossiers.ts --fill wild-extinct --bulk bulk [--dry-run]
  *                                                                # round eighty-six (review D's D1): every page Kew lists only as a cultigen says so and
  *                                                                # reads no habitat climate; offline, from wcvp_names.csv
+ *   npx tsx scripts/build-dossiers.ts --fill seagrass [--dry-run]
+ *                                                                # round 436: no habitat climate on a seagrass (src/lib/core/seagrass.ts), nor what is worked
+ *                                                                # out from one; offline, opens those pages alone; no index (--index after)
  *   npx tsx scripts/build-dossiers.ts --fill gbif-media-day --bulk bulk [--dry-run]
  *                                                                # round eighty-six (review D's D5): the GBIF photographs' rows the offline walk wrote
  *                                                                # from the download's files say that download's day, so their credits do; offline
@@ -320,6 +323,7 @@ import { mediaDay, type MediaDayCounts, type MediaDayPage } from '../src/lib/dos
 import { giveUp, ownerOf, taxonNameOf, type OwnerPage } from '../src/lib/dossier/inat-owner';
 import { genusAnswer, GENERA_PER_ASK, genusLeads, genusPassedBy, type GenusKnown } from '../src/lib/dossier/genus-fill';
 import { REDLIST_NOW, redListShardPath, type RedListNow, type RedListShard } from '../src/lib/dossier/redlist';
+import { isSeagrass, withoutSeaClimate } from '../src/lib/core/seagrass';
 import { applyWildExtinct, extinctInWild, type WildExtinctPage } from '../src/lib/dossier/wild-extinct-fill';
 import { applyCultigen, entryOfPage, type CultigenCounts, type CultigenPage } from '../src/lib/dossier/cultigen-fill';
 import { cultigenOf } from '../src/lib/core/cultigen';
@@ -335,7 +339,7 @@ import { stampOnBuild, restamp, dayNumber, type Changed } from '../src/lib/dossi
 import { PositionsTally, FIGURES, type Positions } from '../src/lib/dossier/positions';
 import { deriveFigures, FiguresTally } from '../src/lib/dossier/habitat-figures';
 import { tileCreditOf } from '../src/lib/ui/ref/head';
-import { markFewPlaces } from '../src/lib/core/cites-points';
+import { markFewPlaces, withPlaceShown } from '../src/lib/core/cites-points';
 import { PLACES_LIST, placesFillCounts, placesFillLine, placesFillOf, placesLine, withListedMark } from '../src/lib/dossier/places-fill';
 import { pendingDropOf, dropsAsWritten, type PendingDrop } from '../src/lib/dossier/drops';
 import { referenceOf } from '../src/lib/dossier/reference';
@@ -858,7 +862,7 @@ function indexEntry(d: Dossierish, held?: HeldNames | null): IndexEntry & { stat
   if (rd !== undefined) c5.rd++;
   // The record low as the page shows it, and the day the page was first seen (round eighty-seven, C5; `index-entry.ts`).
   const low = recordLowOf(setAsideExtremes(d.climate as Climate));
-  const spot = lowSpotOf(setAsideExtremes(d.climate as Climate)); // round 412: where it was read
+  const spot = lowSpotOf(setAsideExtremes(withPlaceShown(d).climate as Climate)); // round 412: where it was read; round 436: no finer than the page says it
   if (spot) c5.spot++;
   // The rain a year and the season, as the page's cards read them (round 104; `habitatYearOf`): the search's rows.
   const hy = habitatYearOf(d.climate as Parameters<typeof habitatYearOf>[0], d.centroid);
@@ -2105,6 +2109,19 @@ function wildExtinctStep(): void {
     console.log(`    ${d.name.scientific}: habitat climate ${dryRun ? 'would be ' : ''}taken off`);
   }
   console.log(`  ${keys.length} pages Extinct in the Wild on the Red List (version ${now.version}): ${off} ${dryRun ? 'would lose' : 'lost'} their habitat climate, ${keys.length - off - gone} had none, ${gone} not on disk`);
+}
+/** `--fill seagrass [--dry-run]` (round 436; `src/lib/core/seagrass.ts`): no habitat climate on a plant that grows under the sea. Offline; the index says which pages, and only those are opened. */
+function seagrassStep(): void {
+  const store = diskStore(), at = new Date().toISOString();
+  const keys = store.read<Array<{ key: string; name: string; family?: string }>>('index.json').filter((e) => isSeagrass(e.family, e.name)).map((e) => e.key).sort();
+  let off = 0;
+  for (const k of keys) {
+    const d = store.read<Dossier>(`${k}.json`), to = withoutSeaClimate(d, at);
+    if (to === d) continue;
+    off++; if (!dryRun) store.write(`${k}.json`, to);
+    console.log(`    ${d.name.scientific}: habitat climate ${dryRun ? 'would be ' : ''}taken off`);
+  }
+  console.log(`  ${keys.length} pages of seagrasses: ${off} ${dryRun ? 'would lose' : 'lost'} their habitat climate, ${keys.length - off} had their reason already`);
 }
 async function fillKewNamesStep(keys?: Set<PageId>, index = true): Promise<void> {
   if (!bulkDir) { console.error('--fill kew-names needs --bulk <dir> with wcvp_names.csv'); process.exit(2); }
@@ -3423,6 +3440,7 @@ async function main() {
   if (fill === 'gbif-media-day') return fillMediaDayStep();
   if (fill === 'cultigens') return fillCultigensStep();
   if (fill === 'wild-extinct') { wildExtinctStep(); return; } // no index: the plan's own follows
+  if (fill === 'seagrass') { seagrassStep(); return; } // round 436; no index, as above
   if (fill === 'sources') return fillSourcesStep();
   if (fill === 'flowering') return fillFloweringStep();
   if (fill === 'flowering-gbif') return fillFloweringGbifStep();

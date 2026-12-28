@@ -12,7 +12,7 @@
   import { spanOf } from '$dossier/read-day';
   import { searchedSentence, narrowSentence, limitSentence, foundBy, olderNameOf, mergedOf } from '$lib/ui/ref/searched';
   import { everydayName } from '$core/search';
-  import { everydayHeading, everydayLeads, everydayWords, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, GENUS_OF_NAME } from '$lib/browse/everyday';
+  import { everydayHeading, everydayLeads, everydayWords, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, genusFirst, searchedWords, GENUS_OF_NAME } from '$lib/browse/everyday';
   import { units } from '$lib/ui/units.svelte';
   import { addLeavesExample } from '$lib/ui/grow/example.svelte';
   let { data } = $props();
@@ -37,7 +37,7 @@
   const sharing = $derived.by(() => { const t = bare(data.q), hs = hits.filter((h) => !mergedOf(data.q, h) && bare(olderNameOf(data.q, h) ?? '') === t); return hs.length > 1 && !hits.some((h) => bare(h.name) === t) ? hs : []; });
   /** What a row says in place of the figures: where it grows wild, where several plants share the name typed (round 431: an everyday name too); else its count under an everyday name. Empty: the figures. */
   const instead = (h: (typeof hits)[number]) => (leads.includes(h) ? (leads.length > 1 && nativeTo(h)) || everydayCount(h.grown) : everydayCountOf(everyday, as, h) || (sharing.includes(h) && nativeTo(h)) || '');
-  const placeFirst = $derived(placeTyped(data.q, data.browse));
+  const placeFirst = $derived(placeTyped(data.q, data.browse) || (leads.length === 1 && genusFirst(data.browse, hits))); // or its genus (round 436)
   // Round 311 (the owner's D52): the rows' habitat figures, their sources and the span of days the rows shown were read
   // (each row's `rd`, from its card or index entry); no line where no row shown has a habitat climate.
   const readLine = $derived(listReadLine(LIST_SOURCES, spanOf(hits.filter((h) => !instead(h)) as Array<{ climate?: string; rd?: unknown }>)));
@@ -101,7 +101,7 @@
         <p class="count" role="status">{data.at ? `${fmt(data.at + 1)} to ${fmt(data.at + hits.length)} of ` : hits.length < total ? `${fmt(rest.length)} of ` : ''}{everyday && total > leads.length ? `${fmt(total - leads.length)} more` : fmt(total)} species</p>
         <ul class="rows" id="search-hits">
           {#each rest as h (h.slug)}
-            <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{[foundBy(data.q, h), everydayName(as, h) ?? h.common, instead(h) || rowFigures(h as never, units.current) || h.family].filter(Boolean).join(' · ')}</span></li>
+            <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{[foundBy(data.q, h) || (!everydayName(as, h) && searchedWords(data.q, h)), everydayName(as, h) ?? h.common, instead(h) || rowFigures(h as never, units.current) || h.family].filter(Boolean).join(' · ')}</span></li>
           {/each}
         </ul>
         {#if readLine}<p class="note small" id="read-line">{readLine}</p>{/if}

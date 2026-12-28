@@ -32,9 +32,9 @@
   import HemiChoice from '$lib/ui/HemiChoice.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[]; south?: boolean } | null;
-  let { months, p10, p90, lat, shift = 0, ask = false, own = false, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, high = false, records = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom, table: tableKept = false, halvesOpen = false, keep }: {
+  let { months, p10, p90, lat, shift = 0, ask = false, own = false, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, high = false, records = null, planted = false, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom, table: tableKept = false, halvesOpen = false, keep }: {
     /** Round 432: whether the page was left with the table shown and the halves open, and the way it is told (its snapshot). */ table?: boolean; halvesOpen?: boolean; keep?: (o: { table?: boolean; halves?: boolean }) => void;
-    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; /** Round 380: the year can be moved and the reader has not said where they grow. */ ask?: boolean; /** Round 409: the reader last chose the habitat's own months. */ own?: boolean; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; /** Round 395: the records the climate rests on, said with its lows where they are few. */ records?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; /** Round 414: weather stations show that rain far too high. */ high?: boolean; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
+    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; /** Round 380: the year can be moved and the reader has not said where they grow. */ ask?: boolean; /** Round 409: the reader last chose the habitat's own months. */ own?: boolean; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; /** Round 395: the records the climate rests on, said with its lows where they are few. */ records?: number | null; /** Round 436: counted as spots, not wild spots. */ planted?: boolean; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; /** Round 414: weather stations show that rain far too high. */ high?: boolean; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
     /** Round 299: the lens bus's count when the page started. The panel's code arrives after the page's (Late.svelte), so
      *  a "Month by month on the year's charts" pressed before it is a send this panel has not seen, and is shown as it
      *  arrives (the coordinator's condition 3). Absent, the count at the panel's own start, as before. */
@@ -188,7 +188,7 @@
   const fmtT = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
   const fmtD = (c: number) => deltaT(c, units);
   const sp = $derived(here ? { name: here.l.name, id: here.l.id, ...here.c } : null);
-  const from = $derived(fromRecords(records));
+  const from = $derived(fromRecords(records, planted));
   const ghLines = $derived(lens === 'greenhouse' && sp?.floorC != null ? greenhouseLines({ heldC: sp.floorC, held: sp.floorHeld, room: sp.floorRoom, yearLowC, from, alike, land, units, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
   const wsLines = $derived(lens === 'windowsill' && sp ? windowsillLines({ ppfd: sp.ppfd, hours: sp.lightHours, nightC: sp.floorC, room: sp.floorRoom, yearLowC, from, alike, land, units, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
   const ltLines = $derived(lens === 'lights' && sp ? lightsLines({ ppfd: sp.ppfd, hours: sp.lightHours, habitat: months, days, temp: fmtT, dtemp: fmtD }) : []);
@@ -234,7 +234,7 @@
   const oRain = $derived(ocol((m) => m.precipMm)), oDli = $derived(oth && oth.months.every((m) => m.dli != null) ? ocol((m) => m.dli) : null);
   const oDays = $derived(oth ? (() => { const d = dayLengths(oth.lat); return Array.from({ length: 12 }, (_, k) => d[(hm(k) + oS) % 12]); })() : null);
   const oRow = (k: string) => (k === 'day' ? oDays : k === 'rh' ? ocol((m) => m.rh) : k === 'vpd' ? ocol((m) => m.vpdKpa) : k === 'wind' ? ocol((m) => m.windMs) : k === 'cloud' ? ocol((m) => m.cloudPct) : null);
-  const spLines = $derived(oth ? speciesLines({ name, other: oth.name, habitat: months, theirs: oth.months, yearMm: annualMm ?? yearRainOf(months).mm, theirYearMm: oth.mm, from: lowNoteOf({ records, landFraction: land }), theirFrom: oth.from, high, theirHigh: oth.high, floorC, theirFloorC: oth.floorC, temp: fmtT, mm: (n) => rain(n, units) }) : []);
+  const spLines = $derived(oth ? speciesLines({ name, other: oth.name, habitat: months, theirs: oth.months, yearMm: annualMm ?? yearRainOf(months).mm, theirYearMm: oth.mm, from: lowNoteOf({ records, landFraction: land, planted }), theirFrom: oth.from, high, theirHigh: oth.high, floorC, theirFloorC: oth.floorC, temp: fmtT, mm: (n) => rain(n, units) }) : []);
   const KIND_WORD: Record<string, string> = { greenhouse: 'a greenhouse or cold frame', windowsill: 'a windowsill (or a room, shelf, bench or tray without a lamp)', lights: 'a room, shelf, bench or tray with a lamp' };
   const sm = $derived(Array.isArray(siteData) ? siteData : null);
   const sDay = $derived(sm ? sm.map((m) => T(m.tmax)) : null), sNight = $derived(sm ? sm.map((m) => T(m.tmin)) : null);
@@ -258,7 +258,7 @@
     if (lens === 'windowsill' && sp?.floorRoom && sp.floorC != null) out.push(ranged(ROOM_NIGHT, winterOnly(sp.floorC), (m) => m.tmin)); // its winter months alone (round 210; 80.4)
     return out.filter((x): x is string => !!x);
   });
-  const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, from: lowNoteOf({ records, landFraction: land }), habitatYearMm: annualMm, high, temp: (c) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
+  const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, from: lowNoteOf({ records, landFraction: land, planted }), habitatYearMm: annualMm, high, temp: (c) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
 
   /**
    * Round 210 (the review hand-off's 80.3): with a comparison on, the reader's own figures for each month, printed where

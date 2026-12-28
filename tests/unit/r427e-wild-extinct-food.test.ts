@@ -66,7 +66,7 @@ describe('3. the daily plan', () => {
     const s = (parsePlan(readFileSync('scripts/corpus-plan-daily.txt', 'utf8')) as Array<{ line: string }>).map((x) => x.line);
     const i = s.indexOf('redlist');
     expect(i).toBeGreaterThan(s.indexOf('dossier --fill types --bulk bulk'));
-    expect(s.slice(i, i + 3)).toEqual(['redlist', 'dossier --fill wild-extinct --bulk bulk', 'dossier --index']);
+    expect(s.slice(i, i + 4)).toEqual(['redlist', 'dossier --fill wild-extinct --bulk bulk', 'dossier --fill seagrass', 'dossier --index']); // round 436: the seagrasses' step
   });
   const go = async (matched: boolean, code: number) => {
     const root = mkdtempSync(join(tmpdir(), 'r427e-'));

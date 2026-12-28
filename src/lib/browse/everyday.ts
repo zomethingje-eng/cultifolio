@@ -6,7 +6,7 @@
  * Design's heading was "Sold as". No source the site reads says what a plant is sold as, only that the name is one of its
  * English names, so the heading says that (rules 1 and 3).
  */
-import { everydayLevel, holdsTheName, ledByEverydayName, type Searchable } from '$core/search';
+import { everydayLevel, holdsTheName, ledByEverydayName, searchedName, type Searchable } from '$core/search';
 
 interface Answer { relaxed?: unknown; near?: unknown; narrow?: unknown }
 type Row = { kind?: string; label: string };
@@ -45,9 +45,21 @@ export const everydayCount = (grown: unknown): string =>
 /** Under an everyday name, the same count on another species that holds the name, so the order can be read; empty for the rest. */
 export const everydayCountOf = (heading: string | null, typed: string, h: Searchable & { grown?: unknown }): string => (heading && holdsTheName(typed, h) ? everydayCount(h.grown) : '');
 
+/** Why a row answers where no name it shows does (round 436): the name it is searched by, said as what was matched and not as the plant's. */
+export const searchedWords = (typed: string, h: Searchable): string => { const n = searchedName(typed, h); return n ? `matched “${n}”` : ''; };
 /** The heading of the genus's own row under a species of another genus with that everyday name ("pothos"). */
 export const GENUS_OF_NAME = 'A genus with that name';
 /** Whether the browse rows are the genus typed and nothing else, so `GENUS_OF_NAME` is true of them all. */
 export const onlyThatGenus = (typed: string, rows: readonly Row[]): boolean => rows.length === 1 && rows[0].kind === 'genus' && same(rows[0].label, typed);
+/**
+ * Whether the genus's row goes above the one species an everyday name put first (round 436): where the first row is that species' own genus
+ * and another of the genus is recorded in cultivation `GENUS_FIRST` times as often or more. "Roses" opened Rosa mollis, recorded 5 times to
+ * the 8,349 of Rosa rugosa, and "willow" Salix schwerinii, 40 to 11,892; "violets" is still Viola sororia (30 times), "oaks" an oak growers know.
+ */
+export const GENUS_FIRST = 100;
+export function genusFirst(rows: readonly Row[], hits: ReadonlyArray<{ name: string; grown?: unknown }>): boolean {
+  const g = rows[0]?.kind === 'genus' ? `${rows[0].label} ` : null, n = (h: { grown?: unknown }) => Number(h.grown) || 0;
+  return !!g && !!hits[0]?.name.startsWith(g) && hits.some((h) => h.name.startsWith(g) && n(h) >= GENUS_FIRST * Math.max(1, n(hits[0])));
+}
 /** Whether a browse row is a place spelt as typed: it then stays above an everyday name, as it stays above a genus. */
 export const placeTyped = (typed: string, rows: readonly Row[]): boolean => rows.some((r) => (r.kind === 'country' || r.kind === 'region') && same(r.label.replace(/^Native to /, ''), typed));

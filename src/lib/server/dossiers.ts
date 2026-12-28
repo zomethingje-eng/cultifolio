@@ -9,6 +9,7 @@ import { queryPlan, candidates, postingFileOf } from '$core/postings';
 import { searchFromFiles, searchDirsFor, searchDirsOfQuery, kewHoldersFromFiles, kewHoldersOfIndex, type SearchReader, type Dir, type Answers, type Tables, type Blocks } from '$core/search-files';
 import { bucketOf, BUCKETS } from '$core/bucket';
 import { asServed } from '$core/cites-points';
+import { withoutSeaClimate } from '$core/seagrass';
 import { mended } from '$dossier/served-mends';
 import { aboutGenus } from '$dossier/quote-about';
 import { withoutUnfoundedZone, markedInPart } from '$dossier/read-in-part';
@@ -26,7 +27,7 @@ import type { IndexEntry } from '$dossier/index-entry';
 import type { PageId } from '$core/page-id';
 
 /** What every page and file is given of a stored dossier. */
-const served = (d: Dossier): Dossier => markedInPart(withoutUnfoundedZone(mended(asServed(d))));
+const served = (d: Dossier): Dossier => markedInPart(withoutUnfoundedZone(mended(asServed(withoutSeaClimate(d)))));
 
 export type Fetch = typeof fetch;
 

@@ -72,7 +72,13 @@ function genusAs(p: Prepared, word: string): string {
  * for plants or a part of any (`ANY_PLANT`) offers none: "plant" ends 47 of the 48 of Nepenthes, "pitcher plant".
  */
 export const GENUS_WORD = { least: 5, share: 0.5, ofWord: 0.15, ofMost: 1 / 3, grown: 0.5, rows: 3 } as const;
-export function generaNamed(p: Prepared, text: string): Array<{ i: number; n: number; word: string }> {
+export const generaNamed = (p: Prepared, text: string) => taxaNamed(p, text, p.genus);
+/**
+ * Round 436: a family by its everyday word, by the same rule ("palm" ends 255 headlines of Arecaceae and offered nothing). Asked
+ * only where the words are no genus's ("rose" ends more of Rosa's than of any family's), and only of the family most of those headlines are of.
+ */
+export const familyNamed = (p: Prepared, text: string) => taxaNamed(p, text, p.t.family).slice(0, 1);
+function taxaNamed(p: Prepared, text: string, of: ArrayLike<number>): Array<{ i: number; n: number; word: string }> {
   const typed = text.toLowerCase().replace(/[’‘`ʼ]/g, "'").trim();
   if (fold(typed).length < 3 || genusAs(p, typed) !== typed || taxa(p).genera.includes(fold(typed))) return [];
   if (ANY_PLANT.test(typed)) return [];
@@ -85,7 +91,8 @@ export function generaNamed(p: Prepared, text: string): Array<{ i: number; n: nu
     for (let i = 0; i < p.t.n; i++) {
       const c = p.t.common[i];
       if (!c) continue;
-      const g = p.genus[i];
+      const g = of[i];
+      if (g < 0) continue;
       headed.set(g, (headed.get(g) ?? 0) + 1);
       const e = c.charCodeAt(c.length - 1), at = c.length - word.length;
       if ((e !== z && e !== Z) || at < 0 || (at > 0 && !/[\s-]/.test(c[at - 1])) || c.slice(at).toLowerCase() !== word) continue;
@@ -275,6 +282,11 @@ export function suggest(p: Prepared, q: string, max = MAX): Suggestion[] {
   if (!genusExact && !exactPlace && !kindOut.length) for (const { i, n, word } of generaNamed(p, text)) {
     const name = p.genera[i], family = w.genusFamily[i];
     out.push({ kind: 'genus', label: name, sci: name, sub: `genus${family ? ` · ${family}` : ''} · ${fmt(counts[i])} species, ${fmt(n)} of them named “… ${word}”`, href: `/genus/${slugify(name)}`, n: counts[i] });
+  }
+  // Round 436: and the family, where they are the word of no one genus ("palm").
+  if (!genusExact && !exactPlace && !out.length) for (const { i, n, word } of familyNamed(p, text)) {
+    const name = p.t.families[i];
+    out.push({ kind: 'family', label: name, sub: `family · ${fmt(famCount[i])} species, ${fmt(n)} of them named “… ${word}”`, href: `/family/${slugify(name)}`, n: famCount[i] });
   }
   out.push(...(exactPlace && !genusExact ? [...placeOut, ...taxonRows] : [...taxonRows, ...placeOut]));
   if (genusExact) out.push(...kindOut);

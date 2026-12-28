@@ -9,11 +9,11 @@ import { isPartSea } from './extremes';
 
 export const READS_WARM = 'reads warm';
 /** "from 3 wild spots", "reads warm", or both; empty where neither holds. */
-export const lowNote = (records: number | null | undefined, sea: boolean): string => [fromRecords(records), sea ? READS_WARM : ''].filter(Boolean).join(', ');
+export const lowNote = (records: number | null | undefined, sea: boolean, planted = false): string => [fromRecords(records, planted), sea ? READS_WARM : ''].filter(Boolean).join(', ');
 /** The same, of a dossier's climate. */
-export const lowNoteOf = (c: { records?: number | null; landFraction?: number | null }): string => lowNote(c.records, isPartSea(c.landFraction));
+export const lowNoteOf = (c: { records?: number | null; landFraction?: number | null; planted?: boolean }): string => lowNote(c.records, isPartSea(c.landFraction), c.planted);
 /** After a low in a row or a tile: " from 3 wild spots, reads warm" or ", reads warm"; nothing where neither holds. */
-export const lowTail = (records: number | null | undefined, sea?: boolean | 1): string => `${fromRecords(records) ? ` ${fromRecords(records)}` : ''}${sea ? `, ${READS_WARM}` : ''}`;
+export const lowTail = (records: number | null | undefined, sea?: boolean | 1, planted = false): string => `${fromRecords(records) ? ` ${fromRecords(records, planted)}` : ''}${sea ? `, ${READS_WARM}` : ''}`;
 
 /** Round 425 (the reviewer's reply 128): where a page has a habitat climate and no record low; Compare says the same. */
 export const NO_LOW = 'no record low on this page';

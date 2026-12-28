@@ -33,6 +33,7 @@
  * asked for it.
  */
 import { cultigenClimateWhy, cultigenOf } from '../core/cultigen';
+import { isSeagrass, SEAGRASS_WHY } from '../core/seagrass';
 import type { JsonFetcher, FetchResult, SourceResult } from './fetch';
 import { vernacular as gbifVernacular, type GbifDistribution } from './sources/gbif';
 import * as inat from './sources/inat';
@@ -379,7 +380,9 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
     };
     centroid = r.centroid;
     // As a page with a GBIF key reads it (`buildDossier`), its range Kew's own.
-    if (occ.status === 'refused' || occ.status === 'error') climate = { status: 'refused', detail: `the occurrence source ${occ.status === 'refused' ? 'refused the request' : 'did not answer'} when this page was built` };
+    const sea = isSeagrass(k.family, k.name); // round 436, as `buildDossier`
+    if (sea) climate = { status: 'none', detail: SEAGRASS_WHY };
+    else if (occ.status === 'refused' || occ.status === 'error') climate = { status: 'refused', detail: `the occurrence source ${occ.status === 'refused' ? 'refused the request' : 'did not answer'} when this page was built` };
     else if (occ.status === 'skipped') climate = { status: 'pending', detail: 'the occurrence source was not asked when this page was built' };
     // A cultigen has no wild habitat (round eighty-six; review D's D1), as for a page with a GBIF key: read from Kew's area text.
     else if (cultigenOf(k.area)) climate = { status: 'none', detail: cultigenClimateWhy(cultigenOf(k.area)!) };
@@ -394,7 +397,7 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
     else if (r.allPts.length) climate = await withCoarse({ status: 'none', detail: noPlacedWords(r.nInRangeRecords, r.allPts.length) }, r.forCoarse, o);
     else climate = { status: 'none', detail: 'no georeferenced record inside the range' };
     // Reply 64, as `buildDossier`: a climate not shown says the records in range its notes rule left out.
-    if (climate.status === 'none' && verified && boxes.length && (r.notes?.mixed ? r.notes.outRec : r.notes?.outIn)) climate = { ...climate, detail: `${climate.detail ?? 'no habitat climate'}; ${notesClimateWords(r.notes!)}` };
+    if (!sea && climate.status === 'none' && verified && boxes.length && (r.notes?.mixed ? r.notes.outRec : r.notes?.outIn)) climate = { ...climate, detail: `${climate.detail ?? 'no habitat climate'}; ${notesClimateWords(r.notes!)}` };
     // Extremes beyond a lapse correction's reach, or whose nights and the habitat's months disagree, are set aside too, and the record says why (round eighty, A; round eighty-four's words, `lapseCause`).
     const lapseWhy = climate.status === 'ok' && !(climate.landFraction != null && climate.landFraction < 0.5) ? lapseSetAside(climate) : null;
     climate = setAsideExtremes(climate);

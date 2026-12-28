@@ -39,12 +39,12 @@ export function barsLine(p: Places): string {
 }
 
 /** In the line's place on a page whose climate rests on too few records for a rank (round 404). */
-export const noBarsLine = (records: number): string => `No bar under these figures: ${records} wild spot${records === 1 ? ' is' : 's are'} too few to rank them among other species.`;
+export const noBarsLine = (records: number, planted = false): string => `No bar under these figures: ${records} ${planted ? '' : 'wild '}spot${records === 1 ? ' is' : 's are'} too few to rank them among other species.`;
 
 /** What the page draws: the line under the six, and each bar's place with its words. */
 export type SaidPlaces = { line: string; of: Partial<Record<K, { at: number; words: string }>> };
 /** `few`: the page's records where they are too few for a rank; null with neither a place nor that reason (nothing is drawn). */
-export function saidPlaces(p: Places | null, few: number | null): SaidPlaces | null {
-  if (!p) return few == null ? null : { line: noBarsLine(few), of: {} };
+export function saidPlaces(p: Places | null, few: number | null, planted = false): SaidPlaces | null {
+  if (!p) return few == null ? null : { line: noBarsLine(few, planted), of: {} };
   return { line: barsLine(p), of: Object.fromEntries((Object.entries(p.of) as Array<[K, Place]>).map(([k, x]) => [k, { at: x.at, words: placeWords(k, x, p.least) }])) };
 }

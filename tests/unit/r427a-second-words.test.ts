@@ -79,13 +79,14 @@ describe('r427a: a tropical rainy season cooler than the dry months', () => {
     for (const w of [row.s, row.short, row.plain!.lead]) expect(w).not.toMatch(/wet winter/i);
     expect(yearHalves(year() as never, y)!.map((h) => h.kind)).toEqual(['wet', 'dry']);
   });
-  it('stays wet winters outside the tropics, and in them where the coldest month is a wet one', () => {
+  it('stays wet winters outside the tropics where most of the rain is in the winter half (round 436), and in them where the coldest month is a wet one', () => {
     expect(growingYear(m, 23.4)!.grow).toBe('rainy');
     // The page's latitude is given to a tenth where its points are rounded: the same word either way.
-    expect([23.44, 23.46, 23.5, -23.46, 30, null].map((lat) => growingYear(m, lat)!.grow)).toEqual(['rainy', 'winter', 'winter', 'winter', 'winter', 'winter']);
+    expect([23.44, 23.46, 23.5, -23.46, 30, null].map((lat) => growingYear(m, lat)!.grow)).toEqual(['rainy', 'rainy', 'rainy', 'winter', 'rainy', 'winter']);
     const wetCold = NIGHT.map((n, i) => (i === 7 ? 9 : n));
-    expect(growingYear(year(wetCold) as never, 14)!.grow).toBe('winter');
-    expect(growingYear(year(NIGHT.map((n, i) => (i === 7 ? 13 : n))) as never, 14)!.grow).toBe('winter'); // a tie holds a wet month
+    expect(growingYear(year(wetCold) as never, -14)!.grow).toBe('winter');
+    expect(growingYear(year(wetCold) as never, 14)!.grow).toBe('rainy'); // round 436: the rain is the summer half's there
+    expect(growingYear(year(NIGHT.map((n, i) => (i === 7 ? 13 : n))) as never, -14)!.grow).toBe('winter'); // a tie holds a wet month
   });
   it('offers the months outside the rain as before, and calls them no winter', () => {
     const y = growingYear(m, 14)!, s = suggestSeason(y, 40)!;

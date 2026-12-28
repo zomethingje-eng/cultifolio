@@ -9,7 +9,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { openSix, closeSix } from './helpers/six';
-import { standsFor } from './helpers/retired-figures';
+import { standsFor, withdrawn } from './helpers/retired-figures';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 
 test.use({ serviceWorkers: 'block' });
@@ -67,7 +67,7 @@ test('r106c: every figure and source the species page held before the reorder is
     const flat = (xs: string[]) => new Set(xs.map((x) => x.replace(/\s/g, '')));
     const has = flat(now[slug].figs);
     // "-20 observations" was the end of a day ("asked 2026-10-20") read with the word after it, not a figure; the day is the reader's own since round 395.
-    expect([...flat(b.figs)].filter((x) => !/^-\d\dobservations$/.test(x)).map((x) => standsFor(slug, x)).filter((x) => !has.has(x)), `${slug}: figures gone`).toEqual([]);
+    expect([...flat(b.figs)].filter((x) => !/^-\d\dobservations$/.test(x)).map((x) => standsFor(slug, x)).filter((x) => !has.has(x) && !withdrawn(slug, x)), `${slug}: figures gone`).toEqual([]);
     expect(b.srcs.filter((x) => !now[slug].srcs.includes(x)), `${slug}: sources gone`).toEqual([]);
   }
   // The lengths, before and after, for the record (docs/REVIEW-ROUND-106.md).

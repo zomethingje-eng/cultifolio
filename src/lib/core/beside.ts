@@ -42,7 +42,7 @@ export interface BesideHabitat {
   /** Round 395: "from 3 records", where the climate rests on too few for a zone; said with its coldest night. */
   from?: string;
 }
-type Climate = { records?: number | null; landFraction?: number | null; alike?: Alike | null; months: ReadonlyArray<{ tmin: number; dli?: number }>; extremes?: { lows?: { t: ReadonlyArray<number | null> } | null } | null };
+type Climate = { records?: number | null; planted?: boolean; landFraction?: number | null; alike?: Alike | null; months: ReadonlyArray<{ tmin: number; dli?: number }>; extremes?: { lows?: { t: ReadonlyArray<number | null> } | null } | null };
 export function besideHabitat(c: Climate): BesideHabitat {
   const lows = c.extremes?.lows;
   const dli = c.months.map((m) => m.dli).filter((v): v is number => v != null);
@@ -53,7 +53,7 @@ export function besideHabitat(c: Climate): BesideHabitat {
     darkest: dli.length === 12 ? Math.min(...dli) : null,
     ...(c.alike ? { alike: c.alike } : {}),
     ...(isPartSea(c.landFraction) ? { seaLand: c.landFraction! } : {}),
-    ...(fromRecords(c.records) ? { from: fromRecords(c.records) } : {})
+    ...(fromRecords(c.records) ? { from: fromRecords(c.records, c.planted) } : {})
   };
 }
 
@@ -138,6 +138,8 @@ export function coldBeside(o: { name: string; yours: BesideYours; habitat: Besid
 export const molADay = (ppfd: number, hours: number) => (ppfd * hours * 3600) / 1e6;
 const DAY = `mol/m²/day`;
 
+/** The words that point to the flora's quotation, a link to it where they are drawn (round 436). */
+export const FLORA_WORDS = "the flora's words on its habitat";
 /** The space's light: a day's figure beside a day's figure, or the reading alone and what it lacks; null with no reading. */
 export function lightBeside(o: { name: string; yours: BesideYours; habitat: BesideHabitat; lamp?: boolean; /** Round 432: whether the page quotes a flora on where the plant grows; not given off a species page, and then nothing is said of it. */ flora?: boolean }): Beside | null {
   const { yours: y, habitat: h } = o;
@@ -153,7 +155,7 @@ export function lightBeside(o: { name: string; yours: BesideYours; habitat: Besi
   // comparison cannot know. "23.8 less than the open sky" read as a shortfall to correct. A lamp does not change through the day.
   const apart = d === 0 ? 'The two are the same.' : `The two are ${Math.abs(d).toFixed(1)}${UNIT_SPACE}${DAY} apart.`;
   // Round 432: "Its shade in the wild is not known" stood on pages that quote a flora on where the plant grows.
-  const unknown = `This comparison does not count shade${o.flora == null ? '' : o.flora ? "; the flora's words on its habitat are on this page" : '; how shaded it stands in the wild is not known here'}.${o.lamp ? '' : ' One reading can miss changes through the day.'}`;
+  const unknown = `This comparison does not count shade${o.flora == null ? '' : o.flora ? `; ${FLORA_WORDS} are on this page` : '; how shaded it stands in the wild is not known here'}.${o.lamp ? '' : ' One reading can miss changes through the day.'}`;
   return { k: 'light', text: `${where} comes to ${made}. The open sky over its habitat gives ${its}${UNIT_SPACE}${DAY} in the darkest month. ${apart} ${unknown}`, src: 'CHELSA', at: { yours: Number(mine), its: Number(its), yoursS: `${mine}${UNIT_SPACE}${DAY}`, itsS: `${its}${UNIT_SPACE}${DAY}` } };
 }
 

@@ -31,7 +31,7 @@
   import { NEAREST, NONE_NEAR } from './nearest-words';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { everydayName, namesTheHit } from '$core/search';
-  import { everydayHeading, everydayLeads, everydayWords, levelNote, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, GENUS_OF_NAME } from './everyday';
+  import { everydayHeading, everydayLeads, everydayWords, levelNote, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, genusFirst, searchedWords, GENUS_OF_NAME } from './everyday';
   import { units } from '$lib/ui/units.svelte';
   import { accNo, type Accession } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';
@@ -122,7 +122,7 @@
       const name = matched ?? h.common;
       return { id: `${id}-s${i}`, group: 'everyday', label: h.name, sci: true, ...(name ? { name } : {}), sub: (leads.size > 1 && nativeTo(h)) || everydayCount(h.grown) || figures, href: `/species/${h.slug}`, exact, unsaid };
     }
-    return { id: `${id}-s${i}`, group: 'species', label: h.name, sci: true, sub: [why, matched ?? h.common, everydayCountOf(everyday, everydayAs ?? answeredFor ?? typed, h) || figures].filter(Boolean).join(' · '), href: `/species/${h.slug}${was ? `?was=${encodeURIComponent(was)}` : ''}`, exact, unsaid };
+    return { id: `${id}-s${i}`, group: 'species', label: h.name, sci: true, sub: [why, !why && !matched && searchedWords(typed, h), matched ?? h.common, everydayCountOf(everyday, everydayAs ?? answeredFor ?? typed, h) || figures].filter(Boolean).join(' · '), href: `/species/${h.slug}${was ? `?was=${encodeURIComponent(was)}` : ''}`, exact, unsaid };
   }
 
   /** The heading over the first species where an everyday name typed whole put it there (round 355), else null. */
@@ -181,7 +181,7 @@
     // An everyday name's species before the browse rows (round 355: Enter on "pothos" opened the genus Pothos), but never
     // before a place spelt as typed.
     const lead = sp.filter((o) => o.group === 'everyday');
-    sp.splice(0, sp.length, ...(placeTyped(answeredFor ?? typed, browse) ? lead.splice(0) : []), ...sp.filter((o) => o.group !== 'everyday'));
+    sp.splice(0, sp.length, ...(placeTyped(answeredFor ?? typed, browse) || (lead.length === 1 && Array.isArray(species) && genusFirst(browse, species)) ? lead.splice(0) : []), ...sp.filter((o) => o.group !== 'everyday'));
     // Nothing at all (round 366, Design's stage 6): two ways on, after the results page's row, which Enter still opens. The
     // example collection is not the visitor's own, so nothing is added to it from here.
     const none = note !== null && note === NONE(typed) ? [
