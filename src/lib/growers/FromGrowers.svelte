@@ -11,7 +11,7 @@
   import ReportCard from './ReportCard.svelte';
   import { counts, SHOW_FROM } from './counts';
   import { nearness } from './near';
-  import { growerTurns, orderReports, sortItems, type SortBy } from './sort';
+  import { cardThree, growerTurns, orderReports, sortItems, type SortBy } from './sort';
   import { settingWords, ageWords, plainDegrees } from './card';
   import type { Report } from './report';
   import { collection } from '$lib/db/open';
@@ -97,7 +97,8 @@
   });
   /** Round 424: the whole list opens in the order it was pressed in; losses and nearest are this section's alone, so from records first. */
   const allHref = $derived.by(() => { const by: SortBy = order === 'losses' || order === 'nearest' ? 'record' : order; return `/growers/reports?species=${speciesKey}${by === 'newest' ? '' : `&sort=${by}`}`; });
-  const shown = $derived(ordered.slice(0, 3));
+  /** Round 431: in the two orders the site itself chooses, the reports the card near the top gave a line to are here too, after the first three. */
+  const shown = $derived.by(() => { const three = ordered.slice(0, 3); return order === 'record' || order === 'nearest' ? [...three, ...cardThree(list).filter((c) => !three.includes(c))] : three; });
   const canNear = $derived(!!(mine.setting || mine.hemisphere || mine.usda));
   // Round 149 (the owner's decision): nearest the reader's conditions is this section's default once they are read on the
   // device; until then, and for a reader with none, from records first (round 411). A reader's own choice is kept.
@@ -204,11 +205,11 @@
           </div>
         {/if}
       </div>
-      {#each shown as c, i (c.rid)}
+      {#each shown as c (c.rid)}
         {@const why = order === 'nearest' ? nearness(c.report as Report, mine).why.join(' · ') || 'nothing in common with your conditions' : null}
-        <div class="rc" class:third={i === 2}><ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} {temp} {why} tally={tallies[c.grower.id] ?? null} /></div>
+        <div class="rc"><ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} {temp} {why} tally={tallies[c.grower.id] ?? null} /></div>
       {/each}
-      {#if list.length > 3}<p class="small"><a href={allHref} id="growers-all" class="hit">All {list.length} reports ›</a></p>{:else if list.length === 3}<p class="small phoneall"><a href={allHref} class="hit">All 3 reports ›</a></p>{/if}
+      {#if list.length > shown.length || order === 'losses'}<p class="small"><a href={allHref} id="growers-all" class="hit">All {list.length} reports ›</a></p>{/if}
     {/if}
 
     {#if tally.growers >= SHOW_FROM}
@@ -274,8 +275,6 @@
   .gtile { display: grid; gap: 3px; align-content: start; padding: 12px 14px; border-radius: var(--r-card); background: var(--card-bg); box-shadow: var(--card-sh); }
   .gtile .hab { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--rule); font-size: var(--fs-xs); color: var(--ink3); }
   .tilesfoot { margin: 10px 0 0; color: var(--ink3); }
-  .phoneall { display: none; }
-  @media (max-width: 700px) { .rc.third { display: none; } .phoneall { display: block; } }
   .gtile b { font-size: var(--fs-lg); }
   .nights { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   .nights b { font-size: inherit; }

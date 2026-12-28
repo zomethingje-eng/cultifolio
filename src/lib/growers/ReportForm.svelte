@@ -47,7 +47,8 @@
   import { fromRecord, heldItems, heldLine, settingAlong, batchAlive, FORM_OPT_IN, type Chip } from './from-record';
   import { WATERS, SUNS, SUN_SETTINGS, type Water, type Sun } from './report';
   import { germinationWords, sizeWords } from './card';
-  import { SEEN, namesOf, seenOf } from './news';
+  import { SEEN, seenAs } from './news';
+  import { SAY_ONE, saysSomething } from './says';
   import { stoodQuestion } from './stood';
   import { checkReport, LIMITS, REPORT_FORMAT, CAUSES, SETTINGS, RAISED, NEVER, type Report, type Setting, type Raised, type Cause } from './report';
   import { fromFlat, isSet, toFlat, problem as mediumProblem, type Medium } from '$core/medium';
@@ -120,8 +121,15 @@
   const nothingUp = $derived(!!batch && kind === 'growing' && batchAlive(stats?.germinated, stats?.lost) == null);
   const batchIn = $derived(batch ? { ...batch, germinated: stats?.germinated, lost: stats?.lost } : undefined);
   // Round 189 (65.23): the hemisphere chosen is kept with the grower's name, and stays a choice that can be changed.
-  let hemiChosen = $state<'north' | 'south' | null>(untrack(() => collection.growerHemisphere));
-  const hemisphere = $derived<'north' | 'south' | null>(hemiChosen ?? (site.current ? (site.current.lat < 0 ? 'south' : 'north') : site.hemi ? (site.hemi === 's' ? 'south' : 'north') : space?.lat != null ? (space.lat < 0 ? 'south' : 'north') : null));
+  // Round 431 (an outside review): the kept one, and the zone and class below, are read as they stand, not once as the form is drawn.
+  // On /growers/write loaded in full that is before the collection opens: Settings' hemisphere stood in the kept one's place, and
+  // Preview wrote the empty zone over the kept one. What the writer chooses here comes before both.
+  let hemiChosen = $state<'north' | 'south' | null>(null);
+  const hemiKept = $derived(collection.growerHemisphere);
+  const hemiSet = $derived<'north' | 'south' | null>(site.current ? (site.current.lat < 0 ? 'south' : 'north') : site.hemi ? (site.hemi === 's' ? 'south' : 'north') : null);
+  const hemisphere = $derived<'north' | 'south' | null>(hemiChosen ?? hemiKept ?? hemiSet ?? (space?.lat != null ? (space.lat < 0 ? 'south' : 'north') : null));
+  /** Where the two disagree neither is taken in silence: whose is shown is said beside it. */
+  const hemiFrom = $derived(!hemiChosen && hemiKept && hemiSet && hemiKept !== hemiSet ? `As you last chose on a report; your settings say ${hemiSet}ern.` : null);
 
   let leaveOut = $state<Set<Chip>>(new Set());
   const toggle = (c: Chip) => { const n = new Set(leaveOut); if (n.has(c)) n.delete(c); else n.add(c); leaveOut = n; };
@@ -138,8 +146,10 @@
   let lightWords = $state('');
   let cover = $state('');
   /** Round 187 (65.2): the grower's zone or climate class, as they state it, kept with their name; no position leaves the device. */
-  let zoneUsda = $state(untrack(() => collection.growerClimate.usda ?? ''));
-  let zoneKoppen = $state(untrack(() => collection.growerClimate.koppen ?? ''));
+  let usdaChosen = $state<string | null>(null);
+  let koppenChosen = $state<string | null>(null);
+  const zoneUsda = $derived(usdaChosen ?? collection.growerClimate.usda ?? '');
+  const zoneKoppen = $derived(koppenChosen ?? collection.growerClimate.koppen ?? '');
   const climate = $derived(zoneUsda || zoneKoppen ? { ...(zoneUsda ? { usda: zoneUsda } : {}), ...(zoneKoppen ? { koppen: zoneKoppen } : {}) } : null);
   const USDA = Array.from({ length: 13 }, (_, i) => [`${i + 1}a`, `${i + 1}b`]).flat();
   const KOPPEN: ReadonlyArray<[string, string]> = [['Af', 'tropical rainforest'], ['Am', 'tropical monsoon'], ['Aw', 'tropical savanna'], ['BWh', 'hot desert'], ['BWk', 'cold desert'], ['BSh', 'hot steppe'], ['BSk', 'cold steppe'], ['Csa', 'hot-summer Mediterranean'], ['Csb', 'warm-summer Mediterranean'], ['Cwa', 'monsoon subtropical'], ['Cwb', 'subtropical highland'], ['Cfa', 'humid subtropical'], ['Cfb', 'oceanic'], ['Cfc', 'subpolar oceanic'], ['Dfa', 'hot-summer continental'], ['Dfb', 'warm-summer continental'], ['Dfc', 'subarctic'], ['Dwa', 'monsoon continental'], ['Dwb', 'monsoon warm-summer continental'], ['ET', 'tundra']];
@@ -360,7 +370,7 @@
   const months = (v: unknown) => (Array.isArray(v) ? v.filter((m): m is number => Number.isInteger(m) && m >= 1 && m <= 12) : []);
   function apply(f: Record<string, unknown>) {
     settingChosen = (str(f.settingChosen) ?? '') as Setting | '';
-    if (f.hemiChosen === 'north' || f.hemiChosen === 'south') hemiChosen = f.hemiChosen;
+    if ((f.hemiChosen === 'north' || f.hemiChosen === 'south') && f.hemiChosen !== hemiKept) hemiChosen = f.hemiChosen; // a form kept before round 431 holds the kept one as if chosen
     if (Array.isArray(f.leaveOut)) leaveOut = new Set(f.leaveOut.filter((x): x is Chip => typeof x === 'string'));
     if (Array.isArray(f.optIn)) optIn = new Set(f.optIn.filter((x): x is Chip => typeof x === 'string'));
     water = (str(f.water) ?? '') as Water | '';
@@ -492,8 +502,8 @@
     if (nothingUp) { msg = 'Nothing in this batch is recorded as up yet. Record its germination first, or, if none came up, write a loss report.'; return; }
     const c = checkReport(report);
     if (!c.ok) { msg = `This cannot be posted as it stands: ${c.why}.`; return goTo(AT[c.field] ?? ''); }
-    // Round 406: either box is enough, and so is one figure; a report with none of them says nothing.
-    if (!report.words && !report.wrong && !report.stoodMonths && !filled) { msg = 'Write in either box, or add a figure: as it stands the report says nothing.'; return goTo('r-words'); }
+    // Round 406: either box is enough. Round 431: what the record fills by itself is not (`saysSomething`, the server's rule too).
+    if (!saysSomething(report)) { msg = SAY_ONE; return goTo('r-words'); }
     // Round 187: the zone or class stated is kept with the name, for the next report.
     const g = collection.growerClimate;
     if ((g.usda ?? '') !== zoneUsda || (g.koppen ?? '') !== zoneKoppen) await collection.setGrower({ usda: zoneUsda || null, koppen: zoneKoppen || null });
@@ -561,7 +571,7 @@
       const keys = Array.isArray(had) ? (had as string[]) : [];
       if (!keys.includes(species.key)) await collection.put('setting', POSTED, { keys: [...keys, species.key] });
       // Round 424: the state the writer is told on the next screen, so the pages' line of news does not tell it again.
-      if (r.body.rid) await collection.put('setting', SEEN, { states: { ...seenOf(collection.settingRecord(SEEN)), [r.body.rid]: r.body.state ?? 'waiting' }, names: { ...namesOf(collection.settingRecord(SEEN)), [r.body.rid]: species.name } });
+      if (r.body.rid) await collection.put('setting', SEEN, seenAs(collection.settingRecord(SEEN), r.body.rid, r.body.state ?? 'waiting', species.name));
       // What was set here is written to the plant (GROWERS 38).
       if (plant && isSet(medium)) await collection.put('accession', plant.id, toFlat(medium));
       posted = { state: r.body.state ?? 'waiting', first: !!r.body.first, photo: r.body.photo ?? null, slug: species.slug ?? null, held: r.body.held ?? null };
@@ -593,7 +603,7 @@
 </script>
 
 {#snippet hemiField()}
-  <fieldset class="hemi" id="r-hemi"><legend class="eyebrow">Which hemisphere do you grow in?</legend><label><input type="radio" name="hemi" value="north" checked={hemisphere === 'north'} onchange={() => (hemiChosen = 'north')} /> Northern</label> <label><input type="radio" name="hemi" value="south" checked={hemisphere === 'south'} onchange={() => (hemiChosen = 'south')} /> Southern</label></fieldset>
+  <fieldset class="hemi" id="r-hemi"><legend class="eyebrow">Which hemisphere do you grow in?</legend><label><input type="radio" name="hemi" value="north" checked={hemisphere === 'north'} onchange={() => (hemiChosen = 'north')} /> Northern</label> <label><input type="radio" name="hemi" value="south" checked={hemisphere === 'south'} onchange={() => (hemiChosen = 'south')} /> Southern</label>{#if hemiFrom}<span class="faint small" id="r-hemi-from">{hemiFrom}</span>{/if}</fieldset>
 {/snippet}
 
 {#snippet box(id: 'r-words' | 'r-wrong', ask: string)}
@@ -686,8 +696,8 @@
             <label class="field"><span>{report.setting === 'seasons' ? 'Sun, in summer' : 'Sun'}</span><select id="r-sun" bind:value={sunKind}><option value="">Not said</option>{#each SUNS as s (s.k)}<option value={s.k}>{cap(s.label)}</option>{/each}</select></label>
             {#if sunKind === 'shade'}<label class="field"><span>Shade cloth, % <span class="faint">(optional)</span></span><input id="r-sun-pct" type="number" min="1" max="99" step="1" bind:value={sunPct} /></label>{/if}
           {/if}
-          <label class="field"><span>Your zone <span class="faint">(USDA)</span></span><select id="r-usda" bind:value={zoneUsda}><option value="">Not said</option>{#each USDA as z (z)}<option value={z}>{z}</option>{/each}</select></label>
-          <label class="field"><span>Your climate <span class="faint">(Köppen)</span></span><select id="r-koppen" bind:value={zoneKoppen}><option value="">Not said</option>{#each KOPPEN as [k, w] (k)}<option value={k}>{k}, {w}</option>{/each}</select></label>
+          <label class="field"><span>Your zone <span class="faint">(USDA)</span></span><select id="r-usda" bind:value={() => zoneUsda, (v) => (usdaChosen = v)}><option value="">Not said</option>{#each USDA as z (z)}<option value={z}>{z}</option>{/each}</select></label>
+          <label class="field"><span>Your climate <span class="faint">(Köppen)</span></span><select id="r-koppen" bind:value={() => zoneKoppen, (v) => (koppenChosen = v)}><option value="">Not said</option>{#each KOPPEN as [k, w] (k)}<option value={k}>{k}, {w}</option>{/each}</select></label>
         </div>
         <p class="faint small" id="r-zone-hint">Your zone or class, chosen here, is kept with the name you sign with. Your hemisphere, and a zone or class you choose, are shown on the report. Your town and its coordinates are not: they stay on this device.</p>
 

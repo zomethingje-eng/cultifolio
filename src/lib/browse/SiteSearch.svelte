@@ -120,7 +120,7 @@
     const unsaid = !exact && !why && !namesTheHit(answeredFor ?? typed, h);
     if (leads.has(h.slug)) {
       const name = matched ?? h.common;
-      return { id: `${id}-s${i}`, group: 'everyday', label: h.name, sci: true, ...(name ? { name } : {}), sub: everydayCount(h.grown) || figures, href: `/species/${h.slug}`, exact, unsaid };
+      return { id: `${id}-s${i}`, group: 'everyday', label: h.name, sci: true, ...(name ? { name } : {}), sub: (leads.size > 1 && nativeTo(h)) || everydayCount(h.grown) || figures, href: `/species/${h.slug}`, exact, unsaid };
     }
     return { id: `${id}-s${i}`, group: 'species', label: h.name, sci: true, sub: [why, matched ?? h.common, everydayCountOf(everyday, everydayAs ?? answeredFor ?? typed, h) || figures].filter(Boolean).join(' · '), href: `/species/${h.slug}${was ? `?was=${encodeURIComponent(was)}` : ''}`, exact, unsaid };
   }

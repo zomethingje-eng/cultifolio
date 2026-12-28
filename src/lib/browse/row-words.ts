@@ -41,11 +41,13 @@ export function tileLines(e: RowEntry, u: Units): string[] {
 /**
  * Round 422 (the fourth outside review): where the words typed are an older name of two species, what tells them apart is where
  * each grows wild and not its rain: "native to Venezuela, Bolivia and 3 more". Empty where the index holds no region of it.
+ * Round 431: and where an everyday name is several plants' alike. Two long regions are cut to the first, so no row grows by a line.
  */
 export function nativeTo(e: RowEntry): string {
   const o = e.origin ?? [];
   if (!o.length) return '';
-  return `native to ${o.length > 3 ? `${o[0]}, ${o[1]} and ${o.length - 2} more` : o.length === 1 ? o[0] : `${o.slice(0, -1).join(', ')} and ${o[o.length - 1]}`}`;
+  const said = o.length > 3 ? `${o[0]}, ${o[1]} and ${o.length - 2} more` : o.length === 1 ? o[0] : `${o.slice(0, -1).join(', ')} and ${o[o.length - 1]}`;
+  return `native to ${o.length > 1 && said.length > 40 ? `${o[0]} and ${o.length - 1} more` : said}`;
 }
 
 /**
