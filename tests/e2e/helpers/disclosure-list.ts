@@ -89,6 +89,7 @@ export const DISCLOSURES: Disclosure[] = [
   // Round 399: what a corrected sheet changes on the plants here, or leaves, folded past five of them.
   { file: 'src/lib/ui/grow/RoundedSizes.svelte', cls: '', at: 'import-sheet', sel: '#sizes-rounded details', unreached: 'drawn once the log shows more than three sizes our rounding changed; pressed by r413c 3' },
   { file: 'src/routes/plants/import/+page.svelte', cls: 'updfold', at: 'import-sheet', sel: 'details.updfold', unreached: 'drawn once a sheet differs from more than five plants held; pressed by r399b-import-update 2' },
+  { file: 'src/routes/plants/import/+page.svelte', cls: 'updfold', at: 'import-sheet', sel: 'details#imp-fill-who', unreached: 'drawn once a sheet would fill or date more than five plants held (round 430); pressed by r430a 2' },
   { file: 'src/routes/plants/import/+page.svelte', cls: 'updfold', at: 'import-sheet', sel: '.updpick li > details.updfold', unreached: 'drawn once a sheet and the plants held differ alike on more than one plant; pressed by r410b 3' },
   { file: 'src/routes/plants/import/+page.svelte', cls: 'updfold', at: 'import-sheet', sel: '.updpick > details.updfold', unreached: 'drawn once a sheet differs in more than five ways from what was changed here' },
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab', at: 'plant', sel: '#habitat' },

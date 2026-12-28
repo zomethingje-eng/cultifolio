@@ -1400,11 +1400,14 @@ class Collection {
     return { no: accNo(a), watered: has('water'), repotted: has('repot'), mother: !!a.motherAcc || /^Taken from: /m.test(a.notes ?? '') };
   }
   /** The waterings and repottings of these plants, one taken off among them: what says a sheet's line is not owed (round 423; `owedTo` in `$lib/import/finish`). */
-  linesOf(ids: ReadonlySet<string>): Map<string, Array<{ t: string; d: string; note?: string | null }>> {
-    const out = new Map<string, Array<{ t: string; d: string; note?: string | null }>>();
+  linesOf(ids: ReadonlySet<string>): Map<string, Array<{ t: string; d: string; note?: string | null; gone?: boolean; moved?: boolean }>> {
+    const out = new Map<string, Array<{ t: string; d: string; note?: string | null; gone?: boolean; moved?: boolean }>>();
     for (const r of this.state.values()) {
-      const e = r as unknown as { kind: string; acc?: string; t: string; d: string; note?: string | null };
-      if (e.kind === 'event' && e.acc && ids.has(e.acc) && (e.t === 'water' || e.t === 'repot')) (out.get(e.acc) ?? out.set(e.acc, []).get(e.acc)!).push(e);
+      const e = r as unknown as { kind: string; id: string; acc?: string; t: string; d: string; note?: string | null; _deleted?: boolean };
+      if (e.kind !== 'event' || !e.acc || !ids.has(e.acc) || (e.t !== 'water' && e.t !== 'repot')) continue;
+      // Taken off, or its day changed since it was written (a line is one commit): round 430, a sheet's later watering.
+      const at = (f: string) => { const t = this.seen.get(`${recKey('event', e.id)}\0${f}`); return t ? hlcWall(t) : 0; };
+      (out.get(e.acc) ?? out.set(e.acc, []).get(e.acc)!).push({ t: e.t, d: e.d, note: e.note, ...(e._deleted ? { gone: true } : {}), ...(at('d') > at('acc') + 100 ? { moved: true } : {}) });
     }
     return out;
   }

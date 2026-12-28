@@ -22,6 +22,9 @@ export interface ImportChoices {
   lastWatered: string;
   makePlaces: boolean;
   skipPlaces: string[];
+  /** Whether the plants the grower has are filled, and given the sheet's later dates (round 430). Absent: as the review starts. */
+  fill?: boolean;
+  later?: boolean;
   paths: boolean | null;
   /** How the sheet's columns and dates were read; null for a pasted list. */
   read: { header: boolean; mapping: Mapping; dateOrder: 'leave' | 'dmy' | 'mdy' | 'ymd'; extraToNotes: boolean } | null;
