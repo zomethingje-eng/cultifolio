@@ -599,6 +599,8 @@
       if (back.isConnected) shot = { Sheet, photos: among, at, back };
     } catch { location.assign(back.href); }
   }
+  /** Round 440: the photograph a reader said is the wrong plant, for the form under the record. */
+  let tell = $state.raw<{ src: string; id: string } | null>(null);
   let heroFailed = $state(false);
   // Round 156: the strip of small photographs under the name left the page (the pill on the lead and the Photographs section
   // hold them), and with it its wait for the lead (round eighty-six; `afterLead`).
@@ -1637,7 +1639,7 @@
   {#if photoGaps && photos.length}
     <p class="small muted">Photographs: {photoGaps.clause} when this page was built. What is shown came from the sources that answered.</p>
   {/if}
-  {#if shot}<shot.Sheet photos={shot.photos} at={shot.at} name={d.name.scientific} back={shot.back} onclose={() => (shot = null)} />{/if}
+  {#if shot}<shot.Sheet photos={shot.photos} at={shot.at} name={d.name.scientific} back={shot.back} ontell={deskOpen ? (p) => (tell = { src: p.src, id: p.id }) : undefined} onclose={() => (shot = null)} />{/if}
   {#if lightbox != null && myPhotos.length}
     <!-- Round 208: asked when a photograph of your own is opened, not in the page's first download. -->
     {#await import('$lib/ui/Lightbox.svelte') then { default: Lightbox }}
@@ -1769,7 +1771,7 @@
     <p class="small"><button type="button" class="linkish" onclick={copyCite}>{citeCopied ? 'Copied' : 'Copy'}</button> · <a class="hit" href="/api/dossier/{d.key}">The page's data (JSON)</a></p>
     <!-- Round 265: "Report a problem" is loaded only once the desk is known to be open (it drew nothing before then, and its
          script left the page's first download to keep it under its ceiling). -->
-    {#if deskOpen}{#await import('$lib/ui/ref/PageProblem.svelte') then { default: PageProblem }}<PageProblem slug={d.slug} name={d.name.scientific} photos={photos.flatMap((p) => (p.src === 'user' ? [] : [{ src: p.src, id: p.id, credit: p.attribution, thumb: p.thumb }]))} />{/await}{/if}
+    {#if deskOpen}{#await import('$lib/ui/ref/PageProblem.svelte') then { default: PageProblem }}<PageProblem slug={d.slug} name={d.name.scientific} {tell} photos={photos.flatMap((p) => (p.src === 'user' ? [] : [{ src: p.src, id: p.id, credit: p.attribution, thumb: p.thumb }]))} />{/await}{/if}
   </section>
   <Provenance dossier={d} datasets={data.datasets} />{#if data.askedHtml}<details class="asked" id="lists-asked"><summary>Lists asked for this page</summary>{@html data.askedHtml}</details>{/if}
   </Fold>

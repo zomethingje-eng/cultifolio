@@ -18,7 +18,7 @@
   import { backLayer } from '$lib/ui/back-layer.svelte';
   import { creditParts, licenceLink } from './head';
   import { markWords } from './photos';
-  let { photos, at, name, back, onclose }: { photos: Photo[]; at: Photo; name: string; /** the photograph pressed, where the focus returns */ back: HTMLElement | null; onclose: () => void } = $props();
+  let { photos, at, name, back, ontell, onclose }: { photos: Photo[]; at: Photo; name: string; /** the photograph pressed, where the focus returns */ back: HTMLElement | null; /** Round 440 (Design's reply 36): the page's form for a problem, given this photograph; none while the editor's desk is closed. */ ontell?: (p: Photo) => void; onclose: () => void } = $props();
 
   let open = $state(true);
   // Kept from the start: the page lets go of the photograph as the sheet closes, before the focus is given back. WebKit
@@ -69,7 +69,7 @@
     {/if}
     <figcaption>
       <p id="photo-sheet-credit">{c.whoAlone}{#if c.lic}{' · '}{#if lic}<a href={lic.href} rel="noopener">{lic.label}</a>{:else}{c.lic}{/if}{/if}{c.disagree ? "; the author's line names another licence" : ''}{markWords(p) ? ` · ${markWords(p)}` : ''}{#if p.observedOn}{' · '}<span class="nobr">observed {p.observedOn}</span>{/if}</p>
-      <p><a class="src" href={p.page ?? p.url} rel="noopener">See it at {site}</a></p>
+      <p class="ways"><a class="src" href={p.page ?? p.url} rel="noopener">See it at {site}</a>{#if ontell}{' '}<a class="tell" id="photo-tell" href="#page-problem" onclick={() => ontell(p)}>Is this the wrong plant? Tell us</a>{/if}</p>
     </figcaption>
   </figure>
 </Sheet>
@@ -90,6 +90,8 @@
      more moved the buttons under the finger. */
   #photo-sheet-credit { min-height: 4.35em; }
   .src { display: inline-flex; align-items: center; min-height: var(--tap, 44px); font-weight: 600; }
+  .ways { display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .tell { display: inline-flex; align-items: center; min-height: var(--tap, 44px); font-size: var(--fs-sm); }
   .nobr { white-space: nowrap; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

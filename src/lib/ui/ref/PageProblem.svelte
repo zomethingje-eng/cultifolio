@@ -8,12 +8,12 @@
    * from the page's own list, so the problem reaches the desk with its source and id as the hand list keys it (round
    * 185; track B's request from round 176): "Not one in particular" sends none.
    */
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { imgUrl } from '$core/img';
   import { PHOTO_SOURCE_WORDS, type ProblemPhoto } from '$lib/growers/problem-photo';
 
   type PagePhoto = ProblemPhoto & { credit: string; thumb: string };
-  let { slug, name, photos = [] }: { slug: string; name: string; photos?: PagePhoto[] } = $props();
+  let { slug, name, photos = [], tell = null }: { slug: string; name: string; photos?: PagePhoto[]; /** Round 440: a photograph the reader says is the wrong plant (PhotoSheet's link): the form opens with it picked. */ tell?: { src: string; id: string } | null } = $props();
   let pick = $state('');
   const PARTS = [['name', 'The name'], ['climate', 'The climate'], ['map', 'The map'], ['photograph', 'A photograph'], ['literature', 'The literature'], ['other', 'Something else']] as const;
   let open = $state(false);
@@ -27,6 +27,15 @@
   const picked = $derived(part === 'photograph' && pick !== '' ? photos[Number(pick)] ?? null : null);
   // Loaded on demand (round 218): $lib/growers/client and the grower's crypto leave the species page's first download.
   onMount(() => { void import('$lib/growers/client').then(({ postingOpen }) => postingOpen()).then((o) => { open = o.open; }); });
+
+  $effect(() => {
+    const t = tell;
+    if (!t) return;
+    untrack(() => {
+      const i = photos.findIndex((p) => p.src === t.src && p.id === t.id);
+      shown = true; sent = false; msg = ''; part = 'photograph'; pick = i < 0 ? '' : String(i);
+    });
+  });
 
   async function show() {
     shown = true; sent = false; msg = '';
