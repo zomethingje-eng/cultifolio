@@ -9,7 +9,7 @@
  * Caffrey or McCafferty, which the re-scan of 20 December found among the corpus's authors and photographers); "squaw"
  * at the start of a word; "black fellow", in one word or two, with its plural and possessive (the owner's decision of 27
  * December 2026, on a name GBIF holds for an Australian plant); "black boy", the same (his decision of 29 December 2026: an old name of the
- * grass trees); and the two forms of the word beginning with "n", anywhere. Any case. Accents are not folded:
+ * grass trees); "black gin", the two words together and never "gin" alone (the reviewer's reply 140, on the name GRIN gives Kingia australis); and the two forms of the word beginning with "n", anywhere. Any case. Accents are not folded:
  * a German name holding "Käfer" (beetle) is not the word.
  *
  * Where it is asked: the builder, as it gathers a page's common names from GBIF and Wikidata (`leaveOutNames`,
@@ -37,8 +37,8 @@ const WORDS: readonly RegExp[] = [
   new RegExp(`${EDGE_BEFORE}squaw`, 'iu'),
   // "black fellow", one word or two, hyphened or not, with what ends it ("fellow's", "fellows").
   new RegExp(`${EDGE_BEFORE}black[\\s\\p{Pd}]*fellow`, 'iu'),
-  // "black boy", the same.
-  new RegExp(`${EDGE_BEFORE}black[\\s\\p{Pd}]*boys?${EDGE_AFTER}`, 'iu'),
+  // "black boy" and "black gin", the same.
+  new RegExp(`${EDGE_BEFORE}black[\\s\\p{Pd}]*(?:boy|gin)s?${EDGE_AFTER}`, 'iu'),
   // The two forms of the word beginning with "n", anywhere.
   /nigg(?:er|a)/iu
 ];

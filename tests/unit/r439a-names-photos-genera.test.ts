@@ -1,7 +1,7 @@
 /**
  * Round 439 (docs/REVIEW-ROUND-439.md; the owner's yes of 29 December 2026 to the outside review of the 28th).
  *
- * 1. The names rule holds "black boy", and a quotation from Wikipedia gives no name on the list: "[…]" stands in its place
+ * 1. The names rule holds "black boy" and "black gin", and a quotation from Wikipedia gives no name on the list: "[…]" stands in its place
  *    and the credit says a common name was removed, on a species' page and a genus's (one reader, `cutSummary`).
  * 2. The hand list: Pelargonium zonale and Aloidendron dichotomum lead with a wild photograph, whatever the sources' order;
  *    "Mountain Ash" does not head Tetracentron sinense, and still heads the pages of the trees it means.
@@ -19,8 +19,8 @@ import { olderGenusOf, olderGenusNote } from '$lib/ui/ref/searched';
 
 describe('r439a 1: names on the list, and quotations', () => {
   it('"black boy" in every spelling, and not a longer word', () => {
-    for (const n of ['Blackboy', 'cundeelee blackboy', 'Black boy', 'black-boys', "Black Boy's grass"]) expect(slurName(n), n).toBe(true);
-    for (const n of ['Black boysenberry', 'Blackbody', 'Black berry', 'Boy black']) expect(slurName(n), n).toBe(false);
+    for (const n of ['Blackboy', 'cundeelee blackboy', 'Black boy', 'black-boys', "Black Boy's grass", 'Black gin', 'blackgins']) expect(slurName(n), n).toBe(true);
+    for (const n of ['Black boysenberry', 'Blackbody', 'Black berry', 'Boy black', 'Gin berry', 'Black ginger', 'Sloe gin']) expect(slurName(n), n).toBe(false);
   });
   it('a quotation loses the name and nothing else, and says so', () => {
     const q = cutSummary({ text: 'Citrus hystrix, called the kaffir lime, Thai lime or makrut lime, is a citrus fruit. It is grown for its leaves.' });
@@ -48,16 +48,18 @@ describe('r439a 2: the hand list', () => {
 });
 
 describe('r439a 3: an older genus typed', () => {
-  const parodia = (e: string, syn = `Notocactus ${e}`) => ({ name: `Parodia ${e}`, syn: [syn] });
+  const parodia = (e: string, syn = `Notocactus ${e}`) => ({ ...{ key: 'k1' }, name: `Parodia ${e}`, syn: [syn] });
   it('says the genera the rows are in now, the one with most first', () => {
-    const hits = [parodia('scopa'), { name: 'Eriosyce villosa', syn: ['Notocactus villosus'] }, parodia('ottonis')];
-    expect(olderGenusOf('notocactus', hits)).toEqual({ genus: 'Notocactus', now: ['Parodia', 'Eriosyce'], other: false });
-    expect(olderGenusNote(' NOTOCACTUS ', hits)).toBe('These plants have older names in Notocactus and are now in Parodia and Eriosyce.');
-    expect(olderGenusNote('notocactus', hits.slice(0, 1))).toBe('This plant has an older name in Notocactus and is now in Parodia.');
+    const hits = [parodia('scopa'), { ...{ key: 'k2' }, name: 'Eriosyce villosa', syn: ['Notocactus villosus'] }, parodia('ottonis')];
+    expect(olderGenusOf('notocactus', hits)).toEqual({ genus: 'Notocactus', now: ['Parodia', 'Eriosyce'], other: false, kew: true });
+    expect(olderGenusNote(' NOTOCACTUS ', hits)).toBe('These plants have older names in Notocactus; Kew places them in Parodia and Eriosyce.');
+    expect(olderGenusNote('notocactus', hits.slice(0, 1))).toBe('This plant has an older name in Notocactus; Kew places it in Parodia.');
+    // A row whose page is not Kew's: nothing is said of whose placing it is.
+    expect(olderGenusNote('notocactus', [parodia('scopa'), { ...{ key: 'g7' }, name: 'Parodia una', syn: ['Notocactus unus'] }])).toBe('These plants have older names in Notocactus; here they are in Parodia.');
   });
   it('names three genera and counts the rest', () => {
     const hits = ['Aa', 'Bb', 'Cc', 'Dd', 'Ee'].map((g) => ({ name: `${g} una`, kew: ['Cactus unus'] }));
-    expect(olderGenusNote('cactus', hits)).toBe('These plants have older names in Cactus and are now in Aa, Bb, Cc and 2 more.');
+    expect(olderGenusNote('cactus', hits)).toBe('These plants have older names in Cactus; here they are in Aa, Bb, Cc and 2 more.');
   });
   it('does not call GBIF\'s own name an older one', () => {
     expect(olderGenusNote('avonia', [{ name: 'Anacampseros una', syn: ['Avonia una'], ...{ gname: 'Avonia una' } }])).toBe('This plant also has a name in Avonia, and here it is in Anacampseros.');

@@ -8,7 +8,7 @@ import { ready } from './helpers/smoke';
 test('r439b the results page names the genus the plants are in now, and links to it', async ({ page }) => {
   await page.goto('/search?q=echinocactus');
   const said = page.locator('#search-older-genus');
-  await expect(said).toHaveText('These plants have older names in Echinocactus and are now in Copiapoa.');
+  await expect(said).toHaveText('These plants have older names in Echinocactus; Kew places them in Copiapoa.');
   await expect(said.getByRole('link', { name: 'Copiapoa' })).toHaveAttribute('href', '/genus/copiapoa');
   await page.goto('/search?q=copiapoa');
   await expect(page.locator('#search-hits li').first()).toBeVisible();
@@ -20,5 +20,5 @@ test('r439b the search box says it over the rows', async ({ page }) => {
   await ready(page);
   const box = page.locator('#search-again').first();
   await box.fill('echinocactus');
-  await expect(page.locator('#search-again-note')).toHaveText('These plants have older names in Echinocactus and are now in Copiapoa.');
+  await expect(page.locator('#search-again-note')).toHaveText('These plants have older names in Echinocactus; Kew places them in Copiapoa.');
 });
