@@ -85,7 +85,18 @@ jobs:
           ln -sf "$(command -v bsdtar)" "$HOME/bin/tar"
           echo "$HOME/bin" >> "$GITHUB_PATH"
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      # Round 441: this step hung on a runner for the job's whole hour, twice on 29 December 2026 (docs/GATE-FAILURES.md); it takes
+      # about a minute. Seven minutes a try, three tries; a package install left running by a stopped try is ended first.
+      - name: The browser's engine
+        run: |
+          for i in 1 2 3; do
+            timeout -k 15 420 npx playwright install --with-deps ${{ matrix.engine }} && exit 0
+            echo "try $i of the engine's install did not end in seven minutes, or failed"
+            sudo pkill -9 -x apt-get || true
+            sudo pkill -9 -x dpkg || true
+            sudo dpkg --configure -a || true
+          done
+          exit 1
       # The specs import the app's code by its aliases ($core, $lib), which .svelte-kit/tsconfig.json names; svelte-kit sync
       # writes it. A checkout has none (the first run, c5e91707: "Cannot find package '$core'" in every shard).
       - run: npx svelte-kit sync

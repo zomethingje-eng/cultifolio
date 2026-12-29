@@ -207,3 +207,5 @@ Repeated causes and their guards:
 - **Round 441's second run on GitHub (311e9e8d; run 52534520339): NETWORK, no test failed.** The step that installs WebKit hung on two runners before any test:
   phone-webkit 2/2 for the whole of its hour, webkit 3/4 for 43 minutes. GitHub cancelled the run at the hour. The other 14 jobs passed with no retry. None in the
   code; the next push runs it again (29 December 2026, 14:51 UTC).
+  The third run (91774951) had 15 jobs pass with no retry and phone-webkit 2/2 hang in the same step for more than half an hour, so round 441 gives the
+  step seven minutes a try and three tries (`gate.yml`).
