@@ -117,6 +117,19 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 439,
+    date: '2026-12-29',
+    reader: 'A species page now says when the spot its climate is read at, or many of its records, lie outside the range Kew gives.',
+    lines: [
+      'The snapdragon\'s hardiness is read in Normandy, and Kew gives it as northern Spain to southern France. The climate now says so on pages like it, by a rule, and says the plants there may be planted or escaped.',
+      'An older genus typed in the search, such as Notocactus, is answered with the genus Kew has its plants in now.',
+      'Six species lead with a wild photograph instead of a planted one that looked like another plant or did not show it well.',
+      'How it is made says what five rain gauges above 3,400 m in the Andes caught beside the rain the site gives there.',
+      'A page that does not open says so in the site\'s own words, with a way to try again.'
+    ],
+    figures: '264 pages gain the words on range. No figure changes.'
+  },
+  {
     n: 437,
     date: '2026-12-28',
     reader: 'Four pages lose photographs of another plant that once had the same name, and a grower\'s own words come first on a species page.',
