@@ -204,3 +204,6 @@ Repeated causes and their guards:
   loads the names' italic first (round 433's mend for WebKit) let Firefox's refusal through. Firefox refuses `fonts.load` for an optional face that came late,
   as r63u's own line says; the face is then out of that page for good, so nothing moves after Back. With the faces held 1.5 s the old line failed 3 of 3
   with the same words and the new one passed 6 of 6; then 20 of 20 as it is (29 December 2026).
+- **Round 441's second run on GitHub (311e9e8d; run 52534520339): NETWORK, no test failed.** The step that installs WebKit hung on two runners before any test:
+  phone-webkit 2/2 for the whole of its hour, webkit 3/4 for 43 minutes. GitHub cancelled the run at the hour. The other 14 jobs passed with no retry. None in the
+  code; the next push runs it again (29 December 2026, 14:51 UTC).

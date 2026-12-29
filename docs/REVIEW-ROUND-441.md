@@ -28,7 +28,7 @@ A page the strip marks alone keeps its mark and its words. A page marked by the 
 
 **17 pages are marked:** *Aa weddelliana*, *Adesmia spinosissima*, *Aylostera steinmannii*, *Azorella compacta*, *Baccharis tola*, *Chenopodium pallidicaule*, *Cumulopuntia ignescens*, *Cumulopuntia rossiana*, *Echinopsis pentlandii*, *Echinopsis tarijensis*, *Junellia minima*, *Leucostele atacamensis*, *Mutisia ledifolia*, *Neowerdermannia vorwerkii*, *Nicotiana undulata*, *Parastrephia quadrangularis*, *Salicornia pulvinata*. All 17 came out as the page has them. *Oenothera elongata* and *Leucostele tunariensis*, at 1,803 mm, are left out by the limit. Chile's marks are as they were.
 
-24 pages read with other records than the page was built on. None of them is marked. Five of those lie near the line or could cross it on the page's own records (*Aylostera pygmaea*, *Cumulopuntia subterranea*, *Echinopsis ferox*, *Echinopsis pugionacantha*, *Hemionitis pruinata*), and the builder itself is asked of them before the marks go up. The marks go up with the first upload after this round is live.
+24 pages read with other records than the page was built on, and none of them is marked. Five of those lie near the line (*Aylostera pygmaea*, *Cumulopuntia subterranea*, *Echinopsis ferox*, *Echinopsis pugionacantha*, *Hemionitis pruinata*). The quick reading had kept records filed under names Kew gives to another plant, which the builder leaves out. Read again without those, all five came out exactly as their pages have them, and none is marked. The marks go up with the first upload after this round is live.
 
 `scripts/dev/r441-plain.ts` writes the two fields on pages already built, by the builder's own reading of their own records, and nothing else.
 
