@@ -21,7 +21,7 @@
   import { goto } from '$app/navigation';
   import { searchCatalogue, suggestRows, plantNumberShaped, type SearchFound } from '$lib/ui/index.svelte';
   import { collection } from '$lib/db/open';
-  import { olderNameOf, homonymOf, mergedOf, foundBy, olderGenusNote, searchedSentence, narrowSentence, limitSentence } from '$lib/ui/ref/searched';
+  import { olderNameOf, homonymOf, mergedOf, foundBy, olderGenusNote, olderGenusOf, olderGenusRow, searchedSentence, narrowSentence, limitSentence } from '$lib/ui/ref/searched';
   import { recentSearches, rememberSearch, forgetSearches, pinnedViews, type Recent } from './recent';
   import { openPin } from './pinned.svelte';
   import type { Suggestion } from './suggest';
@@ -32,7 +32,7 @@
   import { NEAREST, NONE_NEAR } from './nearest-words';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { everydayName, namesTheHit } from '$core/search';
-  import { everydayHeading, everydayLeads, everydayWords, levelNote, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, genusFirst, searchedWords, GENUS_OF_NAME } from './everyday';
+  import { everydayHeading, everydayLeads, everydayWords, levelNote, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, genusFirst, speciesFirst, searchedWords, GENUS_OF_NAME } from './everyday';
   import { units } from '$lib/ui/units.svelte';
   import { accNo, type Accession } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';
@@ -185,20 +185,25 @@
     sp.splice(0, sp.length, ...(placeTyped(answeredFor ?? typed, browse) || (lead.length === 1 && Array.isArray(species) && genusFirst(browse, species)) ? lead.splice(0) : []), ...sp.filter((o) => o.group !== 'everyday'));
     // Nothing at all (round 366, Design's stage 6): two ways on, after the results page's row, which Enter still opens. The
     // example collection is not the visitor's own, so nothing is added to it from here.
-    const none = note !== null && note === NONE(typed) ? [
+    const gone = answeredFor !== null && Array.isArray(species) && !browse.length ? olderGenusRow(answeredFor, species.slice(0, 6)) : null;
+    const none: Option[] = note !== null && note === NONE(typed) ? [
       ...(PAGE_IN_DEMO ? [] : [{ id: `${id}-add`, group: 'all' as const, label: `Add “${typed}” to my plants anyway`, sub: 'its record works without a species page', href: `/plants/new?species=${encodeURIComponent(typed)}` }]),
       { id: `${id}-regions`, group: 'all' as const, label: 'Browse plants by place', href: '/region' }
     ] : [];
     if (placed || noPlace) return [...mine, ...b, { id: `${id}-all`, group: 'all', label: placed ? 'Every place this names, on a page' : `Search for “${typed}”`, href: resultsHref(typed) }, ...(noPlace ? [{ id: `${id}-regions`, group: 'all' as const, label: 'Browse plants by place', href: '/region' }] : [])];
-    return [...mine, ...lead, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : none.length ? `Search for “${typed}”` : `Every species matching “${typed}”${pics ? ', with photographs' : ''}`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }, ...none];
+    const ahead = !lead.length && Array.isArray(species) && speciesFirst(answeredFor ?? typed, browse, species) ? sp.splice(0) : [];
+    if (gone) none.unshift({ id: `${id}-now`, group: 'all' as const, ...gone });
+    return [...mine, ...lead, ...ahead, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : none.length && !gone ? `Search for “${typed}”` : `Every species matching “${typed}”${pics ? ', with photographs' : ''}`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }, ...none];
   });
+  /** A genus every plant found has only an older name in (round 442): Enter opens the list, as no one of them was asked for. */
+  const oldGenus = $derived(answeredFor !== null && !browse.length && Array.isArray(species) && !!olderGenusOf(answeredFor, species.slice(0, 6)));
   /** The first row the arrows reach: a full species name typed, else the first row. */
   const firstPick = $derived.by(() => { const e = options.findIndex((o) => o.exact); return e >= 0 ? e : options.length ? 0 : -1; });
   /**
    * The row Enter opens with nothing picked: that row, or the whole list where that row is a species whose names do not say
    * why it answers (`namesTheHit`; round 355, Design's amendment of 22 December 2026).
    */
-  const enterPick = $derived(options[firstPick]?.unsaid || ((shared || (leads.size > 1 && options[firstPick]?.group === 'everyday')) && options[firstPick]?.group !== 'mine') ? options.findIndex((o) => o.group === 'all') : firstPick);
+  const enterPick = $derived(options[firstPick]?.unsaid || ((shared || oldGenus || (leads.size > 1 && options[firstPick]?.group === 'everyday')) && options[firstPick]?.group !== 'mine') ? options.findIndex((o) => o.group === 'all') : firstPick);
   const shown = $derived(open && options.length > 0);
   /**
    * The rows are the last words' while the next answer comes, and Enter waits for that answer, so no row is marked for it

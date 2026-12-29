@@ -49,7 +49,7 @@ test('r436b 1: the plants with reports @phone', chromiumOnly(POSTS_WHY), async (
     await page.goto('/growers/reports'); await ready(page);
     await expect(page.locator('#reports-plants h2')).toHaveText(/^Plants with reports · \d+$/);
     await page.locator('#reports-plants a[href="/growers/reports?species=k457911"]').click();
-    await expect(page.locator('h1')).toHaveText("Growers' reports on Hesperocyparis lusitanica");
+    await expect(page.locator('h1')).toHaveText("Growers' reports on Mexican cypress, Hesperocyparis lusitanica"); // round 442: by its everyday name too
     await expect(page.locator(`#report-${rid}`)).toBeVisible();
     await expect(page.locator('#reports-plants')).toHaveCount(0);
   } finally { await act(request, 'take-down', rid); }

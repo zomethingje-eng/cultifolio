@@ -3,6 +3,9 @@ import { signedName } from '$core/hybrids';
 import { unitsFor } from '$lib/server/units';
 import { readHemi } from '$lib/ui/cookie';
 import { pairsFrom } from '$lib/server/compare-pairs';
+import { getLists } from '$lib/server/lists';
+import { rangeNote } from '$dossier/range-words';
+import { foodNote } from '$dossier/food-note';
 import type { PageServerLoad } from './$types';
 
 /**
@@ -24,12 +27,15 @@ export const load: PageServerLoad = async ({ url, platform, fetch, setHeaders, c
       const loaded = await getDossier(platform, fetch, key, c).catch(() => null);
       const signed = loaded ? signedName(key, loaded.name.scientific) : ''; // a hybrid with Kew's sign, as its page shows it (round eighty-one, H)
       const d = loaded && (loaded.slug !== slug || signed !== loaded.name.scientific) ? { ...loaded, slug, name: { ...loaded.name, scientific: signed } } : loaded; // under the slug asked for, which is the index's (round seventeen, 6)
-      return { slug, d, listed: true };
+      // Round 442: the species page's own caution on its records (its range note, else its food note), so the two agree. A read of the lists that fails gives none, as there.
+      const range = d ? rangeNote(d) : null;
+      const planted = !!range || (d?.climate.status === 'ok' && !!foodNote(true, await getLists(platform, fetch, key, c)));
+      return { slug, d, listed: true, note: planted ? { planted, outside: !!range?.place } : null };
     })
   );
   const unreadable = found.filter((x) => !x.d && x.listed).map((x) => x.slug);
   // private: the page is rendered in the reader's units, so no shared cache may hand one reader's page to another
   setHeaders({ 'cache-control': unreadable.length ? 'no-store' : 'private, max-age=60', vary: 'accept-language, cookie' });
   // Round 407: the reader's hemisphere, sent here only while their months are the ones they last chose.
-  return { units: unitsFor(cookies, request), hemiLat: readHemi(cookies.get('cultifolio.hemi')).lat, items: found.filter((x) => x.d).map((x) => x.d!), missing: found.filter((x) => !x.listed).map((x) => x.slug), unreadable, leftOut, pairs: asked.length ? [] : await pairsFrom(async (slug) => { const key = await resolveSlug(platform, fetch, slug, c); return key ? getDossier(platform, fetch, key, c) : null; }) }; // round 273 (UX-5 5.3): with nothing chosen, the three pairs
+  return { units: unitsFor(cookies, request), hemiLat: readHemi(cookies.get('cultifolio.hemi')).lat, items: found.filter((x) => x.d).map((x) => x.d!), notes: Object.fromEntries(found.flatMap((x) => (x.d && x.note ? [[x.d.key, x.note]] : []))) as Record<string, { planted: boolean; outside: boolean }>, missing: found.filter((x) => !x.listed).map((x) => x.slug), unreadable, leftOut, pairs: asked.length ? [] : await pairsFrom(async (slug) => { const key = await resolveSlug(platform, fetch, slug, c); return key ? getDossier(platform, fetch, key, c) : null; }) }; // round 273 (UX-5 5.3): with nothing chosen, the three pairs
 };

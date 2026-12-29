@@ -83,6 +83,11 @@ export interface Accession {
    * lost those columns finds the plant (round seventy; triage-69 R7, R47-16). Never shown; absent otherwise.
    */
   importKeyBare?: string | null;
+  /**
+   * The keys of the sheet lines the grower said are this plant ("Same plant" in an import's review; round 442), so the
+   * same sheet does not ask again and offers it what it lacks. Never shown; absent otherwise.
+   */
+  importKeySame?: string[] | null;
   /** The fields a later sheet wrote on this plant, each with a hash of the value it wrote, so a value typed since is told from the sheet's (round 403; `$lib/import/sheet-set`). Never shown. */
   sheetSet?: Record<string, string> | null;
   /**

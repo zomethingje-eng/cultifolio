@@ -27,7 +27,7 @@
   import { parseCsv, detectHeader, guessMapping, unmappedColumns, ambiguousDates, dateQuestion, readDate, FIELDS, FIELD_LABEL, type Mapping, type Field } from '$lib/import/csv';
   import { rowsFromPaste, rowsFromSheet, type Nameless } from '$lib/import/rows';
   import { checkNames, checkKey, nameVerdict, ownVerdict, type NameCheck, type Lookup } from '$lib/import/check';
-  import { planNumbers, placesToMake, resolvePlace, splitPath, markSheet, numberKey, passOf, freshKeys, keptChoices, decide, undecided, loosePaths, asPath, useSpecies, type ImportRow, type NumberPlan } from '$lib/import/plan';
+  import { planNumbers, placesToMake, resolvePlace, splitPath, markSheet, numberKey, passOf, freshKeys, keptChoices, decide, undecided, inCommon, sharedWords, siteNumber, loosePaths, asPath, useSpecies, type ImportRow, type NumberPlan } from '$lib/import/plan';
   import { settlePlaces } from '$lib/ui/places-pending';
   import type { Accession } from '$lib/db/types';
   import { commitImport, numbersSaid, parentsForNotes, placeKey, recordOf, type ImportResult } from '$lib/import/commit';
@@ -36,6 +36,7 @@
   import { changedHere } from '$lib/import/sheet-set';
   import { landedOf, laterWords, owedTo } from '$lib/import/finish';
   import { keepChoices, readChoices, forgetChoices, chosenAgain, lineChoices, sameLines, sheetCode, type ImportChoices } from '$lib/import/choices';
+  import { keepDraft, readDraft, forgetDraft, draftSays, type ImportDraft } from '$lib/import/draft';
   import { planUpdate, alreadySaid, namesToAsk, commitUpdate, type Choice, undoImported, undoUpdate, joinUpdates, keepUpdate, forgetUpdate, type UpdateDone, type UpdateUndone } from '$lib/import/update';
   import { backupReminder } from '$lib/ui/backup-reminder.svelte';
   import { sync } from '$lib/db/open';
@@ -261,7 +262,7 @@
   /** What the page says as it works, in one status line that is always there (round sixty-one; the accessibility review, 2). */
   let status = $state('');
   const look: Lookup = { entries: (slugs) => entriesFor(slugs), search: (q) => searchCatalogue(q, 5) };
-  function reset() { sheetNo++; take = new Set(); fillOn = true; newerOn = false; broughtBack = ''; sheetRows = []; skipPlaces = new Set(); doneMarked = []; undone = null; rows = []; checks = new Map(); result = null; noName = 0; nameless = []; touched = null; repeatedHeader = 0; doneN = 0; doneRows = []; laterN = 0; droppedKeys = new Set(); droppedBeforeN = 0; plan = null; onlyNeeds = false; pathsAnswer = null; rereadMsg = ''; reviewedWith = ''; again = null; }
+  function reset() { setAside(); sheetNo++; take = new Set(); fillOn = true; newerOn = false; broughtBack = ''; sheetRows = []; skipPlaces = new Set(); doneMarked = []; undone = null; rows = []; checks = new Map(); result = null; noName = 0; nameless = []; touched = null; repeatedHeader = 0; doneN = 0; doneRows = []; laterN = 0; droppedKeys = new Set(); droppedBeforeN = 0; plan = null; onlyNeeds = false; pathsAnswer = null; rereadMsg = ''; reviewedWith = ''; again = null; }
   function replan() {
     plan = collection.ready ? planNumbers(rows, new Set([...ledger, ...collection.accessions.map(accNo)]), collection.scheme, Number(localDate().slice(0, 4)), (n) => collection.isNumberTaken(n)) : null;
   }
@@ -310,15 +311,19 @@
     // spreadsheet saving the sheet again writes it.
     // The plant itself is given by its key, so a key of round sixty-seven's rule is checked against its date and notes
     // (round sixty-nine; triage-68 R1).
-    const all = collection.allAccessions();
+    // An answer of this very review is read as the question it answers, so it can still be changed (round 442).
+    const answered = new Set(before ? rows.filter((r) => r.decided === 'same').flatMap((r) => r.importKeys ?? []) : []);
+    const all = collection.allAccessions().map((a) => (answered.size && a.importKeySame?.some((k) => answered.has(k)) ? { ...a, importKeySame: a.importKeySame.filter((k) => !answered.has(k)) } : a));
     const here = new Map<string, Accession>();
     const byNo = new Map<string, Accession[]>();
     for (const a of all) {
       if (a.importKey) here.set(a.importKey, a);
+      for (const k of a.importKeySame ?? []) if (!here.has(k)) here.set(k, a);
       const k = numberKey(accNo(a));
       (byNo.get(k) ?? byNo.set(k, []).get(k)!).push(a);
     }
-    const marked = markSheet(next, { has: (k) => here.get(k), isHere: (id) => collection.exists('accession', id), dropped: droppedKeys, held: (no) => byNo.get(numberKey(no)) ?? [], plants: all });
+    const marked = markSheet(next, { has: (k) => here.get(k), isHere: (id) => collection.exists('accession', id), dropped: droppedKeys, held: (no) => byNo.get(numberKey(no)) ?? [], siteGiven: siteNumber(collection.scheme),
+      plants: all.filter((a) => a.importKey || !collection.isRemoved('accession', a.id)) }); // a plant typed in and removed is no question (round 442)
     // A paste's lines a plant here answers to, kept so the grower can add them as new plants (round eighty-five; review-w W10).
     // Every line of the sheet as it stands, for the plants it may correct (round 399): a value given on the form for every line is no cell of it.
     const cells = new Map(given.map((r) => [r.key, r]));
@@ -335,7 +340,8 @@
     droppedBeforeN = pass.droppedBefore;
     // A line the grower changed (a name used, a line dropped) keeps the change when the sheet is read again.
     rows = before ? pass.rows.map((r) => keptChoices(r, before.get(r.key))) : pass.rows;
-    if (!before) takeUp(marked);
+    if (takeBack) rows = chosenAgain(rows, takeBack);
+    else if (!before) takeUp(marked);
     replan();
     // All of the stopped import is in, and read against this sheet nothing is owed: a watering logged the same day, say. The note goes.
     if (cutShort && stopped && openDone(cutShort) && !owedN && !live.length) endOpen();
@@ -534,7 +540,7 @@
     if (!collection.ready || adding || !(doneMarked.length || alreadyRows.length)) return [];
     const gone = collection.noLongerHeld().removed;
     if (!gone.length) return [];
-    const byKey = new Map(gone.flatMap((a) => [a.importKey, a.importKeyBare, a.id].filter((k): k is string => !!k).map((k) => [k, a] as const)));
+    const byKey = new Map(gone.flatMap((a) => [a.importKey, a.importKeyBare, ...(a.importKeySame ?? []), a.id].filter((k): k is string => !!k).map((k) => [k, a] as const)));
     const out = new Set<Accession>();
     for (const r of doneMarked) for (const k of [...(r.importKeys ?? []), ...(r.matchedKeys ?? []), ...(r.recordId ? [r.recordId] : [])]) { const a = byKey.get(k); if (a) out.add(a); }
     const held = new Set(collection.accessions.map((a) => numberKey(accNo(a))));
@@ -560,7 +566,7 @@
   let cutShort = $state.raw<OpenImport | null>(null);
   // Once the collection is open, and once: what of it is in is counted there (round 410).
   let openAsked = false;
-  $effect(() => { if (collection.ready && !openAsked) { openAsked = true; void readOpen((k) => collection.madeByKeys(k), (k) => collection.heldByKey(k)).then(async (m) => {
+  $effect(() => { if (collection.ready && !openAsked) { openAsked = true; void readDraft().then((d) => { if (d && !rows.length && !adding) draft = d; }); void readOpen((k) => collection.madeByKeys(k), (k) => collection.heldByKey(k)).then(async (m) => {
     const c = m ? await readChoices(m.at) : null;
     if (adding) return;
     chosen = c;
@@ -639,15 +645,32 @@
   const linesWord = (n: number) => (n === 1 ? 'one line' : `${n} lines`);
   function say(which: ImportRow[], as: 'new' | 'same') {
     rows = decide(rows, new Set(which.map((r) => r.key)), as);
+    void fileSame(which, as);
     replan();
     if (as === 'new') void recheck(); // left out until now, its name had not been asked about
   }
+  /**
+   * "Same plant" is filed with the plant (round 442): the line's keys, so the same sheet does not ask again, and offers
+   * the plant what it lacks. In one commit for however many lines, and taken off again when the answer is changed.
+   */
+  async function fileSame(which: ImportRow[], as: 'new' | 'same') {
+    const writes: Array<{ kind: 'accession'; id: string; fields: Record<string, unknown> }> = [];
+    for (const r of which) {
+      const a = r.hereId && collection.exists('accession', r.hereId) ? collection.accession(r.hereId) : undefined, keys = r.importKeys ?? [];
+      if (!a || !keys.length) continue;
+      const was = a.importKeySame ?? [], rest = was.filter((k) => !keys.includes(k)), now = as === 'same' ? [...rest, ...keys] : rest;
+      if (now.length !== was.length) writes.push({ kind: 'accession', id: a.id, fields: { importKeySame: now.length ? now : null } });
+    }
+    if (writes.length) await collection.putWith('accession', writes[0].id, writes[0].fields, [], writes.slice(1)).catch(() => {}); // said at the top of the page (`lastWriteError`); the answer stands in this review
+  }
+  /** What a line and the plant beside it have in common, in words (round 442). */
+  const sharedSays = (r: ImportRow) => sharedWords(inCommon(r, (r.hereId && collection.accession(r.hereId)) || {}));
   /** Such a line and that plant, field by field, as the review shows them. */
   function besides(r: ImportRow): Array<{ k: string; here: string; line: string }> {
     const a = r.hereId && collection.exists('accession', r.hereId) ? collection.accession(r.hereId) : undefined;
     const none = '–';
     return [
-      { k: 'Number', here: r.changedFrom ?? none, line: none },
+      { k: 'Number', here: r.changedFrom ?? none, line: r.number || none },
       { k: 'Date acquired', here: a?.acquired || none, line: r.acquired || r.dateText || none },
       { k: 'Source', here: a?.sourceFrom || none, line: r.source || none },
       { k: 'Space', here: a?.locationId ? collection.locationName(a.locationId) : none, line: placeWords(r) || none },
@@ -663,6 +686,76 @@
     void recheck(); // a line left out from the start had not been asked about
   }
   /* ---- a sheet whose import was stopped, opened again (round 423; $lib/import/choices and ./finish) ---- */
+  /* ---- a review left with a question open (round 442; $lib/import/draft) ---- */
+  /** The one kept from an earlier visit, offered until it is taken up or dismissed. */
+  let draft = $state.raw<ImportDraft | null>(null);
+  /** This page's own review is kept, so leaving loses nothing of it. */
+  let draftKept = $state(false);
+  /** Its latest state is still being written: a reload in that moment would lose the last answer, so the browser asks first. */
+  let draftWriting = $state(0);
+  /** Every line answered and none to add is a review done; one answered "another plant" is not until it is added. */
+  const openReview = $derived(waitN > 0 || (maybeRows.length > 0 && live.length > 0));
+  $effect(() => {
+    if (!collection.ready || adding) return; // an answer given while names are checked is kept too
+    const d = openReview ? draftNow() : null;
+    untrack(() => {
+      if (d) { draft = null; draftWriting++; void keepDraft(d).then((ok) => { draftKept = ok; draftWriting--; }); }
+      else if (draftKept) { draftKept = false; void forgetDraft(); }
+    });
+  });
+  const draftNow = (): ImportDraft => ({ at: new Date().toISOString(), name: fileName || 'Your list', open: waitN, text: mode === 'paste' ? text : null, cells: mode === 'csv' ? $state.snapshot(sheet) : null, readAs, dropped: [...droppedKeys], choices: choicesNow('') });
+  async function resume() {
+    const d = draft, c = d?.choices;
+    if (!d || !c || checking || adding || !collection.ready) return;
+    reset();
+    draft = null;
+    mode = d.cells ? 'csv' : 'paste';
+    const common = c.common && { ...c.common, placeId: c.common.placeId && collection.location(c.common.placeId) ? c.common.placeId : null };
+    if (d.cells && c.read) {
+      fileName = d.name;
+      sheet = d.cells;
+      readBefore = { sheet: sheet!, header: c.read.header, mapping: { ...c.read.mapping } };
+      ({ header, dateOrder, extraToNotes } = c.read);
+      mapping = readBefore.mapping;
+      readAs = d.readAs;
+      sheetMsg = '';
+      fromList = common && { placeId: common.placeId, acquired: common.acquired || null, source: common.source || null };
+    } else {
+      text = d.text ?? '';
+      if (common) ({ placeId, acquired, source } = common);
+    }
+    pathsAnswer = c.paths;
+    droppedKeys = new Set(d.dropped);
+    lastWatered = c.lastWatered;
+    makePlaces = c.makePlaces;
+    skipPlaces = new Set(c.skipPlaces);
+    fillOn = c.fill ?? true;
+    newerOn = c.later ?? false;
+    await tick(); // the sheet's own readings follow it before it is checked
+    draftKept = true; // gone with this review, should nothing of it be open any more
+    takeBack = c;
+    await review();
+    takeBack = null;
+    if ((rows.length || doneN) && !openReview) { draftKept = false; void forgetDraft(); } // settled elsewhere since: every line is here
+  }
+  /** Another sheet or list is begun: the kept review is offered again until that one has a question of its own. */
+  function setAside() {
+    if (!draftKept) return;
+    draftKept = false;
+    void readDraft().then((d) => { if (!draftKept) draft = d; });
+  }
+  /** The answers made again as the kept review is read (`resume`). */
+  let takeBack: ImportChoices | null = null;
+  async function dismissDraft() {
+    draft = null;
+    await forgetDraft();
+    status = 'The unfinished import was dismissed; nothing was added.';
+    await tick();
+    document.getElementById(mode === 'paste' ? 'imp-text' : 'imp-file')?.focus();
+  }
+  /** How the sheet or the list is read, and what was chosen in its review. */
+  const choicesNow = (at: string): ImportChoices => ({ at, sheet: codeNow(), ...lineChoices(rows), lastWatered, makePlaces, skipPlaces: [...skipPlaces], fill: fillOn, later: newerOn, paths: pathsAnswer, read: mode === 'csv' ? { header, mapping: { ...mapping }, dateOrder, extraToNotes } : null,
+    common: mode === 'paste' ? { placeId, acquired, source } : fromList ? { placeId: fromList.placeId, acquired: fromList.acquired ?? '', source: fromList.source ?? '' } : null });
   /** What the grower chose in that import's review, while it is not done. */
   let chosen: ImportChoices | null = null;
   /** The choices made again in this review, for the line that says so: the lines left out then, and whether the rest is as it was. */
@@ -798,8 +891,7 @@
     const open: OpenImport | null = plantsN && !PAGE_IN_DEMO ? { at: new Date().toISOString(), name: fileName || 'your list', done: 0, total: keys.length, keys, ...afterOf(whole) } : null;
     let marked: OpenImport | null = null;
     const at0 = open?.at ?? was?.at ?? '';
-    const choice: ImportChoices = { at: at0, sheet: codeNow(), ...lineChoices(rows), lastWatered, makePlaces, skipPlaces: [...skipPlaces], fill: fillOn, later: newerOn, paths: pathsAnswer, read: mode === 'csv' ? { header, mapping: { ...mapping }, dateOrder, extraToNotes } : null,
-      common: mode === 'paste' ? { placeId, acquired, source } : fromList ? { placeId: fromList.placeId, acquired: fromList.acquired ?? '', source: fromList.source ?? '' } : null };
+    const choice = choicesNow(at0);
     cutShort = null;
     again = null;
     try {
@@ -878,11 +970,11 @@
       if (!confirm(`Leave while the import is adding plants? ${adding.done} of ${adding.total} plants are in; the rest would not be added.`)) nav.cancel();
       return;
     }
-    if (!rows.length || result || (updated && !live.length) || nav.willUnload || nav.type === 'leave') return;
+    if (!rows.length || result || (updated && !live.length) || (draftKept && openReview) || nav.willUnload || nav.type === 'leave') return;
     if (!confirm('Leave the import? The review list will be lost; nothing has been added yet.')) nav.cancel();
   });
   function guardUnload(e: BeforeUnloadEvent) {
-    if (adding) e.preventDefault();
+    if (adding || draftWriting) e.preventDefault();
   }
   /** What was done, each part by itself: "1 plant added", "6 you have filled" (round 430: a run that added none said "0 plants added" first). */
   function endSays(r: ImportResult): string[] {
@@ -903,6 +995,8 @@
 <!-- Always in the page, so what it says is announced when it changes: a status inserted with its text often is not (round sixty-one; the accessibility review, 2). -->
 <p class="sr" role="status" id="imp-status">{status}</p>
 
+{#if draft && !rows.length && !checking}<p class="small notice" id="imp-draft">{draftSays(draft, localDate(new Date(draft.at)))} <button class="linkish" type="button" id="imp-resume" disabled={!collection.ready} onclick={resume}>Resume</button>{' · '}<button class="linkish" type="button" id="imp-dismiss" onclick={dismissDraft}>Dismiss</button></p>{/if}
+
 {#if cutShort}{@const missing = missingAfter(cutShort, (k) => collection.heldByKey(k))}<p class="small notice" id="imp-cut-short">{#each openParts(cutShort, missing) as s, i}{#if i % 2}<span class:whole={s.length < 25}>{s}</span>{:else}{s}{/if}{/each}{' '}{#if openDone(cutShort)}<a href="/plants">My plants</a> has them, with Undo for a day.{#if owes(missing)}{' '}Open the same sheet again to write what is missing; nothing is written twice.{/if}{:else}Open the same sheet again to finish it: the plants already in are left out, and only the rest are added.{/if} <button class="linkish" type="button" onclick={endOpen}>Put this away</button></p>{/if}
 
 {#if result}
@@ -914,7 +1008,7 @@
       {#if !result.added.length}{@render finishedSays(result)}{/if}
       {#if result.added.length || !result.finished}<p><b>{parts[0]}</b>{result.added.length ? `, numbered ${range(result)}` : ''}{spaces ? `, and ${spaces}` : ''}{#each parts.slice(1) as x (x)}; <b>{x}</b>{/each}. <span class="muted">({(result.ms / 1000).toFixed(1)} s)</span></p>
       {:else if parts.length > 1 || spaces}<p>{#each parts.slice(0, -1) as x, i (x)}{i ? '; ' : ''}<b>{x}</b>{/each}{spaces ? `${parts.length > 1 ? ', and ' : ''}${spaces}` : ''}.</p>{/if}
-      {#if waitN && !undone}<p id="imp-undecided">{waitN === 1 ? 'One line is' : `${waitN} lines are`} not added: {waitN === 1 ? 'its name is that of a plant you have' : 'their names are those of plants you have'}, with no date or source in common. Answer in the review below.</p>{/if}
+      {#if waitN && !undone}<p id="imp-undecided">{waitN === 1 ? 'One line is' : `${waitN} lines are`} not added: {waitN === 1 ? 'its name is that of a plant you have' : 'their names are those of plants you have'}, and the date and source do not settle whether {waitN === 1 ? 'it is the same one' : 'they are the same ones'}. Answer in the review below.</p>{/if}
       {#if result.renumbered.length}<p>{result.renumbered.length === 1 ? 'One number was' : `${result.renumbered.length} numbers were`} taken, so the next free one was given: {result.renumbered.slice(0, 12).map((x) => `line ${x.line}, ${x.given} → ${x.got}`).join('; ')}{result.renumbered.length > 12 ? '; …' : ''}.</p>{/if}
       {#if result.alreadyHere.length}{@const k = result.alreadyHere.length}<p id="imp-already-here">Meanwhile {k === 1 ? 'one line was' : `${k} lines were`} imported elsewhere (in another tab, or by sync), so {k === 1 ? 'its plants were' : 'their plants were'} left out, never added twice: {result.alreadyHere.slice(0, 12).map((x) => (x.whole ? `line ${x.line}` : `line ${x.line} (${x.plants === 1 ? 'one plant' : `${x.plants} plants`} of it; the rest added)`)).join(', ')}{k > 12 ? ', …' : ''}.</p>{/if}
       {#if result.items}<p id="imp-items">{result.items.linked ? `Linked ${result.items.linked} plant${result.items.linked === 1 ? '' : 's'} numbered as an item to the plant holding ${result.items.linked === 1 ? 'its' : 'each one\'s'} accession number.` : ''}{#if result.items.unlinked.length}{' '}Added as plants of their own, not as items: {result.items.unlinked.map((u) => `line ${u.line} (${u.no}): ${u.why}`).join('; ')}.{/if}</p>{/if}
@@ -1034,7 +1128,7 @@
 
 {#if (rows.length || doneN) && plan}
   <section id="imp-review" aria-labelledby="imp-review-h">
-    <div class="secrule"><h2 id="imp-review-h" tabindex="-1">Review</h2><div class="line"></div><span class="n">{plantsN} plant{plantsN === 1 ? '' : 's'}</span></div>
+    <div class="secrule" data-kept={draftKept && !draftWriting}><h2 id="imp-review-h" tabindex="-1">Review</h2><div class="line"></div><span class="n">{plantsN} plant{plantsN === 1 ? '' : 's'}</span></div>
     <p class="small" id="imp-summary">
       {#if !live.length}{@const out = rows.length - waitN}{#if waitN}No new plants to add yet: {linesWord(waitN)} {waitN === 1 ? 'needs' : 'need'} your answer below{out ? `, and ${linesWord(out)} ${out === 1 ? 'is' : 'are'} left out, for the reasons below` : ''}.{:else}{fills.rows.length || newer.length || owedN ? 'No new plants to add' : 'Nothing new to add'}{rows.length ? `: ${rows.length === 1 ? 'its one line is' : `${rows.length} lines are`} left out, for the reasons below` : ''}.{/if}
       {:else}{#if waitN}{waitN === 1 ? 'One line needs' : `${waitN} lines need`} your answer below, and {waitN === 1 ? 'is' : 'are'} not counted here.{' '}{/if}{live.length} line{live.length === 1 ? '' : 's'}{rows.length - live.length - waitN ? ` (${rows.length - live.length - waitN} dropped)` : ''}, {plantsN} plant{plantsN === 1 ? '' : 's'}.
@@ -1058,8 +1152,8 @@
       {@const n = said.rest.length}
       <p class="small notice" id="imp-already">{said.words.join(' ')}{said.words.length && n ? ' ' : ''}{#if n}{n === 1 ? 'One line looks' : `${n} lines look`} already imported: {n === 1 ? 'its number is' : 'their numbers are'} held here by a plant{said.rest.every((r) => !r.alreadyAs) ? ' of the same name' : ''}, so {n === 1 ? 'it is' : 'they are'} skipped unless you add {n === 1 ? 'it' : 'them'}.{/if} {#if alreadyRows.some((r) => r.drop)}<button class="linkish" type="button" id="imp-keep-already" onclick={() => dropAll(alreadyRows, false)}>Add {alreadyRows.length === 1 ? 'it anyway, under a new number' : 'them anyway, under new numbers'}</button>{/if}</p>
     {/if}
-    {#if changedRows.length}<p class="small notice" id="imp-changed">{changedRows.length === 1 ? 'One line looks' : `${changedRows.length} lines look`} already imported, changed since: {changedRows.slice(0, 6).map((r) => `line ${r.line}${r.changedFrom ? ` (${r.changedFrom} here)` : ''}`).join(', ')}{changedRows.length > 6 ? ', …' : ''}. The name matches, and the date and source where the plant has them, but this sheet no longer has the line that plant came from. {changedRows.length === 1 ? 'It is' : 'They are'} left out unless you add {changedRows.length === 1 ? 'it' : 'them'}; correct a plant on its own page. <button class="linkish" type="button" id="imp-add-changed" onclick={() => dropAll(changedRows, !changedRows.some((r) => r.drop))}>{changedRows.some((r) => r.drop) ? `Add ${changedRows.length === 1 ? 'it as a new plant' : 'them as new plants'}` : `Leave ${changedRows.length === 1 ? 'it' : 'them'} out`}</button></p>{/if}
-    {#if maybeRows.length}<p class="small notice" id="imp-maybe">{#if waitN}{waitN === 1 ? 'One line has' : `${waitN} lines have`} the name of a plant you have, with no date or source in common: {maybeRows.filter(undecided).slice(0, 6).map((r) => `line ${r.line}${r.changedFrom ? ` (${r.changedFrom} here)` : ''}`).join(', ')}{waitN > 6 ? ', …' : ''}. {waitN === 1 ? 'The two are side by side below: say whether it is that plant or another. It is' : 'Each is beside that plant below: say whether it is that plant or another. They are'} not added until you do.{:else}{maybeRows.length === 1 ? 'The line' : `The ${maybeRows.length} lines`} with the name of a plant you have {maybeRows.length === 1 ? 'is' : 'are'} answered: {(['new', 'same'] as const).map((k) => ({ n: maybeRows.filter((r) => r.decided === k).length, w: k === 'new' ? 'another plant' : 'the same plant' })).filter((x) => x.n).map((x) => (maybeRows.length === 1 ? x.w : `${x.n} as ${x.w}`)).join(', ')}. You can change {maybeRows.length === 1 ? 'the answer' : 'an answer'} below.{/if}{#if maybeRows.length > 1}{' '}<button class="linkish" type="button" id="imp-all-new" onclick={() => say(maybeRows, 'new')}>{maybeRows.length === 2 ? 'Both' : `All ${maybeRows.length}`} are other plants</button>{' · '}<button class="linkish" type="button" id="imp-all-same" onclick={() => say(maybeRows, 'same')}>{maybeRows.length === 2 ? 'Both' : `All ${maybeRows.length}`} are the same plants</button>{/if}</p>{/if}
+    {#if changedRows.length}<p class="small notice" id="imp-changed">{changedRows.length === 1 ? 'One line looks' : `${changedRows.length} lines look`} already imported, changed since: {changedRows.slice(0, 6).map((r) => `line ${r.line}${r.changedFrom ? ` (${r.changedFrom} here)` : ''}`).join(', ')}{changedRows.length > 6 ? ', …' : ''}. The name, the date and the source match, but this sheet no longer has the line that plant came from. {changedRows.length === 1 ? 'It is' : 'They are'} left out unless you add {changedRows.length === 1 ? 'it' : 'them'}; correct a plant on its own page. <button class="linkish" type="button" id="imp-add-changed" onclick={() => dropAll(changedRows, !changedRows.some((r) => r.drop))}>{changedRows.some((r) => r.drop) ? `Add ${changedRows.length === 1 ? 'it as a new plant' : 'them as new plants'}` : `Leave ${changedRows.length === 1 ? 'it' : 'them'} out`}</button></p>{/if}
+    {#if maybeRows.length}<p class="small notice" id="imp-maybe">{#if waitN}{waitN === 1 ? 'One line has' : `${waitN} lines have`} the name of a plant you have, and the date and source do not settle whether it is the same one: {maybeRows.filter(undecided).slice(0, 6).map((r) => `line ${r.line}${r.changedFrom ? ` (${r.changedFrom} here)` : ''}`).join(', ')}{waitN > 6 ? ', …' : ''}. {waitN === 1 ? 'The two are side by side below: say whether it is that plant or another. It is' : 'Each is beside that plant below: say whether it is that plant or another. They are'} not added until you do.{:else}{maybeRows.length === 1 ? 'The line' : `The ${maybeRows.length} lines`} with the name of a plant you have {maybeRows.length === 1 ? 'is' : 'are'} answered: {(['new', 'same'] as const).map((k) => ({ n: maybeRows.filter((r) => r.decided === k).length, w: k === 'new' ? 'another plant' : 'the same plant' })).filter((x) => x.n).map((x) => (maybeRows.length === 1 ? x.w : `${x.n} as ${x.w}`)).join(', ')}. You can change {maybeRows.length === 1 ? 'the answer' : 'an answer'} below.{/if}{#if maybeRows.length > 1}{' '}<button class="linkish" type="button" id="imp-all-new" onclick={() => say(maybeRows, 'new')}>{maybeRows.length === 2 ? 'Both' : `All ${maybeRows.length}`} are other plants</button>{' · '}<button class="linkish" type="button" id="imp-all-same" onclick={() => say(maybeRows, 'same')}>{maybeRows.length === 2 ? 'Both' : `All ${maybeRows.length}`} are the same plants</button>{/if}</p>{/if}
     {#if sameRows.length}<p class="small notice" id="imp-same">{sameRows.length === 1 ? 'One line is' : `${sameRows.length} lines are`} the same as an earlier line in every column: {sameRows.slice(0, 6).map((r) => `line ${r.line} as line ${r.sameAs}`).join(', ')}{sameRows.length > 6 ? ', …' : ''}. Each is a plant of its own unless you drop it. <button class="linkish" type="button" id="imp-drop-same" onclick={() => dropAll(sameRows, sameRows.some((r) => !r.drop))}>{sameRows.some((r) => !r.drop) ? 'Drop' : 'Keep'} {sameRows.length === 1 ? 'it' : 'them'}</button></p>{/if}
     {#if hereRenumbered.length}<p class="small" id="imp-renumbered">{hereRenumbered.length === 1 ? 'One number given is' : `${hereRenumbered.length} numbers given are`} already used here: {hereRenumbered.length === 1 ? 'that plant gets' : 'those plants get'} the next free number ({hereRenumbered.slice(0, 6).map((x) => `${x.given} → ${x.got}`).join(', ')}{hereRenumbered.length > 6 ? ', …' : ''}).</p>{/if}
     {#if inFileRenumbered.length}<p class="small" id="imp-dupes">{inFileRenumbered.length === 1 ? 'One number is' : `${inFileRenumbered.length} numbers are`} given twice in this sheet: the first line keeps it, and the later one gets the next free number ({inFileRenumbered.slice(0, 6).map((x) => `line ${x.line}, as on line ${x.inFile}: ${x.given} → ${x.got}`).join('; ')}{inFileRenumbered.length > 6 ? '; …' : ''}).</p>{/if}
@@ -1188,13 +1282,13 @@
             </span>
             {#if r.nameOnly}
               <span class="cmp small" id="maybe-{r.line}">
-                <span class="warn">Same name only: no date or source in common.</span>
+                <span class="warn">{sharedSays(r)}</span>
                 <span class="cmpt" role="table" aria-label="Line {r.line} beside {r.changedFrom ?? 'the plant here'}">
                   <span role="row"><span role="columnheader"><span class="sr">What</span></span><span role="columnheader">Here</span><span role="columnheader">{mode === 'paste' ? 'In your list' : 'In the sheet'}</span></span>
                   {#each besides(r) as x (x.k)}<span role="row"><span role="rowheader">{x.k}</span><span role="cell">{x.here}</span><span role="cell">{x.line}</span></span>{/each}
                 </span>
                 <span class="cmpgo" role="group" aria-label="Line {r.line} is"><button class="btn small" type="button" aria-pressed={r.decided === 'new'} onclick={() => say([r], 'new')}>Another plant</button><button class="btn small" type="button" aria-pressed={r.decided === 'same'} onclick={() => say([r], 'same')}>Same plant</button></span>
-                <span class="faint cmpsay">Another plant: added as a new plant with its own number. Same plant: nothing is added, and the plant you have is not changed.</span>
+                <span class="faint cmpsay">Another plant: added as a new plant with its own number. Same plant: nothing is added, the plant you have is not changed, and this sheet does not ask again.</span>
               </span>
             {/if}
           </span>

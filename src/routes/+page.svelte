@@ -21,7 +21,6 @@
   import { slugify, speciesSlug, genusOf, withoutSign } from '$core/names';
   import { groupFor } from '$core/regions';
   import type { MySpecies } from '$lib/db/species-list';
-  import RefPhotoOffer from '$lib/ui/RefPhotoOffer.svelte';
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
   import { tileCredit, OG_ALT } from '$lib/ui/ref/head';
   import { SITE_REACH, SITE_TITLE, SEARCH_PLACEHOLDER } from '$lib/ui/site-words';
@@ -1161,7 +1160,7 @@
       </div>
       <!-- The offer after the tiles, one line: it was a heading, a link and a paragraph between the grower and their plants (round fifty, 1). -->
       {#if [...mineTiles.grow, ...mineTiles.follow].some((c) => c.thumbOff)}
-        <div class="offer"><RefPhotoOffer link what="the reference’s photographs on your tiles" /></div>
+        <div class="offer">{#await import('$lib/ui/RefPhotoOffer.svelte') then { default: Offer }}<Offer link what="the reference’s photographs on your tiles" />{:catch}<a href="/settings">Photographs, in Settings</a>{/await}</div>
       {/if}
     {/if}
     {#if mineTiles.follow.length}
@@ -1539,7 +1538,7 @@
   .hits { margin-top: 4px; }
   /* The grower's tiles three across on a phone, two was a screen per four plants (round fifty, 1). */
   @media (max-width: 640px) { .hgrid.mine { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } }
-  .offer { margin: -4px 0 10px; }
+  .offer { margin: -4px 0 10px; min-height: calc(var(--tap) + 6px); } /* the room of the line, which loads when it is shown (round 442) */
   .letters { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 0 2px; }
   /* Wider than a phone, the letters share the line evenly: wrapped by their own width, 26 letters left "Z" alone on a
      second line at 1440 and 1280 px (round eighty; review-w 8). One line from 1000 px, rows of thirteen below it. */

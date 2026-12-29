@@ -56,7 +56,7 @@ export function readTemp(s: string, units: Units): Read {
 export function readPpfd(s: string, unit: WhereForm['unit'] = 'umol'): Read {
   if (!s.trim()) return { v: null, bad: null };
   const n = num(s);
-  if (unit === 'lux') return !Number.isFinite(n) || n > 160000 || luxToPpfd(n) < 1 ? { v: null, bad: 'Light in lux is a figure from 28 to 160,000.' } : { v: luxToPpfd(n), bad: null };
+  if (unit === 'lux') return !Number.isFinite(n) || n > 160000 || n < 28 ? { v: null, bad: 'Light in lux is a figure from 28 to 160,000.' } : { v: luxToPpfd(n), bad: null };
   if (!Number.isFinite(n) || n <= 0 || n > 3000) return { v: null, bad: 'Light at the plant is a figure from 1 to 3,000 µmol/m²/s.' };
   return { v: n, bad: null };
 }

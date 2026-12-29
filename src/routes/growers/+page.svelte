@@ -27,9 +27,17 @@
   onMount(() => (mounted = true));
   /** Round 273 (UX-5 5.2): the page reads first once at least one report is live and read. */
   const reading = $derived(data.latestRows.length > 0);
-  /** The reader's growing plants, read on this device; the eight held longest first (round 436). */
-  const mine = $derived(mounted && collection.ready ? longestHeld(collection.accessions.filter((a) => a.status === 'growing')).slice(0, 8) : []);
-  const more = $derived(mounted && collection.ready ? Math.max(0, collection.accessions.filter((a) => a.status === 'growing').length - 8) : 0);
+  /** The reader's growing plants, read on this device; the eight held longest first (round 436). Round 442: where there are more, a
+   *  box finds one by its number or its name, eight at a time; what is typed stays on the page. */
+  const growing = $derived(mounted && collection.ready ? longestHeld(collection.accessions.filter((a) => a.status === 'growing')) : []);
+  let find = $state('');
+  const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const found = $derived.by(() => {
+    const words = plain(find).split(/\s+/).filter(Boolean);
+    return words.length ? growing.filter((p) => { const said = plain([accNo(p), p.taxonName, p.cultivar ?? '', p.fieldNumber ?? ''].join(' ')); return words.every((w) => said.includes(w)); }) : growing;
+  });
+  const mine = $derived(found.slice(0, 8));
+  const more = $derived(found.length - mine.length);
   // Round 318 (reviewer reply 39, 4; the owner's yes): the device's count of growing plants, read before the first paint
   // (app.html, html[data-growing-n], 1 to 9, 9 for more than eight), holds the list's room until the collection opens, so
   // nothing under it moves when it comes. A device with no count holds the room of the line said when it has none. The
@@ -67,14 +75,17 @@
          25.5 px against the drawn 24 (r318b 12, 3 px over two rows, 18 December). -->
     <div class="mineheld" aria-hidden="true" inert>
       <p class="small hlead">From one of your plants: built from its record, and you choose what goes in.</p>
+      <label class="field hfind"><span>Find one by its number or name</span><input type="search" tabindex="-1" /></label>
       <ul class="mine small">{#each [1, 2, 3, 4, 5, 6, 7, 8] as k (k)}<li><span class="accno">2026-0000</span> <span>Genus species</span> · <a href="/plants" tabindex="-1">Write a report</a></li>{/each}</ul>
       <p class="small faint hmore">And 9 more in <a href="/plants" tabindex="-1">My plants</a>: open one and choose Write a grower's report.</p>
       <p class="small hnone">No plant in your record on this device. A report from your own plant's record takes a few minutes: <a href="/plants/new" tabindex="-1">add one</a>, or write from memory.</p>
     </div>
-  {:else if mine.length}
+  {:else if growing.length}
     <p class="small">From one of your plants: built from its record, and you choose what goes in.</p>
+    {#if growing.length > 8}<label class="field"><span>Find one by its number or name</span><input id="growers-find" type="search" autocomplete="off" bind:value={find} /></label>{/if}
     <ul class="mine small" id="growers-mine">{#each mine as p (p.id)}<li><span class="accno">{accNo(p)}</span> <i>{p.taxonName}</i> · <a href="/plants/{encodeURIComponent(p.id)}/report">Write a report</a></li>{/each}</ul>
-    {#if more}<p class="small faint">And {more} more in <a href="/plants">My plants</a>: open one and choose Write a grower's report.</p>{/if}
+    {#if !mine.length}<p class="small" id="growers-find-none" role="status">No growing plant in your record matches “{find.trim()}”.</p>
+    {:else if more}<p class="small faint">And {more} more {find.trim() ? 'that match, ' : ''}in <a href="/plants">My plants</a>: open one and choose Write a grower's report.</p>{/if}
   {:else if mounted}
     <p class="small">No plant in your record on this device. A report from your own plant's record takes a few minutes: <a href="/plants/new">add one</a>, or write from memory.</p>
   {/if}
@@ -200,7 +211,7 @@
   /* Round 318: the held room, as many rows as html[data-growing-n] says (9: eight rows and the "more" line, as the page caps
      its list); with no count, the room of the line said for none. */
   .mineheld { visibility: hidden; }
-  .mineheld .hlead, .mineheld li, .mineheld .hmore, .mineheld ul { display: none; } /* the list too: empty, its margins stood 7 px off the line said for none (r318b 16, 17) */
+  .mineheld .hlead, .mineheld .hfind, .mineheld li, .mineheld .hmore, .mineheld ul { display: none; } /* the list too: empty, its margins stood 7 px off the line said for none (r318b 16, 17) */
   :global(html[data-growing-n]:not([data-sealed])) .mineheld ul { display: block; }
   :global(html:not([data-growing-n])) .mineheld .hnone, :global(html[data-sealed]) .mineheld .hnone { display: block; }
   :global(html[data-growing-n]:not([data-sealed])) .mineheld .hnone { display: none; }
@@ -215,6 +226,9 @@
   :global(html[data-growing-n='8']:not([data-sealed])) .mineheld li,
   :global(html[data-growing-n='9']:not([data-sealed])) .mineheld li { display: list-item; }
   :global(html[data-growing-n='9']:not([data-sealed])) .mineheld .hmore { display: block; }
+  :global(html[data-growing-n='9']:not([data-sealed])) .mineheld .hfind { display: grid; }
+  .field { display: grid; gap: 4px; max-width: 24rem; }
+  .field input { min-height: var(--tap); }
   .sechead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .rows { list-style: none; margin: 0 0 8px; padding: 0; }
   .rows li { border-top: 1px solid var(--rule); }

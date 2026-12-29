@@ -13,6 +13,7 @@
   import { collection } from '$lib/db/open';
   import { units } from '$lib/ui/units.svelte';
   import { fToC, tempUnit } from '$core/units';
+  import { spotIn } from '$core/spot-words';
   import { settlePlaces } from '$lib/ui/places-pending';
   import LocationPicker from '$lib/ui/LocationPicker.svelte';
   import { payoff } from './payoff';
@@ -94,7 +95,7 @@
     {/if}
   {:else if line && line.kind !== 'none'}
     <p id="payoff-line">{line.text}</p>
-    {#if line.src}<p class="small muted" id="payoff-read">The habitat's figure: {line.src}{line.src === 'NASA POWER' && habitat ? `, ${habitat.years} years at a typical spot in the range` : ', the median year across the range'}{readOn ? `, ${readOn}` : ''}.</p>{/if}
+    {#if line.src}<p class="small muted" id="payoff-read">The habitat's figure: {line.src}{line.src === 'NASA POWER' && habitat ? `, ${habitat.years} years ${spotIn(habitat.outside)}` : ', the median year across the range'}{readOn ? `, ${readOn}` : ''}.</p>{/if}
     <p class="small muted" id="payoff-fixed">{BESIDE_CLOSING}{#if slug}{' '}<a href="/species/{slug}#hardiness">{habitat?.yearLowC != null ? 'All three cold figures' : 'How cold it gets'}</a>.{/if} <a href="#habitat">The plant page's habitat figures</a> hold the rest.</p>
   {:else if line}
     <p class="small" id="payoff-line">{line.text}</p>

@@ -83,7 +83,8 @@ describe('the survivors of the self-review\'s mutation run', () => {
     const first = sheet('species,acquired,qty,locality\nAloe vera,2024-05-01,1,\nAloe vera,2024-05-01,2,Paposo\n');
     // The plain line's plant is given a locality, Totoral, and a third Paposo plant is bought: either may be the plant filed plain.
     const again = run(sheet('species,acquired,qty,locality\nAloe vera,2024-05-01,1,Totoral\nAloe vera,2024-05-01,3,Paposo\n'), file(first));
-    expect(again.map((r) => [show([r])[0], r.qty, r.partDone ?? 0])).toEqual([['changed', 1, 0], ['NEW', 1, 2]]);
+    // Round 442: the date alone is the same, so the line is asked about, beside that plant; it was left out as "changed".
+    expect(again.map((r) => [r.nameOnly ? 'asked' : show([r])[0], r.qty, r.partDone ?? 0])).toEqual([['asked', 1, 0], ['NEW', 1, 2]]);
   });
   it('guard (MI7): a short date that reads one way, written 4-digit and unanswered before, finds its plant by the ~ key', () => {
     // 05/11/26 on 2026-10-05: 11 May 2026 (5 November is to come); 05/11/2026 left unanswered filed its plant under "~".

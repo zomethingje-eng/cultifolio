@@ -21,7 +21,7 @@
   import { onMount } from 'svelte';
   import type { Units } from '$core/units';
   import { besideHabitat, coldBeside, lightBeside, lampBeside, outdoorsBeside, said as nameSaid, BESIDE_CLOSING, type Beside, type BesideYours } from '$core/beside';
-  import { besideNames, besideParts, besidePlaces } from './beside-marks';
+  import { besideNames, besideParts, besidePlaces, itsMark } from './beside-marks';
   import { dayLengths } from '$climate/day-length';
   import type { SiteMonth } from '$climate/site-climate';
   import { site as siteStore } from '$lib/ui/site.svelte';
@@ -118,7 +118,7 @@
   const text = $derived(said?.text ?? answer?.say);
   const marks = $derived(said?.at ? besidePlaces(said.at) : null);
   /** Whose each mark is, under it (Design's reply 15). */
-  const names = $derived(marks ? besideNames(said!.k === 'outdoors' ? 'your location' : said!.k === 'night' ? 'your room at night' : onLight && lightFirst ? 'your lamp' : `your ${nameSaid(nameOf(here!))}`, marks) : null);
+  const names = $derived(marks ? besideNames(said!.k === 'outdoors' ? 'your location' : said!.k === 'night' ? 'your room at night' : onLight && lightFirst ? 'your lamp' : `your ${nameSaid(nameOf(here!))}`, marks, itsMark(said!.k)) : null);
 
   /** The answer stands (or there is none to come): the unseen sentence goes. */
   const settled = $derived(mounted && !!collection?.ready && text !== READING);

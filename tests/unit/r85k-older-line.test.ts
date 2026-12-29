@@ -127,7 +127,7 @@ describe('4. the older-name label: the exact words first (outside review A12)', 
     const e: Searchable = { name: 'Echinopsis macrogona', family: 'Cactaceae', syn: ['Cereus macrogonus', 'Trichocereus macrogonus subsp. sanpedro'], older: ['Trichocereus puquiensis', 'Trichocereus macrogonus'] };
     expect(olderNameOf('Trichocereus macrogonus', e)).toBe('Trichocereus macrogonus'); // base: "Trichocereus macrogonus subsp. sanpedro"
     expect(olderNameOf('Trichocereus macrogonus subsp. sanpedro', e)).toBe('Trichocereus macrogonus subsp. sanpedro');
-    expect(olderNameOf('Trichocereus macro', e)).toBe('Trichocereus macrogonus subsp. sanpedro'); // a start of words: the first that begins so
+    expect(olderNameOf('Trichocereus macro', e)).toBe('Trichocereus macrogonus'); // a start of words: round 442, the one with the plant's own epithet
     const c: Searchable = { name: 'Clematis armandii', family: 'Ranunculaceae' };
     expect(olderNameOf('Clematis armandii', c)).toBeNull();
     // An exact older name before the hit's own words: Crassulaceae begins with "crassula" (base: null).

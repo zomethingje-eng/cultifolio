@@ -61,5 +61,16 @@ export function genusFirst(rows: readonly Row[], hits: ReadonlyArray<{ name: str
   const g = rows[0]?.kind === 'genus' ? `${rows[0].label} ` : null, n = (h: { grown?: unknown }) => Number(h.grown) || 0;
   return !!g && !!hits[0]?.name.startsWith(g) && hits.some((h) => h.name.startsWith(g) && n(h) >= GENUS_FIRST * Math.max(1, n(hits[0])));
 }
+/**
+ * Whether the species go above the browse rows (round 442; an outside review): every row there is a genus, a family or a place that only
+ * begins with the letters typed, and the first species has the word itself for an everyday name, or at the end of one. "Corn" opened
+ * Cornus with Zea mays, called "Corn", seventh; "orange" gave the Orange Free State before any orange.
+ */
+export function speciesFirst(typed: string, rows: ReadonlyArray<Row & { sub?: string }>, hits: ReadonlyArray<{ common?: string | null; commons?: readonly string[] | null }>): boolean {
+  const word = typed.trim().toLowerCase(), h = hits[0];
+  if (word.length < 3 || /\s/.test(word) || !rows.length || !h) return false;
+  const only = rows.every((r) => ['genus', 'family', 'country', 'region'].includes(r.kind ?? '') && !same(r.label.replace(/^Native to /, ''), typed) && !r.sub?.includes('named “'));
+  return only && [h.common, ...(h.commons ?? []).slice(0, 3)].some((n) => { const x = (n ?? '').toLowerCase(); return x === word || (x.endsWith(word) && /[\s-]/.test(x.at(-word.length - 1)!) && !/(?:mock|false)[\s-]?$/.test(x.slice(0, -word.length))); });
+}
 /** Whether a browse row is a place spelt as typed: it then stays above an everyday name, as it stays above a genus. */
 export const placeTyped = (typed: string, rows: readonly Row[]): boolean => rows.some((r) => (r.kind === 'country' || r.kind === 'region') && same(r.label.replace(/^Native to /, ''), typed));

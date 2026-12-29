@@ -45,6 +45,7 @@
   import { site } from '$lib/ui/site.svelte';
   import { localDate, localDateOf } from '$core/dates';
   import { fromRecord, heldItems, heldLine, settingAlong, batchAlive, FORM_OPT_IN, type Chip } from './from-record';
+  import { factsOf, sinceDraft } from './since-draft';
   import { WATERS, SUNS, SUN_SETTINGS, type Water, type Sun } from './report';
   import { germinationWords, sizeWords } from './card';
   import { SEEN, seenAs } from './news';
@@ -362,6 +363,8 @@
   const snapshot = $derived({ settingChosen, hemiChosen, leaveOut: [...leaveOut], optIn: [...optIn], water, waterWords, lightWords, cover, mounted, sunKind, sunPct, mSetting, mRaised, mSince, mAge, mAlive, mLost, mFloor, mCold, mDry, mFlower, mPhotoMonth, medium, words, wrong, stood, cause, causeOther, caption, photoPick, memoryDraft });
   let restoredDraft = $state(false);
   let restoredAt = $state<string | null>(null);
+  /** Round 442: what the record holds now and did not when the draft was kept (`since-draft.ts`), each with its way out. */
+  let since = $state<{ chips: Chip[]; nowRecord: boolean }>({ chips: [], nowRecord: false });
   /** The day the draft was kept, on this device's calendar (an instant's first ten characters are Greenwich's day). */
   const restoredDay = $derived(restoredAt ? localDateOf(restoredAt) : null);
   let draftReady = false;
@@ -422,7 +425,7 @@
           void collection.put('setting', FORM_KEY, { form: of, at: str(old?.at) }).then(() => collection.put('setting', LEGACY_KEY, { form: null, at: null })).catch(() => { /* not moved: the form holds it, and the old one is read again next time */ });
         }
       }
-      if (f && typeof f === 'object') { apply(f as Record<string, unknown>); restoredDraft = true; restoredAt = str(rec?.at); }
+      if (f && typeof f === 'object') { apply(f as Record<string, unknown>); restoredDraft = true; restoredAt = str(rec?.at); if (full) { const s = sinceDraft((f as { had?: unknown }).had, full); since = { ...s, chips: s.chips.filter((c) => (FORM_OPT_IN.has(c) ? optIn.has(c) : !leaveOut.has(c))) }; } }
       lastSaved = JSON.stringify(snapshot);
     });
   });
@@ -430,7 +433,7 @@
     clearTimeout(saveTimer);
     if (!draftReady || s === lastSaved || step === 'posted' || PAGE_IN_DEMO) return;
     lastSaved = s;
-    void collection.put('setting', FORM_KEY, { form: JSON.parse(s), at: new Date().toISOString() }).catch(() => { /* not kept: the form still holds it */ });
+    void collection.put('setting', FORM_KEY, { form: { ...JSON.parse(s), ...(full ? { had: factsOf(full) } : {}) }, at: new Date().toISOString() }).catch(() => { /* not kept: the form still holds it */ });
   }
   $effect(() => {
     const s = JSON.stringify(snapshot);
@@ -468,7 +471,7 @@
   let msg = $state('');
   /** Said beside the box for how long it has stood there, not at the form's foot. */
   let stoodAsk = $state('');
-  $effect(() => { void stood; void mSince; void mAge; stoodAsk = ''; }); // asked again at the next press
+  $effect(() => { void stood; void mSince; void mAge; void mLost; stoodAsk = ''; }); // asked again at the next press
   let busy = $state(false);
   let posted = $state<{ state: string; first: boolean; photo: string | null; slug: string | null; held: string | null } | null>(null);
   // Round 411: the name as chosen, before a key is made too (`growerName`); the preview said "You" and "Signed null".
@@ -488,24 +491,32 @@
     void myReports().then((r) => { if (r?.status === 200 && Array.isArray(r.body.reports)) { firstAns = !r.body.reports.some((x) => x.state === 'live'); heldName = !firstAns && r.body.grower?.name ? r.body.grower.name : null; } }, () => { /* said from the key alone */ });
   });
 
+  /** What stops the report, as the form stands, and where it is typed. Round 442: read again as the form changes, so its words go once it is put right. */
+  function problem(): { text: string; at: string } | null {
+    const q = mediumProblem(medium, true);
+    if (q) return { text: q.text, at: 'r-med' };
+    if (!hemisphere) return { text: 'Say which hemisphere you grow in.', at: 'r-hemi' }; // round 256: taken to it, wherever it is
+    if (memory && !mSetting) return { text: 'Say where it grew.', at: 'm-setting' };
+    if (memory && photoData && !/^\d{4}-\d{2}$/.test(mPhotoMonth)) return { text: 'Give the month the photograph was taken.', at: 'm-photo-month' };
+    if (!memory && !settingNow) return { text: 'Say where it grows: the record does not.', at: 'r-setting' };
+    if (nothingUp) return { text: 'Nothing in this batch is recorded as up yet. Record its germination first, or, if none came up, write a loss report.', at: '' };
+    const c = checkReport(report);
+    if (!c.ok) return { text: `This cannot be posted as it stands: ${c.why}.`, at: AT[c.field] ?? '' };
+    // Round 406: either box is enough. Round 431: what the record fills by itself is not (`saysSomething`, the server's rule too).
+    return saysSomething(report) ? null : { text: SAY_ONE, at: 'r-words' };
+  }
+  let stopped = $state(false);
+  $effect(() => { if (stopped && !problem()) { stopped = false; msg = ''; } });
   async function toPreview() {
     msg = stoodAsk = '';
-    const q = mediumProblem(medium, true);
-    if (q) { msg = q.text; return goTo('r-med'); }
-    if (!hemisphere) { msg = 'Say which hemisphere you grow in.'; return goTo('r-hemi'); } // round 256: taken to it, wherever it is
-    if (memory && !mSetting) { msg = 'Say where it grew.'; return goTo('m-setting'); }
-    if (memory && photoData && !/^\d{4}-\d{2}$/.test(mPhotoMonth)) { msg = 'Give the month the photograph was taken.'; return goTo('m-photo-month'); }
+    const no = problem();
+    stopped = !!no;
+    if (no) { msg = no.text; return goTo(no.at); }
     // The years in the place against the years held (the reviewer's reply 106, 4): asked beside the box, neither changed.
     stoodAsk = stoodQuestion({ stoodMonths: report.stoodMonths, since: memory ? mSince : full?.since, heldMonths: memory && numberOf(mAge) != null ? Math.round(numberOf(mAge)! * 12) : null, until: (report.kind === 'loss' && (memory ? mLost : lostOn)) || today, batch: batch ? (full?.raised === 'seed' || full?.raised === 'spore' ? 'sown' : 'started') : null, seasons: report.setting === 'seasons' }) ?? '';
     if (stoodAsk) return goTo('r-stood');
     // Kept with the name for the next report; the step does not wait for the write (the form holds it meanwhile).
     if (hemiChosen && hemiChosen !== collection.growerHemisphere) void collection.setGrower({ hemisphere: hemiChosen });
-    if (!memory && !settingNow) { msg = 'Say where it grows: the record does not.'; return goTo('r-setting'); }
-    if (nothingUp) { msg = 'Nothing in this batch is recorded as up yet. Record its germination first, or, if none came up, write a loss report.'; return; }
-    const c = checkReport(report);
-    if (!c.ok) { msg = `This cannot be posted as it stands: ${c.why}.`; return goTo(AT[c.field] ?? ''); }
-    // Round 406: either box is enough. Round 431: what the record fills by itself is not (`saysSomething`, the server's rule too).
-    if (!saysSomething(report)) { msg = SAY_ONE; return goTo('r-words'); }
     // Round 187: the zone or class stated is kept with the name, for the next report.
     const g = collection.growerClimate;
     if ((g.usda ?? '') !== zoneUsda || (g.koppen ?? '') !== zoneKoppen) await collection.setGrower({ usda: zoneUsda || null, koppen: zoneKoppen || null });
@@ -619,6 +630,12 @@
        the press did nothing: the fold opens first (round 406). -->
   <form class="rform" id="report-form" oninvalidcapture={refused} onsubmit={(e) => { e.preventDefault(); void toPreview(); }}>
     {#if restoredDraft}<p class="small kept" id="r-draft-back">Your draft{restoredDay ? ` from ${restoredDay}` : ''} is back, as you left it. <button class="linkish" type="button" id="r-start-again" onclick={startAgain}>Start again</button></p>{/if}
+    {#if since.chips.length || since.nowRecord}
+      <div class="small kept" id="r-draft-since">
+        <p>The {batch ? "batch's" : "plant's"} record has changed since.{since.nowRecord ? ' The report is now from your record.' : ''}{since.chips.length ? ' New or changed in it; tap one to leave it out:' : ''}</p>
+        {#if since.chips.length}<div class="chips">{#each chips.filter((c) => c.held && since.chips.includes(c.k)) as c (c.k)}{@const off = c.optin ? !optIn.has(c.k) : leaveOut.has(c.k)}<button type="button" class="rchip" class:out={off} aria-pressed={!off} data-since={c.k} onclick={() => (c.optin ? toggleIn(c.k) : toggle(c.k))}>{c.label} <span aria-hidden="true">{off ? '+' : '×'}</span><span class="sr">{off ? ', left out: tap to put it back' : ': tap to leave it out'}</span></button>{/each}</div>{/if}
+      </div>
+    {/if}
     <div class="sechead"><span class="eyebrow">{report.basis === 'memory' ? 'From memory' : 'From your record'}</span><span class="faint small">said on the report's face</span></div>
     {#if !memory && report.basis === 'memory'}<p class="faint small" id="r-why-memory">A report is from your record once {batch ? "the batch's" : "the plant's"} log holds lines on two days or more. The day you got it does not count, nor does a last watering or repotting that an imported sheet brought. The days your entry does hold are still shown, and said to be from your record.</p>{/if}
     {#if was}<p class="small" id="r-changing">You are changing the report posted on {utcDay(was.posted)}. Posting replaces it at the same address.</p>{/if}

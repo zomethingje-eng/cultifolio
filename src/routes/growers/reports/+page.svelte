@@ -15,7 +15,9 @@
   import type { Report } from '$lib/growers/report';
   let { data } = $props();
   const t = (c: number) => temp(c, data.units, 1);
-  const name = $derived(data.cards?.[0] ? (data.cards[0].report as Report).species.name : null);
+  const name = $derived(data.plant?.name ?? (data.cards?.[0] ? (data.cards[0].report as Report).species.name : null));
+  /** Round 442: the plant by its everyday name with its botanical one, as the rows that lead here say it. */
+  const titled = $derived(data.species && name ? (data.plant?.common ? `${data.plant.common}, ${name}` : name) : null);
   // Open where it is short, and where a link led to it (/growers, "All 14 ›").
   let led = $state(false);
   onMount(() => { led = location.hash === '#reports-plants'; });
@@ -24,15 +26,16 @@
     const q = new URLSearchParams();
     if (data.species) q.set('species', data.species);
     if (data.genus) q.set('genus', data.genus);
-    if (data.sort !== 'newest') q.set('sort', data.sort);
+    if (data.sort !== data.usual) q.set('sort', data.sort);
     if (n > 1) q.set('page', String(n));
     const s = q.toString();
     return s ? `?${s}` : '?';
   };
 </script>
 
-<SiteHead title={data.species && name ? `Reports on ${name}` : "Growers' reports"} path="/growers/reports" description="Reports from growers on the plants they grow, each signed and dated with its basis. What a grower says is the grower's, never merged into the habitat's figures." />
-<PageHead title={data.species && name ? `Growers' reports on ${name}` : data.genus ? `Growers' reports on ${data.genus}` : "Growers' reports"} sub="Each is one grower's, signed and dated." />
+<SiteHead title={titled ? `Reports on ${titled}` : "Growers' reports"} path="/growers/reports" description="Reports from growers on the plants they grow, each signed and dated with its basis. What a grower says is the grower's, never merged into the habitat's figures." />
+<PageHead title={titled ? `Growers' reports on ${titled}` : data.genus ? `Growers' reports on ${data.genus}` : "Growers' reports"} sub="Each is one grower's, signed and dated." />
+{#if data.plant}<p class="small" id="reports-habitat"><a href="/species/{data.plant.slug}" class="hit">Where it grows wild: its page ›</a></p>{/if}
 <p class="small"><a href="/growers" class="hit">How this works ›</a></p>
 {#if data.cards?.length && data.plants === 'unread'}<p class="small" id="reports-plants-unread">The plants with reports could not be read just now.</p>
 {:else if data.cards?.length && data.plants && data.plants !== 'unread' && data.plants.rows.length}
@@ -43,7 +46,7 @@
     <PlantsWithReports plants={data.plants.rows} />
   </details>
 {/if}
-{#if data.cards?.length}<SortLinks current={data.sort} sorts={REPORT_SORTS} params={{ species: data.species, genus: data.genus }} />{/if}
+{#if data.cards?.length}<SortLinks current={data.sort} usual={data.usual} sorts={REPORT_SORTS} params={{ species: data.species, genus: data.genus }} />{/if}
 {#if data.sort === 'record' && data.cards?.length}<p class="small muted" id="reports-order">Each grower's first report before anyone's second. Within that, a grower's own record first, then reports with their words, then the longest held, then the newest. Where a plant was lost, the newest such report is among the three on the species page.</p>{/if}
 {#if data.cards !== null && data.unread > 0}<p class="notice small" id="reports-unread">Reports on {data.unread} species could not be read just now; they are asked again on the next visit.</p>{/if}
 {#if data.cards === null}

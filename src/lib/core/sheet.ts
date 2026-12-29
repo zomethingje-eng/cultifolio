@@ -17,6 +17,7 @@ import { COARSE_KM } from './coarse';
 import { NO_GBIF_CLIMATE } from './no-gbif';
 import { frostWording } from './extremes';
 import { lowNoteOf } from './low-note';
+import { spotIn } from './spot-words';
 import { MON3 } from './months';
 import { MON, runs, forReader, sideUnknown, atHabitat } from './runs';
 export { runs, forReader };
@@ -81,6 +82,8 @@ export interface SheetInput {
   records?: number | null;
   /** Round 436: the page says some of its records may be of planted ones, so its count is of spots and not of wild ones. */
   planted?: boolean;
+  /** Round 442: the page's note says the spot its cold is read at lies outside Kew's words for the range. */
+  outside?: boolean;
   /** Habitat latitude (the map marker's), for the hemisphere. */
   lat?: number | null;
   /** The grower's latitude, if known: the one-sentence shorts print months for that hemisphere. */
@@ -304,11 +307,11 @@ export const extremesWhyShort = (exStatus?: SheetInput['extremesStatus'], cause?
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 // The third and sixth places (the group, the climate status) are kept for callers written before round eighty-one: a
 // care group gives no figure since then, so neither changes the answer.
-export function coldFloor(m: Month[] | null, ex: Extremes | null, _group?: ArchGuess | null, units: Units = U, exStatus?: SheetInput['extremesStatus'], _climateStatus?: SheetInput['climateStatus'], setAside?: SheetInput['extremesLapse']): ColdFloor | null {
+export function coldFloor(m: Month[] | null, ex: Extremes | null, _group?: ArchGuess | null, units: Units = U, exStatus?: SheetInput['extremesStatus'], _climateStatus?: SheetInput['climateStatus'], setAside?: SheetInput['extremesLapse'], outside?: boolean): ColdFloor | null {
   U = units;
   if (ex) {
-    const f = ex.minP01;
-    return { habitat: f, kind: 'night', s: `Cold floor: ${T1(f)}, which is the 1st-percentile night over ${ex.years} years at a typical spot in the range (NASA POWER).`, short: `Cold floor (1 night in 100) ${T1(f)}, at a typical spot in the range (NASA POWER).`, hab: true, plain: { lead: `Cold floor ${T1(f)}: one night in a hundred at a typical spot in the range is colder.`, rule: `NASA POWER, ${ex.years} years` } };
+    const f = ex.minP01, at = spotIn(outside);
+    return { habitat: f, kind: 'night', s: `Cold floor: ${T1(f)}, which is the 1st-percentile night over ${ex.years} years ${at} (NASA POWER).`, short: `Cold floor (1 night in 100) ${T1(f)}, ${at} (NASA POWER).`, hab: true, plain: { lead: `Cold floor ${T1(f)}: one night in a hundred ${at} is colder.`, rule: `NASA POWER, ${ex.years} years` } };
   }
   if (m) {
     // A month's mean night is not a floor: it is the mean of a month's lows, above the nights a floor is read from. Headed
@@ -493,7 +496,7 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
     const bits: string[] = [];
     if (ex) {
       const frost = frostWording(ex, input.landFraction);
-      bits.push(`Coldest: the 1st-percentile night over ${ex.years} years at a typical spot in the range${lowNoteOf(input) ? `, ${lowNoteOf(input)},` : ''} is ${T1(ex.minP01)}, the absolute minimum ${T1(ex.minAbs)}, ${frost} (NASA POWER daily minima). Warmest: the 99th-percentile day is ${T1(ex.maxP99)}.`);
+      bits.push(`Coldest: the 1st-percentile night over ${ex.years} years ${spotIn(input.outside)}${lowNoteOf(input) ? `, ${lowNoteOf(input)},` : ''} is ${T1(ex.minP01)}, the absolute minimum ${T1(ex.minAbs)}, ${frost} (NASA POWER daily minima). Warmest: the 99th-percentile day is ${T1(ex.maxP99)}.`);
     }
     const spread10 = p10 && p90 ? ` (across the grid cells of the range ${T1(p10[coldI].tmin)} to ${T1(p90[coldI].tmin)})` : '';
     // Every month that ties, as printed, for the coldest night and the warmest day (round sixty-one; visitor 5).
@@ -501,14 +504,14 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
     const hotAt = monthNames(tiedMonths(m.map((x) => x.tmax), true, T1));
     // Named as the labels name them, "mean nightly low" and "mean daily high" (round sixty-two; the words review's 5).
     bits.push(`Monthly means: the coldest month's mean nightly low ${T1(m[coldI].tmin)} in ${coldAt}${spread10}, the warmest month's mean daily high ${T1(m[hotI].tmax)} in ${hotAt} (${ENV}).`);
-    floorOut = coldFloor(m, ex, null, U, input.extremesStatus, undefined, input.extremesLapse);
+    floorOut = coldFloor(m, ex, null, U, input.extremesStatus, undefined, input.extremesLapse, input.outside);
     const floor = floorOut;
     if (floor) bits.push(floor.s);
     // The series' own length, never a fixed "1981–2024" (round sixty; words 20); the convention is never part of the floor (round sixty).
     // The dossier records a correction of 0 m and no correction alike (`lapseAppliedM: 0`), so a 0 is said as either,
     // never as "without lapse correction" (round sixty-two; the outside triage's 3, outside review A3).
     const lapse = ex?.lapseAppliedM == null ? '' : ex.lapseAppliedM !== 0 ? `, lapse-corrected ${ex.lapseAppliedM > 0 ? '+' : ''}${ex.lapseAppliedM}\u00a0m to its elevation` : ', with a lapse correction of 0\u00a0m or none (the two are recorded alike)';
-    add('Warmth and air', 'Temperature', bits.join(' '), `${ex ? `NASA POWER daily minima and maxima over ${ex.years} years at a typical spot in the range${lapse}; ` : ''}CHELSA monthly means, ${ENV.replace(', CHELSA', '')}. ${ex ? 'The cold floor is the 1st-percentile night named in its sentence.' : "No cold floor is read without a daily extremes series; the coldest month's mean nightly low named in its sentence is not one."} Not a measured survival limit for any plant in a pot.`, true, floor?.short, floor?.plain);
+    add('Warmth and air', 'Temperature', bits.join(' '), `${ex ? `NASA POWER daily minima and maxima over ${ex.years} years ${spotIn(input.outside)}${lapse}; ` : ''}CHELSA monthly means, ${ENV.replace(', CHELSA', '')}. ${ex ? 'The cold floor is the 1st-percentile night named in its sentence.' : "No cold floor is read without a daily extremes series; the coldest month's mean nightly low named in its sentence is not one."} Not a measured survival limit for any plant in a pot.`, true, floor?.short, floor?.plain);
     const rhs = m.map((x) => x.rh).filter((x): x is number => x != null);
     if (rhs.length) add('Warmth and air', 'Humidity', `Relative humidity at the habitat: ${Math.round(Math.min(...rhs)) === Math.round(Math.max(...rhs)) ? `${Math.round(Math.min(...rhs))}% all year` : `${Math.round(Math.min(...rhs))} to ${Math.round(Math.max(...rhs))}% across the year`} (monthly means, ${ENV}). A figure about the air, saying nothing about how the plant takes water.`, `CHELSA relative humidity, ${ENV.replace(', CHELSA', '')}.`, true);
   }

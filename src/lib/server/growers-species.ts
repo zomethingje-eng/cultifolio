@@ -64,6 +64,17 @@ export async function pageOfKey(platform: Platform, fetch: Fetch, key: string): 
   return card ? page(card) : null;
 }
 
+/** Round 442: the plant a list of reports is of, named by the reference with its everyday name. Null when it holds none or did not answer: the list is drawn all the same. */
+export async function plantOfKey(platform: Platform, fetch: Fetch, key: string): Promise<{ slug: string; name: string; common: string | null } | null> {
+  if (!isPageId(key)) return null;
+  try {
+    const card = await lookupOf(await corpusNow(platform, fetch), platform, fetch).species(key);
+    return card ? { slug: card.slug, name: card.name, common: card.common ?? null } : null;
+  } catch {
+    return null; // not read: the list is titled by the reports' own name, and has no link
+  }
+}
+
 /** The pages under these keys, each once (for the species pages a change of reports redraws). */
 export async function pagesOfKeys(platform: Platform, fetch: Fetch, keys: readonly string[]): Promise<SpeciesPage[]> {
   const out: SpeciesPage[] = [];

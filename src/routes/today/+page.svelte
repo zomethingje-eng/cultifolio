@@ -24,7 +24,7 @@
   import { rhythmWords, restWords, dayWords, addedWords, type Rhythm } from '$lib/ui/today-words';
   import { seasonOf, restReason } from '$core/season';
   import { frost } from '$lib/ui/frost.svelte';
-  import { tempUnit, rainUnit, tempN, rainN, ruleRain } from '$core/units';
+  import { temp, tempUnit, rainUnit, tempN, rainN, ruleRain } from '$core/units';
   import { onMount, tick } from 'svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import Today from '$lib/ui/Today.svelte';
@@ -64,6 +64,10 @@
   type Payload = { lat: number; lon: number; forecast: Forecast; alerts: Alert[]; alertsStatus: string; risk: { level: string; text: string }; attribution: string[] };
   let data = $state<Payload | null>(null);
   /** The forecast's nights still to come. Read when the page is drawn and as its forecast is read again, as the bar's are. */
+  /** Round 442: the forecast's highest day, and whether a plant's habitat is listed under it (FrostPlants reads the sheets on the device). */
+  const hottest = $derived(data?.forecast.days.filter((d) => d.date >= today && Number.isFinite(d.tmax)).reduce<{ date: string; tmax: number } | null>((b, d) => (b && b.tmax >= d.tmax ? b : d), null) ?? null);
+  let hot = $state(false);
+  const hotLine = $derived(hot && hottest ? ` Hottest ${temp(hottest.tmax, units.current, 1)} on ${new Date(`${hottest.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })}.` : '');
   const nightsAhead = $derived(data?.forecast.days.filter((d) => !lowIsOver(d, nowMs)) ?? []);
   let err = $state('');
   let busy = $state(false);
@@ -728,11 +732,11 @@
     {#if data}
       <!-- A one-line strip while the nights are clear, the full card when frost or cold is forecast; the nights fold under either (round sixty; the grower review, §4). -->
       {@const loud = data.risk.level !== 'none'}
-      {#if loud}<div class="risk card {data.risk.level}">{data.risk.text}</div>{/if}
+      {#if loud}<div class="risk card {data.risk.level}">{data.risk.text}{hotLine}</div>{/if}
       <details class="nights" class:strip={!loud} open={loud}>
         <!-- The folded strip says the alerts were not checked too, not only the nights inside it: a clear night's line with
              the NWS silent read as an all-clear until it was opened (round sixty-nine; triage-68 P1, R46-6). -->
-        <summary>{#if loud}The next {data.forecast.days.length} nights{:else}<span class="risk none">{data.risk.text}</span>{#if alertsUnchecked(data.alertsStatus)}<span class="unchecked">{' '}Alerts not checked.</span>{/if}{/if}</summary>
+        <summary>{#if loud}The next {data.forecast.days.length} nights{:else}<span class="risk none">{data.risk.text}{hotLine}</span>{#if alertsUnchecked(data.alertsStatus)}<span class="unchecked">{' '}Alerts not checked.</span>{/if}{/if}</summary>
         <!-- Reachable and scrollable by keyboard, and named (round fifty-eight; the accessibility review). -->
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <div class="scroll-x" tabindex="0" role="region" aria-label="Forecast nights">
@@ -757,7 +761,7 @@
         <p class="faint small">The forecast covers the next {data.forecast.hoursCovered} hours; a night at the end of it is partial. {data.attribution.join(' · ')}. Fetched {data.forecast.fetched.slice(0, 16).replace('T', ' ')} UTC for {data.lat}, {data.lon}.</p>
       </details>
       <!-- The nights still to come (round 410): in the morning after a frost it set the plants beside the night just gone, as the bar no longer does (round 403). -->
-      {#if !PAGE_IN_DEMO && nightsAhead.length}{@const lowest = nightsAhead.reduce((b, d) => (d.tmin < b.tmin ? d : b))}<FrostPlants low={lowest.tmin} date={lowest.date} />{/if}
+      {#if !PAGE_IN_DEMO && nightsAhead.length}{@const lowest = nightsAhead.reduce((b, d) => (d.tmin < b.tmin ? d : b))}<FrostPlants low={lowest.tmin} date={lowest.date} high={hottest?.tmax} highDate={hottest?.date} bind:hot />{/if}
     {/if}
     {#if site.current}
       <p class="small muted">Your location: {site.current.name ? site.current.name + ', ' : ''}{site.current.lat}, {site.current.lon} · <a href="/settings#site">change in Settings</a>.{#if watched.length}{' '}Watched spaces, each with its own forecast on its page: {#each watched as w, i}{i ? ', ' : ''}<a href="/places/{w.id}">{w.name}</a>{/each}.{/if}</p>

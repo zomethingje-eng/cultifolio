@@ -10,8 +10,8 @@
  * 4. A row with no name comes back with its line and what it holds; a row the same as an earlier one in every cell says
  *    which, and rows apart by their pot alone, which the key leaves out, are not the same.
  * 5. Each column's filled and blank cells are counted over the lines read.
- * 6. A line changed since an earlier import is left out until added; a date or source filled in since is such a change,
- *    and the exact line is taken before it; two plants of one name still explain one line each.
+ * 6. A line changed since an earlier import is left out until added; one with a date or source filled in since is not added
+ *    either, and is asked about since round 442, and the exact line is taken before it; two plants of one name still explain one line each.
  *
  * On af98cffc: 1 FAILED on the page (`File.text()` reads UTF-8 alone); 3 FAILED (`recordOf` gave a non-hybrid's parents
  * as null and `rowsFromSheet` only a problem line); 6 FAILED (`markChanged` left `drop` false).
@@ -107,7 +107,8 @@ describe('r393a 6: a line changed since is left out until it is added', () => {
   };
   it('a corrected note, a date filled in, and a new plant', () => {
     const got = again('species,acquired,source,notes\nCopiapoa cinerea,2024-05-01,Uhlig,one\nLithops lesliei,,Mesa,\n', 'species,acquired,source,notes\nCopiapoa cinerea,2024-05-01,Uhlig,one now two heads\nLithops lesliei,2023-03-02,Mesa,\nAloe vera,,Mesa,\n');
-    expect(got.map((r) => [r.name, !!r.changed, r.drop, r.changedFrom])).toEqual([['Copiapoa cinerea', true, true, '2024-0001'], ['Lithops lesliei', true, true, '2024-0002'], ['Aloe vera', false, false, undefined]]);
+    // Round 442: a line is left out by itself only where the plant's date and source are both the line's; the date filled in is asked about, and still not added.
+    expect(got.map((r) => [r.name, !!r.changed, !!r.nameOnly, r.drop, r.changedFrom])).toEqual([['Copiapoa cinerea', true, false, true, '2024-0001'], ['Lithops lesliei', false, true, true, '2024-0002'], ['Aloe vera', false, false, false, undefined]]);
     const p = passOf(got, 1); // a line left out takes no room in a pass
     expect([p.rows.length, p.later]).toEqual([3, 0]);
   });

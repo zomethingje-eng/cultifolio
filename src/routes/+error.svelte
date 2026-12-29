@@ -70,6 +70,8 @@
   <h1>{heading}</h1>
   {#if offlineNow}<p class="muted">No connection: this page was not kept on this device. <a href={page.url.pathname + page.url.search}>Try again</a> when you are back online.</p>
   {:else if message}<p class="muted">{message}</p>{/if}
+  <!-- Round 442: a fault that may pass (part of the page lost in an update) had no way on; loaded whole, so its parts are asked for again. -->
+  {#if page.status === 500 && !unreadable && !offlineNow}<p id="err-again"><a class="btn" href={page.url.pathname + page.url.search} data-sveltekit-reload>Open it again</a> <a href="/">The front page</a></p>{/if}
   {#if unreadable}
     <p>{onSpecies ? 'This species page' : 'This page'} could not be read just now: the stored data did not answer. That is not a statement that the page does not exist; <a href={page.url.pathname + page.url.search}>try again</a> in a moment.</p>
     <p><a href="/">The front page</a> · <a href="/plants">My plants</a></p>
@@ -126,6 +128,7 @@
 {/snippet}
 <style>
   .err { max-width: 60ch; padding-block: 2rem; }
+  #err-again { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
   .find { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
   .find label { flex-basis: 100%; font-weight: 600; }
   /* The site's search bar, not the browser's default box; it shrinks with the column rather than pushing the page sideways at a large text size (round fifty-nine). */

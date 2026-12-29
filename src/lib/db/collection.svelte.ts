@@ -1435,7 +1435,7 @@ class Collection {
     let n = 0;
     for (const id of plants) {
       if (!this.exists('accession', id) || this.isRemoved('accession', id)) continue;
-      for (const field of ['importKey', 'importKeyBare']) changes.push({ t: this.tick(), kind: 'accession', id, field, value: null });
+      for (const field of ['importKey', 'importKeyBare', ...(this.accession(id)?.importKeySame ? ['importKeySame'] : [])]) changes.push({ t: this.tick(), kind: 'accession', id, field, value: null });
       changes.push({ t: this.tick(), kind: 'accession', id, field: '_deleted', value: true });
       n++;
     }
@@ -2270,8 +2270,9 @@ class Collection {
   putWith(kind: Kind, id: string, fields: Record<string, unknown>, events: Array<Omit<PlantEvent, 'id'>>, also: Array<{ kind: Kind; id: string; fields: Record<string, unknown> }>, opts: { meta?: Record<string, unknown>; markLast?: string; requireMeta: MetaCondition[]; requireEmpty?: boolean }): Promise<PutResult>;
   async putWith(kind: Kind, id: string, fields: Record<string, unknown>, events: Array<Omit<PlantEvent, 'id'>> = [], also: Array<{ kind: Kind; id: string; fields: Record<string, unknown> }> = [], opts: { meta?: Record<string, unknown>; markLast?: string; requireMeta?: MetaCondition[]; requireEmpty?: boolean } = {}): Promise<PutResult | void> {
     if (!this.ready) await this.untilOpen(); // a write pressed while the collection is still opening waits for it (round seventy-four)
+    const said = this.acquireLines([{ kind, id, fields }, ...also], events);
     const changes = this.putChanges(kind, id, fields);
-    for (const o of also) {
+    for (const o of [...also, ...said.also]) {
       // A record removed in the same commit, as `remove` and `removeEvents` write it: `diff` passes over `_` fields, so
       // `{ _deleted: true }` is written here (round sixty-two; Archive's Undo in one commit, outside review A25).
       if (o.fields._deleted === true && Object.keys(o.fields).length === 1) {
@@ -2285,7 +2286,7 @@ class Collection {
       }
       changes.push(...this.putChanges(o.kind, o.id, o.fields));
     }
-    for (const e of events) {
+    for (const e of [...events, ...said.events]) {
       const eid = this.eventId();
       changes.push(...diff('event', eid, { ...e, id: eid } as unknown as Record<string, unknown>, undefined, this.tick));
     }
@@ -2300,6 +2301,36 @@ class Collection {
       throw e;
     }
     return { ok: true };
+  }
+  /**
+   * The log's "Acquired" line says the plant's own date and source, so a write of either says it again (round 442; the
+   * outside reviews of 29 December 2026): the plant's edit form did, and My plants' "Set" on many, a corrected sheet's
+   * update, an import's fill and the Undo of each left the old source in the log. By the form's rule: with a date; a
+   * plant filed with none gets its line with the day. A line the caller writes itself is the caller's, and a note that
+   * is not a source ("potted up from S-0004") stays.
+   */
+  private acquireLines(writes: Array<{ kind: Kind; id: string; fields: Record<string, unknown> }>, events: Array<Omit<PlantEvent, 'id'>>): { also: Array<{ kind: Kind; id: string; fields: Record<string, unknown> }>; events: Array<Omit<PlantEvent, 'id'>> } {
+    const out: ReturnType<typeof this.acquireLines> = { also: [], events: [] };
+    const own = new Set(writes.filter((w) => w.kind === 'event').map((w) => w.id));
+    for (const { kind, id, fields } of writes) {
+      if (kind !== 'accession' || !('sourceFrom' in fields || 'acquired' in fields)) continue;
+      const was = this.accession(id);
+      if (!was) continue;
+      const now = { acquired: was.acquired, sourceFrom: was.sourceFrom, ...fields } as Pick<Accession, 'acquired' | 'sourceFrom'>;
+      const d = now.acquired || null, src = (now.sourceFrom ?? '').trim();
+      if (!d || (d === (was.acquired || null) && src === (was.sourceFrom ?? '').trim())) continue;
+      const line = this.events(id).find((e) => e.t === 'acquire'), note = src ? `from ${src}` : null;
+      if (!line) { if (!was.acquired && !events.some((e) => e.acc === id && e.t === 'acquire')) out.events.push({ acc: id, d, t: 'acquire', note }); continue; }
+      if (own.has(line.id)) continue;
+      const keep = line.note != null && !line.note.startsWith('from ');
+      if (line.d !== d || (!keep && (line.note ?? null) !== note)) out.also.push({ kind: 'event', id: line.id, fields: keep ? { d } : { d, note } });
+    }
+    return out;
+  }
+  /** The "Acquired" line that came with a plant's day, for an Undo that takes the day back: null where the line says another day or another thing. */
+  acquireLineOf(id: string): string | null {
+    const day = this.accession(id)?.acquired, line = this.events(id).find((e) => e.t === 'acquire');
+    return day && line && line.d === day && (line.note == null || line.note.startsWith('from ')) ? line.id : null;
   }
   private putChanges(kind: Kind, id: string, fields: Record<string, unknown>): Change[] {
     const current = this.state.get(recKey(kind, id));

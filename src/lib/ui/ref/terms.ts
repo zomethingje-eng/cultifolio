@@ -22,11 +22,11 @@ export interface Term {
 }
 
 export const TERMS: Record<TermKey, Term> = {
-  coldFloor: { label: 'Cold floor', tip: 'The 1st-percentile night at a typical spot in the range, from NASA POWER, so one night in a hundred is colder.' },
+  coldFloor: { label: 'Cold floor', tip: 'The 1st-percentile night at a typical spot, from NASA POWER, so one night in a hundred is colder.' },
   dli: { label: 'DLI', tip: 'How much light a whole day brings, not how bright one moment is. Daily light integral: the light a day delivers, in moles of photosynthetically active photons per square metre. The habitat\'s is the open sky\'s, converted at 2.07\u00a0mol of PAR per MJ, and says nothing of the shade a plant grows in.' },
   cell: { label: 'Cell', tip: 'One square of the climate grid, 0.05° on a side: about 5.6\u00a0km north to south, and less east to west away from the equator.' },
   range: { label: 'Across the range', tip: 'Across every cell of the climate grid that holds the species\' wild records inside its range. A figure across the range is the median of those cells, with the 10th to 90th percentile span.' },
-  typicalSpot: { label: 'A typical spot in the range', tip: 'One cell whose coldest month\'s mean nightly low is close to the median across the range. The daily extremes, which need one weather series, are read there, and the page keeps it while it still fits.' },
+  typicalSpot: { label: 'A typical spot in the range', tip: 'One cell whose coldest month\'s mean nightly low is close to the median across the range. The daily extremes, which need one weather series, are read there, and the page keeps it while it still fits. On some pages it lies outside Kew\'s own words for the range, and the page says so.' },
   usda: {
     label: 'USDA zone',
     tip: 'How cold the coldest night of the year is, on average. Lower numbers are colder. In USDA\'s words: "The map is based on the average annual extreme minimum winter temperature, displayed as 10-degree F zones and 5-degree F half zones." The habitat\'s zone is worked out the same way from the yearly lowest nights at a typical spot.',

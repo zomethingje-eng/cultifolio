@@ -15,7 +15,7 @@
 import { droppedLabel, rankedWords, homTyped, mergedTyped, RANK_MARKERS, type Searchable } from '$core/search';
 import { words as nameWords } from '$core/postings';
 import { belowOwn } from '$core/shown-names';
-import { genusOf } from '$core/names';
+import { genusOf, slugify } from '$core/names';
 
 export interface SearchedAnswer {
   relaxed?: { query?: unknown; left?: unknown; retry?: unknown } | null;
@@ -137,14 +137,17 @@ export function olderNameOf(typed: string, hit: Searchable): string | null {
   // words, Dracaena trifasciata's "Snake Sansevieria" and its own epithet took "Sansevieria trifasciata", which is its
   // older name, so the row said nothing of it.
   for (const c of [hit.common, ...(hit.commons ?? []), ...(hit.spellings ?? [])]) if (c && begins(nameWords(c))) return null;
-  for (const n of olderNames) {
+  const found = olderNames.filter((n) => {
     const ws = nameWords(n).filter((w) => !RANK_MARKERS.has(w));
-    if (!ws.length || !begins(ws)) continue;
-    if (qs.length > 1 && !ws[0].startsWith(qs[0])) continue;
-    return n;
-  }
-  return null;
+    return ws.length > 0 && begins(ws) && (qs.length === 1 || ws[0].startsWith(qs[0]));
+  });
+  // Of several, the one with the plant's own epithet, whatever its ending (round 442; an outside review: "notocactus" labelled
+  // Parodia ottonis "Notocactus araneolarius", the first by the alphabet, where Notocactus ottonis is in the same list).
+  const epithet = (n: string) => stem(nameWords(n).filter((w) => !RANK_MARKERS.has(w))[1] ?? ''), its = epithet(hit.name);
+  return found.find((n) => nameWords(n).length === 2 && its && epithet(n) === its) ?? found[0] ?? null;
 }
+/** An epithet without the ending its genus's gender gives it: truncata, truncatus and truncatum are one. */
+const stem = (e: string): string => e.replace(/(?:us|um|is|er|a|e)$/, '');
 
 /**
  * A genus typed whole that every row was found by an older name of, and no row is in now (round 439; outside review of 28
@@ -173,6 +176,12 @@ export function olderGenusNote(typed: string, hits: readonly Searchable[]): stri
   if (!o) return null;
   const more = o.now.length - 3, few = o.now.slice(0, 3), last = more > 0 ? `${more} more` : few.length > 1 ? few.pop()! : '';
   return `${olderGenusLead(o, hits.length)}${few.join(', ')}${last ? ` and ${last}` : ''}.`;
+}
+
+/** The genus's own row where every plant found is in one genus now (round 442): what was meant by the older genus, one press away. */
+export function olderGenusRow(typed: string, hits: readonly Searchable[]): { label: string; sub: string; href: string } | null {
+  const o = hits.length > 1 ? olderGenusOf(typed, hits) : null;
+  return o?.now.length === 1 ? { label: o.now[0], sub: `the genus these plants are in now`, href: `/genus/${slugify(o.now[0])}` } : null;
 }
 
 /**

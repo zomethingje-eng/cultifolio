@@ -74,6 +74,29 @@ function genusAs(p: Prepared, word: string): string {
 export const GENUS_WORD = { least: 5, share: 0.5, ofWord: 0.15, ofMost: 1 / 3, grown: 0.5, rows: 3 } as const;
 export const generaNamed = (p: Prepared, text: string) => taxaNamed(p, text, p.genus);
 /**
+ * The other genera a word is the everyday name of, where it is a genus itself (round 442; an outside review: "geranium" gave the genus
+ * Geranium and nothing of Pelargonium, the geraniums of balconies). One is offered under the genus typed where `least` of its headlines or
+ * more end with the word, 15% of all that do, and those species are recorded in cultivation as often as the typed genus's own, or more:
+ * Pelargonium under "geranium" (16,642 to 3,600), Tropaeolum under "nasturtium", Symphyotrichum under "aster"; not Colchicum under "crocus".
+ */
+export function generaAlso(p: Prepared, text: string): Array<{ i: number; n: number; word: string }> {
+  const word = genusAs(p, text.toLowerCase().trim()), at = taxa(p).genera.indexOf(fold(word));
+  if (at < 0 || /\s/.test(word)) return [];
+  const ends = new Map<number, { n: number; grown: number }>(), tail = new RegExp(`(?:^|[\\s-])${word.replace(/[^\p{L}-]/gu, '')}$`, 'iu');
+  let all = 0;
+  for (let i = 0; i < p.t.n; i++) {
+    const c = p.t.common[i], g = p.genus[i];
+    if (!c || g < 0 || !tail.test(c) || notReally(c, word)) continue;
+    all++;
+    const x = ends.get(g) ?? { n: 0, grown: 0 };
+    ends.set(g, { n: x.n + 1, grown: x.grown + Math.max(0, p.t.grown[i]) });
+  }
+  const own = ends.get(at)?.grown ?? 0;
+  return [...ends].filter(([g, x]) => g !== at && x.n >= GENUS_WORD.least && x.n >= GENUS_WORD.ofWord * all && x.grown > 0 && x.grown >= own).sort((a, b) => b[1].grown - a[1].grown).slice(0, 1).map(([i, x]) => ({ i, n: x.n, word }));
+}
+/** "Mock orange" and "false indigo" are names of what is not one (round 442: "orange" led with Philadelphus, 15 of whose 27 are "… mock-orange"). */
+const notReally = (name: string, word: string): boolean => /(?:^|[\s-])(?:mock|false)[\s-]?$/i.test(name.slice(0, name.length - word.length));
+/**
  * Round 436: a family by its everyday word, by the same rule ("palm" ends 255 headlines of Arecaceae and offered nothing). Asked
  * only where the words are no genus's ("rose" ends more of Rosa's than of any family's), and only of the family most of those headlines are of.
  */
@@ -95,7 +118,7 @@ function taxaNamed(p: Prepared, text: string, of: ArrayLike<number>): Array<{ i:
       if (g < 0) continue;
       headed.set(g, (headed.get(g) ?? 0) + 1);
       const e = c.charCodeAt(c.length - 1), at = c.length - word.length;
-      if ((e !== z && e !== Z) || at < 0 || (at > 0 && !/[\s-]/.test(c[at - 1])) || c.slice(at).toLowerCase() !== word) continue;
+      if ((e !== z && e !== Z) || at < 0 || (at > 0 && !/[\s-]/.test(c[at - 1])) || c.slice(at).toLowerCase() !== word || notReally(c, word)) continue;
       all++;
       const x = ends.get(g) ?? { n: 0, grown: 0 };
       ends.set(g, { n: x.n + 1, grown: x.grown + Math.max(0, p.t.grown[i]) });
@@ -283,12 +306,13 @@ export function suggest(p: Prepared, q: string, max = MAX): Suggestion[] {
     const name = p.genera[i], family = w.genusFamily[i];
     out.push({ kind: 'genus', label: name, sci: name, sub: `genus${family ? ` · ${family}` : ''} · ${fmt(counts[i])} species, ${fmt(n)} of them named “… ${word}”`, href: `/genus/${slugify(name)}`, n: counts[i] });
   }
+  const also: Suggestion[] = genusExact && !exactPlace ? generaAlso(p, text).map(({ i, n, word }) => ({ kind: 'genus', label: p.genera[i], sci: p.genera[i], sub: `genus${w.genusFamily[i] ? ` · ${w.genusFamily[i]}` : ''} · ${fmt(counts[i])} species, ${fmt(n)} of them named “… ${word}”`, href: `/genus/${slugify(p.genera[i])}`, n: counts[i] })) : [];
   // Round 436: and the family, where they are the word of no one genus ("palm").
   if (!genusExact && !exactPlace && !out.length) for (const { i, n, word } of familyNamed(p, text)) {
     const name = p.t.families[i];
     out.push({ kind: 'family', label: name, sub: `family · ${fmt(famCount[i])} species, ${fmt(n)} of them named “… ${word}”`, href: `/family/${slugify(name)}`, n: famCount[i] });
   }
-  out.push(...(exactPlace && !genusExact ? [...placeOut, ...taxonRows] : [...taxonRows, ...placeOut]));
+  out.push(...(exactPlace && !genusExact ? [...placeOut, ...taxonRows] : [...taxonRows, ...also, ...placeOut]));
   if (genusExact) out.push(...kindOut);
   const seen = new Set<string>();
   return out.filter((s) => (seen.has(s.href) ? false : (seen.add(s.href), true))).slice(0, MAX);

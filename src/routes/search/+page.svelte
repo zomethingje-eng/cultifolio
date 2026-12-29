@@ -13,7 +13,7 @@
   import { slugify } from '$core/names';
   import { searchedSentence, narrowSentence, limitSentence, foundBy, olderNameOf, mergedOf, olderGenusOf, olderGenusLead } from '$lib/ui/ref/searched';
   import { everydayName } from '$core/search';
-  import { everydayHeading, everydayLeads, everydayWords, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, genusFirst, searchedWords, GENUS_OF_NAME } from '$lib/browse/everyday';
+  import { everydayHeading, everydayLeads, everydayWords, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, genusFirst, speciesFirst, searchedWords, GENUS_OF_NAME } from '$lib/browse/everyday';
   import { units } from '$lib/ui/units.svelte';
   import { addLeavesExample } from '$lib/ui/grow/example.svelte';
   let { data } = $props();
@@ -39,6 +39,8 @@
   /** What a row says in place of the figures: where it grows wild, where several plants share the name typed (round 431: an everyday name too); else its count under an everyday name. Empty: the figures. */
   const instead = (h: (typeof hits)[number]) => (leads.includes(h) ? (leads.length > 1 && nativeTo(h)) || everydayCount(h.grown) : everydayCountOf(everyday, as, h) || (sharing.includes(h) && nativeTo(h)) || '');
   const placeFirst = $derived(placeTyped(data.q, data.browse) || (leads.length === 1 && genusFirst(data.browse, hits))); // or its genus (round 436)
+  /** Round 442: the browse rows only begin with the letters typed and the first species has the word for a name ("corn"): they go under the species, as in the box. */
+  const browseLast = $derived(!lead && speciesFirst(data.q, data.browse, hits));
   // Round 311 (the owner's D52): the rows' habitat figures, their sources and the span of days the rows shown were read
   // (each row's `rd`, from its card or index entry); no line where no row shown has a habitat climate.
   const readLine = $derived(listReadLine(LIST_SOURCES, spanOf(hits.filter((h) => !instead(h)) as Array<{ climate?: string; rd?: unknown }>)));
@@ -65,6 +67,16 @@
   </section>
 {/snippet}
 
+{#snippet browseRows()}
+  {#if data.browse.length}
+    <section aria-labelledby="search-browse-h">
+      <h2 class="sec" id="search-browse-h">{everyday && onlyThatGenus(as, data.browse) ? GENUS_OF_NAME : sentence ? 'Places' : data.browse[0].near ? NEAREST : 'Browse'}</h2>
+      {#if sentence && unreadWords(sentence)}<p class="note" id="search-unread">{unreadWords(sentence)}</p>{/if}
+      <ul class="rows">{#each data.browse as r (r.href)}<li><a href={r.href}>{#if r.sci && r.label.includes(r.sci)}{r.label.slice(0, r.label.indexOf(r.sci))}<i>{r.sci}</i>{r.label.slice(r.label.indexOf(r.sci) + r.sci.length)}{:else}{r.label}{/if}</a>{#if r.sub}<span class="sub">{r.sub}</span>{/if}</li>{/each}</ul>
+    </section>
+  {/if}
+{/snippet}
+
 <div class="search-page">
   <h1 class="h1">{data.q ? `Search: “${data.q}”` : 'Search the reference'}</h1>
   <div class="box frontsearch"><SiteSearch id="search-again" size="large" value={data.q} label="Search again" /></div>
@@ -81,13 +93,7 @@
   <!-- Round 355 (Design's hand-off of 22 December 2026, stage 0): the species an everyday name means, under that name and
        before the genus of it, as the box lists them. A place spelt as typed keeps its row first, as in the box. -->
   {#if lead && !placeFirst}{@render everydayRows()}{/if}
-  {#if data.browse.length}
-    <section aria-labelledby="search-browse-h">
-      <h2 class="sec" id="search-browse-h">{everyday && onlyThatGenus(as, data.browse) ? GENUS_OF_NAME : sentence ? 'Places' : data.browse[0].near ? NEAREST : 'Browse'}</h2>
-      {#if sentence && unreadWords(sentence)}<p class="note" id="search-unread">{unreadWords(sentence)}</p>{/if}
-      <ul class="rows">{#each data.browse as r (r.href)}<li><a href={r.href}>{#if r.sci && r.label.includes(r.sci)}{r.label.slice(0, r.label.indexOf(r.sci))}<i>{r.sci}</i>{r.label.slice(r.label.indexOf(r.sci) + r.sci.length)}{:else}{r.label}{/if}</a>{#if r.sub}<span class="sub">{r.sub}</span>{/if}</li>{/each}</ul>
-    </section>
-  {/if}
+  {#if !browseLast}{@render browseRows()}{/if}
 
   {#if lead && placeFirst}{@render everydayRows()}{/if}
 
@@ -118,6 +124,7 @@
       {/if}
     </section>
   {/if}
+  {#if browseLast}{@render browseRows()}{/if}
 </div>
 
 <style>

@@ -117,6 +117,21 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 442,
+    date: '2026-12-29',
+    reader: 'An import asks about plants you typed in by hand, a light reading keeps its amount, and Today looks at hot days too.',
+    lines: [
+      'A space\'s light keeps its amount when you change its unit. Lux retyped with the same digits had stayed in the old unit: check a space where you did so.',
+      'An import asks before it takes two plants for one, keeps "Same plant", and holds an unfinished review on this device to resume. A new source or date reaches each plant\'s log.',
+      'Today sets the forecast\'s highest day beside the hottest day in 100 where your outside plants grow wild, as it does the lowest night.',
+      'Where a page says its cold is read outside Kew\'s words for the range, Compare and the year chart say it too.',
+      '"How we know" says "16 of the 41 wild spots in Kew\'s native range": all 41 are in range, and 16 gave the climate.',
+      'One plant\'s reports lead to its page. A report\'s draft says what your record has gained since, and you can leave any of it out.',
+      'A search for corn gives maize first, and one for geranium offers Pelargonium too.',
+      'A page that lost part of itself during an update tries up to three times to open.'
+    ]
+  },
+  {
     n: 441,
     date: '2026-12-29',
     reader: 'Rain on the high plain of the Andes, in Bolivia and Argentina, now says it reads high, because the rain gauges there catch less.',

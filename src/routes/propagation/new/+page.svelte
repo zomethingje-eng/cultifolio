@@ -303,7 +303,7 @@
         ...(mediumSet(medGroup) ? (({ medPot: _p, ...rest }) => rest)(toFlat(medGroup)) : {}),
         treatment: treatment.trim() || null,
         bottomHeatC: heat.c,
-        covered,
+        covered: covered || null, // round 442: a box left unticked writes nothing
         locationId,
         notes: notes.trim() || null
       });

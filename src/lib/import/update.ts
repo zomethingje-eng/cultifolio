@@ -471,14 +471,17 @@ export interface UpdateDone {
 const record = (id: string): Record<string, unknown> => JSON.parse(JSON.stringify(collection.accession(id) ?? {})) as Record<string, unknown>;
 const here = (id: string) => collection.exists('accession', id) && !collection.isRemoved('accession', id);
 /** A field of the record a grower's edit writes: not its identity, nor the stamp the app keeps beside the notes. */
-const kept = (k: string) => !k.startsWith('_') && k !== 'id' && k !== 'kind' && k !== 'notesBase';
+const kept = (k: string) => !k.startsWith('_') && k !== 'id' && k !== 'kind' && k !== 'notesBase' && k !== 'importKeySame';
 const stampsOf = (id: string): Stamps => Object.fromEntries(Object.keys(record(id)).filter(kept).map((f) => [f, collection.stampOf('accession', id, f)]));
 const sameStamps = (a: Stamps, b: Stamps) => Object.keys({ ...a, ...b }).every((f) => (a[f] ?? null) === (b[f] ?? null));
 const reason = (e: unknown) => collection.lastWriteError ?? (e instanceof Error ? e.message : String(e));
 const writeAll = async (writes: Array<{ id: string; fields: Record<string, unknown> }>) => {
   const [first, ...rest] = writes.map((w) => ({ kind: 'accession' as const, ...w }));
-  await collection.putWith(first.kind, first.id, first.fields, [], rest);
+  await collection.putWith(first.kind, first.id, first.fields, [], [...rest, ...dayless(writes)]);
 };
+/** The "Acquired" lines of plants whose day an Undo takes back: a plant filed with no day has none (round 442; `collection.putWith` writes it with the day). */
+const dayless = (writes: Array<{ id: string; fields: Record<string, unknown> }>) =>
+  writes.flatMap((w) => { const line = 'acquired' in w.fields && !w.fields.acquired ? collection.acquireLineOf(w.id) : null; return line ? [{ kind: 'event' as const, id: line, fields: { _deleted: true } }] : []; });
 const json = (v: unknown) => JSON.stringify(v ?? null);
 
 /** Writes the plan the review showed: the new spaces first, then every plant's fields in one commit, through the function the plant's own Edit saves with. */
@@ -593,7 +596,7 @@ export function undoImported(m: ImportMark, keep: readonly string[] = []): Promi
       // Its note goes with it: a line with the sheet's note is one the grower took off, and is not offered again (`laterOf`).
       gone.push({ kind: 'event', id: l.id, fields: { note: null } });
     }
-    const writes = [...plants, ...gone, ...gone.map((x) => ({ ...x, fields: { _deleted: true } }))];
+    const writes = [...plants, ...dayless(plants), ...gone, ...gone.map((x) => ({ ...x, fields: { _deleted: true } }))];
     if (writes.length) await collection.putWith(writes[0].kind, writes[0].id, writes[0].fields, [], writes.slice(1));
     const r = await collection.undoImport(m.plants.filter((x) => !stay.has(x)), m.places);
     return { ...r, filled: plants.length, dates: gone.length, left };

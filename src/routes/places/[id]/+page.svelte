@@ -1,7 +1,7 @@
 <script lang="ts">
   import PlantName from '$lib/ui/PlantName.svelte';
   import NotHere from '$lib/ui/grow/NotHere.svelte'; // round 177 (70.14): the way on when the space is not on this device
-  import { luxToPpfd } from '$climate/lens-spaces';
+  import { lightOf, heldAs, type LightHeld } from '$climate/lens-spaces';
   import Parked from '$lib/ui/Parked.svelte';
   import { units } from '$lib/ui/units.svelte';
   import { getForecast, forecastRefusal } from '$lib/weather/client';
@@ -14,7 +14,7 @@
   import { accNo, sowNo } from '$lib/db/types';
   import { goto, beforeNavigate } from '$app/navigation';
   import { backTo } from '$lib/ui/back';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { collection } from '$lib/db/open';
   import Opening from '$lib/db/Opening.svelte';
   import WaitingRecord from '$lib/ui/WaitingRecord.svelte';
@@ -56,7 +56,8 @@
     if (loc) setCrumb([{ label: 'Spaces', href: '/places' }, ...path.slice(0, -1).map((p) => ({ label: p.name, href: `/places/${p.id}` })), { label: loc.name }]);
     return () => setCrumb([]);
   });
-  const dli = $derived(cond.ppfd != null ? (cond.ppfd * (cond.lightHours ?? 12) * 3600) / 1e6 : null);
+  /** The day's light, only where the hours are set (round 442): 12 assumed made a DLI of a reading that has none, drawn as large as a measured one. */
+  const dli = $derived(cond.ppfd != null && cond.lightHours != null ? (cond.ppfd * cond.lightHours * 3600) / 1e6 : null);
   // The most recent watering of any plant here, and the longest wait among them, so "0 d ago" cannot stand for a place where two plants are at 35 d (round twenty-four, 12).
   const watering = $derived.by(() => { const ds = deep.map((a) => collection.lastWatered(a.id)); const dated = ds.filter((d): d is string => !!d).sort(); return { newest: dated.length ? dated[dated.length - 1] : null, oldest: dated.length ? dated[0] : null, never: ds.length - dated.length }; });
   const lastWater = $derived(watering.newest);
@@ -70,6 +71,23 @@
   let editing = $state(false);
   /** The light field's unit as typed (round 127): lux is turned to µmol/m²/s on save; what is stored is always µmol/m²/s. */
   let lightIn = $state<'umol' | 'lux'>('umol');
+  /**
+   * What the box's figure stands for, in µmol/m²/s, while its text is the one put there by the form (round 442): the
+   * figure as stored, or as typed before its unit was changed. Such a figure is saved as it is, not as the box rounded it.
+   */
+  let lightHeld: LightHeld | null = null;
+  /** The reading as the form opened: only another is written. */
+  let lightOpen: number | null = null;
+  function lightUnit(to: 'umol' | 'lux') {
+    if (to === lightIn) return;
+    const now = lightOf(f.ppfd, lightIn, lightHeld);
+    // A figure over what its unit can be was typed before its unit was chosen: 16000 is a reading in lux, kept as typed.
+    const over = lightIn === 'umol' && now != null && now > 3000;
+    lightIn = to;
+    lightHeld = over ? null : heldAs(now, to);
+    if (lightHeld) f.ppfd = lightHeld.text;
+    clearBad('ppfd');
+  }
   let f = $state<{ name: string; kind: LocationKind | string; parent: string | null; indoor: '' | 'yes' | 'no'; floorC: string; floorHeld: 'held' | 'bottoms' | 'room'; ppfd: string; lightHours: string; lat: string; lon: string; altM: string; waterDays: string; dryMonths: number[] | null; notes: string }>({ name: '', kind: '', parent: null, indoor: '', floorC: '', floorHeld: 'bottoms', ppfd: '', lightHours: '', lat: '', lon: '', altM: '', waterDays: '', dryMonths: null, notes: '' });
   /** Places this one could sit inside: everything but itself and what is under it. */
   const homes = $derived.by(() => {
@@ -79,11 +97,19 @@
   function startEdit() {
     if (!loc) return;
     lightIn = 'umol';
+    lightOpen = loc.ppfd ?? null;
+    lightHeld = heldAs(lightOpen, 'umol');
     f = { name: loc.name, kind: loc.type ?? '', parent: path.length > 1 ? path[path.length - 2].id : null, indoor: loc.indoor == null ? '' : loc.indoor ? 'yes' : 'no', floorC: loc.floorC == null ? '' : (units.current === 'us' ? +cToF(loc.floorC).toFixed(1) : +loc.floorC.toFixed(1)).toString(), floorHeld: loc.floorHeld ? 'held' : loc.floorRoom ? 'room' : 'bottoms', ppfd: loc.ppfd?.toString() ?? '', lightHours: loc.lightHours?.toString() ?? '', lat: loc.lat?.toString() ?? '', lon: loc.lon?.toString() ?? '', altM: loc.altM == null ? '' : (altFt ? Math.round(loc.altM / FT) : loc.altM).toString(), waterDays: loc.waterDays?.toString() ?? '', dryMonths: loc.dryMonths ? [...loc.dryMonths] : null, notes: loc.notes ?? '' };
     fOpen = { ...f, dryMonths: f.dryMonths ? f.dryMonths.join(',') : null };
     bad = {};
     formMsg = '';
     editing = true;
+  }
+  /** The Light card's "add hours" (round 442): the editor, at the hours. */
+  async function addHours() {
+    startEdit();
+    await tick();
+    document.getElementById('e-hours')?.focus();
   }
   /** The form as it opened: only what changed in it is written (round fifty-two, 4). */
   let fOpen: Record<string, unknown> = {};
@@ -167,9 +193,11 @@
     // "Bottoms out" is the unset reading too: a place that never said is not given `floorHeld: false` by an unrelated edit (round forty-nine, 2; round thirty-five, R1-6).
     // The place's fields and its new parent are one commit: a page closed between the two left a place edited but not moved (round fifty-one, 3).
     const moving = (f.parent ?? null) !== (loc?.parentId ?? null) || collection.needsHome(id);
-    const all: Record<string, unknown> = { name: f.name.trim() || loc?.name, type: f.kind || null, indoor: f.indoor === '' ? null : f.indoor === 'yes', floorC: (() => { const v = num(f.floorC); return v == null ? null : units.current === 'us' ? +fToC(v).toFixed(2) : v; })(), floorHeld: num(f.floorC) == null ? null : f.floorHeld === 'held' ? true : loc?.floorHeld ? false : (loc?.floorHeld ?? null), floorRoom: num(f.floorC) == null ? null : f.floorHeld === 'room' ? true : loc?.floorRoom ? false : (loc?.floorRoom ?? null), ppfd: (() => { const v = num(f.ppfd); return v == null || lightIn !== 'lux' ? v : luxToPpfd(v); })(), lightHours: num(f.lightHours), lat: num(f.lat), lon: num(f.lon), altM: alt, waterDays: num(f.waterDays), dryMonths: f.dryMonths ? [...f.dryMonths].sort((x, y) => x - y) : null, notes: f.notes.trim() || null };
+    const all: Record<string, unknown> = { name: f.name.trim() || loc?.name, type: f.kind || null, indoor: f.indoor === '' ? null : f.indoor === 'yes', floorC: (() => { const v = num(f.floorC); return v == null ? null : units.current === 'us' ? +fToC(v).toFixed(2) : v; })(), floorHeld: num(f.floorC) == null ? null : f.floorHeld === 'held' ? true : loc?.floorHeld ? false : (loc?.floorHeld ?? null), floorRoom: num(f.floorC) == null ? null : f.floorHeld === 'room' ? true : loc?.floorRoom ? false : (loc?.floorRoom ?? null), ppfd: lightOf(f.ppfd, lightIn, lightHeld), lightHours: num(f.lightHours), lat: num(f.lat), lon: num(f.lon), altM: alt, waterDays: num(f.waterDays), dryMonths: f.dryMonths ? [...f.dryMonths].sort((x, y) => x - y) : null, notes: f.notes.trim() || null };
     const asOpened = { ...f, dryMonths: f.dryMonths ? f.dryMonths.join(',') : null };
     const touched = new Set(Object.keys(asOpened).filter((k) => (asOpened as Record<string, unknown>)[k] !== fOpen[k]));
+    // The light by its value, not the box's text: the same digits in another unit are another figure, and a changed unit alone is none (round 442).
+    if (all.ppfd === lightOpen) touched.delete('ppfd'); else touched.add('ppfd');
     // Its kind changed and its figure not: the figure as it is held, not as the box rounded it (round 410).
     if (loc && !touched.has('floorC')) all.floorC = loc.floorC ?? null;
     const byForm: Record<string, string[]> = { name: ['name'], kind: ['type'], indoor: ['indoor'], floorC: ['floorC', 'floorHeld', 'floorRoom'], floorHeld: ['floorHeld', 'floorRoom', 'floorC'], ppfd: ['ppfd'], lightHours: ['lightHours'], lat: ['lat'], lon: ['lon'], altM: ['altM'], waterDays: ['waterDays'], dryMonths: ['dryMonths'], notes: ['notes'] };
@@ -314,7 +342,7 @@
   }
   const daysSince = (d: string | null) => (d ? daysBetween(d) : null);
   /** Nothing to show in the cards or the facts: no floor, light, watering, audit, rhythm or dry months, here or above (round fifty-nine: the sentence said so over a Watering row). */
-  const nothingRecorded = $derived(cond.floorC == null && dli == null && !lastWater && !lastAudit && !cond.waterDays && !cond.dryMonths?.length);
+  const nothingRecorded = $derived(cond.floorC == null && cond.ppfd == null && !lastWater && !lastAudit && !cond.waterDays && !cond.dryMonths?.length);
 
   /* ---- frost watch for outdoor / unheated places with coordinates ---- */
   type ForecastAnswer = { forecast: Forecast; alerts: Alert[]; alertsStatus?: 'ok' | 'none' | 'refused' | 'unanswered' | 'n/a'; risk: { level: string; text: string }; attribution: string[] };
@@ -418,9 +446,9 @@
       <!-- Round 260 (the UX hand-off's 94.8): no line of the rules under the name and no "held at" chip: the three tiles
            below say the coldest, the watering and the dry months once each. Lists of spaces keep their one-line summary. -->
       <p class="vern">{LOCATION_KINDS.find((k) => k.k === loc.type)?.label ?? 'Space'}{path.length > 1 ? ' inside ' + path.slice(0, -1).map((p) => p.name).join(' › ') : ''} · {plural(deep.length, 'growing plant')}{kids.length ? ` in ${plural(collection.subtree(id).length, 'space')}` : ''}{#if cond.indoor != null}{' · '}{cond.indoor ? 'indoors' : glass ? `under glass${cond.floorHeld ? '' : ', follows the weather'}` : 'outdoors'}{/if}</p>
-      {#if dli != null || (watchable && effectiveRisk) || (unseen && deep.length) || dueHere}
+      {#if cond.ppfd != null || (watchable && effectiveRisk) || (unseen && deep.length) || dueHere}
       <div class="pills">
-        {#if dli != null}<span class="pill w">DLI {dli.toFixed(0)}</span>{/if}
+        {#if dli != null}<span class="pill w">DLI {dli.toFixed(0)}</span>{:else if cond.ppfd != null}<span class="pill w">{cond.ppfd}&nbsp;µmol/m²/s</span>{/if}
         {#if watchable && effectiveRisk}<span class="pill {effectiveRisk.level === 'none' ? 'a' : effectiveRisk.level === 'cold' ? 'w' : 'b'}">{effectiveRisk.level === 'none' ? (alertsUnchecked ? 'forecast clear; alerts not checked' : alertsSeen ? 'frost: clear' : 'forecast clear') : effectiveRisk.level === 'cold' ? 'cold night coming' : effectiveRisk.level === 'floor' ? 'reaches its coldest' : effectiveRisk.level === 'warning' ? 'weather warning' : 'frost forecast'}</span>{/if}
         <!-- The due count where it is seen whatever is recorded: it was only in the Last watered card, absent until a first watering (round fifty-nine). -->
         {#if dueHere}<span class="pill w">{dueHere} due</span>{/if}
@@ -446,9 +474,9 @@
       <!-- A set-point and a bottoming-out figure read oppositely on a cold night: outside reaching a set-point is the heater's job; reaching a bottoming-out figure is the plants' (round forty, own). -->
       <label><span>That is</span><select id="e-floorkind" bind:value={f.floorHeld}><option value="bottoms">what it bottoms out at (unheated)</option><option value="held">held by a heater (its set-point)</option><option value="room">the room at night (no thermometer at the plant)</option></select></label>
       <div class="wide grp" id="e-grp-light"><h3>Light</h3><p class="small muted">At the plant: a phone's light-meter app reads lux at the leaf at midday; a grow light's sheet gives µmol/m²/s at a stated distance. A daylight reading is one moment's light, and the comparison reads it as held for the hours given. Light × hours gives this space's DLI, in mol/m²/day, which a plant's page sets beside its habitat's.</p></div>
-      <label><span>{#if lightIn === 'lux'}Light in lux{:else}<span style="text-transform: none">µ</span>mol/m²/s of light{/if}</span><input id="e-ppfd" type="text" inputmode="decimal" bind:value={f.ppfd} oninput={() => clearBad('ppfd')} aria-invalid={!!bad.ppfd} aria-describedby={bad.ppfd ? 'e-ppfd-bad' : 'e-ppfd-in'} />{#if bad.ppfd}<span class="bad small" id="e-ppfd-bad">{bad.ppfd}</span>{/if}</label>
+      <label><span>{#if lightIn === 'lux'}Light in lux{:else}<span style="text-transform: none">µ</span>mol/m²/s of light{/if}</span><input id="e-ppfd" type="text" inputmode="decimal" bind:value={f.ppfd} oninput={() => { lightHeld = null; clearBad('ppfd'); }} aria-invalid={!!bad.ppfd} aria-describedby={bad.ppfd ? 'e-ppfd-bad' : 'e-ppfd-in'} />{#if bad.ppfd}<span class="bad small" id="e-ppfd-bad">{bad.ppfd}</span>{/if}</label>
       <!-- A light meter's reading in lux, turned to µmol/m²/s as it is saved (round 127; SPECIES 20): × 0.0185, Apogee Instruments' factor for sunlight, daylight through glass taken as sunlight. -->
-      <label><span>Light typed in</span><select id="e-ppfd-unit" bind:value={lightIn} onchange={() => clearBad('ppfd')}><option value="umol">µmol/m²/s</option><option value="lux">lux (saved as µmol/m²/s × 0.0185)</option></select><span class="small muted" id="e-ppfd-in">{lightIn === 'lux' ? "A reading in lux is saved as µmol/m²/s: × 0.0185, Apogee Instruments' factor for sunlight, daylight through glass taken as sunlight." : ''}</span></label>
+      <label><span>Light typed in</span><select id="e-ppfd-unit" bind:value={() => lightIn, lightUnit}><option value="umol">µmol/m²/s</option><option value="lux">lux (saved as µmol/m²/s × 0.0185)</option></select><span class="small muted" id="e-ppfd-in">{lightIn === 'lux' ? "A reading in lux is saved as µmol/m²/s: × 0.0185, Apogee Instruments' factor for sunlight, daylight through glass taken as sunlight." : ''}</span></label>
       <label><span>Hours of light a day</span><input id="e-hours" type="text" inputmode="decimal" bind:value={f.lightHours} oninput={() => clearBad('lightHours')} aria-invalid={!!bad.lightHours} aria-describedby={bad.lightHours ? 'e-hours-bad' : undefined} />{#if bad.lightHours}<span class="bad small" id="e-hours-bad">{bad.lightHours}</span>{/if}</label>
       <div class="wide grp" id="e-grp-water"><h3>Watering</h3><p class="small muted">How often you water here in the growing months, and the months you keep it dry.</p></div>
       <!-- The grower's own watering rhythm, inherited by the places inside (round fifty-eight; the grower review): what "due" means here, and the months kept dry on purpose. -->
@@ -531,9 +559,9 @@
   </div>
   {#if dryClash.length}<p class="small" id="space-dry-grow">Growing, by the season set on its page, in months kept dry here: {#each dryClash.slice(0, 6) as x, i (x.a.id)}{i ? '; ' : ''}<a href={plantHref(x.a)}><span class="accno">{accNo(x.a)}</span> <PlantName plant={x.a} /></a> ({monthRuns(x.months)}){/each}{dryClash.length > 6 ? `; and ${dryClash.length - 6} more` : ''}.</p>{/if}
   {/if}
-  {#if dli != null || lastWater}
+  {#if cond.ppfd != null || lastWater}
   <div class="cards">
-    {#if dli != null}<div class="card"><div class="lab">Light</div><div class="val">{dli == null ? '–' : dli.toFixed(0)}<span class="u">{dli == null ? '' : '\u00a0DLI'}</span></div><div class="sub">{cond.ppfd == null ? 'not measured' : `${cond.ppfd}\u00a0µmol × ${cond.lightHours ?? 12}\u00a0h${cond.lightHours == null ? ' (assumed; no hours set)' : ''}${cond.from.ppfd && cond.from.ppfd !== loc.name ? ` · from ${cond.from.ppfd}` : ''}`}</div></div>{/if}
+    {#if cond.ppfd != null}<div class="card" id="light-card"><div class="lab">Light</div><div class="val">{dli == null ? cond.ppfd : dli.toFixed(0)}<span class="u">{dli == null ? '\u00a0µmol/m²/s' : '\u00a0DLI'}</span></div><div class="sub">{#if dli == null}The light at one moment{cond.from.ppfd && cond.from.ppfd !== loc.name ? `, from ${cond.from.ppfd}` : ''}. The day's light needs its hours: <button class="linkish" type="button" id="light-hours" onclick={addHours}>add hours</button>{:else}{cond.ppfd}&nbsp;µmol × {cond.lightHours}&nbsp;h{cond.from.ppfd && cond.from.ppfd !== loc.name ? ` · from ${cond.from.ppfd}` : ''}{/if}</div></div>{/if}
     {#if lastWater}<div class="card"><div class="lab">Last watered</div><div class="val">{@render ago(daysSince(lastWater))}</div><div class="sub">{lastWater ? `the most recently watered plant${watering.oldest === lastWater ? (deep.length > 1 && !watering.never ? ', and every plant here was watered that day' : '') : `; the longest waiting ${daysSince(watering.oldest)} d`}${watering.never ? `; ${watering.never} with no watering recorded` : ''}${dueHere ? `; ${dueHere} due` : ''}` : 'nothing recorded'}</div></div>{/if}
   </div>
   {/if}

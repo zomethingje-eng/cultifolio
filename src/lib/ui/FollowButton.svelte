@@ -16,8 +16,10 @@
     const t = collection.ready ? collection.taxon(slug) : undefined;
     return !!t?.followed;
   });
+  /** Round 442: a species you grow is on no wanted list (My plants leaves it out), so once you have a plant of it the button's place leads to it: "On your wanted list ✓" stood after "I have it now". */
+  const grown = $derived(collection.ready && !!collection.mySpecies.get(slug)?.grown);
   /** Followed and not grown: it is on the Wanted list at the foot of My plants, and the button says where (round sixty). */
-  const wanted = $derived(on && !(collection.ready && collection.mySpecies.get(slug)?.grown));
+  const wanted = $derived(on && !grown);
   let busy = $state(false);
   async function toggle() {
     if (!collection.ready || busy) return;
@@ -31,8 +33,13 @@
 </script>
 
 <!-- aria-disabled, not disabled: a disabled button drops keyboard focus to the page while it saves (round sixty-one; the accessibility review, 2). -->
-{#if !live}<a class="btn" href="/plants?want={encodeURIComponent(slug)}#wanted" title="Keep this species on your wanted list without a plant of it">Add to wanted</a>{:else}<button class="btn" type="button" aria-pressed={on} aria-disabled={!collection.ready || busy} title="Keep this species on your wanted list without a plant of it" onclick={toggle}>{on ? 'On your wanted list ✓' : 'Add to wanted'}</button>{/if}{#if wanted}<a class="wantedlink small hit" href="/plants#wanted">See the list ›</a>{/if}
+{#if !live}<a class="btn held" href="/plants?want={encodeURIComponent(slug)}#wanted" title="Keep this species on your wanted list without a plant of it"><span>Add to wanted</span></a>{:else if grown}<a class="btn held" href="/plants?q={encodeURIComponent(name)}"><span>In your plants</span></a>{:else}<button class="btn held" type="button" aria-pressed={on} aria-disabled={!collection.ready || busy} title="Keep this species on your wanted list without a plant of it" onclick={toggle}><span>{on ? 'On your wanted list ✓' : 'Add to wanted'}</span></button>{/if}{#if wanted}<a class="wantedlink small hit" href="/plants#wanted">See the list ›</a>{/if}
 
 <style>
+  /* The room of the wider of its first two labels from the first paint, so what stands beside it does not move when the collection opens. */
+  .held { display: inline-grid; align-items: center; justify-items: center; }
+  .held > span, .held::before, .held::after { grid-area: 1 / 1; }
+  .held::before { content: 'Add to wanted'; visibility: hidden; }
+  .held::after { content: 'In your plants'; visibility: hidden; }
   .wantedlink { margin-left: 8px; white-space: nowrap; display: inline-flex; align-items: center; min-height: var(--tap); }
 </style>

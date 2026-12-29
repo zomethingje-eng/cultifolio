@@ -107,7 +107,7 @@ describe('r359a 4: light', () => {
   it('the sheet: lux by the one factor, out of range refused; a reading is enough to save, and the hours are not made up', () => {
     expect(readPpfd('16000', 'lux').v).toBe(296);
     expect(readPpfd('10', 'lux')).toEqual({ v: null, bad: 'Light in lux is a figure from 28 to 160,000.' });
-    expect(readPpfd('28', 'lux').v).toBe(1);
+    expect(readPpfd('28', 'lux').v).toBe(0.5); // to a tenth since round 442; 1 before
     const f = { ...emptyForm(), ppfd: '16000' };
     const r = readForm('windowsill', f, 'metric');
     expect(r).toMatchObject({ ppfd: 296, hours: null, ready: true });

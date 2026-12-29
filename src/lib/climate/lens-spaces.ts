@@ -31,7 +31,21 @@ export const isLensView = (v: unknown): v is LensView => LENS_VIEWS.some((x) => 
 
 /** Apogee Instruments' factor from lux to µmol/m²/s for sunlight. */
 export const LUX_TO_PPFD = 0.0185;
-export const luxToPpfd = (lux: number): number => Math.round(lux * LUX_TO_PPFD);
+/** To the whole µmol/m²/s, and to a tenth under 100 (round 442): 185 lux is 3.4, and 3 was an eighth off. */
+export const luxToPpfd = (lux: number): number => { const v = lux * LUX_TO_PPFD; return v < 100 ? Math.round(v * 10) / 10 : Math.round(v); };
+/** The reading in lux that is saved as this, for a box whose unit is changed. */
+export const ppfdToLux = (ppfd: number): number => Math.round(ppfd / LUX_TO_PPFD);
+/** A figure a form put in its light box, with the reading it stands for: saved as that while its text is untouched (round 442). */
+export interface LightHeld { text: string; umol: number }
+export const heldAs = (umol: number | null, unit: 'umol' | 'lux'): LightHeld | null => (umol == null || !Number.isFinite(umol) ? null : { text: String(unit === 'lux' ? ppfdToLux(umol) : umol), umol });
+/** The light box read as µmol/m²/s: null when empty, NaN when it is not a number. */
+export function lightOf(text: string, unit: 'umol' | 'lux', held: LightHeld | null = null): number | null {
+  if (held && text === held.text) return held.umol;
+  const s = text.trim();
+  if (!s) return null;
+  const v = Number(s.replace(/^\+/, '').replace('−', '-'));
+  return unit === 'lux' && Number.isFinite(v) ? luxToPpfd(v) : v;
+}
 export const molADay = (ppfd: number, hours: number): number => (ppfd * hours * 3600) / 1e6;
 export const LAMP_HOURS = [12, 14, 16] as const;
 export const LAMP_SHARES = [0.25, 0.5, 0.75, 1] as const;

@@ -21,6 +21,8 @@ export interface SourceIn {
   wild: boolean;
   /** Round 436: the page says some of them may be of planted ones: tested against the range as any, and counted as spots. */
   planted?: boolean;
+  /** Round 442: the page's range note, of the spot the cold is read at or of a share of the records alone. */
+  outside?: 'spot' | 'records';
 }
 const n = (x: number) => x.toLocaleString('en-GB');
 const plural = (x: number, one: string, many = `${one}s`) => `${n(x)} ${x === 1 ? one : many}`;
@@ -127,5 +129,9 @@ export function howWeKnow(s: SourceIn, years: number | null): string {
   // Round 395: "127 of 824" where fewer than half of the records in range are kept (most are placed only roughly); "of nights" gives it the room, so the line is no taller.
   const all = s.occurrences.nOpenInRange + s.occurrences.nRestrictedInRange, few = !s.occurrences.part && c.records < all / 2;
   const recs = plural(few ? all : c.records, s.wild && !s.planted ? 'wild spot' : 'spot');
-  return `${few ? `${n(c.records)} of ` : ''}${recs}${s.wild ? ", inside Kew's native range" : ''}${c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}.${s.occurrences.part ? ` ${notesNotRead(s)}` : ''}${years ? ` Cold from ${years} years${few ? '' : ' of nights'} at one place.` : ''}${c.inPart ? ` ${IN_PART}` : s.occurrences.part === 'sample' ? ` ${ONE_IN_FORTY}` : ''}`;
+  // Round 442 (an outside review): "16 of 41 wild spots, inside Kew's native range" read as 16 inside and 25 outside it. All
+  // 41 are in range; the rest gave no climate, and the steps under each figure say why. On a page with the range note the areas
+  // are Kew's mapped ones, its words being narrower, and the line says where the cold is read.
+  const area = s.outside ? "Kew's mapped native areas" : "Kew's native range";
+  return `${few ? `${n(c.records)} of ${s.wild ? 'the ' : ''}` : ''}${recs}${s.wild ? `${few ? ' in' : ', inside'} ${area}` : ''}${c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}.${s.occurrences.part ? ` ${notesNotRead(s)}` : ''}${years ? ` Cold from ${years} years${few ? '' : ' of nights'}${s.outside === 'spot' ? " at one spot outside Kew's words for the range." : ' at one place.'}` : ''}${c.inPart ? ` ${IN_PART}` : s.occurrences.part === 'sample' ? ` ${ONE_IN_FORTY}` : ''}`;
 }

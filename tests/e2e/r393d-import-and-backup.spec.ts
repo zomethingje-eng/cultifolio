@@ -40,7 +40,8 @@ async function add(page: Page, button: string) {
 
 test('r393d 1 and 2: a sheet from Excel is read whole and said; corrected and run again, it adds nothing twice', async ({ page }) => {
   test.setTimeout(120_000);
-  const rows = (first: string) => `Name,Source,Pot,Shelf,Notes\n${NAMES[0]},Gärtnerei Müller,9 cm,A,${first}\n,Uhlig,,B,\n${NAMES[1]},Mesa,,,\n${NAMES[1]},Mesa,,,\n`;
+  // The corrected line has its date: since round 442 a line is left out by itself only where the date and the source are both the plant's.
+  const rows = (first: string) => `Name,Source,Pot,Shelf,Notes,Acquired\n${NAMES[0]},Gärtnerei Müller,9 cm,A,${first},2024-05-01\n,Uhlig,,B,,\n${NAMES[1]},Mesa,,,,\n${NAMES[1]},Mesa,,,,\n`;
   await sheet(page, rows(''), true);
   await expect(page.locator('#imp-encoding')).toContainText('read as Windows-1252');
   await expect(page.locator('#imp-encoding')).toContainText('Gärtnerei Müller');

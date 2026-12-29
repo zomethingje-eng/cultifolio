@@ -109,7 +109,8 @@ export function placeShown(place: string, native: Native): string {
   const some = (xs: string[], ys: (c: string) => boolean): string[] => { const x = xs.filter(ys); return x.length ? x : xs; };
   const in_ = [...new Set(some(some(all, (c) => province.includes(c)), (c) => own.has(c)))];
   if (!in_.some((c) => SMALL_DIVISIONS.has(c))) return place;
-  return in_.length === 1 && !all.every((c) => SMALL_DIVISIONS.has(c)) ? `${unitName(t.names.get(in_[0])!)}, ${country}` : country;
+  const unit = in_.length === 1 && !all.every((c) => SMALL_DIVISIONS.has(c)) ? unitName(t.names.get(in_[0])!) : country;
+  return keyOf(unit) === keyOf(country) ? country : `${unit}, ${country}`; // round 442: "Seychelles, Seychelles"
 }
 
 /** The native regions as a dossier holds them. */

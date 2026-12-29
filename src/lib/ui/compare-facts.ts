@@ -4,7 +4,7 @@
  * its record as the page reads it (`sixAnswers`), never worked out again here.
  */
 import type { Dossier } from '$dossier/schema';
-import { fewRecords } from '$core/few-records';
+import { fewRecords, wildSpots } from '$core/few-records';
 import { rainN, type Units } from '$core/units';
 import { sixPropsOf } from './ref/six-props';
 import { sixAnswers } from './ref/six-answers';
@@ -24,11 +24,11 @@ export function heightFact(d: D, u: Units): Fact {
 }
 
 /** How many records the habitat climate is read from, and in how many grid cells; under the page's line for few records it says so. */
-export function recordsFact(d: D): Fact {
+export function recordsFact(d: D, planted = false): Fact {
   const c = d.climate;
   if (c.status !== 'ok' || typeof c.records !== 'number' || typeof c.cells !== 'number') return null;
   const where = `${n(c.cells)} ${c.coarse ? 'area' : 'grid cell'}${c.cells === 1 ? '' : 's'}`;
-  return { v: `from ${n(c.records)} wild spot${c.records === 1 ? '' : 's'}`, note: `in ${where}${c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}${fewRecords(c) ? ' · few spots' : ''}` };
+  return { v: `from ${wildSpots(c.records, planted)}`, note: `in ${where}${c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}${fewRecords(c) ? ' · few spots' : ''}${planted ? ' · some may be of planted ones' : ''}` };
 }
 
 /** The rain chart's lines across, in millimetres, each a round figure in the reader's units; the last is at or over the wettest month. */

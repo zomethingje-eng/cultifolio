@@ -352,7 +352,7 @@
       // that went on, and Medium and Container were never saved again (round twenty-eight, 1).
       medium: f.medium.trim() || null, container: f.container.trim() || null,
       ...(({ medPot: _p, ...rest }) => rest)(toFlat(seMed)),
-      treatment: f.treatment.trim() || null, bottomHeatC: heat.c, covered: f.covered, locationId: f.locationId ?? null, notes: f.notes.trim() || null, notesBase: notesBaseStamp
+      treatment: f.treatment.trim() || null, bottomHeatC: heat.c, covered: f.covered || null, locationId: f.locationId ?? null, notes: f.notes.trim() || null, notesBase: notesBaseStamp
     });
     editing = false;
   }

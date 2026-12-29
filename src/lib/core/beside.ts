@@ -41,8 +41,10 @@ export interface BesideHabitat {
   seaLand?: number;
   /** Round 395: "from 3 records", where the climate rests on too few for a zone; said with its coldest night. */
   from?: string;
+  /** Round 442: the spot its cold is read at lies outside Kew's words for the range. */
+  outside?: true;
 }
-type Climate = { records?: number | null; planted?: boolean; landFraction?: number | null; alike?: Alike | null; months: ReadonlyArray<{ tmin: number; dli?: number }>; extremes?: { lows?: { t: ReadonlyArray<number | null> } | null } | null };
+type Climate = { records?: number | null; planted?: boolean; outside?: boolean; landFraction?: number | null; alike?: Alike | null; months: ReadonlyArray<{ tmin: number; dli?: number }>; extremes?: { lows?: { t: ReadonlyArray<number | null> } | null } | null };
 export function besideHabitat(c: Climate): BesideHabitat {
   const lows = c.extremes?.lows;
   const dli = c.months.map((m) => m.dli).filter((v): v is number => v != null);
@@ -53,7 +55,8 @@ export function besideHabitat(c: Climate): BesideHabitat {
     darkest: dli.length === 12 ? Math.min(...dli) : null,
     ...(c.alike ? { alike: c.alike } : {}),
     ...(isPartSea(c.landFraction) ? { seaLand: c.landFraction! } : {}),
-    ...(fromRecords(c.records) ? { from: fromRecords(c.records, c.planted) } : {})
+    ...(fromRecords(c.records) ? { from: fromRecords(c.records, c.planted) } : {}),
+    ...(c.outside ? { outside: true as const } : {})
   };
 }
 

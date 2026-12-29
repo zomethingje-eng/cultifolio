@@ -95,9 +95,10 @@ export interface ImportRow {
   /** The number of the plant here that such a line looks to be. */
   changedFrom?: string;
   /**
-   * A line that may be a plant an earlier import added, by its name alone (round 436; an outside review of 28 December
-   * 2026: a plant kept with no date and no source hid a second plant of its name, left out with "Nothing new to add").
-   * Shown beside that plant and not added until the grower says which it is.
+   * A line that may be a plant here, by its name and nothing that settles it (round 436; an outside review of 28 December
+   * 2026: a plant kept with no date and no source hid a second plant of its name, left out with "Nothing new to add";
+   * round 442: one agreeing in its source alone, and any beside a plant no import made). Shown beside that plant and not
+   * added until the grower says which it is.
    */
   nameOnly?: boolean;
   /** The id of that plant. */
@@ -537,7 +538,7 @@ export function markAlreadyImported(rows: ImportRow[], held: (no: string) => Arr
  * keys, dropped in an earlier pass, numbered as a plant here, and changed since. A plant found by another of a line's
  * keys is one this sheet still makes, so it explains no other line as changed.
  */
-export function markSheet(rows: ImportRow[], here: { has: HasKey; isHere?: (recordId: string) => boolean; dropped: ReadonlySet<string>; held: Parameters<typeof markAlreadyImported>[1]; plants: Parameters<typeof markChanged>[1] }): ImportRow[] {
+export function markSheet(rows: ImportRow[], here: { has: HasKey; isHere?: (recordId: string) => boolean; dropped: ReadonlySet<string>; held: Parameters<typeof markAlreadyImported>[1]; plants: Parameters<typeof markChanged>[1]; siteGiven?: (no: string) => boolean }): ImportRow[] {
   // A plant is found by the key it was filed under without the columns no field takes too (`importKeyBare`): a run of the
   // sheet that has lost such a column keys its line so (round seventy; triage-69 R7, R47-16).
   const bare = new Map<string, (typeof here.plants)[number]>();
@@ -548,7 +549,14 @@ export function markSheet(rows: ImportRow[], here: { has: HasKey; isHere?: (reco
   const has: HasKey = bare.size ? (k) => here.has(k) || (bare.get(k) as ReturnType<HasKey>) : here.has;
   const imported = markDroppedBefore(markImported(rows, has, here.isHere), here.dropped);
   const sheetKeys = new Set([...rows.flatMap((r) => r.importKeys ?? []), ...imported.flatMap((r) => r.matchedKeys ?? [])]);
-  return markChanged(markAlreadyImported(imported, here.held), here.plants, sheetKeys);
+  const numbered = markAlreadyImported(imported, here.held);
+  // The plants a line already answers to, by its number or its record id: no other line asks about them (round 442).
+  const claimed = new Set<unknown>();
+  for (const r of numbered) {
+    if (r.done && r.recordId) claimed.add(r.recordId);
+    if (r.already && r.number) for (const a of here.held(r.number.trim())) if (sameName(r, a) || a.importKey) claimed.add(a);
+  }
+  return markChanged(numbered, claimed.size ? here.plants.filter((a) => !claimed.has(a) && !claimed.has(a.id)) : here.plants, sheetKeys, here.siteGiven);
 }
 
 /** The line names the plant's species and cultivar, as the import files them. */
@@ -567,36 +575,67 @@ export const numberKey = (no: string): string => no.trim().toLowerCase().replace
  * a new key and it was offered again with no word. Each plant here explains one line at most.
  *
  * Left out until the grower adds it (round 393; the outside reviews of 24 December 2026): said and added all the same, a
- * corrected sheet of 30 plants made 33. A second plant of one name, bought on one day from one source, is common too, so
- * the line says which plant it looks to be and one press adds it. A line that gives a date or a source the plant holds
- * empty is such a line as well, taken after the exact ones: that is the correction most sheets get.
+ * corrected sheet of 30 plants made 33. The line says which plant it looks to be and one press adds it.
  *
- * Where neither the date nor the source is the same on both, the name is all there is (round 436): the line is
- * `nameOnly`, a question to the grower and not a line left out.
+ * Only where both the date and the source are given and are the same on both (round 442; the outside reviews of 29
+ * December 2026). Two seedlings of one club, neither dated, counted as one plant: where either is blank or missing the
+ * line is a question, `nameOnly`, which "All 30 are the same plants" answers at once for a corrected sheet. Round 436
+ * asked only where neither agreed.
+ *
+ * A plant no import made (typed in, from a batch, from the photo walk) is asked about too (round 442): a collector who
+ * had typed in two plants to try the site, then brought the sheet, had both twice, with no word. Nothing says it is the
+ * line, so it is always a question and never left out by itself. A line with a number of its own is asked about only
+ * beside such a plant whose number the site gave (`siteGiven`): a number the grower gave it and another in the sheet are
+ * two plants.
  */
-export function markChanged(rows: ImportRow[], plants: Array<{ id?: string; acc?: string | null; taxonName: string; cultivar?: string | null; acquired?: string | null; sourceFrom?: string | null; importKey?: string | null; importKeyBare?: string | null }>, sheetKeys: ReadonlySet<string>): ImportRow[] {
-  const free = plants.filter((a) => a.importKey && !sheetKeys.has(a.importKey) && !(a.importKeyBare && sheetKeys.has(a.importKeyBare)));
+type PlantHere = { id?: string; acc?: string | null; taxonName: string; cultivar?: string | null; acquired?: string | null; sourceFrom?: string | null; importKey?: string | null; importKeyBare?: string | null; importKeySame?: string[] | null };
+const foldCell = (s: string | null | undefined) => (s ?? '').trim().toLowerCase();
+/** A number as the site gives them, in the collection's scheme: "2026-0001", or its prefix. */
+export const siteNumber = (scheme: NumberingScheme) => {
+  const re = new RegExp(`^${scheme.mode === 'year' ? '\\d{4}' : (scheme.prefix ?? 'ACC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-\\d{${scheme.width},}$`, 'i');
+  return (no: string): boolean => re.test(no.trim());
+};
+export function markChanged(rows: ImportRow[], plants: PlantHere[], sheetKeys: ReadonlySet<string>, siteGiven: (no: string) => boolean = siteNumber({ mode: 'year', width: 4 })): ImportRow[] {
+  const free = plants.filter((a) => !(a.importKey && sheetKeys.has(a.importKey)) && !(a.importKeyBare && sheetKeys.has(a.importKeyBare)) && !a.importKeySame?.some((k) => sheetKeys.has(k)));
   if (!free.length) return rows;
+  const byName = new Map<string, number[]>();
+  const nameOf = (taxon: string, cv: string | null | undefined) => `${taxon.toLowerCase()}\n${(cv ?? '').toLowerCase()}`;
+  free.forEach((a, k) => { const n = nameOf(a.taxonName, a.cultivar); (byName.get(n) ?? byName.set(n, []).get(n)!).push(k); });
   const used = new Set<number>();
-  const fold = (s: string | null | undefined) => (s ?? '').trim().toLowerCase();
   const from = new Map<ImportRow, number>();
-  /** The plant's value is the line's, or (`filled`) the plant has none and the line now gives one. */
-  const agrees = (here: string | null | undefined, line: string | null | undefined, filled: boolean) => fold(here) === fold(line) || (filled && !fold(here));
-  for (const filled of [false, true]) for (const r of rows) {
-    if (from.has(r) || r.number?.trim() || r.done || r.partDone || r.already || r.droppedBefore) continue;
-    const i = free.findIndex((a, k) => !used.has(k) && sameName(r, a) && agrees(a.acquired, r.acquired, filled) && agrees(a.sourceFrom, r.source, filled));
-    if (i >= 0) { used.add(i); from.set(r, i); }
+  /** The plant's value is the line's, or (`filled`) the plant has none and the line gives one, or (`either`, beside a plant no import made) one of the two is blank. */
+  type How = 'same' | 'filled' | 'either';
+  const agrees = (here: string | null | undefined, line: string | null | undefined, how: How) => foldCell(here) === foldCell(line) || (how !== 'same' && !foldCell(here)) || (how === 'either' && !foldCell(line));
+  for (const how of ['same', 'filled', 'either'] as const) for (const r of rows) {
+    if (from.has(r) || r.done || r.partDone || r.already || r.droppedBefore) continue;
+    const no = r.number?.trim(), p = parseName(r.name);
+    const i = byName.get(nameOf(p.scientific, r.cultivar ?? p.cultivar))?.find((k) => {
+      const a = free[k];
+      if (used.has(k) || (how === 'either' && a.importKey) || (no && (a.importKey || !siteGiven(a.acc ?? '')))) return false;
+      return agrees(a.acquired, r.acquired, how) && agrees(a.sourceFrom, r.source, how);
+    });
+    if (i !== undefined) { used.add(i); from.set(r, i); }
   }
   return rows.map((r) => {
     const i = from.get(r);
     if (i === undefined) return r;
-    const a = free[i], no = a.acc ?? a.id;
-    const same = (x: string | null | undefined, y: string | null | undefined) => !!fold(x) && fold(x) === fold(y);
-    if (!same(a.acquired, r.acquired) && !same(a.sourceFrom, r.source)) return { ...r, nameOnly: true, drop: true, ...(no ? { changedFrom: no } : {}), ...(a.id ? { hereId: a.id } : {}) };
-    return { ...r, changed: true, drop: true, ...(no ? { changedFrom: no } : {}) };
+    const a = free[i], no = a.acc ?? a.id, c = inCommon(r, a);
+    if (a.importKey && c.date && c.source) return { ...r, changed: true, drop: true, ...(no ? { changedFrom: no } : {}) };
+    return { ...r, nameOnly: true, drop: true, ...(no ? { changedFrom: no } : {}), ...(a.id ? { hereId: a.id } : {}) };
   });
 }
-/** A line whose name alone is a plant's here, and the grower has not said which it is (round 436). */
+/** Whether the line and the plant give the same date, and the same source; blank on both is not the same. */
+export function inCommon(r: Pick<ImportRow, 'acquired' | 'source'>, a: Pick<PlantHere, 'acquired' | 'sourceFrom'>): { date: boolean; source: boolean } {
+  const same = (x: string | null | undefined, y: string | null | undefined) => !!foldCell(x) && foldCell(x) === foldCell(y);
+  return { date: same(a.acquired, r.acquired), source: same(a.sourceFrom, r.source) };
+}
+/** What such a line shares with the plant beside it, said over the two (round 442). */
+export function sharedWords(c: { date: boolean; source: boolean }): string {
+  if (c.date && c.source) return 'Same name, date and source as a plant no import made.';
+  if (c.date || c.source) return `Same name and ${c.date ? 'date' : 'source'}; no ${c.date ? 'source' : 'date'} to compare.`;
+  return 'Same name only: no date or source in common.';
+}
+/** A line that may be a plant here, and the grower has not said which it is (round 436). */
 export const undecided = (r: ImportRow): boolean => !!r.nameOnly && !r.decided;
 /** The lines among `keys` as the grower decided them: another plant is added, the same plant is left out. */
 export const decide = (rows: ImportRow[], keys: ReadonlySet<string>, as: 'new' | 'same'): ImportRow[] =>

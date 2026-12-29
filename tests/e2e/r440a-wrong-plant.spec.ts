@@ -38,7 +38,7 @@ test('r440a 1: the link opens the form with this photograph picked, and the desk
   const form = page.locator('#page-problem form');
   await expect(form).toBeInViewport();
   await expect(page.locator('#problem-part-photograph')).toBeChecked();
-  expect(idOf(await page.locator('.whichph img.phthumb').getAttribute('src'))).toBe(id); // the form lists them in the page's order, not the sheet's
+  expect(idOf(await page.locator('.whichph img.phthumb').getAttribute('src'))).toBe(id); // the photograph itself; that its number is the sheet's is r442c 5's
   expect(new URL(page.url()).pathname).toBe(PAGE);
   if (info.project.name !== 'chromium') return; // one server for every engine's run: one engine sends
   const what = `Another plant, sent ${Date.now()}.`;

@@ -116,7 +116,8 @@ export const kindTag = (r: Report) => (r.kind === 'loss' ? 'Loss report' : "Grow
 const mon = (m: string) => `${MON[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
 const monthsWords = (ms: readonly number[]) => ms.map((m) => MON[m - 1]).join(' ');
 
-/** Round 187 (65.1): a batch's germination, "23 of 40 up · first at day 14, last at day 25 · soaked · no bottom heat · covered". */
+/** Round 187 (65.1): a batch's germination, "23 of 40 up · first at day 14, last at day 25 · soaked · no bottom heat · covered".
+ *  Round 442: a box left unticked is not a grower saying "not covered" (rule 2), and the forms ask only for the tick: a report that holds `covered: false` says nothing of it. */
 export function germinationWords(r: Report): string | null {
   const g = r.germination;
   if (!g) return null;
@@ -125,7 +126,7 @@ export function germinationWords(r: Report): string | null {
     g.firstDay != null && g.lastDay != null && g.lastDay !== g.firstDay ? `first at day ${g.firstDay}, last at day ${g.lastDay}` : g.firstDay != null ? `first at day ${g.firstDay}` : '',
     g.treatment ?? '',
     g.bottomHeat == null ? '' : g.bottomHeat ? 'bottom heat' : 'no bottom heat',
-    g.covered == null ? '' : g.covered ? 'covered' : 'not covered'
+    g.covered ? 'covered' : ''
   ].filter(Boolean);
   return parts.length ? parts.join(' · ') : null;
 }

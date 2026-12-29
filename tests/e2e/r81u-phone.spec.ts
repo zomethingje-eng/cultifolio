@@ -159,7 +159,7 @@ test('r81u phone 5: under a finger in landscape, Follow, the search box, "Show a
   await expect(page.locator('#plants-q')).toBeVisible();
   expect((await page.locator('#plants-q').boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  const follow = (await page.getByRole('button', { name: /^Add to wanted/ }).boundingBox())!;
+  const follow = (await page.getByRole('link', { name: 'In your plants', exact: true }).boundingBox())!; // round 442: a species you grow has this in the place of "Add to wanted"
   expect(follow.width).toBeGreaterThanOrEqual(43.5);
   expect(follow.height).toBeGreaterThanOrEqual(43.5);
   // "Show all" is a link-like button: since round eighty-four (P8) it takes the finger's 44 px as an invisible margin,

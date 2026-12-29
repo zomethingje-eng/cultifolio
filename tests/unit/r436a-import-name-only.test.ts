@@ -2,8 +2,8 @@
  * Round 436, part A, 1 and 2 (three outside reviews of 28 December 2026): a line of a sheet that shares only its name
  * with a plant here. Proves:
  *
- * 1. Where neither the date nor the source is the same on both, the line is a question (`nameOnly`), with the plant it may
- *    be; one whose date or source agrees is left out as "changed since", as before.
+ * 1. Where the date and the source are not both the same on both, the line is a question (`nameOnly`), with the plant it may
+ *    be (until round 442 one whose date or source alone agreed was left out as "changed since").
  * 2. It is not added until answered, takes no room in a pass, and keeps its answer when the sheet is read again and when a
  *    stopped import is opened again; a line that a re-reading finds new is not left out by the old reading.
  * 3. The tick over the fills names the plants and what is done.
@@ -34,8 +34,8 @@ describe('r436a 1: the name alone is a question', () => {
   it('neither date nor source on either side', () => {
     expect(again('Name,Notes\nAloe vera,one\n', 'Name,Notes\nAloe vera,two\n').map((r) => [!!r.changed, !!r.nameOnly])).toEqual([[false, true]]);
   });
-  it('a date or a source in common is as it was', () => {
-    expect(again('Name,Acquired,Source,Notes\nAloe vera,2024-05-01,,one\nLithops lesliei,,Mesa,one\n', 'Name,Acquired,Source,Notes\nAloe vera,2024-05-01,Uhlig,two\nLithops lesliei,2023-03-02,Mesa,two\n').map((r) => [!!r.changed, !!r.nameOnly, r.drop])).toEqual([[true, false, true], [true, false, true]]);
+  it('a date or a source alone in common is asked about too (round 442; left out until then)', () => {
+    expect(again('Name,Acquired,Source,Notes\nAloe vera,2024-05-01,,one\nLithops lesliei,,Mesa,one\n', 'Name,Acquired,Source,Notes\nAloe vera,2024-05-01,Uhlig,two\nLithops lesliei,2023-03-02,Mesa,two\n').map((r) => [!!r.changed, !!r.nameOnly, r.drop])).toEqual([[false, true, true], [false, true, true]]);
   });
   it('a date that differs is another plant, with no question', () => {
     expect(again('Name,Acquired\nAloe vera,2024-05-01\n', 'Name,Acquired\nAloe vera,2024-06-01\n').map((r) => [!!r.changed, !!r.nameOnly, r.drop])).toEqual([[false, false, false]]);

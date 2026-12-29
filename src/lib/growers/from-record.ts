@@ -223,7 +223,7 @@ export function fromRecord(x: RecordInput): Report {
       ...(last != null && last >= 0 ? { lastDay: last } : {}),
       ...(x.batch.treatment?.trim() ? { treatment: x.batch.treatment.trim().slice(0, 60) } : {}),
       ...(x.batch.bottomHeatC != null ? { bottomHeat: x.batch.bottomHeatC > 0 } : {}),
-      ...(x.batch.covered != null ? { covered: !!x.batch.covered } : {})
+      ...(x.batch.covered ? { covered: true } : {}) // round 442: an unticked box says nothing
     };
     if (Object.keys(ge).length) r.germination = ge;
   }

@@ -12,7 +12,7 @@
   import { imgUrl } from '$core/img';
   import { PHOTO_SOURCE_WORDS, type ProblemPhoto } from '$lib/growers/problem-photo';
 
-  type PagePhoto = ProblemPhoto & { credit: string; thumb: string };
+  type PagePhoto = ProblemPhoto & { credit: string; thumb: string; /** Round 442: its number in the sheet it was told of from. */ n: number };
   let { slug, name, photos = [], tell = null }: { slug: string; name: string; photos?: PagePhoto[]; /** Round 440: a photograph the reader says is the wrong plant (PhotoSheet's link): the form opens with it picked. */ tell?: { src: string; id: string } | null } = $props();
   let pick = $state('');
   const PARTS = [['name', 'The name'], ['climate', 'The climate'], ['map', 'The map'], ['photograph', 'A photograph'], ['literature', 'The literature'], ['other', 'Something else']] as const;
@@ -28,13 +28,21 @@
   // Loaded on demand (round 218): $lib/growers/client and the grower's crypto leave the species page's first download.
   onMount(() => { void import('$lib/growers/client').then(({ postingOpen }) => postingOpen()).then((o) => { open = o.open; }); });
 
+  /** Round 442: once in a test's run (r440a 1, a phone) the form was drawn and stood off the screen after the sheet had closed; its closing
+   *  steps the history back, which is thought to have put the page where it was. Looked at twice after, and brought back only where the title is off the screen. */
+  const land = () => {
+    const b = document.getElementById('problem-h')?.getBoundingClientRect();
+    if (b && (b.top < 0 || b.bottom > innerHeight)) document.getElementById('page-problem')?.scrollIntoView();
+  };
   $effect(() => {
     const t = tell;
     if (!t) return;
+    const again = [250, 800].map((ms) => setTimeout(land, ms));
     untrack(() => {
       const i = photos.findIndex((p) => p.src === t.src && p.id === t.id);
       shown = true; sent = false; msg = ''; part = 'photograph'; pick = i < 0 ? '' : String(i);
     });
+    return () => again.forEach(clearTimeout);
   });
 
   async function show() {
@@ -78,10 +86,10 @@
             <label class="field"><span>Which photograph</span>
               <select id="problem-photo" bind:value={pick}>
                 <option value="">Not one in particular</option>
-                {#each photos as p, i (p.src + p.id)}<option value={String(i)}>{i + 1}. {p.credit} ({PHOTO_SOURCE_WORDS[p.src]})</option>{/each}
+                {#each photos as p, i (p.src + p.id)}<option value={String(i)}>{p.n}. {p.credit} ({PHOTO_SOURCE_WORDS[p.src]})</option>{/each}
               </select>
             </label>
-            {#if picked}<img class="phthumb" src={imgUrl(picked.thumb)} alt="The photograph chosen, number {Number(pick) + 1}" width="64" height="64" loading="lazy" />{/if}
+            {#if picked}<img class="phthumb" src={imgUrl(picked.thumb)} alt="The photograph chosen, number {picked.n}" width="64" height="64" loading="lazy" />{/if}
           </div>
         {/if}
         <label class="field"><span>What is wrong</span><textarea id="problem-what" rows="4" maxlength="500" bind:value={what} aria-describedby="problem-what-left"></textarea></label>
@@ -97,7 +105,7 @@
 {/if}
 
 <style>
-  .pageproblem { margin: 6px 0 0; }
+  .pageproblem { margin: 6px 0 0; scroll-margin-top: 64px; } /* round 442: clear of the row of sections, which hid the form's title */
   .pform { display: grid; gap: 10px; border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 12px 14px; max-width: 40rem; }
   .pform h3 { margin: 0; font-size: var(--fs-md, 1.1rem); }
   fieldset { border: 0; margin: 0; padding: 0; }

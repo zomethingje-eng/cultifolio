@@ -40,7 +40,7 @@ export const ARCH: Record<ArchKey, Archetype> = {
   orchid: { key: 'orchid', lab: 'Orchid', many: 'orchids' },
   // "Epiphyte", not "Other epiphyte": "an other epiphyte" was printed (round sixty; words 6).
   epiphyte: { key: 'epiphyte', lab: 'Epiphyte', many: 'epiphytes' },
-  moist: { key: 'moist', lab: 'Fern or moss', many: 'ferns and mosses' },
+  moist: { key: 'moist', lab: 'Fern', many: 'ferns' },
   carnivore: { key: 'carnivore', lab: 'Carnivorous plant', many: 'carnivorous plants' },
   geophyte: { key: 'geophyte', lab: 'Bulb, tuber or caudex', many: 'bulbs, tubers and caudiciforms' },
   temperate: { key: 'temperate', lab: 'Temperate garden plant', many: 'temperate garden plants' }

@@ -601,6 +601,9 @@
   }
   /** Round 440: the photograph a reader said is the wrong plant, for the form under the record. */
   let tell = $state.raw<{ src: string; id: string } | null>(null);
+  /** Round 442: in the order of the sheet it was told of from, so the form's number is the sheet's ("6 of 46"). */
+  let toldOf = $state.raw<typeof photos | null>(null);
+  const formPhotos = $derived(toldOf ? [...toldOf, ...photos.filter((p) => !toldOf!.includes(p))] : photos);
   let heroFailed = $state(false);
   // Round 156: the strip of small photographs under the name left the page (the pill on the lead and the Photographs section
   // hold them), and with it its wait for the lead (round eighty-six; `afterLead`).
@@ -659,7 +662,7 @@
   }
   // The site once loaded; before that (and on the server) the hemisphere cookie, so a southern grower never sees northern months first.
   const readerLat = $derived(readerLatOf(data.hemiLat));
-  const sheetIn = $derived({ readerLat, planted: !!data.food, records: d.climate.status === 'ok' ? d.climate.records : null, landFraction: d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, scientific: d.name.scientific, climateStatus: unchecked ? ('unchecked' as const) : d.climate.status, family: d.name.family, months: d.climate.status === 'ok' ? d.climate.months : null, p10: d.climate.status === 'ok' ? d.climate.p10 : null, p90: d.climate.status === 'ok' ? d.climate.p90 : null, annualP10: d.climate.status === 'ok' ? (d.climate.annualRain?.p10 ?? null) : null, annualP90: d.climate.status === 'ok' ? (d.climate.annualRain?.p90 ?? null) : null, annualP50: d.climate.status === 'ok' ? (d.climate.annualRain?.p50 ?? null) : null, gauges: rainHigh ? 'high' : null, extremes: d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, extremesStatus: d.climate.status === 'ok' ? d.climate.extremesStatus : null, extremesLapse: d.climate.status === 'ok' ? (d.climate.extremesLapse ?? null) : null, lat: habitatLatOf(d), units: u, kew: d.distribution.kew ?? null });
+  const sheetIn = $derived({ readerLat, planted: !!data.food, outside: data.outside === 'spot', records: d.climate.status === 'ok' ? d.climate.records : null, landFraction: d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, scientific: d.name.scientific, climateStatus: unchecked ? ('unchecked' as const) : d.climate.status, family: d.name.family, months: d.climate.status === 'ok' ? d.climate.months : null, p10: d.climate.status === 'ok' ? d.climate.p10 : null, p90: d.climate.status === 'ok' ? d.climate.p90 : null, annualP10: d.climate.status === 'ok' ? (d.climate.annualRain?.p10 ?? null) : null, annualP90: d.climate.status === 'ok' ? (d.climate.annualRain?.p90 ?? null) : null, annualP50: d.climate.status === 'ok' ? (d.climate.annualRain?.p50 ?? null) : null, gauges: rainHigh ? 'high' : null, extremes: d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, extremesStatus: d.climate.status === 'ok' ? d.climate.extremesStatus : null, extremesLapse: d.climate.status === 'ok' ? (d.climate.extremesLapse ?? null) : null, lat: habitatLatOf(d), units: u, kew: d.distribution.kew ?? null });
   const sheet = $derived(cultivationSheet(sheetIn));
   // Round 201 (the review hand-off's 81; decision 10): searches of the sites where growers write, chosen by rule from Kew's family and words and the native range.
   const writeSites = $derived(growersSites({ family: d.name.family, lifeform: d.distribution.kew?.lifeform, climate: d.distribution.kew?.climate, native: d.distribution.native }, d.name.scientific));
@@ -930,7 +933,7 @@
     try { localStorage.setItem('cultifolio.stanceSeen', '1'); } catch { /* it comes back on the next page */ }
     document.querySelector<HTMLElement>('#how-we-know .knowb, .hline .open')?.focus({ preventScroll: true });
   }
-  const source = $derived(d.climate.status === 'ok' ? { occurrences: d.occurrences, climate: { records: d.climate.records, cells: d.climate.cells, coarse, elevationRange: d.climate.elevationRange, hemispheres: d.climate.hemispheres, place: d.climate.place, chosen: chosenOf(d), alike: alikeOf(d), spanned: !!d.climate.alike, inPart: d.climate.readInPart }, wild: !!d.distribution.native.length && d.occurrences.rangeTested !== false && !cultigen, planted: !!data.food } : null);
+  const source = $derived(d.climate.status === 'ok' ? { occurrences: d.occurrences, climate: { records: d.climate.records, cells: d.climate.cells, coarse, elevationRange: d.climate.elevationRange, hemispheres: d.climate.hemispheres, place: d.climate.place, chosen: chosenOf(d), alike: alikeOf(d), spanned: !!d.climate.alike, inPart: d.climate.readInPart }, wild: !!d.distribution.native.length && d.occurrences.rangeTested !== false && !cultigen, planted: !!data.food, outside: data.outside } : null);
   /** Round 265 (item 8): Cultivation with no habitat climate and nothing else in it. */
   const cultQuiet = $derived(d.climate.status !== 'ok' && !sheet.arch && !gReports && !writeSites.length);
   /** FromGrowers' word on what it holds for this reader alone (round 270): their waiting report, or a plant of it. */
@@ -1320,7 +1323,7 @@
     {/if}
     <details class="figures" id="one-chart-fold">
       <summary>The year as one chart</summary>
-    <Late name="Climograph" props={() => ({ name: d.name.scientific, south: sheet.year?.south ?? null, shift: myShift, ask: askSide, own: ownMonths, climate: { areas: !!coarse, months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, cells: okClimate().cells, extremes: okClimate().extremes ?? null, lowNote: lowNoteOf({ ...okClimate(), planted }), rainNote: rainTail(rainHigh) } })} /><!-- named: round fifty-eight; the accessibility review; its calendar named, round sixty -->
+    <Late name="Climograph" props={() => ({ name: d.name.scientific, south: sheet.year?.south ?? null, shift: myShift, ask: askSide, own: ownMonths, climate: { areas: !!coarse, months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, cells: okClimate().cells, extremes: okClimate().extremes ?? null, lowNote: lowNoteOf({ ...okClimate(), planted }), outside: data.outside === 'spot', rainNote: rainTail(rainHigh) } })} /><!-- named: round fifty-eight; the accessibility review; its calendar named, round sixty -->
     </details>
     {#if glance}
       <!-- The year's reading by the rain and temperature rules, and the months of rain, in a fold (round 158). -->
@@ -1639,7 +1642,7 @@
   {#if photoGaps && photos.length}
     <p class="small muted">Photographs: {photoGaps.clause} when this page was built. What is shown came from the sources that answered.</p>
   {/if}
-  {#if shot}<shot.Sheet photos={shot.photos} at={shot.at} name={d.name.scientific} back={shot.back} ontell={deskOpen ? (p) => (tell = { src: p.src, id: p.id }) : undefined} onclose={() => (shot = null)} />{/if}
+  {#if shot}<shot.Sheet photos={shot.photos} at={shot.at} name={d.name.scientific} back={shot.back} ontell={deskOpen ? (p) => { toldOf = shot!.photos; tell = { src: p.src, id: p.id }; } : undefined} onclose={() => (shot = null)} />{/if}
   {#if lightbox != null && myPhotos.length}
     <!-- Round 208: asked when a photograph of your own is opened, not in the page's first download. -->
     {#await import('$lib/ui/Lightbox.svelte') then { default: Lightbox }}
@@ -1771,7 +1774,7 @@
     <p class="small"><button type="button" class="linkish" onclick={copyCite}>{citeCopied ? 'Copied' : 'Copy'}</button> · <a class="hit" href="/api/dossier/{d.key}">The page's data (JSON)</a></p>
     <!-- Round 265: "Report a problem" is loaded only once the desk is known to be open (it drew nothing before then, and its
          script left the page's first download to keep it under its ceiling). -->
-    {#if deskOpen}{#await import('$lib/ui/ref/PageProblem.svelte') then { default: PageProblem }}<PageProblem slug={d.slug} name={d.name.scientific} {tell} photos={photos.flatMap((p) => (p.src === 'user' ? [] : [{ src: p.src, id: p.id, credit: p.attribution, thumb: p.thumb }]))} />{/await}{/if}
+    {#if deskOpen}{#await import('$lib/ui/ref/PageProblem.svelte') then { default: PageProblem }}<PageProblem slug={d.slug} name={d.name.scientific} {tell} photos={formPhotos.flatMap((p, i) => (p.src === 'user' ? [] : [{ src: p.src, id: p.id, credit: p.attribution, thumb: p.thumb, n: i + 1 }]))} />{/await}{/if}
   </section>
   <Provenance dossier={d} datasets={data.datasets} />{#if data.askedHtml}<details class="asked" id="lists-asked"><summary>Lists asked for this page</summary>{@html data.askedHtml}</details>{/if}
   </Fold>

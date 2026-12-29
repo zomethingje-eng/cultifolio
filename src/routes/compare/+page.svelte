@@ -15,6 +15,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import { cultivationSheet, growingYear, CARD_ORDER, tiedMonths, monthNames, monthThere, extremesWhyTag } from '$core/sheet';
   import { fromRecords } from '$core/few-records';
+  import { spotIn, SPOT_OUTSIDE } from '$core/spot-words';
   import { lapseCause } from '$core/lapse';
   import { frostWording, isPartSea, readsWarm, readWarmIn, seaWarning } from '$core/extremes';
   import { compare } from '$lib/ui/compare.svelte';
@@ -53,7 +54,7 @@
   type Month = { tmax: number; tmin: number; precipMm: number; dli?: number };
   const col = (d: D) => {
     const cl = d.climate;
-    const ok = cl.status === 'ok';
+    const ok = cl.status === 'ok', { planted, outside } = data.notes?.[d.key] ?? { planted: false, outside: false };
     const year = cl.status === 'ok' ? growingYear(cl.months, habitatLatOf(d)) : null;
     const by = year && mine ? myMonthsShift(year.south, lat, year.shiftable) : 0;
     const m: Month[] | null = cl.status === 'ok' ? inMyMonths(cl.months, by) : null;
@@ -62,7 +63,7 @@
     // Every month that ties as printed, named (round sixty-one; visitor 5: Copiapoa humilis, 23 °C in January and February, read "Jan").
     const at = (f: (x: Month) => number, hi: boolean, fmt: (v: number) => string) => (m && cl.status === 'ok' ? monthThere(...([m, cl.months] as Month[][]).map((x) => monthNames(tiedMonths(x.map(f), hi, fmt), 'short')) as [string, string]) : '');
     const dlis = m ? m.map((x) => x.dli).filter((x): x is number => x != null) : [];
-    const sheet = cultivationSheet({ scientific: d.name.scientific, climateStatus: recordsUnchecked(d) ? 'unchecked' : cl.status, family: d.name.family, months: cl.status === 'ok' ? cl.months : null, p10: cl.status === 'ok' ? cl.p10 : null, p90: cl.status === 'ok' ? cl.p90 : null, annualP10: cl.status === 'ok' ? (cl.annualRain?.p10 ?? null) : null, annualP90: cl.status === 'ok' ? (cl.annualRain?.p90 ?? null) : null, annualP50: cl.status === 'ok' ? (cl.annualRain?.p50 ?? null) : null, extremes: cl.status === 'ok' ? (cl.extremes ?? null) : null, extremesStatus: cl.status === 'ok' ? cl.extremesStatus : null, extremesLapse: cl.status === 'ok' ? (cl.extremesLapse ?? null) : null, landFraction: cl.status === 'ok' ? (cl.landFraction ?? null) : null, lat: habitatLatOf(d), readerLat: mine ? lat : null, units: u, habitatCalendar: true });
+    const sheet = cultivationSheet({ planted, outside, scientific: d.name.scientific, climateStatus: recordsUnchecked(d) ? 'unchecked' : cl.status, family: d.name.family, months: cl.status === 'ok' ? cl.months : null, p10: cl.status === 'ok' ? cl.p10 : null, p90: cl.status === 'ok' ? cl.p90 : null, annualP10: cl.status === 'ok' ? (cl.annualRain?.p10 ?? null) : null, annualP90: cl.status === 'ok' ? (cl.annualRain?.p90 ?? null) : null, annualP50: cl.status === 'ok' ? (cl.annualRain?.p50 ?? null) : null, extremes: cl.status === 'ok' ? (cl.extremes ?? null) : null, extremesStatus: cl.status === 'ok' ? cl.extremesStatus : null, extremesLapse: cl.status === 'ok' ? (cl.extremesLapse ?? null) : null, landFraction: cl.status === 'ok' ? (cl.landFraction ?? null) : null, lat: habitatLatOf(d), readerLat: mine ? lat : null, units: u, habitatCalendar: true });
     const shown = d.photos.filter(showable); // a Commons photograph with no thumbnail is not shown (round sixty-two; outside review A35)
     const hero = heroOf(shown); // the species page's lead, by its one rule (round eighty-two; the independent review's 13)
     return {
@@ -73,7 +74,9 @@
       by,
       floor: sheet.floor,
       // Round 412: under a dozen records behind the climate, said under each figure it gives, as the coastal warning is.
-      few: cl.status === 'ok' ? fromRecords(cl.records) : '',
+      few: cl.status === 'ok' ? fromRecords(cl.records, planted) : '',
+      planted,
+      outside: outside && cl.status === 'ok' && !!cl.extremes,
       ex: cl.status === 'ok' ? (cl.extremes ?? null) : null,
       land: cl.status === 'ok' ? (cl.landFraction ?? null) : null,
       hot: m ? { v: m[hot].tmax, mo: at((x) => x.tmax, true, (v) => temp(v, u)) } : null,
@@ -200,7 +203,7 @@
   const ruleYear = (c: C) => (c.rainYr?.cells && c.sheet.year && rain(c.sheet.year.annualMm, u) !== rain(c.rainYr.mm, u) ? `. The rain rule uses ${rain(c.sheet.year.annualMm, u)}${c.sheet.year.high ? ' (reads high)' : ''}, the twelve monthly medians added up; the two need not agree` : '');
   const oneTotal = (t: string) => t.replace(/^Habitat rain .+? in the median year, w/, 'W').replace(/\((?:[^()]|\([^()]*\))+ in the median year\)/, `(one is named from ${ruleRain(120, u)} a year)`);
   const working = (key: (typeof PAIR_ROWS)[number]['key'], c: C): string => {
-    if (key === 'cold-typical') { const l = c.ex?.lows, yl = l ? yearLowsOf(l) : null; return l && yl ? `the lowest night of each year, averaged over ${yl.n} years, ${l.from} to ${l.from + l.t.length - 1}, at a typical spot in the range${isPartSea(c.land) ? `. ${seaWarning(c.land!).replace(/\.$/, '')}` : ''}` : ''; }
+    if (key === 'cold-typical') { const l = c.ex?.lows, yl = l ? yearLowsOf(l) : null; return l && yl ? `the lowest night of each year, averaged over ${yl.n} years, ${l.from} to ${l.from + l.t.length - 1}, ${spotIn(c.outside)}${isPartSea(c.land) ? `. ${seaWarning(c.land!).replace(/\.$/, '')}` : ''}` : ''; }
     if (key === 'cold-record') return c.ex ? `the lowest in ${c.ex.years} years, ${frostWording(c.ex, c.land)}` : '';
     if (key === 'warm-high') return c.hot ? `${c.hot.mo}, the month's mean daily high` : '';
     if (key === 'light') return c.dli ? 'mol/m²/day, lowest to highest month, under the open sky (CHELSA shortwave)' : '';
@@ -378,14 +381,14 @@
       {@const works = cols.map((c) => ({ c, t: working(r.key, c) })).filter((x) => x.t)}
       <div class="row pairrow {r.cls}" class:differs={differs[r.key]} role="row">
         <div class="rowlab" role="rowheader"><span class="rl">{r.label}</span> <span class="tail"><span class="src">· {r.src}</span>{#if differs[r.key]}<span class="dif">differs</span>{/if}{#if works.length}{' '}<details class="work"><summary class="hit">Working<span class="visually-hidden">: {r.label}</span></summary>{#each works as x (x.c.d.key)}<p><i>{x.c.d.name.scientific}</i>: {x.t}.</p>{/each}</details>{/if}</span>{@render notes(r.key === 'cold-typical' && pairCols.some((p) => spanOf(p?.alike)), !differs[r.key] && unmarked(r.key) ? readWarmIn(seaIn(r.key).n, seaIn(r.key).of, r.key === 'rain' ? 'high' : 'warm') : '', !differs[r.key] && !unmarked(r.key) && r.key === 'rain' && rainKinds.size > 1, r.key)}</div>
-        {#each pairCols as p, i (cols[i].d.key)}{@const v = p ? r.cell(p, u) : null}<div class="cell fig" class:out={leftOut(r.key, i)} role="cell">{#if v}<b>{v}</b>{#if r.key === 'cold-typical' && p?.coldIsMean}{@const s = spanOf(p.alike, p.coldTypical)}<span class="alk">{p.seaLand != null ? readsWarm(p.seaLand) : s ? spanText(s, p.coldTypical, u) : cardLine(p.alike, u)}</span>{:else if r.key === 'cold-record' && p?.seaLand != null}<span class="alk">{readsWarm(p.seaLand)}</span>{:else if r.key === 'rain' && p?.rainHigh}<span class="alk">{highCard(cols[i].d.climate as { gaugePlain?: true })}</span>{/if}{#if cols[i].few}<span class="alk few">{cols[i].few}</span>{/if}{:else}<span class="muted small">{p ? r.none : climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
+        {#each pairCols as p, i (cols[i].d.key)}{@const v = p ? r.cell(p, u) : null}<div class="cell fig" class:out={leftOut(r.key, i)} role="cell">{#if v}<b>{v}</b>{#if r.key === 'cold-typical' && p?.coldIsMean}{@const s = spanOf(p.alike, p.coldTypical)}<span class="alk">{p.seaLand != null ? readsWarm(p.seaLand) : s ? spanText(s, p.coldTypical, u) : cardLine(p.alike, u)}</span>{:else if r.key === 'cold-record' && p?.seaLand != null}<span class="alk">{readsWarm(p.seaLand)}</span>{:else if r.key === 'rain' && p?.rainHigh}<span class="alk">{highCard(cols[i].d.climate as { gaugePlain?: true })}</span>{/if}{#if cols[i].outside && r.key.startsWith('cold-')}<span class="alk out">{SPOT_OUTSIDE}</span>{/if}{#if cols[i].few}<span class="alk few">{cols[i].few}</span>{/if}{:else}<span class="muted small">{p ? r.none : climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
       </div>
     {/each}
     <!-- "not used", not "set aside": what it means (round fifty-eight; the accessibility review). -->
     <div class="row" class:differs={differs.cold} role="row">
       <!-- The figure's own name, as on the species page's glance row (round sixty-one; visitor 1). -->
       <div class="rowlab" role="rowheader">{coldKinds.has('mean') ? (coldKinds.has('night') ? 'Cold floor (1 night in 100), or coldest month, mean nightly low' : 'Coldest month, mean nightly low') : 'Cold floor (1 night in 100)'}{#if differs.cold}<span class="dif">differs</span>{/if}{@render notes(false, !differs.cold && unmarked('cold') ? readWarmIn(seaIn('cold').n, seaIn('cold').of) : '', !differs.cold && !unmarked('cold') && coldKinds.size > 1, 'cold')}</div>
-      {#each cols as c, i (c.d.key)}<div class="cell fig" class:out={leftOut('cold', i)} role="cell">{#if c.ex}<b>{temp(c.ex.minP01, u, 1)}</b><span>cold floor, 1 night in 100 colder at a typical spot in the range (NASA POWER)</span>{#if isPartSea(c.land)}<span class="alk">{readsWarm(c.land!)}</span>{/if}{#if c.few}<span class="alk few">{c.few}</span>{/if}{:else if c.cold}<b>{temp(c.cold.v, u, 1)}</b><span>coldest month's mean nightly low, {c.cold.mo} (CHELSA), not a floor; {extremesWhyTag(c.d.climate.status === 'ok' ? c.d.climate.extremesStatus : null, c.d.climate.status === 'ok' && c.d.climate.extremesLapse ? lapseCause({ months: c.d.climate.months, extremes: c.d.climate.extremesLapse }) : null, u)}</span>{#if c.few}<span class="alk few">{c.few}</span>{/if}{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
+      {#each cols as c, i (c.d.key)}<div class="cell fig" class:out={leftOut('cold', i)} role="cell">{#if c.ex}<b>{temp(c.ex.minP01, u, 1)}</b><span>cold floor, 1 night in 100 colder {spotIn(c.outside)} (NASA POWER)</span>{#if isPartSea(c.land)}<span class="alk">{readsWarm(c.land!)}</span>{/if}{#if c.few}<span class="alk few">{c.few}</span>{/if}{:else if c.cold}<b>{temp(c.cold.v, u, 1)}</b><span>coldest month's mean nightly low, {c.cold.mo} (CHELSA), not a floor; {extremesWhyTag(c.d.climate.status === 'ok' ? c.d.climate.extremesStatus : null, c.d.climate.status === 'ok' && c.d.climate.extremesLapse ? lapseCause({ months: c.d.climate.months, extremes: c.d.climate.extremesLapse }) : null, u)}</span>{#if c.few}<span class="alk few">{c.few}</span>{/if}{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
     </div>
     <!-- Round 396 (the outside review's C 29): how high, and from how many records. -->
     <div class="row factrow" role="row">
@@ -393,8 +396,8 @@
       {#each cols as c (c.d.key)}{@const f = heightFact(c.d, u)}<div class="cell fig" role="cell">{#if f}<b>{f.v}</b><span>{f.note}</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
     </div>
     <div class="row factrow" role="row">
-      <div class="rowlab" role="rowheader">Wild spots its climate is read from <span class="src">· GBIF</span></div>
-      {#each cols as c (c.d.key)}{@const f = recordsFact(c.d)}<div class="cell fig" role="cell">{#if f}<b>{f.v}</b><span>{f.note}</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
+      <div class="rowlab" role="rowheader">{cols.some((c) => c.planted) ? 'Spots' : 'Wild spots'} its climate is read from <span class="src">· GBIF</span></div>
+      {#each cols as c (c.d.key)}{@const f = recordsFact(c.d, c.planted)}<div class="cell fig" role="cell">{#if f}<b>{f.v}</b><span>{f.note}</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
     </div>
     <!-- Each species' own chart is on its page: in a column of this table it was too small to read at any width, labels of
          four pixels at 1280 (round fifty-nine; the interface review). One small link per column (round sixty; visitor 10). -->

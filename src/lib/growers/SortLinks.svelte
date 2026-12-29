@@ -4,11 +4,11 @@
    * a script and its address can be shared. The order in force is marked; the page's other parameters are kept.
    */
   import { SORTS, type SortBy } from './sort';
-  let { current, params = {}, id = 'sort-links', sorts = SORTS }: { current: SortBy; sorts?: typeof SORTS; params?: Record<string, string | null>; id?: string } = $props();
+  let { current, params = {}, id = 'sort-links', sorts = SORTS, usual = 'newest' }: { current: SortBy; /** Round 442: the order the page opens in, whose link names none. */ usual?: SortBy; sorts?: typeof SORTS; params?: Record<string, string | null>; id?: string } = $props();
   const href = (k: SortBy) => {
     const q = new URLSearchParams();
     for (const [a, b] of Object.entries(params)) if (b) q.set(a, b);
-    if (k !== 'newest') q.set('sort', k);
+    if (k !== usual) q.set('sort', k);
     const s = q.toString();
     return s ? `?${s}` : '?';
   };

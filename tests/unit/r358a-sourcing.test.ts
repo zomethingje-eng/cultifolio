@@ -40,7 +40,7 @@ describe('r358a: where a figure comes from', () => {
     expect(recordSteps(snake()).steps[0].s).toBe('GBIF');
   });
   it('3. the kept count, and a range not tested is not claimed', () => {
-    expect(howWeKnow(snake(), 44)).toBe("17 of 42 wild spots, inside Kew's native range. Cold from 44 years at one place.");
+    expect(howWeKnow(snake(), 44)).toBe("17 of the 42 wild spots in Kew's native range. Cold from 44 years at one place.");
     expect(howWeKnow(snake({}, {}, false), 44)).toBe('17 of 42 spots. Cold from 44 years at one place.');
     expect(recordSteps(snake({}, {}, false)).steps[1].s).not.toMatch(/native range/);
     expect(recordSteps(snake()).steps[1].s).toBe("Inside its native range (Kew's World Checklist), placed to within 10\u00a0km, and not noted as planted");
@@ -62,7 +62,7 @@ describe('r358a: where a figure comes from', () => {
     for (const s of [snake({ funnel: undefined, sample: undefined }), snake()]) for (const x of [...recordSteps(s).steps, ...placeSteps('ground', s, { spot: null })]) expect(x.s).not.toMatch(/\.$/);
   });
   it('5. no yearly lows: nothing is said of nights; records placed to 30 km say so', () => {
-    expect(howWeKnow(snake(), null)).toBe("17 of 42 wild spots, inside Kew's native range.");
+    expect(howWeKnow(snake(), null)).toBe("17 of the 42 wild spots in Kew's native range.");
     expect(howWeKnow(snake({}, { coarse: { km: 30 } }), null)).toMatch(/placed only to within 30\u00a0km/);
     const c = snake({ funnel: { read: 50, living: 0, introduced: 0, gardens: 0, defaults: 0, outside: 1, inRange: 49 } }, { coarse: { km: 30 } });
     expect(leftOut(c)!.map((x) => x.k)).toEqual(['outside', 'merged', 'unread']);

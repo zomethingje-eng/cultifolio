@@ -6,7 +6,7 @@
  * The line is never shorter than `WIDTH` units (°C, or mol/m²/day), so two figures a degree apart stand beside each other
  * and are not drawn at its two ends.
  */
-import { FLORA_WORDS, type BesideAt } from '$core/beside';
+import { FLORA_WORDS, type BesideAt, type BesideKind } from '$core/beside';
 
 const WIDTH = 20;
 /** Where each stands along the line, in per cent of it. */
@@ -19,15 +19,18 @@ export function besidePlaces(a: BesideAt): { yours: number; its: number; lo?: nu
 
 /**
  * The two marks' names under them (Design's reply 15): "your windowsill" and "its habitat", each kept within the line's own
- * width by its place along it. On one line where they stand clear of each other on the narrowest phone, else one above the other.
+ * width by its place along it. Round 442: beside a night the habitat's mark says which (`itsMark`). On one line where they stand clear of each other on the narrowest phone, else one above the other.
  */
-export function besideNames(yours: string, at: { yours: number; its: number }): { yours: string; its: string; stack: boolean; said: string } {
-  const its = 'its habitat', LINE = 242, wide = (s: string) => s.length * 6.7;
+export function besideNames(yours: string, at: { yours: number; its: number }, its = 'its habitat'): { yours: string; its: string; stack: boolean; said: string } {
+  const LINE = 242, wide = (s: string) => s.length * 6.7;
   const span = (x: number, s: string) => { const l = (x / 100) * (LINE - wide(s)); return [l, l + wide(s)] as const; };
   const a = span(at.yours, yours), b = span(at.its, its);
   const order = at.yours === at.its ? `${yours} and ${its} at the same point` : at.yours < at.its ? `${yours} at the left, ${its} at the right` : `${its} at the left, ${yours} at the right`;
   return { yours, its, stack: a[0] < b[1] + 8 && b[0] < a[1] + 8, said: `Two marks on one line: ${order}` };
 }
+
+/** Round 442 (an outside review): the habitat's mark is its coldest month's average night beside a room's night or a location's, and its average coldest night of the year beside a space's lowest; both read "its habitat". */
+export const itsMark = (k: BesideKind): string => (k === 'year' ? 'its coldest night' : k === 'night' || k === 'outdoors' ? 'its typical night' : 'its habitat');
 
 /** The words that point to the flora's quotation, a part of their own: a link to it (round 436). */
 const floraParts = (t: string): Array<{ t: string; k?: 'flora' }> => { const i = t.indexOf(FLORA_WORDS); return i < 0 ? [{ t }] : [{ t: t.slice(0, i) }, { t: FLORA_WORDS, k: 'flora' }, { t: t.slice(i + FLORA_WORDS.length) }]; };
