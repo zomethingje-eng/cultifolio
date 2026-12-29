@@ -127,7 +127,7 @@ export const ROUNDS: readonly Round[] = [
       'How it is made says what five rain gauges above 3,400 m in the Andes caught beside the rain the site gives there.',
       'A page that does not open says so in the site\'s own words, with a way to try again.'
     ],
-    figures: '264 pages gain the words on range. No figure changes.'
+    figures: 'No figure moves. The words on range are on 264 pages.'
   },
   {
     n: 437,

@@ -109,7 +109,9 @@ describe("6. Kew's area is read, shown, and the Poor Knights lily is never calle
   });
   it('the about page no longer has the Poor Knights lily as a case set right by the islands alone', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
-    expect(how).toContain("The page does not judge whether the spot lies in Kew's area: Kew's words name islands and districts no shape here draws.");
+    // Round 439: a page's spot is read against Kew's words now, by a rule, so the sentence that said it never was is gone.
+    expect(how).not.toContain('does not judge whether the spot lies');
+    expect(how).toContain("lies outside Kew's words for the range, the climate says so, by a rule made to miss");
     // Round 427: nor as an example.
     expect(how).not.toContain('Poor Knights');
   });
