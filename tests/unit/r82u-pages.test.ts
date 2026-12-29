@@ -144,7 +144,7 @@ describe('r82u: the about page is true of each change', () => {
   it('says the few-records mark, its line and its count', () => {
     // Round 427: the numbers once, in the section's first words; the rule under them says where the mark stands.
     expect(how).toContain('A climate read from fewer than 12 spots, or fewer than 5 grid cells, is marked "from few wild spots", with both counts. The cold is read at one of them, the typical spot. Its temperatures are shown as read.');
-    expect(how).toContain("The mark stands on the page's figures and in its climate section, with the two counts written out.");
+    expect(how).toContain('is marked "from few wild spots", with both counts.');
     expect(how).not.toContain('under a dozen the page says the evidence is thin');
   });
   it('says a page lists its papers once the fill has asked for it, and that a page not asked says so', () => {

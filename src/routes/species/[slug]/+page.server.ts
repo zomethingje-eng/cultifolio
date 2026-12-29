@@ -49,6 +49,7 @@ import { coldSectionDrawn } from '$lib/ui/ref/cold-words';
 import { redListView, redListHtml } from '$dossier/redlist';
 import { extinctInWild, wildExtinctWhy } from '$dossier/wild-extinct-fill';
 import { foodNote } from '$dossier/food-note';
+import { rangeNote } from '$dossier/range-words';
 import { GROWN_DAY } from '$lib/browse/sources';
 import { koppenOf } from '$dossier/koppen';
 import { yearRain } from '$climate/year-rain';
@@ -399,7 +400,8 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // Round 361: the cut points of the six figures, one small file of the corpus; without it (an index made before round 356,
   // or a read that failed) the page draws no bars and says nothing of them.
   const [speciesRead, genusRead, redList, lists, positions] = await Promise.all([speciesCards(platform, key), siblingKeys.size ? genusLive(platform, genus, [...siblingKeys] as string[]) : Promise.resolve({}), getRedList(platform, fetch, key, c), getLists(platform, fetch, key, c), d.climate.status === 'ok' ? product<Positions>(c, platform, fetch, POSITIONS_FILE).catch(() => null) : null]);
-  const food = foodNote(d.climate.status === 'ok', lists);
+  // Round 439: records outside Kew's words for the range; it says more than the food caution and stands in its place.
+  const outside = rangeNote(d), food = outside?.text ?? foodNote(d.climate.status === 'ok', lists);
   const places = saidPlaces(placesOf(positions, d), d.climate.status === 'ok' ? tooFewForZone(d.climate.records) : null, !!food);
   const growerCards = speciesRead?.cards ?? null;
   const g = guideForSpecies({ name: d.name.scientific, family: d.name.family ?? null });
@@ -465,6 +467,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     // Round 436: so its records are where it is recorded, not where it grows wild.
     ...(extinctInWild(redList?.entry) ? { wildGone: true as const } : {}),
     ...(food ? { food } : {}),
+    ...(outside ? { outside: outside.place ? ('spot' as const) : ('records' as const) } : {}),
     ...(spore ? { spore: true as const } : {}),
     ...(noFlowers ? { noFlowers: true as const } : {}),
     /** Round 395: how many the source counts in cultivation, a fact of The record; null where the index holds no
