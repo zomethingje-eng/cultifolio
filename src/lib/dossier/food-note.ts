@@ -2,7 +2,7 @@
  * Round 427 (the owner's choice of 27 December 2026, the reviewer's reply 131, 4): a plant grown as a food can be recorded where
  * it was planted, and its records are read as wild ones. Which plants: those GRIN Taxonomy gives a use of the class "human
  * food". GRIN records a use and not a history, so nothing is said of how long it has been grown. Long-grown garden plants can
- * have the same fault; no source the site holds marks them, and /about/how says so.
+ * have the same fault: since round 444 `grown-note.ts` marks those far more often seen planted than wild.
  *
  * Round 429 (reply 134): the caution is of the records and not of eating, so a page whose uses are not shown (GRIN holds a poison
  * class of the plant: the olive) has it too, in words that name no food and so cannot be read as saying the plant is safe. The

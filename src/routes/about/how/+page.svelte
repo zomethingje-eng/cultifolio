@@ -882,8 +882,8 @@
     <li id="few-lows">Where a low from fewer than 12 spots is printed with the count out of sight, it says "from 3 wild spots" after the figure.</li>
     <li id="sea-lows">A low read in a weather cell under 80% land is marked the same way. It says "reads warm" after the figure wherever it is printed away from its species' page. On that page it says so beside each cold figure, and so does Compare.</li>
     <li>A page with few spots shows where its typical cell is, beside the figures read there, and Kew's own words for where the plant grows, where Kew gives them.</li>
-    <li id="range-words">Where the place shown, or a tenth or more of the records, lies outside Kew's words for the range, the climate says so, by a rule made to miss and, for a few, by hand: “A to B” is all the land between, and words the rule cannot read are passed over. Compare and a plant's page say so too.</li>
-    <li id="food">Where GRIN Taxonomy gives a plant, or a subspecies or variety of it, a use as human food, the climate says that some records may be of planted or escaped plants. Long-grown garden plants can have the same fault, and no source we hold marks them.</li>
+    <li id="range-words">Where the place shown, or a tenth or more of the records, lies outside Kew's words for the range, the climate says so, by a rule made to miss and, for a few, by hand. “A to B” is all the land between. Compare and a plant's page say so too.</li>
+    <li id="food">Where GRIN Taxonomy gives a plant, or a subspecies or variety of it, a use as human food, the climate says some records may be of planted plants. So it does where iNaturalist counts 1,000 or more in cultivation, over five times the published wild records.</li>
   </ul>
   </details>
   <p class="tocback"><a href="#contents">Contents</a></p>

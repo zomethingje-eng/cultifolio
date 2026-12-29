@@ -54,10 +54,10 @@ describe('2. a food, by GRIN', () => {
   it('not of an animal food, a food additive, or a plant whose uses are not shown', () => {
     for (const g of ['animal food (fodder)', 'food additives (flavoring); invertebrate food', 36, 1, undefined]) expect(foodNote(true, lists(g))).toBeNull();
   });
-  it('/about/how gives the rule, and what no source marks', () => {
+  it('/about/how gives the rule, and round 444’s of the plants of gardens', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
     expect(how).toContain('id="food"');
-    expect(how).toContain('Long-grown garden plants can have the same fault, and no source we hold marks them.');
+    expect(how).toContain('So it does where iNaturalist counts 1,000 or more in cultivation, over five times the published wild records.');
   });
 });
 

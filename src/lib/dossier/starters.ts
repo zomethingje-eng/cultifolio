@@ -3,8 +3,8 @@
  * and 72.8). Pure, so the build, the Worker and the tests read one rule.
  *
  * A door is a list of Kew's families, named as growers name them, and opens the browse view of those families: a door is
- * never a group no source states (rule 3). "Succulent", "alpine" and "houseplant" are said by no source of the site, so no
- * door is one of them; a door that opens several families says so and names each.
+ * never a group no source states (rule 3). "Succulent" and "alpine" are said by no source of the site as a group; "houseplant"
+ * is Wikipedia's word for some (round 444: /houseplants, reached by the search), and no group of families. So no door is one of them; a door that opens several families says so and names each.
  *
  * "A few to start with": one species a day from each door, by a stated rule: of the door's species with an open
  * photograph and a counted observation in cultivation (required since round 351, never only sorted by), the seven most recorded in cultivation (iNaturalist's observations marked captive or cultivated, the index's

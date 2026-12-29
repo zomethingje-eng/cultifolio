@@ -120,7 +120,7 @@ if __name__=='__main__':
         pk.append((k,m))
     print('provinces',len(parhit),'left out as unclear',odd,'kept',len(pk))
 
-    HAND='''Alocasia hypoleuca|Alyssum montanum|Antirrhinum majus|Aphelandra crispata|Armoracia rusticana|Atractocarpus bracteatus|Bivinia jalbertii|Blepharis calcitrapa|Bonellia stenophylla|Colutea persica|Cynoglossum montanum|Diospyros flavocarpa|Epithema carnosum|Eucalyptus jucunda|Euphorbia adenopoda|Euphorbia fiherenensis|Eurya gnaphalocarpa|Fernandoa adenophylla|Habenaria pantlingiana|Hedera colchica|Iris willmottiana|Juglans regia|Limonium binervosum|Mandragora officinarum|Moringa oleifera|Narcissus × compressus|Nymphaea rubra|Persea bernardii|Pycnandra acuminata|Roystonea princeps|Sobralia powellii|Tillandsia extensa|Utricularia alpina'''.split('|')
+    HAND='''Alocasia hypoleuca|Alyssum montanum|Antirrhinum majus|Aphelandra crispata|Armoracia rusticana|Atractocarpus bracteatus|Bivinia jalbertii|Blepharis calcitrapa|Bonellia stenophylla|Colutea persica|Cynoglossum montanum|Diospyros flavocarpa|Epithema carnosum|Eucalyptus jucunda|Euphorbia adenopoda|Euphorbia fiherenensis|Eurya gnaphalocarpa|Fernandoa adenophylla|Habenaria pantlingiana|Hedera colchica|Juglans regia|Limonium binervosum|Mandragora officinarum|Moringa oleifera|Narcissus × compressus|Nymphaea rubra|Persea bernardii|Pycnandra acuminata|Roystonea princeps|Sobralia powellii|Tillandsia extensa|Utricularia alpina'''.split('|')
     def path(k,t): return any(' to ' in p and t[0] not in p for p in kw[k][0].split(', '))
     A={n:ALIAS.get(n.lower(),[n]) for n in box}
     allt=collections.defaultdict(list)
@@ -251,14 +251,20 @@ if __name__=='__main__':
         names=[fold(re.sub(r'^(?:'+D+r'(?: & )?)+ *','',x)) for x in re.split(r', | & ',re.search(r'\(([^)]*)\)',m)[1])]
         a=[q for x in names for q in prov.get((c,x),[])]
         return len(a)<8 or min(km(at,q) for q in a)<=100
-    hand=[h[0] for h in rare if idx[h[0]]['name'] in HAND]
+    # Round 444: read by hand and decided there, so the stretch test (BUF) does not take them back: every page 100 to 250 km from its drawn
+    # stretch was read against Kew's words (432), and these lie plainly in another part of the country than the part the words name. The
+    # snapdragon is the reviewer's (reply 140); Aspidistra elatior no rule can reach, "S. Japan" having its place in the middle third;
+    # the royal palm of round 439 is held here, since the rule let it go when the corpus grew.
+    FIRM='''Allium staticiforme|Allium tuberosum|Antirrhinum majus|Aphelandra crispata|Armoracia rusticana|Aspidistra elatior|Campanula herminii|Chionanthus pubescens|Cleome boliviensis|Collinsia heterophylla|Cynoglossum montanum|Echinopsis pachanoi|Habenaria pantlingiana|Hedera colchica|Heliconia pastazae|Lagunaria patersonia|Macrozamia lucida|Mertensia viridis|Narcissus × compressus|Persea bernardii|Phacelia campanularia|Phyllostachys aurea|Pilea cadierei|Prestoea decurrens|Romulea clusiana|Roystonea princeps|Sobralia powellii|Utricularia alpina'''.split('|')
+    firm=[k for k in sp if idx[k]['name'] in FIRM and sp[k]['at']]; print('read by hand, firm:',len(firm),'of',len(FIRM))
+    hand=[h[0] for h in rare if idx[h[0]]['name'] in HAND and h[0] not in firm]
     hole=[];spot={};was=collections.Counter();lost=[]
     for src,ks in(('by the rule',[x[0] for x in keep if not path(x[0],x[1])]),('by the province',[k for k,m in pk if 'Baja California' not in m]),('read by hand',hand)):
         for k in ks:
             w=kw[k][0]; at=sp[k]['at']
             pl,co=idx[k]['spot'].rsplit(', ',1)
             if any(fold(pl) in fold(b) for b in re.findall(r'\(([^)]*)\)',w)): was['its own province is named']+=1; continue
-            if idx[k]['name']=='Antirrhinum majus': spot[k]=src; continue  # named by the reviewer (reply 140): N. France, 109 km from the drawn area
+            if k in firm: continue
             if stretch_ok(w,at): was[src+': in a stretch']+=1; lost.append((idx[k]['name'],w,idx[k]['spot'],src,[area(p) and round(dist(area(p),at)) for p in pieces(w) if ispath(p)])); continue
             if src=='by the province':
                 br=dict(pk)[k]; c=pl_c=idx[k]['spot'].rsplit(', ',1)[1]
@@ -267,6 +273,7 @@ if __name__=='__main__':
                 if len(names)>1 and len(P)>=3 and dist(hull(np.array(P)),at)==0: was['inside the provinces named']+=1; hole.append((idx[k]['name'],w,idx[k]['spot'])); continue
             if src=='by the province' and near_named(idx[k]['spot'].rsplit(', ',1)[1],dict(pk)[k],at): was['province within 100 km']+=1; continue
             spot[k]=src
+    for k in firm: spot[k]='read by hand, firm'
     print('BUF',BUF,collections.Counter(spot.values()),dict(was))
 
     sh={}; cut=0; unread=0
