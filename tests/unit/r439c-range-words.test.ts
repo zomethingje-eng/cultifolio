@@ -7,7 +7,7 @@
  * 3. Every entry of the site's file is well formed and says something, and the snapdragon's holds of its own words and place.
  * 4. The page draws it in the food caution's place and in its stead, with its own rule linked, and the cold card's link says the place lies
  *    outside; for records alone the link keeps its words.
- * 5. How it is made says the rule, says what the five gauges of the high Andes read, and no longer says that no page is judged.
+ * 5. How it is made says the rule, says what the gauges of the high Andes read (round 441's words), and no longer says that no page is judged.
  *
  * On b2406c91: every one FAILED (no such module, note or line).
  */
@@ -77,7 +77,7 @@ describe('r439c: outside Kew’s words', () => {
   it('5: How it is made', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
     expect(how).toMatch(/id="range-words">Where the place shown, or a tenth or more of the records, lies outside Kew's words for the range, the climate says so, by a rule made to miss and, for a few, by hand/);
-    expect(how).toMatch(/id="rain-andes">On the high plain of Bolivia and north-west Argentina, above about 3,400&nbsp;m, five gauges read by us caught between half and two thirds of the rain CHELSA gives there\./);
+    expect(how).toMatch(/id="rain-andes">The high plain runs on into Bolivia and north-west Argentina\. All 35 gauges read on it,/);
     expect(how).not.toContain("does not judge whether the spot lies in Kew's area");
   });
 });

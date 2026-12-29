@@ -331,6 +331,8 @@ export const Climate = v.variant('status', [
     gauges: v.optional(v.literal('high')),
     /** How many of the cells lie in the stretch of that strip where no gauge stands, where the mark rests on them. */
     gaugeGap: v.optional(v.number()),
+    /** Round 441: the mark rests on the high plain, Chile's strip and the plain over its border counted together. */
+    gaugePlain: v.optional(v.literal(true)),
     extremes: v.optional(Extremes),
     /**
      * The daily extremes read at a POWER cell that is mostly sea (`landFraction` under a half): set aside here by the

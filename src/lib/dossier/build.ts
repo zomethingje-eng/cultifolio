@@ -22,7 +22,7 @@ import * as wm from './sources/wikimedia';
 import * as commons from './sources/commons';
 import { LITERATURE_OFF } from './sources/openalex';
 import { tdwgCode, tdwgLabel, TDWG3 } from './tdwg';
-import { GAUGE_REGION, GAUGE_REACH } from '../climate/rain-gauges';
+import { GAUGE_REGION, GAUGE_REACH, PLAIN } from '../climate/rain-gauges';
 import { licenceTag, isOpen, licenceLabel } from '$core/licence';
 import { slugify, parseName } from '$core/names';
 import { gbifView, headWithKew, kewAskedWords } from './kew-heading';
@@ -69,6 +69,8 @@ export interface EnvelopeOptions {
   onUsed?: (cells: string[], cellOf: (lat: number, lon: number) => string) => void;
   /** Round 414 (`$climate/rain-gauges`): whether a cell's centre lies in the region whose rain the stations speak of. Without it nothing is said of gauges. */
   gaugeLand?: (lat: number, lon: number) => boolean;
+  /** Round 441: the same of the regions the high plain lies in over Chile's border. Asked only where the ecoregion map is there. */
+  gaugePlainLand?: (lat: number, lon: number) => boolean;
   /** Round 372 (`$climate/kept-spot`): the spot the page has, kept while it still fits. */
   keep?: KeptSpot;
   /** Round 374: read the page at `keep` even where its nights are far from the middle, as the count of the built pages must; no build sets it. */
@@ -264,7 +266,7 @@ export function drawnLandOf(native: ReadonlyArray<{ code?: string }>, regions?: 
 }
 
 /** Round 414: the region the stations beside CHELSA's rain stand in, asked of the map's own shapes. */
-export const gaugeLandOf = (regions?: RegionTester): EnvelopeOptions => (regions?.hasShape?.(GAUGE_REGION) ? { gaugeLand: (lat, lon) => regions.reach(lat, lon, GAUGE_REGION, GAUGE_REACH) <= GAUGE_REACH } : {});
+export const gaugeLandOf = (regions?: RegionTester): EnvelopeOptions => (regions?.hasShape?.(GAUGE_REGION) ? { gaugeLand: (lat, lon) => regions.reach(lat, lon, GAUGE_REGION, GAUGE_REACH) <= GAUGE_REACH, gaugePlainLand: (lat, lon) => PLAIN.regions.some((r) => regions.hasShape(r) && regions.reach(lat, lon, r, GAUGE_REACH) <= GAUGE_REACH) } : {});
 
 /**
  * The climate's reason where Kew gives the range only as a region wider than TDWG's level-3 units (round eighty-six; the

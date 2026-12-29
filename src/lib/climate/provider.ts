@@ -377,8 +377,9 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
       const ecoregions = o.ecoregions ? { ...tallyEcoregions(used.map((c) => c.id), o.ecoregions), map: o.ecoregions.label } : undefined;
       // Round 301: the same cells to the maps' fill (`ground.ts`), with the rule that places a point on them.
       opts?.onUsed?.(used.map((c) => c.id), (lat, lon) => cellOf(h, lat, lon).id);
-      // Round 414: what the rain gauges of northern Chile say of CHELSA's rain where the cells lie among them.
-      const gauges = opts?.gaugeLand ? gaugesOf(used, opts.gaugeLand) : null;
+      // Round 414: what the rain gauges of northern Chile say of CHELSA's rain where the cells lie among them; round 441: with those of the high plain over the border.
+      const eco = o.ecoregions, ecoregionOf = (id: string) => { const [row, col] = id.split(':').map(Number); return eco!.at(row, col); };
+      const gauges = opts?.gaugeLand ? gaugesOf(used, opts.gaugeLand, opts.gaugePlainLand && eco ? { inRegions: opts.gaugePlainLand, ecoregion: ecoregionOf, yearMm: annualRain.p50 } : undefined) : null;
       return { status: 'ok', cells: used.length, records, cell: typical.id, ...(chosen ? { chosen } : {}), ...(span ? { alike: span } : {}), ...(points.some((p) => p[2]) ? { admitted, ...(edge.length ? { edge } : {}) } : {}), at: { lat: +typical.lat.toFixed(3), lon: +typical.lon.toFixed(3) }, months, p10, p90, annualRain, extremes, extremesStatus, ...(hemispheres ? { hemispheres } : {}), ...(sea ? { seaCells: sea } : {}), landFraction: r2(landFraction), ...spreadOf(used), ...gauges, ...(ecoregions ? { ecoregions } : {}), src };
     },
     async coarse(points): Promise<Climate> {

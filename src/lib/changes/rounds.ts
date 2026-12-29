@@ -117,6 +117,25 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 441,
+    date: '2026-12-29',
+    reader: 'Rain on the high plain of the Andes, in Bolivia and Argentina, now says it reads high, because the rain gauges there catch less.',
+    lines: [
+      'At all 35 rain gauges read on the high plain of Chile, Bolivia and Argentina, CHELSA gives more rain than the gauge caught, 1.4 to 5 times as much.',
+      'Species with half or more of their cells there say "reads high" after the rain, and why on its sheet: 17 more at first.',
+      'No figure is changed: how much less rain falls at those spots is not known.'
+    ]
+  },
+  {
+    n: 440,
+    date: '2026-12-29',
+    reader: 'A photograph that shows the wrong plant can be reported from under the photograph itself.',
+    lines: [
+      'Under an opened photograph, "Is this the wrong plant? Tell us" opens the page\'s form with that photograph picked.',
+      'The list has 864 more species, and 554 pages say a rainy season where they said wet winters, wet summers or frozen winters.'
+    ]
+  },
+  {
     n: 439,
     date: '2026-12-29',
     reader: 'A species page now says when the spot its climate is read at, or many of its records, lie outside the range Kew gives.',
