@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Cultifolio</title>
+  <!-- The last page (round 438): drawn by the framework in the browser when the scripts a page starts from did not arrive, and by the
+       server where even the site's own error page could not be drawn (its status code is the answer's). It has no script and asks for
+       nothing. app.html's third line sets html[data-again] while it asks for the missing parts again, and the first words stand; the
+       second stand when it stops, and wherever that line does not run. -->
+  <style>
+    :root { --bg: #ffffff; --ink: #1b1d1c; --ink2: #55534c; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --bg: #131614; --ink: #ecebe4; --ink2: #aaa79c; } }
+    :root[data-theme='dark'] { --bg: #131614; --ink: #ecebe4; --ink2: #aaa79c; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .bar, main { padding-inline: max(16px, calc((100% - 1080px) / 2)); }
+    .bar { box-sizing: border-box; min-height: 52px; display: flex; align-items: center; border-bottom: 1px solid var(--ink); font-size: 1.0625rem; font-weight: 600; letter-spacing: 0.01em; }
+    main { padding-top: 24px; }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
+    p { margin: 0 0 16px; max-width: 60ch; color: var(--ink2); }
+    a { color: var(--ink); }
+    .again { display: inline-block; margin-right: 16px; padding: 11px 18px; border: 1px solid var(--ink); border-radius: 8px; font-weight: 600; text-decoration: none; }
+    :root[data-again] #waiting { display: block; }
+    :root[data-again] #stopped { display: none; }
+    @media (min-width: 701px) { .bar { min-height: 56px; } }
+  </style>
+</head>
+<body data-status="%sveltekit.status%">
+  <div class="bar">Cultifolio</div>
+  <main><div role="status">
+    <div id="waiting" hidden><h1>Opening this page</h1><p>Part of it did not arrive the first time, and is being asked for again. It can take some seconds.</p></div>
+    <div id="stopped"><h1>This page did not open</h1><p>Something it needs did not arrive. This does not touch your plants, which are kept in this browser.</p><p><a class="again" href="">Open it again</a> <a href="/">The front page</a></p></div>
+  </div></main>
+</body>
+</html>

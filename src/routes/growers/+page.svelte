@@ -222,6 +222,8 @@
   .rows a { display: grid; gap: 2px; padding: 10px 0; color: var(--ink); text-decoration: none; }
   .rows a:hover .rtop { text-decoration: underline; text-underline-offset: 3px; }
   .rtop { font-weight: 600; }
+  /* Round 438: the line's height is its upright words' alone: the stand-in italic sits lower on the line and made it higher until the site's came. */
+  .rtop i, .mine i { line-height: 0; }
   .tag { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.04em; color: var(--ink2); background: var(--sunk); border-radius: var(--r); padding: 1px 6px; margin-left: 4px; white-space: nowrap; }
   .rmeta { font-size: var(--fs-sm); color: var(--ink2); }
   .ropen { font-size: var(--fs-sm); color: var(--ink3); }

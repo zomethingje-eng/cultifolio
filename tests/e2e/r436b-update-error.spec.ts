@@ -4,7 +4,8 @@
  * neither the shell nor the site's error page, so the second opening of round 426 passed it by.
  *
  * 1. The front page and a species page open by themselves once the scripts are there.
- * 2. Scripts that never come: the page says so in the shell's words, with the way to open it again.
+ * 2. Scripts that never come: the page says so, with the way to open it again.
+ * Round 438: the last page is the site's own, and says what is happening while it asks again (r438b); it had said "500 Internal Error" then.
  *
  * On b40a0736: 1 and 2 FAILED in all three engines ("500 Internal Error", for good).
  */
@@ -39,12 +40,12 @@ for (const [what, path, h1] of [['the front page', '/', /./], ['a species page',
     const d = await door(baseURL!);
     try {
       await page.goto(d.st.url + path); // before the start, on purpose
-      await expect(page.locator('.error .status')).toHaveText('500');
+      await expect(page.locator('body[data-status] #waiting')).toBeVisible();
       d.st.shut = false;
       await ready(page);
       await expect(page.locator('h1').first()).toHaveText(h1);
       await expect(page.locator('main')).toBeVisible();
-      await expect(page.locator('.error .status')).toHaveCount(0);
+      await expect(page.locator('body[data-status]')).toHaveCount(0);
       expect(d.st.pages, 'opened again once').toBe(2);
     } finally { d.close(); }
   });
@@ -54,7 +55,8 @@ test('r436b 2: scripts that never come: the page says so, and opens at a press',
   const d = await door(baseURL!);
   try {
     await page.goto(`${d.st.url}/species/copiapoa-cinerea`); // before the start, on purpose
-    await expect(page.locator('body')).toHaveText(/^\s*Part of this page did not arrive\. This does not touch your plants, which are kept in this browser\. Open it again\s*$/, { timeout: 40_000 });
+    await expect(page.locator('#stopped')).toBeVisible({ timeout: 40_000 });
+    await expect(page.locator('#stopped')).toContainText('Something it needs did not arrive. This does not touch your plants, which are kept in this browser.');
     await expect(page).toHaveTitle('Cultifolio');
     d.st.shut = false;
     await page.getByRole('link', { name: 'Open it again' }).click();

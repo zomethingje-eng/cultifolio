@@ -22,5 +22,6 @@
   .plants a { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: var(--tap); padding: 4px 0; color: var(--ink); text-decoration: none; }
   .plants a:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
   .nm { min-width: 0; }
+  .nm :global(i) { line-height: 0; } /* as /growers' rows (round 438): an italic name takes no part in its line's height */
   .n { flex: none; font-size: var(--fs-sm); color: var(--ink2); }
 </style>
