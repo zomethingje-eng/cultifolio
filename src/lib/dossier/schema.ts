@@ -7,6 +7,7 @@
 import { mendGbifThumb, mendCommonsThumb } from './md5';
 import { MAX_LAPSE_M, lapseSetAside } from '$core/lapse';
 import { sentenceCut, quoteDebris } from '$core/text';
+import { quoteNames } from '$core/names-rule';
 import { oneEach, mendTitle } from './sources/openalex';
 import { dedupePhotos } from './dedupe';
 import { shownPhotos, kindNamesOf, type HeldNames } from './photo-kind';
@@ -871,9 +872,11 @@ export function safeUrls(d: Dossier, held?: HeldNames | null): Dossier {
 export function cutSummary(s: { text: string; cut?: true }): { text: string; cut?: true; removed?: string[] } {
   // What is not the article's prose is taken out first (round 176; finding 67.11: `quoteDebris`), and said in the credit.
   const q = quoteDebris(s.text);
-  const removed = q.removed.length ? { removed: q.removed } : {};
-  const c = sentenceCut(q.text);
-  return c.cut ? { text: c.text, cut: true, ...removed } : { text: q.text, ...(s.cut ? { cut: true as const } : {}), ...removed };
+  // A name on the list of slurs is taken out of the quotation as it is out of a page's names (round 439: `quoteNames`).
+  const n = quoteNames(q.text), out = [...q.removed, ...(n.left ? ['name'] : [])];
+  const removed = out.length ? { removed: out } : {};
+  const c = sentenceCut(n.text);
+  return c.cut ? { text: c.text, cut: true, ...removed } : { text: n.text, ...(s.cut ? { cut: true as const } : {}), ...removed };
 }
 
 /** The climate with its extremes set aside where they are the sea's (round thirty-five) or beyond a lapse correction (round eighty). */

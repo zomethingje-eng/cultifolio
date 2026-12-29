@@ -8,7 +8,8 @@
  * as a whole word or its plural, so a longer word that happens to hold the letters is not caught (a surname such as
  * Caffrey or McCafferty, which the re-scan of 20 December found among the corpus's authors and photographers); "squaw"
  * at the start of a word; "black fellow", in one word or two, with its plural and possessive (the owner's decision of 27
- * December 2026, on a name GBIF holds for an Australian plant); and the two forms of the word beginning with "n", anywhere. Any case. Accents are not folded:
+ * December 2026, on a name GBIF holds for an Australian plant); "black boy", the same (his decision of 29 December 2026: an old name of the
+ * grass trees); and the two forms of the word beginning with "n", anywhere. Any case. Accents are not folded:
  * a German name holding "Käfer" (beetle) is not the word.
  *
  * Where it is asked: the builder, as it gathers a page's common names from GBIF and Wikidata (`leaveOutNames`,
@@ -16,6 +17,9 @@
  * second guard, wherever English names are picked for the index and the species page (`englishNames`, `pooledSpellings`)
  * and where GRIN's names enter the index (`grinAdds`). A scientific name never passes through it: those readers read
  * common names only, so an older name such as "Erythrina caffra" stays.
+ *
+ * A quotation is a source's own words, and is not a list of names: there the name alone is taken out, "[…]" stands in its
+ * place, and the credit says a name was left out (round 439; `quoteNames`, asked by `cutSummary` at every read of a page).
  *
  * The rule finds the names that hold these words. It is not a claim that no other name could offend (/about/data).
  */
@@ -33,6 +37,8 @@ const WORDS: readonly RegExp[] = [
   new RegExp(`${EDGE_BEFORE}squaw`, 'iu'),
   // "black fellow", one word or two, hyphened or not, with what ends it ("fellow's", "fellows").
   new RegExp(`${EDGE_BEFORE}black[\\s\\p{Pd}]*fellow`, 'iu'),
+  // "black boy", the same.
+  new RegExp(`${EDGE_BEFORE}black[\\s\\p{Pd}]*boys?${EDGE_AFTER}`, 'iu'),
   // The two forms of the word beginning with "n", anywhere.
   /nigg(?:er|a)/iu
 ];
@@ -42,6 +48,14 @@ export function slurName(name: unknown): boolean {
   if (typeof name !== 'string' || !name) return false;
   const s = name.normalize('NFKC');
   return WORDS.some((w) => w.test(s));
+}
+
+/** Each of the list with the letters, hyphens and apostrophes joined to it: the one word of a name that holds it. */
+const JOINED = WORDS.map((w) => new RegExp(`[\\p{L}\\p{M}\\p{Pd}'’]*(?:${w.source})[\\p{L}\\p{M}\\p{Pd}'’]*`, 'giu'));
+/** A quotation with each word the list holds taken out, "[…]" in its place, and whether any was (round 439). */
+export function quoteNames(text: string): { text: string; left: boolean } {
+  if (!slurName(text)) return { text, left: false };
+  return { text: JOINED.reduce((t, w) => t.replace(w, '[…]'), text), left: true };
 }
 
 /**

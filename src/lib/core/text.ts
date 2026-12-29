@@ -169,7 +169,7 @@ export function quoteDebris(text: string): { text: string; removed: string[] } {
 /** The credit's words for what `quoteDebris` took out ("a footnote and a pronunciation removed"), or ''. */
 export function debrisWords(removed: readonly string[] | undefined): string {
   if (!removed?.length) return '';
-  const w: Record<string, string> = { footnote: 'a footnote', pronunciation: 'a pronunciation', 'empty bracket': 'an empty bracket', pointer: 'a pointer to a section not quoted' };
+  const w: Record<string, string> = { footnote: 'a footnote', pronunciation: 'a pronunciation', 'empty bracket': 'an empty bracket', pointer: 'a pointer to a section not quoted', name: 'a common name' };
   const xs = removed.map((x) => w[x] ?? x);
   return `${xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]} removed`;
 }

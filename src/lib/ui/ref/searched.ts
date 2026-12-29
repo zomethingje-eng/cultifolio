@@ -15,6 +15,7 @@
 import { droppedLabel, rankedWords, homTyped, mergedTyped, RANK_MARKERS, type Searchable } from '$core/search';
 import { words as nameWords } from '$core/postings';
 import { belowOwn } from '$core/shown-names';
+import { genusOf } from '$core/names';
 
 export interface SearchedAnswer {
   relaxed?: { query?: unknown; left?: unknown; retry?: unknown } | null;
@@ -143,6 +144,34 @@ export function olderNameOf(typed: string, hit: Searchable): string | null {
     return n;
   }
   return null;
+}
+
+/**
+ * A genus typed whole that every row was found by an older name of, and no row is in now (round 439; outside review of 28
+ * December 2026, A: "notocactus" listed Parodia with a row's own label and nothing on the genus): the genus as those names
+ * spell it, and the genera the rows are in now, in the rows' order, which is by how many answer. Null for anything else. It
+ * is said of the rows and never that the genus is retired: a genus Kew accepts may have no species here yet (rule 3).
+ * `other`: one of the names is GBIF's own for its key, which can be the newer one (Avonia, which Kew has in Anacampseros).
+ */
+export function olderGenusOf(typed: string, hits: readonly Searchable[]): { genus: string; now: string[]; other: boolean } | null {
+  const qs = nameWords(typed);
+  if (qs.length !== 1 || !hits.length) return null;
+  const its = (n: string) => nameWords(n)[0] === qs[0], held = hits.map((h) => [...(h.syn ?? []), ...(h.older ?? []), ...(h.kew ?? [])].find(its));
+  if (!held.every(Boolean) || hits.some((h) => its(h.name))) return null;
+  const now = new Map<string, number>();
+  for (const h of hits) { const g = genusOf(h.name); now.set(g, (now.get(g) ?? 0) + 1); }
+  return { genus: genusOf(held[0]!), other: hits.some((h) => !!(h as { gname?: string }).gname && its((h as { gname?: string }).gname!)), now: [...now].sort((a, b) => b[1] - a[1]).map(([g]) => g) };
+}
+/** The sentence up to the genera they are in: "These plants have older names in Notocactus and are now in Parodia." */
+export const olderGenusLead = (o: { genus: string; other: boolean }, n: number): string =>
+  o.other ? (n === 1 ? `This plant also has a name in ${o.genus}, and here it is in ` : `These plants also have names in ${o.genus}, and here they are in `)
+    : n === 1 ? `This plant has an older name in ${o.genus} and is now in ` : `These plants have older names in ${o.genus} and are now in `;
+/** As the box says it, on one line: three genera at most, and how many more. */
+export function olderGenusNote(typed: string, hits: readonly Searchable[]): string | null {
+  const o = olderGenusOf(typed, hits);
+  if (!o) return null;
+  const more = o.now.length - 3, few = o.now.slice(0, 3), last = more > 0 ? `${more} more` : few.length > 1 ? few.pop()! : '';
+  return `${olderGenusLead(o, hits.length)}${few.join(', ')}${last ? ` and ${last}` : ''}.`;
 }
 
 /**

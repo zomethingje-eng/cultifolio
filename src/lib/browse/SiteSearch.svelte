@@ -21,7 +21,7 @@
   import { goto } from '$app/navigation';
   import { searchCatalogue, suggestRows, plantNumberShaped, type SearchFound } from '$lib/ui/index.svelte';
   import { collection } from '$lib/db/open';
-  import { olderNameOf, homonymOf, mergedOf, foundBy, searchedSentence, narrowSentence, limitSentence } from '$lib/ui/ref/searched';
+  import { olderNameOf, homonymOf, mergedOf, foundBy, olderGenusNote, searchedSentence, narrowSentence, limitSentence } from '$lib/ui/ref/searched';
   import { recentSearches, rememberSearch, forgetSearches, pinnedViews, type Recent } from './recent';
   import { openPin } from './pinned.svelte';
   import type { Suggestion } from './suggest';
@@ -233,6 +233,7 @@
       answeredFor = text;
       if (shared) note = `“${text.trim()}” is an older name of more than one species here. Choose the one you mean.`;
       else if (leads.size > 1 && everydayAs) note = levelNote(everydayAs);
+      else if (!note && Array.isArray(s)) note = olderGenusNote(text, s.slice(0, 6)); // round 439
       if (enterPending && text === q) { enterPending = false; enterNow(); }
     }, 120);
   }

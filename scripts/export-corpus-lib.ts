@@ -12,6 +12,7 @@ import { growingYear, span } from '../src/lib/core/sheet';
 import { asServed } from '../src/lib/core/cites-points';
 import { withoutSeaClimate } from '../src/lib/core/seagrass';
 import { mended } from '../src/lib/dossier/served-mends';
+import { quoteNames } from '../src/lib/core/names-rule';
 import { habitatLatOf } from '../src/lib/core/hemisphere';
 
 interface IndexRow {
@@ -93,6 +94,9 @@ export function buildBundle(c: Corpus, opts: { version: string; homepage: string
     // Round 180 (the review hand-off's 82.1): a CITES Appendix I or II species' points rounded to 0.1 degree, as served.
     // Round 375: every file and column below is of the copy served.
     const d = mended(asServed(withoutSeaClimate(stored)));
+    // Round 439: a name the names rule leaves out is not in the quotation here either.
+    const q = (d as { summary?: { text: string } }).summary;
+    if (q?.text) (d as { summary?: object }).summary = { ...q, text: quoteNames(q.text).text };
     files[`species/${r.slug}.json`] = JSON.stringify(d);
     const built = get<string>(d, 'built');
     if (built) builds.push(built);

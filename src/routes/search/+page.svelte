@@ -10,7 +10,8 @@
   import { NEAREST, NONE_NEAR } from '$lib/browse/nearest-words';
   import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
   import { spanOf } from '$dossier/read-day';
-  import { searchedSentence, narrowSentence, limitSentence, foundBy, olderNameOf, mergedOf } from '$lib/ui/ref/searched';
+  import { slugify } from '$core/names';
+  import { searchedSentence, narrowSentence, limitSentence, foundBy, olderNameOf, mergedOf, olderGenusOf, olderGenusLead } from '$lib/ui/ref/searched';
   import { everydayName } from '$core/search';
   import { everydayHeading, everydayLeads, everydayWords, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, genusFirst, searchedWords, GENUS_OF_NAME } from '$lib/browse/everyday';
   import { units } from '$lib/ui/units.svelte';
@@ -41,6 +42,8 @@
   // Round 311 (the owner's D52): the rows' habitat figures, their sources and the span of days the rows shown were read
   // (each row's `rd`, from its card or index entry); no line where no row shown has a habitat climate.
   const readLine = $derived(listReadLine(LIST_SOURCES, spanOf(hits.filter((h) => !instead(h)) as Array<{ climate?: string; rd?: unknown }>)));
+  /** Round 439: a genus typed that every row shown has a name in and none is in now, with the genera they are in, each a link. */
+  const olderGenus = $derived(lead ? null : olderGenusOf(data.q, hits));
   const addHref = $derived(`/plants/new?species=${encodeURIComponent(data.q)}`);
   /** What the search reads, said once (68.35): a name in another language is not one of them. */
   const READS = 'Botanical names and English names are searched.';
@@ -97,6 +100,7 @@
     <section aria-labelledby="search-species-h">
       <h2 class="sec" id="search-species-h">Species</h2>
       {#if said}<p class="note" id="search-said">{said}</p>{/if}
+      {#if olderGenus}{@const g = olderGenus.now.slice(0, 3)}{@const more = olderGenus.now.length - 3}<p class="note" id="search-older-genus">{olderGenusLead(olderGenus, hits.length)}{#each g as x, i (x)}{i ? (i === g.length - 1 && more <= 0 ? ' and ' : ', ') : ''}<a href="/genus/{slugify(x)}"><i>{x}</i></a>{/each}{more > 0 ? ` and ${more} more` : ''}.</p>{/if}
       {#if hits.length}
         <p class="count" role="status">{data.at ? `${fmt(data.at + 1)} to ${fmt(data.at + hits.length)} of ` : hits.length < total ? `${fmt(rest.length)} of ` : ''}{everyday && total > leads.length ? `${fmt(total - leads.length)} more` : fmt(total)} species</p>
         <ul class="rows" id="search-hits">
