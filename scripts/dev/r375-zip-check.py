@@ -1,13 +1,15 @@
 """The finished export, read back: no species CITES lists, or whose listing is not decided, is placed more finely than a tenth of a degree
-in any file of it (round 375). The listing and the fine positions are read from the stored pages, not from the zip, and by
+in any file of it (round 375); nor, since round 438, one the site holds few wild places for, or one known to be taken from the wild. The listing and the fine positions are read from the stored pages, not from the zip, and by
 this file's own reading, not the site's. Counts only: no position is printed.
 
-  python -I scripts/dev/r375-zip-check.py <zip> <static/s/v3>
+  python -I scripts/dev/r375-zip-check.py <zip> <static/s/v3> [one species file in N, for a trial]
 """
 import collections, csv, io, json, os, re, sys, zipfile
 from concurrent.futures import ProcessPoolExecutor
 
 ZIP, SRC = sys.argv[1], sys.argv[2]
+EACH = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+TAKEN = {e['key'] for e in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../corrections/wild-theft.json'), encoding='utf8'))['entries']}
 dec = lambda v: len(repr(v).split('.')[1]) if isinstance(v, float) and '.' in repr(v) else 0
 # A NASA POWER cell's own centre (half a degree by five eighths) is the model's grid and no record's place: it may stand.
 grid = lambda la, lo: (la * 2) % 1 == 0 and (lo * 1.6) % 1 == 0
@@ -16,6 +18,13 @@ PAIR = re.compile(r'(-?\d{1,2}\.\d{2,})\s*[°NS]*\s*,\s*(-?\d{1,3}\.\d{2,})')
 def listed(d):
     c = d.get('cites') or {}
     return c.get('status') == 'undecided' or bool(c.get('infra')) or (c.get('status') == 'ok' and c.get('appendix') in ('I', 'II', 'III'))
+
+def why(d):
+    """Why a page's places are rounded, by this file's own reading: the CITES line, few wild places (three climate cells or fewer, or the build's own mark), the hand list."""
+    c = d.get('climate') or {}
+    if listed(d): return 'listed by CITES'
+    if (c.get('status') == 'ok' and c.get('cells') is not None and c['cells'] <= 3) or (d.get('occurrences') or {}).get('fewPlaces') is True: return 'few places'
+    return 'taken from the wild' if d.get('key') in TAKEN else None
 
 def fine(o, path=''):
     """Every fine position in a value: a lat with a lon, an array that opens with two such numbers, or a pair in words."""
@@ -48,8 +57,9 @@ def one(names):
         out = json.loads(z.read(name)); n['species'] += 1
         n['photographs with words of place'] += sum(p.get('place') is not None for p in out.get('photos') or [])
         d = json.load(open(os.path.join(SRC, out['key'] + '.json'), encoding='utf8'))
-        if not listed(d): continue
-        n['listed'] += 1
+        if not (r := why(d)): continue
+        n['listed'] += 1; n[r] += 1
+        if (out.get('occurrences') or {}).get('open') and not out['occurrences'].get('pointsRounded'): where['not marked as rounded'] += 1
         before = {(a, b) for _, a, b in fine(d)}; n['stored positions finer than 0.1'] += len(before)
         # Each number of a stored fine position, as text, looked for in every field given out. These fields hold other things and meet
         # one by chance, each seen: the boxes of Kew's regions, the times a source answered, the weather cell's own centre (round 383), and the
@@ -63,7 +73,7 @@ def one(names):
     return n, where, raw
 
 if __name__ == '__main__':
-    z = zipfile.ZipFile(ZIP); names = [n for n in z.namelist() if n.startswith('species/')]; W = 5
+    z = zipfile.ZipFile(ZIP); names = [n for n in z.namelist() if n.startswith('species/')][::EACH]; W = 5
     n = collections.Counter(); where = collections.Counter(); raw = {}
     with ProcessPoolExecutor(W) as ex:
         for a, b, c in ex.map(one, [names[i::40] for i in range(40)]): n += a; where += b; raw.update(c)
