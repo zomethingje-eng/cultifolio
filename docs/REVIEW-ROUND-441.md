@@ -33,3 +33,5 @@ A page the strip marks alone keeps its mark and its words. A page marked by the 
 `scripts/dev/r441-plain.ts` writes the two fields on pages already built, by the builder's own reading of their own records, and nothing else.
 
 **Tests:** r441a (its head says what failed before); r414a holds Chile's pages as they were; r439c's line on How it is made has the new words.
+
+**Round 440** went live on 29 December 2026, 13:22 UTC (8:22 am Eastern): main c6169eb4, version e1d293c3-64fb-4056-917d-27beaf210a2f, live check 27 of 27. GitHub's first run of this round stopped on one test's own fault (docs/GATE-FAILURES.md).

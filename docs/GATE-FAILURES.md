@@ -200,3 +200,7 @@ Repeated causes and their guards:
   sentence gained "here" (the reviewer's word); in the box's 324 px it then stands in 8 lines of the site's face and 7 of the stand-in's (measured in
   Firefox; the old sentence was 7 in both), so what is under it went down by 24 px where the face came late. No fault of the room kept, which
   holds the same sentence. That one case may now move by its one line. A round that changes this sentence measures it in both faces.
+- **Round 441's first run on GitHub (adc3202a), r80u back 1 in Firefox, "A network error occurred", passed on the retry: a fault of the test's.** The line that
+  loads the names' italic first (round 433's mend for WebKit) let Firefox's refusal through. Firefox refuses `fonts.load` for an optional face that came late,
+  as r63u's own line says; the face is then out of that page for good, so nothing moves after Back. With the faces held 1.5 s the old line failed 3 of 3
+  with the same words and the new one passed 6 of 6; then 20 of 20 as it is (29 December 2026).

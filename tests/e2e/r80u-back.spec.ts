@@ -80,7 +80,8 @@ async function openThenBack(page: Page) {
   await page.goto('/about/how'); await ready(page);
   // The names' italic is here before the list is drawn: late, it is left out of the list (font-display: optional) and used once the reader is
   // back, and a line above the tile less is 21 px (docs/GATE-FAILURES.md, round 432). The rows are what is measured here.
-  await page.evaluate(() => document.fonts.load("italic 400 16px 'Source Serif 4'"));
+  // Firefox refuses it where the face came late (r63u): it is then out of this page for good, the list's first drawing and the one after Back alike.
+  await page.evaluate(() => document.fonts.load("italic 400 16px 'Source Serif 4'").then(() => null, () => null));
   await visit(page, `/?by=genus&open=${id(OPEN)}`);
   await expect(page.locator(`#g-${id(OPEN)}`)).toBeVisible();
   await expect(tile(page)).toBeAttached();
