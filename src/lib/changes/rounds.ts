@@ -119,7 +119,7 @@ export const ROUNDS: readonly Round[] = [
   {
     n: 444,
     date: '2026-12-30',
-    reader: 'A page says when its spot stands at a height unusual for the plant, or when many of its records may be of planted ones, and there is a list of plants called houseplants.',
+    reader: 'A page says when its spot stands at an unusual height, or many records may be of planted ones, and houseplants have a list.',
     lines: [
       'On 299 pages the spot whose cold is read stands well above or below where the plant mostly grows. The page says so, with both heights.',
       'On 341 pages planted ones may be among the spots: iNaturalist counts far more of the plant in cultivation than it has wild records.',
