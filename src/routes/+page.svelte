@@ -817,10 +817,11 @@
   /**
    * The home page's description: the counts as they read, under 160 characters (round sixty), and the sync caveat beside
    * the privacy claim (round sixty-two; outside review A2, A35). For every home grower, not one kind (round seventy-four,
-   * the owner's decision): the site is for the plants people grow, indoors, on a patio or in a greenhouse.
+   * the owner's decision): the site is for the plants people grow, indoors, on a patio or in a greenhouse. Round 449: its
+   * line names the native habitats, so the climate's own "habitat" is left out, for room.
    */
   // Round 198 (the review hand-off's 72.13): the site's short form, then the index's two counts; under 160 characters at 99,999 species.
-  const homeDesc = $derived(`${SITE_REACH}: ${fmtN(data.total)} species, sourced habitat climate for ${fmtN(data.withClimate)}. Your records, encrypted before sync.`);
+  const homeDesc = $derived(`${SITE_REACH}: ${fmtN(data.total)} species, sourced climate for ${fmtN(data.withClimate)}. Your records, encrypted before sync.`);
   // A visitor: no plants on this device (until the collection has opened, the server's catalogue stands as the visitor's page).
   const visitor = $derived(!collection.ready || (!hasMine && !collection.accessions.length));
   /** The welcome line is drawn: a visitor's page, not dismissed, no search typed. */
@@ -1181,7 +1182,7 @@
   {#if front}
     <!-- The front page (round 102): what the site is, first. Every count is the index's; every claim is /about's own. -->
     {#if frontIdle}
-      <Pitch nights={data.nights.n} sources={data.sources} browse={data.groups ? '/browse' : undefined}>
+      <Pitch nights={data.nights.n} browse={data.groups ? '/browse' : undefined}>
         <!-- Round 280 (the layout-shift audit, 9): drawn from the first paint where the device's hint says a collection is kept
              (html[data-mine], app.html), its counts filled once the collection opens; it used to arrive over the search box. -->
         <p class="frontmine small" class:shown={hasMine} id="front-mine"><a href="/?view=mine">Your species</a>{#if hasMine}: {grownN} you grow{followingN ? `, ${followingN} following` : ''}{/if}. <a href="/plants">My plants</a></p>

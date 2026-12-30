@@ -11,7 +11,7 @@
  * Round ninety-one: the card in the site's look, with the icon; its count is the index's, and og.mjs will not draw a card
  * whose count is not this line's (the live check fails when the live front page's count is not it).
  */
-export const OG_ALT = 'Cultifolio, the icon: a plant growing from an open book. A reference for the plants people grow and their wild relatives. More than 73,000 species, every figure with its source. No account, open source. Your plants stay on your device, or sync encrypted.';
+export const OG_ALT = 'Cultifolio, the icon: a plant growing from an open book. A reference to plants and their native habitats, to inform cultivation. More than 77,000 species, every figure with its source. No account, open source. Your plants stay on your device, or sync encrypted.';
 
 /** How long a title may be before " · Cultifolio" and still be shown whole in a search result (round 103). */
 export const TITLE_ROOM = 60;

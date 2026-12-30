@@ -1,0 +1,11 @@
+# Round 449
+
+Round 448 is live since 21:24 UTC on 30 December 2026: main 7df17856, version a5fbdecc-e00b-4439-a1fb-8e92276a9522, live check 27 of 27, GitHub strict on the second run with no retry.
+
+**1. One paragraph on the front page.** Rounds 447 and 448 said what a page holds in a line of its own, from 641 px only. The owner, on his phone, asked where it was, found it wordy when it was drawn under the example buttons, and asked for the first paragraph to hold it instead. It reads now, at every width: "Look up a species for its native range and, when known, its habitat climate, coldest nights in 44 years, flowering, conservation status, uses and papers. Every figure cites its source."
+
+- "When known" keeps round 448's point (the reviewer): no page has every part. It said "where recorded" first, which beside a native range reads as a place (the owner), and the owner took this more formal wording of three. A native range is on 77,093 of the 77,236 pages and a climate on 58,358, so the range stands before the words and the climate after them; the old paragraph said the climate with no such word. The number of sources is no longer in the words; it is in the page's figures and the footer. "Photographs" is left out for room; the page shows them.
+- Its room, measured at every width from 320 to 700 px and every fourth to 1,300 in four faces: five lines to 359 px, four to 640, four from 900 to 1,039. On phones from 360 px that is the room the old paragraph had, so the search box and the plant's photograph are where they were.
+- r447a is written again for the one paragraph; r194b 1, r263a 1 and r102b read the new words. On 7df17856 r447a 1 and 2 FAILED.
+
+**2. What the site calls itself.** "A reference for the plants people grow and their wild relatives" is now "A reference to plants and their native habitats, to inform cultivation" (the owner's sense, worded with him): over the front page's headline, in the title, the description, the manifest and the footer, all from `SITE_REACH`, and on the share picture, drawn again at "more than 77,000 species". The description says "sourced climate for", not "sourced habitat climate for", to stay under 160 characters. "To inform": the site gives figures and no care advice.

@@ -21,8 +21,8 @@ test('r263a 1: with scripts off the home page serves its opening line (round 271
     const what = p.locator('.frontpitch .frontwhat');
     await expect(what).toHaveCount(1); // round 271 (UX-5 part 3, item 3): one line
     const desc = (await p.locator('meta[name="description"]').getAttribute('content')) ?? '';
-    const [, total, climate] = /([\d,]+) species, sourced habitat climate for ([\d,]+)/.exec(desc)!;
-    await expect(what).toHaveText(/^Look up a plant and see the climate it comes from: .* for most, .* Every figure shows where it came from\.$/); // round 360
+    const [, total, climate] = /([\d,]+) species, sourced climate for ([\d,]+)/.exec(desc)!;
+    await expect(what).toHaveText(/^Look up a species for its native range and, when known, its habitat climate, .* Every figure cites its source\.$/); // round 449
     await expect(p.locator('#front-proof div').nth(1)).toHaveText(new RegExp(`habitat climates, of ${total} species\\s*${climate}`));
     const body = await p.locator('main').innerText();
     for (const old of ['Worked out from wild records for', 'says where it came from and the day it was read', 'For people who grow plants', 'Keep your own plants beside it']) expect(body).not.toContain(old);

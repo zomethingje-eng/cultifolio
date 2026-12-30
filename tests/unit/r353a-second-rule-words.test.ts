@@ -56,11 +56,11 @@ it('r353a 3: /about/how\'s day is the additions\' first of the second rule, and 
 });
 
 it('r353a 4: one line for the site, wherever it is said', () => {
-  expect(SITE_REACH).toBe('A reference for the plants people grow and their wild relatives');
+  expect(SITE_REACH).toBe('A reference to plants and their native habitats, to inform cultivation');
   expect(SITE_SHORT).toBe(`${SITE_REACH}, with a private plant record.`);
   expect(OG_ALT).toContain(`${SITE_REACH}. More than `);
   expect(read('scripts/dev/og.html')).toContain(`<p class="line">${SITE_REACH}</p>`);
   expect(JSON.parse(read('static/app/manifest.webmanifest')).description).toBe(SITE_SHORT);
   // No page still says the old line whole.
-  for (const f of files('src').filter((x) => /\.(svelte|ts|html)$/.test(x))) expect(read(f), f).not.toMatch(/A reference for the plants people grow(?! and their wild relatives)/);
+  for (const f of files('src').filter((x) => /\.(svelte|ts|html)$/.test(x))) expect(read(f), f).not.toMatch(/A reference for the plants people grow/);
 });

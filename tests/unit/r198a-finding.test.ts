@@ -144,8 +144,8 @@ describe('r198a 4: redirects, no renames', () => {
 describe('r198a 5: one sentence, one short form', () => {
   it('the two', () => {
     expect(SITE_SENTENCE).toBe('A plant species reference in which every figure says where it came from, a private record of your own plants, and what growers share of how they grow.');
-    expect(SITE_SHORT).toBe('A reference for the plants people grow and their wild relatives, with a private plant record.');
-    expect(SITE_TITLE).toBe('Cultifolio: a reference for the plants people grow and their wild relatives, with a private plant record');
+    expect(SITE_SHORT).toBe('A reference to plants and their native habitats, to inform cultivation, with a private plant record.');
+    expect(SITE_TITLE).toBe('Cultifolio: a reference to plants and their native habitats, to inform cultivation, with a private plant record');
   });
   it('/about and the README say the sentence', () => {
     expect(read('src/routes/about/+page.svelte')).toContain('sub={SITE_SENTENCE}');
@@ -156,7 +156,7 @@ describe('r198a 5: one sentence, one short form', () => {
     expect(home).toContain('<title>{SITE_TITLE}</title>');
     expect(home).toContain('<meta property="og:title" content={SITE_TITLE} />');
     expect(home).toContain('const homeDesc = $derived(`${SITE_REACH}: ${fmtN(data.total)} species');
-    const desc = `${SITE_REACH}: 100,000 species, sourced habitat climate for 100,000. Your records, encrypted before sync.`;
+    const desc = `${SITE_REACH}: 100,000 species, sourced climate for 100,000. Your records, encrypted before sync.`;
     expect(desc.length).toBeLessThan(160);
     expect(JSON.parse(read('static/app/manifest.webmanifest')).description).toBe(SITE_SHORT);
     expect(read('src/routes/+layout.svelte')).toContain('<p class="made">{SITE_SHORT} Every figure names its source');

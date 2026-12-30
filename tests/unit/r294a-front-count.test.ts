@@ -32,10 +32,10 @@ describe('the front page\'s count, as the live check reads it', () => {
     const html = '<p>72,372 species, every figure with its source.</p><ol><li>The habitat climate of 54,145 species, month by month, with every source named.</li></ol>';
     expect(frontCount(html)).toBe('72,372');
   });
-  it('the description\'s "sourced habitat climate for" is not the count\'s sentence', () => {
-    // The head's description says "72,372 species, sourced habitat climate for 54,145": no wording here reads it, so a
+  it('the description\'s "sourced climate for" is not the count\'s sentence', () => {
+    // The head's description says "72,372 species, sourced climate for 54,145": no wording here reads it, so a
     // page that lost its own line is "not found", not a figure taken from the head.
-    expect(frontCount('<meta name="description" content="A reference: 72,372 species, sourced habitat climate for 54,145." />')).toBeNull();
+    expect(frontCount('<meta name="description" content="A reference: 72,372 species, sourced climate for 54,145." />')).toBeNull();
   });
   it('the older wordings, where an older page is still served', () => {
     expect(frontCount('<p>70,372 species, a habitat climate for 51,204 of them, and every figure names its source</p>')).toBe('70,372');

@@ -32,7 +32,7 @@ test('r194b 1: the pitch, the doors with their views\' counts, the kicker and th
   // habitat-climate count is in "The reference" now (r271b).
   await expect(page.locator('#front-h')).toHaveText('Where each plant grows wild. How others grow it. A record of your own.');
   const what = page.locator('.frontwhat');
-  await expect(what).toHaveText(['Look up a plant and see the climate it comes from: every month of the year, and, for most, the coldest nights in 44 years. Every figure shows where it came from.']); // round 360
+  await expect(what).toHaveText(['Look up a species for its native range and, when known, its habitat climate, coldest nights in 44 years, flowering, conservation status, uses and papers. Every figure cites its source.']); // round 449
   await expect(page.locator('#front-proof div').nth(1)).toHaveText(new RegExp(`habitat climates, of ${total} species\\s*${climate}`));
   // The privacy words were hidden on a phone (72.6): the whole paragraph is drawn at every width.
   for (const p of await what.all()) expect(await p.evaluate((e) => getComputedStyle(e).display !== 'none' && [...e.querySelectorAll('*')].every((x) => getComputedStyle(x).display !== 'none'))).toBe(true);

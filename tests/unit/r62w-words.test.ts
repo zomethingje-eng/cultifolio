@@ -203,8 +203,8 @@ describe('the lapse sentence (A3)', () => {
 describe('the front page and the README (A2, A10, A35, visitor-words 10, 16, 17)', () => {
   const home = code('src/routes/+page.svelte');
   // Round seventy-four (the owner's decision): the reach is every plant people grow, not cactus, succulent and bulb species.
-  it('the title, og:title, the description and the first line say the site is for the plants people grow', () => {
-    const reach = 'a reference for the plants people grow and their wild relatives'; // round 353
+  it('the title, og:title, the description and the first line say what the site is a reference to', () => {
+    const reach = 'a reference to plants and their native habitats, to inform cultivation'; // round 449
     // Round 198 (the review hand-off's 72.13): the words are the site's short form, $lib/ui/site-words, which the title,
     // og:title and the description read (r198a 5); round seventy-four's reach is that form's first words.
     expect(SITE_SHORT.toLowerCase().startsWith(reach)).toBe(true);
@@ -212,11 +212,11 @@ describe('the front page and the README (A2, A10, A35, visitor-words 10, 16, 17)
     expect(home.match(/\{SITE_TITLE\}/g)?.length).toBeGreaterThanOrEqual(2);
     expect(home.match(/(?<!\$)\{SITE_REACH\}/g)?.length).toBe(1); // the pitch's list item (round 353: one constant)
     expect(code('src/lib/ui/front/Pitch.svelte').match(/\{SITE_REACH\}/g)?.length).toBe(1); // the line over the heading (round 360: its own component)
-    expect(home).toContain('${SITE_REACH}: ${fmtN(data.total)} species, sourced habitat climate for ${fmtN(data.withClimate)}.');
+    expect(home).toContain('${SITE_REACH}: ${fmtN(data.total)} species, sourced climate for ${fmtN(data.withClimate)}.');
     expect(home).toMatch(/Your records, encrypted before sync\./); // round sixty-two, second pass: the words review's 11
   });
   it('the home description stays under 160 characters at the live counts', () => {
-    const desc = `${SITE_REACH}: 8,945 species, sourced habitat climate for 7,123. Your records, encrypted before sync.`;
+    const desc = `${SITE_REACH}: 8,945 species, sourced climate for 7,123. Your records, encrypted before sync.`;
     expect(desc.length).toBeLessThan(160);
     expect(desc.replace('8,945', '100,000').replace('7,123', '100,000').length).toBeLessThan(160); // round 198: room to grow
   });

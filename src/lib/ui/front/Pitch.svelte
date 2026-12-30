@@ -2,7 +2,7 @@
   /** The front page's first lines (round 360): the headline and what a look-up shows. The search box follows it. */
   import { SITE_REACH } from '$lib/ui/site-words';
   import type { Snippet } from 'svelte';
-  let { nights, sources, browse = '/?by=genus', children }: { nights: number; sources: number; browse?: string; children?: Snippet } = $props();
+  let { nights, browse = '/?by=genus', children }: { nights: number; browse?: string; children?: Snippet } = $props();
 </script>
 
 <section class="frontpitch" aria-labelledby="front-h">
@@ -11,9 +11,8 @@
        species has no native range or is a cultigen its page says so; the owner does not count this headline as a break of rule 5. -->
   <!-- Round 411: each line is the way to where it is done; the words and their size are as they were. -->
   <h1 id="front-h"><span><a href={browse}>Where each plant grows wild.</a></span> <span class="hg"><a href="/growers">How others grow it.</a></span> <span><a href="/plants">A record of your own.</a></span></h1>
-  <p class="frontwhat">Look up a plant and see the climate it comes from: every month of the year, and, for most, the coldest nights in {nights} years. Every figure shows where it came from.</p>
-  <!-- Round 448 (the reviewer): no page has every part, and no page draws on every source. Round 447 (the owner: the words said little of what a page holds). From 641 px: on a phone the search box stays on the first screen, and the list of what a page holds is further down. -->
-  <p class="frontholds">Where our {sources} sources hold them, pages also give native range, flowering months, photographs, conservation status, recorded uses and published papers.</p>
+  <!-- Round 449 (the owner): what a page holds beside its climate is said here, in place of a line of its own (rounds 447 and 448). "When known": no page has every part (the reviewer); a native range is on 77,093 of 77,236 pages and a climate on 58,358, so the range alone stands before it. -->
+  <p class="frontwhat">Look up a species for its native range and, when known, its habitat climate, coldest nights in {nights} years, flowering, conservation status, uses and papers. Every figure cites its source.</p>
   {@render children?.()}
 </section>
 
@@ -34,11 +33,9 @@
   @media (max-width: 999px) and (min-width: 900px) { h1 { font-size: min(2rem, 3.2vw); } }
   .hg { color: var(--accent); }
   .frontwhat { margin: 14px 0 0; font-size: 1.125rem; line-height: 1.5; color: var(--ink2); max-width: 40rem; }
-  .frontholds { margin: 10px 0 0; font-size: 1rem; line-height: 1.5; color: var(--ink2); max-width: 40rem; }
-  /* From 1,033 to 1,068 px it is two lines in one face and three in another (round 447: GitHub's stand-in, at 1,024 px with the words of that round): three lines' room there. */
-  @media (min-width: 900px) and (max-width: 1099px) { .frontholds { min-height: 4.5em; } }
+  /* Beside the plant's card it is four lines to 995 px and three from 1,020: between them, the face's (round 449). */
+  @media (min-width: 900px) and (max-width: 1039px) { .frontwhat { min-height: 6em; } }
   @media (max-width: 640px) {
-    .frontholds { display: none; }
     .frontpitch { padding: 14px 0 6px; }
     /* 17rem: out of capitals (round 417) the line is 290 px in the web face and 309 to 322 in the others, so 20rem was one line or two. */
     .frontkick { font-size: 0.6875rem; max-width: 17rem; text-wrap: balance; }
@@ -47,4 +44,6 @@
     /* Four lines' room, whether a face sets the last word on the third or the fourth, so nothing under it moves. */
     .frontwhat { font-size: 0.9375rem; line-height: 1.45; margin-top: 8px; min-height: 5.8em; }
   }
+  /* Five lines' room to 359 px (round 449): between 334 and 347 px it is four or five by the face. */
+  @media (max-width: 359px) { .frontwhat { min-height: 7.25em; } }
 </style>
