@@ -163,7 +163,13 @@ test('flowered this week in past years on Today, and the flowering calendar @pho
   await ready(page);
   const rows = page.locator('#flowering-calendar tbody tr');
   await expect(rows).toHaveCount(3);
-  await expect(rows.first()).toContainText(`${Y}-0302`); // January first
+  // By the first month each flowered in, January first. From 30 December to the end of January the other two have a January day as well (round
+  // 443: it held the January plant to the first row, and failed on 30 December), so the order is read from the rows and the first plant only outside it.
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const firsts = (await rows.allTextContents()).map((t) => MONTHS.indexOf(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/.exec(t)?.[0] ?? ''));
+  expect(firsts[0]).toBe(0);
+  expect(firsts).toEqual([...firsts].sort((a, b) => a - b));
+  if (![lastYear, twoBack, localDay(0)].some((d) => d.slice(5, 7) === '01')) await expect(rows.first()).toContainText(`${Y}-0302`);
   const m = Number(lastYear.slice(5, 7));
   const gethyllis = rows.filter({ hasText: `${Y}-0301` });
   if (Number(twoBack.slice(5, 7)) === m) await expect(gethyllis.locator('td').nth(m - 1)).toContainText('2');

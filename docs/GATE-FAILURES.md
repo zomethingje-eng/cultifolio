@@ -209,3 +209,7 @@ Repeated causes and their guards:
   code; the next push runs it again (29 December 2026, 14:51 UTC).
   The third run (91774951) had 15 jobs pass with no retry and phone-webkit 2/2 hang in the same step for more than half an hour, so round 441 gives the
   step seven minutes a try and three tries (`gate.yml`).
+- **Round 443's first run on GitHub (56b9032d): TEST, a date.** r87t2's "flowered this week in past years" held the plant that flowered on 15 January to the
+  calendar's first row. From 30 December to the end of January the plant whose flowers are set two days ahead has a January day too, and stands first by its
+  number. The order is now read from the rows, and the first plant held only outside those days; 40 of 40 on 30 December. The site was right. The other 17 jobs
+  passed with no retry (30 December 2026).
