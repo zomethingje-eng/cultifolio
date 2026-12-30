@@ -51,7 +51,7 @@ import { groundPhotoHtml, groundPhotoOf } from '$lib/ui/ref/ground-photo';
 import { coldSectionDrawn } from '$lib/ui/ref/cold-words';
 import { redListView, redListHtml } from '$dossier/redlist';
 import { extinctInWild, wildExtinctWhy } from '$dossier/wild-extinct-fill';
-import { foodNote } from '$dossier/food-note';
+import { foodNote, grinUnder } from '$dossier/food-note';
 import { rangeNote } from '$dossier/range-words';
 import { GROWN_DAY } from '$lib/browse/sources';
 import { koppenOf } from '$dossier/koppen';
@@ -405,6 +405,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   const [speciesRead, genusRead, redList, lists, positions] = await Promise.all([speciesCards(platform, key), siblingKeys.size ? genusLive(platform, genus, [...siblingKeys] as string[]) : Promise.resolve({}), getRedList(platform, fetch, key, c), getLists(platform, fetch, key, c), d.climate.status === 'ok' ? product<Positions>(c, platform, fetch, POSITIONS_FILE).catch(() => null) : null]);
   // Round 439: records outside Kew's words for the range; it says more than the food caution and stands in its place.
   const outside = rangeNote(d), food = outside?.text ?? foodNote(d.climate.status === 'ok', lists) ?? grownNote(d.climate.status === 'ok', me?.grown, d.occurrences, dayWords(GROWN_DAY)); // round 444: the last, a plant far more often seen planted than wild
+  const under = d.listed?.grin ? grinUnder(lists) : null; // round 446: the record's line names what GRIN records
   const places = saidPlaces(placesOf(positions, d), d.climate.status === 'ok' ? tooFewForZone(d.climate.records) : null, !!food);
   const growerCards = speciesRead?.cards ?? null;
   const g = guideForSpecies({ name: d.name.scientific, family: d.name.family ?? null });
@@ -451,6 +452,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     ...(spot.brief ? { briefRows: spot.brief } : {}),
     ...(namesRow ? { namesRow } : {}),
     ...(spot.asked ? { askedHtml: spot.asked } : {}),
+    ...(under ? { grinUnder: under } : {}),
     ...(spot.ground ? { ground: { html: (photo ? groundPhotoHtml(d) : '') + (rocks ? `<div class="glines">${rocks}</div>` : '') + spot.ground.foot, photo: !!photo, closed: said ? spot.ground.closed : '', index: said ? spot.ground.index : '' } } : {})
   };
   const rlv = redListView(redList, { prediction: d.risk?.status === 'ok', cites: !!d.cites && ['ok', 'none', 'undecided'].includes(d.cites.status) });

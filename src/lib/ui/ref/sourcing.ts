@@ -130,8 +130,9 @@ export function placeSteps(k: Figure, s: SourceIn, o: { spot: { from: number; to
  * Round 445 (the reviewer): which of the spots in range the climate rests on, and each reason the others are left out: placed
  * more roughly than 10 km (or with no accuracy given), in a cell with no land, or across the equator. The page's record
  * counts the last two together. A climate read from roughly placed spots is made only where too few are placed closer.
+ * Round 446: the line under the map of the spots says it in the same words (it gave 10 km as the only reason on 13,463 pages).
  */
-function restsOn(s: SourceIn, all: number): string {
+export function restsOn(s: { climate: Pick<SourceIn['climate'], 'records' | 'coarse' | 'hemispheres'>; occurrences: Pick<SourceIn['occurrences'], 'nVague'> }, all: number): string {
   const c = s.climate, k = n(c.records), rough = s.occurrences.nVague;
   if (c.coarse) return `the climate rests on the ${k} placed only to within ${c.coarse.km}\u00a0km, as too few are placed closer`;
   if (rough == null) return `the climate rests on ${k} of them`; // the page kept no count of the reason

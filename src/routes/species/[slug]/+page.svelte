@@ -1,6 +1,6 @@
 <script lang="ts">
   import { alikeOf, chosenOf } from '$climate/kept-spot';
-  import { chosenWords, IN_PART, ONE_IN_FORTY } from '$lib/ui/ref/sourcing';
+  import { chosenWords, IN_PART, ONE_IN_FORTY, restsOn } from '$lib/ui/ref/sourcing';
   import { imgUrl, imgSrcset, imgHosts, leadImgUrl, phoneImgUrl, LEAD_PHONE_Q80 } from '$core/img';
   import '$lib/ui/lists.css'; // round 305: the list sources' rows' styles (ls-*), filled by round 297
   import { tileLines } from '$lib/browse/row-words';
@@ -1409,7 +1409,7 @@
        records' line under both; the short list across the width in columns; the flowering under it. Until round 168 the list and the
        flowering ran on under the small map and left a screen of empty space under the large one. -->
   {#if handKeys.length}<p class="wgline" id="hand-key-line">{#each handKeys as k, i (k.key)}{i ? ' ' : ''}The records and photographs are read under GBIF's key <a href="https://www.gbif.org/species/{k.key}" rel="noopener">{k.key}</a> ({k.name}), matched to this page by hand, not by the rule, on <a href="/about/corrections#hand-keys">the hand list</a>.{/each}</p>{/if}
-  {#if d.occurrences.nOpenInRange && d.climate.status === 'ok'}<p class="wgline" id="records-line">{d.occurrences.nOpenInRange.toLocaleString('en-GB')} open record{d.occurrences.nOpenInRange === 1 ? '' : 's'} shown of {(d.occurrences.nOpenInRange + (d.occurrences.nRestrictedInRange ?? 0)).toLocaleString('en-GB')} in range, one counted at each spot · the climate rests on the {d.climate.records.toLocaleString('en-GB')} placed {coarse ? `only to within ${coarse.km}\u00a0km` : 'to within 10\u00a0km'}</p>{/if}
+  {#if d.occurrences.nOpenInRange && d.climate.status === 'ok'}<p class="wgline" id="records-line">{d.occurrences.nOpenInRange.toLocaleString('en-GB')} open record{d.occurrences.nOpenInRange === 1 ? '' : 's'} shown of {(d.occurrences.nOpenInRange + (d.occurrences.nRestrictedInRange ?? 0)).toLocaleString('en-GB')} in range, one counted at each spot · {restsOn({ climate: d.climate, occurrences: d.occurrences }, d.occurrences.nOpenInRange + (d.occurrences.nRestrictedInRange ?? 0))}</p>{/if}
   {#if d.occurrences.pointsRounded && roundedSeen(d)}<p class="wgline" id="points-rounded">{roundedWords(d.occurrences.pointsRounded, d.cites)} Its figures are worked out from the exact records, as GBIF publishes them. <a href="/about/how#cites-points">Why</a></p>{/if}
       <div class="wglist">
     {#if kewArea}<div class="wide" id="kew-area"><b>Range in Kew's words</b>“{kewArea}”<span class="small muted">{' · '}quoted from WCVP, RBG Kew (CC BY 3.0); not derived here</span></div>{/if}
@@ -1776,7 +1776,7 @@
          script left the page's first download to keep it under its ceiling). -->
     {#if deskOpen}{#await import('$lib/ui/ref/PageProblem.svelte') then { default: PageProblem }}<PageProblem slug={d.slug} name={d.name.scientific} {tell} photos={formPhotos.flatMap((p, i) => (p.src === 'user' ? [] : [{ src: p.src, id: p.id, credit: p.attribution, thumb: p.thumb, n: i + 1 }]))} />{/await}{/if}
   </section>
-  <Provenance dossier={d} datasets={data.datasets} />{#if data.askedHtml}<details class="asked" id="lists-asked"><summary>Lists asked for this page</summary>{@html data.askedHtml}</details>{/if}
+  <Provenance dossier={d} datasets={data.datasets} grinUnder={data.grinUnder} />{#if data.askedHtml}<details class="asked" id="lists-asked"><summary>Lists asked for this page</summary>{@html data.askedHtml}</details>{/if}
   </Fold>
   </section>
   </div>

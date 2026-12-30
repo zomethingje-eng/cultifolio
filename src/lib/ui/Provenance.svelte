@@ -6,7 +6,7 @@
   import { changedSince } from '$core/dates';
   import { sampleWords, withSampleWords } from '$lib/ui/ref/sample-words';
   // What it reads of the record, and the count of the datasets its open records came from: the species page carries the count, not the list (round seventy-seven).
-  let { dossier, datasets }: { dossier: Pick<Dossier, 'listed' | 'upstream' | 'built'> & Partial<Pick<Dossier, 'photos' | 'climate' | 'distribution' | 'changed' | 'ids'>> & { occurrences?: Partial<Pick<Dossier['occurrences'], 'sample' | 'keys'>> }; datasets: number } = $props();
+  let { dossier, datasets, grinUnder = null }: { /** Round 446: the name GRIN records, where it is a synonym of the plant's (`grinUnder`, $dossier/food-note). */ grinUnder?: string | null; dossier: Pick<Dossier, 'listed' | 'upstream' | 'built'> & Partial<Pick<Dossier, 'photos' | 'climate' | 'distribution' | 'changed' | 'ids'>> & { occurrences?: Partial<Pick<Dossier['occurrences'], 'sample' | 'keys'>> }; datasets: number } = $props();
   // Round 344 (reply 52, 14c; rule 2): the download's citation says how many of the page's records there it read, where
   // the download holds more than a build reads of one key (`sample-words.ts`).
   const sampled = $derived(sampleWords(dossier.occurrences?.sample, dossier.ids?.gbif, !!dossier.occurrences?.keys?.some((k) => k.from === 'download')));
@@ -34,7 +34,7 @@
     {/each}
   </div>
   <!-- Round 353 (the reviewer's reply 69): why a species with no cultivated record is here, once on the page and here only. -->
-  {#if dossier.listed}{@const l = dossier.listed}<p class="faint small" id="listed">Here by <a href="/about/how#second">the second rule</a>: on {l.open}, iNaturalist held {l.n.toLocaleString('en-GB')} open-licence, research-grade observations of it{#if l.as?.length}, as {asNames(l.as)},{/if} not marked cultivated. The list counted no cultivated record of it on {l.counts}; {#if l.grin}GRIN Taxonomy ({l.grin}) records it as a garden or food plant. Genebank{:else}genebank{/if} records are not counted.</p>{/if}
+  {#if dossier.listed}{@const l = dossier.listed}<p class="faint small" id="listed">Here by <a href="/about/how#second">the second rule</a>: on {l.open}, iNaturalist held {l.n.toLocaleString('en-GB')} open-licence, research-grade observations of it{#if l.as?.length}, as {asNames(l.as)},{/if} not marked cultivated. The list counted no cultivated record of it on {l.counts}; {#if l.grin}GRIN Taxonomy ({l.grin}) records {#if grinUnder}{grinUnder}, as a food{:else}it as a garden or food plant{/if}. Genebank{:else}genebank{/if} records are not counted.</p>{/if}
   <!-- Not "this build", which reads as the app's version: the build of this page (round fifty-eight; the accessibility review). -->
   <p class="faint small">Every source is recorded as having answered, reported nothing, refused, failed, not been asked, or answered twice where one answer is taken (“not taken: two items answered”), and, for a source asked when this page was built, when: the figures are as the source held them that day; a source read from a file (Kew's World Checklist, a GBIF download) says "as of" the file's day instead; a row carried from an earlier build of the page gives the day that build asked. Only “nothing to report” is ever shown as an absence. {#if datasets}Records came from {datasets} dataset{datasets === 1 ? '' : 's'} via GBIF.org; each carries its own licence.{/if}</p>
 </details>

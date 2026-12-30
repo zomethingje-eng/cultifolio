@@ -19,7 +19,7 @@ import { LIST_CARDS } from '../src/lib/dossier/list-cards';
 import { LIST_BUDGET, LIST_ROW_CEILING, LIST_WHY, listState, pagesOverCeiling, rowsOverCeiling } from '../src/lib/dossier/lists';
 import { LIST_READERS } from './lists/descriptions';
 import { loadKewAll, loadPlaces, type Places } from './lists/list-lib';
-import { buildSet, describe, loadSource, writeSet, type PageEntry } from './lists/loader';
+import { buildSet, describe, listedByGrin, loadSource, writeSet, type PageEntry } from './lists/loader';
 import { GROUND_IDS, loadGround } from './ground/shards';
 
 const args = process.argv.slice(2);
@@ -44,15 +44,17 @@ const kew = await loadKewAll(bulk);
 const places: Map<string, Places> = ds.some((d) => d.reader.scope || d.reader.places) ? await loadPlaces(bulk, new Set(index.filter((e) => e.key.startsWith('k')).map((e) => e.key.slice(1)))) : new Map();
 mkdirSync(out, { recursive: true });
 const loaded = [];
+// Round 446: the pages the second species list took for a use GRIN records (their record says so), from the list beside bulk/.
+const grinListed = listedByGrin(readFileSync(join(bulk, '..', 'scripts', 'species-added.txt'), 'utf8'));
 const ground = groundTally ? loadGround(ds.filter((d) => isGround(d.card.id)), groundTally, join(bulk, 'data1'), index) : null;
 const report: string[] = [`# The list sources' build of ${day}${trial ? ' (a trial: not for upload)' : ''}`, '', `${n(index.length)} pages of the index. Kew's names: ${n(kew.rows)} rows.`, ''];
 for (const d of ds) {
-  const l = isGround(d.card.id) ? ground!.loaded.find((x) => x.id === d.card.id)! : await loadSource(d, bulk, kew, index, places);
+  const l = isGround(d.card.id) ? ground!.loaded.find((x) => x.id === d.card.id)! : await loadSource(d, bulk, kew, index, places, d.card.id === 'grin-uses' ? grinListed : undefined);
   loaded.push(l);
   const c = l.count;
   const line = `${d.card.id}: ${n(c.rows)} rows, ${n(c.names)} names; taken ${n(c.taken)}, none ${n(c.none)}, not matched ${n(c.notMatched)}, not shown ${n(c.notShown)}${c.notWorded ? ` (${n(c.notWorded)} of them not worded, or under two names that differ)` : ''}, not asked ${n(c.notAsked)}${c.heldOutside ? ` (${n(c.heldOutside)} of them held by the source, which is shown only for the pages it covers)` : ''}${c.byAccepted ? `; matched by the page's accepted name where the words are also a synonym of another species: ${n(c.byAccepted)} pages` : ''}`;
   console.log(`list-build: ${line}`);
-  report.push(`## ${d.card.label} (${d.card.credit}, ${d.card.version})`, '', `- ${line}.`, `- Names taken: ${n(c.how.ipni)} by IPNI number, ${n(c.how.exact)} by the exact name, ${n(c.how.author)} by the name with Kew's author, ${n(c.how.homotypic)} by a homotypic synonym${d.reader.bare ? `, ${n(c.how.accepted)} by the accepted name of two species' words (the list writes no author)` : ''}.`, `- Names not taken: ${Object.entries(c.refused).sort((a, b) => b[1] - a[1]).map(([w, x]) => `${n(x)} ${w}`).join('; ') || 'none'}.`, '');
+  report.push(`## ${d.card.label} (${d.card.credit}, ${d.card.version})`, '', `- ${line}.`, `- Names taken: ${n(c.how.ipni)} by IPNI number, ${n(c.how.exact)} by the exact name, ${n(c.how.author)} by the name with Kew's author, ${n(c.how.homotypic)} by a homotypic synonym${d.reader.bare ? `, ${n(c.how.accepted)} by the accepted name of two species' words (the list writes no author)` : ''}${c.how.listed ? `, ${n(c.how.listed)} by a synonym, for a page the second species list took by it` : ''}.`, `- Names not taken: ${Object.entries(c.refused).sort((a, b) => b[1] - a[1]).map(([w, x]) => `${n(x)} ${w}`).join('; ') || 'none'}.`, '');
   // Round 301b (the reviewer's reply 16, part 3): a map's pages left, each reason counted apart, in its closed list's words.
   const why = ground?.byWhy[d.card.id];
   if (why) for (const [code, pages] of Object.entries(why).sort((x, y) => Number(x[0]) - Number(y[0]))) {

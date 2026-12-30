@@ -102,6 +102,8 @@ export const GRIN_ALONE_NOT_SHOWN = 'Environmental: ornamental';
 /** Round 298: what the row of GRIN's common names lists, for /about/data. */
 export const GRIN_NAMES_NOTE = 'The row of common names lists the English names GRIN gives the plant, as GRIN writes them and in its order: five at most (fewer where the names are long), then how many more it holds in English and how many in other languages. A name kept out of the search (the two lists above) is not listed or counted.';
 export const GRIN_NOTE = 'On a page where GRIN records a plant as poisonous to animals of any kind, none of its recorded uses is shown: the site states no toxicity from this source, and the uses without that record would mislead. A page whose only recorded use is "environmental (ornamental)" shows no line either.';
+/** Round 446: how a page the second species list took by GRIN's use of a synonym reads it (scripts/lists/loader.ts, `listed`). */
+export const GRIN_LISTED_NOTE = 'A few plants came onto this site because GRIN records people growing or eating them. Where GRIN records that use only under a name Kew counts as part of the plant, the page shows the use and says which name it is of.';
 
 // ---- 12. EIVE 1.0 ---------------------------------------------------------------------------------------------------
 

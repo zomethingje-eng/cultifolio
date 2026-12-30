@@ -92,7 +92,7 @@ const config = {
         // nor one being left (round 428): Firefox calls the files a leaving page still waited for failed, and the page opened again cut the
         // way to the next one short. Round 436: the framework's own last page too ("500 Internal Error", drawn in place of the whole
         // document where the root's scripts are among the missing): the same second opening, else the same sentence.
-        'script-src': ['self', 'sha256-xX/VdDg3KmQCHjA7inLjMj9dTOXyyllps2L3X5iHuko=', 'sha256-DbTEuivjlW4kQvCJBhhUMJhiG3hDEsBiMVC1jIAfi1s=', 'unsafe-hashes', 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I=', 'sha256-DzwFKWS9Q33U02+H3NULDgahUpWt7ZoStdRzJEtWzNs=', 'sha256-HjbwNPilOBJOjgD6rN9ZsRySHrgkQrQFqv2Ik0cxdiE='],
+        'script-src': ['self', 'sha256-xX/VdDg3KmQCHjA7inLjMj9dTOXyyllps2L3X5iHuko=', 'sha256-DbTEuivjlW4kQvCJBhhUMJhiG3hDEsBiMVC1jIAfi1s=', 'unsafe-hashes', 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I=', 'sha256-DzwFKWS9Q33U02+H3NULDgahUpWt7ZoStdRzJEtWzNs=', 'sha256-iGxKO/4ULzte8uiH5UCDW7EY/7IXhMFEOYpB3tKNu/Q='],
         'style-src': ['self', 'unsafe-inline'],
         // Round 111: the reference's photographs are served from the site's own copies (img.cultifolio.com, the bucket
         // cultifolio-img; docs/PLAN-109.md), so no page asks iNaturalist or GBIF for an image; Wikimedia Commons' until its

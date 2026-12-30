@@ -24,7 +24,7 @@
  * The UX-4 session's cards are a file of their own, joined here by one line.
  */
 import type { ListCard } from './lists';
-import { BR_SUBSTRATE_TERMS, BR_VEGETATION_TERMS, DORMANCY_KEY, DORMANCY_TERMS, EIVE_TERMS, GLONAF_BY_CONTINENT, GLONAF_COUNTRY_TERMS, GLONAF_STRETCH_TERMS, GRIN_NAMES_NOTE, GRIN_NOTE, GRIN_TERMS, ORGAN_KEY, ORGAN_TERMS, SUPPORT_TERMS } from './list-terms';
+import { BR_SUBSTRATE_TERMS, BR_VEGETATION_TERMS, DORMANCY_KEY, DORMANCY_TERMS, EIVE_TERMS, GLONAF_BY_CONTINENT, GLONAF_COUNTRY_TERMS, GLONAF_STRETCH_TERMS, GRIN_NAMES_NOTE, GRIN_NOTE, GRIN_LISTED_NOTE, GRIN_TERMS, ORGAN_KEY, ORGAN_TERMS, SUPPORT_TERMS } from './list-terms';
 import { LIST_CARDS_UX4 } from './list-cards-ux4';
 import { LIST_CARDS_EFLORA } from './list-cards-eflora';
 
@@ -143,7 +143,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     terms: [GRIN_TERMS],
     rows: [{ section: 'what', order: 10, label: 'Recorded uses', parts: [0], credit: '{GRIN Taxonomy}, version of 13 December 2026. A record of use, not advice that a plant is safe to eat or to use.' }],
     asked: { name: 'Recorded uses · GRIN Taxonomy', quiet: ['its uses in the list are not ones the site shows', 'its uses in the list are not ones the site shows', 'its uses in the list are not ones the site shows', 'its uses in the list are not ones the site shows'] },
-    notes: [GRIN_NOTE]
+    notes: [GRIN_NOTE, GRIN_LISTED_NOTE]
   },
   {
     // Round 298 (reply 11, part 7): GRIN's common names, from the same archive. The row stands in "Names & registers",

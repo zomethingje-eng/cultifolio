@@ -117,6 +117,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 446,
+    date: '2026-12-30',
+    reader: 'The line under the map now gives the same reason as the top of the page for the wild spots a climate leaves out.',
+    lines: [
+      'It said "placed to within 10 km" on every page. On 13,478 it now names cells with no land, or the equator, and on 344 that too few spots are placed closer.',
+      'Two food plants that GRIN records under an older name show that use, with the name it is recorded under.',
+      'A page whose scripts were lost twice could stop at "This page did not open" too early. It now opens itself again as often as it was meant to.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 445,
     date: '2026-12-30',
     reader: 'Over the six figures, a page now says why its climate rests on only some of the wild spots in range.',

@@ -5,7 +5,11 @@
  *
  * 1. A page that loses a script at each of its first three openings opens by itself at the fourth.
  * 2. One that loses a script at every opening stops after three, says so, and leaves the way to open it again.
+ * 3. Round 446: a later opening waits five seconds before it opens again, and does so too where "This page did not open" took the
+ *    place of the loading screen in that wait. It asked for the loading screen alone and stood there, after two openings (WebKit, once
+ *    in this file's own first test, the PC busy). That screen is held back here until a second and a half into the wait.
  *
+ * On 2bbfb3f0: 3 FAILED (two openings, then "This page did not open").
  * On 5c912c67: 1 FAILED (two openings, then "This page did not open"), 2 FAILED (two openings, not four).
  */
 import { test, expect } from '@playwright/test';
@@ -48,6 +52,31 @@ for (const path of ['/plants', '/browse']) {
     } finally { d.close(); }
   });
 }
+
+test('r442c three openings 3: "This page did not open", come while a later opening waits, does not end the tries', async ({ page, baseURL, browserName }) => {
+  test.skip(browserName !== 'chromium', 'the other engines may ask for a lost part again themselves, so the second opening may stand; the script that waits is one');
+  test.setTimeout(90_000);
+  const d = await door(baseURL!, 2);
+  try {
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('cultifolio.again')) return; // the first opening opens again at once
+      const STOPPED = '<main><div id="stopped"><h1>This page did not open</h1></div></main>', LOADING = '<div id="shell"><div class="bar"></div><p>Loading</p></div>';
+      let from = 0;
+      const t = setInterval(() => {
+        if (!document.body) return;
+        if (document.documentElement.dataset.again) from ||= Date.now();
+        if (from && Date.now() - from > 4000) { clearInterval(t); document.body.innerHTML = STOPPED; return; } // the lost part is there again after 2.5 s, and the wait ends five seconds later
+        if (document.getElementById('stopped')) document.body.innerHTML = LOADING;
+      }, 20);
+    });
+    await page.goto(`${d.st.url}/browse`, { waitUntil: 'commit' }); // before the start, on purpose
+    await expect.poll(() => d.st.pages, { timeout: 30_000 }).toBe(2);
+    await expect(page.locator('#stopped')).toBeAttached({ timeout: 30_000 });
+    await expect(page.locator('html[data-ready]')).toBeAttached({ timeout: 30_000 });
+    expect(d.st.pages).toBe(3);
+    await expect(page.locator('#stopped')).toHaveCount(0);
+  } finally { d.close(); }
+});
 
 test('r442c three openings 2: a page that loses a script every time stops, and says so', async ({ page, baseURL, browserName }) => {
   test.skip(browserName !== 'chromium', 'the other engines may ask for a lost part again themselves, so the count is not the same each time; the script that counts is one');

@@ -13,6 +13,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { cardFaults, LIST_ACCEPTED_SHIFT, LIST_BY_ACCEPTED, LIST_SETS_READ, LIST_SHARDS, NO_ENTRY, NOT_ASKED, NOT_MATCHED, NOT_SHOWN, listNowPath, listShardOf, listShardPath, type ListCard, type ListEntry, type ListNow, type ListSet, type ListShard } from '../../src/lib/dossier/lists';
 import { col, guard, matchRow, parseDelimited, readText, type How, type KewAll, type Places, type Row } from './list-lib';
+import { words } from '../select-species-lib';
+import { UNDER } from '../../src/lib/dossier/food-note';
 
 /** A page as the loader needs it: its key ("k" and Kew's number where Kew holds the species), and what a scope may read. */
 export type PageEntry = { key: string; name?: string; family?: string; origin?: string[] };
@@ -128,12 +130,33 @@ export interface Loaded {
   refusedNames: Array<{ name: string; why: string; detail: string }>;
 }
 
+/**
+ * What Kew counts a synonym as (round 446, the reviewer): "this species", or the part of it Kew files the name under ("this species'
+ * variety cambogioides"). The row of the name with the source's author, or else the name's only answer.
+ */
+const PART: Readonly<Record<string, string>> = { Subspecies: 'subspecies', Variety: 'variety', Form: 'form' };
+export function kewCountsAs(k: KewAll, name: string, author?: string): string {
+  const key = (a: string) => a.replace(/[\s.]/g, '').toLowerCase();
+  const rs = (k.kew.byWords.get(words(name)) ?? []).filter((r) => r.status !== 'Misapplied' && r.status !== 'Accepted');
+  const own = author ? rs.filter((r) => key(r.authors) === key(author)) : [];
+  const under = new Set((own.length ? own : rs).map((r) => { const a = k.kew.rows.get(r.acc); return a && PART[a.rank] ? `this species' ${PART[a.rank]} ${a.name.split(' ').at(-1)}` : 'this species'; }));
+  return under.size === 1 ? [...under][0] : 'this species';
+}
+
+/** The pages scripts/species-added.txt says the second list took for a use GRIN records ("; GRIN <day>", round 438), by key. */
+export const listedByGrin = (added: string): Set<string> => new Set(added.split(/\r?\n/).filter((l) => /^\d/.test(l) && /; GRIN \d{4}-\d{2}-\d{2}[;\t]/.test(l)).map((l) => `k${l.split('\t')[0]}`));
+
 /** The state of every page for one source, from the source's rows. Pure. */
-export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index: readonly PageEntry[], places: ReadonlyMap<string, Places> = new Map()): Loaded {
+export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index: readonly PageEntry[], places: ReadonlyMap<string, Places> = new Map(), listed: ReadonlySet<string> = new Set()): Loaded {
   if (d.reader.places && !places.size) throw new Error(`${d.card.id}: its rows are worded by Kew's places of each page, and none were read`);
   const byKey = new Set(index.map((e) => e.key));
   const site = { byKey };
-  const how: Record<How, number> = { ipni: 0, exact: 0, author: 0, homotypic: 0, accepted: 0 };
+  const how: Record<How, number> = { ipni: 0, exact: 0, author: 0, homotypic: 0, accepted: 0, listed: 0 };
+  // Round 446 (the reviewer): a page the second species list took for what this source records of it (`listed`) was matched there by
+  // any synonym of Kew's, and its record says so. Where the source holds it under such a name alone, its facts are read by that name,
+  // which the words then give; every other page keeps the rule.
+  const under = new Map<string, { names: string[]; facts: string[] }>();
+  const asListed = (m: ReturnType<typeof matchRow>) => (m.key === null && m.why === 'a heterotypic synonym' && m.near.length === 1 && listed.has(m.near[0]) ? m.near[0] : null);
   const accepted = new Set<string>();
   const refused: Record<string, number> = {};
   const refusedNames: Loaded['refusedNames'] = [];
@@ -147,6 +170,7 @@ export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index:
       m = matchRow(k, site, r, { bare: d.reader.bare });
       seen.set(nk, m);
       if (m.key !== null) how[m.how]++;
+      else if (asListed(m)) how.listed++;
       else {
         refused[m.why] = (refused[m.why] ?? 0) + 1;
         refusedNames.push({ name: `${r.name}${r.author ? ` ${r.author}` : ''}`, why: m.why, detail: m.detail });
@@ -154,6 +178,14 @@ export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index:
         const why = m.why === 'the name fits two species' ? NOT_MATCHED.twoSpecies : m.why === 'a heterotypic synonym' ? NOT_MATCHED.synonym : 0;
         for (const p of m.near) if (!near.get(p)) near.set(p, why);
       }
+    }
+    const page = asListed(m);
+    if (page) {
+      const u = under.get(page) ?? { names: [], facts: [] };
+      const name = `${r.name}, which Kew counts as ${kewCountsAs(k, r.name, r.author)}`;
+      if (!u.names.includes(name)) u.names.push(name);
+      if (r.fact && !u.facts.includes(r.fact)) u.facts.push(r.fact);
+      under.set(page, u);
     }
     if (m.key === null) continue;
     if (m.how === 'accepted') accepted.add(m.key);
@@ -164,7 +196,7 @@ export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index:
   const entries = new Map<string, ListEntry>();
   const count = { rows: rows.length, names: seen.size, how, refused, taken: 0, none: 0, notMatched: 0, notAsked: 0, notShown: 0, notWorded: 0, quiet: 0, byAccepted: 0, heldOutside: 0 };
   for (const e of index) {
-    const f = facts.get(e.key);
+    const own = facts.get(e.key), by = own?.length ? undefined : under.get(e.key), f = own?.length ? own : by?.facts;
     const outside = !!d.reader.scope && e.key.startsWith('k') && !d.reader.scope.has(e, places.get(e.key.slice(1)));
     // A source shown only for the pages it covers (`strict`) is not asked of another page, whatever it holds of it.
     if (outside && d.reader.scope!.strict) { entries.set(e.key, NOT_ASKED.outside); count.notAsked++; if (f?.length) count.heldOutside++; continue; }
@@ -178,7 +210,8 @@ export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index:
       const words = d.reader.word(f, page);
       // The source holds the name below the species alone: no entry of the species, with why. The words taken from no accepted name, so none is counted.
       if (typeof words === 'number' && words >= NO_ENTRY.noUnit) { if (acc) count.byAccepted--; entries.set(e.key, words); count.none++; continue; }
-      const entry = typeof words === 'string' ? words : Array.isArray(words) ? words.join('\n') : '';
+      const said = typeof words === 'string' ? words : Array.isArray(words) ? words.join('\n') : '';
+      const entry = said && by ? `${UNDER}${by.names.join(', and ')}: ${said}` : said;
       if (entry.replace(/\n/g, '')) { entries.set(e.key, (acc ? LIST_BY_ACCEPTED : '') + entry); count.taken++; }
       else { entries.set(e.key, (typeof words === 'number' ? words : NOT_SHOWN.notWorded) + shift); count.notWorded++; count.notShown++; }
       continue;
@@ -192,11 +225,11 @@ export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index:
 }
 
 /** One source, from its folder: the checksum guard first, and nothing read from a file that is not the one described. */
-export async function loadSource(d: Description, bulk: string, k: KewAll, index: readonly PageEntry[], places: ReadonlyMap<string, Places> = new Map()): Promise<Loaded> {
+export async function loadSource(d: Description, bulk: string, k: KewAll, index: readonly PageEntry[], places: ReadonlyMap<string, Places> = new Map(), listed: ReadonlySet<string> = new Set()): Promise<Loaded> {
   const dir = join(bulk, 'data1', d.reader.folder);
   const g = await guard(dir, d.card);
   if (!g.ok) throw new Error(`${d.card.id}: the files are not the ones the card describes, so nothing is read from them:\n  ${g.lines.join('\n  ')}`);
-  return loadRows(d, await d.reader.rows(dir), k, index, places);
+  return loadRows(d, await d.reader.rows(dir), k, index, places, listed);
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

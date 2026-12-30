@@ -135,7 +135,7 @@ export const readText = (path: string, enc: BufferEncoding = 'utf8') => readFile
 
 // ---- The match ------------------------------------------------------------------------------------------------------
 
-export type How = 'ipni' | 'exact' | 'author' | 'homotypic' | 'accepted';
+export type How = 'ipni' | 'exact' | 'author' | 'homotypic' | 'accepted' | /** By a synonym, for a page the second species list took by it (loader.ts, round 446). */ 'listed';
 export type Why = 'no Kew row of the name' | 'the name fits two species' | 'a heterotypic synonym' | 'below species rank' | 'not a species name' | 'Kew gives it no species (unplaced, misapplied or an artificial hybrid)' | 'a Kew species with no page here' | 'left out by the owner (round 255)';
 export type Matched = { key: string; how: How; via?: string; /** Taken by the author where the words alone are of two species: whether the author chose the page that holds the name as its own accepted name. */ twoByAuthor?: 'own' | 'other' } | { key: null; why: Why; detail: string; /** The pages the row might have meant. */ near: string[]; /** For a name of two species given with no author: the one page that holds it as its own accepted name, where there is one (reported; taken only for a list that writes no author, as `how: 'accepted'`). */ own?: string };
 

@@ -220,3 +220,8 @@ Repeated causes and their guards:
   not there. The line marks itself as told when it is first read, so the list read once more in the same visit (another tab, a sync, a load in two steps) took it
   away. It now stands until it is put away. r410b 2 has another tab add a plant: the old page FAILED, the new one passed 20 of 20. Not seen in 72 runs of the
   old test here, so that this was the run's own cause is read from the code and the page, not watched on GitHub.
+- **Round 446's own browser run on this PC, before the push: SITE.** r442c three openings 1 in WebKit (/plants) passed on its retry only, with the unit suite running
+  beside it. The trace: the first opening lost its script and opened again; the second lost one too, and in the five seconds a later opening waits, "This page
+  did not open" took the loading screen's place. The page then asked for the loading screen alone and stood there, after two openings of four. It goes on with
+  either now. The load made the screens come in that order; it is not the cause. r442c three openings 3 holds the screen back by hand: FAILED on 2bbfb3f0, 4 of 4
+  on the new code.
