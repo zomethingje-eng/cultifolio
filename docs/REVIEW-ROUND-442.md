@@ -43,6 +43,14 @@ The comparison with a space names which night the habitat's mark is: its coldest
 - A small country that is one region is named once.
 - The privacy page says what the link under an opened photograph sends (nothing), and that the time of a report is kept.
 
+## What the checks found
+
+- An answer in an import's review was lost where the page was reloaded in the moment it was being written: the browser asks first until it is kept.
+- "In your plants" came wider than "Add to wanted" and moved the buttons beside it when the collection opened. Both have the wider one's room from the first paint.
+- In WebKit a second opening that was only slow was opened a third time. A later opening now waits five seconds and looks again before it goes.
+- The browser run's filter "r442" matched the folder's own name and ran every WebKit test, over an hour, before it was stopped. Filters name the letter too (`r442[ac]-`).
+- How it is made was 168 bytes under its ceiling: eight lines that said only what the screen shows are shorter or gone. The front page loads its one-line photographs offer when it is shown.
+
 ## Left
 
 - Rounding by Red List category, a currency for prices: decided before.

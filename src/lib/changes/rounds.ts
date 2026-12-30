@@ -117,8 +117,21 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 444,
+    date: '2026-12-30',
+    reader: 'A page says when its spot stands at a height unusual for the plant, or when many of its records may be of planted ones, and there is a list of plants called houseplants.',
+    lines: [
+      'On 299 pages the spot whose cold is read stands well above or below where the plant mostly grows. The page says so, with both heights.',
+      'On 341 pages planted ones may be among the spots: iNaturalist counts far more of the plant in cultivation than it has wild records.',
+      'A plant of water says its rock is that of the land around the water, and shows no soil temperature.',
+      '28 more pages say the spot shown, or many records, lie outside Kew\'s words for the range.',
+      'Houseplants, typed in the search box, leads to the 136 species Wikipedia\'s summaries call so.'
+    ],
+    figures: 'No figure and no zone changed.'
+  },
+  {
     n: 442,
-    date: '2026-12-29',
+    date: '2026-12-30',
     reader: 'An import asks about plants you typed in by hand, a light reading keeps its amount, and Today looks at hot days too.',
     lines: [
       'A space\'s light keeps its amount when you change its unit. Lux retyped with the same digits had stayed in the old unit: check a space where you did so.',
