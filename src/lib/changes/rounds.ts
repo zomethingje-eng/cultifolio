@@ -132,7 +132,7 @@ export const ROUNDS: readonly Round[] = [
   {
     n: 443,
     date: '2026-12-30',
-    reader: 'The list of species starts on its second rule: wild relatives of plants people grow, with North American natives among the first.',
+    reader: 'The list of species starts on its second rule: wild relatives of plants people grow, from the most grown genera first.',
     lines: [
       'Every species with a record of cultivated plants now has a page. The list goes on with others of their genera, seen in the wild and not yet recorded as grown.',
       'The rule and its order are on How it is made, under "Which species are here".',
