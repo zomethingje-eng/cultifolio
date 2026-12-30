@@ -12,8 +12,8 @@
   <!-- Round 411: each line is the way to where it is done; the words and their size are as they were. -->
   <h1 id="front-h"><span><a href={browse}>Where each plant grows wild.</a></span> <span class="hg"><a href="/growers">How others grow it.</a></span> <span><a href="/plants">A record of your own.</a></span></h1>
   <p class="frontwhat">Look up a plant and see the climate it comes from: every month of the year, and, for most, the coldest nights in {nights} years. Every figure shows where it came from.</p>
-  <!-- Round 447 (the owner: the words said little of what a page holds). From 641 px: on a phone the search box stays on the first screen, and the list of what a page holds is further down. -->
-  <p class="frontholds">Each page also gathers what {sources} sources hold: native range, flowering months, photographs, conservation status, recorded uses and published papers.</p>
+  <!-- Round 448 (the reviewer): no page has every part, and no page draws on every source. Round 447 (the owner: the words said little of what a page holds). From 641 px: on a phone the search box stays on the first screen, and the list of what a page holds is further down. -->
+  <p class="frontholds">Where our {sources} sources hold them, pages also give native range, flowering months, photographs, conservation status, recorded uses and published papers.</p>
   {@render children?.()}
 </section>
 
@@ -35,7 +35,7 @@
   .hg { color: var(--accent); }
   .frontwhat { margin: 14px 0 0; font-size: 1.125rem; line-height: 1.5; color: var(--ink2); max-width: 40rem; }
   .frontholds { margin: 10px 0 0; font-size: 1rem; line-height: 1.5; color: var(--ink2); max-width: 40rem; }
-  /* From 1,013 to 1,048 px it is two lines in one face and three in another (GitHub's stand-in at 1,024 px): three lines' room there. */
+  /* From 1,033 to 1,068 px it is two lines in one face and three in another (round 447: GitHub's stand-in, at 1,024 px with the words of that round): three lines' room there. */
   @media (min-width: 900px) and (max-width: 1099px) { .frontholds { min-height: 4.5em; } }
   @media (max-width: 640px) {
     .frontholds { display: none; }

@@ -5,12 +5,13 @@
  * 2. On a phone it is not drawn, and the search box is on the first screen.
  * On 7cd8b93a: 1 FAILED (no such line); 2 holds what was.
  * On 5a469890: 1 FAILED (at 1,024 px two lines in the web face, three in a wider one; GitHub's stand-in face was such a one).
+ * Round 448: the words no longer say that every page has every part. On 97bd0203: 1 FAILED.
  */
 import { test, expect } from '@playwright/test';
 import { ready } from './helpers/smoke';
 
 test('r447a 1: the line on what a page holds, its count the page\'s own, its room the same in every face', async ({ browser, baseURL }) => {
-  const WIDTHS = [641, 800, 899, 900, 1000, 1016, 1024, 1040, 1060, 1100, 1366];
+  const WIDTHS = [641, 800, 899, 900, 1000, 1016, 1024, 1040, 1050, 1060, 1100, 1366];
   const room: Record<string, number[]> = {};
   for (const face of ['web', 'narrow', 'wide', 'fallback']) {
     const ctx = await browser.newContext({ baseURL, viewport: { width: 1366, height: 800 }, locale: 'en-GB', serviceWorkers: 'block' });
@@ -22,7 +23,7 @@ test('r447a 1: the line on what a page holds, its count the page\'s own, its roo
     const p = page.locator('.frontholds');
     await expect(p).toBeVisible();
     const n = (await page.locator('#front-proof dd').last().innerText()).trim();
-    await expect(p).toHaveText(new RegExp(`^Each page also gathers what ${n} sources hold: native range, .* and published papers\\.$`));
+    await expect(p).toHaveText(new RegExp(`^Where our ${n} sources hold them, pages also give native range, .* and published papers\\.$`));
     room[face] = [];
     for (const width of WIDTHS) { await page.setViewportSize({ width, height: 800 }); room[face].push(Math.round((await p.boundingBox())!.height)); }
     await ctx.close();
