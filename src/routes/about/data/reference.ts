@@ -36,8 +36,13 @@
  * it, said by the command). Read back from GBIF's API the same day (https://api.gbif.org/v1/derivedDataset/10.15468/
  * dd.fs86cd): 4,871 datasets, registration date 2026-12-21, source URL https://cultifolio.com/. The earlier DOIs stay
  * GBIF's records of their lists.
+ *
+ * Round 445: registered again by the owner on 30 December 2026, most pages having been built again from GBIF downloads, from
+ * derived-dataset-2026-12-30.csv (`--list-derived` over the live pages at 10:03 UTC: 63 in-range records on 7 of 77,236 pages from
+ * 23 datasets; no page without a count). Read back from GBIF's API the same day (https://api.gbif.org/v1/derivedDataset/10.15468/
+ * dd.gv7t6w): 23 datasets, 63 records, registration date 2026-12-30, source URL https://cultifolio.com.
  */
-export const GBIF_DERIVED_DOI: string | null = '10.15468/dd.fs86cd';
+export const GBIF_DERIVED_DOI: string | null = '10.15468/dd.gv7t6w';
 
 /**
  * GBIF's citation of the derived dataset, as its API gives it (`citation`), so the page credits it as GBIF asks; and how
@@ -58,7 +63,7 @@ export const GBIF_DERIVED_DOI: string | null = '10.15468/dd.fs86cd';
  */
 export const DEPOSIT = { doi: '10.5281/zenodo.25601710', every: '10.5281/zenodo.24952176', version: '2026.12.1', built: '2026-12-24', species: 73372 } as const;
 
-export const GBIF_DERIVED = { citation: 'Derived dataset GBIF.org (21 December 2026) Filtered export of GBIF occurrence data', datasets: 4871, records: 4316640, counted: '2026-12-21' } as const;
+export const GBIF_DERIVED = { citation: 'Derived dataset GBIF.org (30 December 2026) Filtered export of GBIF occurrence data', datasets: 23, records: 63, counted: '2026-12-30' } as const;
 
 /** A DOI as the pages take one: `10.<registrant>/<suffix>`, with or without the resolver's address before it. */
 export const doiOf = (x: string | null | undefined): string | null => {

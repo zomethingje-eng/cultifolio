@@ -35,7 +35,9 @@ export function leftOut(s: SourceIn): Left[] | null {
   const spots = o.nOpenInRange + o.nRestrictedInRange;
   const merged = f.inRange - spots;
   const rough = c.coarse ? 0 : (o.nVague ?? 0);
-  const unread = spots - rough - c.records;
+  // Round 445: under a climate of roughly placed spots, those placed closely were too few for one; they were counted as placed too roughly.
+  const close = c.coarse && o.nVague != null ? spots - o.nVague : 0;
+  const unread = spots - rough - close - c.records;
   const km = c.coarse?.km ?? 10;
   const no = c.coarse ? `placed more roughly than ${km}\u00a0km, or in an area with no land to read` : c.hemispheres ? 'in grid cells not read: no land there, or the other side of the equator' : 'in grid cells with no land to read';
   const all: Left[] = [
@@ -47,6 +49,7 @@ export function leftOut(s: SourceIn): Left[] | null {
     { k: 'outside', n: f.outside, words: 'outside the native range' },
     { k: 'merged', n: merged, words: 'at the same spot as another' },
     { k: 'rough', n: rough, words: `placed more roughly than ${km}\u00a0km` },
+    { k: 'close', n: close, words: 'placed to within 10\u00a0km, too few for a climate' },
     { k: 'unread', n: unread, words: no }
   ];
   if (all.some((x) => x.n < 0) || all.reduce((t, x) => t + x.n, 0) + c.records !== f.read) return null;
@@ -123,15 +126,29 @@ export function placeSteps(k: Figure, s: SourceIn, o: { spot: { from: number; to
   return [at, { t: `${c.coarse ? what.replace('cell', 'area') : what}, and the median across them`, s: 'CHELSA V2.1, 1981–2010, a climate map, not a station' }];
 }
 
+/**
+ * Round 445 (the reviewer): which of the spots in range the climate rests on, and each reason the others are left out: placed
+ * more roughly than 10 km (or with no accuracy given), in a cell with no land, or across the equator. The page's record
+ * counts the last two together. A climate read from roughly placed spots is made only where too few are placed closer.
+ */
+function restsOn(s: SourceIn, all: number): string {
+  const c = s.climate, k = n(c.records), rough = s.occurrences.nVague;
+  if (c.coarse) return `the climate rests on the ${k} placed only to within ${c.coarse.km}\u00a0km, as too few are placed closer`;
+  if (rough == null) return `the climate rests on ${k} of them`; // the page kept no count of the reason
+  if (all - rough === c.records) return `the climate rests on the ${k} placed to within 10\u00a0km`;
+  const but = c.hemispheres ? 'any across the equator or in cells with no land' : 'any in cells with no land';
+  return rough ? `the climate rests on ${k}: those placed to within 10\u00a0km, but for ${but}` : `the climate rests on ${k}: all but ${but}`;
+}
+
 /** "How we know", over the six: the records kept, and the nights behind the cold figure where the page has yearly lows. */
 export function howWeKnow(s: SourceIn, years: number | null): string {
   const c = s.climate;
-  // Round 395: "127 of 824" where fewer than half of the records in range are kept (most are placed only roughly); "of nights" gives it the room, so the line is no taller.
+  // Round 395: both counts where fewer than half of the records in range are kept; "of nights" gives it the room.
   const all = s.occurrences.nOpenInRange + s.occurrences.nRestrictedInRange, few = !s.occurrences.part && c.records < all / 2;
   const recs = plural(few ? all : c.records, s.wild && !s.planted ? 'wild spot' : 'spot');
-  // Round 442 (an outside review): "16 of 41 wild spots, inside Kew's native range" read as 16 inside and 25 outside it. All
-  // 41 are in range; the rest gave no climate, and the steps under each figure say why. On a page with the range note the areas
+  // Rounds 442 and 445 (the reviewer): "62 of the 188 wild spots in Kew's native range" read as if 126 were outside it. All 188
+  // are in range, and the line says why the climate rests on 62 of them (`restsOn`). On a page with the range note the areas
   // are Kew's mapped ones, its words being narrower, and the line says where the cold is read.
   const area = s.outside ? "Kew's mapped native areas" : "Kew's native range";
-  return `${few ? `${n(c.records)} of ${s.wild ? 'the ' : ''}` : ''}${recs}${s.wild ? `${few ? ' in' : ', inside'} ${area}` : ''}${c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}.${s.occurrences.part ? ` ${notesNotRead(s)}` : ''}${years ? ` Cold from ${years} years${few ? '' : ' of nights'}${s.outside === 'spot' ? " at one spot outside Kew's words for the range." : ' at one place.'}` : ''}${c.inPart ? ` ${IN_PART}` : s.occurrences.part === 'sample' ? ` ${ONE_IN_FORTY}` : ''}`;
+  return `${recs}${s.wild ? `${few ? ' in' : ', inside'} ${area}` : ''}${few ? `; ${restsOn(s, all)}` : c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}.${s.occurrences.part ? ` ${notesNotRead(s)}` : ''}${years ? ` Cold from ${years} years${few ? '' : ' of nights'}${s.outside === 'spot' ? " at one spot outside Kew's words for the range." : ' at one place.'}` : ''}${c.inPart ? ` ${IN_PART}` : s.occurrences.part === 'sample' ? ` ${ONE_IN_FORTY}` : ''}`;
 }

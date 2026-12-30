@@ -4,7 +4,7 @@
  *
  * 1. The sheet's sentences, the folded chart's and a plant's page say "at a spot outside Kew's words for the range" where the
  *    note does, and what they said before everywhere else.
- * 2. "How we know" says N of the M wild spots in Kew's native range, all M in range; an ordinary page's line keeps its words,
+ * 2. "How we know" says M wild spots in Kew's native range and why the climate rests on N (round 445, r445a), all M in range; an ordinary page's line keeps its words,
  *    and a page with the note names Kew's mapped areas and says where the cold is read.
  * 3. A plant's sheet carries the note's two marks, from the site's own list, and an ordinary one neither.
  * 4. Compare: the server sends the note, or the food caution, by the page's key; the spots are not called wild, and the two
@@ -60,13 +60,11 @@ describe('r442b: a page and its note agree', () => {
     expect(now).toBe(was.replaceAll(OLD, NEW));
   });
   it('2: How we know', () => {
-    const src = (records: number, all: number, x: object = {}) => ({ occurrences: { nOpenInRange: all, nRestrictedInRange: 0 }, climate: { records, cells: 9 }, wild: true, ...x }) as unknown as SourceIn;
-    expect(howWeKnow(src(16, 41), 44)).toBe("16 of the 41 wild spots in Kew's native range. Cold from 44 years at one place.");
-    expect(howWeKnow(src(16, 41, { planted: true }), null)).toBe("16 of the 41 spots in Kew's native range.");
-    expect(howWeKnow(src(16, 41, { wild: false }), null)).toBe('16 of 41 spots.');
+    const src = (records: number, all: number, x: object = {}) => ({ occurrences: { nOpenInRange: all, nRestrictedInRange: 0, nVague: all - records }, climate: { records, cells: 9 }, wild: true, ...x }) as unknown as SourceIn;
+    expect(howWeKnow(src(16, 41), 44)).toBe("41 wild spots in Kew's native range; the climate rests on the 16 placed to within 10\u00a0km. Cold from 44 years at one place.");
+    expect(howWeKnow(src(16, 41, { planted: true }), null)).toBe("41 spots in Kew's native range; the climate rests on the 16 placed to within 10\u00a0km.");
+    expect(howWeKnow(src(16, 41, { wild: false }), null)).toBe('41 spots; the climate rests on the 16 placed to within 10\u00a0km.');
     expect(howWeKnow(src(352, 360), 39)).toBe("352 wild spots, inside Kew's native range. Cold from 39 years of nights at one place.");
-    // No taller at 390 px: no longer than the words it stands for.
-    expect("16 of the 41 wild spots in Kew's native range".length).toBeLessThanOrEqual("16 of 41 wild spots, inside Kew's native range".length);
     expect(howWeKnow(src(414, 420, { planted: true, outside: 'spot' }), 44)).toBe("414 spots, inside Kew's mapped native areas. Cold from 44 years of nights at one spot outside Kew's words for the range.");
     expect(howWeKnow(src(414, 420, { planted: true, outside: 'records' }), 44)).toBe("414 spots, inside Kew's mapped native areas. Cold from 44 years of nights at one place.");
   });

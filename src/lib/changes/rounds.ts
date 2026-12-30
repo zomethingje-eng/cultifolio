@@ -117,6 +117,19 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 445,
+    date: '2026-12-30',
+    reader: 'Over the six figures, a page now says why its climate rests on only some of the wild spots in range.',
+    lines: [
+      '"62 of the 188 wild spots" read as if the rest were out of range. It now says 188 are in range, and the climate rests on the 62 placed to within 10 km.',
+      'Where spots are left out for another reason, such as a cell with no land, the line names it.',
+      "The few records still read through GBIF's search, 63 of them, are cited by a new GBIF dataset. The rest came in downloads, each cited on its page.",
+      '1,864 pages new since 28 December said GRIN and the other lists were "not asked". They have been read, and 32 of them gain the note that some records may be of planted food plants.',
+      'A new page is now read in those lists on the day it is built, before it goes up.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 444,
     date: '2026-12-30',
     reader: 'A page says when its spot stands at an unusual height, or many records may be of planted ones, and houseplants have a list.',

@@ -60,9 +60,9 @@ describe('r395b 2: the map and the climate', () => {
 });
 
 describe('r395b 3: how many of the records in range are kept', () => {
-  const s = (kept: number, inRange: number, part?: string) => ({ wild: true, climate: { records: kept, cells: 40 }, occurrences: { nOpenInRange: inRange, nRestrictedInRange: 0, ...(part ? { part } : {}) } }) as never;
+  const s = (kept: number, inRange: number, part?: string) => ({ wild: true, climate: { records: kept, cells: 40 }, occurrences: { nOpenInRange: inRange, nRestrictedInRange: 0, nVague: inRange - kept, ...(part ? { part } : {}) } }) as never;
   it('both counts under half, one from half up', () => {
-    expect(howWeKnow(s(127, 824), 44)).toBe("127 of the 824 wild spots in Kew's native range. Cold from 44 years at one place.");
+    expect(howWeKnow(s(127, 824), 44)).toBe("824 wild spots in Kew's native range; the climate rests on the 127 placed to within 10\u00a0km. Cold from 44 years at one place.");
     expect(howWeKnow(s(412, 824), 44)).toMatch(/^412 wild spots, inside/);
   });
 });

@@ -57,6 +57,7 @@ import { totalmem } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { takeLock, LOCK } from './run-lock.mjs';
 import { parseExpect, runChecks } from './review-checks.mjs';
+import { listsStep } from './lists-day.mjs';
 
 /** The words a run takes. */
 const KNOWN = ['--plan', '--go-on', '--status', '--backup', '--compare', '--prune'];
@@ -142,7 +143,7 @@ export function parsePlan(text) {
       steps.push({ line, kind: 'review', args: [rest.slice('stop'.length).trim()], always: true });
       continue;
     }
-    if (!['backup', 'dossier', 'img', 'review', 'upload', 'live-check', 'announce', 'prune', 'redlist'].includes(kind)) throw new Error(`corpus plan line ${i + 1}: "${raw.trim()}" is not a step this script knows`);
+    if (!['backup', 'dossier', 'img', 'review', 'upload', 'live-check', 'announce', 'prune', 'redlist', 'lists'].includes(kind)) throw new Error(`corpus plan line ${i + 1}: "${raw.trim()}" is not a step this script knows`);
     steps.push({ line, kind, args: kind === 'review' ? [rest.slice('review'.length).trim()] : args, ...(when ? { when } : {}) });
   }
   return steps;
@@ -552,6 +553,10 @@ export async function run({ root = process.cwd(), argv = [], exec = spawnExec, f
         }
         if (interrupted) break;
         result = { status: 'done' };
+      } else if (step.kind === 'lists') {
+        // Round 445 (the reviewer's reply 145): the day's new pages read in the held list sources before they go up (scripts/lists-day.mjs).
+        result = await listsStep({ root, exec, say, heapMb: heap.mb, corpus: CORPUS, accept: step.args.includes('--accept') });
+        if (interrupted) break;
       } else if (step.kind === 'prune') {
         // The bucket's prune as a plan's step (4 December 2026, the owner's decision): each index writes its search files
         // under new names, and with no prune since 17 November p/ held 1,069,609 files against 76,543 on disk, every one

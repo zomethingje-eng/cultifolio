@@ -34,6 +34,10 @@ dossier --fill wild-extinct --bulk bulk
 # Round 436: none on a seagrass either; it grows under the sea and the climate is read over land.
 dossier --fill seagrass
 dossier --index
+# Round 445 (the reviewer's reply 145): the day's new pages read in the list sources held on this PC (GRIN's uses, which give a food
+# plant's page its caution, seed dormancy, GloNAF and the rest), and that read sent before the pages go up. Nothing is asked of
+# anyone. It stops if a page read before would change (scripts/lists-day.mjs).
+lists
 review Read the grow line ("grow: G species added … T to build"), the build's last line ("B built, K kept of T; index now N species") and drops.txt if one was written, the fills' lines (iNaturalist's, BHL's: "U not answered"), and the index's ("index: I species"). Stop, and paste the end of corpus-step.log back, if the build built fewer than it was given, if BHL says more than a few hundred "not answered", or if the index holds fewer species than the day before.
 expect let T /; ([\d,]+) to build/
 expect let B /([\d,]+) built, [\d,]+ kept of [\d,]+; index now/

@@ -34,7 +34,7 @@ describe('r110b 1: the mark and the rule', () => {
     // Round 242: the English names from Wikidata of the pages GBIF gives none, one of the day's fills.
     // Round 427: those GBIF holds under an older name, after Wikidata's.
     // Round 385: the type specimen's line of each day's new pages, before the index.
-    expect(plan.map((s) => s.kind)).toEqual([...Array(11).fill('dossier'), 'redlist', 'dossier', 'dossier', 'dossier', 'review', 'img', 'upload', 'live-check', 'announce', 'prune']); // round 436: the seagrasses' climates taken off; round 427: the Red List matched and its climates taken off, before the index; round 399: the taxon two pages hold, and the genera's articles; round 153: IndexNow after the live check; 4 December 2026: the bucket's prune last
+    expect(plan.map((s) => s.kind)).toEqual([...Array(11).fill('dossier'), 'redlist', 'dossier', 'dossier', 'dossier', 'lists', 'review', 'img', 'upload', 'live-check', 'announce', 'prune']); // round 445: the held lists read for the day's pages, after the index; round 436: the seagrasses' climates taken off; round 427: the Red List matched and its climates taken off, before the index; round 399: the taxon two pages hold, and the genera's articles; round 153: IndexNow after the live check; 4 December 2026: the bucket's prune last
     expect(plan.find((s) => s.kind === 'review')?.expects?.length).toBeGreaterThanOrEqual(7);
     expect(plan.find((s) => s.line === 'daily dossier --fill wikidata-names --keyed')?.daily).toBe(true);
   });
