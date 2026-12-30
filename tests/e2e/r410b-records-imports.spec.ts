@@ -10,6 +10,8 @@
  *
  * 5. In the example collection, a plant's page at 961 to 1100 px keeps Add in the top bar (35 px too wide on the live site).
  *
+ * Round 443: the line on such an import stands when the list is read again (f52ee2d6: it went; run there, FAILED).
+ *
  * On 92d3cb2f, read from its code and not run there: each fails.
  */
 import { test, expect, type Page } from '@playwright/test';
@@ -89,11 +91,18 @@ test('r410b 2: an import closed before it was counted is counted, and its Undo i
   }
   await expect(next.locator('#import-cut-short')).toContainText(`The import of plants.csv finished: all ${N} plants are in`);
   await expect(next.locator('#imported-undo-btn')).toHaveText(`Undo the import of ${N} plants`);
+  // The list is read again as another tab adds a plant, and the line stands until it is put away (round 443: it went, unread).
+  const tab = await context.newPage();
+  await tab.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(tab);
+  await tab.getByRole('button', { name: /^Add/ }).last().click();
+  await expect(next.locator('a.accrow')).toHaveCount(N + 2, { timeout: 20_000 });
+  await tab.close();
+  await expect(next.locator('#import-cut-short')).toContainText(`all ${N} plants are in`);
   await next.click('#imported-undo-btn');
   await next.click('#imported-undo-yes');
   await expect(next.locator('#imported-undone')).toContainText(`${N} plants removed`);
   await expect(next.locator('#import-cut-short')).toHaveCount(0);
-  await expect(next.locator('a.accrow')).toHaveCount(1);
+  await expect(next.locator('a.accrow')).toHaveCount(2);
   await next.locator('#imported-undone a').click();
   await expect(next.locator('#gone-removed')).toBeVisible();
 });

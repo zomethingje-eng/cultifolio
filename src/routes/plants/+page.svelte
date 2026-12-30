@@ -404,7 +404,11 @@
     const had = importHere(); // not read back from the state it sets: that would run this again without end
     lastImport = had;
     // Asked whether or not an import is offered: the one cut short was said only beside an earlier one (round 410). It may set Undo's mark.
-    void readOpen((k) => collection.madeByKeys(k), (k) => collection.heldByKey(k)).then((m) => { cutShort = m; if (m) lastImport = importHere(); });
+    void readOpen((k) => collection.madeByKeys(k), (k) => collection.heldByKey(k)).then((m) => {
+      // A finished one is told once and reads as over from then on; the list read again (another tab, a sync) took the line away unread (round 443).
+      if (m || !cutShort || !openDone(cutShort)) cutShort = m;
+      if (m) lastImport = importHere();
+    });
     const u = readUpdate(Date.now()); // not read back from the state: an effect that reads what it sets never ends
     lastUpdate = u;
     if (!u && localStorage.getItem(LAST_UPDATE)) void updateCode().then((m) => m.forgetUpdate()); // the day has passed: the old values go with it

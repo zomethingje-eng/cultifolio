@@ -216,3 +216,7 @@ Repeated causes and their guards:
   **The second run (6208e8ff): SITE, a moment.** r442a 3 on the phone passed on its retry only: "Dismiss" took the line of an unfinished import away before the
   record was deleted, and a reload in that moment offered it again. The line now goes when the record is gone, and so does the kept review of an import that
   is done, before the page says so.
+  **The third run (f52ee2d6): SITE.** r410b 2 in Chromium passed on its retry only: My plants' line on an import whose page was closed ("all 29 plants are in") was
+  not there. The line marks itself as told when it is first read, so the list read once more in the same visit (another tab, a sync, a load in two steps) took it
+  away. It now stands until it is put away. r410b 2 has another tab add a plant: the old page FAILED, the new one passed 20 of 20. Not seen in 72 runs of the
+  old test here, so that this was the run's own cause is read from the code and the page, not watched on GitHub.

@@ -7,4 +7,6 @@
 
 3. **The day's list:** 1,000 species of the second queue, ranks 1 to 1,000: the 46 garden and food plants in GRIN Taxonomy, then 954 of the genera in which at least half the species have a cultivated record; 24 are hybrids by Kew's sign, 983 in all. This round was pushed while their pages were being built, so that the upload need not wait for its gate; the run's counts for the about pages carry their own day and follow with the next round.
 
+4. **Three found by the gate:** a test's date (r87t2), an unfinished import offered again just after it was dismissed (r442a 3), and My plants' line on a finished import gone when the list was read again (r410b 2). Each is in GATE-FAILURES with its cause.
+
 **Tests:** r443a, two; both failed on 7c465cb3.
