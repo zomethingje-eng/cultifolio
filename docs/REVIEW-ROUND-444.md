@@ -1,6 +1,6 @@
 # Round 444: what the outside reviews of 29 December found in the plant data
 
-29 December 2026. Built, not live. The reviewer's reply 144 (on entry 130) says yes to all five rules with the changes in part 6, which are built, and that no further reply is needed; the owner's yes was given on 29 December. Every rule is worked out as the page is served, from what the page or the index already holds: no page is built again, and no figure and no zone changes.
+29 December 2026. The reviewer's reply 144 (on entry 130) says yes to all five rules with the changes in part 6, which are built, and that no further reply is needed; the owner's yes was given on 29 December. Every rule is worked out as the page is served, from what the page or the index already holds: no page is built again, and no figure and no zone changes.
 
 ## 1. Outside Kew's words, the pages the rule let through
 
@@ -69,3 +69,5 @@ Both were looked at again on the build with them. The results page for "housepla
 
 r444a-notices, r444a-page and r444a-houseplants: 13 tests. With the changed files put back as they were on 5c912c67 the five that read them failed, and the other eight read modules, a page and lists that did not exist there. r427e's line on How it is made has the new words. r444b-reply-144: four tests for part 6; with the first commit's files put back three failed, and the fourth, on the short link beside the zone, passed, since the link was there. The whole unit suite passes (12,392), the type check has no error, and the site builds within every page's limit: How it is made 745 bytes free, the species page 2,792, the front page 947. No browser test was run: no fixture page holds a plant of water, a spot at another height or a listed houseplant.
 `scripts/dev/r444-counts.ts` makes the counts above by the site's own functions.
+
+**Live** on 30 December 2026, 02:33 UTC (29 December, 9:33 pm Eastern), rounds 442 and 444 together: main 7c465cb3, version f43f7a92-c3e4-4646-9dc7-4b26f6b5d5e8, live check 27 of 27. GitHub's full check passed on the first run, nothing on a retry. The reviewer read both live (entry 131): they stand, with one mend, in round 443.

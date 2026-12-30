@@ -58,3 +58,5 @@ Before the push, with round 444 on top: the house rules and the type check; 214 
 - Rounding by Red List category, a currency for prices: decided before.
 - A measured windowsill: one study of one city, whose glass is not known.
 - "Sow seed" on a parasitic plant: it bears seed.
+
+**Live** on 30 December 2026, 02:33 UTC (29 December, 9:33 pm Eastern), rounds 442 and 444 together: main 7c465cb3, version f43f7a92-c3e4-4646-9dc7-4b26f6b5d5e8, live check 27 of 27. GitHub's full check passed on the first run, nothing on a retry. The reviewer read both live (entry 131): they stand, with one mend, in round 443.

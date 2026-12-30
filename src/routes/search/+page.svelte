@@ -23,7 +23,9 @@
   const total = $derived(a?.total ?? (a ? data.at + hits.length : 0));
   /** A sentence that names a place (round 366): its places alone, and no species section, since no species answers it. */
   const sentence = $derived.by(() => { const s = placeSentence(data.q); return s && (s.strong || data.browse.some((r) => r.place)) ? s : null; });
-  const title = $derived(sentence ? `${data.q} · Search · Cultifolio` : !data.q ? 'Search · Cultifolio' : a ? `${data.q}: ${hits.length ? `${fmt(total)} species` : 'no species'} · Cultifolio` : `${data.q} · Search · Cultifolio`);
+  /** The houseplants' list answers, and no species has the words in a name (round 443): the list alone, with no line that nothing matches. */
+  const listed = $derived(!hits.length && data.browse.some((r) => r.href === '/houseplants'));
+  const title = $derived(sentence || listed ? `${data.q} · Search · Cultifolio` : !data.q ? 'Search · Cultifolio' : a ? `${data.q}: ${hits.length ? `${fmt(total)} species` : 'no species'} · Cultifolio` : `${data.q} · Search · Cultifolio`);
   const said = $derived(a ? (a.narrow ? narrowSentence(data.q) : searchedSentence(data.q, a as never, hits as never)) : null);
   const more = $derived(!!a && !a.narrow && data.at + hits.length < Math.min(total, a.kept ?? total));
   /** The heading over the first species where an everyday name typed whole put it there (round 355); on the first page alone. */
@@ -102,7 +104,7 @@
     <p class="ways"><a class="btn" href="/region">Browse plants by place</a></p>
   {/if}
 
-  {#if a && !sentence && (rest.length || !lead)}
+  {#if a && !sentence && !listed && (rest.length || !lead)}
     <section aria-labelledby="search-species-h">
       <h2 class="sec" id="search-species-h">Species</h2>
       {#if said}<p class="note" id="search-said">{said}</p>{/if}

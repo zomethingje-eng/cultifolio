@@ -130,6 +130,16 @@ export const ROUNDS: readonly Round[] = [
     figures: 'No figure and no zone changed.'
   },
   {
+    n: 443,
+    date: '2026-12-30',
+    reader: 'The list of species starts on its second rule: wild relatives of plants people grow, with North American natives among the first.',
+    lines: [
+      'Every species with a record of cultivated plants now has a page. The list goes on with others of their genera, seen in the wild and not yet recorded as grown.',
+      'The rule and its order are on How it is made, under "Which species are here".',
+      'A search for houseplants or indoor plants gives the list of them alone, with no similar spellings under it.'
+    ]
+  },
+  {
     n: 442,
     date: '2026-12-30',
     reader: 'An import asks about plants you typed in by hand, a light reading keeps its amount, and Today looks at hot days too.',

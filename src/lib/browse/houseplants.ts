@@ -28,3 +28,6 @@ export const houseplantsTyped = (typed: string): boolean => {
   const s = typed.toLowerCase().trim().replace(/\s+/g, ' ');
   return s.length >= 6 && WORDS.some((w) => w.startsWith(s));
 };
+/** Round 443: whether the list alone answers. A species with the words themselves in a name stands with it; one of fewer letters or a similar
+ *  spelling does not ("houseplants" gave Houstonia under the list, "indoor plants" Artemisia absinthium). */
+export const listAlone = (typed: string, similar: boolean): boolean => similar && houseplantsTyped(typed);
