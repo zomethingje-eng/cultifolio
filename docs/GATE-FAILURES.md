@@ -225,3 +225,6 @@ Repeated causes and their guards:
   did not open" took the loading screen's place. The page then asked for the loading screen alone and stood there, after two openings of four. It goes on with
   either now. The load made the screens come in that order; it is not the cause. r442c three openings 3 holds the screen back by hand: FAILED on 2bbfb3f0, 4 of 4
   on the new code.
+- **Round 447's first run on GitHub (5a469890): SITE.** r447a 1, the front page's new line at 1,024 px: two lines in the web face, three in the runner's stand-in, so what
+  follows it would move by a line as the font arrived. This PC's stand-in is two lines too, so 1,774 tests passed here. It has three lines' room from 900 to 1,099 px now, and
+  the test asks a narrower and a wider face at eleven widths, which FAILED here on 5a469890: a test of a line's room asks those faces, not this PC's stand-in alone.

@@ -35,6 +35,8 @@
   .hg { color: var(--accent); }
   .frontwhat { margin: 14px 0 0; font-size: 1.125rem; line-height: 1.5; color: var(--ink2); max-width: 40rem; }
   .frontholds { margin: 10px 0 0; font-size: 1rem; line-height: 1.5; color: var(--ink2); max-width: 40rem; }
+  /* From 1,013 to 1,048 px it is two lines in one face and three in another (GitHub's stand-in at 1,024 px): three lines' room there. */
+  @media (min-width: 900px) and (max-width: 1099px) { .frontholds { min-height: 4.5em; } }
   @media (max-width: 640px) {
     .frontholds { display: none; }
     .frontpitch { padding: 14px 0 6px; }
