@@ -22,6 +22,7 @@ test('r428b: an answer that comes during a press moves no row under it', async (
   await box.fill('welw');
   await asked;
   await expect(last).toHaveAttribute('href', '/search?q=welw');
+  await last.scrollIntoViewIfNeeded(); // round 447: a second line over the box puts the last row under the test window's 720 px
   const b = (await last.boundingBox())!;
   await page.mouse.move(b.x + 40, b.y + b.height / 2);
   await page.mouse.down();

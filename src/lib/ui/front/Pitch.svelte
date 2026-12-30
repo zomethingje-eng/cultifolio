@@ -2,7 +2,7 @@
   /** The front page's first lines (round 360): the headline and what a look-up shows. The search box follows it. */
   import { SITE_REACH } from '$lib/ui/site-words';
   import type { Snippet } from 'svelte';
-  let { nights, browse = '/?by=genus', children }: { nights: number; browse?: string; children?: Snippet } = $props();
+  let { nights, sources, browse = '/?by=genus', children }: { nights: number; sources: number; browse?: string; children?: Snippet } = $props();
 </script>
 
 <section class="frontpitch" aria-labelledby="front-h">
@@ -12,6 +12,8 @@
   <!-- Round 411: each line is the way to where it is done; the words and their size are as they were. -->
   <h1 id="front-h"><span><a href={browse}>Where each plant grows wild.</a></span> <span class="hg"><a href="/growers">How others grow it.</a></span> <span><a href="/plants">A record of your own.</a></span></h1>
   <p class="frontwhat">Look up a plant and see the climate it comes from: every month of the year, and, for most, the coldest nights in {nights} years. Every figure shows where it came from.</p>
+  <!-- Round 447 (the owner: the words said little of what a page holds). From 641 px: on a phone the search box stays on the first screen, and the list of what a page holds is further down. -->
+  <p class="frontholds">Each page also gathers what {sources} sources hold: native range, flowering months, photographs, conservation status, recorded uses and published papers.</p>
   {@render children?.()}
 </section>
 
@@ -32,7 +34,9 @@
   @media (max-width: 999px) and (min-width: 900px) { h1 { font-size: min(2rem, 3.2vw); } }
   .hg { color: var(--accent); }
   .frontwhat { margin: 14px 0 0; font-size: 1.125rem; line-height: 1.5; color: var(--ink2); max-width: 40rem; }
+  .frontholds { margin: 10px 0 0; font-size: 1rem; line-height: 1.5; color: var(--ink2); max-width: 40rem; }
   @media (max-width: 640px) {
+    .frontholds { display: none; }
     .frontpitch { padding: 14px 0 6px; }
     /* 17rem: out of capitals (round 417) the line is 290 px in the web face and 309 to 322 in the others, so 20rem was one line or two. */
     .frontkick { font-size: 0.6875rem; max-width: 17rem; text-wrap: balance; }

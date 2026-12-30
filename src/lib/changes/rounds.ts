@@ -117,6 +117,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 447,
+    date: '2026-12-30',
+    reader: 'The front page says more of what a species page holds, and the Welwitschia page opens with the photograph the front page shows.',
+    lines: [
+      'On a tablet or a computer, a line under the first names what a page gathers and from how many sources.',
+      'The Welwitschia page led with a close view of a planted one. It now leads with a whole wild plant on open desert.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 446,
     date: '2026-12-30',
     reader: 'The line under the map now gives the same reason as the top of the page for the wild spots a climate leaves out.',

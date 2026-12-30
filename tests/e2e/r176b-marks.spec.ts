@@ -34,8 +34,8 @@ test('r176b 2: /about/corrections lists the hand list, each entry with its day a
   await expect(page.locator('#hand-rules-list li').first()).toContainText('Every English name holding "Hottentot"');
   await expect(page.locator('#hand-rules-list li').nth(1)).toContainText('Every English name holding "Wandering Jew"');
   await expect(names.filter({ hasText: /Wandering/i })).toHaveCount(0);
-  // Round 439: the first six lead photographs chosen by hand.
+  // Round 439: the first six lead photographs chosen by hand; round 447: the front page's own plant's.
   await expect(page.locator('#hand-photos-none')).toHaveCount(0);
-  await expect(page.locator('#hand-photos-list li')).toHaveCount(6);
+  await expect(page.locator('#hand-photos-list li')).toHaveCount(7);
   await expect(page.locator('#hand-photos-list li').first()).toContainText('2026-12-29');
 });

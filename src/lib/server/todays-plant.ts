@@ -72,8 +72,8 @@ export function todayOf(d: Dossier, date: string, common: string | null = null):
   if (c.status !== 'ok' || c.months.length !== 12 || !c.extremes || (c.extremesStatus && c.extremesStatus !== 'ok')) return null;
   const yl = yearLowsOf(c.extremes.lows);
   // Its page's own lead: a rule that picks another reads nothing of what a photograph shows (round 309's mend).
-  // Round 371: the front page's own plant has a photograph chosen by eye.
-  const photo = leadPhotoOf(d, 'medium', d.slug === FRONT_PLANT ? FRONT_PHOTO : undefined);
+  // The front page's own plant is no exception (round 447): its photograph, chosen by eye in round 371, is on the hand list, so its page leads with it too.
+  const photo = leadPhotoOf(d, 'medium');
   const text = d.summary ? firstSentences(d.summary.text, 1).text : '';
   if (!yl || !c.extremes.lows || !photo || !d.summary || !text) return null;
   const lat = habitatLatOf(d);
@@ -144,8 +144,6 @@ export const utcDay = (day: number): string => new Date(day * 86_400_000).toISOS
  * Kept here, not beside that rule: the index's stamp reads the builder's files, and no index depends on it.
  */
 export const FRONT_PLANT = 'welwitschia-mirabilis';
-/** Its photograph (the owner: one in the wild, the best there is): iNaturalist's 145086665, a whole plant on open desert in Namibia's Erongo Region. */
-export const FRONT_PHOTO = '145086665';
 
 /** What the front page asks for, in order: its own plant, then the day's. */
 export const frontPicks = <T extends { slug: string; common?: string }>(days: readonly T[]): Array<{ slug: string; common?: string }> => [{ slug: FRONT_PLANT }, ...days];
