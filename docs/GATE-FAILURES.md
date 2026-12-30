@@ -213,3 +213,6 @@ Repeated causes and their guards:
   calendar's first row. From 30 December to the end of January the plant whose flowers are set two days ahead has a January day too, and stands first by its
   number. The order is now read from the rows, and the first plant held only outside those days; 40 of 40 on 30 December. The site was right. The other 17 jobs
   passed with no retry (30 December 2026).
+  **The second run (6208e8ff): SITE, a moment.** r442a 3 on the phone passed on its retry only: "Dismiss" took the line of an unfinished import away before the
+  record was deleted, and a reload in that moment offered it again. The line now goes when the record is gone, and so does the kept review of an import that
+  is done, before the page says so.

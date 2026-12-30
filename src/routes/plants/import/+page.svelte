@@ -700,7 +700,7 @@
     const d = openReview ? draftNow() : null;
     untrack(() => {
       if (d) { draft = null; draftWriting++; void keepDraft(d).then((ok) => { draftKept = ok; draftWriting--; }); }
-      else if (draftKept) { draftKept = false; void forgetDraft(); }
+      else if (draftKept) { draftKept = false; draftWriting++; void forgetDraft().then(() => { draftWriting--; }); }
     });
   });
   const draftNow = (): ImportDraft => ({ at: new Date().toISOString(), name: fileName || 'Your list', open: waitN, text: mode === 'paste' ? text : null, cells: mode === 'csv' ? $state.snapshot(sheet) : null, readAs, dropped: [...droppedKeys], choices: choicesNow('') });
@@ -747,8 +747,8 @@
   /** The answers made again as the kept review is read (`resume`). */
   let takeBack: ImportChoices | null = null;
   async function dismissDraft() {
+    await forgetDraft(); // the line goes when it is gone, so a reload does not bring it back (round 443)
     draft = null;
-    await forgetDraft();
     status = 'The unfinished import was dismissed; nothing was added.';
     await tick();
     document.getElementById(mode === 'paste' ? 'imp-text' : 'imp-file')?.focus();
@@ -952,6 +952,7 @@
     } catch (e) {
       result = { added: [], renumbered: [], failed: { line: null, error: collection.lastWriteError ?? (e instanceof Error ? e.message : String(e)) }, doneKeys: [], alreadyHere: [], placesMade: 0, placeIds: [], watered: null, ms: 0 };
     } finally {
+      if (draftKept && !openReview) { draftKept = false; await forgetDraft(); } // gone before the page says the import is done
       adding = null;
       // Done, its mark and its choices go; not while a plant of the stopped import still lacks what the sheet gives (round
       // 423). Another sheet's stopped import is not this one, and is said again.
