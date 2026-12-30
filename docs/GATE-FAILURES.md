@@ -228,3 +228,7 @@ Repeated causes and their guards:
 - **Round 447's first run on GitHub (5a469890): SITE.** r447a 1, the front page's new line at 1,024 px: two lines in the web face, three in the runner's stand-in, so what
   follows it would move by a line as the font arrived. This PC's stand-in is two lines too, so 1,774 tests passed here. It has three lines' room from 900 to 1,099 px now, and
   the test asks a narrower and a wider face at eleven widths, which FAILED here on 5a469890: a test of a line's room asks those faces, not this PC's stand-in alone.
+- **Round 448's first run on GitHub (e4b22548): TEST.** r403b 3 in Chromium passed on its retry only: "stopped at 100 of 110 plants" where 50 was asked. The test closes the page
+  by sending it elsewhere once the first group of 50 is in; until the next page took its place the page went on, and on the runner a second group went in. The page said truly
+  what had been added. The test's closed page writes nothing more now. With the
+  close 300 ms late the old test FAILED here in the same words (100 of 110), and the new one passed 300, 1,000 and 2,500 ms late. r410b 2 closes its page so too, and is mended alike.

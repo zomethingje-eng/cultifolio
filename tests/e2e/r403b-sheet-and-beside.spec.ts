@@ -95,12 +95,14 @@ test('r403b 3: an import cut short is said, can be undone, and is finished by th
   await page.fill('#imp-text', list);
   await page.click('#imp-check');
   await expect(page.locator('#imp-add')).toHaveText(`Add ${N} plants`, { timeout: 30_000 });
-  // Closed the moment the first group is in, as a tab closed in the middle is.
+  // Closed the moment the first group is in, as a tab closed in the middle is. A closed page writes nothing more: until the next
+  // page took its place this one went on, and on a slow machine a second group went in (round 448: "stopped at 100 of 110", truly said).
   await page.evaluate(() => {
     const put = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k: string, v: string) {
+      if (this.getItem('test.cut')) return; // closed: nothing more is written
       put.call(this, k, v);
-      if (k === 'cultifolio.lastImport' && JSON.parse(localStorage.getItem('cultifolio.importOpen') ?? '{}').done > 0) { localStorage.setItem('test.cut', '1'); location.replace('/privacy.txt'); for (const t0 = Date.now(); Date.now() - t0 < 50; ); throw new Error('closed'); }
+      if (k === 'cultifolio.lastImport' && JSON.parse(localStorage.getItem('cultifolio.importOpen') ?? '{}').done > 0) { put.call(localStorage, 'test.cut', '1'); IDBDatabase.prototype.transaction = () => { throw new Error('closed'); }; Storage.prototype.removeItem = () => {}; location.replace('/privacy.txt'); for (const t0 = Date.now(); Date.now() - t0 < 50; ); throw new Error('closed'); }
     };
   });
   await page.click('#imp-add');

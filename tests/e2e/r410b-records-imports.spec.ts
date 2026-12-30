@@ -70,7 +70,8 @@ test('r410b 2: an import closed before it was counted is counted, and its Undo i
   await page.evaluate(() => {
     const put = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k: string, v: string) {
-      if (k === 'cultifolio.lastImport') { put.call(this, 'test.cut', '1'); location.replace('/privacy.txt'); for (const t0 = Date.now(); Date.now() - t0 < 50; ); throw new Error('closed'); }
+      if (this.getItem('test.cut')) return; // closed: nothing more is written (round 448; as r403b 3)
+      if (k === 'cultifolio.lastImport') { put.call(this, 'test.cut', '1'); IDBDatabase.prototype.transaction = () => { throw new Error('closed'); }; Storage.prototype.removeItem = () => {}; location.replace('/privacy.txt'); for (const t0 = Date.now(); Date.now() - t0 < 50; ); throw new Error('closed'); }
       put.call(this, k, v);
     };
   });

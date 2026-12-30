@@ -8,4 +8,4 @@ Round 447 went live at 19:02 UTC on 30 December: main 97bd0203, version c05fafb6
 
 **Its room.** Measured from 641 to 1,500 px in a narrower and a wider face: two lines or three by the face from 1,033 to 1,068 px, inside the widths that keep three lines' room since round 447.
 
-**Tests:** r447a 1 holds the new words and their room at twelve widths. On 97bd0203 it FAILED.
+**Tests:** r447a 1 holds the new words and their room at twelve widths. On 97bd0203 it FAILED. r403b 3 and r410b 2 close a page for good (docs/GATE-FAILURES.md: GitHub's first run of this round).
