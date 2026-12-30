@@ -14,7 +14,7 @@ export const load: PageServerLoad = async ({ url, platform, fetch, setHeaders, g
   const rows = houseplantRows(t).sort((a, b) => t.grown[b] - t.grown[a] || a - b);
   return {
     source: HOUSEPLANTS_SOURCE,
-    grownSource: GROWN_SOURCE,
+    grownSource: GROWN_SOURCE.replace(/^Grown:/, 'Seen in cultivation:'), // the column's own words
     plants: rows.map((i) => ({ slug: slugAt(t, i), name: t.name[i], common: t.common[i] || null, family: t.family[i] >= 0 ? t.families[t.family[i]] : null, grown: t.grown[i] >= 0 ? t.grown[i] : null }))
   };
 };

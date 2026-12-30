@@ -46,5 +46,5 @@
   .fl .num { text-align: right; }
   .cn { display: block; font-size: var(--fs-sm); color: var(--ink3); }
   .foot { margin: 12px 0 0; font-size: var(--fs-sm); color: var(--mut, var(--ink3)); max-width: 66ch; }
-  @media (max-width: 899px) { .fl tbody th a { display: inline-flex; min-height: 44px; align-items: center; } }
+  @media (max-width: 899px) { .fl tbody th a { display: inline-flex; min-height: 44px; align-items: flex-end; } }
 </style>

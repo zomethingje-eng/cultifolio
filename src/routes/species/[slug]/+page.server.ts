@@ -43,7 +43,7 @@ import { isConePlant } from '$core/cone-plant';
 import { isSeagrass } from '$core/seagrass';
 import { grownNote } from '$dossier/grown-note';
 import { dayWords } from '$lib/ui/ref/source-words';
-import { waterGround } from '$dossier/water-ground';
+import { waterGround, isWaterPlant, WATER_WITHHELD } from '$dossier/water-ground';
 import { rangeNamedByCode } from '$dossier/tdwg';
 // Round 299: the server's renderer for the page's late parts (the year section), set when this module loads.
 import '$lib/server/late-ssr';
@@ -434,11 +434,15 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   const spore = isSporePlant(d.name.family), noFlowers = spore || isConePlant(d.name.family);
   const hidden = [...(noFlowers ? ['flower'] : []), ...(isSeagrass(d.name.family, d.name.scientific) ? ['ground', 'cold'] : [])];
   const shownLists = hidden.length ? lists.map((s) => s && { ...s, cards: s.cards.filter((c) => !hidden.includes(c.section)) }) : lists;
-  const spot = listSpots(shownLists, { lifeform: d.distribution.kew?.lifeform?.trim() || null, wildPhoto: !!photo, homes: { cold: coldSectionDrawn(d.climate), flower: fewFlowering(d) } });
+  // Round 444 (reply 144): a plant of water is given no soil temperature, and its light sheet names the water over it.
+  const water = isWaterPlant(d.distribution.kew?.lifeform, d.name.family);
+  const spot = listSpots(shownLists, { lifeform: d.distribution.kew?.lifeform?.trim() || null, wildPhoto: !!photo, homes: { cold: coldSectionDrawn(d.climate), flower: fewFlowering(d) }, ...(water ? { withheld: WATER_WITHHELD } : {}) });
   const listRows = { what: spot.what, wild: spot.wild };
   // Round 427: the English names GBIF holds under an older name of the plant, with that name, among the names' sources.
   const commonNames = shownNames(names, d.slug);
   const namesRow = olderNameHtml(d, commonNames) + spot.names;
+  // The land's rock is no answer to "What it grows on" for a plant of water, so the closed section and the page's index name none.
+  const rocks = spot.ground?.html ? waterGround(spot.ground.html, d.distribution.kew?.lifeform, d.name.family) : '', said = rocks === (spot.ground?.html ?? '');
   const spots = {
     ...(spot.life ? { lifeRow: spot.life } : {}),
     ...(spot.traits ? { traitRows: spot.traits } : {}),
@@ -447,7 +451,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     ...(spot.brief ? { briefRows: spot.brief } : {}),
     ...(namesRow ? { namesRow } : {}),
     ...(spot.asked ? { askedHtml: spot.asked } : {}),
-    ...(spot.ground ? { ground: { html: (photo ? groundPhotoHtml(d) : '') + (spot.ground.html ? `<div class="glines">${waterGround(spot.ground.html, d.distribution.kew?.lifeform, d.name.family)}</div>` : '') + spot.ground.foot, photo: !!photo, closed: spot.ground.closed, index: spot.ground.index } } : {})
+    ...(spot.ground ? { ground: { html: (photo ? groundPhotoHtml(d) : '') + (rocks ? `<div class="glines">${rocks}</div>` : '') + spot.ground.foot, photo: !!photo, closed: said ? spot.ground.closed : '', index: said ? spot.ground.index : '' } } : {})
   };
   const rlv = redListView(redList, { prediction: d.risk?.status === 'ok', cites: !!d.cites && ['ok', 'none', 'undecided'].includes(d.cites.status) });
   const wildWhy = wildExtinctWhy(d.climate, redList);
@@ -471,6 +475,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     ...(extinctInWild(redList?.entry) ? { wildGone: true as const } : {}),
     ...(food ? { food } : {}),
     ...(outside ? { outside: outside.place ? ('spot' as const) : ('records' as const) } : {}),
+    ...(water ? { water: true as const } : {}),
     ...(spore ? { spore: true as const } : {}),
     ...(noFlowers ? { noFlowers: true as const } : {}),
     /** Round 395: how many the source counts in cultivation, a fact of The record; null where the index holds no

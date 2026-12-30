@@ -51,6 +51,7 @@
     fewHref = null,
     href = '#s-climate',
     besideHref = null,
+    water = false,
     state: cstate = 'ok',
     why = '',
     records = null,
@@ -102,6 +103,8 @@
     href?: string;
     /** Round 412: the box that sets the reader's own window beside these figures, where the page has it; the light's working links there. */
     besideHref?: string | null;
+    /** Round 444: a plant of water, whose light the water over it takes from. */
+    water?: boolean;
     /** The habitat climate's state: its figures, or the state said as it is. */
     state?: 'ok' | 'none' | 'pending' | 'refused';
     /** For a state other than ok: the reason, a sentence of the page's own. */
@@ -342,7 +345,7 @@
 {/snippet}
 {#snippet bar(k: K)}{@const p = places?.of[k]}{#if p}<span class="pbar" aria-hidden="true"><span style:left="{p.at}%"></span></span><span class="vh">{p.words}</span>{/if}{/snippet}
 {#snippet working(k: K)}
-  {#if k === 'rain'}<p id="rain-pot">Rain where it grows wild, not a measure for a pot.</p>{:else if k === 'light'}<p id="light-open">Light over open ground where it grows wild. It does not count shade from other plants or rocks.</p>{/if}<!-- round 425 -->
+  {#if k === 'rain'}<p id="rain-pot">Rain where it grows wild, not a measure for a pot.</p>{:else if k === 'light'}<p id="light-open">Light over open ground where it grows wild. It does not count shade from other plants or rocks{water ? ', or the water over it' : ''}.</p>{/if}<!-- round 425 -->
   {#if places?.of[k]}<p class="among" id="among-{k}">{places.of[k]!.words}</p>{/if}
   {@render steps(k)}
   {@render facts(k)}

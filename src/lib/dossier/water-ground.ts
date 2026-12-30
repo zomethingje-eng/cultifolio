@@ -16,3 +16,9 @@ export const WATER_GROUND = "By Kew's life form this is a plant of water. The ma
 /** The rows of "What it grows on", under the sentence where one of them is of mapped rock. */
 export const waterGround = (rows: string, lifeform: string | null | undefined, family: string | null | undefined): string =>
   rows.includes('id="ls-rock-') && isWaterPlant(lifeform, family) ? `<p id="ground-water">${WATER_GROUND}</p>${rows}` : rows;
+
+/**
+ * The reviewer's reply 144: nor is such a page given a soil temperature. It is read as the temperature at the roots, and these are under water or
+ * hang in it. The card is withheld by its id, and the page's list of sources says why.
+ */
+export const WATER_WITHHELD: Readonly<Record<string, string>> = { 'soil-temperature': 'a plant of water; the temperatures held are of soil on land' };

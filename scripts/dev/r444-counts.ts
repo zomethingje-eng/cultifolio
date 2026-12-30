@@ -9,6 +9,7 @@ import { rangeNote } from '../../src/lib/dossier/range-words';
 import { foodNote } from '../../src/lib/dossier/food-note';
 import { grownNote } from '../../src/lib/dossier/grown-note';
 import { waterGround, isWaterPlant } from '../../src/lib/dossier/water-ground';
+import { coldSectionDrawn } from '../../src/lib/ui/ref/cold-words';
 import { spotHeight } from '../../src/lib/ui/ref/spot-height';
 import { isSeagrass } from '../../src/lib/core/seagrass';
 const [dir, keys, lists] = process.argv.slice(2), grown = JSON.parse(readFileSync(keys, 'utf8')) as Record<string, number | null>;
@@ -20,6 +21,7 @@ for (const [key, g] of Object.entries(grown)) {
   if (isWaterPlant(d.distribution.kew?.lifeform, d.name.family)) {
     add('water: by the rule');
     const rows = isSeagrass(d.name.family, d.name.scientific) ? '' : listSpots(set, { lifeform: null, wildPhoto: false }).ground?.html ?? '';
+    if (coldSectionDrawn(c) && listSpots(set, { lifeform: null, wildPhoto: false }).cold) add('water: a soil temperature withheld');
     if (waterGround(rows, d.distribution.kew?.lifeform, d.name.family) !== rows) add('water: over a rock line');
   }
   const m = ok ? Number(/(-?[\d,]+) m/.exec(c.src.elevation ?? '')?.[1]?.replace(/,/g, '') ?? NaN) : NaN;

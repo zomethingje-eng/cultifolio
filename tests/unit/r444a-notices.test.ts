@@ -45,7 +45,7 @@ describe('r444a 1: far more often seen planted than wild', () => {
 describe('r444a 2: the spot’s height is not the plant’s usual one', () => {
   const r = { p10: 500, p90: 1500, cells: 5 }, say = (m: number) => `${m} m`;
   it('over 300 m outside, five cells or more', () => {
-    expect(spotHeight(1801, r, say)).toBe("The spot was chosen because its coldest month is close to the middle of the range's. Its height is not this plant's usual one: it stands at 1801 m, and most of the spots read here lie between 500 m and 1500 m.");
+    expect(spotHeight(1801, r, say)).toBe("The spot was chosen because its coldest month is close to the middle of the range's. Its height is not this plant's usual one: it stands at 1801 m, and eight in ten of the grid cells read here lie between 500 m and 1500 m.");
     expect(spotHeight(199, r, say)).toContain('it stands at 199 m');
     for (const m of [200, 1000, 1800, null, undefined]) expect(spotHeight(m, r, say), String(m)).toBeNull();
     expect(spotHeight(1801, { ...r, cells: 4 }, say)).toBeNull(); expect(spotHeight(1801, null, say)).toBeNull();
@@ -55,9 +55,9 @@ describe('r444a 2: the spot’s height is not the plant’s usual one', () => {
     const hardiness = { usda: { meanC: -2, meanF: 28.4, zone: '9b', years: 25, from: 2000, to: 2024 }, rhs: { lowC: -5, band: 'H3', years: 44 }, src: 'NASA POWER' };
     const html = (units: string, cellM: number) => render(Hardiness as never, { props: { hardiness, extremesShown: true, extremes, records: 40, units, cellM, heights: { ...r, cells: 40 } } as never }).body.replace(/<!--[\s\S]*?-->/g, '');
     const metric = html('metric', 1900);
-    expect(metric).toContain(`it stands at 1,900${NB}m, and most of the spots read here lie between 500${NB}m and 1,500${NB}m.`);
+    expect(metric).toContain(`it stands at 1,900${NB}m, and eight in ten of the grid cells read here lie between 500${NB}m and 1,500${NB}m.`);
     expect(metric.indexOf('id="spot-height"')).toBeLessThan(metric.indexOf('<details'));
-    expect(html('us', 1900)).toContain(`it stands at 6,234${NB}ft, and most of the spots read here lie between 1,640${NB}ft and 4,921${NB}ft.`);
+    expect(html('us', 1900)).toContain(`it stands at 6,234${NB}ft, and eight in ten of the grid cells read here lie between 1,640${NB}ft and 4,921${NB}ft.`);
     expect(html('metric', 1700)).not.toContain('spot-height');
   });
 });

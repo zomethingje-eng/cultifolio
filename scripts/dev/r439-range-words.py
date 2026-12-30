@@ -255,7 +255,36 @@ if __name__=='__main__':
     # stretch was read against Kew's words (432), and these lie plainly in another part of the country than the part the words name. The
     # snapdragon is the reviewer's (reply 140); Aspidistra elatior no rule can reach, "S. Japan" having its place in the middle third;
     # the royal palm of round 439 is held here, since the rule let it go when the corpus grew.
-    FIRM='''Allium staticiforme|Allium tuberosum|Antirrhinum majus|Aphelandra crispata|Armoracia rusticana|Aspidistra elatior|Campanula herminii|Chionanthus pubescens|Cleome boliviensis|Collinsia heterophylla|Cynoglossum montanum|Echinopsis pachanoi|Habenaria pantlingiana|Hedera colchica|Heliconia pastazae|Lagunaria patersonia|Macrozamia lucida|Mertensia viridis|Narcissus × compressus|Persea bernardii|Phacelia campanularia|Phyllostachys aurea|Pilea cadierei|Prestoea decurrens|Romulea clusiana|Roystonea princeps|Sobralia powellii|Utricularia alpina'''.split('|')
+    FIRM={ # each with its reason and the day it was read, for the next reader to judge (the reviewer's reply 144); countries and compass points only
+        'Allium staticiforme': 'Kew: S. Greece; the spot is in the north; read 29 December 2026',
+        'Allium tuberosum': 'Kew: to Shanxi; the spot is north-east of it; read 29 December 2026',
+        'Antirrhinum majus': "the reviewer's reply 140: planted far outside the range Kew names; read 29 December 2026",
+        'Aphelandra crispata': 'Kew: NE. Ecuador; the spot is in the west; read 29 December 2026',
+        'Armoracia rusticana': 'Kew: S. Ukraine; the spot is in the north-west; read 29 December 2026',
+        'Aspidistra elatior': "Kew: S. Japan; the spot is in the middle third, which Kew writes C. & S. Japan on 454 pages (yes in the reviewer's reply 144); read 29 December 2026",
+        'Campanula herminii': 'Kew: C. & S. Spain; the spot is in the north-west; read 29 December 2026',
+        'Chionanthus pubescens': 'Kew: S. Ecuador; the spot is in the north; read 29 December 2026',
+        'Cleome boliviensis': 'Kew: C. Peru; the spot is in the north; read 29 December 2026',
+        'Collinsia heterophylla': 'Kew: S. California; the spot is in the north; read 29 December 2026',
+        'Cynoglossum montanum': 'Kew: NW. Türkiye; the spot is in the south; read 29 December 2026',
+        'Echinopsis pachanoi': 'Kew: S. Ecuador; the spot is in the north; read 29 December 2026',
+        'Habenaria pantlingiana': 'Kew names no part of central India, where the spot is; read 29 December 2026',
+        'Hedera colchica': 'Kew: N. Türkiye; the spot is on the south coast; read 29 December 2026',
+        'Heliconia pastazae': 'Kew: S. Colombia; the spot is in the north-east; read 29 December 2026',
+        'Lagunaria patersonia': 'Kew: NE. New South Wales; the spot is in the south; read 29 December 2026',
+        'Macrozamia lucida': 'Kew: NE. New South Wales; the spot is in the south; read 29 December 2026',
+        'Mertensia viridis': 'Kew: N. Colorado; the spot is in the south; read 29 December 2026',
+        'Narcissus × compressus': 'Kew: SW. France; the spot is in the south-east; read 29 December 2026',
+        'Persea bernardii': 'Kew: NE. Colombia; the spot is in the north-west; read 29 December 2026',
+        'Phacelia campanularia': 'Kew: SW. California; the spot is in the north; read 29 December 2026',
+        'Phyllostachys aurea': 'the spot is in a province north of those Kew names, away from Vietnam; read 29 December 2026',
+        'Pilea cadierei': 'the spot is in a province north of those Kew names, away from Vietnam; read 29 December 2026',
+        'Prestoea decurrens': 'Kew: W. Ecuador; the spot is in the east; read 29 December 2026',
+        'Romulea clusiana': 'Kew: S. & SW. Spain; the spot is in the north-west; read 29 December 2026',
+        'Roystonea princeps': 'Kew: SW. Jamaica; the spot is outside it, held from round 439; read 29 December 2026',
+        'Sobralia powellii': 'Kew: NW. Ecuador; the spot is in the south-west; read 29 December 2026',
+        'Utricularia alpina': 'Kew: N. Colombia; the spot is in the south-west; read 29 December 2026',
+    }
     firm=[k for k in sp if idx[k]['name'] in FIRM and sp[k]['at']]; print('read by hand, firm:',len(firm),'of',len(FIRM))
     hand=[h[0] for h in rare if idx[h[0]]['name'] in HAND and h[0] not in firm]
     hole=[];spot={};was=collections.Counter();lost=[]

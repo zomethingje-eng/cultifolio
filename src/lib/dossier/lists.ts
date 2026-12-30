@@ -579,7 +579,9 @@ export const listPlain = (text: string): string => text.replace(TEMP_PAIR, '$1')
  * page fills it from the same rule that decides whether it draws the section, so the two cannot differ.
  */
 export type ListHomes = Partial<Record<ListSection, boolean>>;
-export interface ListPage { lifeform: string | null; wildPhoto: boolean; homes?: ListHomes }
+/** Round 444: the cards whose fact this page does not show, by id, each with why: no row is drawn, and the closed list says "not shown: " and why. */
+export type ListWithheld = Readonly<Record<string, string>>;
+export interface ListPage { lifeform: string | null; wildPhoto: boolean; homes?: ListHomes; withheld?: ListWithheld }
 
 const wholeWordOf = (phrase: string, word: string): boolean => new RegExp(`(^|[^\\p{L}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(phrase);
 
@@ -630,17 +632,18 @@ const inList = (rows: string): string => (rows ? `<dl class="ls">${rows}</dl>` :
  * line a source, from its card. The page draws the list's wrapper and its heading (a closed `details` at the foot of
  * "The record", only where this is not empty); `askedHtml` is what stands inside it: the lines and the foot line.
  */
-export function askedLines(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS, homes: ListHomes = {}): Array<{ id: string; name: string; says: string; state: ListState }> {
+export function askedLines(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS, homes: ListHomes = {}, withheld: ListWithheld = {}): Array<{ id: string; name: string; says: string; state: ListState }> {
   if (!s) return [];
   return cardsShown(s.cards, s.now, drawn).map((card) => {
     const { state: held, fact, why, accepted } = listState(s.entries, card.id);
     // Round 315 (reply 22): a fact whose every row stands in a section this page does not draw is not shown, and the
     // line says so of the page. Five states stay five; "taken" keeps meaning that the row is on the page.
     const spots = held === 'taken' ? takenRows(card, fact!).map((r) => r.spec.section) : [];
-    const lost = spots.length > 0 && spots.every((x) => homes[x] === false);
-    const state: ListState = lost ? 'not-shown' : held;
+    const lost = spots.length > 0 && spots.every((x) => homes[x] === false), kept = held === 'taken' ? withheld[card.id] : undefined;
+    const state: ListState = lost || kept ? 'not-shown' : held;
     let says: string;
-    if (lost) says = `not shown: ${noHomeWords(spots[0])}${accepted ? `; ${LIST_ACCEPTED_WORDS}` : ''}`;
+    if (kept) says = `not shown: ${kept}`;
+    else if (lost) says = `not shown: ${noHomeWords(spots[0])}${accepted ? `; ${LIST_ACCEPTED_WORDS}` : ''}`;
     else if (state === 'taken') says = accepted ? `taken: ${LIST_ACCEPTED_WORDS}` : 'taken';
     else if (state === 'none') says = card.asked?.noneSays ?? (why !== undefined && why >= NO_ENTRY.below && LIST_WHY[why] ? LIST_WHY[why] : why !== undefined && LIST_WHY[why] ? `no entry: ${LIST_WHY[why]}` : card.asked?.none ? `no entry: ${card.asked.none}` : 'no entry');
     else if (state === 'not-shown') {
@@ -654,8 +657,8 @@ export function askedLines(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS
     return { id: card.id, name: card.asked?.name ?? `${card.label} · ${card.credit}`, says, state };
   });
 }
-export function askedHtml(sets: ReadonlyArray<ListShown | null>, drawn: ListDrawn = LIST_SECTIONS, homes: ListHomes = {}): string {
-  const lines = sets.flatMap((s) => askedLines(s, drawn, homes));
+export function askedHtml(sets: ReadonlyArray<ListShown | null>, drawn: ListDrawn = LIST_SECTIONS, homes: ListHomes = {}, withheld: ListWithheld = {}): string {
+  const lines = sets.flatMap((s) => askedLines(s, drawn, homes, withheld));
   if (!lines.length) return '';
   const days = [...new Set(sets.filter((s): s is ListShown => !!s && cardsShown(s.cards, s.now, drawn).length > 0).map((s) => listDayWords(s.now.day)))];
   return `<table class="ls-asked"><tbody>${lines.map((l) => `<tr data-ls="${l.state}"><th scope="row">${esc(l.name)}</th><td>${esc(l.says)}</td></tr>`).join('')}</tbody></table>`
@@ -682,14 +685,14 @@ export function listSpots(sets: ReadonlyArray<ListShown | null>, page: ListPage,
   // Round 315: a spot whose section this page does not draw holds nothing; the closed list says what was not shown.
   const homes = page.homes ?? {};
   for (const s of sets) for (const r of listRows(s, drawn)) {
-    if (homes[r.section] === false) continue;
+    if (homes[r.section] === false || page.withheld?.[r.card.id]) continue;
     if (r.section === 'ground') ground.push(r);
     else if (r.section !== 'asked') out[r.section] += listRowHtml(r, page);
   }
   // The page draws every wrapper and heading; a spot holds whole block elements: bare rows for a description list of
   // the page's own ("What it is"), items of its list in "Where it grows wild", lines in "How cold it gets" and "Names
   // & registers", a list of its own in "What it grows on".
-  if (drawn.asked === 'drawn') out.asked = askedHtml(sets, drawn, homes);
+  if (drawn.asked === 'drawn') out.asked = askedHtml(sets, drawn, homes, page.withheld);
   // The kinds of "What it grows on" are the rows of that section and the page's wild photograph. Wave 3 adds the
   // kinds' own closed lines and reasons; a list's row here says itself.
   if (ground.length || (page.wildPhoto && photoAlone)) {
