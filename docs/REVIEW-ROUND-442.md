@@ -1,6 +1,6 @@
 # Round 442: what three outside reviews of 29 December found on the site itself
 
-29 December 2026. Jonathan's yes to both updates from the reviews (D321). The plant-data rules are round 444. Not live.
+29 December 2026. Jonathan's yes to both updates from the reviews (D321). The plant-data rules are round 444. It goes in one push with round 444.
 
 Each finding was read in the code before it was changed. What was left, and why, is at the end.
 
@@ -50,6 +50,8 @@ The comparison with a space names which night the habitat's mark is: its coldest
 - In WebKit a second opening that was only slow was opened a third time. A later opening now waits five seconds and looks again before it goes.
 - The browser run's filter "r442" matched the folder's own name and ran every WebKit test, over an hour, before it was stopped. Filters name the letter too (`r442[ac]-`).
 - How it is made was 168 bytes under its ceiling: eight lines that said only what the screen shows are shorter or gone. The front page loads its one-line photographs offer when it is shown.
+
+Before the push, with round 444 on top: the house rules and the type check; 214 tests in WebKit and 881 in Chromium, none on a retry.
 
 ## Left
 
