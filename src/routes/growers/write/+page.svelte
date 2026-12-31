@@ -1,12 +1,12 @@
 <script lang="ts">
-  /** A grower's report from memory (round 142; GROWERS round 38): the same form, the chips picked by hand; nothing is written to any plant. */
+  /** A guide from memory (round 142; GROWERS round 38; at /guides/write since round 458): the same form, with no log to draw on; nothing is written to any plant. */
   import PageHead from '$lib/ui/PageHead.svelte';
   import ReportForm from '$lib/growers/ReportForm.svelte';
   import { page } from '$app/state';
   let { data } = $props();
 </script>
 
-<svelte:head><title>A report on {data.species.name}, from memory · Cultifolio</title></svelte:head>
+<svelte:head><title>Write a guide, {data.species.name} · Cultifolio</title></svelte:head>
 <p class="small"><a href="/species/{data.species.slug}#s-growers">‹ <i>{data.species.name}</i></a></p>
-<PageHead title={`A report on ${data.species.name}, from memory`} sub="For a plant you grow, or grew, and have no record of here. It says on its face that it is from memory." />
-<ReportForm species={data.species} hasClimate={data.hasClimate} noFlowers={data.noFlowers} memDraft={page.url.searchParams.get('draft')} back={{ href: `/species/${data.species.slug}`, label: 'Back to the species page' }} />
+<PageHead title={`Write a guide: ${data.species.name}`} sub="Your experience of growing it, signed and dated, with your tips. For a plant you keep no log of here; the guide says it is from memory." />
+<ReportForm species={data.species} noFlowers={data.noFlowers} memDraft={page.url.searchParams.get('draft')} back={{ href: `/species/${data.species.slug}`, label: 'Back to the species page' }} />
