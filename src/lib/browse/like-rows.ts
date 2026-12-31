@@ -3,7 +3,7 @@
  * figures. Pure, on the server. The figures come back as the table holds them, in °C and mm; the page words them.
  */
 import { groupOf, sameSeason, MARK, type LikeTable, type Town } from '$climate/like';
-import { unpack, type ListMarks } from '$dossier/list-marks';
+import { listsFor, unpack, type ListMarks } from '$dossier/list-marks';
 import type { SeasonKey } from '$core/season-key';
 import { habitatAt, keyAt, slugAt, type BrowseTable } from './table';
 import { regionOfOrigin } from './tdwg';
@@ -22,7 +22,7 @@ export interface LikeRow {
   outside?: 1; planted?: 1; high?: 1; sea?: 1;
   where?: LikeWhere;
 }
-export interface LikeAnswer { group: 'a' | 'b'; at: number; n: number; native: number; rows: LikeRow[]; /** The lists' read could not be had: no row can say a plant is naturalised, or a food. */ unread?: 1 }
+export interface LikeAnswer { group: 'a' | 'b'; at: number; n: number; native: number; rows: LikeRow[]; /** The lists' read could not be had: no row can say a plant is naturalised, or a food. */ unread?: 1; /** What GloNAF's lists for the region say (reply 148, 2): which plants are invasive, only which are naturalised, or no list of it. */ lists?: 'invasive' | 'naturalised' | 'none' }
 
 /** Whether each species is native to the region of code `code`, by its place in the browse table. */
 export function nativeTo(t: Pick<BrowseTable, 'origins' | 'origin'>, code: string | null): (i: number) => boolean {
@@ -40,7 +40,7 @@ export function likeRows(like: LikeTable, t: BrowseTable, town: Town, marks: Lis
     if (is) natives++;
     if (is || !o.nativeOnly) all.push(k);
   }
-  const yr = (k: number) => habitatAt(t, like.at[k]).yr, same = new Map(all.map((k) => [k, sameSeason(yr(k), like.wet[k], town)]));
+  const yr = (k: number) => habitatAt(t, like.at[k]).yr, same = new Map(all.map((k) => [k, sameSeason(yr(k), like.wet[k], like.side[k], town)]));
   all.sort((a, b) => Number(same.get(b)) - Number(same.get(a)) || t.grown[like.at[b]] - t.grown[like.at[a]] || like.at[a] - like.at[b]);
   const food = unpack(marks?.food), gone = unpack(o.region ? marks?.naturalised[o.region] : ''), bad = unpack(o.region ? marks?.invasive[o.region] : '');
   const rows = all.slice(o.at, o.at + (o.size ?? LIKE_PAGE)).map((k): LikeRow => {
@@ -55,5 +55,5 @@ export function likeRows(like: LikeTable, t: BrowseTable, town: Town, marks: Lis
       ...(where ? { where } : {})
     };
   });
-  return { group: o.group, at: o.at, n: all.length, native: natives, rows, ...(marks ? {} : { unread: 1 as const }) };
+  return { group: o.group, at: o.at, n: all.length, native: natives, rows, ...(marks ? (o.region ? { lists: listsFor(marks, o.region) } : {}) : { unread: 1 as const }) };
 }

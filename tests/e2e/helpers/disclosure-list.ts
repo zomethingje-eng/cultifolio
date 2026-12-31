@@ -20,6 +20,7 @@ export const DISCLOSURES: Disclosure[] = [
   // Round 450: the More menu's three groups (one element in the source), and the front page's other ways to find a plant.
   { file: 'src/routes/+layout.svelte', cls: 'mgroup', at: 'menu', sel: '#menu details.mgroup >> nth=1' },
   { file: 'src/lib/ui/front/Below.svelte', cls: 'ways', at: 'front', sel: 'details#front-ways' },
+  { file: 'src/routes/climate-like-yours/+page.svelte', cls: 'how', at: 'how', sel: 'details#like-marks', unreached: 'drawn once a town is read; pressed by r451a 2' },
   { file: 'src/routes/climate-like-yours/+page.svelte', cls: 'how', at: 'how', sel: 'details#like-near', unreached: 'drawn once a town is read; pressed by r451a 1' },
   { file: 'src/lib/ui/ref/SetBeside.svelte', cls: 'bfold', at: 'species-phone', sel: '#set-beside details.bfold' },
   // /about/how's lists of rules in full (round eighty-four): four of the sources' rules, and six of the privacy

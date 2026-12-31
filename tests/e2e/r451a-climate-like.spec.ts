@@ -1,10 +1,11 @@
 /**
- * r451a (round 451; the reviewer's replies 146 and 147, Design's reply 37): "A climate like yours".
+ * r451a (round 451; the reviewer's replies 146 to 148, Design's replies 37 and 38): "A climate like yours".
  *
- * 1. A town found by name: its square alone is asked, its three figures stand at the head, and the list is asked by the figures and the
+ * 1. A town found by name: its square alone is asked, its three figures stand over the list, and the list is asked by the figures and the
  *    region, never by the town or its position. Both lists, the row's figures and marks, "Native to <region> only".
  * 2. A held location is used at once; "Another place" asks again.
  * 3. A place at sea, a climate not reached and a list not had are each said, and none is said as an empty list.
+ * 5. On a phone the heads and the town's figures stay in sight as the list scrolls, and nothing moves when they do (Design's reply 38).
  * 4. On a phone nothing runs off the side, and every link in a row is 44 px high.
  *
  * On 2f23036b: FAILED, every test (no such page).
@@ -34,14 +35,14 @@ test('r451a 1: a town by name, its figures, the two lists and what is sent', asy
   await page.locator('#like-town-q').fill('Taltal');
   await page.locator('form.town button').click();
   await page.getByRole('button', { name: /Taltal/ }).first().click();
-  await expect(page.locator('.figs')).toContainText('9.5 °C');
-  await expect(page.locator('.figs')).toContainText('22.4 °C');
-  await expect(page.locator('.figs')).toContainText('72 mm');
-  await expect(page.locator('.town')).toContainText('If these do not look like where you live, choose a place nearby.');
+  await expect(page.locator('#like-a .yours')).toContainText('9.5 °C');
+  await expect(page.locator('#like-a .yours')).toContainText('22.4 °C');
+  await expect(page.locator('#like-a .yours')).toContainText('72 mm');
   const a = page.locator('#like-a');
   await expect(a.locator('tbody tr')).toHaveCount(2);
   await expect(a).toContainText('native to Chile North');
-  await expect(page.locator('#like-spread')).toContainText('A plant from a climate like yours can spread there. Rows say where GloNAF reports a plant as naturalised or invasive in Chile North.');
+  await expect(page.locator('#like-spread')).toHaveText('A plant from a climate like yours can spread there. Rows say where GloNAF reports a plant as naturalised in Chile North. Its lists for Chile North do not say which plants are invasive.');
+  await expect(page.locator('#like-marks')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(/\bmatch|\bbest\b|will grow here/i);
   const own = page.locator('#like-own');
   await expect(page.locator('.own')).toHaveText('Native to Chile North only');
@@ -53,6 +54,7 @@ test('r451a 1: a town by name, its figures, the two lists and what is sent', asy
   for (const x of like) expect(x).not.toMatch(/Taltal|-25\.4|70\.4/);
   await page.locator('#like-near > summary').click();
   await expect(page.locator('#like-near')).toContainText('Nights of the coldest month within 2.0 °C');
+  await expect(page.locator('#like-near')).toContainText('If they do not look like where you live, choose a place nearby.');
 });
 
 test('r451a 2: a held location is used at once, and another can be asked for; GloNAF\'s word on a row', async ({ page }) => {
@@ -62,6 +64,8 @@ test('r451a 2: a held location is used at once, and another can be asked for; Gl
   await expect(page.locator('#town-h')).toHaveText('Monterey, California, United States');
   await expect(page.locator('#like-a')).toContainText('reported as invasive in California · GloNAF 2.02'); // the test copy's made-up entry
   await expect(page.locator('#like-a')).not.toContainText('native to California ·');
+  await page.locator('#like-marks > summary').click();
+  await expect(page.locator('#like-spread')).toContainText('Rows say where GloNAF reports a plant as naturalised or invasive in California. A row that says neither can still spread.');
   await page.locator('#like-change').click();
   await expect(page.locator('#like-held')).toHaveText('Use Monterey, California, United States');
 });
@@ -91,4 +95,25 @@ test('r451a 4: on a phone the rows stay inside the page @phone', async ({ page }
   await expect(page.locator('#like-a tbody tr')).toHaveCount(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   for (const h of await page.locator('#like-a tbody th a, #like-near > summary, #like-change, .own').evaluateAll((l) => l.map((x) => x.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(43.9);
+});
+
+test('r451a 5: on a phone the heads and the town\'s figures stay in sight as the list scrolls, and nothing moves when they do @phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await climate(page);
+  await hold(page, -25.4, -70.45, 'Taltal, Antofagasta Region, Chile');
+  await page.goto('/climate-like-yours'); await ready(page);
+  const band = page.locator('#like-a thead'), first = page.locator('#like-a tbody tr').first();
+  await expect(first).toBeVisible();
+  await expect(band).toContainText('Taltal');
+  await expect(first.locator('.low')).toBeHidden();
+  // Enough rows to scroll by: the test copy has two.
+  await page.locator('#like-a tbody').evaluate((b) => { for (let i = 0; i < 4; i++) for (const r of [...b.querySelectorAll('tr')].slice(0, 2)) b.appendChild(r.cloneNode(true)); });
+  const at = async () => ({ band: (await band.boundingBox())!, row: await first.evaluate((e) => e.getBoundingClientRect().top + scrollY) });
+  const before = await at();
+  await page.evaluate((y) => scrollTo(0, y), before.band.y + 200);
+  const bar = await page.locator('#topbar').evaluate((e) => e.getBoundingClientRect().bottom);
+  await expect.poll(async () => Math.abs((await at()).band.y - bar)).toBeLessThan(1.5);
+  const after = await at();
+  expect(Math.abs(after.band.height - before.band.height)).toBeLessThan(0.6);
+  expect(Math.abs(after.row - before.row)).toBeLessThan(1.5);
 });

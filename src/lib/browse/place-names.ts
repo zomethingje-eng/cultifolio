@@ -29,8 +29,8 @@ export const EVERYDAY: Readonly<Record<string, { country?: string; region?: stri
   'republic of the congo': { region: 'CON', same: true },
   crimea: { region: 'KRY' } // Kew's Krym is Crimea, whole: opened, not "the region that takes in" it
 };
-/** A region whose name in Kew's scheme few readers know, by the name they do (the reviewer's reply 121): said on its row and its page. */
-export const KEWS_NAME_FOR: Readonly<Record<string, string>> = { KRY: 'Crimea' };
+/** A region whose name in Kew's scheme few readers know, by the name they do (the reviewer's replies 121 and 148): said on its row and its page. */
+export const KEWS_NAME_FOR: Readonly<Record<string, string>> = { KRY: 'Crimea', KRI: 'Crete', COR: 'Corsica', SAR: 'Sardinia', SIC: 'Sicily, with Malta', BAL: 'the Balearic Islands', FOR: 'the Faroe Islands' };
 /** The score below which a place is one spelt as typed (its name, an everyday name or an other name of it, whole). */
 const EXACT = 1;
 export const placeCodes = (pl: Place) => (pl.kind === 'country' ? [...pl.c.regions] : [pl.r.code]);

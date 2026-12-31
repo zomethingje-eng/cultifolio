@@ -10,10 +10,12 @@
  *   B  the town lies within the range: each figure between the habitat's 10th and 90th percentiles, widened to A's limits, and the species
  *      not in A. Never from fewer than 12 wild spots: a percentile of a handful is its ends.
  *
- * In each the habitats whose rain comes in the town's season stand first, then those most seen in cultivation. The same season: the same
- * word on the page, or half or more of the habitat's rainy months are the town's (reply 147, 3: Bangkok's "Rainy season" and Miami's "Wet
- * summers" are one season), read six months on where the two are on either side of the equator. Not by the months where either has rain
- * through the year: a town with nine rainy months would share half of any habitat's.
+ * In each the habitats whose rain comes in the town's season stand first, then those most seen in cultivation. The same season
+ * (`sameSeason`; replies 147 and 148): the same word on the page, where the word names a season, or half or more of the habitat's rainy
+ * months are the town's (Bangkok's "Rainy season" and Miami's "Wet summers" are one season), read six months on where the two are on either
+ * side of the equator. By the months only where every wild spot lies on one side of it: months read from both cannot be moved by six. Where
+ * warmth is even all year there is no winter to move them by, so such a habitat and such a town are compared with each other only, as the
+ * months stand, on one side. Never by the months where either has rain through the year: nine rainy months would share half of any habitat's.
  *
  * The table is made by the index step from the page files as they stand (`LikeTally`, $dossier/like-table), so a row's figures are its page's.
  */
@@ -40,12 +42,14 @@ export interface LikeTable {
   spots: number[];
   /** The rainy months, a bit each, January first, as a place north of the equator would have them; 0 where the season is not one of rain. */
   wet: number[];
+  /** Which side of the equator every wild spot lies on: 1 north, -1 south, 0 both sides (or not known). */
+  side: number[];
   marks: number[];
 }
 export const isLikeTable = (x: unknown, species: number): x is LikeTable => {
   const t = x as LikeTable, n = t?.at?.length;
   return !!t && t.v === 1 && Array.isArray(t.at) && t.at.every((i, k) => Number.isInteger(i) && i >= 0 && i < species && (!k || i > t.at[k - 1]))
-    && [t.night, t.nightLow, t.nightHigh, t.day, t.dayLow, t.dayHigh, t.rain, t.rainLow, t.rainHigh, t.low, t.spots, t.wet, t.marks].every((c) => Array.isArray(c) && c.length === n);
+    && [t.night, t.nightLow, t.nightHigh, t.day, t.dayLow, t.dayHigh, t.rain, t.rainLow, t.rainHigh, t.low, t.spots, t.wet, t.side, t.marks].every((c) => Array.isArray(c) && c.length === n);
 };
 
 /** The rainy months as a northern year has them; 0 where rain is not what the season is read by, or it falls all year. */
@@ -55,14 +59,21 @@ export function wetMask(year: Year | null, lat: number): number {
 }
 
 /** The town: its three figures, its season and its rainy months. */
-export interface Town { night: number; day: number; rain: number; yr: SeasonKey; wet: number }
+export interface Town { night: number; day: number; rain: number; yr: SeasonKey; wet: number; side: 1 | -1 }
 export function townOf(months: readonly SiteMonth[], lat: number): Town {
   const year = growingYear(months.map((m) => ({ ...m, tmean: (m.tmax + m.tmin) / 2 })), lat);
-  return { night: Math.min(...months.map((m) => m.tmin)), day: Math.max(...months.map((m) => m.tmax)), rain: Math.round(months.reduce((s, m) => s + m.precipMm, 0)), yr: year ? seasonKey(year) : 'none', wet: wetMask(year, lat) };
+  return { night: Math.min(...months.map((m) => m.tmin)), day: Math.max(...months.map((m) => m.tmax)), rain: Math.round(months.reduce((s, m) => s + m.precipMm, 0)), yr: year ? seasonKey(year) : 'none', wet: wetMask(year, lat), side: lat < 0 ? -1 : 1 };
 }
 
 const bits = (x: number): number => { let n = 0; for (; x; x &= x - 1) n++; return n; };
-export const sameSeason = (yr: SeasonKey | null, wet: number, town: Town): boolean => yr === town.yr || (wet > 0 && town.wet > 0 && bits(wet & town.wet) * 2 >= bits(wet));
+/** "Rainy season" names no season: two pages that say it can have their rain in opposite halves of the year (reply 148, 1). */
+const NAMED = (yr: SeasonKey | null): boolean => yr !== null && yr !== 'even' && yr !== 'flat';
+export function sameSeason(yr: SeasonKey | null, wet: number, side: number, town: Town): boolean {
+  if (yr === town.yr && NAMED(yr)) return true;
+  if (!wet || !town.wet || !side) return false;
+  if ((yr === 'flat' || town.yr === 'flat') && (yr !== town.yr || side !== town.side)) return false;
+  return bits(wet & town.wet) * 2 >= bits(wet);
+}
 
 /** Which group row `k` of the table is in, or null. */
 export function groupOf(t: LikeTable, k: number, town: Town): 'a' | 'b' | null {

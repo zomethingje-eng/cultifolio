@@ -14,7 +14,7 @@ import { listMarksPath, listReader, LIST_SETS_READ, type ListCard, type ListEntr
 import { LIST_CARDS } from '$dossier/list-cards';
 import type { Loaded, Platform, Fetch } from './dossiers';
 
-type Fixture = { cards: ListCard[]; now: ListNow; pages: Record<string, Record<string, ListEntry>>; areas?: Record<string, { all: string[]; invasive: string[] }> };
+type Fixture = { cards: ListCard[]; now: ListNow; pages: Record<string, Record<string, ListEntry>>; areas?: Record<string, { all: string[]; invasive: string[] }>; listsOf?: { lists: string[]; asksInvasive: string[] } };
 const fixture = (import.meta.glob('/fixtures/lists.json', { eager: true, import: 'default' }) as Record<string, Fixture>)['/fixtures/lists.json'] ?? null;
 
 const readers = new Map<ListSet, ReturnType<typeof listReader>>(LIST_SETS_READ.map((s) => [s, listReader(s)] as const));
@@ -82,7 +82,7 @@ export async function listsNow(platform: Platform, fetch: Fetch, c: Loaded): Pro
 let marksHeld: { read: string; marks: ListMarks } | null = null;
 /** Round 451: the read's marks for a list of many plants (`$dossier/list-marks`); null where the read has none or did not answer. */
 export async function listMarks(platform: Platform, fetch: Fetch, c: Loaded): Promise<ListMarks | null> {
-  if (c.corpus === 'fixture') return fixture ? marksOf(Object.keys(fixture.pages).filter((k) => foodNote(true, [{ cards: fixture.cards, now: fixture.now, entries: fixture.pages[k] }])), new Map(Object.entries(fixture.areas ?? {}))) : null;
+  if (c.corpus === 'fixture') return fixture ? marksOf(Object.keys(fixture.pages).filter((k) => foodNote(true, [{ cards: fixture.cards, now: fixture.now, entries: fixture.pages[k] }])), new Map(Object.entries(fixture.areas ?? {})), fixture.listsOf) : null;
   const read = reading(platform, fetch, c);
   try {
     const now = await readers.get('open')?.now(read);

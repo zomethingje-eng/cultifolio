@@ -8,6 +8,8 @@
  * 2. Without `from` the name is what the cards and the pages written make it (DATA-1's 47f56a5d: a name takes in
  *    what is written, so it moves with the wording too); with pages the same, the tally's hash alone still moves it.
  *
+ * Round 451: what is written takes in the read's marks (`marks.json`), so the name does too.
+ *
  * Made-up tallies of three pages, the ultramafic map's alone (its words need no prepared map).
  */
 import { describe, it, expect, afterAll } from 'vitest';
@@ -15,7 +17,7 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildSet, pagesHash, readId, type Description, type PageEntry } from '../../scripts/lists/loader';
+import { buildSet, pagesHash, readId, type Built, type Description, type PageEntry } from '../../scripts/lists/loader';
 import { loadGround, GROUND_LIST_READERS } from '../../scripts/ground/shards';
 import { LIST_CARDS } from '../../src/lib/dossier/list-cards';
 
@@ -36,6 +38,8 @@ function build(file: string) {
   return { g, file, built: buildSet('open', g.day, ds, g.loaded, index, 4) };
 }
 
+const written = (b: Built) => `${pagesHash(b.shards)}\nmarks ${b.now.marks}`;
+
 describe('r323a: a ground read is named by its tally too', () => {
   const a = build(tally('a.jsonl', 5));
   const b = build(tally('b.jsonl', 6));
@@ -53,9 +57,9 @@ describe('r323a: a ground read is named by its tally too', () => {
   it('2. without `from` the name is the cards\' and the pages\'; with the same pages, the tally\'s hash alone moves it', () => {
     const bare = a.g.loaded.map(({ from: _, ...l }) => l);
     const b2 = buildSet('open', '2026-12-17', ds, bare, index, 4);
-    expect(b2.now.read).toBe(readId('2026-12-17', ds, [], pagesHash(b2.shards)));
+    expect(b2.now.read).toBe(readId('2026-12-17', ds, [], written(b2)));
     expect(a.built.now.read).not.toBe(b2.now.read);
-    const w = pagesHash(a.built.shards);
+    const w = written(a.built);
     expect(readId('2026-12-17', ds, [a.g.loaded[0].from], w)).toBe(a.built.now.read);
     expect(readId('2026-12-17', ds, [b.g.loaded[0].from], w)).not.toBe(a.built.now.read);
   });

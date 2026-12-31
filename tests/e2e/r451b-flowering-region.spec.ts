@@ -66,5 +66,5 @@ test('r451b 4: and a region that is not its own', async ({ page, context }) => {
   await allOpen(context);
   await hold(page, 36.6, -121.9, 'Monterey, California, United States');
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await expect(page.locator('#native-here')).toHaveText('Not among these: California, where your location is.');
+  await expect(page.locator('#native-here')).toHaveText('Kew does not give it as native to California, where your location is.');
 });

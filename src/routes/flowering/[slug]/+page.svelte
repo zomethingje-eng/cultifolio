@@ -31,8 +31,8 @@
   {#if data.rows.length}
     <p class="note" id="fl-order">{FLOWER_ORDER}</p>
     <table class="fl">
-      <thead><tr><th scope="col">Plant</th><th scope="col">Family</th><th scope="col" class="num">In flower, observations</th></tr></thead>
-      <tbody>{#each shown as p (p.slug)}<tr><th scope="row"><a href="/species/{p.slug}"><i>{p.name}</i></a>{#if p.common}<span class="cn">{p.common}</span>{/if}</th><td>{p.family ?? ''}</td><td class="num">{fmt(p.n)}</td></tr>{/each}</tbody>
+      <thead><tr><th scope="col">Plant</th><th scope="col" class="famc">Family</th><th scope="col" class="num">Observed in flower in {MONTH_NAMES[data.month]}</th></tr></thead>
+      <tbody>{#each shown as p (p.slug)}<tr><th scope="row"><a href="/species/{p.slug}"><i>{p.name}</i></a><span class="cn">{p.common ?? ''}{#if p.family}<span class="famn">{p.common ? ' · ' : ''}{p.family}</span>{/if}</span></th><td class="famc">{p.family ?? ''}</td><td class="num">{fmt(p.n)}</td></tr>{/each}</tbody>
     </table>
     {#if shown.length < data.rows.length}<button class="btn" type="button" id="fl-all" onclick={() => (all = true)}>Show all {fmt(data.rows.length)}</button>{/if}
     <p class="note">{flowerWide(data.region)}</p>
@@ -56,8 +56,10 @@
   .fl .num { text-align: right; }
   .cn, .note, .n { font-size: var(--fs-sm); color: var(--ink3); }
   .cn { display: block; }
+  .famn { display: none; }
   .note { max-width: 70ch; margin: 8px 0; }
   .btn { min-height: 44px; }
-  @media (max-width: 700px) { .months { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  /* On a phone the family stands under the name, beside the everyday one, and the name keeps its line (Design's reply 38). */
+  @media (max-width: 700px) { .months { grid-template-columns: repeat(6, minmax(0, 1fr)); } .famc { display: none; } .famn { display: inline; } .fl thead .num { width: 34%; } }
   @media (max-width: 899px) { .fl tbody th a { display: inline-flex; min-height: 44px; align-items: flex-end; } }
 </style>

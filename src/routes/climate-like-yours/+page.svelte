@@ -60,7 +60,7 @@
     msg = '';
     await read();
   }
-  const url = (g: 'a' | 'b', at: number) => `/api/climate-like?${new URLSearchParams({ n: town!.night.toFixed(1), d: town!.day.toFixed(1), p: String(town!.rain), s: town!.yr, w: String(town!.wet), ...(code ? { r: code } : {}), g, at: String(at), ...(ownOnly ? { own: '1' } : {}) })}`;
+  const url = (g: 'a' | 'b', at: number) => `/api/climate-like?${new URLSearchParams({ n: town!.night.toFixed(1), d: town!.day.toFixed(1), p: String(town!.rain), s: town!.yr, w: String(town!.wet), ...(town!.yr === 'flat' ? { h: town!.side < 0 ? 's' : 'n' } : {}), ...(code ? { r: code } : {}), g, at: String(at), ...(ownOnly ? { own: '1' } : {}) })}`;
   const get = async (g: 'a' | 'b', at: number): Promise<LikeAnswer> => { const r = await fetch(url(g, at)); const j = (await r.json().catch(() => null)) as (LikeAnswer & { error?: string }) | null; if (!r.ok || !j) throw new Error(j?.error ?? 'The list did not arrive'); return j; };
   async function read() {
     const n = ++ask;
@@ -110,21 +110,22 @@
 <p class="lead" id="like-what">Species whose wild habitat has winter nights, summer days and yearly rain close to your town’s. A comparison of climates, not a list of what will grow there. A plant <a href="/region#where">native</a> to your area can be missing.</p>
 <noscript><p class="lead">Your town’s climate is read on your device, so this page needs JavaScript. Without it, <a href="/browse">Browse with filters</a> takes a habitat’s coldest nights and rain.</p></noscript>
 
+{#snippet head()}
+  <thead>
+    <tr><th scope="col"><span class="sr">Plant</span></th><th scope="col" class="num">Coldest month’s nights</th><th scope="col" class="num">Warmest month’s days</th><th scope="col" class="num">Rain a year</th><th scope="col" class="num low">Coldest night of the year, average</th></tr>
+    <tr class="yours"><th scope="row">{where!.short}</th><td class="num">{temp(town!.night, u, 1)}</td><td class="num">{temp(town!.day, u, 1)}</td><td class="num">{rain(town!.rain, u)}</td><td class="low"></td></tr>
+  </thead>
+{/snippet}
+
 {#if where && !asking}
   <section class="town" aria-labelledby="town-h">
     <h2 id="town-h" class="sec">{where.full}</h2>
-    {#if town}
-      <dl class="figs">
-        <div><dt>Coldest month’s nights</dt><dd>{temp(town.night, u, 1)}</dd></div>
-        <div><dt>Warmest month’s days</dt><dd>{temp(town.day, u, 1)}</dd></div>
-        <div><dt>Rain a year</dt><dd>{rain(town.rain, u)}</dd></div>
-      </dl>
-      <p class="note">{said(town.yr)}. Averages of 1981 to 2010, CHELSA V2.1, for a square of land about 5 km across. If these do not look like where you live, choose a place nearby.</p>
+    <div class="reg">
       {#if region}
-        <p class="note reg">{#if near.length > 1}<label for="like-region">Region, by Kew</label> <select id="like-region" value={code} onchange={(e) => { code = e.currentTarget.value; void read(); }}>{#each near as x (x.code)}<option value={x.code}>{x.label}</option>{/each}</select>{:else}Region, by Kew: {region}{/if}</p>
+        {#if near.length > 1}<span><label for="like-region">Region, by Kew</label> <select id="like-region" value={code} onchange={(e) => { code = e.currentTarget.value; void read(); }}>{#each near as x (x.code)}<option value={x.code}>{x.label}</option>{/each}</select></span>{:else}<span>Region, by Kew: {region}</span>{/if}
       {/if}
-    {/if}
-    <button class="btn" type="button" id="like-change" onclick={() => (asking = true)}>Another town</button>
+      <button class="btn" type="button" id="like-change" onclick={() => (asking = true)}>Another town</button>
+    </div>
   </section>
 {:else}
   <section class="town ask" aria-label="Your town">
@@ -135,16 +136,16 @@
 {/if}
 <p role="status" class="status" id="like-msg">{msg || (busy === 'both' ? 'Reading the lists…' : '')}</p>
 
-{#if town && lists.a && lists.b}
-  <details class="how" id="like-near">
-    <summary>How near counts</summary>
-    <ul>
-      <li>Nights of the coldest month within {deltaT(NEAR.nightC, u, 1)}, days of the warmest within {deltaT(NEAR.dayC, u, 1)}, and rain between three quarters and four thirds of your town’s, or within {rain(NEAR.rainMm, u)} of it.</li>
-      <li>The first list is of plants whose habitat’s middle is that near. The second is of plants whose habitat takes your town’s figures in: from its 10th to its 90th percentile, and as much again as the first list allows. Each figure is met somewhere in the range, not always all at one place. It leaves out plants known from fewer than {FEW_RECORDS} wild spots.</li>
-      <li>First in each list are plants whose rain comes in your town’s season, then those most often seen in cultivation on iNaturalist. The first row is not the closest climate.</li>
-    </ul>
-  </details>
-  <p class="lead spread" id="like-spread">A plant from a climate like yours can spread there.{#if region}{' '}{lists.a.unread ? 'Which plants are already naturalised was not read just now.' : `Rows say where GloNAF reports a plant as naturalised or invasive in ${region}. A row that says neither can still spread.`}{/if}</p>
+{#if town && !asking && !(lists.a && lists.b)}
+  <table class="fl" id="like-town-figs">{@render head()}</table>
+{:else if town && lists.a && lists.b}
+  <div id="like-spread" class="spread">
+    {#if region && lists.a.lists === 'invasive'}
+      <details class="how" id="like-marks"><summary><span>A plant from a climate like yours can spread there. <u>More</u></span></summary><p>Rows say where GloNAF reports a plant as naturalised or invasive in {region}. A row that says neither can still spread.</p></details>
+    {:else}
+      <p>A plant from a climate like yours can spread there.{#if region && lists.a.unread}{' '}Which plants are already naturalised was not read just now.{:else if region && lists.a.lists === 'none'}{' '}GloNAF has no list for {region}, so no row says which are naturalised there.{:else if region}{' '}Rows say where GloNAF reports a plant as naturalised in {region}. Its lists for {region} do not say which plants are invasive.{/if}</p>
+    {/if}
+  </div>
   {#if region}<label class="check own"><input type="checkbox" id="like-own" bind:checked={ownOnly} onchange={() => void read()} /><span>Native to {region} only</span></label>{/if}
 
   {#each GROUPS as g (g)}
@@ -152,24 +153,38 @@
     <section id="like-{g}" aria-labelledby="like-{g}-h">
       <h2 id="like-{g}-h" class="sec">{g === 'a' ? `The middle of its range is like ${where!.short}` : `${where!.short} falls within its range`}</h2>
       {#if l.n}
-        <p class="note">{fmt(l.n)} species{ownOnly ? ` native to ${region}` : region ? `, ${fmt(l.native)} of them native to ${region}` : ''}. Those with rain in the same season first, then the most seen in cultivation.</p>
+        <p class="note">{fmt(l.n)} species{ownOnly ? ` native to ${region}` : region ? `, ${fmt(l.native)} of them native to ${region}` : ''}. Those with rain in the same season{said(town.yr) ? ` (yours: ${said(town.yr).toLowerCase()})` : ''} first, then the most seen in cultivation.</p>
         <table class="fl">
-          <thead><tr><th scope="col">Plant</th><th scope="col" class="num">Coldest month’s nights</th><th scope="col" class="num">Warmest month’s days</th><th scope="col" class="num">Rain a year</th><th scope="col" class="num">Coldest night of the year, average</th></tr></thead>
+          {@render head()}
           <tbody>
             {#each l.rows as r (r.slug)}
               <tr>
-                <th scope="row"><a href="/species/{r.slug}"><i>{r.name}</i></a>{#if r.common}<span class="cn">{r.common}</span>{/if}{#if mark(r)}<span class="mk" class:bad={r.where === 'invasive'}>{mark(r)}</span>{/if}{#each notes(r) as x (x)}<span class="nt">{x}</span>{/each}</th>
-                <td class="num" data-label="Nights">{temp(r.night, u, 1)}{#if r.range}<span class="sp">{span(r.range.night)}</span>{/if}</td>
-                <td class="num" data-label="Days">{temp(r.day, u, 1)}{#if r.range}<span class="sp">{span(r.range.day)}</span>{/if}</td>
-                <td class="num" data-label="Rain">{rain(r.rain, u)}{#if r.range}<span class="sp">{spanRain(r.range.rain)}</span>{/if}{#if r.high}<span class="sp">{READS_HIGH}</span>{/if}{#if said(r.yr)}<span class="sp">{said(r.yr)}</span>{/if}</td>
-                <td class="num" data-label="Coldest night, average">{r.low === null ? 'not given' : temp(r.low, u, 1)}{#if r.sea && r.low !== null}<span class="sp">{READS_WARM}</span>{/if}</td>
+                <th scope="row"><a href="/species/{r.slug}"><i>{r.name}</i></a>{#if r.common || mark(r)}<span class="cn">{r.common ?? ''}{#if mark(r)}{r.common ? ' · ' : ''}<span class="mk" class:bad={r.where === 'invasive'}>{mark(r)}</span>{/if}</span>{/if}{#each notes(r) as x (x)}<span class="nt">{x}</span>{/each}</th>
+                <td class="num"><span class="lb">Nights </span>{temp(r.night, u, 1)}{#if r.range}<span class="sp">{span(r.range.night)}</span>{/if}</td>
+                <td class="num"><span class="lb">Days </span>{temp(r.day, u, 1)}{#if r.range}<span class="sp">{span(r.range.day)}</span>{/if}</td>
+                <td class="num"><span class="lb">Rain </span>{rain(r.rain, u)}{#if r.range}<span class="sp">{spanRain(r.range.rain)}</span>{/if}{#if r.high}<span class="sp">{READS_HIGH}</span>{/if}{#if said(r.yr) && said(r.yr) !== said(town.yr)}<span class="sp">{said(r.yr)}</span>{/if}</td>
+                <td class="num low">{r.low === null ? 'not given' : temp(r.low, u, 1)}{#if r.sea && r.low !== null}<span class="sp">{READS_WARM}</span>{/if}</td>
               </tr>
             {/each}
           </tbody>
         </table>
         {#if l.rows.length < l.n}<button class="btn" type="button" disabled={busy === g} onclick={() => void more(g)}>{busy === g ? 'Reading…' : `Show ${Math.min(40, l.n - l.rows.length)} more`}</button>{/if}
-      {:else}<p class="note">No species here{ownOnly ? ` native to ${region}` : ''} is in this list.</p>{/if}
+      {:else}
+        {#if g === 'a'}<table class="fl">{@render head()}</table>{/if}
+        <p class="note">No species here{ownOnly ? ` native to ${region}` : ''} is in this list.</p>
+      {/if}
     </section>
+    {#if g === 'a'}
+      <details class="how" id="like-near">
+        <summary>How close is close enough</summary>
+        <ul>
+          <li>Nights of the coldest month within {deltaT(NEAR.nightC, u, 1)}, days of the warmest within {deltaT(NEAR.dayC, u, 1)}, and rain between three quarters and four thirds of your town’s, or within {rain(NEAR.rainMm, u)} of it.</li>
+          <li>The first list is of plants whose habitat’s middle is that near. The second is of plants whose habitat takes your town’s figures in: from its 10th to its 90th percentile, and as much again as the first list allows. Each figure is met somewhere in the range, not always all at one place. It leaves out plants known from fewer than {FEW_RECORDS} wild spots.</li>
+          <li>First in each list are plants whose rain comes in your town’s season, then those most often seen in cultivation on iNaturalist. The first row is not the closest climate. A plant whose rainy season cannot be set beside your town’s, such as one that grows on both sides of the equator, stands with the rest.</li>
+          <li>Your town’s figures are averages of 1981 to 2010, from CHELSA V2.1, for a square of land about 5 km across. If they do not look like where you live, choose a place nearby.</li>
+        </ul>
+      </details>
+    {/if}
   {/each}
   <p class="foot">Climates: CHELSA V2.1, 1981 to 2010, at your town and at each plant’s wild spots; coldest nights: NASA POWER. Native ranges: Kew’s World Checklist. Naturalised and invasive: GloNAF 2.02 (CC BY 4.0). {PLACE_CREDIT}. <a href="/about/how">How this is worked out</a></p>
 {/if}
@@ -177,38 +192,50 @@
 <style>
   .h1 { margin: 10px 0 0; font-size: 2rem; font-weight: 400; }
   .lead { color: var(--ink2); margin: 8px 0 12px; max-width: 66ch; }
-  .town { margin: 14px 0; padding: 14px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .town { margin: 12px 0 6px; padding: 10px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
   .ask { border-bottom: 0; }
   .sec { margin: 0 0 6px; }
-  .figs { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 8px 0; }
-  .figs dt { font-size: var(--fs-sm); color: var(--ink3); }
-  .figs dd { margin: 0; font-size: 1.375rem; font-variant-numeric: tabular-nums lining-nums; }
   .note, .status, .foot { font-size: var(--fs-sm); color: var(--ink3); max-width: 70ch; margin: 6px 0; }
   .status:empty { margin: 0; }
+  .reg { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; font-size: var(--fs-sm); color: var(--ink3); }
   .reg select { min-height: 44px; margin-left: 6px; }
-  .town .btn { margin-top: 6px; min-height: 44px; }
+  .town .btn { min-height: 44px; }
+  .spread { font-size: var(--fs-sm); color: var(--ink2); max-width: 70ch; }
+  .spread p { margin: 6px 0; }
+  .spread .how { margin: 0; }
+  .spread .how summary { text-decoration: none; }
   .how { margin: 12px 0; max-width: 70ch; }
   .how summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; }
   .how li { margin: 6px 0; }
   .own { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
-  section[id^='like-'] { margin-top: 26px; }
-  .fl { width: 100%; max-width: 980px; border-collapse: collapse; font-size: var(--fs-base); font-variant-numeric: tabular-nums lining-nums; margin-bottom: 10px; }
-  .fl thead th { text-align: left; vertical-align: bottom; font-size: var(--fs-sm); font-weight: 500; color: var(--ink3); border-bottom: 1px solid var(--ink); padding: 6px 12px 6px 0; }
+  section[id^='like-'] { margin-top: 14px; }
+  #like-b { margin-top: 26px; }
+  .fl { width: 100%; max-width: 980px; border-collapse: separate; border-spacing: 0; font-size: var(--fs-base); font-variant-numeric: tabular-nums lining-nums; margin-bottom: 10px; }
+  /* The heads and the town's figures stay in sight while the list scrolls (Design's reply 38): in the flow, so nothing moves when they stick. */
+  .fl thead { position: sticky; top: var(--bar-h, 0px); z-index: 4; background: var(--bg); }
+  .fl thead th, .fl thead td { text-align: left; vertical-align: bottom; background: var(--bg); padding: 6px 12px 6px 0; }
+  .fl thead tr:first-child th { font-size: var(--fs-sm); font-weight: 500; color: var(--ink3); }
+  .fl .yours th, .fl .yours td { vertical-align: baseline; font-weight: 600; padding-top: 0; border-bottom: 1px solid var(--ink); }
+  /* A leaning first letter reaches a pixel past its cell: the band covers it. */
+  .fl thead tr > :first-child { box-shadow: -3px 0 0 var(--bg); }
   .fl tbody th { text-align: left; font-weight: 400; }
   .fl tbody th, .fl td { border-bottom: 1px solid var(--rule); padding: 8px 12px 8px 0; vertical-align: baseline; }
-  .fl .num { text-align: right; }
-  .cn, .sp, .nt, .mk { display: block; font-size: var(--fs-sm); color: var(--ink3); }
+  .fl .num { text-align: right; position: relative; }
+  .lb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cn, .sp, .nt { display: block; font-size: var(--fs-sm); color: var(--ink3); }
   .mk { color: var(--ink); }
   .bad { font-weight: 600; }
   @media (max-width: 700px) {
-    .fl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .fl tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 10px; border-bottom: 1px solid var(--rule); padding: 8px 0; }
-    .fl tbody th { grid-column: 1 / -1; }
-    .fl tbody th, .fl td { border: 0; padding: 0; }
+    .reg select { max-width: 122px; }
+    .fl, .fl tbody { display: block; }
+    .fl thead { display: block; border-bottom: 1px solid var(--ink); padding: 4px 0 5px; box-shadow: -3px 0 0 var(--bg); }
+    .fl tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 10px; }
+    .fl tbody tr { position: relative; border-bottom: 1px solid var(--rule); padding: 6px 0 8px; }
+    .fl tbody th, .fl .yours th { grid-column: 1 / -1; }
+    .fl thead tr:first-child th:first-child, .fl .low { display: none; }
+    .fl tbody th, .fl tbody td, .fl thead th, .fl thead td, .fl .yours th, .fl .yours td { border: 0; padding: 0; }
     .fl .num { text-align: left; }
-    .fl td::before { content: attr(data-label); display: block; font-size: var(--fs-sm); color: var(--ink3); }
-    .fl td:last-child { grid-column: 1 / -1; }
-    .fl td:last-child::before { display: inline; content: attr(data-label) ' '; }
-    .fl tbody th a { display: inline-flex; min-height: 44px; align-items: flex-end; }
+    /* 44 px to press, reaching up over the row above, where nothing is pressed. */
+    .fl tbody th a { display: inline-flex; min-height: 44px; align-items: flex-end; margin-top: -16px; }
   }
 </style>

@@ -219,7 +219,9 @@ const CARDS_DATA1: readonly ListCard[] = [
     files: [
       { file: 'glonaf_flora2.csv', bytes: 33922539, sha256: 'e96704158cd9a08e7783429673fd3b8142587c5da2bbae946be37fdb79d22693' },
       { file: 'glonaf_taxon_wcvp.csv', bytes: 17613803, sha256: '4412d44a8bde49ecd607b52fb7881e89d5b6aed9d3a059672bf49b6e78ec3204' },
-      { file: 'glonaf_region.csv', bytes: 80120, sha256: '7de8b8d07c44f7b4771861d6b1ea968657a10d4573f511761a4d21e893e77764' }
+      { file: 'glonaf_region.csv', bytes: 80120, sha256: '7de8b8d07c44f7b4771861d6b1ea968657a10d4573f511761a4d21e893e77764' },
+      // Round 451: which of its lists name the invasive plants.
+      { file: 'glonaf_list.csv', bytes: 323811, sha256: 'e1affd38d6904b5010883e67739777d3519063589f659942c5742174f8b56993' }
     ],
     // The entry's parts: 0 every area GloNAF lists the plant for, 1 those where it reports it as invasive.
     rows: [

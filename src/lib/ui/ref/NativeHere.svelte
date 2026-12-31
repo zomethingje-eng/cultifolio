@@ -9,6 +9,6 @@
   const here = $derived(Promise.all([regionAt(lat, lon), import('$lib/browse/tdwg')]).then(([at, { regionOf }]) => (at ? (regionOf(at.code) ?? null) : null)).catch(() => null));
 </script>
 
-{#await here then r}{#if r}<span class="here" id="native-here">{slugs.includes(r.slug) ? `Native to ${r.label}, where your location is.` : `Not among these: ${r.label}, where your location is.`}</span>{/if}{/await}
+{#await here then r}{#if r}<span class="here" id="native-here">{slugs.includes(r.slug) ? `Native to ${r.label}, where your location is.` : `Kew does not give it as native to ${r.label}, where your location is.`}</span>{/if}{/await}
 
 <style>.here { display: block; font-size: var(--fs-sm); color: var(--ink2); }</style>

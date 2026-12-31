@@ -14,8 +14,18 @@ import { setAsideExtremes, type Dossier } from './schema';
 
 const tenths = (x: number | null | undefined): number | null => (typeof x === 'number' && Number.isFinite(x) ? Math.round(x * 10) : null);
 const whole = (x: number | null | undefined): number | null => (typeof x === 'number' && Number.isFinite(x) ? Math.round(x) : null);
+/**
+ * The side of the equator all the page's wild spots lie on; 0 where they lie on both, or none is held. By the positions the page holds, the
+ * cell its climate is typical of, and the build's count by side, which takes in the records whose licence keeps their positions off the page.
+ */
+export function sideOf(d: Pick<Dossier, 'occurrences' | 'climate'>): 1 | -1 | 0 {
+  const c = d.climate.status === 'ok' ? d.climate : null, at = c?.at?.lat ?? 0;
+  let north = at > 0 || !!c?.hemispheres?.north, south = at < 0 || !!c?.hemispheres?.south;
+  for (const [lat] of d.occurrences.open) { if (lat > 0) north = true; else if (lat < 0) south = true; }
+  return north === south ? 0 : north ? 1 : -1;
+}
 export class LikeTally {
-  readonly table: LikeTable = { v: 1, at: [], night: [], nightLow: [], nightHigh: [], day: [], dayLow: [], dayHigh: [], rain: [], rainLow: [], rainHigh: [], low: [], spots: [], wet: [], marks: [] };
+  readonly table: LikeTable = { v: 1, at: [], night: [], nightLow: [], nightHigh: [], day: [], dayLow: [], dayHigh: [], rain: [], rainLow: [], rainHigh: [], low: [], spots: [], wet: [], side: [], marks: [] };
   /** The page `d` at place `i` of the index, with its count in cultivation; one with no habitat climate is not in the table. */
   add(i: number, d: Dossier, grown: number | null | undefined): void {
     const c = setAsideExtremes(d.climate);
@@ -30,6 +40,7 @@ export class LikeTally {
     t.low.push(lows ? tenths(meanOfLows(lows)) : null);
     t.spots.push(c.records ?? 0);
     t.wet.push(wetMask(growingYear(c.months, c.at.lat), c.at.lat));
+    t.side.push(sideOf(d));
     t.marks.push((rangeNote(d) ? MARK.outside : 0) | (grownNote(true, grown, d.occurrences as Records, '') ? MARK.grown : 0) | (isHigh(c) ? MARK.high : 0) | (isPartSea(c.landFraction) && c.extremes ? MARK.sea : 0));
   }
 }

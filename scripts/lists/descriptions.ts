@@ -27,6 +27,7 @@ import { readRData, frameOf, cell } from './rdata';
 import { col, parseDelimited, readText, type Places, type Row } from './list-lib';
 import { nameOrder } from '../../src/lib/browse/order';
 import type { ListReader, PageEntry } from './loader';
+import type { ListsOf } from '../../src/lib/dossier/list-marks';
 import { LIST_READERS_UX4 } from './descriptions-ux4';
 import { LIST_READERS_EFLORA } from './eflora';
 import { unitName } from '../../src/lib/core/regions';
@@ -433,20 +434,8 @@ const countryAreas = (iso: string): readonly string[] => { const c = levels.coun
 /** The site's own name of a country, by its ISO 3166 code. */
 export const countryName = (iso: string): string | undefined => levels.countries[iso]?.name;
 
-/**
- * GloNAF's three tables. glonaf_flora2.csv: a row is a name in a region, "Naturalized" or "Invasive".
- * glonaf_taxon_wcvp.csv: the names as the lists write them, each with the POWO number of that name where GloNAF found
- * one. glonaf_region.csv: the regions, which nest (a country and its provinces are both regions), each with its own
- * code and the code of a TDWG area where it lies in one. A fact is the status and where: the Kew level-3 area the
- * region or the nearest of its parents lies in (the first three letters of the TDWG code); failing that the country
- * the region or the nearest of its parents is (`GLONAF_COUNTRY`), written "c:" and its ISO code; failing that "x:" and
- * the code of the region's topmost parent, which is said by no name. GloNAF's own match of a name to Kew's list is
- * not used: the name rule decides, by the POWO number first.
- */
-export function glonafRows(taxon: readonly string[][], region: readonly string[][], flora: readonly string[][]): Row[] {
-  const th = taxon[0] ?? [], tId = col(th, 'id'), tC = col(th, 'taxon_corrected'), tP = col(th, 'powo_id_orig');
-  const names = new Map<string, { name: string; ipni: string }>();
-  for (const r of taxon.slice(1)) names.set(r[tId], { name: r[tC], ipni: !r[tP] || r[tP] === 'NA' ? '' : r[tP] });
+/** Where each of GloNAF's regions lies, as `glonafRows` says it. */
+function glonafWhere(region: readonly string[][]) {
   const rh = region[0] ?? [], rId = col(rh, 'id'), rC = col(rh, 'code'), rT = col(rh, 'tdwg4_id'), rP = col(rh, 'parent_id');
   const raw = new Map<string, { code: string; l3: string; parent: string }>();
   for (const r of region.slice(1)) raw.set(r[rId], { code: r[rC] ?? '', l3: (r[rT] ?? '').slice(0, 3), parent: r[rP] ?? '' });
@@ -461,11 +450,42 @@ export function glonafRows(taxon: readonly string[][], region: readonly string[]
     whereOf.set(id, w);
     return w;
   };
+  return { has: (id: string) => raw.has(id), where };
+}
+/**
+ * Kew's areas GloNAF has a list for, and those where a list names the invasive plants (glonaf_list.csv: `invasives_listed`, or a list of the
+ * invasive alone; round 451, the reviewer's reply 148). For the rest of its regions no plant is called invasive because the list does not say.
+ */
+export function glonafLists(region: readonly string[][], list: readonly string[][]): ListsOf {
+  const { has, where } = glonafWhere(region), h = list[0] ?? [], lR = col(h, 'region_id'), lI = col(h, 'invasives_listed'), lO = col(h, 'invasives_only');
+  const all = new Set<string>(), asks = new Set<string>();
+  for (const r of list.slice(1)) {
+    if (!has(r[lR])) continue;
+    const w = where(r[lR]), of = w.startsWith('c:') ? countryAreas(w.slice(2)) : AREA_NAME.has(w) ? [w] : [];
+    if (of.length === 1) { all.add(of[0]); if (r[lI] === '1' || r[lO] === '1') asks.add(of[0]); }
+  }
+  return { lists: [...all], asksInvasive: [...asks] };
+}
+/**
+ * GloNAF's three tables. glonaf_flora2.csv: a row is a name in a region, "Naturalized" or "Invasive".
+ * glonaf_taxon_wcvp.csv: the names as the lists write them, each with the POWO number of that name where GloNAF found
+ * one. glonaf_region.csv: the regions, which nest (a country and its provinces are both regions), each with its own
+ * code and the code of a TDWG area where it lies in one. A fact is the status and where: the Kew level-3 area the
+ * region or the nearest of its parents lies in (the first three letters of the TDWG code); failing that the country
+ * the region or the nearest of its parents is (`GLONAF_COUNTRY`), written "c:" and its ISO code; failing that "x:" and
+ * the code of the region's topmost parent, which is said by no name. GloNAF's own match of a name to Kew's list is
+ * not used: the name rule decides, by the POWO number first.
+ */
+export function glonafRows(taxon: readonly string[][], region: readonly string[][], flora: readonly string[][]): Row[] {
+  const th = taxon[0] ?? [], tId = col(th, 'id'), tC = col(th, 'taxon_corrected'), tP = col(th, 'powo_id_orig');
+  const names = new Map<string, { name: string; ipni: string }>();
+  for (const r of taxon.slice(1)) names.set(r[tId], { name: r[tC], ipni: !r[tP] || r[tP] === 'NA' ? '' : r[tP] });
+  const { has, where } = glonafWhere(region);
   const fh = flora[0] ?? [], fT = col(fh, 'taxon_wcvp_id'), fS = col(fh, 'status'), fR = col(fh, 'region_id');
   const rows: Row[] = [];
   for (const r of flora.slice(1)) {
     const t = names.get(r[fT]);
-    if (!t || !raw.has(r[fR]) || !t.name) continue;
+    if (!t || !has(r[fR]) || !t.name) continue;
     rows.push({ name: t.name, ipni: t.ipni || undefined, fact: `${r[fS] === 'Invasive' ? 'invasive' : 'naturalised'}\u0001${where(r[fR])}` });
   }
   return rows;
@@ -500,6 +520,7 @@ const glonaf: ListReader = {
   folder: '10-glonaf',
   places: true,
   rows: (dir) => glonafRows(parseDelimited(readText(join(dir, 'glonaf_taxon_wcvp.csv'))), parseDelimited(readText(join(dir, 'glonaf_region.csv'))), parseDelimited(readText(join(dir, 'glonaf_flora2.csv')))),
+  lists: (dir) => glonafLists(parseDelimited(readText(join(dir, 'glonaf_region.csv'))), parseDelimited(readText(join(dir, 'glonaf_list.csv')))),
   areas(facts, page) {
     // A country named whole is each of its areas only where it is one area of Kew's: "the United States" says nothing of Pennsylvania.
     const of = (only: (status: string) => boolean) => { const { areas, whole } = glonafSplit(facts, only, page?.native ?? NO_AREAS); return [...areas, ...whole.flatMap((c) => (countryAreas(c).length === 1 ? countryAreas(c) : []))]; };

@@ -217,5 +217,6 @@
     "k2664164": {"test-soilcold": "median {9.6\u00a0°C|49.3\u00a0°F} across its 31 places", "test-flora": "Made-up slopes, alt. 50 m. Second made-up sentence that is long enough to fold.\nTestus, A; Proba, B; Exemplar, C. 2001. A made-up flora of Testland. Testing Press.\nAug.-Nov.\nTestus, A. 1999. A made-up flora."},
     "g999": {"test-dormancy": 1, "test-naturalised": 1}
   },
-  "areas": {"k2735933": {"all": ["SPA", "CAL"], "invasive": ["CAL"]}}
+  "areas": {"k2735933": {"all": ["SPA", "CAL"], "invasive": ["CAL"]}},
+  "listsOf": {"lists": ["CAL", "CLN", "SPA"], "asksInvasive": ["CAL", "SPA"]}
 }

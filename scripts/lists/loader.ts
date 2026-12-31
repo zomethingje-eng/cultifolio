@@ -15,7 +15,7 @@ import { cardFaults, LIST_ACCEPTED_SHIFT, LIST_BY_ACCEPTED, LIST_SETS_READ, LIST
 import { col, guard, matchRow, parseDelimited, readText, type How, type KewAll, type Places, type Row } from './list-lib';
 import { words } from '../select-species-lib';
 import { foodNote, UNDER } from '../../src/lib/dossier/food-note';
-import { marksOf, type ListMarks } from '../../src/lib/dossier/list-marks';
+import { marksOf, type ListMarks, type ListsOf } from '../../src/lib/dossier/list-marks';
 
 /** A page as the loader needs it: its key ("k" and Kew's number where Kew holds the species), and what a scope may read. */
 export type PageEntry = { key: string; name?: string; family?: string; origin?: string[] };
@@ -52,6 +52,8 @@ export interface ListReader {
   quiet?(facts: readonly string[], page?: ReaderPage): boolean | number;
   /** Round 451: the areas of Kew's the source names the plant for, and those where it calls it invasive, for the marks on a list by region (`marksOf`). */
   areas?(facts: readonly string[], page?: ReaderPage): { all: readonly string[]; invasive: readonly string[] };
+  /** Round 451 (the reviewer's reply 148): the areas of Kew's the source has a list for, and those where a list names the invasive plants, from its files in `dir`. */
+  lists?(dir: string): ListsOf;
   /**
    * How a page's facts are worded. A string: the row's words. Several strings: the parts of the entry, one a row or a
    * part of a row as the card's rows say ('' for a part the page has none of). Null: these facts are not worded (a code
@@ -117,6 +119,8 @@ export interface Loaded {
   entries: Map<string, ListEntry>;
   /** Round 451: `ListReader.areas` of each page the source holds. */
   areas?: Map<string, { all: readonly string[]; invasive: readonly string[] }>;
+  /** `ListReader.lists`. */
+  lists?: ListsOf;
   count: {
     rows: number; names: number; how: Record<How, number>; refused: Record<string, number>;
     taken: number; none: number; notMatched: number; notAsked: number;
@@ -236,7 +240,8 @@ export async function loadSource(d: Description, bulk: string, k: KewAll, index:
   const dir = join(bulk, 'data1', d.reader.folder);
   const g = await guard(dir, d.card);
   if (!g.ok) throw new Error(`${d.card.id}: the files are not the ones the card describes, so nothing is read from them:\n  ${g.lines.join('\n  ')}`);
-  return loadRows(d, await d.reader.rows(dir), k, index, places, listed);
+  const l = loadRows(d, await d.reader.rows(dir), k, index, places, listed);
+  return d.reader.lists ? { ...l, lists: d.reader.lists(dir) } : l;
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -299,7 +304,7 @@ export function buildSet(set: ListSet, day: string, ds: readonly Description[], 
   const cards = ds.map((d) => d.card), nowOf = (r: string): ListNow => ({ v: 1, set, read: r, day, shards, sources: [] });
   const food: string[] = [];
   for (const p of pages.values()) for (const [key, entries] of Object.entries(p.pages)) if (foodNote(true, [{ cards, now: nowOf(''), entries }])) food.push(key);
-  const marks = marksOf(food, loaded.find((l) => l.areas)?.areas ?? new Map()), marked = createHash('sha256').update(JSON.stringify(marks)).digest('hex').slice(0, 8);
+  const by = loaded.find((l) => l.areas), marks = marksOf(food, by?.areas ?? new Map(), by?.lists), marked = createHash('sha256').update(JSON.stringify(marks)).digest('hex').slice(0, 8);
   // The name last: it takes in what the shards hold (`readId`), and the marks.
   const read = readId(day, ds, loaded.map((l) => l.from), `${pagesHash(pages)}\nmarks ${marked}`);
   const out = new Map<string, ListShard>();
