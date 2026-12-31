@@ -65,15 +65,16 @@ test('r442c three openings 3: "This page did not open", come while a later openi
       const t = setInterval(() => {
         if (!document.body) return;
         if (document.documentElement.dataset.again) from ||= Date.now();
-        if (from && Date.now() - from > 4000) { clearInterval(t); document.body.innerHTML = STOPPED; return; } // the lost part is there again after 2.5 s, and the wait ends five seconds later
+        if (from && Date.now() - from > 4000) { clearInterval(t); document.body.innerHTML = STOPPED; sessionStorage.setItem('test.stopped', document.getElementById('stopped') ? 'shown' : 'not'); return; } // the lost part is there again after 2.5 s, and the wait ends five seconds later
         if (document.getElementById('stopped')) document.body.innerHTML = LOADING;
       }, 20);
     });
     await page.goto(`${d.st.url}/browse`, { waitUntil: 'commit' }); // before the start, on purpose
     await expect.poll(() => d.st.pages, { timeout: 30_000 }).toBe(2);
-    await expect(page.locator('#stopped')).toBeAttached({ timeout: 30_000 });
     await expect(page.locator('html[data-ready]')).toBeAttached({ timeout: 30_000 });
     expect(d.st.pages).toBe(3);
+    // Kept by the page as it was put there: it stands for one second, and Playwright came to look once a second (round 454).
+    expect(await page.evaluate(() => sessionStorage.getItem('test.stopped'))).toBe('shown');
     await expect(page.locator('#stopped')).toHaveCount(0);
   } finally { d.close(); }
 });

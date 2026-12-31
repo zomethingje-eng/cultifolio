@@ -2,7 +2,8 @@
  * Round 454: a species page whose one photograph is a picture from a paper, mounted whole with the data its own server
  * gives, at 390 and at 1,280 px.
  *   1. Its credit under the picture names the photographer and the paper, or says the paper names no photographer.
- *   2. A picture 300 px wide is drawn 300 px wide or less, in the middle of the box, and so in the sheet.
+ *   2. A picture is whole in its box, not cut to fill it; one 300 px wide is drawn 300 px wide or less, in the middle of
+ *      the box, and so in the sheet.
  *   3. Pressed, the sheet names which picture of which paper it is, what the paper calls and says of the plant, and links the
  *      paper; the picture, the credit and the link are on the screen together.
  * On 4aba2fe0 the page's data fails the schema (no such source): FAILED.
@@ -15,7 +16,7 @@ import { photoOfPaper, type PaperPhoto } from '$dossier/paper-photos';
 import { mount, stopMounting, ORIGIN } from './helpers/mount';
 
 afterAll(stopMounting, 60_000);
-const rec: PaperPhoto = { id: 'PMC1-f2-b', page: 'k1', name: 'Copiapoa cinerea', doi: '10.1000/x', title: 'A new Copiapoa from the coast, with notes on its sisters', authors: 'Chen and others', journal: 'PhytoKeys', year: 2025, licence: 'by', version: '4.0', figure: 'Figure 2', panel: 'B', by: 'Q. Li', as: 'Copiapoa tenebrosa', shown: 'in a pot', counted: 'Copiapoa echinata', unplaced: true, captive: true, looked: '2026-12-31', width: 900, height: 600, from: 'publisher', box: [0, 0, 900, 600] };
+const rec: PaperPhoto = { id: 'PMC1-f2-b', page: 'k1', name: 'Copiapoa cinerea', doi: '10.1000/x', title: 'A new Copiapoa from the coast, with notes on its sisters', authors: 'Chen and others', journal: 'PhytoKeys', year: 2025, licence: 'by', version: '4.0', figure: 'Figure 2', panel: 'B', by: 'Q. Li', as: 'Copiapoa tenebrosa', shown: 'in a pot', counted: 'Copiapoa echinata', taxon: 'var. alba', note: 'An inflorescence.', unplaced: true, captive: true, looked: '2026-12-31', width: 900, height: 600, from: 'publisher', box: [0, 0, 900, 600] };
 const withPaper = (r: PaperPhoto) => (async (u: string | URL) => {
   const p = new URL(String(u), 'http://x').pathname;
   const f = p === '/s/v3/index.json' ? 'fixtures/dossiers/index.json' : p.startsWith('/s/v3/') ? `fixtures/dossiers${p}` : '';
@@ -42,13 +43,14 @@ describe('r454b: a page whose photograph is from a paper', () => {
       expect((await cred.innerText()).replace(/\s+/g, ' ')).toContain(line);
       expect(await cred.getAttribute('href')).toBe('https://doi.org/10.1000/x');
       expect(await p.locator('.hero img').getAttribute('src')).toBe('https://img.cultifolio.com/paper/PMC1-f2-b/900.jpg');
+      expect(await p.locator('.hero img').evaluate((e) => getComputedStyle(e).objectFit), 'whole').toBe('contain');
       await p.locator('.hero a.phlink').click();
       const s = p.locator('dialog[open]:has(#photo-sheet-h)');
       await s.locator('#photo-sheet-paper').waitFor();
       await s.locator('.panel').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
       expect(await s.locator('#photo-sheet-credit').innerText()).toContain(line);
       expect(await s.locator('#photo-sheet-credit a').getAttribute('href')).toBe('https://creativecommons.org/licenses/by/4.0/');
-      expect(await s.locator('#photo-sheet-paper').innerText()).toBe('One picture of Figure 2 of “A new Copiapoa from the coast, with notes on its sisters”, cut out by this site. The paper calls the plant Copiapoa tenebrosa. The paper counts it as Copiapoa echinata; Kew keeps it apart. The plant shown is in a pot. The paper does not say where this plant grew.');
+      expect(await s.locator('#photo-sheet-paper').innerText()).toBe('One picture of Figure 2 of “A new Copiapoa from the coast, with notes on its sisters”, cut out by this site. The paper calls the plant Copiapoa tenebrosa. The paper counts it as Copiapoa echinata; Kew keeps it apart. The picture is of var. alba. An inflorescence. The plant shown is in a pot. The paper does not say where this plant grew.');
       const read = s.locator('a.src');
       expect(await read.innerText()).toBe('Read the paper');
       expect(await read.getAttribute('href')).toBe('https://doi.org/10.1000/x');

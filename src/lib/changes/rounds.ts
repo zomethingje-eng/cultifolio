@@ -122,7 +122,7 @@ export const ROUNDS: readonly Round[] = [
     reader: 'Some plants no one had an open photograph of now have a picture from the paper that describes them.',
     lines: [
       'Where no source gives an openly licensed photograph, a page may show one picture cut from a figure in an open-access paper.',
-      'It has 130 so far. The credit names the photographer and the paper, or says the paper names no photographer. Press the picture for the paper\'s title and a link to it.'
+      'There are 136 so far. The credit names the photographer and the paper, or says the paper names no photographer. Press the picture for the paper\'s title and a link to it.'
     ],
     figures: 'No figure changed, only photographs.'
   },

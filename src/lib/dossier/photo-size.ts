@@ -143,6 +143,7 @@ export function inatLargeSize(p: { src: string; width?: number | null; height?: 
   return { width: Math.round(p.width * s), height: Math.round(p.height * s) };
 }
 
-/** A paper's picture narrower than a page's widest box for it is drawn no larger than it is (round 454; reply 151): the most its image may take. */
+/** A paper's picture is shown whole, scaled down to fit its box and never up (round 454; Design's reply 40, the reviewer's 151): a cut could take the figure's
+ *  letter or its scale bar. The most its image may take; undefined for any other photograph, which fills its box. */
 export const ownSize = (p: { src: string; width?: number; height?: number }): { w: string; h: string } | undefined =>
-  p.src === 'paper' && p.width && p.height && p.width < 460 ? { w: `min(100%, ${p.width}px)`, h: `min(100%, ${p.height}px)` } : undefined;
+  p.src === 'paper' && p.width && p.height ? { w: `min(100%, ${p.width}px)`, h: `min(100%, ${p.height}px)` } : undefined;

@@ -36,7 +36,7 @@
   const lic = $derived(licenceLink(p));
   const site = $derived(p.src === 'inat' ? 'iNaturalist' : p.src === 'commons' ? 'Wikimedia Commons' : p.src === 'gbif' ? 'GBIF' : 'its source');
   /** Round 454: what a paper's picture says under its credit: which picture of which paper, the paper's name for the plant, and what it says of the plant shown. */
-  const from = $derived(p.paper ? `${p.paper.cut[0].toUpperCase()}${p.paper.cut.slice(1)} of “${p.paper.title.replace(/\.$/, '')}”${/^one /.test(p.paper.cut) ? ', cut out by this site' : ''}.${p.paper.as ? ` The paper calls the plant ${p.paper.as}.` : ''}${p.paper.counted ? ` The paper counts it as ${p.paper.counted}; Kew keeps it apart.` : ''}${p.paper.shown ? ` The plant shown is ${p.paper.shown}.` : ''}${p.paper.unplaced ? ' The paper does not say where this plant grew.' : ''}` : '');
+  const from = $derived(p.paper ? `${p.paper.cut[0].toUpperCase()}${p.paper.cut.slice(1)} of “${p.paper.title.replace(/\.$/, '')}”${/^one /.test(p.paper.cut) ? ', cut out by this site' : ''}.${p.paper.as ? ` The paper calls the plant ${p.paper.as}.` : ''}${p.paper.counted ? ` The paper counts it as ${p.paper.counted}; Kew keeps it apart.` : ''}${p.paper.taxon ? ` The picture is of ${p.paper.taxon}.` : ''}${p.paper.note ? ` ${p.paper.note}` : ''}${p.paper.shown ? ` The plant shown is ${p.paper.shown}.` : ''}${p.paper.unplaced ? ' The paper does not say where this plant grew.' : ''}` : '');
   const own = $derived(ownSize(p));
   let failed = $state(false);
 

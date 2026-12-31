@@ -2295,7 +2295,8 @@
   /* An upright lead whole in its box (round eighty-five; A9g, A16c; \`lead-shape.ts\`), on the placeholder's ground: the
      blurred fill of itself behind it is gone with the look (round eighty-seven; DESIGN-87, no blurred photograph). */
   .hero.photo:global(.tall) img { object-fit: contain; }
-  /* Round 454: a small picture from a paper, no larger than it is, in the middle of its box. */
+  /* Round 454: a picture from a paper, whole and no larger than it is, in the middle of its box: a cut could take the
+     figure's letter or its scale bar (Design's reply 40). */
   .hero.photo.own picture { display: grid; grid-template: 100% / 100%; place-items: center; }
   .hero.photo.own img { grid-area: 1 / 1; object-fit: contain; } /* the picture's <source> is a grid item too */
   #records-unchecked p { margin: 0; }

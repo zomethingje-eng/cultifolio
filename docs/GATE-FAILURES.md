@@ -247,3 +247,7 @@ Repeated causes and their guards:
   draws letters at whole pixels. It is Times New Roman Italic's metric twin and takes that face's 836 now, about 99.8%. Only a reader on Linux without Times sees the face, and only until the web font comes.
 - **Rounds 449 to 452 on GitHub (4037d2a8), chromium 1/4 and webkit 1/4: TEST.** r176b 2, both tries: seven names on /about/corrections' hand list where the test asked for six. Round 451 set "Trille blanc" back
   on the list, as the reviewer asked, and the test's count was not raised. The specs that open a page the hand list feeds were not among those run here before the push; they are to be when the list changes.
+- **Round 454's own browser run on this PC, before the push: TEST.** r442c three openings 3 in Chromium passed on its retry only: "This page did not open", which the test puts
+  on the page itself, was never seen. It stands there for one second, and Playwright looks once a second by then, so a busy PC could miss it; other browsers were at work beside the
+  run. The page had opened again as it should, by the failure's own picture of it. The page now keeps that the screen was put there and the test reads that. What failed on 2bbfb3f0,
+  the page opening again after it, is asked as before.

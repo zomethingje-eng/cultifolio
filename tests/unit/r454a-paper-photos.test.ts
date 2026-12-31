@@ -1,10 +1,10 @@
 /**
- * Round 454 (the reviewer's replies 150 and 151): one picture from an open-access paper's figure, for a page with no other photograph.
+ * Round 454 (the reviewer's replies 150 to 152): one picture from an open-access paper's figure, for a page with no other photograph.
  *   1. The list: every record holds, and a record that says too little is refused. No such list before round 454.
  *   2. The page: its credit, never the paper's authors as photographers; none on a page whose places are rounded, nor where
  *      the page's name is no longer the record's; taken off when the list drops it.
  *   3. It is last: any openly licensed photograph leads before it, and a page that holds only it is still asked of GBIF.
- *   4. Its sizes are the site's own files, asked of no one, and no wider than the picture; a small one is drawn no larger than it is.
+ *   4. Its sizes are the site's own files, asked of no one, and no wider than the picture; each is shown whole and no larger than it is.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -88,11 +88,13 @@ describe('r454a 3: it is last', () => {
     expect(p.paper).toMatchObject({ unplaced: true, counted: 'Abies other' });
     expect(v.parse(PhotoSchema, p).paper).toEqual(p.paper);
     expect(checkPaperPhoto(rec({ unplaced: true, region: 'Peru' }))).toBe('unplaced');
+    expect(photoOfPaper(rec({ taxon: 'var. alba', note: 'An inflorescence.' })).paper).toMatchObject({ taxon: 'var. alba', note: 'An inflorescence.' });
+    expect(checkPaperPhoto(rec({ width: 239, box: [0, 0, 239, 600] }))).toBe('size');
     expect(photoOfPaper(rec({ panel: 'whole' })).paper?.cut).toBe('Figure 2');
   });
-  it('a picture narrower than its box is drawn no larger than it is, and no other source is held to that', () => {
+  it('each is shown whole and no larger than it is, and no other source is held to that', () => {
     expect(ownSize(photoOfPaper(rec({ width: 300, height: 200, box: [0, 0, 300, 200] })))).toEqual({ w: 'min(100%, 300px)', h: 'min(100%, 200px)' });
-    expect(ownSize(photoOfPaper(rec({ width: 900, height: 600, box: [0, 0, 900, 600] })))).toBeUndefined();
+    expect(ownSize(photoOfPaper(rec({ width: 900, height: 600, box: [0, 0, 900, 600] })))).toEqual({ w: 'min(100%, 900px)', h: 'min(100%, 600px)' });
     expect(ownSize({ src: 'gbif', width: 300, height: 200 })).toBeUndefined();
   });
   it('any other photograph of the plant leads, and GBIF is still asked', () => {

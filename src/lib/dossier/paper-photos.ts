@@ -1,5 +1,5 @@
 /**
- * Photographs from open-access papers (round 454; the reviewer's replies 150 and 151 and the owner's yes to each, 31 December 2026): one
+ * Photographs from open-access papers (round 454; the reviewer's replies 150 to 152 and the owner's yes, 31 December 2026): one
  * panel of a paper's figure, for a species page that has no openly licensed photograph from GBIF, iNaturalist or
  * Wikimedia Commons. The list is `corrections/paper-photos.json`, one record a picture, written by hand after each was
  * looked at; `--index` puts each on its page and takes off any the list no longer holds, so a page built again keeps its own.
@@ -47,6 +47,10 @@ export type PaperPhoto = {
   shown?: string;
   /** The paper says the plant was in cultivation. */
   captive?: boolean;
+  /** The variety or subspecies shown, where Kew accepts it beside others of the species (reply 152): "var. angustifolia". */
+  taxon?: string;
+  /** A sentence of the paper's own about the picture, as the reviewer settled it: "An inflorescence." */
+  note?: string;
   /** The paper counts the plant as this other name, which Kew keeps apart from the page's (reply 151, 2). */
   counted?: string;
   /** The Kew region the paper's place lies in, never the place; absent where the paper gives none. */
@@ -62,6 +66,8 @@ export type PaperPhoto = {
   height: number;
 };
 
+/** None narrower than this is taken (reply 152). */
+export const PAPER_LEAST = 240;
 const ID = /^PMC\d{1,9}-f\d{1,3}-[a-z0-9]{1,4}$/, DAY = /^\d{4}-\d{2}-\d{2}$/;
 const word = (x: unknown): x is string => typeof x === 'string' && !!x.trim();
 /** Why a record does not hold, or null. */
@@ -76,11 +82,11 @@ export function checkPaperPhoto(e: unknown): string | null {
   if (x.licence !== 'by' && x.licence !== 'cc0') return 'licence';
   if (x.licence === 'by' ? typeof x.version !== 'string' || !/^\d\.\d$/.test(x.version) : x.version !== null) return 'version';
   if (x.by !== null && !word(x.by)) return 'by';
-  for (const k of ['as', 'shown', 'counted', 'region']) if (x[k] !== undefined && !word(x[k])) return k;
+  for (const k of ['as', 'shown', 'counted', 'taxon', 'note', 'region']) if (x[k] !== undefined && !word(x[k])) return k;
   if (x.captive !== undefined && x.captive !== true) return 'captive';
   if (x.unplaced !== undefined && (x.unplaced !== true || x.region !== undefined)) return 'unplaced';
   if (typeof x.looked !== 'string' || !DAY.test(x.looked)) return 'looked';
-  if (!Number.isInteger(x.width) || !Number.isInteger(x.height) || (x.width as number) < 1 || (x.height as number) < 1) return 'size';
+  if (!Number.isInteger(x.width) || !Number.isInteger(x.height) || (x.width as number) < PAPER_LEAST || (x.height as number) < 1) return 'size';
   if (x.from !== 'publisher' && x.from !== 'archive') return 'from';
   if (!Array.isArray(x.box) || x.box.length !== 4 || !x.box.every((n) => Number.isInteger(n) && n >= 0) || x.box[2] !== x.width || x.box[3] !== x.height) return 'box';
   return null;
@@ -114,7 +120,7 @@ export function photoOfPaper(r: PaperPhoto): Photo {
     src: 'paper', id: r.id, url: paperUrl(r.id, w), thumb: paperUrl(r.id, Math.min(w, 500)), width: w, height: h,
     licence: r.licence, attribution: paperCredit(r), page: `https://doi.org/${r.doi}`, read: r.looked,
     ...(r.captive ? { captive: true } : {}),
-    paper: { title: r.title, cut: r.panel === 'whole' ? r.figure : `one picture of ${r.figure}`, ...(r.as ? { as: r.as } : {}), ...(r.shown ? { shown: r.shown } : {}), ...(r.counted ? { counted: r.counted } : {}), ...(r.unplaced ? { unplaced: true } : {}) }
+    paper: { title: r.title, cut: r.panel === 'whole' ? r.figure : `one picture of ${r.figure}`, ...(r.as ? { as: r.as } : {}), ...(r.shown ? { shown: r.shown } : {}), ...(r.counted ? { counted: r.counted } : {}), ...(r.taxon ? { taxon: r.taxon } : {}), ...(r.note ? { note: r.note } : {}), ...(r.unplaced ? { unplaced: true } : {}) }
   };
 }
 
