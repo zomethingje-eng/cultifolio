@@ -33,7 +33,7 @@ describe('r457b: words', () => {
   it('3: the changes say what they moved and what to check', () => {
     const r = (n: number) => ROUNDS.find((x) => x.n === n)!;
     expect(r(442).check).toMatch(/lux before 30 December 2026/);
-    expect(r(444).figures).toMatch(/^183 pages .*lost their soil temperature/);
+    expect(r(444).figures).toMatch(/^Plants of water lost their soil temperature, on 183 pages\./);
   });
   it('4: the ready-made views are named', () => {
     expect(new Set(READY_VIEWS.map((v) => v.name)).size).toBe(READY_VIEWS.length);

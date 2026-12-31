@@ -248,7 +248,7 @@ export const ROUNDS: readonly Round[] = [
       '28 more pages say the spot shown, or many records, lie outside Kew\'s words for the range.',
       'Houseplants, typed in the search box, leads to the 136 species Wikipedia\'s summaries call so.'
     ],
-    figures: '183 pages of plants of water lost their soil temperature. No other figure and no zone changed.'
+    figures: 'Plants of water lost their soil temperature, on 183 pages. No other figure and no zone changed.'
   },
   {
     n: 443,
@@ -274,7 +274,7 @@ export const ROUNDS: readonly Round[] = [
       'A search for corn gives maize first, and one for geranium offers Pelargonium too.',
       'A page that lost part of itself during an update tries up to three times to open.'
     ],
-    check: 'If you changed a space\'s light from µmol to lux before 30 December 2026, or back, and typed the same digits, check its light: the old unit was kept. 185 µmol retyped as 185 lux stayed 185 µmol, some 54 times too much.'
+    check: 'If you changed a space\'s light from µmol to lux before 30 December 2026 and typed the same digits, check its light. 185 µmol retyped as 185 lux stayed 185 µmol, some 54 times too much.'
   },
   {
     n: 441,

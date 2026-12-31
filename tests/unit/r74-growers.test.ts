@@ -27,6 +27,7 @@ const ALLOWED: Array<[string, RegExp]> = [
   // the search's generic nouns, listed
   ['src/lib/core/rounded-words.ts', /CITES lists the succulent species of/], // round 377: CITES's own listing, "Euphorbia spp. (succulent species only)"
   ['src/lib/core/search.ts', /^(bulb|cactus|succulent)$/],
+  ['src/lib/browse/views.ts', /^(?:Cacti and succulents of |Cape bulbs and tubers of )/], // round 457: the ready-made views of a plant group, named by the group they filter to
   // Round eighty-four: /about/how rewritten as lists; the same facts, each pattern its own.
   ['src/routes/about/how/+page.svelte', /plant groups, such as "cactus or succulent"|The groups: cactus or succulent; bulb, tuber or caudex;/],
   ['src/routes/about/how/+page.svelte', /"Succulent" or "semisucculent" for a cactus or succulent\. A geophyte, bulb, corm, tuber or caudex for a bulb, tuber or caudex\.|Groundsel would be "a cactus or succulent" by its genus, Senecio, and bitter melon "a bulb, tuber or caudex"/],

@@ -266,7 +266,7 @@
     if (typed || o.group === 'recent') rememberSearch({ q: typed || o.label, label: o.label, href: o.href });
     open = false;
     // A page's own box keeps its words for the way back (`words`); the bar's, which every page has, is emptied.
-    if (size !== 'large') { q = ''; browse = []; species = null; note = null; }
+    if (size === 'large') sent = typed; else { q = ''; browse = []; species = null; note = null; }
     input?.blur();
     await settle?.();
     if (o.group === 'pinned' && o.view !== undefined) openPin(o.href, o.view); // the view opens with its changes (C9)
@@ -307,17 +307,17 @@
   let kept = false;
   /**
    * The address's words, when they change under a box that stays (round 457; an outside review: Back from a second search
-   * left the second's words over the first's results). Words being typed are the reader's, and stay.
+   * left the second's words over the first's results). Only words typed on while the search sent is on its way are kept.
    */
   // svelte-ignore state_referenced_locally
-  let given = value;
+  let given = value, sent: string | null = null;
   $effect(() => {
     const now = value;
     untrack(() => {
       if (now === given) return;
-      const typing = document.activeElement === input && q !== given;
-      given = now;
-      if (typing || q === now) return;
+      const typedOn = now === sent && q !== now;
+      given = now; sent = null;
+      if (typedOn || q === now) return;
       asked++; clearTimeout(timer);
       q = now; browse = []; species = null; note = null; busy = false; waiting = null; answeredFor = null; enterPending = false; active = -1;
       if (document.activeElement === input) ask(now); else { open = false; kept = true; } // asked when the reader comes back to the box

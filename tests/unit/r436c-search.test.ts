@@ -35,8 +35,8 @@ const IDX: IndexEntry[] = [
   page('Adenium obesum', 'Apocynaceae', 'Desert-rose', 17337),
   page('Fragaria ananassa', 'Rosaceae', 'Strawberry', 5720), ...L.map((x, i) => page(`Fragaria ${x}ina`, 'Rosaceae', `${x} strawberry`, 10 + i)),
   page('Viola sororia', 'Violaceae', 'Woolly blue violet', 36, { commons: ['Violet'] }), page('Viola odorata', 'Violaceae', 'Sweet violet', 1076), ...L.map((x, i) => page(`Viola ${x}ina`, 'Violaceae', `${x} violet`, 10 + i)),
-  // No genus of palms holds five of the names, so the word is the family's alone.
-  ...['Phoenix', 'Sabal', 'Howea', 'Areca', 'Trachycarpus', 'Butia'].flatMap((g) => [page(`${g} una`, 'Arecaceae', `${g} fan palm`, 50), page(`${g} bina`, 'Arecaceae', `${g} feather palm`, 60), page(`${g} trina`, 'Arecaceae', null, 5)]), page('Cycas revoluta', 'Cycadaceae', 'Sago palm', 21059),
+  // No genus of palms holds five of the names, so the word is the family's alone. Round 457: grown together as the live index has them, more than the sago palm, which is none.
+  ...['Phoenix', 'Sabal', 'Howea', 'Areca', 'Trachycarpus', 'Butia'].flatMap((g) => [page(`${g} una`, 'Arecaceae', `${g} fan palm`, 950), page(`${g} bina`, 'Arecaceae', `${g} feather palm`, 960), page(`${g} trina`, 'Arecaceae', null, 5)]), page('Cycas revoluta', 'Cycadaceae', 'Sago palm', 21059),
   page('Palmatiboea una', 'Orchidaceae', null, 1), page('Palmatiboea bina', 'Orchidaceae', null, 1), // begins with the word
   ...L.flatMap((x, i) => [page(`Bellis ${x}ina`, 'Asteraceae', `${x} daisy`, 9 + i), page(`Senecio ${x}ina`, 'Asteraceae', `${x} ragwort`, 9), page(`Emilia ${x}ina`, 'Asteraceae', `${x} tassel`, 9)]),
   ...L.map((x) => page(`Poa ${x}ina`, 'Poaceae', `${x} meadow-grass`, 3)),

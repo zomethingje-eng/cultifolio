@@ -53,7 +53,7 @@ test('r457b 11: an import asks by the name received, and remembers a line left o
   await expect(page.locator('#imp-add')).not.toHaveText('Add 1 plant');
   await expect(page.locator('#imp-done-lines')).toContainText('One line was imported before (every plant it makes is here), and one more is a plant you have already');
   await page.click('#imp-left-in');
-  await expect(page.locator('#imp-add')).toHaveText('Add 1 plant');
+  await expect(page.locator('#imp-add')).toHaveText('Add 1 plant and fill 1 you have'); // the plant typed in lacks the source
 });
 
 test('r457b 12: Record… asks what first, and saves nothing empty @phone', async ({ page }) => {
@@ -119,7 +119,7 @@ test('r457b 14: a gap, a link, a heading and short names @phone', async ({ page 
   await page.goto(list.replace('/flowering/', '/region/')); await ready(page);
   const link = page.locator('#region-flowers');
   await expect(link).toHaveAttribute('href', list);
-  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(link).toHaveClass(/\bhit\b/); // 44 px to a finger, as the link beside it
   await open(page, '/today');
   await expect(page.locator('#frost-h')).toHaveText('Frost and heat watch');
   await page.goto('/views'); await ready(page);

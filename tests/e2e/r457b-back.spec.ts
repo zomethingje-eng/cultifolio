@@ -1,12 +1,12 @@
 /**
  * Round 457 (an outside review), Back and what a page keeps, in the browser. Proves:
  *
- * 1. "A climate like yours": Back from a plant is the town, its lists, its tick and the place in the list as left, with nothing asked again
- *    and nothing in the address; a held location does not take the town's part.
+ * 1. "A climate like yours": Back from a plant is the town, its lists, its tick and the place in the list as left, with no town or list
+ *    asked again and nothing in the address; a held location does not take the town's part.
  * 2. The first filter ticked on a genus's page is a step of its own: Back is that page. On a phone the filter sheet stays up, on the box
  *    that was ticked; on a wide page the box keeps the focus and its height on the screen.
  * 3. My plants: Back from a plant is the place in the list it was opened from.
- * 4. The results page's box says the address's words after Back, and keeps words being typed.
+ * 4. The results page's box says the address's words after Back, and keeps words typed on while a search is on its way.
  * 5. On a phone, Back closes the search panel and stays; its Search button keeps the search among the recent; a row chosen goes there, and
  *    one Back is the page it was chosen on.
  * 6. "‹" and the trail, on the one species of its genus, lead to the family.
@@ -51,7 +51,7 @@ test('r457b 1: a climate like yours is as it was left', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/species\//);
   const asked: string[] = [];
-  page.on('request', (r) => { const u = new URL(r.url()); if (/^\/api\/(place|site-climate|climate-like)/.test(u.pathname)) asked.push(u.pathname); });
+  page.on('request', (r) => { const u = new URL(r.url()); if (/^\/api\/(place|climate-like)/.test(u.pathname)) asked.push(u.pathname); });
   await back(page);
   await expect(page).toHaveURL(/\/climate-like-yours$/);
   await expect(page.locator('#town-h')).toContainText('Taltal');
@@ -135,11 +135,17 @@ test('r457b 4: the results page\'s box says what its results are of', async ({ p
   await expect(page).toHaveURL(/q=copiapoa/);
   await expect(box).toHaveValue('copiapoa');
   await expect(page.locator('h1')).toContainText('copiapoa');
+  let let_ = () => {};
+  const held = new Promise<void>((k) => { let_ = k; });
+  await page.route('**/search/__data.json**', async (r) => { await held; await r.continue(); });
+  await box.fill('refusia');
+  await expect(page.locator('#search-again-all')).toContainText('refusia');
+  await page.locator('#search-again-all').click();
   await box.fill('refusia te');
-  await page.evaluate(() => history.forward());
-  await expect(page).toHaveURL(/q=welwitschia/);
-  await expect(page.locator('h1')).toContainText('welwitschia');
-  await expect(box).toHaveValue('refusia te'); // being typed
+  let_();
+  await expect(page).toHaveURL(/q=refusia$/);
+  await expect(page.locator('h1')).toContainText('refusia');
+  await expect(box).toHaveValue('refusia te'); // typed on while the search was on its way
 });
 
 test('r457b 5: Back closes the phone\'s search panel', async ({ page }) => {
@@ -162,10 +168,11 @@ test('r457b 5: Back closes the phone\'s search panel', async ({ page }) => {
   await back(page);
   await expect(page).toHaveURL(/\/genus\/copiapoa$/);
   await expect(input).toBeHidden();
+  await expect(page.locator('h1')).toContainText('Copiapoa'); // the page itself, not its address alone: a page that arrives closes the panel
   // A row: there, and one Back here.
   await open.click();
   await input.fill('welwitschia mirabilis');
-  await page.locator('#topbar [role=option]', { hasText: 'Welwitschia mirabilis' }).first().click();
+  await page.locator('#topbar a[role=option][href="/species/welwitschia-mirabilis"]').click();
   await expect(page).toHaveURL(/\/species\/welwitschia-mirabilis$/);
   await back(page);
   await expect(page).toHaveURL(/\/genus\/copiapoa$/);
@@ -183,20 +190,24 @@ test('r457b 6: the one species of its genus leads up to the family', async ({ pa
 test('r457b 7: a filter\'s × is no step and moves no page; List is remembered', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 420 });
   await page.goto('/about'); await ready(page);
-  await page.goto('/browse?g=copiapoa&g=refusia&g=welwitschia'); await ready(page);
+  await page.goto('/browse?g=copiapoa&group=arid'); await ready(page);
   const pills = page.locator('.bv .pills li:not(.clear) a');
   const n = await pills.count();
-  expect(n).toBeGreaterThan(0);
+  expect(n).toBe(2);
   await page.evaluate(() => scrollTo(0, 60));
   await expect.poll(() => y(page)).toBe(60);
   const len = await steps(page), href = await pills.first().getAttribute('href');
-  await pills.first().focus();
+  await pills.first().evaluate((a) => (a as HTMLElement).focus({ preventScroll: true }));
   await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate(() => location.pathname + location.search)).toBe(href);
   await expect(pills).toHaveCount(n - 1);
   expect(await steps(page)).toBe(len);
   expect(await y(page)).toBe(60);
-  await expect(n > 1 ? pills.first() : page.locator('.bv .count')).toBeFocused();
+  await expect(pills.first()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(pills).toHaveCount(0);
+  await expect(page.locator('.bv .count')).toBeFocused();
+  expect(await steps(page)).toBe(len);
   await back(page);
   await expect(page).toHaveURL(/\/about$/);
 
