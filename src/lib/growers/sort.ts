@@ -14,6 +14,7 @@
  */
 import { heldMonths } from './held';
 import type { Report } from './report';
+import { BOXES } from './says';
 
 export type SortBy = 'newest' | 'oldest' | 'helpful' | 'record';
 export const SORTS: ReadonlyArray<{ k: SortBy; label: string }> = [
@@ -32,7 +33,7 @@ const when = (x: Item) => x.updated ?? x.posted ?? x.written ?? '';
 const first = (x: Item) => x.posted ?? x.written ?? '';
 
 /** 1 for a report that holds none of its grower's words, in any of the boxes the form asks in. */
-const mute = (x: Item): 0 | 1 => { const r = x.report as Held; return r && [r.words, r.wrong, r.waterWords, r.lightWords].some((w) => w?.trim()) ? 0 : 1; };
+const mute = (x: Item): 0 | 1 => { const r = x.report as Held; return r && BOXES.some((k) => r[k]?.trim()) ? 0 : 1; };
 
 /** The items as ordered, each grower's first before anyone's second, each second before anyone's third. */
 export function growerTurns<T extends { grower: { id: string } }>(items: readonly T[]): T[] {

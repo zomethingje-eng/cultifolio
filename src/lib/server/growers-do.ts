@@ -571,7 +571,7 @@ async function act(s: Storage, o: Extract<RegistryOp, { op: 'act' }>) {
   const r = o.rid ? await one<ReportIndex>(s, `r:${o.rid}`) : undefined;
   const gid = o.gid ?? r?.gid;
   const g = gid ? await one<Grower>(s, `g:${gid}`) : undefined;
-  if (o.rid && !r) return { ok: false, why: 'no such report' };
+  if (o.rid && !r) return { ok: false, why: 'no such guide' };
   if (gid && !g) return { ok: false, why: 'no such grower' };
   if ((o.act === 'take-down' || o.act === 'take-down-all') && !(DOWN_REASONS as readonly string[]).includes(o.reason ?? '')) return { ok: false, why: 'a reason from the list' };
   if (o.act === 'take-down-all') return takeDownAll(s, gid, g, o.reason!, o.now);
@@ -579,8 +579,8 @@ async function act(s: Storage, o: Extract<RegistryOp, { op: 'act' }>) {
   // desk cannot undo it (Accept on a withdrawn report published it); a report taken down comes back only by Restore.
   const from: Partial<Record<DeskAct, ReportState[]>> = { accept: ['waiting', 'held'], 'photo-accept': ['waiting', 'held', 'live'], 'photo-down': ['waiting', 'held', 'live'], restore: ['down'], 'take-down': ['waiting', 'held', 'live'], keep: ['live', 'held'] };
   const allowed = from[o.act];
-  if (allowed && (!r || !allowed.includes(r.state))) return { ok: false, why: r ? `not done: the report is ${r.state}` : 'which report?' };
-  if ((o.act === 'photo-accept' || o.act === 'photo-down') && !r!.photo) return { ok: false, why: 'not done: the report has no photograph' };
+  if (allowed && (!r || !allowed.includes(r.state))) return { ok: false, why: r ? `not done: the guide is ${r.state}` : 'which guide?' };
+  if ((o.act === 'photo-accept' || o.act === 'photo-down') && !r!.photo) return { ok: false, why: 'not done: the guide has no photograph' };
   if ((o.act === 'name-accept' || o.act === 'name-refuse') && !g?.pending) return { ok: false, why: 'not done: no name waits for this grower' };
   let named: { from: string; to: string } | null = null;
   const puts: Record<string, unknown> = {};

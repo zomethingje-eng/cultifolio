@@ -7,8 +7,6 @@
 import { inPots, type Accession, type Location, type PlantEvent, type Sowing } from '$lib/db/types';
 import { cameThrough } from '$core/cold';
 import { fromFlat, isSet, stepOf } from '$core/medium';
-import { raisedWords, sinceWords } from './card';
-import { CAUSES } from './report-terms';
 import { LICENCE, REPORT_FORMAT, SIZE_METRICS, type Cause, type Raised, type Report, type Setting, type SizeMetric } from './report';
 
 /** Round 187: `watered` is the waterings by month; `germination`, `fed`, `size` and `form` are new; `form` is left out unless the grower ticks it (`FORM_OPT_IN`). */
@@ -57,8 +55,12 @@ export interface RecordInput {
   climate?: { koppen?: string; usda?: string } | null;
   /** Round 187: the chips the grower ticked in, of those left out until ticked (`FORM_OPT_IN`). */
   optIn?: ReadonlySet<Chip>;
-  /** The day a loss happened, for the age at loss; else the day written. */
+  /** The day a loss happened, for the age at loss; without it, how old it was is not said (round 458; it was counted to the day written). */
   lostOn?: string;
+  /** Round 458: the grower no longer has it, and the day it went where the record says one; without it, how long it was held is not said. */
+  gone?: { on?: string | null } | null;
+  /** Round 458: the day the plant was sown, where the batch it came from was seed or spores; else its age is not known. */
+  sownOn?: string | null;
   cause?: Cause | { other: string } | null;
   words?: string;
   photo?: { month: string; caption?: string } | null;
@@ -162,6 +164,10 @@ export function sizeOf(ev: readonly PlantEvent[], written: string): Report['size
 }
 
 export function fromRecord(x: RecordInput): Report {
+  // Round 458: a setting the grower chose over the space's is another space than the record's: that space's hours of light, how
+  // cold it gets and its dry months are not carried to it.
+  const read = x.path || x.space ? settingAlong(x.path ?? (x.space ? [x.space] : [])) : null;
+  const space = x.setting && read && x.setting !== read ? null : x.space;
   const out = (c: Chip) => !x.leaveOut?.has(c) && (!FORM_OPT_IN.has(c) || !!x.optIn?.has(c));
   const subject = x.batch ? 'batch' : 'plant';
   const start = dayOf(x.batch?.sown ?? x.plant?.acquired);
@@ -170,9 +176,10 @@ export function fromRecord(x: RecordInput): Report {
   // Round 173 (64.4): a plant's age is said only where its log is one (round 411: `logEarns`). An acquisition
   // date typed into a record made a minute ago is the grower's word, kept as "Since"; it is not a record of eleven years.
   const aged = !!start && (!!x.batch || earned);
+  const ended = x.kind === 'loss' ? dayOf(x.lostOn) : x.gone ? dayOf(x.gone.on) : x.written;
   // Round 173: the grower's choice, else the space's path; never a guess ('indoors' stood in where the record could not say).
   // Null when neither says: the form asks before a preview, and `checkReport` refuses a report without one.
-  const setting = (x.setting ?? settingAlong(x.path ?? (x.space ? [x.space] : []))) as Setting;
+  const setting = (x.setting ?? read) as Setting;
   const r: Report = {
     format: REPORT_FORMAT,
     draft: x.draft,
@@ -184,7 +191,7 @@ export function fromRecord(x: RecordInput): Report {
     written: x.written,
     setting,
     hemisphere: x.hemisphere,
-    status: { state: x.kind === 'loss' ? 'lost' : 'alive', ...(aged ? { ageMonths: months(start, x.kind === 'loss' ? (x.lostOn ?? x.written) : x.written) } : {}), ...(x.kind === 'loss' && dayOf(x.lostOn) ? { lostMonth: dayOf(x.lostOn)!.slice(0, 7) } : {}) },
+    status: { state: x.kind === 'loss' ? 'lost' : x.gone ? 'gone' : 'alive', ...(aged && ended && out('since') ? { ageMonths: months(start, ended) } : {}), ...(x.kind === 'loss' && dayOf(x.lostOn) ? { lostMonth: dayOf(x.lostOn)!.slice(0, 7) } : {}) },
     licence: LICENCE
   };
   if (x.climate) {
@@ -200,13 +207,13 @@ export function fromRecord(x: RecordInput): Report {
     const kept = Object.fromEntries(Object.entries(c).filter(([, v]) => typeof v === 'number'));
     if (Object.keys(kept).length) r.count = kept;
   }
-  if (out('light') && x.space && (x.space.lightHours != null || x.space.ppfd != null)) r.light = { ...(x.space.lightHours != null ? { hours: x.space.lightHours } : {}), ...(x.space.ppfd != null ? { ppfd: x.space.ppfd } : {}) };
+  if (out('light') && space && (space.lightHours != null || space.ppfd != null)) r.light = { ...(space.lightHours != null ? { hours: space.lightHours } : {}), ...(space.ppfd != null ? { ppfd: space.ppfd } : {}) };
   // Round 187 (65.8): the waterings counted by month of the year over the whole record, with the months of the first and
   // the last, in place of the middle of the last six gaps on the day written, which was blind to the season. The dry
   // months are their own field, posted with or without waterings.
   const waterDays = ev.filter((e) => e.t === 'water' && !fromSheet(e) && /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d <= x.written).map((e) => e.d).sort();
   if (earned && waterDays.length && out('watered')) r.waterings = { byMonth: byMonth(waterDays), from: waterDays[0].slice(0, 7), to: waterDays[waterDays.length - 1].slice(0, 7) };
-  const dry = x.plant?.restMonths?.length ? x.plant.restMonths : x.space?.dryMonths?.length ? x.space.dryMonths : null;
+  const dry = x.plant?.restMonths?.length ? x.plant.restMonths : space?.dryMonths?.length ? space.dryMonths : null;
   if (dry && out('dryMonths')) r.dryMonths = [...new Set(dry)].filter((m) => m >= 1 && m <= 12).sort((a, b) => a - b);
   if (x.batch && out('germination')) {
     // Round 187 (65.1): a batch's germination from its own record: sown, the highest count up, the days from sowing to
@@ -228,7 +235,7 @@ export function fromRecord(x: RecordInput): Report {
     if (Object.keys(ge).length) r.germination = ge;
   }
   const coldest = cameThrough(ev as never[]) as (PlantEvent & { lowC: number }) | null;
-  const floor = x.space?.floorC;
+  const floor = space?.floorC;
   const cold = {
     ...(coldest && out('coldest') ? { cameThrough: { lowC: coldest.lowC, ...(coldest.roots ? { roots: coldest.roots } : {}), ...(coldest.outcome && coldest.outcome !== 'died' ? { outcome: coldest.outcome } : {}) } } : {}),
     ...(floor != null && out('floor') ? { floorC: floor } : {})
@@ -237,7 +244,10 @@ export function fromRecord(x: RecordInput): Report {
   const flowers = ev.filter((e) => e.t === 'flower' && /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d <= x.written).sort((a, b) => (a.d < b.d ? -1 : 1));
   const flower = flowers[0];
   // Round 187 (65.10): and the months it has flowered in, with the years they were recorded in.
-  if (flower && out('flowered')) r.flowered = { ...(start ? { ageMonths: months(start, flower.d) } : {}), months: [...new Set(flowers.map((e) => Number(e.d.slice(5, 7))))].sort((a, b) => a - b), ...(earned ? { years: new Set(flowers.map((e) => e.d.slice(0, 4))).size } : {}) };
+  // Round 458: counted from the sowing where its day is known, a batch of seed or a plant potted up from one; else from the
+  // month it was got, and said so: a plant bought in bud "first flowered at 5 months".
+  const sown = dayOf(x.sownOn) ?? (x.batch && (x.batch.method === 'seed' || x.batch.method === 'spore') ? start : null);
+  if (flower && out('flowered')) r.flowered = { ...(sown ? { ageMonths: months(sown, flower.d) } : start && start <= flower.d ? { gotMonths: months(start, flower.d) } : {}), months: [...new Set(flowers.map((e) => Number(e.d.slice(5, 7))))].sort((a, b) => a - b), ...(earned ? { years: new Set(flowers.map((e) => e.d.slice(0, 4))).size } : {}) };
   // Feeds in the twelve months up to the day written; a size, the measure most read, its first and latest readings.
   const yearAgo = `${Number(x.written.slice(0, 4)) - 1}${x.written.slice(4)}`;
   const feeds = ev.filter((e) => e.t === 'feed' && /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d > yearAgo && e.d <= x.written).length;
@@ -263,42 +273,9 @@ export function fromRecord(x: RecordInput): Report {
     r.evidence = { lines: dated.length, ...(dated.length ? { first: dated[0].slice(0, 7), last: dated[dated.length - 1].slice(0, 7) } : {}), ...(waterings ? { waterings } : {}), ...(repots ? { repots } : {}), ...(x.photos ? { photos: x.photos } : {}) };
   }
   if (x.kind === 'loss' && x.cause) r.cause = x.cause;
+  // Round 458: nothing goes in unasked for, so a grower may leave all of the log out; the guide is then from memory, as they wrote it.
+  if (earned && !(r.waterings || r.fed || r.size || r.evidence || r.flowered || r.cold?.cameThrough || r.germination)) { r.basis = 'memory'; if (r.since || r.raised || r.medium || r.light || r.dryMonths || r.cold) r.entry = true; }
   if (x.words?.trim()) r.words = x.words.trim().slice(0, 1500);
   if (x.photo) r.photo = { month: x.photo.month, ...(x.photo.caption?.trim() ? { caption: x.photo.caption.trim().slice(0, 80) } : {}) };
   return r;
-}
-
-/**
- * Round 411: what a report from a plant's or batch's own page already holds, in a few words, for the one line over its
- * closed fold: "acquired May 2015", "12 cm pot", "78 waterings". Read from the report as it stands, so a chip left out is
- * not in it; all of it is listed again in the preview.
- */
-export function heldItems(r: Report, temp: (c: number) => string): string[] {
-  const n = (x: number, one: string, many: string) => `${x.toLocaleString('en-GB')} ${x === 1 ? one : many}`;
-  const pot = r.medium?.pot?.trim();
-  const g = r.germination;
-  return [
-    sinceWords(r),
-    r.raised ? raisedWords(r.raised) : null,
-    g ? (g.up != null && g.sown != null ? `${g.up} of ${g.sown} up` : 'its germination') : null,
-    r.count?.alive != null ? `${r.count.alive} alive` : r.count?.lost != null ? `${r.count.lost} of ${r.count.of} lost` : null,
-    pot ? (/pot/i.test(pot) ? pot : /^\d+(?:[.,]\d+)?\s*(?:cm|mm|in|inch|inches|"|l|litres?)$/i.test(pot) ? `${pot} pot` : `pot ${pot}`) : r.medium ? 'its medium' : null,
-    r.waterings ? n(r.waterings.byMonth.reduce((a, b) => a + b, 0), 'watering', 'waterings') : null,
-    r.evidence?.repots ? n(r.evidence.repots, 'repot', 'repots') : null,
-    r.cold?.cameThrough ? `a night of ${temp(r.cold.cameThrough.lowC)}` : null,
-    r.cold?.floorC != null ? 'how cold the space gets' : null,
-    r.light ? 'its light' : null,
-    r.dryMonths ? 'its dry months' : null,
-    r.flowered ? 'its flowering' : null,
-    r.fed ? n(r.fed.lastYear, 'feed in the last year', 'feeds in the last year') : null,
-    r.size ? 'its size then and now' : null,
-    r.cause && typeof r.cause === 'string' ? `cause: ${CAUSES.find((c) => c.k === r.cause)?.label.toLowerCase() ?? r.cause}` : null,
-    r.evidence?.photos ? `a count of ${n(r.evidence.photos, 'photograph', 'photographs')}` : null
-  ].filter((x): x is string => !!x);
-}
-/** The line itself: the first four, and how many more there are, so none is left unsaid; null where the entry holds none. */
-export function heldLine(items: readonly string[]): string | null {
-  if (!items.length) return null;
-  const more = items.length - 4;
-  return `From your record: ${items.slice(0, 4).join(', ')}${more > 0 ? `, and ${more} more` : ''}.`;
 }

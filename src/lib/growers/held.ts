@@ -11,7 +11,8 @@ const at = (m: string) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7));
 export function heldMonths(r: Report | null | undefined): number | null {
   if (!r) return null;
   if (r.status?.ageMonths != null) return r.status.ageMonths;
-  const until = r.status?.state === 'lost' ? r.status.lostMonth : r.written;
+  // Round 458: of a plant its grower no longer has, nothing says when it went, so the months to the day written are not counted.
+  const until = r.status?.state === 'lost' ? r.status.lostMonth : r.status?.state === 'gone' ? null : r.written;
   if (r.since && until && at(until) >= at(r.since)) return at(until) - at(r.since);
   return r.stoodMonths ?? null;
 }

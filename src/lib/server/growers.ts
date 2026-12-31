@@ -30,7 +30,7 @@ import { GROWER_DOC_BYTES, GROWER_PHOTO_BYTES } from './caps';
 import { clientIp, networkKey } from './sync';
 import { toAnnounce, REVISIONS_KEPT, type RegistryOp, type SpeciesOp, type ViewChange, type Card, type ReportIndex, type Grower } from './growers-do';
 
-export const NOT_YET = 'Growers\' reports are not being taken yet. Reading needs nothing; posting opens once the editor is ready to read them.';
+export const NOT_YET = 'Growers\' guides are not being taken yet. Reading needs nothing; posting opens once the editor is ready to read them.';
 const NO_STORE = { 'cache-control': 'no-store' };
 export const refuse = (status: number, error: string, extra: Record<string, unknown> = {}) => json({ error, ...extra }, { status, headers: NO_STORE });
 
@@ -130,22 +130,22 @@ export const gidOk = (gid: string) => /^g[a-z0-9]{26}$/.test(gid);
  */
 export async function handlePost(platform: Platform, fetch: Fetch, getClientAddress: () => string, raw: Uint8Array, forgetPage?: (path: string) => Promise<void>): Promise<Response> {
   if (!postingOpen(platform)) return refuse(503, NOT_YET, { notYet: true });
-  if (raw.length > GROWER_DOC_BYTES + Math.ceil(GROWER_PHOTO_BYTES * 4 / 3) + 4096) return refuse(413, 'the report is larger than a report can be');
+  if (raw.length > GROWER_DOC_BYTES + Math.ceil(GROWER_PHOTO_BYTES * 4 / 3) + 4096) return refuse(413, 'the guide is larger than a guide can be');
   let body: PostBody;
   try { body = JSON.parse(new TextDecoder().decode(raw)); } catch { return refuse(400, 'the body is not JSON'); }
   const who = await tokenOf(body);
   if (!who) return refuse(403, 'the grower\'s key does not match');
   const docText = JSON.stringify(body.report ?? null);
-  if (docText.length > GROWER_DOC_BYTES) return refuse(413, 'the report is larger than a report can be');
+  if (docText.length > GROWER_DOC_BYTES) return refuse(413, 'the guide is larger than a guide can be');
   const checked = checkReport(body.report);
   if (!checked.ok) return refuse(400, `refused: ${checked.why}`, { field: checked.field });
   const report = checked.report;
   if (!saysSomething(report)) return refuse(400, SAY_ONE, { field: 'words' }); // round 431
   // Round 173 (64.7): a change may keep the photograph already posted (`keepPhoto`), sending none.
   const keepPhoto = body.keepPhoto === true && !body.photo;
-  if (report.photo && !body.photo && !keepPhoto) return refuse(400, 'refused: the report names a photograph and none was sent', { field: 'photo' });
-  if (keepPhoto && !report.photo) return refuse(400, 'refused: a photograph to keep and the report names none', { field: 'photo' });
-  if (!report.photo && body.photo) return refuse(400, 'refused: a photograph was sent and the report names none', { field: 'photo' });
+  if (report.photo && !body.photo && !keepPhoto) return refuse(400, 'refused: the guide names a photograph and none was sent', { field: 'photo' });
+  if (keepPhoto && !report.photo) return refuse(400, 'refused: a photograph to keep and the guide names none', { field: 'photo' });
+  if (!report.photo && body.photo) return refuse(400, 'refused: a photograph was sent and the guide names none', { field: 'photo' });
   let photo: { bytes: Uint8Array; type: string } | null = null;
   if (body.photo) {
     const bytes = typeof body.photo === 'string' ? b64(body.photo) : null;
@@ -171,7 +171,7 @@ export async function handlePost(platform: Platform, fetch: Fetch, getClientAddr
   const ip = clientIp(getClientAddress);
   const now = new Date().toISOString();
   // Round 169: the species' name as the grower wrote it is shown ("Written as") and is read for the hold too.
-  const hold = holdReason(report.words) ?? holdReason(report.wrong) ?? holdReason(report.waterWords) ?? holdReason(report.lightWords) ?? holdReason(report.cold?.cameThrough?.cover) ?? holdReason(report.species?.name) ?? holdReason(report.photo?.caption) ?? holdReason(report.medium?.why) ?? holdReason(report.medium?.pot) ?? holdReason(report.medium?.other) ?? (typeof report.cause === 'object' ? holdReason(report.cause.other) : null);
+  const hold = holdReason(report.words) ?? holdReason(report.wrong) ?? holdReason(report.waterWords) ?? holdReason(report.lightWords) ?? holdReason(report.winterWords) ?? holdReason(report.tips) ?? holdReason(report.cold?.cameThrough?.cover) ?? holdReason(report.species?.name) ?? holdReason(report.photo?.caption) ?? holdReason(report.medium?.why) ?? holdReason(report.medium?.pot) ?? holdReason(report.medium?.other) ?? (typeof report.cause === 'object' ? holdReason(report.cause.other) : null);
   const a = await registry<{ ok: boolean; why?: string; until?: string; rid?: string; state?: string; photo?: string | null; photoGone?: boolean; replaced?: boolean; first?: boolean; grower?: Grower; views?: ViewChange[] }>(platform, { op: 'post', gid: who.gid, hash: who.hash, name, rid: newRid(), key: m.page.key, genus: genusOf(m.page.name) || null, draft: report.draft, hold, photo: !!photo, keepPhoto, day: utcDay(now), ip, net: growersNet(ip), now, perAddress: perAddressOf(platform) });
   if (!a.ok) return refusal(a.why!, a.until);
   const r2 = store(platform);
@@ -198,12 +198,12 @@ export function refusal(why: string, until?: string): Response {
     case 'name': return refuse(400, 'refused: a first post chooses the name it is signed with', { field: 'name' });
     case 'address': return refuse(429, `too many from this address today; the limit lifts at ${until ?? 'midnight UTC'}`, { limit: 'address' });
     case 'network': return refuse(429, `too many from this network today; the limit lifts at ${until ?? 'midnight UTC'}`, { limit: 'network' });
-    case 'grower-day': return refuse(429, `ten reports posted or changed today, the most a grower may; the limit lifts at ${until ?? 'midnight UTC'}`, { limit: 'grower-day' });
-    case 'total': return refuse(503, 'the reports are at their ceiling for now; nothing was posted', { limit: 'total' });
-    case 'not-yours': return refuse(403, 'that report is not this grower\'s to change');
-    case 'no-photo': return refuse(400, 'refused: there is no photograph posted with this report to keep', { field: 'photo' });
-    case 'first-wait': return refuse(429, "three of your reports already wait for the editor, who reads a grower's first reports before they appear; post this one once one of them is read", { limit: 'first-wait' });
-    case 'queue': return refuse(503, 'more reports wait for the editor than can be read just now; nothing was posted, so try again in a few days', { limit: 'queue' });
+    case 'grower-day': return refuse(429, `ten guides posted or changed today, the most a grower may; the limit lifts at ${until ?? 'midnight UTC'}`, { limit: 'grower-day' });
+    case 'total': return refuse(503, 'the guides are at their ceiling for now; nothing was posted', { limit: 'total' });
+    case 'not-yours': return refuse(403, 'that guide is not this grower\'s to change');
+    case 'no-photo': return refuse(400, 'refused: there is no photograph posted with this guide to keep', { field: 'photo' });
+    case 'first-wait': return refuse(429, "three of your guides already wait for the editor, who reads a grower's first guides before they appear; post this one once one of them is read", { limit: 'first-wait' });
+    case 'queue': return refuse(503, 'more guides wait for the editor than can be read just now; nothing was posted, so try again in a few days', { limit: 'queue' });
     default: return refuse(400, why);
   }
 }
@@ -216,7 +216,7 @@ export async function applyViews(platform: Platform, views: readonly ViewChange[
   const r2 = store(platform);
   // Round 153: each report this changes, told to search engines once its object is written (live, changed or gone).
   // Round 173 (64.9): only a report shown, or shown before this change; one the editor has not seen is told nothing.
-  announceLater(platform, toAnnounce(views).map((rid) => `/growers/report/${rid}`));
+  announceLater(platform, toAnnounce(views).map((rid) => `/guides/${rid}`));
   try {
     const counts = new Map<string, number>();
     for (const v of views) {
