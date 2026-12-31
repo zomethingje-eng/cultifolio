@@ -11,6 +11,7 @@
  * the page says the two are read apart: a disagreement is said, not hidden.
  */
 import type { Units } from '$core/units';
+import { SNOW_ERROR } from '$climate/chelsa-error';
 
 export type Spread = { p10: number; p50: number; p90: number; cells: number };
 
@@ -33,6 +34,7 @@ export function chelsaCold(i: { cells: number; snow?: Spread | null; freeze?: Sp
   else if (freeze) out.push(`The temperature crosses ${zero}, freezing or thawing, ${freeze.p50.toFixed(1)} times a year${range(freeze, 1)}.`);
   const said = part ? `${SRC}` : `These are the medians across the range\u2019s ${n((freeze ?? snow)!.cells)} cells (${SRC})`;
   out.push(i.frost ? `${said}; the frost nights above are counted at one spot.` : `${said}.`);
+  if (snow) out.push(SNOW_ERROR);
   if (!i.frost) out.push('The nights above are read at one spot, by another source.');
   return out.join(' ');
 }

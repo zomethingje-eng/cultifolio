@@ -23,13 +23,13 @@ export const SOURCE_FIELDS = ['risk', 'cites', 'chromosomes', 'nameAgreement'] a
 export type SourceField = (typeof SOURCE_FIELDS)[number];
 
 /** What the four read of a page, from its dossier: Kew's names where Kew heads it, its IPNI id, Kew's family and life form. */
-export interface SourcePage { name: string; authorship?: string; ipni?: string; family?: string; synonyms: string[]; lifeform?: string; /** Kew's plant_name_id of the heading (a `k` page's id; round eighty-seven's review of stage 2, B1). */ kew?: string; /** For each of `synonyms`, Kew's authors of it in the plant (`name.kew.by`; S1). */ synonymAuthors?: string[][] }
-type DossierLike = Pick<Dossier, 'name' | 'ids'> & { key?: string; distribution?: { kew?: { lifeform?: string } } | null };
+export interface SourcePage { name: string; authorship?: string; ipni?: string; family?: string; synonyms: string[]; lifeform?: string; /** Kew's native regions, by code (round 457). */ native?: string[]; /** Kew's plant_name_id of the heading (a `k` page's id; round eighty-seven's review of stage 2, B1). */ kew?: string; /** For each of `synonyms`, Kew's authors of it in the plant (`name.kew.by`; S1). */ synonymAuthors?: string[][] }
+type DossierLike = Pick<Dossier, 'name' | 'ids'> & { key?: string; distribution?: { kew?: { lifeform?: string }; native?: ReadonlyArray<{ code?: string }> } | null };
 export function sourcePage(d: DossierLike): SourcePage {
   const kew = d.name.kew;
   const family = kew?.accepted?.family ?? d.name.family;
   const id = /^k(\d+)$/.exec(d.key ?? '')?.[1];
-  return { name: d.name.scientific, ...(d.name.authorship ? { authorship: d.name.authorship } : {}), ...(d.ids.ipni ? { ipni: d.ids.ipni } : {}), ...(family ? { family } : {}), synonyms: kew?.synonyms ?? [], ...(kew?.by ? { synonymAuthors: kew.by } : {}), ...(d.distribution?.kew?.lifeform ? { lifeform: d.distribution.kew.lifeform } : {}), ...(id ? { kew: id } : {}) };
+  return { name: d.name.scientific, ...(d.name.authorship ? { authorship: d.name.authorship } : {}), ...(d.ids.ipni ? { ipni: d.ids.ipni } : {}), ...(family ? { family } : {}), synonyms: kew?.synonyms ?? [], ...(kew?.by ? { synonymAuthors: kew.by } : {}), ...(d.distribution?.kew?.lifeform ? { lifeform: d.distribution.kew.lifeform } : {}), ...(id ? { kew: id } : {}), ...(d.distribution?.native?.length ? { native: d.distribution.native.flatMap((r) => (r.code ? [r.code] : [])) } : {}) };
 }
 
 export interface LoadedSources {

@@ -10,10 +10,18 @@
  */
 export const GROWN_MIN = 1000;
 export const GROWN_TIMES = 5;
+/**
+ * Round 457 (an outside review): where the climate rests on fewer than one in `share` of `least` in-range spots or more, the few placed well
+ * enough to read are not a sample of the rest. A plant whose points its recorders hide keeps the odd ones, and a planted one is not hidden. So
+ * `GROWN_MIN` cultivated observations are enough there for the note, whatever the wild records are.
+ */
+export const GROWN_THIN = { least: 100, share: 20 } as const;
 /** The most records one read of a plant takes (`occurrences.sample.cap`). */
 const READ_CAP = 2000;
 
 export type Records = {
+  nOpenInRange?: number;
+  nRestrictedInRange?: number;
   part?: string | null;
   funnel?: { read: number; inRange: number } | null;
   cut?: { inside: number } | null;
@@ -29,9 +37,10 @@ export function wildRecords(o: Records): number | null {
   return !total && f.read >= READ_CAP ? null : f.inRange;
 }
 
-export function grownNote(climate: boolean, grown: number | null | undefined, o: Records, day: string): string | null {
+export function grownNote(climate: boolean, grown: number | null | undefined, o: Records, day: string, readFrom?: number | null): string | null {
   if (!climate || !grown || grown < GROWN_MIN) return null;
+  const spots = (o.nOpenInRange ?? 0) + (o.nRestrictedInRange ?? 0), thin = readFrom != null && spots >= GROWN_THIN.least && readFrom * GROWN_THIN.share < spots;
   const wild = wildRecords(o);
-  if (wild === null || grown <= GROWN_TIMES * wild) return null;
+  if (!thin && (wild === null || grown <= GROWN_TIMES * wild)) return null;
   return `iNaturalist holds ${grown.toLocaleString('en-GB')} observations of this plant marked as cultivated (counted ${day}). Planted ones not marked so may be among the spots here.`;
 }

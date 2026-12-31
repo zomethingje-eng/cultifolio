@@ -2,6 +2,7 @@
   import SiteHead from '$lib/ui/SiteHead.svelte';
   import { onMount } from 'svelte';
   import { SPAN_WORDS } from '$climate/small-scale';
+  import { CHELSA_ERROR, CHELSA_ERROR_URL, SEA_AIR } from '$climate/chelsa-error';
   import PageHead from '$lib/ui/PageHead.svelte';
   import { ALLOWED, NEVER } from '$lib/growers/report-lists';
   import { PHOTO_LONG_EDGE } from '$lib/growers/photo';
@@ -887,7 +888,7 @@
     <li id="sea-lows">A low read in a weather cell under 80% land is marked the same way. It says "reads warm" after the figure wherever it is printed away from its species' page. On that page it says so beside each cold figure, and so does Compare.</li>
     <li>A page with few spots shows where its typical cell is, beside the figures read there, and Kew's own words for where the plant grows, where Kew gives them.</li>
     <li id="range-words">Where the place shown, or a tenth or more of the records, lies outside Kew's words for the range, the climate says so, by a rule made to miss and, for a few, by hand. “A to B” is all the land between. Compare and a plant's page say so too.</li>
-    <li id="food">Where GRIN Taxonomy gives a plant, or a subspecies or variety of it, a use as human food, the climate says some records may be of planted plants. So it does where iNaturalist counts 1,000 or more in cultivation, over five times the published wild records.</li>
+    <li id="food">Where GRIN Taxonomy gives a plant, or a subspecies or variety of it, a use as human food, the climate says some records may be of planted plants. So it does where iNaturalist counts 1,000 or more in cultivation, over five times the published wild records, or where the climate rests on fewer than 1 in 20 of 100 or more wild spots.</li>
   </ul>
   </details>
   <p class="tocback"><a href="#contents">Contents</a></p>
@@ -1021,6 +1022,8 @@
   <details class="full in-full"><summary>The rules in full<span class="sr">: the year panel</span></summary>
   <ul class="rules">
     <li>Temperature (days, nights dashed, the cold floor dotted where the extremes are on file), rain (bars, the 10th to 90th span as whiskers) and light (the open sky's DLI) each have their own scale. This month is shaded, and its figure is named beside the chart's name.</li>
+    <li id="air-error">CHELSA's makers set their layers beside weather stations for 1981 to 2010 (<a href={CHELSA_ERROR_URL} rel="noopener">Brun and others 2022</a>, Table 2). On average its humidity was {-CHELSA_ERROR.humidity.bias} points too low ({CHELSA_ERROR.humidity.stations.toLocaleString('en-GB')} stations), its VPD {CHELSA_ERROR.dryness.biasKpa}&nbsp;kPa too high ({CHELSA_ERROR.dryness.stations.toLocaleString('en-GB')}), its cloud cover {-CHELSA_ERROR.cloud.bias} points too low ({CHELSA_ERROR.cloud.stations.toLocaleString('en-GB')}) and its snow cover {CHELSA_ERROR.snow.biasDays} days a year too long ({CHELSA_ERROR.snow.stations.toLocaleString('en-GB')}). The error differs from station to station, so the pages say it and add nothing to a figure. "More humid than 60 in 100 species" compares CHELSA with itself.</li>
+    <li id="sea-air">On a small island CHELSA's days and nights can be the sea's. Where a page's weather cell is under half land and no month's days are {SEA_AIR.gapC}&nbsp;°C warmer than its nights, the page says that it reads like sea air. The figures stay.</li>
     <li id="small-scales">Day length, humidity, VPD, wind and, where the page holds it, cloud cover are five small charts, each scaled to the species. A chart's scale runs from the lowest to the highest figure it draws (the months, their 10th to 90th percentile, and your figures under "Compare with"), with 6% room. It is centred on that range and slid back inside what is possible: nothing below zero, humidity and cloud cover not above 100%, day length 0 to 24&nbsp;h. Each is never tighter than a set span: {SPAN_WORDS}. Each prints its scale's two ends at its right edge; the figure printed over it, "low–high over the year", is the same either way. No figure is drawn anywhere but at its own height.</li>
     <li>Day length is computed, not read: the hours the sun's centre is above −0.833° (the standard refraction and the sun's half-width) on the 15th of each month, at the typical cell's latitude.</li>
     <li>Table shows the charts' figures, each median with its 10th to 90th span where the span differs. It is read by screen readers in either view. CSV gives the table as shown, made in your browser; JSON is the page's record.</li>

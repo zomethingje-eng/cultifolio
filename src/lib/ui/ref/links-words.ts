@@ -53,13 +53,13 @@ export interface FloweringSide { months: Array<{ m: string; n: number; share: nu
  * (north on a tie). Each only where it holds observations. `why` says which. `unplaced`: observations with no latitude,
  * in the whole only.
  */
-export interface FloweringSides { north: FloweringSide; south: FloweringSide; first: 'north' | 'south'; why: 'yours' | 'habitat' | 'more'; unplaced: number }
+export interface FloweringSides { north: FloweringSide; south: FloweringSide; first: 'north' | 'south'; why: 'yours' | 'habitat' | 'range' | 'more'; /** Round 457: all that were placed were seen on the side where Kew gives no native region. */ outside?: boolean; unplaced: number }
 
 /**
  * The sides as a page holds them (`north`, `south`), and the side to draw first for a reader at `readerLat` (null: not
  * known), on a page whose habitat climate is read on `habitat` (null: no climate).
  */
-export function floweringSides(north: number[], south: number[], whole: number, readerLat: number | null | undefined, habitat: 'north' | 'south' | null = null): FloweringSides {
+export function floweringSides(north: number[], south: number[], whole: number, readerLat: number | null | undefined, habitat: 'north' | 'south' | null = null, range: 'north' | 'south' | null = null): FloweringSides {
   const side = (months: number[]): FloweringSide => {
     const max = Math.max(...months);
     const total = months.reduce((a, n) => a + n, 0);
@@ -69,8 +69,8 @@ export function floweringSides(north: number[], south: number[], whole: number, 
   const yours = readerLat == null ? null : readerLat < 0 ? 'south' : 'north';
   const holds = (x: 'north' | 'south' | null): x is 'north' | 'south' => !!x && (x === 'north' ? n : s).total > 0;
   // Each first only where it holds observations: an empty chart for a southern reader of a northern plant says nothing.
-  const [first, why]: ['north' | 'south', FloweringSides['why']] = holds(yours) ? [yours, 'yours'] : holds(habitat) ? [habitat, 'habitat'] : [s.total > n.total ? 'south' : 'north', 'more'];
-  return { north: n, south: s, first, why, unplaced: whole - n.total - s.total };
+  const [first, why]: ['north' | 'south', FloweringSides['why']] = holds(yours) ? [yours, 'yours'] : holds(habitat) ? [habitat, 'habitat'] : holds(range) ? [range, 'range'] : [s.total > n.total ? 'south' : 'north', 'more'];
+  return { north: n, south: s, first, why, ...(range && first !== range && (first === 'south' ? s : n).total > 0 && !holds(range) ? { outside: true } : {}), unplaced: whole - n.total - s.total };
 }
 
 /** The side's name, as the switch and the lines say it. */
@@ -78,12 +78,12 @@ export const sideName = (side: 'north' | 'south') => (side === 'north' ? 'North 
 
 /** Why the side drawn first is drawn first. */
 export const sideWhy = (s: FloweringSides) =>
-  `Shown first: ${sideName(s.first).toLowerCase()}, ${s.why === 'yours' ? 'your side' : s.why === 'habitat' ? "the typical spot's side" : 'where more were seen'}.`;
+  `Shown first: ${sideName(s.first).toLowerCase()}, ${s.why === 'yours' ? 'your side' : s.why === 'habitat' ? "the typical spot's side" : s.why === 'range' ? 'the side of its native range' : 'where more were seen'}.`;
 
 /** A page all of whose placed observations are on one side: said, with no switch. */
 export const oneSideWords = (s: FloweringSides) => {
   const only = s.north.total ? 'north' : 'south', n = s[only].total;
-  return `${n === 1 ? 'The one' : `All ${n.toLocaleString('en-GB')}`} with a latitude ${n === 1 ? 'was' : 'were'} seen ${only} of the equator.`;
+  return `${n === 1 ? 'The one' : `All ${n.toLocaleString('en-GB')}`} with a latitude ${n === 1 ? 'was' : 'were'} seen ${only} of the equator.${s.outside ? ' Kew gives it no native region there.' : ''}`;
 };
 
 /** Whose months the strip shows, once the sides are counted apart (round 243). */
@@ -97,6 +97,15 @@ export const floweringSidesWords = (s: FloweringSides) =>
  */
 export const habitatSouth = (c: Dossier['climate'] | null | undefined): boolean => c?.status === 'ok' && c.at.lat < 0;
 
+/**
+ * The side of the equator a plant's native range is wholly on, by the box of each region Kew gives it; null where it is on both, or a region
+ * has no box (round 457; the reviewer's outside test of 31 December 2026: Kalanchoe blossfeldiana, of Madagascar, opened on the north).
+ */
+export function rangeSide(native: ReadonlyArray<{ box?: { s: number; n: number } | null }> | null | undefined): 'north' | 'south' | null {
+  if (!native?.length || native.some((r) => !r.box)) return null;
+  return native.every((r) => r.box!.s >= 0) ? 'north' : native.every((r) => r.box!.n <= 0) ? 'south' : null;
+}
+
 /** Words for "not asked" (round ninety-two): no key to count under, or not counted yet. */
 export const FLOWERING_NO_KEY = 'this page has no GBIF key to count its observations under';
 export const FLOWERING_NOT_YET = "this page has not been counted from GBIF's download yet";
@@ -108,7 +117,7 @@ export const FLOWERING_NOT_YET = "this page has not been counted from GBIF's dow
  * to the reader's hemisphere, since an observation is dated where the plant was seen (the climate chart keeps the
  * habitat's months for the same reason).
  */
-export function floweringView(d: { ids: { inat?: number; gbif?: number }; flowering?: Flowering; climate?: Dossier['climate']; occurrences?: { keys?: unknown[] } }, readerLat: number | null = null): FloweringView {
+export function floweringView(d: { ids: { inat?: number; gbif?: number }; flowering?: Flowering; climate?: Dossier['climate']; occurrences?: { keys?: unknown[] }; distribution?: { native?: ReadonlyArray<{ box?: { s: number; n: number } | null }> } | null }, readerLat: number | null = null): FloweringView {
   const f = d.flowering;
   const counted = (months: number[]) => {
     const max = Math.max(...months);
@@ -117,7 +126,7 @@ export function floweringView(d: { ids: { inat?: number; gbif?: number }; flower
   if (f && 'source' in f) {
     const c = counted(f.months);
     const habitat = d.climate?.status === 'ok' ? (habitatSouth(d.climate) ? 'south' : 'north') : null;
-    const sides = f.north && f.south ? floweringSides(f.north, f.south, c.total, readerLat, habitat) : undefined;
+    const sides = f.north && f.south ? floweringSides(f.north, f.south, c.total, readerLat, habitat, rangeSide(d.distribution?.native)) : undefined;
     return { state: 'read', ...c, read: f.read, few: c.total < FEW_RECORDS, south: habitatSouth(d.climate), href: `https://doi.org/${f.doi}`, source: 'gbif', made: f.made, doi: f.doi, ...(sides ? { sides } : {}) };
   }
   const hasKey = typeof d.ids.gbif === 'number' || !!d.occurrences?.keys?.length;

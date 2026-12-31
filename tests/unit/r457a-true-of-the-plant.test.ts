@@ -1,0 +1,127 @@
+/**
+ * Round 457: what four outside reviews of round 455 found the species pages say that is not true of the plant.
+ *
+ * On 8e20cde1: "a listing of some populations" FAILED (the persimmon was "ok", Appendix II, by Diospyros spp.); "the flowering strip"
+ * FAILED (a plant of Madagascar opened on the north, by 6 to 4); "Norfolk Is." FAILED (the line named the region, not Lord Howe);
+ * "the error of a layer" and "sea air" had no words at all.
+ */
+import { describe, it, expect } from 'vitest';
+import { CitesIndex, citesOf, loadCitesTable, outsideScope } from '../../src/lib/dossier/cites';
+import { roundedFor } from '../../src/lib/core/cites-points';
+import { floweringSides, oneSideWords, rangeSide, sideWhy } from '../../src/lib/ui/ref/links-words';
+import { identityParts, rangeSaid } from '../../src/lib/ui/ref/identity-words';
+import { citesWords } from '../../src/lib/ui/ref/source-words';
+import { AIR_ERROR, SNOW_ERROR, readsAsSea, seaAirWords } from '../../src/lib/climate/chelsa-error';
+import { alsoCalledOrder } from '../../src/lib/ui/ref/notes';
+import { grownNote } from '../../src/lib/dossier/grown-note';
+import { chelsaCold } from '../../src/lib/ui/ref/chelsa-cold';
+
+const idx = new CitesIndex(loadCitesTable());
+const read = (name: string, native?: string[], family?: string) => citesOf(idx, { name, ...(family ? { family } : {}), ...(native ? { native } : {}) }, '2026-12-31');
+
+describe('a listing of some populations is a page’s only where Kew has the plant there', () => {
+  it('the persimmon is not listed, and the line says why', () => {
+    const c = read('Diospyros kaki', ['CHC', 'KOR', 'ASS'], 'Ebenaceae');
+    expect(c.status).toBe('none');
+    expect(c.detail).toBe('Diospyros spp. is in Appendix II for the populations of Madagascar only, and Kew gives this plant no native region there');
+    expect(roundedFor(c)).toBeNull();
+    expect(citesWords(c).body).toMatch(/^Not in the CITES Appendices .*no native region there\.$/);
+  });
+  it('one of Madagascar, one of both, and one Kew gives no region keep the listing', () => {
+    for (const native of [['MDG'], ['MDG', 'MOZ'], undefined]) { const c = read('Diospyros inventa', native); expect([c.status, c.appendix]).toEqual(['ok', 'II']); }
+  });
+  it('a tree fern of Tasmania is out, one of Brazil and one of the Juan Fernández Islands are in', () => {
+    expect(read('Dicksonia antarctica', ['NSW', 'QLD', 'TAS', 'VIC']).status).toBe('none');
+    expect(read('Dicksonia sellowiana', ['BZL', 'BZS', 'URU']).status).toBe('ok');
+    expect(read('Dicksonia berteroana', ['JNF']).status).toBe('ok');
+  });
+  it('Africa holds Madagascar; Asia is out', () => {
+    expect(read('Khaya madagascariensis', ['MDG']).status).toBe('ok');
+    const c = read('Afzelia xylocarpa', ['CBD', 'LAO', 'MYA', 'THA', 'VIE']);
+    expect(c.status).toBe('none');
+    expect(c.detail).toContain('for the African populations only');
+    expect(read('Pterocarpus indicus', ['PHI', 'NWG']).detail).toMatch(/^Pterocarpus spp\. is in Appendix II for the African populations only,/);
+  });
+  it('every listing by genus with a scope of populations is one of those the rule knows', () => {
+    const scoped = idx.table.rows.filter((r) => / spp\.$/.test(r.taxon) && /no other population/.test(r.scope ?? ''));
+    expect(scoped.length).toBeGreaterThan(5);
+    for (const r of scoped) expect(outsideScope(r, ['NOWHERE']), r.taxon).toBe(true);
+  });
+  it('a listing with no such scope is not touched', () => {
+    expect(read('Dionaea muscipula', ['NCA', 'SCA']).status).toBe('ok');
+    expect(read('Mammillaria inventa', ['MXE'], 'Cactaceae').status).toBe('ok');
+  });
+});
+
+describe('the flowering strip opens on the side the plant is native to', () => {
+  const box = (s: number, n: number) => ({ box: { s, n } });
+  const north = [1, 0, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0], south = [0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 1, 0], none = Array(12).fill(0);
+  it('a plant of Madagascar, with more seen in the north', () => {
+    const s = floweringSides(north, south, 10, null, null, rangeSide([box(-25.6, -11.9)]));
+    expect([s.first, s.why]).toEqual(['south', 'range']);
+    expect(sideWhy(s)).toBe('Shown first: south of the equator, the side of its native range.');
+  });
+  it('with none seen on its own side, the other is said to hold no native region', () => {
+    const s = floweringSides(north, none, 6, null, null, 'south');
+    expect(oneSideWords(s)).toBe('All 6 with a latitude were seen north of the equator. Kew gives it no native region there.');
+    expect(oneSideWords(floweringSides(none, south, 4, null, null, 'south'))).toBe('All 4 with a latitude were seen south of the equator.');
+    expect(floweringSides(none, none, 0, null, null, 'south').outside).toBeUndefined();
+  });
+  it('a range on both sides, or a region with no box, changes nothing; the reader and the typical spot still come first', () => {
+    expect(rangeSide([box(-5, 4)])).toBeNull();
+    expect(rangeSide([box(-25, -11), { box: null }])).toBeNull();
+    expect(floweringSides(north, south, 10, null, null, null).why).toBe('more');
+    expect(floweringSides(north, south, 10, 51, 'south', 'south').why).toBe('yours');
+    expect(floweringSides(north, south, 10, null, 'north', 'south').why).toBe('habitat');
+  });
+});
+
+describe('Norfolk Is. holds Lord Howe Island too', () => {
+  it('Kew’s words stand in its place', () => {
+    const r = rangeSaid(['Norfolk Is.'], { lifeform: 'tree', area: 'Lord Howe I.' });
+    expect(r.places).toBe('“Lord Howe I.”');
+    expect(r.identity).toContain('native to “Lord Howe I.”, in Kew’s words');
+    expect(r.brief).toEqual(['“Lord Howe I.”']);
+  });
+  it('no words of Kew’s, or any other single region: the region, as before', () => {
+    expect(identityParts({ lifeform: 'tree', native: ['Norfolk Is.'] })!.where).toBe('native to Norfolk Is.');
+    expect(identityParts({ lifeform: 'tree', native: ['Madagascar'], area: 'N. Madagascar' })!.where).toBe('native to Madagascar');
+  });
+});
+
+describe('the error of a layer is said beside it', () => {
+  it('humidity and snow, in the makers’ figures', () => {
+    expect(AIR_ERROR).toContain('4,412 weather stations, its humidity averaged 10 points too low');
+    expect(chelsaCold({ cells: 9, snow: { p10: 1, p50: 40, p90: 90, cells: 9 }, freeze: null, frost: true, units: 'metric' as never })).toContain(SNOW_ERROR);
+    expect(chelsaCold({ cells: 9, snow: null, freeze: { p10: 1, p50: 4, p90: 9, cells: 9 }, frost: true, units: 'metric' as never })).not.toContain(SNOW_ERROR);
+  });
+});
+
+describe('"Also called" opens with the name the plant was moved from', () => {
+  it('the same epithet under another genus, its ending aside; the rest as before', () => {
+    expect(alsoCalledOrder(['Heteranthera formosa', 'Piaropus mesomelas', 'Eichhornia crassipes'], 'Pontederia crassipes', ['Heteranthera formosa', 'Piaropus mesomelas'])[0]).toBe('Eichhornia crassipes');
+    expect(alsoCalledOrder(['Beaucarnea inermis', 'Notocactus magnificus'], 'Parodia magnifica', [])[0]).toBe('Notocactus magnificus');
+    expect(alsoCalledOrder(['Cereus pachanoi', 'Echinopsis pachanoii'], 'Echinopsis pachanoi', [])).toEqual(['Cereus pachanoi', 'Echinopsis pachanoii']);
+  });
+});
+
+describe('a climate read from a small part of the wild spots of a plant much grown', () => {
+  const o = { nOpenInRange: 270, nRestrictedInRange: 1300, funnel: { read: 1900, inRange: 1570 } };
+  it('says that planted ones may be among them', () => {
+    expect(grownNote(true, 3792, o, '1 December 2026', 28)).toContain('3,792 observations of this plant marked as cultivated');
+    expect(grownNote(true, 3792, o, '1 December 2026', 79)).toBeNull(); // more than 1 in 20
+    expect(grownNote(true, 999, o, '1 December 2026', 28)).toBeNull();
+    expect(grownNote(true, 3792, { ...o, nOpenInRange: 9, nRestrictedInRange: 90 }, '1 December 2026', 4)).toBeNull();
+  });
+});
+
+describe('sea air', () => {
+  const m = (gap: number) => Array.from({ length: 12 }, () => ({ tmax: 20 + gap, tmin: 20 }));
+  it('a cell under half land whose days never stand 3 °C above its nights', () => {
+    expect(readsAsSea(0.01, m(1.6))).toBe(true);
+    expect(readsAsSea(0.01, [...m(1.6).slice(1), { tmax: 23.2, tmin: 20 }])).toBe(false);
+    expect(readsAsSea(0.5, m(1.6))).toBe(false);
+    expect(readsAsSea(null, m(1.6))).toBe(false);
+    expect(seaAirWords(0.01, false)).toContain('the weather cell is 1% land');
+  });
+});

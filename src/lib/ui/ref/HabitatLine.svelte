@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { AIR_ERROR, SEA_AIR, SEA_AIR_TAG, seaAirWords } from '$climate/chelsa-error';
   import { cardLine, sheetLines } from '$core/alike-words';
   import type { Alike } from '$climate/alike';
   import { srcWords } from './src-words';
@@ -220,6 +221,8 @@
   const sheetOpen = { get on() { return open != null; }, set on(v: boolean) { if (!v) open = null; } };
   let last: K = 'cold';
   $effect(() => { if (open) last = open; });
+  /** Round 457: the days and nights read like the air over open sea (`readsAsSea`); the widest month's gap is `six.air.gap.max`. */
+  const seaAir = $derived(!!six && landFraction != null && landFraction < SEA_AIR.land && six.air.gap.max < SEA_AIR.gapC ? seaAirWords(landFraction, units === 'us') : null);
   /** The page's "not measured" and "not read" lines, each on its card on a wide screen and on the line under the tiles on a phone. */
   const nm = $derived.by(() => {
     if (!six) return {} as Partial<Record<K, string>>;
@@ -231,6 +234,8 @@
     const tags: string[] = [];
     if (coarse) tags.push(`Placed to ${coarse.km}\u00a0km.`);
     else if (few && !(yl && lowsFrom)) tags.push(`From ${few.records} ${source?.planted ? '' : 'wild '}spot${few.records === 1 ? '' : 's'} in ${few.cells} cell${few.cells === 1 ? '' : 's'}.`);
+    // Round 457: a small island's days and nights read as the sea's, said on both cards.
+    if (seaAir) { out.heat = SEA_AIR_TAG; tags.push(SEA_AIR_TAG); }
     if (tags.length) out.cold = tags.join(' ');
     return out;
   });
@@ -259,6 +264,7 @@
           <div class="plines">
             {#if six.cold.floor != null && yl}<p><b>{t1(yl.mean)}</b>: the mean of the lowest night of each of {yl.n} years at a typical spot{spotPlace ? ` (${spotPlace}${six.ground.m != null ? `, ${elev(six.ground.m)}` : ''})` : six.ground.m != null ? ` (${elev(six.ground.m)})` : ''}, the figure a hardiness zone is built on.</p>{/if}
             {#if sea != null}<p id="cold-sea">{seaWarning(sea)}</p>{/if}
+            {#if seaAir}<p id="cold-sea-air">{seaAir}</p>{/if}
             {#if yl}<p id="cold-span">{sheetLines(alike, yl.mean, units).join(' ')}</p>{/if}
             {#if yl}<p id="cold-record">Of the {yl.n} yearly lows: the coldest was {t1(yl.low.c)} in {yl.low.year}{yl.next ? `, the next ${t1(yl.next.c)} in ${yl.next.year}` : ''}{mildest != null ? `, the mildest ${t1(mildest)}` : ''}.</p>{:else if six.cold.floor != null && extremes?.minAbs != null}<p id="cold-record">The record low, {t1(extremes.minAbs)}{lowY != null ? `, in ${lowY}` : ''}.</p>{/if}
             {#if six.cold.floor != null}<p><b>{t1(six.cold.floor)}</b>: the <Term k="coldFloor" />, 1 night in 100 is colder at a typical spot.</p>{/if}
@@ -273,6 +279,7 @@
     {:else if k === 'heat'}
         <div class="pbody">
           <div class="plines">
+            {#if seaAir}<p id="heat-sea-air">{seaAir}</p>{/if}
             <p>The warmest month's mean daily high{tRange(six.heat.warmest.p10, six.heat.warmest.p90) ? `, ${tRange(six.heat.warmest.p10, six.heat.warmest.p90)} across the range` : ''}.</p>
             {#if six.heat.p99 != null}<p>The hottest day in 100: {t1(six.heat.p99)}, at one typical spot (NASA POWER{spot}).{#if six.heat.p99 < six.heat.warmest.mid}{' '}<span id="heat-two">It is under the figure above because that is the middle of the whole range, and this is one place in it.</span>{/if}</p>{/if}
             <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}{#if six.heat.p99 != null}; {srcWords(src?.extremes ?? 'NASA POWER')}{read(src?.extremesDay)}{/if}</p>
@@ -308,6 +315,7 @@
           <div class="plines">
             {#if six.air.rh}<p>Humidity {six.air.rh.min.toFixed(0)}–{six.air.rh.max.toFixed(0)}%, lowest to highest month.</p>{:else}<p>Humidity not in this page's figures.</p>{/if}
             {#if six.air.vpd || six.air.wind}<p>{six.air.vpd ? `Dryness ${r2(six.air.vpd.min)}–${r2(six.air.vpd.max)}\u00a0kPa` : ''}{six.air.vpd && six.air.wind ? ', wind' : six.air.wind ? 'Wind' : ''}{six.air.wind ? ` ${r1(six.air.wind.min)}–${r1(six.air.wind.max)}\u00a0m/s` : ''}, lowest to highest month.</p>{/if}
+            {#if six.air.rh}<p id="air-error">{AIR_ERROR} <a class="help" href="/about/how#air-error">Where that is from</a></p>{/if}
             <p id="air-fog">Fog and dew are not measured.</p>
             <p>Nights {gapRange(six.air.gap.min, six.air.gap.max)} cooler than days.</p>
             <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}</p>

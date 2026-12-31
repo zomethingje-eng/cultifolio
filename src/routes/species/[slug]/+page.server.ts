@@ -404,7 +404,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // or a read that failed) the page draws no bars and says nothing of them.
   const [speciesRead, genusRead, redList, lists, positions] = await Promise.all([speciesCards(platform, key), siblingKeys.size ? genusLive(platform, genus, [...siblingKeys] as string[]) : Promise.resolve({}), getRedList(platform, fetch, key, c), getLists(platform, fetch, key, c), d.climate.status === 'ok' ? product<Positions>(c, platform, fetch, POSITIONS_FILE).catch(() => null) : null]);
   // Round 439: records outside Kew's words for the range; it says more than the food caution and stands in its place.
-  const outside = rangeNote(d), food = outside?.text ?? foodNote(d.climate.status === 'ok', lists) ?? grownNote(d.climate.status === 'ok', me?.grown, d.occurrences, dayWords(GROWN_DAY)); // round 444: the last, a plant far more often seen planted than wild
+  const outside = rangeNote(d), food = outside?.text ?? foodNote(d.climate.status === 'ok', lists) ?? grownNote(d.climate.status === 'ok', me?.grown, d.occurrences, dayWords(GROWN_DAY), d.climate.status === 'ok' ? d.climate.records : null); // round 444: the last, a plant far more often seen planted than wild
   const under = d.listed?.grin ? grinUnder(lists) : null; // round 446: the record's line names what GRIN records
   const places = saidPlaces(placesOf(positions, d), d.climate.status === 'ok' ? tooFewForZone(d.climate.records) : null, !!food);
   const growerCards = speciesRead?.cards ?? null;

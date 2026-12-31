@@ -41,6 +41,6 @@ export class LikeTally {
     t.spots.push(c.records ?? 0);
     t.wet.push(wetMask(growingYear(c.months, c.at.lat), c.at.lat));
     t.side.push(sideOf(d));
-    t.marks.push((rangeNote(d) ? MARK.outside : 0) | (grownNote(true, grown, d.occurrences as Records, '') ? MARK.grown : 0) | (isHigh(c) ? MARK.high : 0) | (isPartSea(c.landFraction) && c.extremes ? MARK.sea : 0));
+    t.marks.push((rangeNote(d) ? MARK.outside : 0) | (grownNote(true, grown, d.occurrences as Records, '', c.records) ? MARK.grown : 0) | (isHigh(c) ? MARK.high : 0) | (isPartSea(c.landFraction) && c.extremes ? MARK.sea : 0));
   }
 }
