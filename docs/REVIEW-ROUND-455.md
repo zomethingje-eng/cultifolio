@@ -25,3 +25,5 @@
 - Focus given back to a link that stands under the bar still moves the page, so that the link can be seen (round 59).
 
 **Tests.** r455b, browser, the count: FAILED on 0f03ea2f in both views. r455a, browser, eleven in three engines: 1 to 5 and 7 to 11 FAILED on 0f03ea2f. r411b 6 looks for the quiet line or the heading, whichever is drawn, since the address is now the section's own. r87c 1 reads the browser's steps just before a tick and just after: an open sheet has one of its own.
+
+**Live** 31 December 2026, 19:45 UTC: commit 8e20cde1, version ad2726e2-4f44-4c0a-a3a7-7d56f5457b87, live check 27 of 27. GitHub's first run failed on one test, the region map's address, which lost its "#map" (GATE-FAILURES); the second passed with no retry. Tried on the site in Chrome's and Safari's engines: the page behind an open photograph, Back from the photograph and from the map, and the count held on /browse.
