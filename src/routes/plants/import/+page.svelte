@@ -34,7 +34,7 @@
   import { fieldWords, fillsOf, fillSays, plantsOfDone } from '$lib/import/fill';
   import { keepImport, forgetImport, markOpen, readOpen, readImport, openParts, openDone, missingAfter, undoable, takenBackWords, type TakenBack, type AfterPlants, type OpenImport, owes, stoppedMark, keptWords, touchedWords, touchedIn, joinImports, undoneWords, type ImportMark, type ImportPart } from '$lib/import/undo';
   import { changedHere } from '$lib/import/sheet-set';
-  import { landedOf, laterWords, owedTo } from '$lib/import/finish';
+  import { doneSaid, landedOf, laterWords, owedTo, typedHere } from '$lib/import/finish';
   import { keepChoices, readChoices, forgetChoices, chosenAgain, lineChoices, sameLines, sheetCode, type ImportChoices } from '$lib/import/choices';
   import { keepLeft, readLeft } from '$lib/import/left';
   import { keepDraft, readDraft, forgetDraft, draftSays, type ImportDraft } from '$lib/import/draft';
@@ -357,7 +357,7 @@
       return;
     }
     rereadMsg = '';
-    status = !rows.length && doneN ? `Every line of this sheet is here already: ${doneN === 1 ? 'it was' : `${doneN} lines were`} imported before.` : `${rows.length} line${rows.length === 1 ? '' : 's'} read; the review is below.`;
+    status = !rows.length && doneN ? `Every line of this sheet is here already: ${doneSaid(doneN, typedN)}` : `${rows.length} line${rows.length === 1 ? '' : 's'} read; the review is below.`;
     await tick();
     const h = document.getElementById('imp-review-h');
     h?.scrollIntoView({ block: 'start' });
@@ -429,6 +429,8 @@
     const here = hereKeys as Map<string, Accession>;
     return doneMarked.map((r) => ({ r, plants: plantsOfDone(r, (k) => here.get(k), (id) => (collection.exists('accession', id) ? collection.accession(id) : undefined)) }));
   });
+  /** Of them, the lines that are plants typed in here: said as had, never as imported (round 457). */
+  const typedN = $derived(Math.min(doneN, donePlants.filter((x) => typedHere(x.plants)).length));
   /** The spaces of the plants to be filled are made too, and so are listed (round 430): read from what the plants lack, not from the fills, which follow the ticks. */
   const fillPaths = $derived(fillOn ? donePlants.filter((x) => x.r.placePath && x.plants.some((a) => !a.locationId && !changedHere(a, 'locationId'))).map((x) => x.r.placePath!) : []);
   const toMake = $derived(placesToMake([...new Set([...live.map((r) => r.placePath).filter((p): p is string => !!p), ...fillPaths])], nodes));
@@ -834,7 +836,7 @@
   const newerWhat = (p: (typeof newer)[number]) => p.lines.map((l) => `${l.line.t === 'repot' ? 'repotted' : 'watered'} ${l.line.d}, ${l.held ? `last here ${l.held}` : 'none here'}`).join('; ');
   /** The Add button, with every part of what it writes: "Add 1 plant and fill 6 you have" (round 430). */
   const addSays = $derived.by(() => {
-    const first = !plantsN && owedN ? `Finish ${plantsWord(owedN)} already in` : plantsN ? `Add ${plantsWord(plantsN)}${madeN ? ` and ${madeN} space${madeN === 1 ? '' : 's'}` : ''}` : fillN ? `Fill ${plantsWord(fillN)} imported before` : newerN ? `Record ${datesWord(newerN)}` : 'Add 0 plants';
+    const first = !plantsN && owedN ? `Finish ${plantsWord(owedN)} already in` : plantsN ? `Add ${plantsWord(plantsN)}${madeN ? ` and ${madeN} space${madeN === 1 ? '' : 's'}` : ''}` : fillN ? `Fill ${plantsWord(fillN)} ${fills.rows.some((x) => typedHere(x.plants)) ? 'you have' : 'imported before'}` : newerN ? `Record ${datesWord(newerN)}` : 'Add 0 plants';
     const more = [fillN && (plantsN || owedN) ? `fill ${fillN} you have` : '', newerN && (plantsN || owedN || fillN) ? `record ${datesWord(newerN)}` : ''].filter(Boolean);
     return more.length ? `${[first, ...more.slice(0, -1)].join(', ')}${more.length > 1 || first.includes(' and ') ? ',' : ''} and ${more.at(-1)}` : first;
   });
@@ -1046,7 +1048,7 @@
       {#if result.alreadyHere.length}{@const k = result.alreadyHere.length}<p id="imp-already-here">Meanwhile {k === 1 ? 'one line was' : `${k} lines were`} imported elsewhere (in another tab, or by sync), so {k === 1 ? 'its plants were' : 'their plants were'} left out, never added twice: {result.alreadyHere.slice(0, 12).map((x) => (x.whole ? `line ${x.line}` : `line ${x.line} (${x.plants === 1 ? 'one plant' : `${x.plants} plants`} of it; the rest added)`)).join(', ')}{k > 12 ? ', …' : ''}.</p>{/if}
       {#if result.items}<p id="imp-items">{result.items.linked ? `Linked ${result.items.linked} plant${result.items.linked === 1 ? '' : 's'} numbered as an item to the plant holding ${result.items.linked === 1 ? 'its' : 'each one\'s'} accession number.` : ''}{#if result.items.unlinked.length}{' '}Added as plants of their own, not as items: {result.items.unlinked.map((u) => `line ${u.line} (${u.no}): ${u.why}`).join('; ')}.{/if}</p>{/if}
       {#if result.mothers}{#if result.mothers.failed}<p class="bad" id="imp-mothers">The plants each line was taken from were not linked: {result.mothers.failed}. The plants stand; set it in each plant's Edit.</p>{:else}<p id="imp-mothers">{result.mothers.linked ? `Linked ${result.mothers.linked} plant${result.mothers.linked === 1 ? '' : 's'} to the plant ${result.mothers.linked === 1 ? 'it was' : 'each was'} taken from.` : ''}{#if result.mothers.unlinked.length}{' '}Not linked, since the number names no single plant here: {result.mothers.unlinked.map((u) => `line ${u.line} (${u.no})`).join(', ')}; the number is in each plant's notes.{/if}</p>{/if}{/if}
-      {#if result.filled}{#if result.filled.failed}<p class="bad" id="imp-filled">The empty fields of the plants imported before were not filled: {result.filled.failed}.</p>{:else}<p id="imp-filled">Filled on plants imported before, where they held nothing: {result.filled.words}. Nothing they held was changed.</p>{/if}{/if}
+      {#if result.filled}{#if result.filled.failed}<p class="bad" id="imp-filled">The empty fields of the plants you had were not filled: {result.filled.failed}.</p>{:else}<p id="imp-filled">Filled on plants you had, where they held nothing: {result.filled.words}. Nothing they held was changed.</p>{/if}{/if}
       {#if result.added.length}{@render finishedSays(result)}{/if}
       {#if result.later}<p id="imp-newer-done">{datesWord(result.later.lines)} recorded on {plantsWord(result.later.plants)} you have, each later than the last here, as given in the sheet.</p>{/if}
       {#snippet finishedSays(r: ImportResult)}{#if r.finished?.lines || r.finished?.mothers}{@const f = r.finished}<p id="imp-finished">{f.ids.length === 1 ? 'One plant' : `${f.ids.length} plants`} already in when the import stopped now {f.ids.length === 1 ? 'has' : 'have'} what {f.ids.length === 1 ? 'it' : 'they'} lacked from the sheet: {[f.lines ? `${f.lines} dated line${f.lines === 1 ? '' : 's'}` : '', f.mothers ? `${f.mothers} mother plant${f.mothers === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ')}.</p>{/if}{/snippet}
@@ -1171,7 +1173,7 @@
       {#if olderLines.length}<button class="linkish" type="button" id="imp-use-older" onclick={useOlderAll}>Use the reference's name on {olderLines.length === 1 ? 'the line' : `all ${olderLines.length} lines`} with an older name</button>{/if}
       {#if noName}{noName} {mode === 'paste' ? 'line' : 'row'}{noName === 1 ? '' : 's'} with no name {noName === 1 ? 'was' : 'were'} left out: <span id="imp-nameless">{nameless.slice(0, 6).map((x) => `line ${x.line} (${x.text})`).join('; ')}{nameless.length > 6 ? `; and line${nameless.length === 7 ? '' : 's'} ${nameless.slice(6, 60).map((x) => x.line).join(', ')}${nameless.length > 60 ? ', …' : ''}` : ''}</span>.{/if}
       {#if repeatedHeader}{repeatedHeader === 1 ? 'A row repeating the header was' : `${repeatedHeader} rows repeating the header were`} left out.{/if}
-      {#if doneN}<span id="imp-done-lines">{doneN === 1 ? 'One line was' : `${doneN} lines were`} imported before (every plant {doneN === 1 ? 'it makes is' : 'they make is'} here{removedHere.length ? ', or was removed here' : ''}), so {doneN === 1 ? 'it is' : 'they are'} left out.{#if doneRows.length}{' '}A paste matches a plant by its line's words alone. <button class="linkish" type="button" id="imp-add-done" onclick={addDoneAgain}>{doneRows.length === 1 ? 'It is a new plant: add it' : `They are new plants: add all ${doneRows.length}`}</button>{/if}</span>{/if}
+      {#if doneN}<span id="imp-done-lines">{doneSaid(doneN, typedN, !!removedHere.length)}{#if doneRows.length}{' '}A paste matches a plant by its line's words alone. <button class="linkish" type="button" id="imp-add-done" onclick={addDoneAgain}>{doneRows.length === 1 ? 'It is a new plant: add it' : `They are new plants: add all ${doneRows.length}`}</button>{/if}</span>{/if}
       {#if droppedBeforeN}<span id="imp-dropped-before">{droppedBeforeN === 1 ? 'One line you dropped' : `${droppedBeforeN} lines you dropped`} in an earlier pass of this sheet {droppedBeforeN === 1 ? 'stays' : 'stay'} dropped, and {droppedBeforeN === 1 ? 'is' : 'are'} left out.</span>{/if}
       {#if laterN}<span id="imp-later">{MAX_ROWS} lines are read at a time: add these, then press Check names again for the next {laterN === 1 ? 'line' : `${laterN} lines`} of this sheet.</span>{/if}
     </p>

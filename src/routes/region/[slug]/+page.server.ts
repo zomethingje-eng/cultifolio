@@ -7,6 +7,7 @@ import KEW from '$lib/browse/kew-region-counts.json';
 import { KEWS_NAME_FOR } from '$lib/browse/place-names';
 import { nativeWords } from '$lib/browse/native-words';
 import { unitsFor } from '$lib/server/units';
+import { flowersTable } from '$lib/server/find';
 import type { PageServerLoad } from './$types';
 
 /**
@@ -31,6 +32,8 @@ export const load: PageServerLoad = async ({ cookies, request, params, url, plat
   const c = await corpusOf(locals, platform, fetch);
   const { view, p, answer } = await browseView(c, platform, fetch, url, { r: [r.code] }, `/region/${r.slug}`, unitsFor(cookies, request));
   const w = wholeCounts(p);
+  // Round 457 (an outside review): the plants of the region recorded in flower there, month by month, where any has records enough.
+  const flowers = r.level === 3 ? await flowersTable(c, platform, fetch) : null;
   const link = (code: string) => { const x = regionOf(code)!; return { label: x.label, slug: x.slug, code, n: w.regions.get(code) ?? 0 }; };
   setHeaders(BROWSE_HEADERS);
   return {
@@ -45,6 +48,7 @@ export const load: PageServerLoad = async ({ cookies, request, params, url, plat
     // Round 415: how many species Kew lists as native here (scripts/kew-region-counts.mjs), so the page says its list is not all of them.
     native: nativeWords(r.label, (KEW.n as Record<string, number>)[r.code] ?? 0, figuresOf(answer).total, r.level < 3),
     lens: nativeNamesOf(p, r.code),
+    inFlower: flowers?.regions[r.code]?.enough ?? 0,
     next: (() => {
       const n = nextDoor(r.code);
       return n === null ? null : n.map((code) => ({ ...link(code), key: code, native: nativeNamesOf(p, code) })).sort((a, b) => b.n - a.n).slice(0, 14);

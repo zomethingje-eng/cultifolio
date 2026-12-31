@@ -29,7 +29,7 @@ export const load: PageServerLoad = async ({ cookies, request, url, platform, fe
   setHeaders(BROWSE_HEADERS);
   const views = READY_VIEWS.map((v) => {
     const q = queryOfView(v);
-    const base = { id: v.id, title: titleOf(p, q, u), href: hrefOfView(v) };
+    const base = { id: v.id, name: v.name, title: titleOf(p, q, u), href: hrefOfView(v) };
     const absent = FACET_KEYS.filter((k) => q[k].length && facets[k].absent);
     if (absent.length) return { ...base, held: false as const, n: null, unplaced: [] };
     const a = runQuery(p, q);
