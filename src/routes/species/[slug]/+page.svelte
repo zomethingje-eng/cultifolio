@@ -29,7 +29,7 @@
   import { SPAN_WORDS } from '$climate/small-scale';
   import Term from '$lib/ui/ref/Term.svelte';
   import Placeholder from '$lib/ui/Placeholder.svelte';
-  import { replaceState, beforeNavigate } from '$app/navigation';
+  import { replaceState, beforeNavigate, afterNavigate } from '$app/navigation';
   import { holdScroll, releaseScroll } from '$lib/ui/ref/hold-scroll';
   import { page } from '$app/state';
   import { motion } from '$lib/ui/focus';
@@ -477,15 +477,31 @@
   let tapped: { id: string; at: number } | null = null;
   /** The section the page was last sent to, by its address or a tab (round 407): marked while its heading stands in the window's upper third. */
   let landed = '';
+  /** On a phone a section with nothing in it is one quiet line in its place: the line is where its chip and its address lead (round 455). */
+  const QUIET: Record<string, string> = { 's-growers': 'growers-quiet', 's-cultivation': 'cultivation-quiet' };
+  const sectionOf = (id: string) => Object.keys(QUIET).find((k) => QUIET[k] === id) ?? id;
+  function placeOf(id: string): HTMLElement | null {
+    const h = document.getElementById(id), q = QUIET[id] ? document.getElementById(QUIET[id]) : null;
+    return q?.getClientRects().length && !h?.getClientRects().length ? q : h;
+  }
+  /** An address of a section shown as its quiet line: the browser found it not drawn, and stayed where it was. */
+  function landQuiet() {
+    const id = location.hash.slice(1), h = QUIET[id] ? placeOf(id) : null;
+    if (!h || h.id === id) return;
+    landed = h.id;
+    h.scrollIntoView({ block: 'start' });
+  }
+  afterNavigate((nav) => { if (nav.type !== 'popstate' && !(nav.type === 'enter' && scrollY > 0)) landQuiet(); });
   /** A section tab: the heading scrolled to, the tab marked at once, and the address replaced rather than pushed, so six taps are not six Backs (round sixty; visitor 9, 19). */
   function goTab(e: MouseEvent, id: string) {
-    const h = document.getElementById(id);
+    const h = placeOf(id);
     if (!h || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
-    landed = id;
-    active = id === 'growers-quiet' ? 's-growers' : id; // the line that stands for the section (round 422)
+    landed = h.id;
+    active = sectionOf(id); // the quiet line stands for the section (round 422)
     tapped = { id: active, at: Date.now() };
-    h.scrollIntoView({ behavior: motion(), block: 'start' });
+    // By a key at once: keepFocusClear moved the focused heading into view a frame later, and the slow scroll ended there, low on the screen (round 455).
+    h.scrollIntoView({ behavior: document.activeElement?.matches(':focus-visible') ? 'auto' : motion(), block: 'start' });
     replaceState(`#${id}`, page.state);
     // Round 219 (the review hand-off's 84.3): the keyboard's place and the screen reader's move to the section too. The
     // default is prevented (the address is replaced, not pushed), so the browser never moved its starting point, and the
@@ -498,7 +514,7 @@
     // The stage-2 sections are each a <section> with its id, its heading inside it (round eighty-seven, stage 2).
     // Read again at each scroll (round 241, the owner's note of 8 December 2026): a section drawn after the page started,
     // From growers among them, was never in a list read once here, so the tab before it stayed marked through it.
-    const headsNow = () => [...document.querySelectorAll<HTMLElement>('h2.sec[id], #hard-t, #growers-quiet, section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hard-t', 'hardiness', 's-climate', 's-habitat', 's-ground', 's-photos', 's-photos-open', 's-research', 's-related', 's-growers', 'growers-quiet', 's-registers', 's-facts'].includes(h.id));
+    const headsNow = () => [...document.querySelectorAll<HTMLElement>('h2.sec[id], #hard-t, #growers-quiet, #cultivation-quiet, section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hard-t', 'hardiness', 's-climate', 's-habitat', 's-ground', 's-photos', 's-photos-open', 's-research', 's-related', 's-growers', 'growers-quiet', 'cultivation-quiet', 's-registers', 's-facts'].includes(h.id));
     const first = headsNow();
     if (!first.length) return;
     landed = location.hash.slice(1);
@@ -507,7 +523,8 @@
     // 176 to 181 px was not counted, and the tab before it stayed marked (round eighty-two; the independent review's 19).
     // Round 358: read at each pass, not once as the page starts, when the bar's and the row's heights are not yet measured:
     // an address that opened at The year left How cold marked.
-    const lineNow = () => (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(first[0]).scrollMarginTop) || 110) + 8;
+    // theme.css's scroll padding, from the bar's own height: the padding is put to 0 while the search box is being typed in (round 455).
+    const lineNow = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 49) + 12 + (parseFloat(getComputedStyle(first[0]).scrollMarginTop) || 110) + 8;
     const onScroll = () => {
       const prev = active;
       // Round 395: as they stand on the page, not in the markup. On a wide page The year is drawn above How cold it gets
@@ -520,10 +537,10 @@
       // the upper third: the index marked the one above it.
       // Round 407: the bar can be taller as the page lands than after (its type still to come), and the heading then stood
       // under the line for good: the section above was marked from the next scroll on.
-      heads.forEach(({ h, r }, i) => { if (r.top <= line || (h.id === landed && r.top < innerHeight / 3) || (i && innerWidth >= 900 && heads[i - 1].r.top < 0 && r.top < innerHeight / 3)) cur = h.id === 'hard-t' ? 'hardiness' : h.id === 'growers-quiet' ? 's-growers' : h.id; }); // round 422: the quiet line stands for From growers
+      heads.forEach(({ h, r }, i) => { if (r.top <= line || (h.id === landed && r.top < innerHeight / 3) || (i && innerWidth >= 900 && heads[i - 1].r.top < 0 && r.top < innerHeight / 3)) cur = h.id === 'hard-t' ? 'hardiness' : sectionOf(h.id); }); // round 422: the quiet line stands for From growers
       // At the foot of the page the last sections' headings can never reach the line: the last one is marked there, and a
       // tab just tapped stays marked while its scroll settles (round sixty; visitor 9).
-      if (heads.length && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = heads[heads.length - 1].h.id;
+      if (heads.length && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = sectionOf(heads[heads.length - 1].h.id);
       if (tapped && Date.now() - tapped.at < 1200) cur = tapped.id;
       active = cur;
       if (cur === prev) return;
@@ -1055,7 +1072,7 @@
   {#snippet addOne()}<a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}><span class="addw"><span>{collection.ready && mine.length ? 'Add another' : 'Add to my plants'}</span></span></a>{/snippet}
   {#snippet sow(cls: string)}{@const to = `/propagation/new?${addQuery}${data.spore ? '&method=spore' : ''}`}<a class={cls} href={to} onclick={(e) => addLeavesExample(e, to)}>{data.spore ? 'Sow spores' : 'Sow seed'}</a><!-- leads out of the example first (round sixty-nine; triage-68 X7; S-C4) -->{/snippet}
   <!-- What the site is: at the top on a wide screen's first visit, at the head of Cultivation on a phone (round 450). -->
-  {#snippet whatItIs(id: string)}<p>Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own. What growers did belongs in {#if data.growers}<a href="#s-growers" id={id} onclick={(e) => goTab(e, document.getElementById('s-growers')?.offsetParent ? 's-growers' : 'growers-quiet')}>their own reports</a>{:else}<a href="/growers">their own reports</a>{/if}, each signed.</p>{/snippet}
+  {#snippet whatItIs(id: string)}<p>Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own. What growers did belongs in {#if data.growers}<a href="#s-growers" id={id} onclick={(e) => goTab(e, 's-growers')}>their own reports</a>{:else}<a href="/growers">their own reports</a>{/if}, each signed.</p>{/snippet}
   {#snippet verbs(sowFirst: boolean)}
     <span class="acts2">
       {#if sowFirst}{@render sow('btn')}{/if}
@@ -2344,7 +2361,7 @@
      (round 270's first build hid them under the line: GitHub's gate, r141b 1, r161a 3, r172b 4, r257d). */
   @media (max-width: 700px) { .gfold.quiet { display: none; } }
   @media (min-width: 900px) { #growers-quiet { display: none; } }
-  #growers-quiet { scroll-margin-top: calc(var(--chips-h, 0px) + 12px); } /* round 422: under the row of sections, as a fold's own row lands; without it the line stood beneath the bars and the private note below it led */
+  #growers-quiet, #cultivation-quiet, #s-climate { scroll-margin-top: calc(var(--chips-h, 0px) + 12px); } /* round 422: under the row of sections, as a fold's own row lands; without it the line stood beneath the bars and the private note below it led */
   /* Round 265: Literature's closed row, works by decade. */
   .decbars { display: block; width: 100%; height: 24px; fill: currentColor; opacity: 0.45; }
   /* Round 265 (item 6): the guide's card under a closed row, and the quiet line, on a phone; round 270, from 900 px too,

@@ -598,6 +598,15 @@
        (round sixty; visitor 10: it was a 6 px sliver). */
     .row { grid-template-columns: repeat(var(--n), minmax(calc(43% - 6px), 1fr)); }
     .pinnames .pinrow { grid-template-columns: repeat(var(--n), minmax(calc(43% - 6px), 1fr)); width: max-content; min-width: 100%; }
+    /* Round 455: a row is as wide as its columns, by the table's own width, so a label held at the left has the whole swipe
+       to stay in and the strip of names reaches the edge. Without `cqi` the rows stay as above. */
+    @supports (width: 1cqi) {
+      .cmp, .pinnames { container-type: inline-size; }
+      .row, .pinnames .pinrow { --col: calc(43cqi - 6px); grid-template-columns: repeat(var(--n), minmax(var(--col), 1fr)); width: calc(var(--n) * var(--col) + (var(--n) - 1) * 12px); min-width: 100%; }
+      .row > .rowlab { width: min(100cqi, calc(100vw - 40px)); } /* never wider than the table, where the window has a scroll bar */
+      .pinnames { margin-right: -16px; padding-right: 16px; } /* to the screen's edge, as the table goes */
+      .pinnames .pinrow { box-shadow: 16px 0 0 var(--bg); }
+    }
     .row .cell { scroll-snap-align: start; }
     /* Round 183 (the review hand-off's 76.18): the label wraps within the screen in sentence case, where it ran 709 px in
        capitals and was cut; the photograph fills its box, which the theme's 150 px cap on a phone's hero image left a grey

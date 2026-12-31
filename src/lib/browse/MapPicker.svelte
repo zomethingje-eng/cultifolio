@@ -16,6 +16,7 @@
    */
   import { onMount, tick } from 'svelte';
   import { browseData } from './data';
+  import { backLayer } from '$lib/ui/back-layer.svelte';
   import { frameOf, viewBoxOf, WORLD, LAND_FILE, REGIONS_FILE, type Frame } from './map-draw';
   import type { BrowseView } from './view';
 
@@ -25,6 +26,9 @@
   type Data = { l1: Array<[string, string]>; l2: Array<[string, string, string]>; l3: L3[] };
 
   let dialog: HTMLDialogElement | undefined = $state();
+  /** Shown now: Back closes it (round 455), and the filter sheet under it stays. */
+  let up = $state(false);
+  const layer = backLayer('region-map', () => up, () => dialog?.close());
   let svg: SVGSVGElement | undefined = $state();
   let data = $state<Data | null>(null);
   let failed = $state(false);
@@ -63,6 +67,7 @@
 
   export async function show() {
     dialog?.showModal();
+    up = true;
     if (data || failed) return;
     const d = await browseData<{ l1: Data['l1']; l2: Data['l2']; l3: Array<[string, string, string, number, number, number, number]> }>('regions', picker.rest);
     if (!d) { failed = true; return; }
@@ -166,7 +171,7 @@
 
 {#if !onshut}<button type="button" class="opener" onclick={show}>Pick regions on a map</button>{/if}
 
-<dialog bind:this={dialog} class="picker" aria-labelledby="mp-h" onclose={() => { said = ''; onshut?.(); }}>
+<dialog bind:this={dialog} class="picker" aria-labelledby="mp-h" onclose={() => { said = ''; up = false; if (onshut) void layer.settle().then(onshut); }}>
   <div class="top">
     <h2 id="mp-h">Where do they grow wild?</h2>
     <button type="button" class="x" aria-label="Close the map" onclick={close}>Close</button>

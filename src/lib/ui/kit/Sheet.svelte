@@ -4,8 +4,11 @@
    * (from the top for search), 18 px top radius, a dimmed page behind; on desktop the same content is a centred dialog
    * 480 px wide. UX-5 1.7: focus moves in, Escape closes, focus returns to the control that opened it. Motion only
    * where the reader has not asked for less. Without scripts nothing opens it: each caller keeps its link (UX-5 1.8).
+   * Round 455: every sheet is a layer Back closes (back-layer), and the page behind an open one stays still (theme.css).
    */
   import type { Snippet } from 'svelte';
+  import { goto } from '$app/navigation';
+  import { backLayer } from '../back-layer.svelte';
   let { open = $bindable(false), title, from = 'bottom', id, onclose, refocus, stickyFoot = false, children, foot }: {
     open?: boolean; title: string; from?: 'bottom' | 'top'; id: string; onclose?: () => void;
     /** Round 272: where focus goes on closing, when the sheet's work moved the reader elsewhere (Save in "Where you grow"
@@ -20,35 +23,44 @@
   let opener: HTMLElement | null = null;
   /** Round 395: the place on the page a link inside the sheet leads to, while the sheet closes over it. */
   let going: HTMLElement | null = null;
+  let goingTo = '';
+  // svelte-ignore state_referenced_locally
+  const layer = backLayer(`sheet-${id}`, () => open, () => (open = false));
   $effect(() => {
     if (open && !dlg.open) { opener = document.activeElement instanceof HTMLElement ? document.activeElement : null; dlg.showModal(); panel.scrollTop = 0; } // at its head: the panel kept the place it was left at (round 395)
     if (!open && dlg.open) dlg.close();
   });
+  // The sheet's own step in the history is taken back first, then the link is followed on the page as any link to a place on it,
+  // so Back from the place returns to where the sheet was opened (round 455).
+  async function land(at: HTMLElement) {
+    await layer.settle();
+    await goto(goingTo, { noScroll: true, keepFocus: true }); // the app's own step: a browser's own jump, just after a step back, ended at the page's top in Safari's engine
+    const head = at.matches('h1, h2, h3, summary, a, button') ? at : (at.querySelector<HTMLElement>('h2, h3') ?? at);
+    if (!head.matches('a, button, summary')) head.tabIndex = -1;
+    at.scrollIntoView();
+    head.focus({ preventScroll: true });
+  }
   const closed = () => {
     open = false; onclose?.();
-    if (going) {
-      const at = going; going = null; opener = null;
-      const head = at.matches('h1, h2, h3, summary, a, button') ? at : (at.querySelector<HTMLElement>('h2, h3') ?? at);
-      if (!head.matches('a, button, summary')) head.tabIndex = -1;
-      at.scrollIntoView();
-      head.focus({ preventScroll: true });
-      return;
-    }
+    if (going) { void land(going); going = null; opener = null; return; }
     const to = refocus?.() ?? null, o = opener; opener = null;
     if (to?.isConnected) to.focus({ preventScroll: true }); else if (o?.isConnected) o.focus({ preventScroll: true }); // it was just pressed, so it is on the screen: without this the page scrolled the 5 px of a pinned bar's scroll padding (round 369)
   };
   // A press on the dimmed page (the dialog's own box outside its panel) closes it, as Escape does.
   // Round 395: a link to a place on the page itself closes the sheet and lands there, with the reader's place in the page; it
   // moved the page behind the open sheet. One rule for every such link in every sheet. The folds over the place are opened,
-  // and the browser follows the link as it would (the address, and Back). A modified press opens a tab, as on the page.
+  // and the link is followed as it would be (the address, and Back). A modified press opens a tab, as on the page. A link to a
+  // place inside the sheet moves the sheet alone: followed as an address it would close it (round 455).
   const pressed = (e: MouseEvent) => {
     if (e.target === dlg) return dlg.close();
     const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const to = document.getElementById(decodeURIComponent(a.hash.slice(1)));
-    if (!to || dlg.contains(to)) return;
+    if (!to) return;
+    e.preventDefault();
+    if (dlg.contains(to)) { to.scrollIntoView({ block: 'nearest' }); return; }
     for (let f = to.closest('details'); f; f = f.parentElement?.closest('details') ?? null) f.open = true;
-    going = to;
+    going = to; goingTo = a.hash;
     dlg.close();
   };
 </script>
@@ -65,7 +77,7 @@
   .sheet { padding: 0; border: 0; background: transparent; color: var(--ink); max-width: none; max-height: none; width: 100%; margin: auto 0 0; }
   .sheet.top { margin: 0 0 auto; }
   .sheet::backdrop { background: rgb(0 0 0 / 0.45); }
-  .panel { background: var(--card); border-radius: 18px 18px 0 0; box-shadow: 0 -6px 28px rgb(0 0 0 / 0.18); max-height: 88dvh; overflow: auto; padding: 6px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .panel { background: var(--card); border-radius: 18px 18px 0 0; box-shadow: 0 -6px 28px rgb(0 0 0 / 0.18); max-height: 88dvh; overflow: auto; overscroll-behavior: contain; padding: 6px 18px calc(18px + env(safe-area-inset-bottom)); }
   .top .panel { border-radius: 0 0 18px 18px; padding-top: calc(6px + env(safe-area-inset-top)); }
   /* Round 374: over what scrolls under it (a positioned line in the sheet was drawn over the title), and up to the panel's edge. */
   header { display: flex; align-items: center; gap: 8px; position: sticky; top: -6px; z-index: 3; background: var(--card); margin-top: -6px; padding: 14px 0 8px; }

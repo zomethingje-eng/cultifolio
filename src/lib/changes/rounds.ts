@@ -117,6 +117,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 455,
+    date: '2026-12-31',
+    reader: 'Opening and closing a sheet, a filter or the search box no longer moves the page.',
+    lines: [
+      'The page behind an open sheet stays where it is, and Back closes the sheet and leaves the page there. Filters already ticked are kept.',
+      'On a phone, "From growers" and "Cultivation" in the row of sections lead somewhere on every species page.',
+      'Compare keeps each row\'s name in sight when three plants are swiped sideways.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 454,
     date: '2026-12-31',
     reader: 'Some plants no one had an open photograph of now have a picture from the paper that describes them.',

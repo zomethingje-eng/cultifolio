@@ -643,6 +643,12 @@ details.why > summary { min-height: var(--tap); }
 /* Anchors and Tab land clear of the bars: the top bar's height, and the phone's tab bar at the foot, measured by the
    layout into --bar-h and --tab-h (round sixty; the visitor review, 5: every anchor on /about/how landed under the bar). */
 html { scroll-padding-top: calc(var(--bar-h, 49px) + 12px); }
+/* The bar's own controls are in view wherever the page stands: without this, focus on one scrolled the page to clear the bar of itself (round 455). */
+#topbar :focus { scroll-margin-top: calc(-1 * (var(--bar-h, 49px) + 12px)); }
+/* A box the cursor enters is brought into view by the page's scroll padding alone, whatever its own margin says. */
+html:has(#topbar input:focus) { scroll-padding-top: 0; }
+/* The page behind a sheet, a dialog or the photo viewer stays where it is (round 455). */
+@media screen { html:has(dialog[open], [aria-modal="true"]) { overflow: hidden; } }
 @media (max-width: 700px) { html { scroll-padding-bottom: calc(var(--tab-h, 57px) + 8px); } }
 
 /* Paper gets the page, not the app around it: the install card printed at the top of a label sheet and pushed every

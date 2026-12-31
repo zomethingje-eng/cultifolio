@@ -118,8 +118,8 @@ test('r411b 6: "their own reports" on a first visit leads to this plant\'s own @
   // Round 450: on a phone the lines on what the site is stand in Cultivation.
   await page.locator('#stance-reports, #cult-reports').filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/species\/refusia-testii#(s-growers|growers-quiet)$/);
-  const at = page.url().split('#')[1];
-  await expect(page.locator(`#${at}`)).toBeInViewport();
+  // Round 455: the address is the section's own, which still holds once a report is posted; the quiet line stands for it on a phone.
+  await expect(page.locator('#s-growers, #growers-quiet').filter({ visible: true }).first()).toBeInViewport();
 });
 
 test('r411b 7: the terms give the two new reasons and promise no time', async ({ page }) => {

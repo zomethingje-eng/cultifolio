@@ -22,6 +22,7 @@
   import PinButton from './PinButton.svelte';
   import PinSince from './PinSince.svelte';
   import MapPicker from './MapPicker.svelte';
+  import { underLayers } from '$lib/ui/back-layer.svelte';
   import ResultsMap from './ResultsMap.svelte';
   import Tip from './Tip.svelte';
   import Sheet from '$lib/ui/kit/Sheet.svelte';
@@ -116,7 +117,7 @@
     const href = el?.dataset?.href;
     if (!href) return;
     e.preventDefault();
-    goto(href, { replaceState: true, noScroll: true, keepFocus: true });
+    void underLayers(() => goto(href, { replaceState: true, noScroll: true, keepFocus: true }));
   }
   async function share(e: MouseEvent) {
     const url = new URL(view.shareHref, location.href).href;

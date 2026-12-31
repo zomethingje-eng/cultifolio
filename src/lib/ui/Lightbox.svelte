@@ -46,8 +46,6 @@
     // Focus starts on the first control, the Close button, not on the dialog's box: a screen reader announced a box with
     // nothing to act on (round fifty-eight; the accessibility review).
     (dialog?.querySelector<HTMLElement>('[data-ctl]') ?? dialog)?.focus();
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     // Every sibling of the dialog and of each of its ancestors, up to <body>: the dialog sits deep inside the page, so
     // marking only <body>'s children would leave its own branch live.
     const others: HTMLElement[] = [];
@@ -56,11 +54,10 @@
     }
     for (const el of others) el.inert = true;
     return () => {
-      document.body.style.overflow = prev;
       for (const el of others) el.inert = false;
       // The opener, else the page's content when the opener went with the photograph (a removal): never the page body
       // (round fifty-eight; the accessibility review).
-      if (opener && opener !== document.body && document.contains(opener)) opener.focus();
+      if (opener && opener !== document.body && document.contains(opener)) opener.focus({ preventScroll: true });
       else document.getElementById('main')?.focus({ preventScroll: true });
     };
   });

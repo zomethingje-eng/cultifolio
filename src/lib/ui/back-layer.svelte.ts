@@ -12,6 +12,10 @@
  * page's contents, and only a reload mended it. Where the reader is asked "Leave this page?" and stays, the layer is still
  * open and its entry is put back. A link within the page still replaces (`data-sveltekit-replacestate`).
  *
+ * A layer that itself moves the page's address (round 455: a filter ticked in the filter sheet) does so with `underLayers`: the
+ * entries are taken away, the move is made on the page's own entry, and they are put back, so Back closes the sheet and
+ * keeps what was ticked.
+ *
  * Called while a component starts. `open` says whether the layer is shown; `close` closes it as its own button does. It
  * returns `settle`, for code that closes the layer and then moves the app on by itself (the menu's "See the example
  * collection"): awaited after the close, the step back has landed, so it cannot land after the move and undo it.
@@ -43,14 +47,8 @@ function linkAway(e: MouseEvent): HTMLAnchorElement | null {
   if (a.origin !== location.origin || a.pathname + a.search === location.pathname + location.search) return null;
   return a;
 }
-async function pressed(e: MouseEvent) {
-  const layers = (page.state.layers ?? []).length;
-  if (leaving || !shown.size || !layers || navigating.type) return;
-  const a = linkAway(e);
-  if (!a) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  leaving = true;
+/** Every layer's entry taken away, the page held where it stands. */
+async function takeAway(layers: number) {
   const x = scrollX, y = scrollY;
   await new Promise<void>((done) => {
     addEventListener('popstate', () => { scrollTo(x, y); done(); }, { once: true });
@@ -59,6 +57,35 @@ async function pressed(e: MouseEvent) {
   });
   shown.clear();
   mark();
+}
+
+/** Moves under way, one after another: two filters ticked quickly are two moves in their order. */
+let moves: Promise<void> = Promise.resolve();
+/** A move of the page's address made while its layers stay open (round 455). */
+export function underLayers(move: () => Promise<unknown>): Promise<void> {
+  return (moves = moves.then(async () => {
+    const layers = (page.state.layers ?? []).length;
+    if (leaving || !shown.size || !layers) { await move(); return; }
+    leaving = true;
+    try {
+      await takeAway(layers);
+      await move();
+    } finally {
+      leaving = false;
+      for (const put of [...again.values()]) put();
+    }
+  }));
+}
+
+async function pressed(e: MouseEvent) {
+  const layers = (page.state.layers ?? []).length;
+  if (leaving || !shown.size || !layers || navigating.type) return;
+  const a = linkAway(e);
+  if (!a) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  leaving = true;
+  await takeAway(layers);
   begun = null;
   a.click();
   // The router waits for a frame before it moves; a link that does something else of its own never begins a move.

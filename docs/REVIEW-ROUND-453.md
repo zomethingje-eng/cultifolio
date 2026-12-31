@@ -24,6 +24,7 @@ All of those found were looked at. The microscope pictures are left out by rule.
 **Counted before it was built in** (31 December, nothing written).
 - GBIF: 362 pages gain photographs of the living plant, 235 of them pages with no GBIF key, whose plants GBIF holds under an older name.
 - The Smithsonian: about 50 pages more.
-- Commons: 61 files on 54 pages are sheets and go. On 46 of those pages one stood first, and 31 are left with no photograph. The source of every file that leads a page was read (17,000 of the 80,843 files held); the rest are read as time allows.
+- Commons: 61 files on 54 pages are sheets and go. On 46 of those pages one stood first, and 31 are left with no photograph. The source of every file that leads a page was read (17,000 of the 80,843 files held).
+- Commons again, after the round was committed: all 80,843 have now been read. 83 files on 67 pages are sheets and go, and 33 pages are left with no photograph. The list the fill reads holds these and the files that name a GBIF record, 121 in all.
 
 **Tests.** r453a and r453b, unit: FAILED before. r301c, r69m, r79m, r110b, r71f and r176b follow the change.

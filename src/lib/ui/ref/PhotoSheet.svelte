@@ -15,7 +15,6 @@
   import { leadQ80 } from '$dossier/img-wanted';
   import { heroOf } from '$dossier/dedupe';
   import Sheet from '$lib/ui/kit/Sheet.svelte';
-  import { backLayer } from '$lib/ui/back-layer.svelte';
   import { creditParts, licenceLink } from './head';
   import { markWords } from './photos';
   let { photos, at, name, back, ontell, onclose }: { photos: Photo[]; at: Photo; name: string; /** the photograph pressed, where the focus returns */ back: HTMLElement | null; /** Round 440 (Design's reply 36): the page's form for a problem, given this photograph; none while the editor's desk is closed. */ ontell?: (p: Photo) => void; onclose: () => void } = $props();
@@ -25,7 +24,6 @@
   // does not focus a link that is pressed, so nothing else would return it there.
   // svelte-ignore state_referenced_locally
   const pressed = back;
-  backLayer('species-photo', () => open, () => (open = false));
   // svelte-ignore state_referenced_locally
   let i = $state(Math.max(0, photos.indexOf(at))); // where it opened; the buttons move it from then on
   const p = $derived(photos[i]);

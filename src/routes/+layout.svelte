@@ -297,8 +297,10 @@
     addOpen = false;
     if (!back) return;
     await tick();
-    document.querySelector<HTMLElement>('#topbar a.addbtn')?.focus();
+    document.querySelector<HTMLElement>('#topbar a.addbtn')?.focus({ preventScroll: true }); // the bar is in view: without it the page moved half a screen (round 455)
   }
+  // Back closes it as it closes the menu (round 455).
+  backLayer('add', () => addOpen, () => void closeAdd());
   /**
    * The sync link's state, in its name and not only its colour and a mouse's tooltip (round 219; the review hand-off's
    * 84.23): the name starts with the word shown, "Sync", and says the state; a failed or offline sync also draws a mark.
@@ -588,8 +590,10 @@
     // The one handler of the key (the box itself has none): where the bar's box is behind its button, it opens there.
     if (!box) { if (!ownSearch && barBox()) { e.preventDefault(); void openBarSearch(); } return; }
     e.preventDefault();
-    box.focus();
+    const y = scrollY, inBar = !!box.closest('#topbar');
+    box.focus({ preventScroll: inBar }); // the bar's box is in view as it stands (round 455)
     box.select?.();
+    if (inBar && scrollY !== y) scrollTo(0, y);
   }
   $effect(() => {
     if (!collection.ready) return;
