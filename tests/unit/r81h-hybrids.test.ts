@@ -125,9 +125,9 @@ describe('the index with the sign: found by the name without it, ordered as a ch
 describe('/about/how says what the table holds', () => {
   it('the count and the day of Kew’s file are the table’s', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
-    const m = /\((\d+) hybrids, from Kew's file of (\d{4}-\d{2}-\d{2})\)/.exec(how);
+    const m = /\(([\d,]+) hybrids, from Kew's file of (\d{4}-\d{2}-\d{2})\)/.exec(how);
     expect(m).not.toBeNull();
-    expect(Number(m![1])).toBe(hybridCount());
+    expect(m![1]).toBe(hybridCount().toLocaleString('en-GB')); // 1,005 since the run of 31 December 2026
     expect(m![2]).toBe(HYBRIDS_KEW_DAY);
   });
 });
