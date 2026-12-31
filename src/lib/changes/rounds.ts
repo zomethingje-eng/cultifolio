@@ -117,6 +117,22 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 457,
+    date: '2026-12-31',
+    reader: 'Species pages say how far off their humidity, cloud and snow can be, and Back finds more pages as you left them.',
+    lines: [
+      'CHELSA, the climate source, gives air too dry, too little cloud and too many days of snow, set beside weather stations. Pages now say by how much. The figures are not changed.',
+      'On 1,149 pages, most of small islands, days and nights read like the air over open sea. The page says so.',
+      '119 plants read "CITES Appendix II" by a listing of other populations of their genus. The label comes off with the update of 1 January 2027.',
+      'Flowering months open on the side of the equator the plant is native to. Plants of Lord Howe Island are no longer said to be of Norfolk Is. alone.',
+      'An import knows a plant by its older name or the name it came under, and remembers the lines you left out.',
+      'Back returns to "A climate like yours", My plants and a genus\'s list where you left them.',
+      'Searches for slipper orchids, orange and other everyday words lead to the right plants, and older names from Kew are listed on 14,000 more pages.',
+      'Several plants repotted together take their pot and mix once, and an empty note is no longer saved.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 455,
     date: '2026-12-31',
     reader: 'Opening and closing a sheet, a filter or the search box no longer moves the page.',
@@ -248,7 +264,7 @@ export const ROUNDS: readonly Round[] = [
       '28 more pages say the spot shown, or many records, lie outside Kew\'s words for the range.',
       'Houseplants, typed in the search box, leads to the 136 species Wikipedia\'s summaries call so.'
     ],
-    figures: 'No figure and no zone changed.'
+    figures: 'Plants of water lost their soil temperature, on 183 pages. No other figure and no zone changed.'
   },
   {
     n: 443,
@@ -273,7 +289,8 @@ export const ROUNDS: readonly Round[] = [
       'One plant\'s reports lead to its page. A report\'s draft says what your record has gained since, and you can leave any of it out.',
       'A search for corn gives maize first, and one for geranium offers Pelargonium too.',
       'A page that lost part of itself during an update tries up to three times to open.'
-    ]
+    ],
+    check: 'If you changed a space\'s light from µmol to lux before 30 December 2026 and typed the same digits, check its light. 185 µmol retyped as 185 lux stayed 185 µmol, some 54 times too much.'
   },
   {
     n: 441,

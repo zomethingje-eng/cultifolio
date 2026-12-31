@@ -27,6 +27,7 @@
 <Crumbs parts={[{ label: 'Reference', href: '/' }, { label: 'Native plants in flower', href: '/flowering' }, { label: data.region }]} />
 <h1 class="h1">{data.head}</h1>
 {#if data.nameFor}<p class="note" id="kews-name">{data.region}, Kew’s name for {data.nameFor}</p>{/if}
+{#if data.takesIn}<p class="note" id="kews-takes-in">{data.region}, which for Kew takes in {data.takesIn}</p>{/if}
 {#if data.read}
   <nav class="months" aria-label="Month">{#each MONTH_NAMES as m, i (m)}<a href="/flowering/{data.slug}?month={monthSlug(i)}" aria-current={i === data.month ? 'page' : undefined} data-sveltekit-noscroll><span>{m.slice(0, 3)}<span class="sr">{m.slice(3)}</span></span> <span class="n">{fmt(data.counts[i])}</span></a>{/each}</nav>
   <p class="lead" id="fl-said">{data.said}</p>

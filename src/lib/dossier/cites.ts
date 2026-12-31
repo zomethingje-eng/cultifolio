@@ -35,6 +35,8 @@
  * 7. else not listed: no listing of the page's names, genus or family.
  * A listing of the page's subspecies or varieties is given beside the page's own (`infra`).
  */
+import cleared from '../../../corrections/cites-scope-cleared.json';
+import { level3Of } from '../browse/tdwg';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Cites } from './schema';
@@ -92,8 +94,28 @@ const levelOf = (taxon: string): NonNullable<Cites['level']> => (/ spp\.$/.test(
 const genusOf = (name: string) => name.replace(/^× /, '').split(' ')[0];
 const ruleList = (row: CitesRow, kind: string) => (row.rule?.startsWith(`${kind}:`) ? row.rule.slice(kind.length + 1).split(',').map((x) => x.trim()) : null);
 
+/**
+ * A listing of some populations only, by the regions they are of (round 457; an outside review of 31 December 2026: the persimmon, of Asia,
+ * read "CITES Appendix II" by "Diospyros spp. (Only the populations of Madagascar …)", as did 120 other pages). A page none of whose
+ * native regions is in it is not listed, and says why. Where Kew gives the page no region, or gives one inside, the listing stands with its
+ * scope beside it. Only the genera are here: a species' own row with a scope names a plant that grows inside it. Regions are TDWG's
+ * (`$lib/browse/tdwg`): 2 is Africa with Madagascar, 7 and 8 the Americas.
+ *
+ * The label goes at once; the rounding of its points only by name (`corrections/cites-scope-cleared.json`; the reviewer's reply 153, 3), since
+ * a place shown exactly by mistake cannot be called back. A page not named there carries `scoped`, and `roundedFor` rounds it.
+ */
+const CLEARED: ReadonlySet<string> = new Set(Object.keys(cleared.plants));
+const POPULATIONS: ReadonlyMap<string, readonly string[]> = new Map([
+  ['Diospyros spp.', ['MDG']], ['Dicksonia spp.', ['7', '8']], ['Cedrela spp.', ['7', '8']],
+  ['Afzelia spp.', ['2']], ['Khaya spp.', ['2']], ['Pterocarpus spp.', ['2']]
+]);
+export const outsideScope = (r: Pick<CitesRow, 'taxon' | 'scope'>, native: readonly string[] | undefined): boolean => {
+  const of = r.scope ? POPULATIONS.get(r.taxon) : undefined;
+  return !!of && !!native?.length && !native.some((c) => of.some((x) => level3Of(x).includes(c)));
+};
+
 /** What a page gives the table: Kew's accepted name, Kew's family, Kew's synonyms of it (their words), Kew's life form. */
-export interface CitesPage { name: string; family?: string | null; synonyms?: readonly string[]; lifeform?: string | null; /** For each of `synonyms`, Kew's authors of it (`name.kew.by`). */ synonymAuthors?: readonly (readonly string[])[] }
+export interface CitesPage { /** Kew's plant_name_id of the heading. */ kew?: string; /** Kew's native regions, by code (round 457): a listing of some populations only is a page's where one of them is in it. */ native?: readonly string[]; name: string; family?: string | null; synonyms?: readonly string[]; lifeform?: string | null; /** For each of `synonyms`, Kew's authors of it (`name.kew.by`). */ synonymAuthors?: readonly (readonly string[])[] }
 
 export class CitesIndex {
   readonly byName = new Map<string, CitesRow[]>();
@@ -171,6 +193,10 @@ export function citesOf(idx: CitesIndex, page: CitesPage, today: string): Cites 
     if (moved.length && held) return withInfra(listing(wide, { ...(rank(g.appendix) > rank(wide.appendix) ? { atLeast: true } : {}), detail: `whether ${g.taxon} (Appendix ${g.appendix}) applies is not decided: Kew has joined ${moved.join(', ')} to ${genus}, and the Appendices read a genus by their own reference, which is not read here` }));
     if (moved.length) return undecided(`CITES lists ${g.taxon} in Appendix ${g.appendix} by its own reference's genus; Kew holds this species' name in ${moved.join(', ')} as a synonym, a genus Kew has joined to ${genus}`);
     if (g.rule === 'succulent') return withInfra(undecided(`CITES lists the succulent species of ${genus} (${g.taxon}, Appendix ${g.appendix}); ${page.lifeform ? `Kew describes this one as "${page.lifeform}"` : 'Kew gives this one no life form'}; which species CITES counts as succulent is in its own checklist, which is not read here`));
+    if (outsideScope(g, page.native)) {
+      const of = `${g.scope!.replace(/^\(|\)$/g, '').replace(/^.*?\b[Oo]nly (?=the )/, 'for ').replace(/; no other population.*$/, '')} only`;
+      return withInfra({ status: 'none', ...base, detail: `${g.taxon} is in Appendix ${g.appendix} ${of}, and Kew gives this plant no native region there`, ...(page.kew && CLEARED.has(`k${page.kew}`) ? {} : { scoped: `${g.taxon} ${of}` }), url: g.url });
+    }
     return withInfra(listing(g));
   }
   // 5. Kew's family, before a synonym's genus (round 178).

@@ -115,14 +115,24 @@ function distance(a: string, b: string, cap = 3): number {
  * own order; and the two names shown first are never a slip of the accepted name (within two letters of it, ranks and
  * the hybrid sign aside: "Lavandula angustfolia", "Carnegia gigantea") nor the accepted name with a rank after it
  * ("Euphorbia obesa subsp. obesa"). Such names keep their place in the full list, after the rest. Nothing is dropped.
+ *
+ * Round 457 (an outside review): before all of them the plant's own epithet under another genus, the name it was moved from and is often
+ * still sold by: Eichhornia crassipes stood behind "7 more" on Pontederia crassipes, Nolina recurvata behind "9 more". An epithet
+ * agrees with its genus's gender, so "magnificus" is "magnifica".
  */
+const stem = (epithet: string) => epithet.replace(/(?:us|um|is|er|a|e)$/, '');
+const movedFrom = (x: string, accepted: string): boolean => {
+  const [g, e, ...more] = x.split(' '), [ag, ae, ...rest] = accepted.split(' ');
+  return !more.length && !rest.length && !!e && !!ae && g !== ag && stem(e) === stem(ae);
+};
 export function alsoCalledOrder(names: readonly string[], accepted: string, kew: readonly string[] = []): string[] {
   const plain = (x: string) => x.replace(/×\s*/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
   const a = plain(accepted);
   const kewSet = new Set(kew.map((x) => plain(canonicalSynonym(x) ?? x)));
   const slip = (x: string) => { const p = plain(x); return p.startsWith(`${a} `) || distance(p, a) <= 2; };
   const ordered = [...names.filter((x) => kewSet.has(plain(x))), ...names.filter((x) => !kewSet.has(plain(x)))];
-  return [...ordered.filter((x) => !slip(x)), ...ordered.filter(slip)];
+  const moved = (x: string) => movedFrom(plain(x), a);
+  return [...ordered.filter((x) => !slip(x) && moved(x)), ...ordered.filter((x) => !slip(x) && !moved(x)), ...ordered.filter(slip)];
 }
 
 const key = (t: string) => t.replace(/_/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();

@@ -12,13 +12,14 @@
  * On b2741a37: 1 FAILED, 2 FAILED, 3 FAILED (all three: Settings under the first page's address).
  */
 import { test, expect, type Page } from '@playwright/test';
+import { pickKind } from './helpers/record';
 import { ready, addPlant } from './helpers/smoke';
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
 const back = (page: Page) => page.evaluate(() => history.back());
 /** The kind whose form has the link to Settings, Lengths. */
-const kind = async (page: Page) => { await page.locator('#ev-kinds label', { hasText: /^Measured$/ }).click(); };
+const kind = async (page: Page) => { await pickKind(page, 'measure'); };
 const SP = '/species/copiapoa-cinerea';
 
 test('r430z 1: from the menu to Settings and back is the species page, where it was left @phone', async ({ page }) => {

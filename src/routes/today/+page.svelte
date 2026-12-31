@@ -702,7 +702,7 @@
   {#if collection.ready && (!growing.length || stopsReady) && dayOnePlaced && !example.entering && !(example.seeding && !growing.length)}
   <!-- Round 120 (MYPLANTS 28): frost first when the watch has something to say (the grid's order). -->
   <section id="frost" aria-labelledby="frost-h" class:first={!!data && data.risk.level !== 'none'}>
-    <div class="secrule"><h2 id="frost-h">Frost watch</h2><div class="line"></div></div>
+    <div class="secrule"><h2 id="frost-h">Frost and heat watch</h2><div class="line"></div></div>
     {#if !site.current && site.loaded}
       <!-- One tap from here, as the front page's line offers: in the sample Settings is shut, and "Set your location in Settings" led nowhere (round sixty-two; the grower review, 11); so in the sample the link is not offered (the verification review's words 7). -->
       <!-- The example has no site of its own, and none is made up for it: a real place would be a forecast for a place

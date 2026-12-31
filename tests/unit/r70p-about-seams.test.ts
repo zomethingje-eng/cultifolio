@@ -130,7 +130,10 @@ describe("the framework's session keys (the session storage part of the key list
   it('"the front page keeps which catalogue row or species tile was at the top of the screen": and the one other page with a snapshot', () => {
     const list = said('privacy', 'The front page keeps which catalogue row');
     expect(list.text).toMatch(/The front page keeps which catalogue row or species tile was at the top of the screen and how far down, with the grouping and chip it was under, so Back returns to it; nothing of yours/);
-    expect(source.filter((f) => /export const snapshot\b/.test(raw(f)))).toEqual(['src/routes/+page.svelte', 'src/routes/species/[slug]/+page.svelte']);
+    expect(source.filter((f) => /export const snapshot\b/.test(raw(f)))).toEqual(['src/routes/+page.svelte', 'src/routes/climate-like-yours/+page.svelte', 'src/routes/plants/+page.svelte', 'src/routes/species/[slug]/+page.svelte']);
+    // Round 457: My plants keeps how far down it was; "A climate like yours" the town chosen, its figures and its lists, in the tab alone.
+    expect(said('privacy', 'My plants keeps how far down it was').text).toContain('so Back returns there');
+    expect(said('privacy', '"A climate like yours" keeps the town you chose').text).toContain('its position, its three figures, the two lists and how far down you were, so Back finds the page as you left it');
     // Round 412: a species page's snapshot is how far down it was; round 432: and the year's table and its two halves. The sentence says so.
     expect(said('privacy', 'A species page keeps how far down it was').text).toContain('so Back stays there while its charts are drawn, and whether the year stood as a table and its two halves were open');
     expect(raw('src/routes/species/[slug]/+page.svelte')).toContain('capture: () => ({ y: Math.round(scrollY), ...yearKept })');

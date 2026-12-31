@@ -16,7 +16,9 @@
     { "src": "gbif", "id": "1320543409:0", "do": "not shown", "page": "oenothera-triangulata", "why": "dried fruit, not the living plant, though its record calls it a photograph of the species", "day": "2026-12-31" },
     { "src": "gbif", "id": "4509568477:0", "do": "not shown", "page": "leonia-glycycarpa", "why": "a dried leaf on a board, not the living plant, though its record is filed as an observation", "day": "2026-12-31" },
     { "src": "gbif", "id": "4509568461:0", "do": "not shown", "page": "pouteria-baehniana", "why": "a dried leaf on a board, not the living plant, though its record is filed as an observation", "day": "2026-12-31" },
-    { "src": "gbif", "id": "6943620753:0", "do": "not shown", "page": "ochna-gamostigmata", "why": "a garden's sign with the name, not the plant; the next photograph of the same record shows it", "day": "2026-12-31" }
+    { "src": "gbif", "id": "6943620753:0", "do": "not shown", "page": "ochna-gamostigmata", "why": "a garden's sign with the name, not the plant; the next photograph of the same record shows it", "day": "2026-12-31" },
+    { "src": "inat", "id": "737576478", "do": "lead", "page": "bromus-diandrus", "why": "a stand of the grass in flower: the lead was mostly another shrub, with a little dry grass", "day": "2026-12-31" },
+    { "src": "inat", "id": "327395832", "do": "lead", "page": "diospyros-kaki", "why": "the fruit and leaves on the tree: the lead was loose leaves laid on white paper", "day": "2026-12-31" }
   ],
   "names": [
     { "name": "Hottentot-fig", "why": "a slur for the Khoikhoi, as a heading (finding 67.3)", "day": "2026-12-03" },

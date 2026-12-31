@@ -103,6 +103,15 @@ export interface ImportRow {
   nameOnly?: boolean;
   /** The id of that plant. */
   hereId?: string;
+  /**
+   * That plant's name, where it is not the line's as written (round 457; an outside review: "Sophronitis coccinea" in a sheet
+   * was a second plant beside the Cattleya coccinea it had been filed as, with no word), and how the two were put together:
+   * the plant came under the line's name, or the reference gives the plant's name for the line's.
+   */
+  hereName?: string;
+  via?: 'received' | 'reference';
+  /** The day the grower left this line out of an earlier import (round 457; `./left`): it stays out until taken in. */
+  leftOn?: string;
   /** What the grower said of such a line: another plant, or the same one. Absent until then. */
   decided?: 'new' | 'same';
   /** The line this one repeats in every cell of the sheet (round 393; $lib/import/rows). Said; each is a plant, as before. */
@@ -344,7 +353,7 @@ export function passOf(rows: ImportRow[], max: number): { rows: ImportRow[]; don
   for (const r of rows) {
     if (r.done) { done++; continue; }
     if (r.droppedBefore) { droppedBefore++; continue; } // round sixty-seven; triage-66 R4
-    if ((r.already || r.changed || r.nameOnly) && r.drop) { out.push(r); continue; }
+    if ((r.already || r.changed || r.nameOnly || r.leftOn) && r.drop) { out.push(r); continue; }
     if (taken < max) { out.push(r); taken++; } else later++;
   }
   return { rows: out, done, later, droppedBefore };
@@ -538,7 +547,8 @@ export function markAlreadyImported(rows: ImportRow[], held: (no: string) => Arr
  * keys, dropped in an earlier pass, numbered as a plant here, and changed since. A plant found by another of a line's
  * keys is one this sheet still makes, so it explains no other line as changed.
  */
-export function markSheet(rows: ImportRow[], here: { has: HasKey; isHere?: (recordId: string) => boolean; dropped: ReadonlySet<string>; held: Parameters<typeof markAlreadyImported>[1]; plants: Parameters<typeof markChanged>[1]; siteGiven?: (no: string) => boolean }): ImportRow[] {
+type SheetHere = { has: HasKey; isHere?: (recordId: string) => boolean; dropped: ReadonlySet<string>; held: Parameters<typeof markAlreadyImported>[1]; plants: Parameters<typeof markChanged>[1]; siteGiven?: (no: string) => boolean; /** The lines left out of earlier imports, by key, with the day (round 457). */ left?: Readonly<Record<string, string>> };
+export function markSheet(rows: ImportRow[], here: SheetHere): ImportRow[] {
   // A plant is found by the key it was filed under without the columns no field takes too (`importKeyBare`): a run of the
   // sheet that has lost such a column keys its line so (round seventy; triage-69 R7, R47-16).
   const bare = new Map<string, (typeof here.plants)[number]>();
@@ -548,15 +558,40 @@ export function markSheet(rows: ImportRow[], here: { has: HasKey; isHere?: (reco
   for (const a of here.plants) if (typeof a.importKeyBare === 'string' && !(a.importKey && own.has(a.importKey))) bare.set(a.importKeyBare, a);
   const has: HasKey = bare.size ? (k) => here.has(k) || (bare.get(k) as ReturnType<HasKey>) : here.has;
   const imported = markDroppedBefore(markImported(rows, has, here.isHere), here.dropped);
-  const sheetKeys = new Set([...rows.flatMap((r) => r.importKeys ?? []), ...imported.flatMap((r) => r.matchedKeys ?? [])]);
-  const numbered = markAlreadyImported(imported, here.held);
+  const numbered = markLeft(markAlreadyImported(imported, here.held), here.left ?? {});
+  const c = comparable(rows, numbered, here);
+  return markChanged(numbered, c.plants, c.sheetKeys, here.siteGiven);
+}
+/** The plants a sheet's lines may still be compared with, and its keys: `rows` as read, `marked` as `markSheet` marked them. */
+function comparable(rows: ImportRow[], marked: ImportRow[], here: Pick<SheetHere, 'held' | 'plants'>): { plants: PlantHere[]; sheetKeys: Set<string> } {
+  const sheetKeys = new Set([...rows.flatMap((r) => r.importKeys ?? []), ...marked.flatMap((r) => r.matchedKeys ?? [])]);
   // The plants a line already answers to, by its number or its record id: no other line asks about them (round 442).
   const claimed = new Set<unknown>();
-  for (const r of numbered) {
+  for (const r of marked) {
     if (r.done && r.recordId) claimed.add(r.recordId);
     if (r.already && r.number) for (const a of here.held(r.number.trim())) if (sameName(r, a) || a.importKey) claimed.add(a);
   }
-  return markChanged(numbered, claimed.size ? here.plants.filter((a) => !claimed.has(a) && !claimed.has(a.id)) : here.plants, sheetKeys, here.siteGiven);
+  return { plants: claimed.size ? here.plants.filter((a) => !claimed.has(a) && !claimed.has(a.id)) : here.plants, sheetKeys };
+}
+/**
+ * The review's lines compared again once the reference has answered (round 457; an outside review): by its name for each
+ * line, and by a name put right since ("Use it", or typed). Made as the sheet is read, and asked after every check. `rows`
+ * are the lines of the review; a line answered, left out or taken in by the grower is not asked again, and a plant one line
+ * is beside is not put beside another.
+ */
+export function compareAgain(rows: ImportRow[], marked: ImportRow[], here: Pick<SheetHere, 'held' | 'plants' | 'siteGiven'>): (review: ImportRow[], also: (r: ImportRow) => string | null) => ImportRow[] {
+  const c = comparable(rows, marked, here);
+  return (review, also) => {
+    const beside = new Set(review.map((r) => r.hereId).filter(Boolean));
+    return markChanged(review, beside.size ? c.plants.filter((a) => !a.id || !beside.has(a.id)) : c.plants, c.sheetKeys, here.siteGiven, also);
+  };
+}
+/** The lines the grower left out of an earlier import, on this device (round 457): out again, and said with the day. A line of several plants, some of them here, is not one. */
+export function markLeft(rows: ImportRow[], left: Readonly<Record<string, string>>): ImportRow[] {
+  return rows.map((r) => {
+    const day = !r.drop && r.importKeys?.length && r.importKeys.every((k) => left[k]) ? left[r.importKeys[0]] : undefined;
+    return day ? { ...r, leftOn: day, drop: true } : r;
+  });
 }
 
 /** The line names the plant's species and cultivar, as the import files them. */
@@ -587,41 +622,58 @@ export const numberKey = (no: string): string => no.trim().toLowerCase().replace
  * line, so it is always a question and never left out by itself. A line with a number of its own is asked about only
  * beside such a plant whose number the site gave (`siteGiven`): a number the grower gave it and another in the sheet are
  * two plants.
+ *
+ * The name is compared as written, then with the name each plant was received under, then, once the reference has answered
+ * (`also`), by its name for the line (round 457; an outside review). By the reference's name it is always a question:
+ * nothing in the sheet says the line is that plant.
  */
-type PlantHere = { id?: string; acc?: string | null; taxonName: string; cultivar?: string | null; acquired?: string | null; sourceFrom?: string | null; importKey?: string | null; importKeyBare?: string | null; importKeySame?: string[] | null };
+type PlantHere = { id?: string; acc?: string | null; taxonName: string; nameAsReceived?: string | null; cultivar?: string | null; acquired?: string | null; sourceFrom?: string | null; importKey?: string | null; importKeyBare?: string | null; importKeySame?: string[] | null };
 const foldCell = (s: string | null | undefined) => (s ?? '').trim().toLowerCase();
 /** A number as the site gives them, in the collection's scheme: "2026-0001", or its prefix. */
 export const siteNumber = (scheme: NumberingScheme) => {
   const re = new RegExp(`^${scheme.mode === 'year' ? '\\d{4}' : (scheme.prefix ?? 'ACC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-\\d{${scheme.width},}$`, 'i');
   return (no: string): boolean => re.test(no.trim());
 };
-export function markChanged(rows: ImportRow[], plants: PlantHere[], sheetKeys: ReadonlySet<string>, siteGiven: (no: string) => boolean = siteNumber({ mode: 'year', width: 4 })): ImportRow[] {
+export function markChanged(rows: ImportRow[], plants: PlantHere[], sheetKeys: ReadonlySet<string>, siteGiven: (no: string) => boolean = siteNumber({ mode: 'year', width: 4 }), also: (r: ImportRow) => string | null = () => null): ImportRow[] {
   const free = plants.filter((a) => !(a.importKey && sheetKeys.has(a.importKey)) && !(a.importKeyBare && sheetKeys.has(a.importKeyBare)) && !a.importKeySame?.some((k) => sheetKeys.has(k)));
   if (!free.length) return rows;
-  const byName = new Map<string, number[]>();
+  const byName = new Map<string, number[]>(), byReceived = new Map<string, number[]>();
   const nameOf = (taxon: string, cv: string | null | undefined) => `${taxon.toLowerCase()}\n${(cv ?? '').toLowerCase()}`;
-  free.forEach((a, k) => { const n = nameOf(a.taxonName, a.cultivar); (byName.get(n) ?? byName.set(n, []).get(n)!).push(k); });
+  free.forEach((a, k) => {
+    const n = nameOf(a.taxonName, a.cultivar);
+    (byName.get(n) ?? byName.set(n, []).get(n)!).push(k);
+    const p = a.nameAsReceived ? parseName(a.nameAsReceived) : null, m = p?.epithet ? nameOf(p.scientific, p.cultivar ?? a.cultivar) : n; // "Aloe sp." names no plant
+    if (m !== n) (byReceived.get(m) ?? byReceived.set(m, []).get(m)!).push(k);
+  });
   const used = new Set<number>();
-  const from = new Map<ImportRow, number>();
+  const from = new Map<ImportRow, number>(), via = new Map<ImportRow, ImportRow['via']>();
+  /** The plants a line's name may be, by one way of putting them together. */
+  const named = (r: ImportRow, by: ImportRow['via']): number[] | undefined => {
+    const name = by === 'reference' ? also(r) : r.name;
+    if (!name) return undefined;
+    const p = parseName(name);
+    if (by === 'reference' && !p.epithet) return undefined;
+    return (by === 'received' ? byReceived : byName).get(nameOf(p.scientific, r.cultivar ?? p.cultivar));
+  };
   /** The plant's value is the line's, or (`filled`) the plant has none and the line gives one, or (`either`, beside a plant no import made) one of the two is blank. */
   type How = 'same' | 'filled' | 'either';
   const agrees = (here: string | null | undefined, line: string | null | undefined, how: How) => foldCell(here) === foldCell(line) || (how !== 'same' && !foldCell(here)) || (how === 'either' && !foldCell(line));
-  for (const how of ['same', 'filled', 'either'] as const) for (const r of rows) {
-    if (from.has(r) || r.done || r.partDone || r.already || r.droppedBefore) continue;
-    const no = r.number?.trim(), p = parseName(r.name);
-    const i = byName.get(nameOf(p.scientific, r.cultivar ?? p.cultivar))?.find((k) => {
+  for (const how of ['same', 'filled', 'either'] as const) for (const by of [undefined, 'received', 'reference'] as const) for (const r of rows) {
+    if (from.has(r) || r.done || r.partDone || r.already || r.droppedBefore || r.changed || r.nameOnly || r.decided || r.drop || r.leftOn) continue;
+    const no = r.number?.trim();
+    const i = named(r, by)?.find((k) => {
       const a = free[k];
       if (used.has(k) || (how === 'either' && a.importKey) || (no && (a.importKey || !siteGiven(a.acc ?? '')))) return false;
       return agrees(a.acquired, r.acquired, how) && agrees(a.sourceFrom, r.source, how);
     });
-    if (i !== undefined) { used.add(i); from.set(r, i); }
+    if (i !== undefined) { used.add(i); from.set(r, i); via.set(r, by); }
   }
   return rows.map((r) => {
     const i = from.get(r);
     if (i === undefined) return r;
-    const a = free[i], no = a.acc ?? a.id, c = inCommon(r, a);
-    if (a.importKey && c.date && c.source) return { ...r, changed: true, drop: true, ...(no ? { changedFrom: no } : {}) };
-    return { ...r, nameOnly: true, drop: true, ...(no ? { changedFrom: no } : {}), ...(a.id ? { hereId: a.id } : {}) };
+    const a = free[i], no = a.acc ?? a.id, c = inCommon(r, a), by = via.get(r);
+    const beside = { ...(no ? { changedFrom: no } : {}), ...(a.id ? { hereId: a.id } : {}), ...(by ? { via: by, hereName: `${a.taxonName}${a.cultivar ? ` '${a.cultivar}'` : ''}` } : {}) };
+    return { ...r, ...(a.importKey && c.date && c.source && by !== 'reference' ? { changed: true } : { nameOnly: true }), drop: true, ...beside };
   });
 }
 /** Whether the line and the plant give the same date, and the same source; blank on both is not the same. */
@@ -629,8 +681,14 @@ export function inCommon(r: Pick<ImportRow, 'acquired' | 'source'>, a: Pick<Plan
   const same = (x: string | null | undefined, y: string | null | undefined) => !!foldCell(x) && foldCell(x) === foldCell(y);
   return { date: same(a.acquired, r.acquired), source: same(a.sourceFrom, r.source) };
 }
-/** What such a line shares with the plant beside it, said over the two (round 442). */
-export function sharedWords(c: { date: boolean; source: boolean }): string {
+/** What such a line shares with the plant beside it, said over the two (round 442); and, where their names differ, what puts them together (round 457). */
+export function sharedWords(c: { date: boolean; source: boolean }, via?: ImportRow['via']): string {
+  if (via) {
+    const why = via === 'received' ? 'The plant here came under the name on this line' : 'The reference has the name on this line as the name of the plant here';
+    if (c.date && c.source) return `${why}. Same date and source.`;
+    if (c.date || c.source) return `${why}. Same ${c.date ? 'date' : 'source'}; no ${c.date ? 'source' : 'date'} to compare.`;
+    return `${why}. No date or source in common.`;
+  }
   if (c.date && c.source) return 'Same name, date and source as a plant no import made.';
   if (c.date || c.source) return `Same name and ${c.date ? 'date' : 'source'}; no ${c.date ? 'source' : 'date'} to compare.`;
   return 'Same name only: no date or source in common.';
@@ -648,6 +706,8 @@ export const decide = (rows: ImportRow[], keys: ReadonlySet<string>, as: 'new' |
 export function keptChoices(r: ImportRow, b: ImportRow | undefined): ImportRow {
   if (!b || r.done) return r;
   const name = b.name !== b.originalName ? b.name : r.name;
+  // Asked about by the reference's name, which the reading alone does not know yet: the answer stands (round 457).
+  if (b.via && b.nameOnly && b.decided && !r.nameOnly && !r.changed && !r.already) return { ...r, name, nameOnly: true, decided: b.decided, drop: b.drop, changedFrom: b.changedFrom, hereId: b.hereId, via: b.via, hereName: b.hereName };
   if (r.nameOnly || b.nameOnly) return r.nameOnly && b.nameOnly && b.decided ? { ...r, name, decided: b.decided, drop: b.drop } : { ...r, name };
   return { ...r, name, drop: b.drop };
 }

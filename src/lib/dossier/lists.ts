@@ -42,7 +42,9 @@
  * Pure: the build, the species page's server, the data page and the tests read this.
  */
 import { cToF } from '../core/units';
-import { esc } from '../ui/ref/server-markup';
+import { esc, termLink } from '../ui/ref/server-markup';
+/** A row's label that the Glossary explains (round 457): its words had no way to their meaning. */
+const GLOSSED: Readonly<Record<string, string>> = { 'Seed dormancy': 'term-seed-dormancy' };
 import { redListShardOf } from './redlist';
 
 export type ListSet = 'open' | 'held';
@@ -614,7 +616,7 @@ export function listRowHtml(r: ListRow, page: ListPage = { lifeform: null, wildP
   if (AS_LINES.has(r.section)) return `<p id="${id}" data-ls="${r.state}"><b>${esc(r.label)}</b> ${wordsHtml(r.text)}<span class="ls-cr"> · ${credit}</span></p>`;
   // An item of "Where it grows wild"'s own list (round 305 draws the spot inside it, after "Introduced in").
   const item = AS_ITEMS.has(r.section);
-  const open = item ? `<div id="${id}" class="ls-w" data-ls="${r.state}"><b>${esc(r.label)}</b>` : `<div id="${id}" data-ls="${r.state}"><dt>${esc(r.label)}</dt><dd>`;
+  const open = item ? `<div id="${id}" class="ls-w" data-ls="${r.state}"><b>${esc(r.label)}</b>` : `<div id="${id}" data-ls="${r.state}"><dt>${GLOSSED[r.label] ? termLink(GLOSSED[r.label], r.label) : esc(r.label)}</dt><dd>`;
   const close = item ? '</div>' : '</dd></div>';
   if (r.form === 'figures') {
     const figures = r.text.split('|').map((f) => f.split('=')).filter((f) => f.length === 3).map(([name, value, note]) => `<li>${esc(name)}<b>${esc(value)}</b>${esc(note)}</li>`).join('');

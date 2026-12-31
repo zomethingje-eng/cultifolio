@@ -22,6 +22,8 @@
   import { READS_HIGH } from '$core/rain-note';
   import { READS_WARM } from '$core/low-note';
   import type { LikeAnswer, LikeRow } from '$lib/browse/like-rows';
+  import { holdScroll, releaseScroll } from '$lib/ui/ref/hold-scroll';
+  import { beforeNavigate } from '$app/navigation';
   let { data } = $props();
   const u = $derived(data.units), fmt = (n: number) => n.toLocaleString('en-GB');
   const DESC = 'Species whose wild habitat has winter nights, summer days and yearly rain close to your town’s, from the climate records of 1981 to 2010.';
@@ -60,6 +62,22 @@
     msg = '';
     await read();
   }
+  /**
+   * Back from a plant is the page as it was left (round 457; an outside review: the town was asked for again and the list began
+   * at its head). Kept by the framework with this tab's history alone: not in the address, not on the server.
+   */
+  type Kept = { y: number; where: Where; town: Town; near: typeof near; code: string | null; ownOnly: boolean; lists: { a: LikeAnswer; b: LikeAnswer } };
+  export const snapshot = {
+    capture: (): Kept | null => (where && town && lists.a && lists.b ? ($state.snapshot({ y: Math.round(scrollY), where, town, near, code, ownOnly, lists }) as Kept) : null),
+    restore: (s: Kept | null) => {
+      if (!s?.lists) return;
+      ask++; // the held location's own reading, begun as the page was drawn, is not wanted
+      ({ where, town, near, code, ownOnly, lists } = s);
+      asking = false; msg = ''; busy = '';
+      void tick().then(() => holdScroll(s.y, true));
+    }
+  };
+  beforeNavigate(() => releaseScroll());
   const url = (g: 'a' | 'b', at: number) => `/api/climate-like?${new URLSearchParams({ n: town!.night.toFixed(1), d: town!.day.toFixed(1), p: String(town!.rain), s: town!.yr, w: String(town!.wet), ...(town!.yr === 'flat' ? { h: town!.side < 0 ? 's' : 'n' } : {}), ...(code ? { r: code } : {}), g, at: String(at), ...(ownOnly ? { own: '1' } : {}) })}`;
   const get = async (g: 'a' | 'b', at: number): Promise<LikeAnswer> => { const r = await fetch(url(g, at)); const j = (await r.json().catch(() => null)) as (LikeAnswer & { error?: string }) | null; if (!r.ok || !j) throw new Error(j?.error ?? 'The list did not arrive'); return j; };
   async function read() {
@@ -131,7 +149,7 @@
   <section class="town ask" aria-label="Your town">
     <TownSearch onpick={pick} id="like-town" />
     {#if held}<p class="note"><button class="btn" type="button" id="like-held" onclick={() => void look(held!)}>Use {held.full}</button></p>{/if}
-    <p class="note">The town’s name goes to OpenStreetMap’s search. Its climate is worked out on your device, and is not kept.</p>
+    <p class="note">The town’s name goes to OpenStreetMap’s search. Its climate is worked out on your device, and is kept only with this tab’s history, so Back finds this page as you left it.</p>
   </section>
 {/if}
 <p role="status" class="status" id="like-msg">{msg || (busy === 'both' ? 'Reading the lists…' : '')}</p>

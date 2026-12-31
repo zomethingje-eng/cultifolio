@@ -57,7 +57,7 @@ describe('2. a food, by GRIN', () => {
   it('/about/how gives the rule, and round 444’s of the plants of gardens', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
     expect(how).toContain('id="food"');
-    expect(how).toContain('So it does where iNaturalist counts 1,000 or more in cultivation, over five times the published wild records.');
+    expect(how).toContain('So it does where iNaturalist counts 1,000 or more in cultivation, over five times the published wild records, or where the climate rests on fewer than 1 in 20 of 100 or more wild spots.');
   });
 });
 

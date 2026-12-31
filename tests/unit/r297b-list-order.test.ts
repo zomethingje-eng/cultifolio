@@ -578,10 +578,10 @@ describe('r297b 12: the reviewer\'s budget', () => {
     expect(rows.map((r) => r.id).sort()).toEqual(['brazil-flora', 'eive', 'glonaf-invasive', 'glonaf-naturalised', 'grin-uses', 'growth-form', 'seed-dormancy', 'storage-organ']);
     const size = rows.map((r) => [r.id, bytes(listRowHtml(r, { lifeform: 'tree', wildPhoto: false }))] as const);
     for (const [id, n] of size) expect(n, `${id}: ${n} B`).toBeLessThanOrEqual(LIST_BUDGET.row);
-    // Together, each at its longest, the eight are 3,373 bytes. No one page is a monocot native to Brazil and to Europe
+    // Together, each at its longest, the eight are 3,427 bytes (3,373 until round 457, when seed dormancy's label came to lead to the Glossary). No one page is a monocot native to Brazil and to Europe
     // with every list at its longest, so the page's ceiling is held on real pages, by the build (round 346: list-build
     // refuses a read with a page over it), and not by construction.
-    expect(size.reduce((a, [, n]) => a + n, 0)).toBe(3373);
+    expect(size.reduce((a, [, n]) => a + n, 0)).toBe(3427);
   });
 });
 

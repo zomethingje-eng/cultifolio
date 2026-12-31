@@ -18,6 +18,7 @@
  * 8 nothing said; 9 the old unit until a reload.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { pickKind } from './helpers/record';
 import { ready } from './helpers/smoke';
 import { inject, type Row } from './helpers/inject';
 import { writeWait } from './helpers/pace';
@@ -131,7 +132,7 @@ test('r436a 3: a measurement half typed is there after Settings, in its own unit
   // Emptied, the form is in the unit Settings says.
   await page.reload(); await ready(page);
   await page.getByRole('button', { name: 'Record…' }).click();
-  await page.locator('#ev-kinds').getByText('Measured', { exact: true }).click();
+  await pickKind(page, 'measure');
   await expect(form.locator('.measures .lab').first()).toContainText('(in)');
   await expect(box).toHaveValue('');
 });

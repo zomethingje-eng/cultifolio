@@ -60,6 +60,16 @@ export function laterWords(all: ReadonlyArray<{ lines: LaterLine[] }>): string {
   return ([['watering', n('water')], ['repotting', n('repot')]] as const).filter(([, k]) => k).map(([w, k]) => `a later ${w} for ${k === 1 ? '1 plant' : `${k} plants`}`).join(' and ');
 }
 
+/** Whether a line left out answers to plants no import added: they were typed in here, and the grower said the line is them (round 457; an outside review: they were said to be "imported before"). */
+export const typedHere = (plants: ReadonlyArray<Pick<Accession, 'importKey'>>): boolean => plants.length > 0 && plants.every((a) => !a.importKey);
+/** Why lines of the sheet are left out: `n` of them in all, `typed` of those plants the grower had without an import. */
+export function doneSaid(n: number, typed: number, removed = false): string {
+  const k = n - typed, own = !typed ? '' : typed === 1 ? `one ${k ? 'more ' : 'line '}is a plant you have already` : `${typed} ${k ? 'more ' : 'lines '}are plants you have already`;
+  const came = !k ? '' : `${k === 1 ? 'One line was' : `${k} lines were`} imported before (every plant ${k === 1 ? 'it makes is' : 'they make is'} here${removed ? ', or was removed here' : ''})`;
+  const said = came && own ? `${came}, and ${own}` : came || own[0].toUpperCase() + own.slice(1);
+  return `${said}, so ${n === 1 ? 'it is' : 'they are'} left out.`;
+}
+
 /** Of the lines imported before, those that import made (`keys`, its plants' import keys), with their plants here. */
 export function landedOf(done: ImportRow[], keys: ReadonlySet<string>, plants: (r: ImportRow) => Accession[]): Landed[] {
   return done.filter((r) => [...(r.importKeys ?? []), ...(r.matchedKeys ?? [])].some((k) => keys.has(k))).map((r) => ({ r, plants: plants(r) }));

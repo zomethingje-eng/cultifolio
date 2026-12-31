@@ -5,6 +5,8 @@
  */
 import type { Kind } from '$core/log';
 import type { OwnKey } from '$core/own-fields';
+import { fromFlat, isSet, sameMedium, toFlat, type Medium, type MediumFlat } from '$core/medium';
+import { removalOf, wasOf, type LogLine } from '$core/line-undo';
 import type { PlantEvent } from '$lib/db/types';
 
 /** What these functions ask of the collection: its records, their lines, and its one-commit write. */
@@ -63,6 +65,45 @@ export async function recordOnPlants(store: RecordStore, ids: string[], line: { 
   if (!ids.length) return [];
   const note = line.note?.trim() ? line.note.trim().slice(0, 2000) : null, used = line.used?.trim() ? line.used.trim().slice(0, 200) : null;
   return store.addEventsIds(ids.map((acc) => ({ acc, d: line.d, t: line.t, ...(note ? { note } : {}), ...(used && line.t === 'treat' ? { used } : {}) }) as Omit<PlantEvent, 'id'>));
+}
+
+/**
+ * A repotting recorded on every ticked plant, with its pot and the mix given once for all (round 457; an outside review: they were
+ * asked on a plant's own page and not here), as the plant's page writes one: a Repotted line, the pot on it in millimetres, and where
+ * a mix is given that a plant is not in already, the mix on the line, what it stands over (`was`) and the plant's own medium. One
+ * commit: every plant or none. Returns the lines written.
+ */
+export interface RepotStore {
+  accession(id: string): (MediumFlat & object) | null | undefined;
+  events(acc: string): ReadonlyArray<{ id: string; t: string; d: string }>;
+  putWith: ArchiveStore['putWith'];
+}
+export type RepotDone = Array<{ acc: string; line: string }>;
+export async function repotPlants(store: RepotStore, ids: string[], line: { d: string; note?: string | null; potMm?: number | null; medium?: Medium | null }): Promise<RepotDone> {
+  if (!ids.length) return [];
+  const before = new Set(ids.flatMap((id) => store.events(id).map((e) => e.id)));
+  const note = line.note?.trim() ? line.note.trim().slice(0, 2000) : null, m = line.medium && isSet(line.medium) ? line.medium : null;
+  const made = ids.map((acc) => {
+    const own = fromFlat(store.accession(acc)), pot = m?.pot.trim() ?? '';
+    // A plant already in it has a line and no new medium; a pot left blank is not written over the plant's own words.
+    const med = m && !(sameMedium({ ...m, pot: own.pot }, own) && (!pot || pot === own.pot)) ? toFlat(m) : null;
+    const { medPot, ...mix } = med ?? { medPot: null }, set: Record<string, unknown> = med ? (medPot ? { ...mix, medPot } : mix) : {};
+    return { acc, set, ev: { acc, d: line.d, t: 'repot', ...(note ? { note } : {}), ...(line.potMm != null ? { measures: { pot: line.potMm } } : {}), ...(med ? { ...med, was: wasOf(store.accession(acc), set) } : {}) } as unknown as Omit<PlantEvent, 'id'> };
+  });
+  const [first, ...rest] = made;
+  await store.putWith('accession', first.acc, first.set, made.map((x) => x.ev), rest.filter((x) => Object.keys(x.set).length).map((x) => ({ kind: 'accession' as const, id: x.acc, fields: x.set })));
+  return ids.flatMap((acc) => { const e = store.events(acc).find((x) => !before.has(x.id) && x.t === 'repot'); return e ? [{ acc, line: e.id }] : []; });
+}
+/** Its Undo, one commit: the lines go, and each plant's medium goes back by the rule a removed line follows (`removalOf`): only while the plant still holds what the line set. */
+export async function undoRepot(store: RepotStore, done: RepotDone): Promise<number> {
+  const back = done.flatMap((x) => { const lines = store.events(x.acc) as unknown as LogLine[], line = lines.find((e) => e.id === x.line); return line ? [{ ...x, r: removalOf(line, store.accession(x.acc), lines) }] : []; });
+  if (!back.length) return 0;
+  await store.putWith('accession', back[0].acc, back[0].r.back ?? {}, [], [
+    ...back.slice(1).filter((x) => x.r.back).map((x) => ({ kind: 'accession' as const, id: x.acc, fields: x.r.back! })),
+    ...back.flatMap((x) => (x.r.relink ? [{ kind: 'event' as const, id: x.r.relink.id, fields: { was: x.r.relink.was } }] : [])),
+    ...back.map((x) => ({ kind: 'event' as const, id: x.line, fields: { _deleted: true } }))
+  ]);
+  return back.length;
 }
 
 /**

@@ -40,12 +40,12 @@
 {#if data.read}
   <p class="lead">Which plants native to a region were recorded in flower there, month by month. Regions are Kew’s: a state, a province or a country.</p>
   <TownSearch id="fl-town" onpick={(p) => void open(p.lat, p.lon, p.short)} />
-  {#if held}<p><button class="btn" type="button" id="fl-held" onclick={() => void open(site.current!.lat, site.current!.lon, held!.split(',')[0])}>Use {held}</button></p>{/if}
+  {#if held}<p class="held"><button class="btn" type="button" id="fl-held" onclick={() => void open(site.current!.lat, site.current!.lon, held!.split(',')[0])}>Use {held}</button></p>{/if}
   <p class="note" role="status" id="fl-msg">{msg}</p>
   <p class="note" id="fl-count">The number is of native plants with 10 or more flowering observations there.</p>
   {#each data.continents as a (a.label)}
     <section><h2 class="sec">{a.label}</h2>
-      <ul class="plain">{#each a.regions as r (r.slug)}<li><a href="/flowering/{r.slug}"><span>{r.label}{#if 'nameFor' in r}<span class="n">, Kew’s name for {r.nameFor}</span>{/if}</span></a> <span class="n">{fmt(r.enough)}</span></li>{/each}</ul></section>
+      <ul class="plain">{#each a.regions as r (r.slug)}<li><a href="/flowering/{r.slug}"><span>{r.label}{#if 'nameFor' in r}<span class="n">, Kew’s name for {r.nameFor}</span>{/if}{#if 'takesIn' in r}<span class="n">, which for Kew takes in {r.takesIn}</span>{/if}</span></a> <span class="n">{fmt(r.enough)}</span></li>{/each}</ul></section>
   {/each}
   <p class="note">A region with no such plant is not in the list: that is too few records, not no flowers.</p>
 {:else}<p class="lead" id="fl-unread">The flowering observations are not read just now.</p>{/if}
@@ -60,4 +60,5 @@
   .n, .note { font-size: var(--fs-sm); color: var(--ink3); }
   .note { max-width: 70ch; }
   .btn { min-height: 44px; }
+  .held { margin: 12px 0 0; } /* clear of the box above it (round 457) */
 </style>

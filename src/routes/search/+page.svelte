@@ -13,13 +13,13 @@
   import { slugify } from '$core/names';
   import { searchedSentence, narrowSentence, limitSentence, foundBy, olderNameOf, mergedOf, olderGenusOf, olderGenusLead } from '$lib/ui/ref/searched';
   import { everydayName } from '$core/search';
-  import { everydayHeading, everydayLeads, everydayWords, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, genusFirst, speciesFirst, searchedWords, GENUS_OF_NAME } from '$lib/browse/everyday';
+  import { everydayHeading, everydayLeads, everydayWords, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, genusFirst, picturedFirst, speciesFirst, searchedWords, GENUS_OF_NAME } from '$lib/browse/everyday';
   import { units } from '$lib/ui/units.svelte';
   import { addLeavesExample } from '$lib/ui/grow/example.svelte';
   let { data } = $props();
   const fmt = (n: number) => n.toLocaleString('en-GB');
   const a = $derived(data.answer);
-  const hits = $derived(a?.hits ?? []);
+  const hits = $derived(data.at ? (a?.hits ?? []) : picturedFirst(data.browse, (a?.hits ?? []) as Array<NonNullable<typeof a>['hits'][number]>));
   const total = $derived(a?.total ?? (a ? data.at + hits.length : 0));
   /** A sentence that names a place (round 366): its places alone, and no species section, since no species answers it. */
   const sentence = $derived.by(() => { const s = placeSentence(data.q); return s && (s.strong || data.browse.some((r) => r.place)) ? s : null; });

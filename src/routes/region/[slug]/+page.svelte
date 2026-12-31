@@ -41,6 +41,7 @@
 <header class="ehead">
   <h1 class="h1">{r.label}</h1>
   {#if r.kewsNameFor}<p class="natwords" id="kews-name">{r.label}, Kew's name for {r.kewsNameFor}</p>{/if}
+  {#if r.takesIn}<p class="natwords" id="kews-takes-in">{r.label}, which for Kew takes in {r.takesIn}</p>{/if}
   <p class="natwords" id="native-words">{data.native.join(' ')}</p>
   <table class="figs">
     <tbody>
@@ -54,6 +55,7 @@
   <!-- Round 407 (Design's reply 22): the plants right after the counts, then the regions, one press away from here, then
        the reader's own collection. -->
   {#if around}<p class="jump"><a class="hit" href="#regions">{around} <span aria-hidden="true">↓</span></a></p>{/if}
+  {#if data.inFlower}<p class="jump"><a class="hit" id="region-flowers" href="/flowering/{r.slug}">Plants recorded in flower here, month by month</a></p>{/if}
 </header>
 
 <BrowseView view={data.view} heading={false} {lens} />

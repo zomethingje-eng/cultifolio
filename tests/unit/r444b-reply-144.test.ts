@@ -69,7 +69,7 @@ describe('r444b', () => {
   });
   it('4. a reason and a day beside each name read by hand', () => {
     const block = /FIRM=\{([\s\S]*?)\n    \}/.exec(readFileSync('scripts/dev/r439-range-words.py', 'utf8').replace(/\r/g, ''))![1], names = block.split('\n').slice(1);
-    expect(names).toHaveLength(28);
+    expect(names).toHaveLength(30);
     for (const l of names) expect(l).toMatch(/^ {8}(['"])[A-Z][a-z]+ (?:× )?[a-z-]+\1: (['"]).{20,}; read \d+ \w+ 2026\2,$/);
   });
 });

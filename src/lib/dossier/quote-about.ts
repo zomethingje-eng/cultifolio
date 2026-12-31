@@ -29,8 +29,10 @@ const OTHER_USE = /^[^.]{0,80}(?:\.[^.]{0,20})? is (?:also (?:a|an|the)|a suppre
 export const pointsAway = (t: string): boolean => SIGNPOST.test(t) || OTHER_GENUS.test(t) || SYNONYM_LINE.test(t) || OTHER_USE.test(t);
 /** Round 405, Idesia polycarpa's: "Idesia as established by Scopoli is a suppressed name; see Diospyros." No other species page has one. */
 const SUPPRESSED = /^[^.]{0,80}(?:\.[^.]{0,20})? is a suppressed name\b[^.]*\.?$/;
+/** Round 457, the e-Flora's of Aloe albida: "Several plants are in cultivation …" is of plants in pots, not of where it grows. */
+const ONLY_GROWN = /^Several plants are in cultivation\b/;
 /** Words that say nothing of a plant: none, a line that ends before its verb, a sign to another article, a name and "is a synonym of" another, a suppressed name's note. */
-const saysNothing = (t: string): boolean => !/\p{L}{3}/u.test(t) || (/…$/.test(t) && !VERB.test(t)) || SIGNPOST.test(t) || SYNONYM_LINE.test(t) || SUPPRESSED.test(t);
+const saysNothing = (t: string): boolean => !/\p{L}{3}/u.test(t) || (/…$/.test(t) && !VERB.test(t)) || SIGNPOST.test(t) || SYNONYM_LINE.test(t) || SUPPRESSED.test(t) || ONLY_GROWN.test(t);
 
 const bare = (n: string): string[] => n.replace(/[×]\s*/g, '').trim().split(/\s+/);
 

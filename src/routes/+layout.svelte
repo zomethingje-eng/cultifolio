@@ -513,6 +513,7 @@
   async function openBarSearch(): Promise<boolean> {
     if (ownSearch || !barBox()) return false;
     const y = window.scrollY;
+    if (searchOpen) { barBox()?.focus({ preventScroll: true }); return true; }
     searchOpen = true;
     // Held from the moment the sheet opens, so a scroll while it is drawn is put back too (round 337).
     holdPlace(y);
@@ -563,11 +564,29 @@
     unhold?.();
     void tick().then(() => document.querySelector<HTMLElement>('#topbar .iconbtn.searchicon')?.focus({ preventScroll: true }));
   }
+  let barSearch = $state<ReturnType<typeof SiteSearch>>();
   function submitBarSearch(): void {
-    const q = barBox()?.value.trim() ?? '';
-    if (!q) { barBox()?.focus(); return; }
-    void goto(`/search?q=${encodeURIComponent(q)}`);
+    if (!barSearch?.go()) barBox()?.focus();
   }
+  /**
+   * Back closes the panel and stays on the page (round 457; an outside review: it left the page), as it does the menu; the box waits
+   * for the panel's own step to be taken back before it moves on (`settle`).
+   */
+  const searchLayer = backLayer('search', () => searchOpen, closeBarSearch);
+  const searchDone = async () => { searchOpen = false; await searchLayer.settle(); };
+  /**
+   * Leaving the box closes the panel; by a press outside it, once the press is over, so a link pressed beside it is followed
+   * with the panel's step taken back first (`backLayer`), not raced by it.
+   */
+  let pressing = false;
+  $effect(() => {
+    if (!searchOpen) return;
+    const down = () => { pressing = true; };
+    const up = () => setTimeout(() => { pressing = false; if (searchOpen && !document.querySelector('#topbar .site-search')?.contains(document.activeElement)) searchOpen = false; });
+    addEventListener('mousedown', down, true);
+    addEventListener('mouseup', up, true);
+    return () => { pressing = false; removeEventListener('mousedown', down, true); removeEventListener('mouseup', up, true); };
+  });
   /** The menu's two buttons, the bar's on a desktop and the tab bar's More on a phone: focus goes back to the one pressed. */
   let moreBtn = $state<HTMLButtonElement | null>(null);
   let openedBy: HTMLButtonElement | null = null;
@@ -642,10 +661,14 @@
   // held one (a plant's, a batch's, a space's, whose name only the device has) keeps a fixed width, so the name moves nothing.
   const fromRoute = $derived(routeCrumb(page.route.id, page.params as Record<string, string>, page.url));
   // Round 388: a species page's, whose names are the reference's, comes with the page's own data (its +page.server.ts).
-  const parts = $derived(crumb.parts.length ? crumb.parts : ((page.data as { trail?: CrumbPart[] }).trail ?? fromRoute.parts));
+  // Round 457 (an outside review): a genus of one species has no page of its own, and its address sends straight back here. The
+  // trail names it with no link, and "‹" goes to the nearest step that has one, the family.
+  const ofSpecies = $derived(page.data as { trail?: CrumbPart[]; genusAt?: { of: number } | null; siblingCount?: number });
+  const lone = $derived((ofSpecies.genusAt?.of ?? ofSpecies.siblingCount ?? 0) < 2); // as the page's own trail reads it
+  const parts = $derived(crumb.parts.length ? crumb.parts : (ofSpecies.trail?.map((c) => (lone && c.href?.startsWith('/genus/') ? { label: c.label } : c)) ?? fromRoute.parts));
   const held = $derived(fromRoute.held);
   const isDetail = $derived(parts.length > 1);
-  const back = $derived(isDetail ? (parts[parts.length - 2]?.href ?? '/') : null);
+  const back = $derived(isDetail ? ([...parts.slice(0, -1)].reverse().find((c) => c.href)?.href ?? '/') : null);
 </script>
 
 <svelte:head>
@@ -690,7 +713,7 @@
   {#if !ownSearch}
     <!-- Its keys are the box's own; the wrapper hears only an Escape the box left alone, and closes the opened bar. -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="site-search" class:open={searchOpen} onfocusout={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) searchOpen = false; }} onkeydown={(e) => { if (e.key === 'Escape' && searchOpen && !e.defaultPrevented) closeBarSearch(); }}>{#if searchOpen}<p class="sheettop"><span class="sheeth" aria-hidden="true">Search the reference</span> <button class="linkish" type="button" id="search-sheet-cancel" onmousedown={(e) => e.preventDefault()} onclick={closeBarSearch}>Cancel</button></p>{/if}<div class="sheetrow"><SiteSearch />{#if searchOpen}<button class="btn pri" type="button" id="search-sheet-go" onmousedown={(e) => e.preventDefault()} onclick={submitBarSearch}>Search</button>{/if}</div>{#if searchOpen}<p class="sheethint" id="search-sheet-hint">A plant, a genus, a family or a region.</p>{/if}</div>
+    <div class="site-search" class:open={searchOpen} onfocusout={(e) => { if (!pressing && !e.currentTarget.contains(e.relatedTarget as Node | null)) searchOpen = false; }} onkeydown={(e) => { if (e.key === 'Escape' && searchOpen && !e.defaultPrevented) closeBarSearch(); }}>{#if searchOpen}<p class="sheettop"><span class="sheeth" aria-hidden="true">Search the reference</span> <button class="linkish" type="button" id="search-sheet-cancel" onmousedown={(e) => e.preventDefault()} onclick={closeBarSearch}>Cancel</button></p>{/if}<div class="sheetrow"><SiteSearch bind:this={barSearch} settle={searchDone} />{#if searchOpen}<button class="btn pri" type="button" id="search-sheet-go" onmousedown={(e) => e.preventDefault()} onclick={submitBarSearch}>Search</button>{/if}</div>{#if searchOpen}<p class="sheethint" id="search-sheet-hint">A plant, a genus, a family or a region.</p>{/if}</div>
   {:else}
     <!-- On the front page the bar's search is the way to the page's own box, which searches the catalogue and the grower's
          plants: it takes the cursor there, so the search is on the first screen under the lead (round eighty-seven). -->

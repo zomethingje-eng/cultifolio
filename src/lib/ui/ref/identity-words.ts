@@ -32,10 +32,17 @@ export type IdentityInput = {
 /** The longest of Kew's words quoted in the line and in a search engine's description; 97 in 100 fit. Never cut. */
 export const AREA_MAX = 60;
 
+/**
+ * Regions of the scheme that hold islands far apart under one of their names, where Kew's words say which (round 457): "Norfolk Is." holds
+ * Lord Howe Island too, 900 km off, and Howea forsteriana read "native to Norfolk Is." over a quotation that says Lord Howe Island.
+ */
+const HOLDS_OTHERS: ReadonlySet<string> = new Set(['Norfolk Is.']);
+const namesOther = (native: readonly string[]): boolean => native.length === 1 && HOLDS_OTHERS.has(native[0]);
+
 /** Kew's words for a range of more than three regions, quoted, or null: too long, in doubt ("Martinique ?"), or not needed. */
 export function areaQuoted(native: readonly string[], area: string | null | undefined, max = AREA_MAX): string | null {
   const a = area?.trim().replace(/\s+/g, ' ');
-  return native.length > 3 && a && a.length <= max && !a.includes('?') ? `“${a}”` : null;
+  return (native.length > 3 || namesOther(native)) && a && a.length <= max && !a.includes('?') ? `“${a}”` : null;
 }
 
 /** "Angola and Namibia"; "Chile, Peru and Bolivia"; "30 regions". */
@@ -73,6 +80,6 @@ export function identityHtml(i: IdentityInput): string | null {
  * to three, else counted, for the lines beside which Kew's words stand; and, for "Habitat in brief", Kew's words whole.
  */
 export function rangeSaid(native: readonly string[], kew: { lifeform?: string | null; area?: string | null } | null | undefined): { identity: string | null; places: string; brief: string[] } {
-  const cultigen = cultigenOf(kew?.area), places = regionsShort(native);
-  return { identity: identityHtml({ lifeform: kew?.lifeform, native, cultigen, area: kew?.area }), places, brief: native.length > 3 ? [(cultigen ? null : areaQuoted(native, kew?.area, 200)) ?? places] : [...native] };
+  const cultigen = cultigenOf(kew?.area), said = namesOther(native) && !cultigen ? areaQuoted(native, kew?.area) : null, places = said ?? regionsShort(native);
+  return { identity: identityHtml({ lifeform: kew?.lifeform, native, cultigen, area: kew?.area }), places, brief: native.length > 3 || said ? [(cultigen ? null : areaQuoted(native, kew?.area, 200)) ?? places] : [...native] };
 }

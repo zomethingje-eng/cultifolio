@@ -32,7 +32,7 @@ test('r250b 1: /views lists the views, each named and counted as the browse page
   for (const li of await rows.all()) {
     const a = li.locator('a').first();
     const n = await li.locator('.n').innerText();
-    seen.push({ title: (await a.innerText()).trim(), href: (await a.getAttribute('href'))!, n: /not in this index/.test(n) ? null : Number(n.replace(/[^\d]/g, '')) });
+    seen.push({ title: (await li.locator('.rule').innerText()).trim(), href: (await a.getAttribute('href'))!, n: /not in this index/.test(n) ? null : Number(n.replace(/[^\d]/g, '')) });
   }
   // Round 319: the fixture's index is the builder's, holding the care groups and the coldest month's night, so every view
   // is counted. The views of an index without them ("not in this index") are held mounted, in Chromium:

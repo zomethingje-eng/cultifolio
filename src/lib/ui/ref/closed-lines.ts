@@ -68,11 +68,11 @@ export const CHIPS = ['d.koppen.cls', 'd.hardiness.usda', 'd.cites.appendix'];
 
 const n = (k: number) => k.toLocaleString('en-GB');
 
-/** "Angola and Namibia"; the first two and "+N" where there are more. */
+/** "Angola and Namibia"; "28 regions" where there are more than two (round 457: the first two of Kew's order by code read as the chief ones). */
 export function nativeShort(native: string[]): string | null {
   if (!native.length) return null;
   if (native.length <= 2) return native.join(' and ');
-  return `${native.slice(0, 2).join(', ')} +${native.length - 2}`;
+  return `${native.length.toLocaleString('en-GB')} regions`;
 }
 
 /** Kew's life form and climate, each quoted, where Kew gives them. */
