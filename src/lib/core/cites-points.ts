@@ -26,14 +26,14 @@ export { roundedSeen, roundedWords } from './rounded-words';
 /** The step the points are rounded to, in degrees. */
 export const CITES_ROUND_DEG = 0.1;
 
-type CitesLike = { status?: string; appendix?: string; detail?: string; atLeast?: boolean; infra?: ReadonlyArray<{ appendix?: string }> } | null | undefined;
+type CitesLike = { status?: string; appendix?: string; detail?: string; atLeast?: boolean; scoped?: string; infra?: ReadonlyArray<{ appendix?: string }> } | null | undefined;
 
-export type RoundedFor = 'I' | 'II' | 'III' | 'undecided';
+export type RoundedFor = 'I' | 'II' | 'III' | 'undecided' | 'scoped';
 /** What the rounding is for: the strictest Appendix of the page's line, else that its listing is not decided; null where the line says neither. */
 export function roundedFor(c: CitesLike): RoundedFor | null {
   if (!c) return null;
   const apps = [c.status === 'ok' ? c.appendix : undefined, ...(c.infra ?? []).map((i) => i.appendix)];
-  return (['I', 'II', 'III'] as const).find((a) => apps.includes(a)) ?? (c.status === 'undecided' ? 'undecided' : null);
+  return (['I', 'II', 'III'] as const).find((a) => apps.includes(a)) ?? (c.status === 'undecided' ? 'undecided' : c.scoped ? 'scoped' : null);
 }
 
 /**
@@ -126,7 +126,7 @@ export function withRoundedPoints<D>(d: D): D {
   return {
     ...(d as object),
     ...(q?.text ? { summary: { ...q, text: withoutPosition(q.text) } } : {}),
-    ...(held ? { occurrences: { ...o, ...(o.open ? { open: o.open.map((p) => (typeof p[0] === 'number' && typeof p[1] === 'number' ? [roundDeg(p[0]), roundDeg(p[1]), ...p.slice(2)] : [...p])) } : {}), pointsRounded: { deg: CITES_ROUND_DEG, ...(app === 'few' ? { few: true } : app === 'taken' ? { taken: takenFromWild(x.key)! } : app === 'undecided' ? { undecided: true } : { appendix: app }) } } } : {}),
+    ...(held ? { occurrences: { ...o, ...(o.open ? { open: o.open.map((p) => (typeof p[0] === 'number' && typeof p[1] === 'number' ? [roundDeg(p[0]), roundDeg(p[1]), ...p.slice(2)] : [...p])) } : {}), pointsRounded: { deg: CITES_ROUND_DEG, ...(app === 'few' ? { few: true } : app === 'taken' ? { taken: takenFromWild(x.key)! } : app === 'undecided' ? { undecided: true } : app === 'scoped' ? { scoped: true } : { appendix: app }) } } } : {}),
     ...(m ? { centroid: { ...place(m), ...(m.how ? { how: `${m.how}; shown rounded to ${CITES_ROUND_DEG}°, as its points are` } : {}) } } : {}),
     ...(at ? { climate: { ...c, at, ...(c.cell ? { cell: `${at.lat},${at.lon}` } : {}), ...(c.edge ? { edge: c.edge.map(([a, b, how]) => [roundPlace(a), roundPlace(b), how]) } : {}) } } : {})
   } as D;

@@ -3,7 +3,7 @@ import { browseOf, corpusOf, countRender } from '$lib/browse/load.server';
 import { CONTINENTS, childrenOf, regionBySlug } from '$lib/browse/tdwg';
 import { monthOf, monthSlug } from '$lib/browse/flowering-page';
 import { flowersTable } from '$lib/server/find';
-import { KEWS_NAME_FOR } from '$lib/browse/place-names';
+import { KEWS_NAME_FOR, TAKES_IN } from '$lib/browse/place-names';
 import type { PageServerLoad } from './$types';
 
 /** /flowering (round 451): the regions with a list, to choose from; with scripts, a town or the location this device holds finds its region. */
@@ -17,6 +17,6 @@ export const load: PageServerLoad = async ({ url, platform, fetch, setHeaders, g
   setHeaders({ 'cache-control': 'private, max-age=60' });
   return {
     read: !!t,
-    continents: t ? CONTINENTS.map((a) => ({ label: a.label, regions: childrenOf(a.code).flatMap((b) => childrenOf(b.code)).filter((x) => (t.regions[x.code]?.enough ?? 0) > 0).map((x) => ({ code: x.code, label: x.label, slug: x.slug, ...(KEWS_NAME_FOR[x.code] ? { nameFor: KEWS_NAME_FOR[x.code] } : {}), enough: t.regions[x.code].enough })).sort((x, y) => x.label.localeCompare(y.label)) })).filter((a) => a.regions.length) : []
+    continents: t ? CONTINENTS.map((a) => ({ label: a.label, regions: childrenOf(a.code).flatMap((b) => childrenOf(b.code)).filter((x) => (t.regions[x.code]?.enough ?? 0) > 0).map((x) => ({ code: x.code, label: x.label, slug: x.slug, ...(KEWS_NAME_FOR[x.code] ? { nameFor: KEWS_NAME_FOR[x.code] } : {}), ...(TAKES_IN[x.code] ? { takesIn: TAKES_IN[x.code] } : {}), enough: t.regions[x.code].enough })).sort((x, y) => x.label.localeCompare(y.label)) })).filter((a) => a.regions.length) : []
   };
 };

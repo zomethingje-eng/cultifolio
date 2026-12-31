@@ -63,10 +63,13 @@ export const GROUPS: readonly ArchKey[] = ['arid', 'geophyte', 'orchid', 'carniv
 /** One letter a group, for the browse table's `grp`; '-' where the page states no group. */
 export const GROUP_LETTER: Record<ArchKey, string> = { arid: 'a', geophyte: 'g', orchid: 'o', carnivore: 'c', temperate: 'w', tropical: 't', epiphyte: 'e', moist: 'm' };
 export const LETTER_GROUP = Object.fromEntries(Object.entries(GROUP_LETTER).map(([k, l]) => [l, k])) as Record<string, ArchKey>;
+/** Kew writes one life form two ways (round 457): "epiphyte" on 6,388 pages and "epiphytic" on 899, and a tick of one left out the other. */
+const ONE_FORM: Readonly<Record<string, string>> = { epiphytic: 'epiphyte', lithophytic: 'lithophyte' };
+const oneForm = (w: string) => ONE_FORM[w] ?? w;
 /** The words of Kew's life form a filter offers: each word of the description, "or", "and" and the like set aside. */
 const NOT_A_FORM = new Set(['or', 'and', 'a', 'an', 'the', 'of', 'to', 'with', 'in']);
 export function lifeWordsOf(lifeform: string | null | undefined): string[] {
-  return [...new Set((lifeform ?? '').toLowerCase().match(/[a-z]+/g) ?? [])].filter((w) => w.length > 1 && !NOT_A_FORM.has(w));
+  return [...new Set(((lifeform ?? '').toLowerCase().match(/[a-z]+/g) ?? []).map(oneForm))].filter((w) => w.length > 1 && !NOT_A_FORM.has(w));
 }
 export const LIFE_WORD = /^[a-z]{2,30}$/;
 
@@ -99,7 +102,7 @@ export const FIXED: Record<Exclude<FacetKey, 'life'>, readonly string[]> = {
  */
 export function ticksOf(v: string | null, which: FacetKey): string[] {
   const asked = (v ?? '').split(',').map((x) => x.trim().toLowerCase());
-  if (which === 'life') return [...new Set(asked.filter((x) => LIFE_WORD.test(x) && !NOT_A_FORM.has(x)))].slice(0, 8);
+  if (which === 'life') return [...new Set(asked.filter((x) => LIFE_WORD.test(x) && !NOT_A_FORM.has(x)).map(oneForm))].slice(0, 8);
   const set = new Set(asked);
   return FIXED[which].filter((x) => set.has(x));
 }

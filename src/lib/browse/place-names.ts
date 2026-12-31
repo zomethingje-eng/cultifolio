@@ -30,6 +30,8 @@ export const EVERYDAY: Readonly<Record<string, { country?: string; region?: stri
   crimea: { region: 'KRY' } // Kew's Krym is Crimea, whole: opened, not "the region that takes in" it
 };
 /** A region whose name in Kew's scheme few readers know, by the name they do (the reviewer's replies 121 and 148): said on its row and its page. */
+/** Regions that hold islands far apart under one of their names (round 457; the reviewer's reply 153, 5). */
+export const TAKES_IN: Readonly<Record<string, string>> = { NFK: 'Lord Howe Island' };
 export const KEWS_NAME_FOR: Readonly<Record<string, string>> = { KRY: 'Crimea', KRI: 'Crete', COR: 'Corsica', SAR: 'Sardinia', SIC: 'Sicily, with Malta', BAL: 'the Balearic Islands', FOR: 'the Faroe Islands' };
 /** The score below which a place is one spelt as typed (its name, an everyday name or an other name of it, whole). */
 const EXACT = 1;

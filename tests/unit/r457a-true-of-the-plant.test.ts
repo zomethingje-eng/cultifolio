@@ -7,7 +7,14 @@
  */
 import { describe, it, expect } from 'vitest';
 import { CitesIndex, citesOf, loadCitesTable, outsideScope } from '../../src/lib/dossier/cites';
-import { roundedFor } from '../../src/lib/core/cites-points';
+import { roundedFor, withRoundedPoints } from '../../src/lib/core/cites-points';
+import { roundedWords } from '../../src/lib/core/rounded-words';
+import { Dossier } from '../../src/lib/dossier/schema';
+import { nativeShort } from '../../src/lib/ui/ref/closed-lines';
+import { lifeWordsOf, ticksOf } from '../../src/lib/browse/habitat-filters';
+import { TAKES_IN } from '../../src/lib/browse/place-names';
+import { cultivationSheet } from '../../src/lib/core/sheet';
+import cleared from '../../corrections/cites-scope-cleared.json';
 import { floweringSides, oneSideWords, rangeSide, sideWhy } from '../../src/lib/ui/ref/links-words';
 import { identityParts, rangeSaid } from '../../src/lib/ui/ref/identity-words';
 import { citesWords } from '../../src/lib/ui/ref/source-words';
@@ -24,7 +31,6 @@ describe('a listing of some populations is a page’s only where Kew has the pla
     const c = read('Diospyros kaki', ['CHC', 'KOR', 'ASS'], 'Ebenaceae');
     expect(c.status).toBe('none');
     expect(c.detail).toBe('Diospyros spp. is in Appendix II for the populations of Madagascar only, and Kew gives this plant no native region there');
-    expect(roundedFor(c)).toBeNull();
     expect(citesWords(c).body).toMatch(/^Not in the CITES Appendices .*no native region there\.$/);
   });
   it('one of Madagascar, one of both, and one Kew gives no region keep the listing', () => {
@@ -46,6 +52,19 @@ describe('a listing of some populations is a page’s only where Kew has the pla
     const scoped = idx.table.rows.filter((r) => / spp\.$/.test(r.taxon) && /no other population/.test(r.scope ?? ''));
     expect(scoped.length).toBeGreaterThan(5);
     for (const r of scoped) expect(outsideScope(r, ['NOWHERE']), r.taxon).toBe(true);
+  });
+  it('its points stay rounded until it is named in the cleared list, and the page says why', () => {
+    const key = Object.keys(cleared.plants).find((k) => cleared.plants[k as keyof typeof cleared.plants].startsWith('Diospyros'))!;
+    const of = (kew?: string) => citesOf(idx, { name: 'Diospyros inventa', family: 'Ebenaceae', native: ['CHC'], ...(kew ? { kew } : {}) }, '2026-12-31');
+    expect(roundedFor(of(key.slice(1)))).toBeNull();
+    for (const c of [of(), of('999999999')]) {
+      expect(roundedFor(c)).toBe('scoped');
+      const d = withRoundedPoints({ key: 'k999999999', cites: c, occurrences: { open: [[12.3456, 34.5678, 1]] } });
+      expect(d.occurrences).toMatchObject({ open: [[12.3, 34.6, 1]], pointsRounded: { deg: 0.1, scoped: true } });
+      expect(roundedWords({ deg: 0.1, scoped: true }, c)).toContain('CITES lists Diospyros spp. for the populations of Madagascar only, and it is not settled that no record of this plant stands there.');
+    }
+    // One with a subspecies listed apart is rounded for that, cleared or not.
+    expect(roundedFor({ ...of(key.slice(1)), infra: [{ appendix: 'I' }] })).toBe('I');
   });
   it('a listing with no such scope is not touched', () => {
     expect(read('Dionaea muscipula', ['NCA', 'SCA']).status).toBe('ok');
@@ -91,7 +110,7 @@ describe('Norfolk Is. holds Lord Howe Island too', () => {
 
 describe('the error of a layer is said beside it', () => {
   it('humidity and snow, in the makers’ figures', () => {
-    expect(AIR_ERROR).toContain('4,412 weather stations, its humidity averaged 10 points too low');
+    expect(AIR_ERROR).toContain('4,412 weather stations, its humidity averaged 10 points too low. Its dryness (VPD) averaged 0.14\u00a0kPa too high at 4,143 stations.');
     expect(chelsaCold({ cells: 9, snow: { p10: 1, p50: 40, p90: 90, cells: 9 }, freeze: null, frost: true, units: 'metric' as never })).toContain(SNOW_ERROR);
     expect(chelsaCold({ cells: 9, snow: null, freeze: { p10: 1, p50: 4, p90: 9, cells: 9 }, frost: true, units: 'metric' as never })).not.toContain(SNOW_ERROR);
   });
@@ -117,11 +136,27 @@ describe('a climate read from a small part of the wild spots of a plant much gro
 
 describe('sea air', () => {
   const m = (gap: number) => Array.from({ length: 12 }, () => ({ tmax: 20 + gap, tmin: 20 }));
-  it('a cell under half land whose days never stand 3 °C above its nights', () => {
-    expect(readsAsSea(0.01, m(1.6))).toBe(true);
-    expect(readsAsSea(0.01, [...m(1.6).slice(1), { tmax: 23.2, tmin: 20 }])).toBe(false);
-    expect(readsAsSea(0.5, m(1.6))).toBe(false);
-    expect(readsAsSea(null, m(1.6))).toBe(false);
-    expect(seaAirWords(0.01, false)).toContain('the weather cell is 1% land');
+  it('every month’s days less than 3 °C above its nights, whatever land the weather cell holds', () => {
+    expect(readsAsSea(m(1.6))).toBe(true);
+    expect(readsAsSea([...m(1.6).slice(1), { tmax: 23.2, tmin: 20 }])).toBe(false);
+    expect(readsAsSea([])).toBe(false);
+    expect(seaAirWords(false)).toBe('CHELSA gives days here less than 3\u00a0°C warmer than nights in every month, as over open sea. On the land itself days may be warmer and nights colder.');
+    expect(seaAirWords(true)).toContain('5.4\u00a0°F');
+  });
+});
+
+describe('smaller words', () => {
+  it('more than two regions are counted, not the first two of them by code', () => {
+    expect([nativeShort(['A', 'B']), nativeShort(['A', 'B', 'C'])]).toEqual(['A and B', '3 regions']);
+  });
+  it('Kew’s two spellings of one life form are one tick', () => {
+    expect(lifeWordsOf('epiphytic or lithophytic subshrub')).toEqual(['epiphyte', 'lithophyte', 'subshrub']);
+    expect(ticksOf('epiphytic,epiphyte', 'life')).toEqual(['epiphyte']);
+  });
+  it('Norfolk Is. says what else it holds', () => { expect(TAKES_IN).toEqual({ NFK: 'Lord Howe Island' }); });
+  it('wet winters with frost are called so in the record too', () => {
+    const months = Array.from({ length: 12 }, (_, i) => { const cold = Math.cos((i / 12) * 2 * Math.PI); return { tmax: 15 - 12 * cold, tmin: 3 - 12 * cold, tmean: 9 - 12 * cold, precipMm: cold > 0.3 ? 100 : 5 }; });
+    const rows = JSON.stringify(cultivationSheet({ months, lat: 40 } as never));
+    expect(rows).toContain('reads wet winters'); expect(rows).not.toContain('reads a rainy season');
   });
 });

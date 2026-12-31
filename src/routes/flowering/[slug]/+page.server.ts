@@ -5,7 +5,7 @@ import { codeOf, regionBySlug, regionByFormerSlug, regionOf } from '$lib/browse/
 import { flowerFew, flowerHead, flowerSaid, monthOf, monthSlug } from '$lib/browse/flowering-page';
 import { flowersOf } from '$dossier/flowering-regions';
 import { flowersTable } from '$lib/server/find';
-import { KEWS_NAME_FOR } from '$lib/browse/place-names';
+import { KEWS_NAME_FOR, TAKES_IN } from '$lib/browse/place-names';
 import type { PageServerLoad } from './$types';
 
 /** /flowering/<region>?month=april (round 451): the plants native to one of Kew's regions recorded in flower there in a month; with none asked, this one (by UTC). */
@@ -20,7 +20,7 @@ export const load: PageServerLoad = async ({ params, url, platform, fetch, setHe
   setHeaders({ 'cache-control': 'private, max-age=60' });
   const month = given ?? new Date().getUTCMonth(), g = table?.regions[r.code] ?? { native: 0, enough: 0, rows: '' }, list = flowersOf(g, month);
   return {
-    read: !!table, region: r.label, nameFor: KEWS_NAME_FOR[r.code] ?? null, slug: r.slug, month, given: given !== null, head: flowerHead(r.label, month),
+    read: !!table, region: r.label, nameFor: KEWS_NAME_FOR[r.code] ?? null, takesIn: TAKES_IN[r.code] ?? null, slug: r.slug, month, given: given !== null, head: flowerHead(r.label, month),
     said: flowerSaid({ region: r.label, month, native: g.native, enough: g.enough, n: list.length }), few: list.length || g.enough ? flowerFew(g) : '',
     counts: Array.from({ length: 12 }, (_, m) => flowersOf(g, m).length),
     doi: table?.doi ?? '', made: table?.made ?? '',

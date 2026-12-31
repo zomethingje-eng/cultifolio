@@ -444,8 +444,9 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
       // since round 257 (OUTSIDE 99) no sentence names a growing season: the site says what the habitat is, never what the plant does (rule 3).
       // Counted from 1, where `monthNames` counts from 0: until round 407 each was named as the month after it.
       const frost = (turn: number) => monthNames(year.frozenMonths.map((x) => (x - 1 + turn) % 12).sort((a, b) => a - b));
-      s = `The rain rule reads a rainy season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, the cooler part of the year, with the mean nightly low below freezing in ${frost(0)}. ${hemi}`;
-      short = `Rain rule: a rainy season, ${forYou}, with mean nightly lows below freezing in ${bare ? monthThere(frost(by), frost(0)) : frost(by)}.`;
+      const named = year.grow === 'rainy' ? 'a rainy season' : 'wet winters'; // round 457: as the line under the heading says it, on 2,657 pages
+      s = `The rain rule reads ${named}: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, the cooler part of the year, with the mean nightly low below freezing in ${frost(0)}. ${hemi}`;
+      short = `Rain rule: ${named}, ${forYou}, with mean nightly lows below freezing in ${bare ? monthThere(frost(by), frost(0)) : frost(by)}.`;
       if (year.grow === 'rainy') s = s.replace(` ${hemi}`, ` ${why} ${hemi}`);
       lead = `${year.grow === 'rainy' ? 'A rainy season' : 'Wet winters: the rain comes'}${year.grow === 'rainy' ? ',' : ''} ${yours}, with nights below freezing.`;
       closed = `${year.grow === 'rainy' ? 'A rainy season' : 'Wet winters'}, ${once}, nights below freezing`;

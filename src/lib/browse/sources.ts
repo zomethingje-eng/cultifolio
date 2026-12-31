@@ -28,7 +28,7 @@ export const builtWords = (day: string | null | undefined): string | null => (da
  * night is CHELSA's (the habitat climate's monthly means), never merged with the record low (NASA POWER's).
  */
 export const NIGHT_SOURCE = "Coldest month's nights: the lowest of the habitat's twelve monthly mean nightly lows, from CHELSA V2.1's 1981–2010 monthly climate (Karger et al., CC0) at its wild records, as the species page's chart gives it.";
-export const GROUP_SOURCE = "Plant group: the reference's own list, taken for a species only where Kew's description of it agrees, or else Kew's own words where they name a group; a species with neither is in no group.";
+export const GROUP_SOURCE = "Plant group: the reference's own list, taken for a species only where Kew's description of it agrees, or else Kew's own words where they name a group; a species with neither is in no group. An orchid that Kew does not call an epiphyte or a lithophyte is in none.";
 /** Round 425 (Design's reply 30, the reviewer's reply 128): what the groups are; they were called care groups, which promised what the site does not give. */
 export const GROUP_WHAT = 'The groups growers sort plants into. None says what a plant needs.';
 export const LIFE_SOURCE = `Kew's life form: the words of Kew's own description of the species, from the World Checklist of Vascular Plants, file of ${long(KEW_DAY)}.`;

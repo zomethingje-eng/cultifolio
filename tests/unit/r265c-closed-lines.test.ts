@@ -68,7 +68,7 @@ describe('r265c closed lines', () => {
     expect(l.photos).toBe('12 photographs, each with its credit');
     expect(l.related).toBe('4 species with a similar habitat climate');
     expect(l.literature).toBe('30 works since the 1860s');
-    expect(nativeShort(['A', 'B', 'C', 'D'])).toBe('A, B +2');
+    expect(nativeShort(['A', 'B', 'C', 'D'])).toBe('4 regions');
   });
 });
 

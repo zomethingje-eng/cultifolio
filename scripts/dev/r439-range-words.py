@@ -271,6 +271,7 @@ if __name__=='__main__':
         'Habenaria pantlingiana': 'Kew names no part of central India, where the spot is; read 29 December 2026',
         'Hedera colchica': 'Kew: N. Türkiye; the spot is on the south coast; read 29 December 2026',
         'Heliconia pastazae': 'Kew: S. Colombia; the spot is in the north-east; read 29 December 2026',
+        'Lamprocapnos spectabilis': 'Kew: to N. Korea; the spot is in South Korea; read 31 December 2026',
         'Lagunaria patersonia': 'Kew: NE. New South Wales; the spot is in the south; read 29 December 2026',
         'Macrozamia lucida': 'Kew: NE. New South Wales; the spot is in the south; read 29 December 2026',
         'Mertensia viridis': 'Kew: N. Colorado; the spot is in the south; read 29 December 2026',
@@ -282,6 +283,7 @@ if __name__=='__main__':
         'Prestoea decurrens': 'Kew: W. Ecuador; the spot is in the east; read 29 December 2026',
         'Romulea clusiana': 'Kew: S. & SW. Spain; the spot is in the north-west; read 29 December 2026',
         'Roystonea princeps': 'Kew: SW. Jamaica; the spot is outside it, held from round 439; read 29 December 2026',
+        'Sedum morganianum': 'Kew names three states of Mexico and the spot is in none of them, nor are most of the open records; read 31 December 2026',
         'Sobralia powellii': 'Kew: NW. Ecuador; the spot is in the south-west; read 29 December 2026',
         'Utricularia alpina': 'Kew: N. Colombia; the spot is in the south-west; read 29 December 2026',
     }

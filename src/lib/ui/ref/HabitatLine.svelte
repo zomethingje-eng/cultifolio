@@ -222,7 +222,7 @@
   let last: K = 'cold';
   $effect(() => { if (open) last = open; });
   /** Round 457: the days and nights read like the air over open sea (`readsAsSea`); the widest month's gap is `six.air.gap.max`. */
-  const seaAir = $derived(!!six && landFraction != null && landFraction < SEA_AIR.land && six.air.gap.max < SEA_AIR.gapC ? seaAirWords(landFraction, units === 'us') : null);
+  const seaAir = $derived(!!six && six.air.gap.max < SEA_AIR.gapC ? seaAirWords(units === 'us') : null);
   /** The page's "not measured" and "not read" lines, each on its card on a wide screen and on the line under the tiles on a phone. */
   const nm = $derived.by(() => {
     if (!six) return {} as Partial<Record<K, string>>;

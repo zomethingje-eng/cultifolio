@@ -45,7 +45,7 @@
   <p class="note" id="fl-count">The number is of native plants with 10 or more flowering observations there.</p>
   {#each data.continents as a (a.label)}
     <section><h2 class="sec">{a.label}</h2>
-      <ul class="plain">{#each a.regions as r (r.slug)}<li><a href="/flowering/{r.slug}"><span>{r.label}{#if 'nameFor' in r}<span class="n">, Kew’s name for {r.nameFor}</span>{/if}</span></a> <span class="n">{fmt(r.enough)}</span></li>{/each}</ul></section>
+      <ul class="plain">{#each a.regions as r (r.slug)}<li><a href="/flowering/{r.slug}"><span>{r.label}{#if 'nameFor' in r}<span class="n">, Kew’s name for {r.nameFor}</span>{/if}{#if 'takesIn' in r}<span class="n">, which for Kew takes in {r.takesIn}</span>{/if}</span></a> <span class="n">{fmt(r.enough)}</span></li>{/each}</ul></section>
   {/each}
   <p class="note">A region with no such plant is not in the list: that is too few records, not no flowers.</p>
 {:else}<p class="lead" id="fl-unread">The flowering observations are not read just now.</p>{/if}
