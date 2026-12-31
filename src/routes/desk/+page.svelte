@@ -28,7 +28,7 @@
   import { onMount } from 'svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import { desk, deskPassphrase, keepDeskPassphrase } from '$lib/growers/client';
-  import { cardTitle, factsLine, mediumWords, causeWords, wordParts, ownWords, settingWords, kindTag, utcDay, basisChip, evidenceLine } from '$lib/growers/card';
+  import { aboutFacts, cardTitle, factsSaid, genusWords, guideRows, logSaid, plantsWords, stateChip, wordParts, utcDay, basisChip, evidenceLine } from '$lib/growers/card';
   import { TRUST_OFFER_AFTER } from '$lib/growers/limits';
   import { tick } from 'svelte';
   import { units } from '$lib/ui/units.svelte';
@@ -206,32 +206,34 @@
     {#if pp && pp.pages > 1}<p class="dpager small" id="desk-pager-{which}">{#if pp.page > 1}<button class="btn small" type="button" disabled={busy} onclick={() => goPage(which, pp.page - 1)}>‹ Previous</button>{/if} <span>Page {pp.page} of {pp.pages} · {pp.total.toLocaleString('en-GB')} in all</span> {#if pp.page < pp.pages}<button class="btn small" type="button" disabled={busy} onclick={() => goPage(which, pp.page + 1)}>Next ›</button>{/if}</p>{/if}
   {/snippet}
 
+  <!-- Round 458: a guide's words and rows as its card has them, whole, for the editor to read. -->
+  {#snippet reading(r: Report)}
+    {#if aboutFacts(r).length}<p class="small muted">{factsSaid(aboutFacts(r))}</p>{/if}
+    {#each wordParts(r) as p}{#if p.ask}<p class="small muted">{p.ask}:</p>{/if}<p class="dwords">{p.text}</p>{/each}
+    {#each guideRows(r, t) as x (x.k)}<p class="small muted">{x.label}{x.facts.length ? `: ${factsSaid(x.facts)}` : ''}{x.log.length ? `: ${logSaid(x.log)}` : ''}</p>{#if x.text}<p class="dwords">{x.text}</p>{/if}{/each}
+  {/snippet}
+
   {#snippet card(row: Row, flagged: boolean, i: number)}
     {@const r = row.doc}
     <article class="deskcard" class:loss={r?.kind === 'loss'} class:cur={i === cur} id="desk-{row.rid}" tabindex="-1" onfocusin={() => (cur = i)}>
       <div class="dhead">
-        <span class="pill" class:b={row.state === 'held' || flagged} class:a={row.state !== 'held' && !flagged}>{row.state === 'held' ? `Held: ${row.held ?? 'its words'}` : flagged ? `Flagged · ${row.flags.length + row.flagsOther}` : photoWaits(row) ? 'Photograph' : r ? kindTag(r) : 'Report'}</span>
-        <span class="faint small">{row.grower?.state === 'new' ? 'first report' : `from ${row.grower?.name ?? 'a grower'}`} · {ago(row.updated ?? row.posted)}</span>
+        <span class="pill" class:b={row.state === 'held' || flagged} class:a={row.state !== 'held' && !flagged}>{row.state === 'held' ? `Held: ${row.held ?? 'its words'}` : flagged ? `Flagged · ${row.flags.length + row.flagsOther}` : photoWaits(row) ? 'Photograph' : 'Guide'}</span>
+        <span class="faint small">{row.grower?.state === 'new' ? 'first guide' : `from ${row.grower?.name ?? 'a grower'}`} · {ago(row.updated ?? row.posted)}</span>
       </div>
-      {#if row.photo && photos[row.rid]}{@const objectUrl = photos[row.rid]}<img class="dphoto" src={objectUrl} alt="The photograph posted with this report" />{/if}
+      {#if row.photo && photos[row.rid]}{@const objectUrl = photos[row.rid]}<img class="dphoto" src={objectUrl} alt="The photograph posted with this guide" />{/if}
       {#if r}
         {@const ti = cardTitle(r)}
         <h3><i>{ti.name}</i>{ti.rest ? `, ${ti.rest}` : ''}</h3>
-        <p class="small"><b>{row.grower?.name ?? 'A grower'}</b>{row.grower?.state === 'new' ? ' · new grower' : ''} · {settingWords(r.setting)} · {r.hemisphere}ern hemisphere · <span class="dbasis">{basisChip(r)}</span></p>
-        {#if evidenceLine(r)}<p class="small muted">Their record: {evidenceLine(r)}</p>{/if}
+        <p class="small"><b>{row.grower?.name ?? 'A grower'}</b>{row.grower?.state === 'new' ? ' · new grower' : ''} · {stateChip(r)}{plantsWords(r) ? ` · ${plantsWords(r)}` : ''} · {r.hemisphere}ern hemisphere · <span class="dbasis">{basisChip(r)}</span></p>
+        {#if evidenceLine(r)}<p class="small muted">Their log: {evidenceLine(r)}</p>{/if}
         {#if row.grower?.sameName}<p class="small bad">This name reads as another accepted grower's.</p>{/if}
         {#if row.grower?.guideName}<p class="small bad">This name reads as a guide's author.</p>{/if}
-        {#if factsLine(r, t).length}<p class="small muted">{factsLine(r, t).join(' · ')}</p>{/if}
-        {#if mediumWords(r)}<p class="small muted">Medium: {mediumWords(r)}</p>{/if}
-        {#if causeWords(r)}<p class="small muted">Cause: {causeWords(r)}</p>{/if}
-        {#each wordParts(r) as p}{#if p.ask}<p class="small muted">{p.ask}:</p>{/if}<p class="dwords">{p.text}</p>{/each}
-        {#each ownWords(r) as p (p.ask)}<p class="small muted">{p.ask}: {p.text}</p>{/each}
+        {@render reading(r)}
+        {#if r.genusToo}<p class="small muted">{genusWords(r)}</p>{/if}
         {#if r.photo?.caption}<p class="small muted">Photograph: {r.photo.caption}</p>{/if}
         {#if row.was?.report}{@const w = row.was.report}
           <div class="dwas"><p class="small"><b>Before the change</b> of {row.updated ? utcDay(row.updated) : ''}, as posted on {utcDay(row.was.at)}:</p>
-            {#if factsLine(w, t).join(' · ') !== factsLine(r, t).join(' · ')}<p class="small muted">{factsLine(w, t).join(' · ')}</p>{/if}
-            {#if w.words !== r.words || w.wrong !== r.wrong}{#each wordParts(w) as p}<p class="dwords">{p.text}</p>{:else}<p class="dwords">(no words)</p>{/each}{:else if w.waterWords === r.waterWords && w.lightWords === r.lightWords}<p class="small faint">The words are the same.</p>{/if}
-            {#if w.waterWords !== r.waterWords || w.lightWords !== r.lightWords}{#each ownWords(w) as p (p.ask)}<p class="small muted">{p.ask}: {p.text}</p>{:else}<p class="small muted">(nothing said of the water or the light)</p>{/each}{/if}</div>
+            {#if JSON.stringify({ ...w, written: '' }) === JSON.stringify({ ...r, written: '' })}<p class="small faint">Nothing in it changed.</p>{:else}{@render reading(w)}{/if}</div>
         {/if}
       {:else}<p class="small muted">The document could not be read.</p>{/if}
       {#if row.state === 'held' && row.held}<p class="small muted">Held because its words contain {row.held}.</p>{/if}

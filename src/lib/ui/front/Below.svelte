@@ -70,26 +70,24 @@
 <section class="sec box growers" id="front-growers" aria-labelledby="front-growers-h">
   <div>
     <h2 id="front-growers-h">From growers</h2>
-    <p>{#if reports === 0}<b>Reports are just opening. None published yet.</b>{' '}{:else if reports}<b>{n(reports)} report{reports === 1 ? '' : 's'}</b> so far.{' '}{/if}A report is one grower's signed, dated account of one plant: the setting, what they measured, what changed. Losses count as much as successes. The site gives no care advice of its own.</p>
+    <p>{#if reports === 0}<b>Guides are just opening. None published yet.</b>{' '}{:else if reports}<b>{n(reports)} guide{reports === 1 ? '' : 's'}</b> so far.{' '}{/if}A guide is one grower's experience of growing a plant, signed and dated, with their tips. A plant that died counts as much as one that did not. The site gives no care advice of its own.</p>
     {#if card}
       <!-- The card's lines are worked out on the server by the growers' cards' rules (`frontCard`): no card code here. -->
       <article class="frontcard" class:loss={card.loss} id="report-{card.rid}" aria-labelledby="report-{card.rid}-h">
         <p class="fcwho"><a href="/growers/{card.grower.id}">{card.grower.name}</a> <span>{card.day}</span></p>
-        <p class="fckind">{card.kind}</p>
+        <p class="fckind">Guide</p>
         <h3 class="fctitle" id="report-{card.rid}-h"><i>{card.name}</i>{card.rest ? `, ${card.rest}` : ''}</h3>
         <p class="fcchips">{#each card.chips as x (x)}<span class="chip">{x}</span>{/each}</p>
         <p class="fcline">{card.where}</p>
-        {#if card.evidence}<p class="fcline"><b>From their record:</b> {card.evidence}</p>{/if}
-        {#if card.facts.length}<p class="fcline">{card.facts.join(' · ')}</p>{/if}
-        {#if card.medium}<p class="fcline"><b>Medium:</b> {card.medium}</p>{/if}
-        {#if card.cause}<p class="fcline"><b>What they think killed it:</b> {card.cause}</p>{/if}
-        {#each card.own as w (w.ask)}<p class="fcline"><b>{w.ask}:</b> {w.text}</p>{/each}
         {#if card.words}<p class="fcwords">{card.words}</p>{/if}
-        <p class="fcmore"><a class="hit" href="/growers/report/{card.rid}">Read the whole report ›</a></p>
+        {#each card.rows as x (x.label)}<p class="fcline"><b>{x.label}</b>{#each x.lines as l}<br />{l}{/each}</p>{/each}
+        {#if card.evidence}<p class="fcline"><b>From their log:</b> {card.evidence}</p>{/if}
+        {#if card.about}<p class="fcline">{card.about}</p>{/if}
+        <p class="fcmore"><a class="hit" href="/guides/{card.rid}">Read the whole guide ›</a></p>
       </article>
     {/if}
   </div>
-  <p class="acts">{#if reports}<a class="btn" href="/growers/reports">Read growers' reports</a>{/if}<a class="btn" href="/growers/write">{reports === 0 ? 'Write the first' : 'Write one'}</a></p>
+  <p class="acts">{#if reports}<a class="btn" href="/guides">Read growers' guides</a>{/if}<a class="btn" href="/guides/write">{reports === 0 ? 'Write the first' : 'Write one'}</a></p>
 </section>
 
 <section class="sec" id="front-how" aria-labelledby="front-how-h">
@@ -103,7 +101,7 @@
     </div>
     <p class="check"><b>Check it yourself:</b> <a href="/api/dossier/{today.key}" rel="nofollow" data-sveltekit-reload>This plant's data as JSON</a> <a href="https://github.com/zomethingje-eng/cultifolio/blob/main/src/lib/ui/ref/brief.ts" rel="noopener">The fixed sentence in the source code</a> <a href="/about/corrections">Corrections</a></p>
   {/if}
-  <p class="covers"><b>What this covers.</b> Every plant's page: its figures, its sentences and its photographs come from named sources, and the site generates none of it with AI. Growers' reports and your own notes are the exception: they are written by the people who sign them. The fixed sentences, filled in by rule, are in the open source code, for anyone to read. They were written once, with Claude, an AI coding agent, and hold no fact about any species. Pages that describe the site itself, like this one, are ordinary writing, some of it drafted with AI help.</p>
+  <p class="covers"><b>What this covers.</b> Every plant's page: its figures, its sentences and its photographs come from named sources, and the site generates none of it with AI. Growers' guides and your own notes are the exception: they are written by the people who sign them. The fixed sentences, filled in by rule, are in the open source code, for anyone to read. They were written once, with Claude, an AI coding agent, and hold no fact about any species. Pages that describe the site itself, like this one, are ordinary writing, some of it drafted with AI help.</p>
 
   <h3 class="made">How a figure is made</h3>
   <ol class="steps">

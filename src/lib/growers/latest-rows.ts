@@ -1,6 +1,6 @@
 /**
- * Growers, reading first (round 273; UX-5 5.2): a report as one row of "Latest reports": the species, a tag ("From their
- * record" or "From memory"), the grower's name, where it was grown, the day, and the report's opening line as written.
+ * Growers, reading first (round 273; UX-5 5.2): a guide as one row of "Latest guides": the species, a tag ("From their
+ * log" or "From memory"), the grower's name, where it was grown, the day, and the report's opening line as written.
  * Pure over a card as the registry hands it, so the words are tested apart from the page.
  */
 import type { Report } from './report';
@@ -19,7 +19,7 @@ export function openingLine(words: string | undefined | null, max = 160): string
   return m ? m[0] : `${line.slice(0, max - 3).replace(/\s+\S*$/, '')}…`;
 }
 
-/** Round 436: the reports of "Latest reports": the newest of each grower, the newest three of those; one grower's three filled it. */
+/** Round 436: the guides of "Latest guides": the newest of each grower, the newest three of those; one grower's three filled it. */
 export function latestThree<T extends { gid: string; posted: string; updated: string | null }>(reports: readonly T[]): T[] {
   const seen = new Set<string>();
   return sortItems(reports, 'newest').filter((r) => !seen.has(r.gid) && !!seen.add(r.gid)).slice(0, 3);
@@ -52,11 +52,11 @@ export function glanceLine(c: { rid: string; report: unknown; grower: { name: st
   const place = SETTINGS.find((s) => s.k === r.setting)?.label ?? r.setting;
   const lost = r.status.state === 'lost', m = r.status.ageMonths;
   // The years held and the years in the place are two answers, never joined for the grower (round 406).
-  const long = r.stoodMonths ? null : r.subject === 'batch' || lost ? heldWords(r) : m ? `held ${ageWords(m)}` : sinceWords(r);
-  const to = lost ? lostTo(r) : '', said = lost && long?.startsWith('lost');
-  const state = said ? null : stateChip(r).toLowerCase() + to;
+  const long = r.stoodMonths || lost ? null : r.subject === 'batch' ? heldWords(r) : m ? `held ${ageWords(m)}` : sinceWords(r);
+  // Round 458: "it died after 2 years, of cold"; one they no longer have is said so.
+  const to = lost ? lostTo(r) : '', state = stateChip(r).replace(/^[IT]/, (x) => x.toLowerCase()).replace(/^Alive/, 'alive') + to;
   const by = `${c.grower.name}${alone ? ", one grower's account" : ''}`;
-  return { rid: c.rid, what: [by, `${r.stoodMonths ? `${ageWords(r.stoodMonths)} ` : ''}${place}, ${r.hemisphere}ern hemisphere`, said ? long + to : long, state, basisChip(r).toLowerCase()].filter(Boolean).join(' · '), opening: openingLine(leadWords(r), 110) };
+  return { rid: c.rid, what: [by, `${r.stoodMonths ? `${ageWords(r.stoodMonths)} ` : ''}${place}, ${r.hemisphere}ern hemisphere`, long, state, basisChip(r).toLowerCase()].filter(Boolean).join(' · '), opening: openingLine(leadWords(r), 110) };
 }
 /**
  * The card's lines: `cardThree`, the first three in the records-first order, one a grower before anyone has a second, a loss among them.

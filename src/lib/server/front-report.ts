@@ -17,7 +17,7 @@
 import { lists, speciesCards } from './growers-read';
 import type { Card } from './growers-do';
 import type { Report } from '$lib/growers/report';
-import { cardTitle, kindTag, utcDay, basisChip, stateChip, settingWords, evidenceLine, factsLine, mediumWords, causeWords, cutWords, leadWords, ownWords } from '$lib/growers/card';
+import { aboutFacts, cardTitle, utcDay, basisChip, stateChip, evidenceBeside, factsSaid, guideRows, logSaid, plantsWords, cutWords, quoted, wordParts } from '$lib/growers/card';
 import { sortItems } from '$lib/growers/sort';
 import { FRONT_FROM } from '$lib/growers/limits';
 import type { Platform } from './dossiers';
@@ -43,7 +43,6 @@ export function firstReports(reports: ReadonlyArray<ListedReport>, growers: Read
  */
 export type FrontCard = {
   rid: string;
-  kind: string;
   loss: boolean;
   name: string;
   rest: string;
@@ -52,10 +51,9 @@ export type FrontCard = {
   chips: string[];
   where: string;
   evidence: string | null;
-  facts: string[];
-  medium: string | null;
-  cause: string | null;
-  own: Array<{ ask: string; text: string }>;
+  /** Round 458: the guide's labelled rows, each as the card's lines. */
+  rows: Array<{ label: string; lines: string[] }>;
+  about: string | null;
   words: string | null;
 };
 
@@ -64,21 +62,18 @@ export function frontCard(c: Card, temp: (c: number) => string): FrontCard {
   const t = cardTitle(r);
   return {
     rid: c.rid,
-    kind: kindTag(r),
     loss: r.kind === 'loss',
     name: t.name,
     rest: t.rest,
     grower: { id: c.grower.id, name: c.grower.name },
     day: utcDay(c.updated ?? c.posted),
-    chips: [basisChip(r), stateChip(r)],
+    chips: [stateChip(r)],
     // As the cards say it (ReportCard's line of where): the zone or class is the grower's statement of their site.
-    where: [settingWords(r.setting), `${r.hemisphere}ern hemisphere`, r.climate?.usda ? `their zone ${r.climate.usda}` : '', r.climate?.koppen ? `their climate ${r.climate.koppen} (Köppen)` : ''].filter(Boolean).join(' · '),
-    evidence: evidenceLine(r),
-    facts: factsLine(r, temp),
-    medium: mediumWords(r),
-    cause: causeWords(r),
-    own: ownWords(r),
-    words: leadWords(r) ? cutWords(leadWords(r)!).text : null
+    where: [plantsWords(r), `${r.hemisphere}ern hemisphere`, r.climate?.usda ? `their zone ${r.climate.usda}` : '', r.climate?.koppen ? `their climate ${r.climate.koppen} (Köppen)` : '', basisChip(r).toLowerCase()].filter(Boolean).join(' · '),
+    evidence: evidenceBeside(r),
+    rows: guideRows(r, temp).map((x) => ({ label: x.label, lines: [x.text ? quoted(cutWords(x.text).text) : '', x.facts.length ? factsSaid(x.facts) : '', x.log.length ? logSaid(x.log) : ''].filter(Boolean) })),
+    about: aboutFacts(r).length ? factsSaid(aboutFacts(r)) : null,
+    words: wordParts(r)[0] ? quoted(cutWords(wordParts(r)[0].text).text) : null
   };
 }
 
