@@ -42,6 +42,7 @@ describe('r454b: a page whose photograph is from a paper', () => {
       await cred.waitFor();
       expect((await cred.innerText()).replace(/\s+/g, ' ')).toContain(line);
       expect(await cred.getAttribute('href')).toBe('https://doi.org/10.1000/x');
+      expect(await p.locator('.hero img').getAttribute('alt'), 'read on from "photograph" (round 456)').toContain(by ? '; photograph Q. Li, ' : '; photograph from a paper by Chen');
       expect(await p.locator('.hero img').getAttribute('src')).toBe('https://img.cultifolio.com/paper/PMC1-f2-b/900.jpg');
       expect(await p.locator('.hero img').evaluate((e) => getComputedStyle(e).objectFit), 'whole').toBe('contain');
       await p.locator('.hero a.phlink').click();

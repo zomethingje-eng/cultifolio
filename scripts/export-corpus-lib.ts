@@ -29,8 +29,8 @@ interface IndexRow {
 
 export interface Corpus {
   index: IndexRow[];
-  /** page id → dossier JSON as built (kept as parsed objects; written back verbatim) */
-  dossiers: Map<string, Record<string, unknown>>;
+  /** page id → dossier JSON as built (written back verbatim); a Map, or anything that reads one as it is asked (round 456) */
+  dossiers: { get(key: string): Record<string, unknown> | undefined };
   /** report.txt from the build, if present */
   report?: string;
 }
@@ -78,8 +78,9 @@ export function derivedTermsFrom(licence: string | undefined, answer: string | u
   return { licence, answer };
 }
 
-export function buildBundle(c: Corpus, opts: { version: string; homepage: string; repo: string; today?: string; derived?: DerivedTerms | null }): Bundle {
+export function buildBundle(c: Corpus, opts: { version: string; homepage: string; repo: string; today?: string; derived?: DerivedTerms | null; /** Round 456: takes each species file as it is made, and `files` holds the others alone. */ each?: (name: string, text: string) => void }): Bundle {
   const files: Record<string, string> = {};
+  const each = opts.each ?? ((name: string, text: string) => { files[name] = text; });
   const today = opts.today ?? new Date().toISOString().slice(0, 10);
   const rows = [...c.index].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -97,7 +98,7 @@ export function buildBundle(c: Corpus, opts: { version: string; homepage: string
     // Round 439: a name the names rule leaves out is not in the quotation here either.
     const q = (d as { summary?: { text: string } }).summary;
     if (q?.text) (d as { summary?: object }).summary = { ...q, text: quoteNames(q.text).text };
-    files[`species/${r.slug}.json`] = JSON.stringify(d);
+    each(`species/${r.slug}.json`, JSON.stringify(d));
     const built = get<string>(d, 'built');
     if (built) builds.push(built);
     type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number };
@@ -218,7 +219,7 @@ The bundle carries data from the sources below unchanged or lightly reshaped. Ea
 | \`climate.place\` | Natural Earth | Public domain |
 | \`climate.extremes\` | NASA POWER daily data | Public domain (United States Government) |
 | \`summary.text\` | Wikipedia, the article named in \`summary.url\` | CC BY-SA 4.0. Reuse of the text carries share-alike. Delete the \`summary\` field for a bundle free of it. |
-| \`photos\` (URL, credit, licence; no image files) | iNaturalist, GBIF and Wikimedia Commons, per photo | The licence named on each record: CC0, public domain (\`pd\`, not a CC0 waiver), CC BY or CC BY-SA. The image itself is the photographer's and is not redistributed here. |
+| \`photos\` (URL, credit, licence; no image files) | iNaturalist, GBIF, Wikimedia Commons and open-access papers, per photo; \`paper\` names the paper and the figure a picture is from | The licence named on each record: CC0, public domain (\`pd\`, not a CC0 waiver), CC BY or CC BY-SA. The image itself is the photographer's and is not redistributed here. |
 | \`literature\`, \`literatureCounts\` | OpenAlex | CC0 1.0 |
 | \`risk\` (a model's prediction, never an assessment) | Bachman et al. 2024, Royal Botanic Gardens, Kew, on Zenodo (https://doi.org/10.5281/zenodo.10605228) | CC BY 4.0 |
 | \`cites\` | The CITES Appendices, transcribed by hand; \`cites.validFrom\` gives their day | The Convention's text; no Species+ data |

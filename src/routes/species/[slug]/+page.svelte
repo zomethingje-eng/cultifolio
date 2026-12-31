@@ -51,7 +51,7 @@
   import { trustHtml } from '$lib/ui/ref/trust-words';
   import { VIEW_KEY, foldsHere, fullView, openedSections, startsOpen } from '$lib/ui/ref/fold-rule';
   import { usdaRead, meanOfLows } from '$dossier/hardiness';
-  import { commonOf, speciesTitle, speciesDescription, climateOnlyDescription, noClimateDescription, brandTitle, tileCredit, detailSentence, creditParts, groupLine, OG_ALT, shownAttribution } from '$lib/ui/ref/head';
+  import { commonOf, speciesTitle, speciesDescription, climateOnlyDescription, noClimateDescription, brandTitle, tileCredit, detailSentence, creditParts, groupLine, OG_ALT, photoAlt } from '$lib/ui/ref/head';
   import { plantHref } from '$lib/db/links';
   import NotChecked from '$lib/ui/NotChecked.svelte';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
@@ -329,7 +329,7 @@
   // CHELSA, Kew's own words with WCVP, the records with GBIF; a page with a climate and no cold nights its rain and months.
   const desc = $derived((d.climate.status === 'ok' ? (briefIn.extremes ? briefDescription(briefIn, u) : climateOnlyDescription(headIn, u)) : noClimateDescription(headIn)) ?? speciesDescription(headIn, u));
   /** The photograph's own words for a screen reader: the species and the credit (round sixty; a11y 12). */
-  const heroAlt = $derived(hero ? `${d.name.scientific}${hero.place ? `, ${hero.place}` : ''}; photograph ${shownAttribution(hero)}` : '');
+  const heroAlt = $derived(hero ? `${d.name.scientific}${hero.place ? `, ${hero.place}` : ''}; ${photoAlt(hero)}` : '');
   /**
    * Round 188 (the review hand-off's 73.9): the structured data says what the page says, linked: the Taxon with its genus and
    * family as parents, its older names, every identifier the page holds (GBIF's key and Kew's IPNI number), the registers it

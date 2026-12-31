@@ -279,6 +279,12 @@ export function shownAttribution(p: { attribution: string }): string {
 /** A credit that names a paper and no photographer (round 454): never after "Photo:", which would call its authors that. */
 const NO_ONE_NAMED = /^From a paper by /;
 
+/** A lead photograph's text for a screen reader: whose it is, read on from "photograph" (round 456, the reviewer's: "photograph From a paper by …"). */
+export function photoAlt(p: { attribution: string }): string {
+  const a = shownAttribution(p);
+  return `photograph ${NO_ONE_NAMED.test(a) ? `f${a.slice(1)}` : a}`;
+}
+
 /** A tile's credit line: the author and licence where the tile has them, else the source it came from, else nothing. */
 export function tileCredit(t: { credit?: string | null; thumb?: string | null }): string | null {
   // The index's credit, licence first (`tileCreditOf`; round sixty-three). One that is a licence alone, as an index built

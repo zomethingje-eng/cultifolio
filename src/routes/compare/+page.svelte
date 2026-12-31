@@ -24,7 +24,7 @@
   import { searchCatalogue } from '$lib/ui/index.svelte';
   import { units } from '$lib/ui/units.svelte';
   import { temp, rain, ruleRain, ruleDeltaT } from '$core/units';
-  import { photoCredit, detailSentence, shownAttribution } from '$lib/ui/ref/head';
+  import { photoCredit, detailSentence, photoAlt } from '$lib/ui/ref/head';
   import { heroOf } from '$dossier/dedupe';
   import { unitName } from '$core/region-names';
   import { climateDetail } from '$lib/ui/ref/upstream';
@@ -357,7 +357,7 @@
       {#each cols as c, ci (c.d.key)}
         <div class="cell" role="columnheader">
           <!-- A photograph that failed, or none on file, is said in the box with the name, as the tiles say it, never a blank slab (the merge, round eighty-five; review-w W11). -->
-          <div class="hero">{#if c.hero && shownImg[c.d.key] !== 'fail'}<img src={phoneImgUrl(c.hero.thumb ?? c.hero.url)} alt="{c.d.name.scientific}; photograph {shownAttribution(c.hero)}" loading="eager" fetchpriority={ci === 0 ? 'high' : undefined} class:ready={shownImg[c.d.key] === 'ok'} use:loaded={String(c.d.key)} />{:else}<Placeholder name={c.d.name.scientific} family={c.d.name.family ?? ''} caption={c.hero ? 'photograph did not load' : 'no open photograph on file'} />{/if}</div>
+          <div class="hero">{#if c.hero && shownImg[c.d.key] !== 'fail'}<img src={phoneImgUrl(c.hero.thumb ?? c.hero.url)} alt="{c.d.name.scientific}; {photoAlt(c.hero)}" loading="eager" fetchpriority={ci === 0 ? 'high' : undefined} class:ready={shownImg[c.d.key] === 'ok'} use:loaded={String(c.d.key)} />{:else}<Placeholder name={c.d.name.scientific} family={c.d.name.family ?? ''} caption={c.hero ? 'photograph did not load' : 'no open photograph on file'} />{/if}</div>
           <!-- Round 318 (the audit's second pass; r67v V10's class, mended by round 309 on the front page): a photograph that
                fails after the first paint keeps its credit's room, hidden and kept from a screen reader and the keyboard, so
                the rows under it no longer rise (23 px at 1280, 41 at 390). -->

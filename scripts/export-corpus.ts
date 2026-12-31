@@ -9,8 +9,8 @@
  * s/v<N>/<key>.json), writes one zip. Nothing is fetched.
  */
 import { DOSSIER_V } from '../src/lib/dossier/schema';
-import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
-import { zipSync, strToU8 } from 'fflate';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { zipTo } from './zip-out';
 import { buildBundle, derivedTermsFrom, type Corpus } from './export-corpus-lib';
 
 const args = process.argv.slice(2);
@@ -38,20 +38,25 @@ if (!existsSync(`${idxDir}/index.json`)) {
   console.error(`No index.json under ${dir} (looked in ${dir}/s/v${DOSSIER_V} and ${dir}). Build a corpus first: npm run dossier -- names.txt --grid climate`);
   process.exit(1);
 }
-const corpus: Corpus = { index: JSON.parse(readFileSync(`${idxDir}/index.json`, 'utf8')), dossiers: new Map() };
-if (existsSync(`${idxDir}/report.txt`)) corpus.report = readFileSync(`${idxDir}/report.txt`, 'utf8');
 const sDir = existsSync(`${dir}/s/v${DOSSIER_V}`) ? `${dir}/s/v${DOSSIER_V}` : dir;
-for (const f of readdirSync(sDir)) {
-  // A dossier is stored under its page's id (round seventy-eight): `k<plant_name_id>.json` or `g<GBIF key>.json`.
-  const m = /^([kg][1-9][0-9]*)\.json$/.exec(f);
-  if (m) corpus.dossiers.set(m[1], JSON.parse(readFileSync(`${sDir}/${f}`, 'utf8')));
-}
+// Round 456: a species is read as its turn comes and written at once. Held together, 78,236 of them passed 9 GB and the export stopped.
+// A dossier is stored under its page's id (round seventy-eight): `k<plant_name_id>.json` or `g<GBIF key>.json`.
+const there = new Set(readdirSync(sDir).filter((f) => /^[kg][1-9][0-9]*\.json$/.test(f)));
+const corpus: Corpus = {
+  index: JSON.parse(readFileSync(`${idxDir}/index.json`, 'utf8')),
+  dossiers: { get: (key) => (there.has(`${key}.json`) ? JSON.parse(readFileSync(`${sDir}/${key}.json`, 'utf8')) : undefined) }
+};
+if (existsSync(`${idxDir}/report.txt`)) corpus.report = readFileSync(`${idxDir}/report.txt`, 'utf8');
 
-const b = buildBundle(corpus, { version, homepage, repo, today, derived });
-const zipped = zipSync(
-  Object.fromEntries(Object.entries(b.files).map(([k, v]) => [k, strToU8(v)])),
-  { level: 6 }
-);
-writeFileSync(out, zipped);
-console.log(`${b.species} species (${b.withClimate} with climate) → ${out} (${(zipped.length / 1048576).toFixed(1)} MB)`);
+const zip = zipTo(out, today);
+const b = buildBundle(corpus, { version, homepage, repo, today, derived, each: zip.put });
+for (const [name, text] of Object.entries(b.files)) zip.put(name, text);
+const { files, bytes } = zip.end();
+// The read-me counts the index's species: a page the index lists and no file holds is an unfinished corpus, not a copy to publish.
+const held = files - Object.keys(b.files).length;
+if (held !== b.species) {
+  console.error(`export: the index lists ${b.species} species and ${held} have a file. Do not publish ${out}.`);
+  process.exit(1);
+}
+console.log(`${b.species} species (${b.withClimate} with climate) → ${out} (${files} files, ${bytes} bytes, ${(bytes / 1048576).toFixed(1)} MB)`);
 console.log(derived ? `export: the derived figures under ${derived.licence}, by ${derived.answer}` : "export: no licence stated for the derived figures (the owner's answer is not in the repository: docs/DEPOSIT.md)");
