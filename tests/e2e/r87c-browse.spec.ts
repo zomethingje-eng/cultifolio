@@ -24,7 +24,6 @@ test('r87c 1: every count beside a family is what ticking it gives (each count i
   const rows = page.locator('#bv-rail section:has(#bv-family) li label');
   const n = await rows.count();
   expect(n).toBeGreaterThan(1);
-  const length = await page.evaluate(() => history.length);
   for (let i = 0; i < n; i++) {
     const label = rows.nth(i);
     const name = (await label.locator('.lab').innerText()).trim();
@@ -35,10 +34,11 @@ test('r87c 1: every count beside a family is what ticking it gives (each count i
     await page.goto('/browse'); await ready(page);
     if (await page.locator('.phonebar .filters').isVisible()) await page.locator('.phonebar .filters').click();
   }
-  // A tick replaces the address: Back leaves the view, not the tick.
+  // A tick replaces the address: Back leaves the view, not the tick. Read just before it (round 455): on a phone the open sheet has a step of its own.
+  const length = await page.evaluate(() => history.length);
   await page.locator('#bv-rail input[name="climate"]').check();
   await expect(page).toHaveURL(/climate=1/);
-  expect(await page.evaluate(() => history.length)).toBeLessThanOrEqual(length + n + 2);
+  expect(await page.evaluate(() => history.length)).toBe(length);
 });
 
 test('r87c 2: a continent opened and ticked, its parts then ticked with it; a region\'s "+N" is what it adds', async ({ page }) => {

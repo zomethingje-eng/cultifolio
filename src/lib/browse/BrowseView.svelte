@@ -81,6 +81,16 @@
   const kindFilters = $derived(view.rail.habitat.filter((h) => h.key === 'group' || h.key === 'life'));
   const nightHeld = $derived(view.rail.habitat.some((h) => h.key === 'night' && !h.absent));
   const count = (l: { n?: number; plus?: boolean }) => (l.n === undefined ? '' : `${l.plus ? '+' : ''}${fmt(l.n)}`);
+  /** The count's row as drawn, for the list's heads that stand under it (round 455). */
+  let countH = $state(0);
+  let headEl = $state<HTMLElement | null>(null);
+  $effect(() => {
+    const el = headEl;
+    if (!el) return;
+    const seen = new ResizeObserver(() => requestAnimationFrame(() => (countH = el.offsetHeight)));
+    seen.observe(el);
+    return () => seen.disconnect();
+  });
   let railOpen = $state(false);
   /** Under 900 px, where the filters open as a sheet; a window widened past it closes the sheet. */
   let narrow = $state(false);
@@ -117,7 +127,8 @@
     const href = el?.dataset?.href;
     if (!href) return;
     e.preventDefault();
-    void underLayers(() => goto(href, { replaceState: true, noScroll: true, keepFocus: true }));
+    // A ticked genus moves up its list, and a box moved in the page loses the keyboard's place: given back to it (round 455).
+    void underLayers(() => goto(href, { replaceState: true, noScroll: true, keepFocus: true })).then(() => { if (el.isConnected && [document.body, document.getElementById('main')].includes(document.activeElement as HTMLElement)) el.focus({ preventScroll: true }); });
   }
   async function share(e: MouseEvent) {
     const url = new URL(view.shareHref, location.href).href;
@@ -257,8 +268,10 @@
     </Sheet>
   {:else}{@render rail()}{/if}
 
-  <div class="main">
-    <div class="head" class:said={!heading}>
+  <!-- Round 455 (the owner, 31 December 2026): beside the filters the count stays in view at the top of its column, so a box ticked far down
+       says what it gave. The column is as tall as the filters for it, and the wide list's own heads stand under it. -->
+  <div class="main" style:--count-h={countH ? `${countH}px` : undefined}>
+    <div class="head" class:said={!heading} bind:this={headEl}>
       {#if heading}<h1 class="count"><span class="num">{fmt(view.total)}</span> species</h1>{:else}<h2 class="count" tabindex="-1"><span class="num">{fmt(view.total)}</span> species</h2>{/if}
       <p class="title">{view.title}</p>
     </div>
@@ -433,6 +446,10 @@
   .wide { margin: 10px 0 0; font-size: var(--fs-ui); color: var(--ink2); }
   .first { margin: 0 0 8px; font-size: var(--fs-sm); color: var(--ink2); }
   @media (min-width: 900px) { .first.rows { display: none; } }
+  @media screen and (min-width: 900px) and (min-height: 500px) {
+    .main { align-self: stretch; --held: var(--count-h, 46px); }
+    .head { position: sticky; top: var(--bar-h, 0px); z-index: 4; background: var(--bg); padding-top: 6px; margin-top: -6px; }
+  }
   .tools { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 12px 0; font-size: var(--fs-ui); }
   .views { display: flex; border: 1px solid var(--edge, var(--field-edge)); border-radius: var(--r-ctl); overflow: hidden; }
   .views a { padding: 3px 12px; }
@@ -472,7 +489,7 @@
   .meta { color: var(--mut, var(--ink3)); }
   .cred { display: block; font-size: var(--fs-sm); color: var(--mut, var(--ink3)); margin-top: 2px; }
   .list { width: 100%; border-collapse: collapse; font-size: var(--fs-ui); }
-  .list thead th { position: sticky; top: var(--bar-h, 0px); background: var(--bg); text-align: left; font-size: var(--fs-sm); font-weight: 500; color: var(--mut, var(--ink3)); border-bottom: 1px solid var(--ink); padding: 6px 8px 6px 0; }
+  .list thead th { position: sticky; top: calc(var(--bar-h, 0px) + var(--held, 0px)); background: var(--bg); text-align: left; font-size: var(--fs-sm); font-weight: 500; color: var(--mut, var(--ink3)); border-bottom: 1px solid var(--ink); padding: 6px 8px 6px 0; }
   .list td, .list tbody th { border-bottom: 1px solid var(--rule2, var(--rule)); padding: 7px 8px 7px 0; vertical-align: top; text-align: left; font-weight: 400; }
   .list .com { display: block; }
   .list .run { display: none; } /* the phone's lines; the cells say it here */

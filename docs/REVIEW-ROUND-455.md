@@ -14,11 +14,14 @@
 **Found while mending.**
 - A filter ticked in the filter sheet changes the page's address, and Back then took the tick away with the sheet. The change is made on the page's own step, under the sheet (`underLayers`), so Back closes the sheet and keeps it.
 - A chip pressed by keyboard stopped with its section low on the screen, on every species page: the rule that keeps focus clear of the bars cut the slow scroll short. By keyboard it goes at once. This was also the report's wrong chip after "Related" is folded: the section stood low on the screen, and the chip marked was that of the section at the top.
+- A genus ticked by keyboard moves up its list, and the keyboard's place was lost with the move. It stays on the box.
 - A link in a sheet ended at the page's top in Safari's engine once the sheet had a step of its own. The app makes that step itself now.
+
+**The count beside the filters** (the owner, 31 December 2026: the filters stay where they are). On a wide page a box ticked far down the filters left a short result out of sight above. The count ("4 species") now stays at the top of its column, under the bar, and the wide list's column heads stand under it. Phones have it on the sheet's button already.
 
 **Left as it is.**
 - The menu kept its place in every engine, so nothing of it was changed.
 - The report's earlier note on the search box's Cancel was dropped by its writer. It was the test tool's own scroll.
 - Focus given back to a link that stands under the bar still moves the page, so that the link can be seen (round 59).
 
-**Tests.** r455a, browser, eleven in three engines: 1 to 5 and 7 to 11 FAILED on 0f03ea2f. r411b 6 looks for the quiet line or the heading, whichever is drawn, since the address is now the section's own.
+**Tests.** r455b, browser, the count: FAILED on 0f03ea2f in both views. r455a, browser, eleven in three engines: 1 to 5 and 7 to 11 FAILED on 0f03ea2f. r411b 6 looks for the quiet line or the heading, whichever is drawn, since the address is now the section's own. r87c 1 reads the browser's steps just before a tick and just after: an open sheet has one of its own.

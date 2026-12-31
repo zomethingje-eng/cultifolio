@@ -123,7 +123,8 @@ export const ROUNDS: readonly Round[] = [
     lines: [
       'The page behind an open sheet stays where it is, and Back closes the sheet and leaves the page there. Filters already ticked are kept.',
       'On a phone, "From growers" and "Cultivation" in the row of sections lead somewhere on every species page.',
-      'Compare keeps each row\'s name in sight when three plants are swiped sideways.'
+      'Compare keeps each row\'s name in sight when three plants are swiped sideways.',
+      'Beside the filters, on a wide screen, the number of species stays in view as you scroll and tick.'
     ],
     figures: 'No figure changed.'
   },
