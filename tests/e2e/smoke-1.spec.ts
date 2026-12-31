@@ -8,7 +8,7 @@ import { smokeSetup, ready, addPlant, year, more, syncRun, openFold } from './he
 import { addAndWait } from './helpers/added';
 import { NO_STATE } from './helpers/folds';
 
-import { openRow } from './helpers/record';
+import { openRow, pickKind } from './helpers/record';
 import { menuGroup } from './helpers/menu';
 smokeSetup();
 
@@ -145,7 +145,7 @@ test('add a plant, record an event, survive a reload', async ({ page }) => {
   await expect(page.locator('h1')).toContainText('Copiapoa cinerea');
   await expect(page.locator('.fnchip', { hasText: 'KK 1462' })).toBeVisible();
   await page.getByRole('button', { name: 'Record…' }).click(); // round 125: the kinds are Record…'s grid
-  await page.locator('#ev-kinds input[value="treat"]').check();
+  await pickKind(page, 'treat');
   await page.fill('#ev-used', 'Safari 20SG drench');
   await page.getByRole('button', { name: 'Record', exact: true }).click();
   await expect(page.locator('.tlrow', { hasText: 'Treated' })).toContainText('Safari 20SG drench');

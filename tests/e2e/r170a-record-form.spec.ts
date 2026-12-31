@@ -36,6 +36,7 @@ for (const width of [390, 1440]) {
     await seed(page);
     await page.goto('/plants/p1'); await ready(page);
     await page.getByRole('button', { name: 'Record…' }).click();
+    await page.locator('#ev-more').click(); // round 457: six kinds, then the rest
     const kinds = page.locator('#ev-kinds .evk');
     await expect(kinds).toHaveCount(16);
     const out = await kinds.evaluateAll((ls) => ls.map((l) => {
@@ -63,6 +64,8 @@ test('r170a 2: the kinds are one group of sixteen radios with one chosen, and ar
   await page.goto('/plants/p1'); await ready(page);
   await page.getByRole('button', { name: 'Record…' }).click();
   const group = page.getByRole('group', { name: 'What to record' });
+  await expect(group.getByRole('radio')).toHaveCount(6); // round 457
+  await group.getByRole('button', { name: 'More…' }).click();
   await expect(group.getByRole('radio')).toHaveCount(16);
   await expect(group.getByRole('radio', { checked: true })).toHaveCount(1);
   const first = group.getByRole('radio', { checked: true });

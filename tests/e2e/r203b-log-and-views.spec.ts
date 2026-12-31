@@ -14,7 +14,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { addAndWait } from './helpers/added';
 
-import { openRow } from './helpers/record';
+import { openRow, pickKind } from './helpers/record';
 test.use({ serviceWorkers: 'block' });
 
 const dayBefore = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -26,7 +26,7 @@ async function addPlant(page: Page, species: string): Promise<string> {
 }
 async function record(page: Page, kind: string, d: string, fill?: () => Promise<void>) {
   await page.getByRole('button', { name: 'Record…' }).click();
-  await page.locator(`#ev-kinds input[value="${kind}"]`).check();
+  await pickKind(page, kind);
   await page.fill('#ev-date', d);
   if (fill) await fill();
   await page.getByRole('button', { name: 'Record', exact: true }).click();

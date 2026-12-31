@@ -19,9 +19,13 @@
   import { toast } from '$lib/ui/toast.svelte';
   import { focusNext } from '$lib/ui/focus';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
-  import { archivePlants, undoArchive, recordOnPlants, setOnPlants, undoSet, holding, clearedOf, BULK_KINDS, type Archived, type BulkField, type BulkKind, type SetStore } from '$lib/ui/grow/select-actions';
+  import { archivePlants, undoArchive, recordOnPlants, repotPlants, undoRepot, setOnPlants, undoSet, holding, clearedOf, BULK_KINDS, type Archived, type BulkField, type BulkKind, type SetStore } from '$lib/ui/grow/select-actions';
   import { EVENT_LABEL, PROVENANCES, PROV_LABEL } from '$lib/db/types';
   import { OWN_VALUE_MAX } from '$core/own-fields';
+  import { emptyMedium, isSet as mediumSet, problem as mediumProblem, type Medium } from '$core/medium';
+  import { inToMm, numberOrNull } from '$core/units';
+  import { prefs } from '$lib/ui/prefs.svelte';
+  import { rememberMedium } from '$lib/ui/grow/last-medium';
   /**
    * `start`: open in select mode, as `/plants?place=<id>&select=1` asks (round sixty-one; the grower review, 7). Read as it
    * changes, not once at mount: the page reads the address in its own onMount, after this one's, so a "Select these"
@@ -50,6 +54,12 @@
   let recDate = $state(localDate());
   let recNote = $state('');
   let recUsed = $state('');
+  /** Round 457: a repotting's pot and mix, once for every ticked plant. The mix stays each plant's own until the box is unticked, as on a plant's page. */
+  let recPot = $state<string | number | null>('');
+  let recSame = $state(true);
+  let recMed = $state<Medium>(emptyMedium());
+  let recWhy = $state('');
+  const lu = $derived(prefs.lengthUnits);
   let setting = $state(false);
   let setField = $state<BulkField>('sourceFrom');
   let setValue = $state('');
@@ -60,14 +70,26 @@
   const setName = $derived(setFields.find((f) => f.key === setField)?.name ?? 'Source');
   const inSentence = $derived(setField === 'sourceFrom' || setField === 'provenance' ? `the ${setName.toLowerCase()}` : `“${setName}”`);
   const setStore: SetStore = { accession: (id) => collection.accession(id) as unknown as Record<string, unknown> | undefined, putWith: (k, id, f, e, a = []) => { const all = [{ kind: k, id, fields: f }, ...a]; const ids = new Set(all.map((x) => x.id)); const shared = all.flatMap((x) => collection.sharedWith(x.id, x.fields)).filter((x) => !ids.has(x.id) && (ids.add(x.id), true)); return collection.putWith(k, id, f, e, [...a, ...shared]); } }; // the provenance and the source are the accession's: its other plants take them too, as Edit writes them
-  async function openRecord() { if (busy || !chosen.length) return; recording = true; recDate = localDate(); await focusNext('#sel-rec-kind'); }
-  async function closeRecord() { recording = false; recNote = ''; recUsed = ''; await focusNext('#sel-record'); }
+  async function openRecord() { if (busy || !chosen.length) return; recording = true; recWhy = ''; recDate = localDate(); await focusNext('#sel-rec-kind'); }
+  async function closeRecord() { recording = false; recNote = ''; recUsed = ''; recPot = ''; recSame = true; recMed = emptyMedium(); recWhy = ''; await focusNext('#sel-record'); }
   async function recordChosen() {
     if (busy) return;
     const list = chosen.filter((a) => a.status !== 'dead');
-    if (!list.length || !/^\d{4}-\d{2}-\d{2}$/.test(recDate)) return;
+    // The same checks as one plant's own form (round 457): a day, a day gone by, a pot that is one, a mix that holds together, and words in a note.
+    const pot = recKind === 'repot' ? numberOrNull(recPot) : null, med = recKind === 'repot' && !recSame && mediumSet(recMed) ? ($state.snapshot(recMed) as Medium) : null;
+    const [why, at] = !list.length ? ['None of the ticked plants is held now.', '#sel-rec-kind'] : !/^\d{4}-\d{2}-\d{2}$/.test(recDate) ? ['Give the entry a date.', '#sel-rec-date'] : recDate > localDate() ? [`${recDate} is in the future.`, '#sel-rec-date']
+      : recKind === 'note' && !recNote.trim() ? ['Type the note first: it has no words yet.', '#sel-rec-note'] : pot != null && pot <= 0 ? [`A pot of ${pot} ${lu} is no pot; leave the size blank if it was not measured.`, '#sel-rec-pot'] : med && mediumProblem(med) ? [mediumProblem(med)!.text, '#sel-rec-med input'] : ['', ''];
+    recWhy = why;
+    if (why) { await focusNext(at); return; }
     busy = true;
     try {
+      if (recKind === 'repot') {
+        const done = await repotPlants(collection, list.map((a) => a.id), { d: recDate, note: recNote, potMm: pot == null ? null : lu === 'in' ? Math.round(inToMm(pot) * 10) / 10 : pot, medium: med });
+        if (med) rememberMedium(accNo(list[0]), med);
+        await closeRecord();
+        show(`Repotted recorded on ${done.length} ${done.length === 1 ? 'plant' : 'plants'}.`, 8000, { label: 'Undo', run: () => { void undoRepot(collection, done).then((n) => show(n ? `Undone: the lines are removed${med ? ', and each medium is as it was' : ''}.` : 'Nothing to undo: the lines have been removed since.'), (e) => show(`Not undone: ${e instanceof Error ? e.message : String(e)}.`)); } });
+        return;
+      }
       const ids = await recordOnPlants(collection, list.map((a) => a.id), { t: recKind, d: recDate, note: recNote, used: recUsed });
       await closeRecord();
       show(`${EVENT_LABEL[recKind]} recorded on ${ids.length} ${ids.length === 1 ? 'plant' : 'plants'}.`, 8000, { label: 'Undo', run: () => { void collection.removeEvents(ids).then(() => show('Undone: the lines are removed.')); } });
@@ -345,11 +367,17 @@
     {:else if recording}
       <div class="moveto" role="group" aria-labelledby="sel-rec-h">
         <p class="movelab" id="sel-rec-h">Record on {chosen.length} {chosen.length === 1 ? 'plant' : 'plants'}</p>
-        <label class="small">What <select id="sel-rec-kind" bind:value={recKind}>{#each BULK_KINDS as k (k)}<option value={k}>{EVENT_LABEL[k]}</option>{/each}</select></label>
-        <label class="small">Day <input id="sel-rec-date" type="date" bind:value={recDate} max={localDate()} /></label>
+        <label class="small">What <select id="sel-rec-kind" bind:value={recKind} onchange={() => (recWhy = '')}>{#each BULK_KINDS as k (k)}<option value={k}>{EVENT_LABEL[k]}</option>{/each}</select></label>
+        <label class="small">Day <input id="sel-rec-date" type="date" bind:value={recDate} max={localDate()} oninput={() => (recWhy = '')} /></label>
         {#if recKind === 'treat'}<label class="small">Product <input id="sel-rec-used" type="text" maxlength="200" bind:value={recUsed} /></label>{/if}
-        <label class="small">Note <input id="sel-rec-note" type="text" maxlength="2000" bind:value={recNote} /></label>
+        {#if recKind === 'repot'}
+          <label class="small">Pot size ({lu}) <input id="sel-rec-pot" class="potn" type="number" step="any" min="0" inputmode="decimal" bind:value={recPot} placeholder={lu === 'in' ? 'e.g. 3.5' : 'e.g. 90'} oninput={() => (recWhy = '')} /></label>
+          <label class="small own"><input id="sel-rec-same" type="checkbox" bind:checked={recSame} onchange={() => (recWhy = '')} /> Each keeps the medium it is in</label>
+          {#if !recSame}<div class="recmed" id="sel-rec-med">{#await import('$lib/ui/grow/MediumFields.svelte') then M}<M.default bind:value={recMed} id="sel-med" potLabel="Pot, in words" />{:catch}<p class="small muted">The medium’s boxes could not be loaded just now.</p>{/await}</div>{/if}
+        {/if}
+        <label class="small">Note <input id="sel-rec-note" type="text" maxlength="2000" bind:value={recNote} oninput={() => (recWhy = '')} aria-describedby={recWhy ? 'sel-rec-why' : undefined} /></label>
         <button class="btn pri" type="button" id="sel-rec-yes" onclick={recordChosen} aria-disabled={busy}>Record</button><button class="btn" type="button" onclick={closeRecord}>Cancel</button>
+        {#if recWhy}<span class="small why" id="sel-rec-why" role="alert">{recWhy}</span>{/if}
       </div>
     {:else if setting && askClear}
       <span id="sel-clear-ask">Clear {inSentence} {setField === 'sourceFrom' || setField === 'provenance' ? 'of' : 'on'} {held.length} {held.length === 1 ? 'plant' : 'plants'}?</span><button class="btn danger" type="button" id="sel-clear-yes" onclick={() => write(held, clearedOf(setField))} aria-disabled={busy}>Yes, clear</button><button class="btn" type="button" id="sel-clear-keep" onclick={keepValues}>Keep</button>
@@ -395,6 +423,11 @@
      440 px wide and the page scrolled sideways (round sixty-one; the accessibility review, 7). */
   .movelab { font-weight: 600; margin: 0; width: 100%; }
   .why { flex-basis: 100%; color: var(--bad); }
+  .potn { width: 7em; }
+  .own { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); }
+  .own input { margin: 0; accent-color: var(--accent); }
+  /* The mix's boxes scroll inside the bar, as Move's spaces do, so Record stays on the screen (round 457). */
+  .recmed { width: 100%; max-height: min(45vh, 420px); overflow-y: auto; padding: 4px 2px; }
   .selbar [aria-disabled='true'] { opacity: 0.55; cursor: default; }
   @media (max-width: 700px) { .selbar { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tab-h, 57px) + 8px); } }
   /* A short screen (a phone on its side, 400% zoom): the bar takes its place in the page instead of 110 of 256 px over the

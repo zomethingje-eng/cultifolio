@@ -687,9 +687,11 @@
     kept = null;
     et = k && t === 'note' ? k.et : t;
     ed = k && t === 'note' ? k.ed : localDate(); // today as of opening the form, not as of loading the page (round twenty-four, 2)
+    moreKinds = false;
     logOpen = true;
-    // The first thing to fill: a measurement's first figure, a treatment's product, else the note.
-    setTimeout(() => (document.querySelector<HTMLElement>(t === 'measure' ? '.measures input' : t === 'treat' || t === 'feed' ? '#ev-used' : t === 'repot' ? '#ev-pot' : t === 'cold' ? '#ev-low' : '#ev-note') ?? document.getElementById('ev-note'))?.focus(), 0);
+    // The first thing to fill: a measurement's first figure, a treatment's product, else the note. "Record…" opens on the row of kinds,
+    // which is asked first (round 457; an outside review: the note had the focus, and a phone's keys covered the kinds); a draft on its words.
+    setTimeout(() => (document.querySelector<HTMLElement>(t === 'note' && !k ? '#ev-kinds input:checked' : t === 'measure' ? '.measures input' : t === 'treat' || t === 'feed' ? '#ev-used' : t === 'repot' ? '#ev-pot' : t === 'cold' ? '#ev-low' : '#ev-note') ?? document.getElementById('ev-note'))?.focus(), 0);
   }
   /** After a record or a cancel, focus returns to the verb bar and the log line is announced, so a keyboard user is not dropped on the page body. */
   /** The Undo a recorded death offers (round sixty). */
@@ -753,6 +755,13 @@
   const propagations = $derived(collection.propagationsOf(id));
 
   let et = $state<EventType>('water');
+  /** The kinds a grower records most stand first and the rest behind "More" (round 457; an outside review: sixteen chips at once); a kind behind it that is on, or a line being corrected, shows them. */
+  const FIRST_KINDS: readonly string[] = ['water', 'repot', 'flower', 'feed', 'cold', 'note'];
+  const REST_KINDS = Object.keys(EVENT_LABEL).filter((k) => ![...FIRST_KINDS, 'audit', 'germinate', 'potup', 'loss', 'propagate', 'acquire'].includes(k));
+  let moreKinds = $state(false);
+  const kindsShown = $derived([...FIRST_KINDS, ...(moreKinds || !FIRST_KINDS.includes(et) ? REST_KINDS : [])] as EventType[]);
+  $effect(() => { if (!FIRST_KINDS.includes(et)) moreKinds = true; }); // they stay for the visit to the form, so the arrows do not take them away
+  function showKinds() { moreKinds = true; void focusNext(`#ev-kinds input[value="${REST_KINDS[0]}"]`); }
   let ed = $state(localDate());
   let enote = $state('');
   let eused = $state('');
@@ -1037,6 +1046,11 @@
     const medNew = et === 'repot' && (!esame || !hasMix(medNow)) && mediumSet(emed) && !(sameMedium({ ...emed, pot: medNow.pot }, medNow) && (!emed.pot.trim() || emed.pot.trim() === (pots.now?.text ?? ''))) ? emed : null; // the pot typed is set beside the pot now, not the plant's own of before a later line (round 399)
     if (medNew && mediumProblem(medNew)) { evmsg = mediumProblem(medNew)!.text; document.getElementById('ev-med-ask')?.scrollIntoView({ block: 'center' }); throw new Error(evmsg); }
     if (potN != null && potN <= 0) { evmsg = `A pot of ${potN} ${flu} is no pot; leave the size blank if it was not measured.`; document.getElementById('ev-pot')?.focus(); throw new Error(evmsg); }
+    // Round 457 (an outside review: Record pressed on an empty form wrote an empty Note, and a Measured with no figure): the words, or
+    // one figure, are asked for. A line that was already bare can still have its day put right.
+    const asWas = correcting ? events.find((x) => x.id === correcting) : undefined;
+    if (et === 'note' && !enote.trim() && !(asWas && !asWas.note?.trim())) { evmsg = 'Type the note first: it has no words yet.'; document.getElementById('ev-note')?.focus(); throw new Error(evmsg); }
+    if (et === 'measure' && !Object.values(measures).some((v) => numberOrNull(v) != null) && !(asWas && !Object.keys(asWas.measures ?? {}).length)) { evmsg = 'Give one figure at least; words alone are a Note.'; document.querySelector<HTMLElement>('.measures input')?.focus(); throw new Error(evmsg); }
     const m: Record<string, number> = {};
     const mmOf = (k: string, n: number) => keepStored(storedLine()?.measures?.[k], n, (v) => Number(lenIn(v, flu)), toMm);
     // A length is typed in the grower's length units and stored in millimetres (round forty, R2-2; round fifty-eight); heads and leaves are counts.
@@ -1552,7 +1566,7 @@
                under them at a field's own height. The page's field rule had caught the radios (each stretched to the width
                of its box, its word pushed out) and the row's two columns stretched the date to 429 px on a phone. -->
           <fieldset class="evkinds" id="ev-kinds" disabled={!!correcting}><legend class="eyebrow">{correcting ? 'What it records (the kind stays)' : 'What to record'}</legend>
-            {#each Object.entries(EVENT_LABEL).filter(([k]) => !['audit', 'germinate', 'potup', 'loss', 'propagate', 'acquire'].includes(k)) as [k, label] (k)}<label class="evk" class:on={et === k}><input type="radio" name="evkind" value={k} bind:group={et} />{label}</label>{/each}
+            {#each kindsShown as k (k)}<label class="evk" class:on={et === k}><input type="radio" name="evkind" value={k} bind:group={et} onchange={() => (evmsg = '')} />{EVENT_LABEL[k]}</label>{/each}{#if kindsShown.length === FIRST_KINDS.length}<button class="evk evmore" type="button" id="ev-more" onclick={showKinds}>More…</button>{/if}
           </fieldset>
           {#if !correcting && a.status === 'growing'}<p class="small muted evgone">Given away, sold or lost? <button class="linkish" type="button" id="ev-gone" onclick={goneFromRecord}>No longer held…</button></p>{/if}<!-- round 394: not a kind of entry, and looked for here -->
           <label class="fl"><span class="eyebrow">Date</span><input id="ev-date" type="date" bind:value={ed} oninput={() => (evmsg = '')} aria-invalid={!!evmsg} aria-describedby={evmsg ? 'ev-bad' : undefined} /></label>
@@ -1566,7 +1580,7 @@
         {#if et === 'measure'}
           <div class="measures">
             {#each MEASURES.filter((x) => x.k !== POT.k) as m}
-              <label><span class="lab">{m.label}{m.unit ? ` (${flu})` : ''}</span><input type="number" step="any" inputmode="decimal" bind:value={measures[m.k]} /></label>
+              <label><span class="lab">{m.label}{m.unit ? ` (${flu})` : ''}</span><input type="number" step="any" inputmode="decimal" bind:value={measures[m.k]} oninput={() => (evmsg = '')} /></label>
             {/each}
           </div>
           <p class="small muted" id="ev-units">{#if flu === lu}Lengths in {lu === 'in' ? 'inches' : 'millimetres'}, as <a href="/settings#units">Settings, Lengths</a> sets them.{:else}What you typed is in {flu === 'in' ? 'inches' : 'millimetres'} and will be recorded as {flu === 'in' ? 'inches' : 'millimetres'}. <a href="/settings#units">Settings</a> says {lu === 'in' ? 'inches' : 'millimetres'} now. To type in {lu === 'in' ? 'inches' : 'millimetres'}, clear the boxes first.{/if}</p>
@@ -1590,7 +1604,7 @@
             <label><span class="lab">How it came through <span class="faint">(optional)</span></span><select id="ev-outcome" bind:value={eoutcome}><option value="">Not said</option>{#each OUTCOMES as o (o.k)}<option value={o.k}>{o.label}</option>{/each}</select></label>
           </div>
         {/if}
-        <label class="fl"><span class="eyebrow">Note (optional)</span><input id="ev-note" type="text" bind:value={enote} /></label>
+        <label class="fl"><span class="eyebrow">{et === 'note' ? 'Note' : 'Note (optional)'}</span><input id="ev-note" type="text" bind:value={enote} oninput={() => (evmsg = '')} aria-describedby={evmsg && et === 'note' ? 'ev-bad' : undefined} /></label>
         <div class="actions"><button class="btn" type="button" onclick={() => closeLog()}>Cancel</button><button class="btn pri" type="submit" id="ev-save">{correcting ? 'Save' : 'Record'}</button></div>
       </div>
     </form>
@@ -2152,6 +2166,7 @@
   /* The kinds as the site's round chips (.chipbtn's look), ink when chosen; the radio hidden from sight, kept for keys. */
   .evk { position: relative; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 15px; border: 1px solid var(--field-edge); border-radius: 999px; background: var(--card); color: var(--ink2); box-shadow: var(--sh); cursor: pointer; font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
   .evk:hover { color: var(--ink); }
+  .evmore { border-style: dashed; font-family: inherit; }
   .evk.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
   /* The radio covers its whole chip and draws nothing but its focus ring: a tap or a click lands on the radio itself, and a
      reader of the page meets a radio (round 170's gate: hidden 1 px under its label, it could be chosen only through the
