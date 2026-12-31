@@ -24,4 +24,6 @@ Two finding pages and one line, the owner's asks of 31 December 2026 (UTC). The 
 
 **Also.** *Trillium grandiflorum* is headed by White trillium again: "Trille blanc" is set back on the hand list. Six more regions say what Kew's name for them means (Kriti, Corse, Sardegna, Sicilia, Baleares, Føroyar), as Krym does.
 
+**Crawlers.** A region's plants in flower are one page to a search engine: robots.txt keeps `/flowering/<region>?month=` out and the page says noindex with a month, as the filtered lists do (rounds 169 and 254; r254b failed on it before the push). The line is among those for crawlers alone, since readers press the months.
+
 **Tests.** r451a and r451b, unit and browser. New pages, so every one failed on 2f23036b.

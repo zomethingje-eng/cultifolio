@@ -14,7 +14,9 @@
 <svelte:head>
   <title>{data.head} · Cultifolio</title>
   <meta name="description" content="Plants native to {data.region} that were recorded in flower there in {MONTH_NAMES[data.month]}, from research-grade observations on iNaturalist." />
-  <link rel="canonical" href="https://cultifolio.com/flowering/{data.slug}{data.given ? `?month=${monthSlug(data.month)}` : ''}" />
+  <!-- As a region's own page does (rounds 169 and 254): a view with a query is no page of its own to a crawler. The region's address, which opens on this month, is. -->
+  {#if data.given}<meta name="robots" content="noindex, nofollow" />{/if}
+  <link rel="canonical" href="https://cultifolio.com/flowering/{data.slug}" />
   <meta property="og:image" content="https://cultifolio.com/og.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={OG_ALT} />
   <meta property="og:title" content="{data.head} · Cultifolio" />
   <meta property="og:type" content="website" />

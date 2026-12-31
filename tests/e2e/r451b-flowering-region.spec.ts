@@ -29,6 +29,9 @@ test('r451b 1, 2: a region in a month @phone', async ({ page, request }) => {
   const html = await (await request.get('/flowering/chile-north?month=october')).text();
   expect(html).toContain('Recorded in flower in Chile North in October');
   expect(html).not.toMatch(/CHL\.\d/); // GADM's areas
+  // a month is a view of the region's page to a crawler, as a filtered list is (rounds 169 and 254)
+  expect(html).toContain('<meta name="robots" content="noindex, nofollow"'); expect(html).toContain('rel="canonical" href="https://cultifolio.com/flowering/chile-north"');
+  expect(await (await request.get('/flowering/chile-north')).text()).not.toContain('noindex');
   await page.goto('/flowering/namibia?month=may'); await ready(page);
   await expect(page.locator('#fl-said')).toContainText('No plant native here has enough records to say.');
   expect((await request.get('/flowering/no-such-region')).status()).toBe(404);

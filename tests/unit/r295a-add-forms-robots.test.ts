@@ -62,6 +62,8 @@ describe('r295a: crawlers kept off the add forms, growers untouched', () => {
 
   it('2: the cloud networks\' limit does not read those lines, so a grower on a VPN is never counted', async () => {
     for (const l of CRAWLER_ONLY) expect(LIMIT_TXT.split('\n'), l).not.toContain(l);
+    // round 451: a reader pressing a month on /flowering/<region> is neither counted nor checked
+    expect([allowed(ROBOTS_TXT, '/flowering/pennsylvania?month=april'), allowed(ROBOTS_TXT, '/flowering/pennsylvania'), cloudListKey('/flowering/pennsylvania?month=april', 16509), edgeChecked('/flowering/pennsylvania?month=april')]).toEqual([false, true, null, false]);
     for (const asn of Object.keys(CLOUD_NETWORKS).map(Number)) for (const a of FORMS) expect(cloudListKey(a, asn), `${a} from as${asn}`).toBeNull();
     // the limit still counts what it counted
     expect(cloudListKey('/browse?r=CLN', 16509)).toBe('as16509');

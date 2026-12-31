@@ -31,8 +31,11 @@ const EVERYONE =
  * They are kept apart because a grower adds a plant from these very addresses, and some do so through a VPN on one of
  * CLOUD_NETWORKS: under the limit's rules they would be counted with every scraper on that network. The owner's
  * condition: a reader is never affected. So the limit reads `LIMIT_TXT`, the file less these lines.
+ *
+ * Round 451: a region's plants in flower by month (`/flowering/<region>?month=april`), twelve views of one page. A reader
+ * presses the months, so the line is here and not above: the limit and the check in front of the site do not read it.
  */
-export const CRAWLER_ONLY = ['Disallow: /plants/new?', 'Disallow: /propagation/new?'] as const;
+export const CRAWLER_ONLY = ['Disallow: /plants/new?', 'Disallow: /propagation/new?', 'Disallow: /flowering/*?'] as const;
 
 /** The file's last groups: one crawler kept out of everything, and the sitemap. */
 const REST =

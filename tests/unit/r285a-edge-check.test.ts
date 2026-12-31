@@ -18,7 +18,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { ROBOTS_TXT, allowed, cloudListKey, EDGE_CHECK, EDGE_CHECK_EXPRESSION, edgeChecked } from '$lib/server/crawl-limit';
+import { LIMIT_TXT, ROBOTS_TXT, allowed, cloudListKey, EDGE_CHECK, EDGE_CHECK_EXPRESSION, edgeChecked } from '$lib/server/crawl-limit';
 
 const groups = (txt: string) => txt.split(/\n\s*\n/).map((g) => g.trim().split('\n')).filter((g) => /^User-agent:/i.test(g[0] ?? ''));
 
@@ -29,7 +29,9 @@ describe('robots.txt (round 285)', () => {
     expect(gs[1]).toEqual(['User-agent: SemrushBot', 'Disallow: /']);
     expect(gs[0]).toEqual(['User-agent: *', 'Allow: /', 'Disallow: /api/', 'Disallow: /browse/csv', 'Disallow: /browse?', 'Disallow: /region/*?', 'Disallow: /genus/*?', 'Disallow: /family/*?', 'Disallow: /group/*?', 'Disallow: /search?',
       // round 295: the forms for adding a plant or a batch with a query, for crawlers alone (r295a)
-      'Disallow: /plants/new?', 'Disallow: /propagation/new?']);
+      'Disallow: /plants/new?', 'Disallow: /propagation/new?',
+      // round 451: a region's plants in flower by month, for crawlers alone
+      'Disallow: /flowering/*?']);
     expect(ROBOTS_TXT.trimEnd().split('\n').at(-1)).toBe('Sitemap: https://cultifolio.com/sitemap.xml');
   });
 
@@ -59,8 +61,8 @@ describe('the check in front of the site (round 285)', () => {
     for (const a of ['/', '/?by=genus&open=copiapoa', '/browse', '/browse?', '/genus/copiapoa', '/species/copiapoa-cinerea', '/species/copiapoa-cinerea?check=1', '/search?q=copiapoa', '/about/privacy',
       '/api/search?q=a', '/browse/data?r=CLN', '/browse/csv?r=CLN', '/browse/__data.json?r=CLN', '/genus/copiapoa/__data.json?sort=low&x-sveltekit-invalidated=01', '/plants?space=1', '/compare?a=x&b=y']) expect(edgeChecked(a), a).toBe(false);
     expect(EDGE_CHECK_EXPRESSION).toBe('(http.request.uri.query ne "" and (http.request.uri.path eq "/browse" or starts_with(http.request.uri.path, "/genus/") or starts_with(http.request.uri.path, "/family/") or starts_with(http.request.uri.path, "/region/") or starts_with(http.request.uri.path, "/group/")) and not ends_with(http.request.uri.path, "/__data.json") and not cf.client.bot)');
-    // every list route robots.txt keeps out with a query is covered, less /search
-    const keptWithQuery = ROBOTS_TXT.split('\n').map((l) => /^Disallow:\s*(\/[a-z]+)(?:\/\*)?\?$/.exec(l)?.[1]).filter((x): x is string => !!x);
+    // every list route robots.txt keeps out with a query is covered, less /search and the lines for crawlers alone (round 451)
+    const keptWithQuery = LIMIT_TXT.split('\n').map((l) => /^Disallow:\s*(\/[a-z]+)(?:\/\*)?\?$/.exec(l)?.[1]).filter((x): x is string => !!x);
     expect(keptWithQuery.sort()).toEqual(['/browse', '/family', '/genus', '/group', '/region', '/search']);
     const covered = [...EDGE_CHECK.exact, ...EDGE_CHECK.under.map((p) => p.slice(0, -1))].sort();
     expect(covered).toEqual(keptWithQuery.filter((p) => p !== '/search').sort());

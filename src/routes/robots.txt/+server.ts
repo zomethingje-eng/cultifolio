@@ -19,6 +19,7 @@ import { ROBOTS_TXT } from '$lib/server/crawl-limit';
  *   links to the next (`at`), so every query a crawler found was walked to its end. /search itself stays open.
  *   tests/unit/r254b-crawl-lists.test.ts fails on a list route that draws query links on its own path and is not kept
  *   out here.
+ * - a region's plants in flower with a month (round 451): /flowering/<region>?month=, twelve views of one page.
  * - Semrush's crawler from everything, in a group of its own (round 285, 16 December 2026): it reads pages for marketing
  *   reports and sends no reader. Every other crawler is under the first group, as before.
  * - the forms for adding a plant or a batch with a query (round 295, 17 December 2026): `/plants/new?species=…&key=…`
