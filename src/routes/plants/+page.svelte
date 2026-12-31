@@ -21,7 +21,8 @@
   import { isSporePlant } from '$core/spore-plant';
   import { isConePlant } from '$core/cone-plant';
   import { onMount, tick, untrack } from 'svelte';
-  import { replaceState, afterNavigate } from '$app/navigation';
+  import { replaceState, afterNavigate, beforeNavigate } from '$app/navigation';
+  import { holdScroll, releaseScroll } from '$lib/ui/ref/hold-scroll';
   import { page } from '$app/state';
   import { prefs } from '$lib/ui/prefs.svelte';
   import ReportNews from '$lib/growers/ReportNews.svelte';
@@ -539,6 +540,25 @@
     await tick();
     document.querySelector<HTMLElement>('.rows a, .pgrid a, .ptable tbody a')?.focus();
   }
+  // Back to the list is the place it was left at (round 457; an outside review: the router put it back before the collection had
+  // opened, over a page with no list). Held once the list is drawn, unless the reader has moved meanwhile.
+  let backTo = $state(0);
+  export const snapshot = {
+    capture: () => backTo || Math.round(scrollY),
+    restore: (y: number) => {
+      backTo = y;
+      const kinds = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+      const theirs = () => { backTo = 0; for (const k of kinds) removeEventListener(k, theirs); };
+      for (const k of kinds) addEventListener(k, theirs, { passive: true });
+    }
+  };
+  $effect(() => {
+    if (!opened || !backTo) return;
+    const y = backTo;
+    backTo = 0;
+    void tick().then(() => holdScroll(y, true));
+  });
+  beforeNavigate(() => releaseScroll());
   // The list is drawn in pages of two hundred as the reader scrolls: fifteen hundred rows at once was five seconds to paint (round fifty-one, 5).
   const PAGE = 200;
   let limit = $state(PAGE);

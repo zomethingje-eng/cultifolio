@@ -156,20 +156,27 @@ const stem = (e: string): string => e.replace(/(?:us|um|is|er|a|e)$/, '');
  * is said of the rows and never that the genus is retired: a genus Kew accepts may have no species here yet (rule 3).
  * `kew`: every row is a plant Kew's file accepts, by its page's key, so whose placing it is can be said (the reviewer's reply 140).
  * `other`: one of the names is GBIF's own for its key, which can be the newer one (Avonia, which Kew has in Anacampseros).
+ * `aside`: how many rows are there for an epithet spelt so and are not counted in the rest (round 457; an outside review: "sophronitis"
+ * said nothing of Cattleya, for Epidendrum sophronitis and Maxillaria sophronitis stand first and have no name in the genus).
  */
-export function olderGenusOf(typed: string, hits: readonly Searchable[]): { genus: string; now: string[]; other: boolean; kew: boolean } | null {
+export function olderGenusOf(typed: string, all: readonly Searchable[]): { genus: string; now: string[]; other: boolean; kew: boolean; aside?: number } | null {
   const qs = nameWords(typed);
-  if (qs.length !== 1 || !hits.length) return null;
-  const its = (n: string) => nameWords(n)[0] === qs[0], held = hits.map((h) => [...(h.syn ?? []), ...(h.older ?? []), ...(h.kew ?? [])].find(its));
+  if (qs.length !== 1) return null;
+  const its = (n: string) => nameWords(n)[0] === qs[0], inIt = (h: Searchable) => [...(h.syn ?? []), ...(h.older ?? []), ...(h.kew ?? [])].find(its);
+  const hits = all.filter((h) => inIt(h) || !nameWords(h.name).slice(1).includes(qs[0])), held = hits.map(inIt);
+  if (!hits.length) return null;
   if (!held.every(Boolean) || hits.some((h) => its(h.name))) return null;
   const now = new Map<string, number>();
   for (const h of hits) { const g = genusOf(h.name); now.set(g, (now.get(g) ?? 0) + 1); }
-  return { genus: genusOf(held[0]!), kew: hits.every((h) => /^k\d/.test(String((h as { key?: unknown }).key ?? ''))), other: hits.some((h) => !!(h as { gname?: string }).gname && its((h as { gname?: string }).gname!)), now: [...now].sort((a, b) => b[1] - a[1]).map(([g]) => g) };
+  return { genus: genusOf(held[0]!), ...(all.length > hits.length ? { aside: all.length - hits.length } : {}), kew: hits.every((h) => /^k\d/.test(String((h as { key?: unknown }).key ?? ''))), other: hits.some((h) => !!(h as { gname?: string }).gname && its((h as { gname?: string }).gname!)), now: [...now].sort((a, b) => b[1] - a[1]).map(([g]) => g) };
 }
 /** The sentence up to the genera they are in: "These plants have older names in Notocactus; Kew places them in Parodia." */
-export const olderGenusLead = (o: { genus: string; other: boolean; kew: boolean }, n: number): string =>
-  o.other ? (n === 1 ? `This plant also has a name in ${o.genus}, and here it is in ` : `These plants also have names in ${o.genus}, and here they are in `)
+export const olderGenusLead = (o: { genus: string; other: boolean; kew: boolean; aside?: number }, all: number): string => {
+  const n = all - (o.aside ?? 0);
+  if (o.aside) return `${n === 1 ? 'One' : n.toLocaleString('en-GB')} of these plants ${o.other ? (n === 1 ? 'also has a name' : 'also have names') : n === 1 ? 'has an older name' : 'have older names'} in ${o.genus}; ${o.kew && !o.other ? `Kew places ${n === 1 ? 'it' : 'them'} in ` : n === 1 ? 'here it is in ' : 'here they are in '}`;
+  return o.other ? (n === 1 ? `This plant also has a name in ${o.genus}, and here it is in ` : `These plants also have names in ${o.genus}, and here they are in `)
     : `${n === 1 ? 'This plant has an older name' : 'These plants have older names'} in ${o.genus}; ${o.kew ? `Kew places ${n === 1 ? 'it' : 'them'} in ` : n === 1 ? 'here it is in ' : 'here they are in '}`;
+};
 /** As the box says it, on one line: three genera at most, and how many more. */
 export function olderGenusNote(typed: string, hits: readonly Searchable[]): string | null {
   const o = olderGenusOf(typed, hits);
@@ -181,7 +188,7 @@ export function olderGenusNote(typed: string, hits: readonly Searchable[]): stri
 /** The genus's own row where every plant found is in one genus now (round 442): what was meant by the older genus, one press away. */
 export function olderGenusRow(typed: string, hits: readonly Searchable[]): { label: string; sub: string; href: string } | null {
   const o = hits.length > 1 ? olderGenusOf(typed, hits) : null;
-  return o?.now.length === 1 ? { label: o.now[0], sub: `the genus these plants are in now`, href: `/genus/${slugify(o.now[0])}` } : null;
+  return o?.now.length === 1 ? { label: o.now[0], sub: o.aside ? `the genus the plants with older names in ${o.genus} are in now` : `the genus these plants are in now`, href: `/genus/${slugify(o.now[0])}` } : null;
 }
 
 /**
