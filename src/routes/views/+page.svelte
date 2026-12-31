@@ -30,13 +30,14 @@
 
 <Crumbs parts={[{ label: 'Reference', href: '/' }, { label: 'Ready-made views' }]} />
 <h1 class="h1">Ready-made views</h1>
-<p class="lead">Each is a browse address with a name, and the name is its filters, in the words the browse page heads it with. The count is what the address gives today, of the {fmt(data.total)} species.</p>
+<p class="lead">Each is a browse address with a name. Under it are its filters, in the words the browse page heads it with. The count is what the address gives today, of the {fmt(data.total)} species.</p>
 <ul class="views plain" id="ready-views">
   {#each data.views as v (v.id)}
     <li id="view-{v.id}">
-      <a class="hit" href={v.href}>{v.title}</a>
+      <a class="hit" href={v.href}>{v.name}</a>
       {#if v.held}
         <span class="n">{fmt(v.n)} species</span>
+        <span class="rule">{v.title}</span>
         {#each v.unplaced as u (u.key)}<span class="un">Not counted: {fmt(u.n)} with {LACKS[u.key]} in the index.</span>{/each}
       {:else}
         <span class="n mut">not in this index</span>
@@ -54,6 +55,7 @@
   .views li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; border-bottom: 1px solid var(--rule2, var(--rule)); padding: 10px 0; }
   .views a { font-size: var(--fs-md); }
   .n { font-variant-numeric: tabular-nums lining-nums; color: var(--ink2); font-size: var(--fs-sm); }
+  .rule { flex-basis: 100%; font-size: var(--fs-sm); color: var(--ink2); }
   .un { flex-basis: 100%; font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
   .mut { color: var(--mut, var(--ink3)); }
   .random { margin: 18px 0 0; }

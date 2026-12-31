@@ -40,7 +40,7 @@
 {#if data.read}
   <p class="lead">Which plants native to a region were recorded in flower there, month by month. Regions are Kew’s: a state, a province or a country.</p>
   <TownSearch id="fl-town" onpick={(p) => void open(p.lat, p.lon, p.short)} />
-  {#if held}<p><button class="btn" type="button" id="fl-held" onclick={() => void open(site.current!.lat, site.current!.lon, held!.split(',')[0])}>Use {held}</button></p>{/if}
+  {#if held}<p class="held"><button class="btn" type="button" id="fl-held" onclick={() => void open(site.current!.lat, site.current!.lon, held!.split(',')[0])}>Use {held}</button></p>{/if}
   <p class="note" role="status" id="fl-msg">{msg}</p>
   <p class="note" id="fl-count">The number is of native plants with 10 or more flowering observations there.</p>
   {#each data.continents as a (a.label)}
@@ -60,4 +60,5 @@
   .n, .note { font-size: var(--fs-sm); color: var(--ink3); }
   .note { max-width: 70ch; }
   .btn { min-height: 44px; }
+  .held { margin: 12px 0 0; } /* clear of the box above it (round 457) */
 </style>

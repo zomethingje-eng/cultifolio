@@ -17,7 +17,7 @@
    * styled there once; only what is this component's own (the list, Cancel, the hint hidden while typing) is here. A text field with the combobox's role, not a search field: a page's
    * own search box is the first `input[type=search]` the browser suites find on it (the front page's, the 404's).
    */
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { goto } from '$app/navigation';
   import { searchCatalogue, suggestRows, plantNumberShaped, type SearchFound } from '$lib/ui/index.svelte';
   import { collection } from '$lib/db/open';
@@ -32,7 +32,7 @@
   import { NEAREST, NONE_NEAR } from './nearest-words';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { everydayName, namesTheHit } from '$core/search';
-  import { everydayHeading, everydayLeads, everydayWords, levelNote, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, genusFirst, speciesFirst, searchedWords, GENUS_OF_NAME } from './everyday';
+  import { everydayHeading, everydayLeads, everydayWords, levelNote, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, genusFirst, picturedFirst, speciesFirst, searchedWords, GENUS_OF_NAME } from './everyday';
   import { units } from '$lib/ui/units.svelte';
   import { accNo, type Accession } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';
@@ -41,7 +41,7 @@
    * `size`: "bar" in the header; "large" for the home page's own box (round 104; the second hand-off's round 9: one search,
    * the header's, everywhere), the same engine and rows, its panel in the page's flow under the box.
    */
-  let { placeholder = SEARCH_PLACEHOLDER, id = 'site-search', size = 'bar', label = 'Search the reference', value = '' }: { placeholder?: string; id?: string; size?: 'bar' | 'large'; label?: string; /** The words already searched (the results page's box). */ value?: string } = $props();
+  let { placeholder = SEARCH_PLACEHOLDER, id = 'site-search', size = 'bar', label = 'Search the reference', value = '', settle }: { placeholder?: string; id?: string; size?: 'bar' | 'large'; label?: string; /** The words already searched (the results page's box). */ value?: string; /** Awaited before the box moves the app on: the phone's search panel closes, and its step in the history is taken back (round 457). */ settle?: () => Promise<void> } = $props();
   /** The results page for the words (round 184, 68.4 and 68.31): its own address, never the front page's `/?q=`. */
   const resultsHref = (t: string) => `/search?q=${encodeURIComponent(t)}`;
 
@@ -234,7 +234,7 @@
       if (press) await press; // no row moves under a press
       if (n !== asked) return; // a later query is on its way
       browse = b;
-      species = Array.isArray(s) ? s : null;
+      species = Array.isArray(s) ? picturedFirst(b, s) : null;
       const said = placeSentence(text);
       note = said && b.some((x) => x.place) ? unreadWords(said) || null : said?.strong && Array.isArray(s) && !s.length && !b.length ? noPlaceWords(said) : s === null ? 'The reference could not be reached, so no species are listed.' : Array.isArray(s) && !s.length && !b.length && !s.held && !s.narrow ? NONE(text) : !Array.isArray(s) ? limitSentence(s.limited) : s.narrow ? narrowSentence(text) : searchedSentence(text, s, s);
       busy = false;
@@ -259,15 +259,16 @@
     });
   }
 
-  function choose(o: Option | undefined) {
+  async function choose(o: Option | undefined) {
     if (!o) return;
     if (o.group === 'clear' || o.group === 'unlook') { if (o.group === 'clear') { forgetSearches(); recent = []; } else { forgetLooked(); looked = []; } active = -1; input?.focus(); return; }
     const typed = q.trim();
     if (typed || o.group === 'recent') rememberSearch({ q: typed || o.label, label: o.label, href: o.href });
     open = false;
     // A page's own box keeps its words for the way back (`words`); the bar's, which every page has, is emptied.
-    if (size !== 'large') { q = ''; browse = []; species = null; note = null; }
+    if (size === 'large') sent = typed; else { q = ''; browse = []; species = null; note = null; }
     input?.blur();
+    await settle?.();
     if (o.group === 'pinned' && o.view !== undefined) openPin(o.href, o.view); // the view opens with its changes (C9)
     else goto(o.href);
   }
@@ -291,12 +292,37 @@
     if (open && options.length) choose(options[active >= 0 ? active : enterPick]);
     else if (q.trim()) choose({ id: '', group: 'all', label: q.trim(), href: resultsHref(q.trim()) });
   }
+  /** The results page for the words in the box, as its own button opens it; true where there were words (round 457: the phone's Search button went there by itself, kept no recent search, and sent a plant's number). */
+  export function go(): boolean {
+    const t = q.trim();
+    if (!t) return false;
+    void choose({ id: '', group: 'all', label: t, href: plantNumberShaped(t, collection.ready ? collection.scheme : null) ? `/plants?q=${encodeURIComponent(t)}` : resultsHref(t) });
+    return true;
+  }
   /** The words put in the box from outside (the front page's "Try" line; round 104), and its panel opened for them. */
   export function fill(text: string) { q = text; input?.focus(); open = true; active = -1; ask(text); }
   /** The words in the box, kept with the page's history entry, and put back on the way back to it without opening the panel (round 396; the outside review's A 15 and B 17). */
   export function words(): string { return q; }
   export function restore(text: string) { if (text && !q) { q = text; kept = true; } }
   let kept = false;
+  /**
+   * The address's words, when they change under a box that stays (round 457; an outside review: Back from a second search
+   * left the second's words over the first's results). Only words typed on while the search sent is on its way are kept.
+   */
+  // svelte-ignore state_referenced_locally
+  let given = value, sent: string | null = null;
+  $effect(() => {
+    const now = value;
+    untrack(() => {
+      if (now === given) return;
+      const typedOn = now === sent && q !== now;
+      given = now; sent = null;
+      if (typedOn || q === now) return;
+      asked++; clearTimeout(timer);
+      q = now; browse = []; species = null; note = null; busy = false; waiting = null; answeredFor = null; enterPending = false; active = -1;
+      if (document.activeElement === input) ask(now); else { open = false; kept = true; } // asked when the reader comes back to the box
+    });
+  });
   /**
    * Words typed before the scripts were ready (round 437; the reviewer's reply 138): Svelte takes them into `q` as the box comes alive,
    * but no `input` was heard for them, so nothing was asked until the next key. They are searched now; where the reader has left the

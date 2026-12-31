@@ -14,6 +14,7 @@ export function flowerSaid(o: { region: string; month: number; native: number; e
   const month = MONTH_NAMES[o.month];
   if (!o.native) return `This reference has no flowering plant that Kew gives as native to ${o.region}.`;
   if (!o.enough) return `No plant native here has enough records to say. Of the ${fmt(o.native)} flowering plants here that Kew gives as native to ${o.region}, none has 10 or more flowering observations there.`;
+  if (!o.n && o.enough === 1) return `The one plant with enough records here was not recorded in flower often enough in ${month} to be listed.`;
   if (!o.n) return `None of the ${fmt(o.enough)} plants with enough records here was recorded in flower often enough in ${month} to be listed.`;
   const these = o.n === 1 ? 'This one has' : `These ${fmt(o.n)} have`;
   return `Of the ${fmt(o.native)} flowering plants here that Kew gives as native to ${o.region}, ${fmt(o.enough)} ${o.enough === 1 ? 'has' : 'have'} 10 or more flowering observations there. ${these} at least two of them, and at least one in twenty, in ${month}, all years together. A plant not listed may still be in flower.`;

@@ -55,6 +55,7 @@
   <!-- Round 407 (Design's reply 22): the plants right after the counts, then the regions, one press away from here, then
        the reader's own collection. -->
   {#if around}<p class="jump"><a class="hit" href="#regions">{around} <span aria-hidden="true">↓</span></a></p>{/if}
+  {#if data.inFlower}<p class="jump"><a class="hit" id="region-flowers" href="/flowering/{r.slug}">Plants recorded in flower here, month by month</a></p>{/if}
 </header>
 
 <BrowseView view={data.view} heading={false} {lens} />

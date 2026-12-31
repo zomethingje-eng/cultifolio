@@ -64,6 +64,7 @@ describe('r250a 2: /views', () => {
     for (const [i, v] of READY_VIEWS.entries()) {
       const row = r.views[i], q = queryOfView(v);
       expect(row.held, v.id).toBe(true);
+      expect((row as { name?: string }).name, v.id).toBe(v.name); // round 457: a short name, the rule under it
       expect(row.title, v.id).toBe(titleOf(p, q, METRIC));
       for (const k of FACET_KEYS) if (q[k].length) expect(row.title.toLowerCase(), `${v.id} ${k}`).toContain(facetFilterWords(k, q[k], METRIC)!.toLowerCase());
       expect(row.n, v.id).toBe(runQuery(p, q).total);

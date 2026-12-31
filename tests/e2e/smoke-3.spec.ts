@@ -13,7 +13,7 @@ import { smokeSetup, ready, addPlant, localDay, year, more, syncRun, WEBKIT_OFFL
 import { addAndWait } from './helpers/added';
 import { servePhotos } from './r62w-shapes';
 
-import { openRow } from './helpers/record';
+import { openRow, pickKind } from './helpers/record';
 import { openSix, closeSix } from './helpers/six';
 import { menuGroup } from './helpers/menu';
 smokeSetup();
@@ -1137,7 +1137,7 @@ test('round forty: a measurement typed in inches is stored in millimetres and re
   await page.getByRole('button', { name: /°F and inches/ }).click();
   await page.goto(`/plants/${year()}-0001`); await ready(page);
   await page.getByRole('button', { name: 'Record…' }).click(); // round 125: the kinds are Record…'s grid
-  await page.locator('#ev-kinds input[value="measure"]').check();
+  await pickKind(page, 'measure');
   await expect(page.locator('.measures label').first()).toContainText('(in)');
   await page.locator('.measures input').first().fill('2');
   await page.getByRole('button', { name: 'Record', exact: true }).click();

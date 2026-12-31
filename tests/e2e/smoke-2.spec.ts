@@ -1,5 +1,6 @@
 // smoke.spec.ts, the second part: honesty and accessibility, from the QA pass (round seventy-two: split into four files that run in parallel, each in order).
 import { test, expect } from '@playwright/test';
+import { pickKind } from './helpers/record';
 import { goneQuiet } from './helpers/settled';
 import { smokeSetup, ready, addPlant, more, WEBKIT_OFFLINE } from './helpers/smoke';
 import { addAndWait } from './helpers/added';
@@ -150,7 +151,7 @@ test('every control has a name, headings do not jump, images have alt text, mute
     // the grower's, not the moment between (round 102: WebKit once read it then, with no H1 drawn).
     if (r === '/?view=mine') await expect(page.locator('h1')).toHaveText('Species');
     if (r === '/places') await page.getByRole('button', { name: 'New space' }).click();
-    if (r === `/plants/${acc}`) { await page.getByRole('button', { name: 'Record…' }).click(); await page.locator('#ev-kinds input[value="measure"]').check(); await more(page, 'Edit'); await more(page, 'Move…'); } // round 125
+    if (r === `/plants/${acc}`) { await page.getByRole('button', { name: 'Record…' }).click(); await pickKind(page, 'measure'); await more(page, 'Edit'); await more(page, 'Move…'); } // round 125
     if (r === '/sync') await page.getByRole('button', { name: 'I have a key' }).click();
     const s = await a11yScan(page);
     if (s.jumps.length) findings.push(`${r}: heading jumps ${s.jumps.join(' ')}`);

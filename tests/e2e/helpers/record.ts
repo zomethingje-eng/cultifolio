@@ -11,3 +11,11 @@ export async function openRow(page: Page, id: 'log' | 'photos'): Promise<void> {
   if (!(await d.evaluate((e) => (e as HTMLDetailsElement).open))) await d.locator('> summary').click();
   await expect(d).toHaveAttribute('open', '');
 }
+
+/** Choose a kind on the open Record form: the six most recorded are there at once, the rest behind "More…" (round 457). */
+export async function pickKind(page: Page, kind: string): Promise<void> {
+  const one = page.locator(`#ev-kinds input[value="${kind}"]`);
+  await expect(page.locator('#ev-kinds')).toBeVisible();
+  if (!(await one.count())) await page.locator('#ev-more').click();
+  await one.check();
+}

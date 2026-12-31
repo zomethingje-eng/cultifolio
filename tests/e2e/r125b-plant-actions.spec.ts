@@ -31,6 +31,8 @@ test('r125b 1: Record… is a grid of kinds, one tap each; Move and Archive are 
   await expect(page.locator('.quickbar .more')).toHaveCount(0);
   await page.getByRole('button', { name: 'Record…' }).click();
   const kinds = page.locator('#ev-kinds input[type=radio]');
+  await expect(kinds).toHaveCount(6); // round 457: the six most recorded, the rest behind "More…"
+  await page.locator('#ev-more').click();
   expect(await kinds.count()).toBeGreaterThan(8);
   await page.locator('#ev-kinds label', { hasText: 'Fed' }).click();
   await expect(page.locator('.evform .sum')).toContainText('Record: Fed');

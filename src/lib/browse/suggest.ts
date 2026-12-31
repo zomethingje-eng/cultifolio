@@ -32,6 +32,8 @@ export interface Suggestion {
   place?: true;
   /** A genus not spelt as typed but nearest to it by the search's rule (`nearestGenus`), headed "The nearest name" (round 366). */
   near?: true;
+  /** A genus offered because the words typed are the everyday name of a whole group of genera (round 457; `GROUP_OF_GENERA`): above a species that has the words for its own name. */
+  word?: true;
 }
 /** What a place's or a genus's count is of (round 370): "here" could be read as the country. */
 const HELD = 'native species in this reference';
@@ -71,9 +73,21 @@ function genusAs(p: Prepared, word: string): string {
  * in those species, as half the most recorded or more. "Rose" ends 69 of the 76 headlines of Rosa. "Cherry" ends 49 of 100 of
  * Prunus, so it is not offered; "daisy" is no one genus's word; "palm" ends all 11 of Phoenix, of 273 that it ends. A word
  * for plants or a part of any (`ANY_PLANT`) offers none: "plant" ends 47 of the 48 of Nepenthes, "pitcher plant".
+ * Round 457 (an outside review: "orange" led with Strychnos, six of whose eleven headlines are "… orange"): and only where those species
+ * together are recorded in cultivation at least half as often (`grown`) as the one most recorded species whose headline ends so, of
+ * whatever genus. Strychnos has 46 to the 18,872 of the bitter orange; Cassiope 14 to the 7,310 of the Mexican heather.
  */
 export const GENUS_WORD = { least: 5, share: 0.5, ofWord: 0.15, ofMost: 1 / 3, grown: 0.5, rows: 3 } as const;
 export const generaNamed = (p: Prepared, text: string) => taxaNamed(p, text, p.genus);
+/**
+ * An everyday name of several genera together, which no count of headlines can find (round 457; an outside review: "slipper orchid" led
+ * with Cryptostylis ovata). Kept to what is no judgement: the slipper orchids are one subfamily, Cypripedioideae, and these are its genera
+ * with more than one species here; most of their pages are headed "… Paphiopedilum", "… Cypripedium" and "… Phragmipedium", so the words end
+ * the headline of one page of their 145. In the order growers meet them, the most species first.
+ */
+export const GROUP_OF_GENERA: ReadonlyArray<{ typed: RegExp; genera: readonly string[]; sub: string }> = [
+  { typed: /^(?:lad(?:y|ies)['’]?s? ?)?slipper orchids?$/i, genera: ['Paphiopedilum', 'Cypripedium', 'Phragmipedium'], sub: 'slipper orchids' }
+];
 /**
  * The other genera a word is the everyday name of, where it is a genus itself (round 442; an outside review: "geranium" gave the genus
  * Geranium and nothing of Pelargonium, the geraniums of balconies). One is offered under the genus typed where `least` of its headlines or
@@ -107,10 +121,10 @@ function taxaNamed(p: Prepared, text: string, of: ArrayLike<number>): Array<{ i:
   if (fold(typed).length < 3 || genusAs(p, typed) !== typed || taxa(p).genera.includes(fold(typed))) return [];
   if (ANY_PLANT.test(typed)) return [];
   const last = typed.split(' ').at(-1)!, before = typed.slice(0, typed.length - last.length);
-  let best: { word: string; all: number; rows: Array<{ i: number; n: number; grown: number }> } | null = null;
+  let best: { word: string; all: number; top: number; rows: Array<{ i: number; n: number; grown: number }> } | null = null;
   for (const word of [typed, ...singulars(last).map((s) => before + s)]) {
     const headed = new Map<number, number>(), ends = new Map<number, { n: number; grown: number }>();
-    let all = 0;
+    let all = 0, top = 0;
     const z = word.charCodeAt(word.length - 1), Z = word.toUpperCase().charCodeAt(word.length - 1);
     for (let i = 0; i < p.t.n; i++) {
       const c = p.t.common[i];
@@ -121,15 +135,16 @@ function taxaNamed(p: Prepared, text: string, of: ArrayLike<number>): Array<{ i:
       const e = c.charCodeAt(c.length - 1), at = c.length - word.length;
       if ((e !== z && e !== Z) || at < 0 || (at > 0 && !/[\s-]/.test(c[at - 1])) || c.slice(at).toLowerCase() !== word || notReally(c, word)) continue;
       all++;
+      top = Math.max(top, p.t.grown[i]);
       const x = ends.get(g) ?? { n: 0, grown: 0 };
       ends.set(g, { n: x.n + 1, grown: x.grown + Math.max(0, p.t.grown[i]) });
     }
     const rows = [...ends].filter(([g, x]) => x.n >= GENUS_WORD.least && x.n > GENUS_WORD.share * headed.get(g)!).map(([i, x]) => ({ i, ...x }));
-    if (rows.length) { best = { word, all, rows }; break; }
+    if (rows.length) { best = { word, all, top, rows }; break; }
   }
   if (!best) return [];
   const most = Math.max(...best.rows.map((x) => x.n)), grown = Math.max(...best.rows.map((x) => x.grown));
-  return best.rows.filter((x) => x.n >= GENUS_WORD.ofWord * best!.all && x.n >= GENUS_WORD.ofMost * most && x.grown >= GENUS_WORD.grown * grown).sort((a, b) => b.n - a.n || b.grown - a.grown).slice(0, GENUS_WORD.rows).map(({ i, n }) => ({ i, n, word: best!.word }));
+  return best.rows.filter((x) => x.n >= GENUS_WORD.ofWord * best!.all && x.n >= GENUS_WORD.ofMost * most && x.grown >= GENUS_WORD.grown * Math.max(grown, best!.top)).sort((a, b) => b.n - a.n || b.grown - a.grown).slice(0, GENUS_WORD.rows).map(({ i, n }) => ({ i, n, word: best!.word }));
 }
 
 interface Taxon { kind: 'genus' | 'family'; name: string; slug: string; n: number; family?: string; near?: true }
@@ -305,8 +320,13 @@ export function suggest(p: Prepared, q: string, max = MAX): Suggestion[] {
   // ("carnivorous" before Carnegiea); a genus spelt as typed stays first.
   const kindOut = kindRows(p, text);
   if (!genusExact) out.push(...kindOut);
+  const several = GROUP_OF_GENERA.find((x) => x.typed.test(text));
+  for (const name of several?.genera ?? []) {
+    const i = p.genera.indexOf(name);
+    if (i >= 0) out.push({ kind: 'genus', label: name, sci: name, sub: `genus${w.genusFamily[i] ? ` · ${w.genusFamily[i]}` : ''} · ${several!.sub} · ${fmt(counts[i])} species`, href: `/genus/${slugify(name)}`, n: counts[i], word: true });
+  }
   // Round 426: the genera the words are the everyday name of, unless a plant group is named so ("fern"), or a place.
-  if (!genusExact && !exactPlace && !kindOut.length) for (const { i, n, word } of generaNamed(p, text)) {
+  if (!genusExact && !exactPlace && !kindOut.length && !out.length) for (const { i, n, word } of generaNamed(p, text)) {
     const name = p.genera[i], family = w.genusFamily[i];
     out.push({ kind: 'genus', label: name, sci: name, sub: `genus${family ? ` · ${family}` : ''} · ${fmt(counts[i])} species, ${fmt(n)} of them named “… ${word}”`, href: `/genus/${slugify(name)}`, n: counts[i] });
   }

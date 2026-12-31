@@ -9,7 +9,7 @@
 import { everydayLevel, holdsTheName, ledByEverydayName, searchedName, type Searchable } from '$core/search';
 
 interface Answer { relaxed?: unknown; near?: unknown; narrow?: unknown }
-type Row = { kind?: string; label: string };
+type Row = { kind?: string; label: string; word?: boolean };
 const fmt = (n: number) => n.toLocaleString('en-GB');
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -55,11 +55,26 @@ export const onlyThatGenus = (typed: string, rows: readonly Row[]): boolean => r
  * Whether the genus's row goes above the one species an everyday name put first (round 436): where the first row is that species' own genus
  * and another of the genus is recorded in cultivation `GENUS_FIRST` times as often or more. "Roses" opened Rosa mollis, recorded 5 times to
  * the 8,349 of Rosa rugosa, and "willow" Salix schwerinii, 40 to 11,892; "violets" is still Viola sororia (30 times), "oaks" an oak growers know.
+ * And the genera of a group with that name (round 457: `word`), above the one species that has it whole.
  */
 export const GENUS_FIRST = 100;
 export function genusFirst(rows: readonly Row[], hits: ReadonlyArray<{ name: string; grown?: unknown }>): boolean {
+  if (rows[0]?.word) return true;
   const g = rows[0]?.kind === 'genus' ? `${rows[0].label} ` : null, n = (h: { grown?: unknown }) => Number(h.grown) || 0;
   return !!g && !!hits[0]?.name.startsWith(g) && hits.some((h) => h.name.startsWith(g) && n(h) >= GENUS_FIRST * Math.max(1, n(hits[0])));
+}
+/**
+ * The species as they stand under a genus that goes first so (round 457; an outside review: "irises" led its species with Iris × fulvala,
+ * which has no photograph here and is recorded three times in cultivation, for its name is "Iris" and nothing more): where the first has
+ * no photograph, it stands after those shown of its genus that have one and are more recorded. The rest keep the search's order.
+ */
+export function picturedFirst<T extends { name: string; grown?: unknown; photos?: unknown }>(rows: readonly Row[], hits: T[]): T[] {
+  const [first, ...rest] = hits, n = (h: T) => Number(h.grown) || 0;
+  if (!first || Number(first.photos) > 0 || rows[0]?.word || !genusFirst(rows, hits)) return hits;
+  const g = first.name.split(' ')[0];
+  let at = rest.length - 1;
+  while (at >= 0 && !(rest[at].name.startsWith(`${g} `) && Number(rest[at].photos) > 0 && n(rest[at]) > n(first))) at--;
+  return at < 0 ? hits : [...rest.slice(0, at + 1), first, ...rest.slice(at + 1)];
 }
 /**
  * Whether the species go above the browse rows (round 442; an outside review): every row there is a genus, a family or a place that only

@@ -1,3 +1,8 @@
+<script module lang="ts">
+  /** Whether the page a filter leads to opens with its filter sheet up, as the page it was ticked on had it (round 457). */
+  let sheetGoesOn = false;
+</script>
+
 <script lang="ts">
   import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
   import CompareButton from '$lib/ui/CompareButton.svelte';
@@ -18,7 +23,9 @@
    * view's switch held at the top while the results scroll.
    */
   import { afterNavigate, goto } from '$app/navigation';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
+  import { app } from '$lib/ui/started';
+  import { readSetting, writeSetting } from '$lib/ui/stored';
   import PinButton from './PinButton.svelte';
   import PinSince from './PinSince.svelte';
   import MapPicker from './MapPicker.svelte';
@@ -58,7 +65,25 @@
       species of the list they grow, on whatever page of results it stands; without one of theirs in it, the list is shown whole. */
   const shown = $derived(lens && mine?.size ? lens.show : 'all');
   const items = $derived(shown === 'mine' ? lens!.items(view) : shown === 'not' ? view.items.filter((it) => !mine!.has(it.slug)) : view.items);
-  const own = $derived(shown === 'mine' && view.query.view !== 'map');
+  /**
+   * Tiles or List, as last chosen on this device (round 457; an outside review), as My plants keeps its own: an address that
+   * names neither is drawn so, from the same results. One that says "list" or "map" is what it says. On a page the server
+   * drew it is read once the page has started, as the server is told nothing of it.
+   */
+  type Look = 'tiles' | 'list';
+  const LOOK = 'cultifolio.browseView';
+  const readLook = (): Look => (readSetting(LOOK, 'device') === 'list' ? 'list' : 'tiles');
+  let look = $state<Look>(app.started ? readLook() : 'tiles');
+  onMount(() => { look = readLook(); });
+  const seen = $derived(view.query.view === 'tiles' ? look : view.query.view);
+  const plain = (e: MouseEvent) => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented);
+  function keepLook(e: MouseEvent, to: Look) {
+    if (!plain(e)) return;
+    look = to;
+    writeSetting(LOOK, 'device', to);
+    if ((e.currentTarget as HTMLAnchorElement).href === location.href) e.preventDefault(); // drawn here already
+  }
+  const own = $derived(shown === 'mine' && seen !== 'map');
   /** The record low in the reader's units, one decimal, as the species page gives it (`temp`; the units store the layout
       seeds from the page's data, the cookie or the language): it was always °C (the review of stage 2's pages, 4). */
   const lowWords = (c: number) => temp(c, units.current, 1).replace(/^-/, '\u2212');
@@ -91,7 +116,8 @@
     seen.observe(el);
     return () => seen.disconnect();
   });
-  let railOpen = $state(false);
+  let railOpen = $state(sheetGoesOn);
+  sheetGoesOn = false;
   /** Under 900 px, where the filters open as a sheet; a window widened past it closes the sheet. */
   let narrow = $state(false);
   $effect(() => {
@@ -121,12 +147,52 @@
     : 'A–Z'
   );
 
+  /** The box of the rail with this name and value, and where it stands on the screen. */
+  const boxOf = (name: string, value: string) => [...document.querySelectorAll<HTMLInputElement>('#bv-rail input')].find((x) => x.name === name && x.value === value);
+  const topOf = (el: Element | null | undefined) => el?.getBoundingClientRect().top;
+  /**
+   * The first filter ticked on a genus's, a family's, a region's or a group's page leads to /browse, another page (round 457; an
+   * outside review: it took that page's own step in the history, shut the phone's filters and lost the reader's place). It is a
+   * step of its own, so Back is the page it was ticked on; the sheet, the place and the keyboard's place go on with it.
+   */
+  async function leaveBy(href: string, el: HTMLInputElement) {
+    const { name, value } = el, up = inSheet && railOpen;
+    const boxTop = topOf(el)!, pageTop = topOf(document.querySelector('.bv'));
+    sheetGoesOn = up;
+    try { await underLayers(() => goto(href, { noScroll: true, keepFocus: true })); } finally { sheetGoesOn = false; }
+    // This page is gone: what follows is of the page that came, its sheet drawn a frame or two after it.
+    let box: HTMLInputElement | undefined, panel: HTMLElement | null | undefined;
+    for (let i = 0; i < 60; i++) {
+      await tick();
+      box = boxOf(name, value);
+      panel = document.querySelector<HTMLElement>('dialog.sheet[open] .panel');
+      if (!up || panel) break;
+      await new Promise((f) => requestAnimationFrame(f));
+    }
+    if (up) {
+      const now = topOf(document.querySelector('.bv'));
+      if (pageTop !== undefined && now !== undefined) scrollBy({ top: now - pageTop, behavior: 'instant' });
+      if (box && panel) panel.scrollTop += topOf(box)! - boxTop;
+    } else if (box) scrollBy({ top: topOf(box)! - boxTop, behavior: 'instant' });
+    box?.focus({ preventScroll: true });
+  }
+  /** A chosen filter's "×" is that box unticked (round 457; an outside review): in place of the address, the page where it is; the keyboard goes to the next one, or to the count. */
+  async function letGo(e: MouseEvent, i: number) {
+    if (!plain(e)) return;
+    e.preventDefault();
+    await goto((e.currentTarget as HTMLAnchorElement).href, { replaceState: true, noScroll: true, keepFocus: true });
+    await tick();
+    const left = document.querySelectorAll<HTMLElement>('.bv .pills li:not(.clear) a'), to = left[Math.min(i, left.length - 1)] ?? document.querySelector<HTMLElement>('.bv .count');
+    to?.focus({ preventScroll: true });
+  }
+
   /** A box ticked or a choice picked follows its own link, in place of the address (C9: replaceState for ticks). */
   function follow(e: Event) {
     const el = e.target as HTMLInputElement;
     const href = el?.dataset?.href;
     if (!href) return;
     e.preventDefault();
+    if (new URL(href, location.href).pathname !== location.pathname) { void leaveBy(href, el); return; }
     // A ticked genus moves up its list, and a box moved in the page loses the keyboard's place: given back to it (round 455).
     void underLayers(() => goto(href, { replaceState: true, noScroll: true, keepFocus: true })).then(() => { if (el.isConnected && [document.body, document.getElementById('main')].includes(document.activeElement as HTMLElement)) el.focus({ preventScroll: true }); });
   }
@@ -150,9 +216,9 @@
          a long one is its number alone, and a filtered one says of how many. -->
     <span class="cnt" class:long={view.of !== undefined || view.total >= 1000} aria-hidden="true"><b>{fmt(view.total)}</b>{#if view.of !== undefined}{' '}<span class="of">of {fmt(view.of)}</span>{/if} <span class="sp">species</span></span>
     <nav class="views pv plain" aria-label="View">
-      <a href={view.views.tiles} aria-current={view.query.view === 'tiles' ? 'page' : undefined}>Tiles</a>
-      <a href={view.views.list} aria-current={view.query.view === 'list' ? 'page' : undefined}>List</a>
-      <a href={view.views.map} aria-current={view.query.view === 'map' ? 'page' : undefined}>Map</a>
+      <a href={view.views.tiles} onclick={(e) => keepLook(e, 'tiles')} aria-current={seen === 'tiles' ? 'page' : undefined}>Tiles</a>
+      <a href={view.views.list} onclick={(e) => keepLook(e, 'list')} aria-current={seen === 'list' ? 'page' : undefined}>List</a>
+      <a href={view.views.map} aria-current={seen === 'map' ? 'page' : undefined}>Map</a>
     </nav>
   </div>
 
@@ -272,17 +338,17 @@
        says what it gave. The column is as tall as the filters for it, and the wide list's own heads stand under it. -->
   <div class="main" style:--count-h={countH ? `${countH}px` : undefined}>
     <div class="head" class:said={!heading} bind:this={headEl}>
-      {#if heading}<h1 class="count"><span class="num">{fmt(view.total)}</span> species</h1>{:else}<h2 class="count" tabindex="-1"><span class="num">{fmt(view.total)}</span> species</h2>{/if}
+      {#if heading}<h1 class="count" tabindex="-1"><span class="num">{fmt(view.total)}</span> species</h1>{:else}<h2 class="count" tabindex="-1"><span class="num">{fmt(view.total)}</span> species</h2>{/if}
       <p class="title">{view.title}</p>
     </div>
     {#if view.pills.length}
       <ul class="pills plain" aria-label="Filters chosen">
-        {#each view.pills as pl (pl.label)}<li>{pl.label} <a href={pl.href} aria-label="Remove {pl.label}">×</a></li>{/each}
+        {#each view.pills as pl, i (pl.label)}<li>{pl.label} <a href={pl.href} aria-label="Remove {pl.label}" onclick={(e) => letGo(e, i)}>×</a></li>{/each}
         {#if view.clear}<li class="clear"><a href={view.clear}>Clear all</a></li>{/if}
       </ul>
     {/if}
     <!-- Round 407: the lens may stand under the results: that they are narrowed is said here, with the way back. -->
-    {#if lens && shown !== 'all'}<p class="wide" id="bv-lens-show">{view.query.view === 'map' ? 'The map shows every species here. Tiles and List can show yours alone.' : own ? `${fmt(items.length)} of ${fmt(view.total)}: the species you grow.` : items.length ? 'This page of results without the species you grow.' : 'You grow every species on this page of results.'} <button class="linkish" type="button" onclick={() => { lens.show = 'all'; void focusNext('.bv .count'); }}>Show all</button></p>{/if}
+    {#if lens && shown !== 'all'}<p class="wide" id="bv-lens-show">{seen === 'map' ? 'The map shows every species here. Tiles and List can show yours alone.' : own ? `${fmt(items.length)} of ${fmt(view.total)}: the species you grow.` : items.length ? 'This page of results without the species you grow.' : 'You grow every species on this page of results.'} <button class="linkish" type="button" onclick={() => { lens.show = 'all'; void focusNext('.bv .count'); }}>Show all</button></p>{/if}
     {#if view.grown.asked && view.grown.state === 'none'}<p class="wide">Grown, per iNaturalist, is not counted in this build of the reference, so this view is not narrowed by it.</p>
     {:else if view.query.grown && view.grown.notCounted}<p class="wide">{fmt(view.grown.notCounted)} more {view.grown.notCounted === 1 ? 'species is' : 'species are'} not counted for Grown, and {view.grown.notCounted === 1 ? 'is' : 'are'} not among these.</p>{/if}
     {#if view.gone?.length}<p class="wide" id="bv-gone">{view.gone.length === 1 ? `The region ${view.gone[0]} this address names is` : `The regions ${view.gone.slice(0, -1).join(', ')} and ${view.gone.at(-1)} this address names are`} not in the reference. The view is shown without {view.gone.length === 1 ? 'it' : 'them'}.</p>{/if}
@@ -299,11 +365,11 @@
     {/snippet}
     <div class="tools plain">
       <nav class="views wide-only" aria-label="View">
-        <a href={view.views.tiles} aria-current={view.query.view === 'tiles' ? 'page' : undefined}>Tiles</a>
-        <a href={view.views.list} aria-current={view.query.view === 'list' ? 'page' : undefined}>List</a>
-        <a href={view.views.map} aria-current={view.query.view === 'map' ? 'page' : undefined}>Map</a>
+        <a href={view.views.tiles} onclick={(e) => keepLook(e, 'tiles')} aria-current={seen === 'tiles' ? 'page' : undefined}>Tiles</a>
+        <a href={view.views.list} onclick={(e) => keepLook(e, 'list')} aria-current={seen === 'list' ? 'page' : undefined}>List</a>
+        <a href={view.views.map} aria-current={seen === 'map' ? 'page' : undefined}>Map</a>
       </nav>
-      {#if view.query.view !== 'map' && !own}
+      {#if seen !== 'map' && !own}
         {#snippet orders()}{#if view.sorts.grownc}{' '}<a class="hit" href={view.sorts.grownc} aria-current={view.query.sort === 'grownc' ? 'true' : undefined}>most grown, habitat climate first</a>{/if}{#if view.sorts.grown}{' '}<a class="hit" href={view.sorts.grown} aria-current={view.query.sort === 'grown' ? 'true' : undefined}>most grown</a>{/if}{' '}<a class="hit" href={view.sorts.az} aria-current={view.query.sort === 'az' || (!view.sorts.grown && (view.query.sort === 'grown' || view.query.sort === 'grownc')) ? 'true' : undefined}>A–Z</a>{#if view.sorts.night}{' '}<a class="hit" href={view.sorts.night} aria-current={view.query.sort === 'night' ? 'true' : undefined}>coldest month's nights, coldest first</a>{/if}{#if view.sorts.low}{' '}<a class="hit" href={view.sorts.low} aria-current={view.query.sort === 'low' ? 'true' : undefined}>record low, coldest first</a>{/if}{#if !view.sorts.grown}{' '}<span>(most grown is not counted in this build)</span>{/if}{/snippet}
         <span class="sort linkrow wide-sort"><span>Order:</span>{@render orders()}</span>
         <!-- Round 332 (r260b-region 1, after round 319's fixture index): under 900 px the order's links, each 44 px tall,
@@ -314,16 +380,16 @@
     </div>
 
     <!-- Round 404: in the order by the record low, where each is read, and which follow the others. -->
-    {#if view.query.sort === 'low' && view.sorts.low && view.total > view.sortUnplaced && view.query.view !== 'map' && !own}<p class="wide" id="bv-low-order">{lowOrderWords(view.regions, view.query.only, view.lowsLast, view.total - view.sortUnplaced)}</p>{/if}
+    {#if view.query.sort === 'low' && view.sorts.low && view.total > view.sortUnplaced && seen !== 'map' && !own}<p class="wide" id="bv-low-order">{lowOrderWords(view.regions, view.query.only, view.lowsLast, view.total - view.sortUnplaced)}</p>{/if}
     <!-- Round 202 (77.11): in a cold order, the species with no such figure are said, not passed over (rule 2). -->
-    {#if view.sortUnplaced && view.total && view.query.view !== 'map' && !own}<p class="wide" id="bv-sort-unplaced">{fmt(view.sortUnplaced)} of these {view.sortUnplaced === 1 ? 'has' : 'have'} no {view.query.sort === 'night' ? "figure for the coldest month's nights" : 'record low'} in the index and {view.sortUnplaced === 1 ? 'follows' : 'follow'}, A to Z.</p>{/if}
+    {#if view.sortUnplaced && view.total && seen !== 'map' && !own}<p class="wide" id="bv-sort-unplaced">{fmt(view.sortUnplaced)} of these {view.sortUnplaced === 1 ? 'has' : 'have'} no {view.query.sort === 'night' ? "figure for the coldest month's nights" : 'record low'} in the index and {view.sortUnplaced === 1 ? 'follows' : 'follow'}, A to Z.</p>{/if}
     <!-- Round 202 (77.1): a way to jump within a long ordered list. -->
-    {#if view.jumps.length && view.query.view !== 'map' && !own}<nav class="jumps plain" aria-label="Jump to">Jump to: {#each view.jumps as j, i (j.href + j.label)}{#if i}{' '}{/if}<a href={j.href} aria-current={j.on ? 'true' : undefined}>{j.label}</a>{/each}</nav>{/if}
+    {#if view.jumps.length && seen !== 'map' && !own}<nav class="jumps plain" aria-label="Jump to">Jump to: {#each view.jumps as j, i (j.href + j.label)}{#if i}{' '}{/if}<a href={j.href} aria-current={j.on ? 'true' : undefined}>{j.label}</a>{/each}</nav>{/if}
 
     {#snippet since()}{#if pinState.panel}<PinSince from={pinState.panel.from} added={pinState.panel.added} removed={pinState.panel.removed} onclose={() => (pinState.panel = null)} />{/if}{/snippet}
     {#if !pinState.panel?.foot}{@render since()}{/if}
     <!-- Round 433: what the first of a tile's two figures is, once over them; the wide list's columns have their heads. -->
-    {#if view.query.view !== 'map' && items.some((it) => it.night != null)}<p class="first" class:rows={view.query.view === 'list'} id="bv-first">{FIRST_FIGURE}</p>{/if}
+    {#if seen !== 'map' && items.some((it) => it.night != null)}<p class="first" class:rows={seen === 'list'} id="bv-first">{FIRST_FIGURE}</p>{/if}
     {#snippet cold(it: (typeof items)[number], cls: string)}{@const c = rowCold(it, words)}{#if c.short}<span class={cls}><span aria-hidden="true">{c.short}</span><span class="sr">{c.whole.join(', ')}</span></span>{/if}{/snippet}
 
     {#if !view.total}
@@ -334,9 +400,9 @@
           <ul class="fixes plain">{#each view.fixes as f (f.href)}<li><a href={f.href}>{f.label}</a> <span class="n">{fmt(f.n ?? 0)}</span></li>{/each}</ul>
         {/if}
       </div>
-    {:else if view.query.view === 'map' && view.map}
+    {:else if seen === 'map' && view.map}
       <ResultsMap map={view.map} total={view.total} />
-    {:else if view.query.view === 'list'}
+    {:else if seen === 'list'}
       <!-- Round 256 (the UX hand-off's 93.4): at 1280 px the table ran 36 px past its column, every number column's header
            held to one line; the headers wrap now, each "?" kept with its header's last word. Not in a scroller: the head is
            sticky to the page, and inside an overflow box it stuck to the box and covered the first row. -->
@@ -394,7 +460,7 @@
 
     <span class="acts foot-acts plain">{@render acts(true)}</span>
     {#if pinState.panel?.foot}{@render since()}{/if}
-    {#if view.total && view.query.view !== 'map'}
+    {#if view.total && seen !== 'map'}
       <nav class="pager plain" aria-label="Pages of results">
         {#if own}<span>{fmt(items.length)} of {fmt(view.total)} · yours</span>{:else}
         <span>{fmt(view.pages.from)}–{fmt(view.pages.to)} of {fmt(view.total)}</span>
