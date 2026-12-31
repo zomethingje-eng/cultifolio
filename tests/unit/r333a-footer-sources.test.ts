@@ -73,7 +73,7 @@ describe('r333a 3: a version, or what stands in its place', () => {
       const ok = /\d|\bversion\b/.test(r.from) || !!r.standIn || (CITED_IN_LICENCE.test(r.from) && r.licence.join('').includes('DOI and day'));
       expect(ok, r.from).toBe(true);
     }
-    expect(LICENCE_ROWS.filter((r) => r.standIn === READ_LIVE).map((r) => r.from)).toEqual(['Wikidata', 'iNaturalist, GBIF and Wikimedia Commons', 'Wikipedia', 'NASA POWER', 'OpenAlex']);
+    expect(LICENCE_ROWS.filter((r) => r.standIn === READ_LIVE).map((r) => r.from)).toEqual(['Wikidata', 'iNaturalist, GBIF, Wikimedia Commons and open-access papers', 'Wikipedia', 'NASA POWER', 'OpenAlex']);
   });
   it('no em dash in any row', () => {
     const words = LICENCE_ROWS.flatMap((r) => [r.part, r.from, r.standIn ?? '', ...r.licence.map((l) => (typeof l === 'string' ? l : l[0]))]);

@@ -58,7 +58,7 @@ export interface Lead {
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}/;
-const VIA: Record<string, string> = { inat: 'iNaturalist', commons: 'Wikimedia Commons', gbif: 'GBIF' };
+const VIA: Record<string, string> = { inat: 'iNaturalist', commons: 'Wikimedia Commons', gbif: 'GBIF', paper: 'a published paper' };
 
 /** The lead's figure and trail from a species' record; null when the record holds no coldest night, or no open photograph with the day its credit was read. */
 export function leadOf(d: Pick<Dossier, 'slug' | 'name' | 'climate' | 'distribution' | 'photos' | 'upstream'>): Lead | null {

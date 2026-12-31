@@ -11,6 +11,9 @@
  *   file name cannot and run past its 260-character path, so the copy's name is a hash of the whole address (FNV-1a,
  *   64 bits: at four million copies the chance of two sharing one is about one in a million million).
  *
+ * - A picture from a paper (round 454): `paper/<its id>/<width>.jpg`, which is no copy of an address elsewhere: the site cut
+ *   it from the paper's figure (scripts/paper-photos.ts), and its address is this one.
+ *
  * Every path ends in an image's extension: Cloudflare's cache keeps a file by its extension, and a `.txt` came back
  * DYNAMIC when the bucket was checked (22 November 2026). An address of any other host, or of a kind of file a page does
  * not show as a photograph, has no copy (null), and a page keeps its source's address.
@@ -21,6 +24,7 @@ const INAT = /^https:\/\/(?:inaturalist-open-data\.s3\.amazonaws\.com|static\.in
 const GBIF_OCC = /^https:\/\/api\.gbif\.org\/v1\/image\/cache\/fit-in\/(\d+)x\/occurrence\/(\d+)\/media\/([0-9a-f]{32})$/;
 const GBIF_ANY = /^https:\/\/api\.gbif\.org\/v1\/image\/cache\/fit-in\/(\d+)x\/(.+)$/;
 const COMMONS = /^https:\/\/upload\.wikimedia\.org\/[^?#]+\.([A-Za-z]+)$/;
+const PAPER = /^https:\/\/img\.cultifolio\.com\/(paper\/PMC\d+-f\d+-[a-z0-9]+\/\d+\.jpg)$/;
 /** The kinds of file a copy is kept of: what the reference's photographs are (the corpus held jpg, jpeg, png, gif and one webp on 22 November 2026). */
 const IMAGE_EXT = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp']);
 
@@ -33,7 +37,9 @@ export function fnv64(s: string): string {
 
 /** The copy's path in the bucket (no leading slash), or null where a photograph at this address is not copied. */
 export function imgKey(url: string): string | null {
-  let m = INAT.exec(url);
+  let m = PAPER.exec(url);
+  if (m) return m[1];
+  m = INAT.exec(url);
   if (m) {
     const ext = (m[3] || 'jpg').toLowerCase();
     return IMAGE_EXT.has(ext) ? `inat/${m[1]}/${m[2]}.${ext}` : null;
@@ -65,7 +71,7 @@ export function imgKey(url: string): string | null {
  * their source (bulk/img/gone.txt) and 28 of iNaturalist's not answered, so round 134 adds `commons`: no page asks
  * upload.wikimedia.org now, and the site's image policy no longer names it.
  */
-export const SERVED: ReadonlySet<string> = new Set(['inat', 'gbif', 'commons']);
+export const SERVED: ReadonlySet<string> = new Set(['inat', 'gbif', 'commons', 'paper']);
 /** Whether the pages ask this copy (its path's first part is a served host's). */
 export const servedKey = (k: string | null): k is string => !!k && SERVED.has(k.split('/')[0]);
 export const imgUrl = (url: string): string => {
@@ -81,7 +87,8 @@ export const imgUrl = (url: string): string => {
  */
 export const leadKey = (url: string): string | null => {
   const k = imgKey(url);
-  return k && /\.jpe?g$/.test(k) ? `q80/${k}` : null;
+  // A paper's picture is made once, at the quality it is served at (round 454): there is no copy to make lighter.
+  return k && /\.jpe?g$/.test(k) && !k.startsWith('paper/') ? `q80/${k}` : null;
 };
 /**
  * Whether the pages ask the `q80/` copies: once every lead's is made (the backlog's run; then each day's `img` step). On

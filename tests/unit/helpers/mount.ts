@@ -69,8 +69,9 @@ async function start(): Promise<void> {
   // `$app/environment` as a page of the app sees it; `$app/navigation` and `$app/state` as quiet stand-ins.
   writeFileSync(resolve(stubs, 'environment.js'), "export const browser = true, dev = true, building = false, version = 'component-test';\n");
   writeFileSync(resolve(stubs, 'navigation.js'), 'export const goto = async () => {}, invalidate = async () => {}, invalidateAll = async () => {}, beforeNavigate = () => {}, afterNavigate = () => {}, onNavigate = () => {}, pushState = () => {}, replaceState = () => {}, preloadData = async () => ({}), preloadCode = async () => {};\n');
-  // A page's route parameters are the test's (`window.__params`, set in `setup`).
-  writeFileSync(resolve(stubs, 'state.js'), "export const page = { get url() { return new URL(location.href); }, get params() { return globalThis.__params ?? {}; }, route: { id: null }, data: {}, state: {}, status: 200, error: null, form: null };\nexport const navigating = { current: null };\nexport const updated = { current: false, check: async () => false };\n");
+  // A page's route parameters are the test's (`window.__params`, set in `setup`), and so is the state of its history
+  // (`window.__state`: { layers: ['species-photo'] } holds that sheet open, as the router does; round 454).
+  writeFileSync(resolve(stubs, 'state.js'), "export const page = { get url() { return new URL(location.href); }, get params() { return globalThis.__params ?? {}; }, route: { id: null }, data: {}, get state() { return globalThis.__state ?? {}; }, status: 200, error: null, form: null };\nexport const navigating = { current: null };\nexport const updated = { current: false, check: async () => false };\n");
   writeFileSync(resolve(stubs, 'paths.js'), "export const base = '', assets = '';\nexport const resolve = (p) => p;\n");
   server = await createServer({
     configFile: false,

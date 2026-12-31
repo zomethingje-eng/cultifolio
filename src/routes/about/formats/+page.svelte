@@ -845,6 +845,7 @@ device.json          the exporting device's settings { site: { lat, lon, name?, 
     <li>A Commons photograph carries <code>judged</code> (<code>{`{ not, rank }`}</code>), written when the index is made, with every name the reference holds. <code>not</code> is why the file is not a photograph of the species, absent when it is one.</li>
     <li><code>rank</code> is 0 when its title holds the species' own epithet, 1 an older name's, 2 neither. The site shows the file, and orders the Commons files, by it; a file without one by the same rules with no names but the species' own.</li>
     <li>A GBIF photograph whose record is not an observation of the living plant carries <code>specimen</code>, and is not shown. One of the Smithsonian's photographs of living plants carries <code>field</code>.</li>
+    <li>A picture from an open-access paper has <code>paper</code> as its <code>src</code>, the paper's address as its <code>page</code>, and a <code>paper</code> part: the paper's <code>title</code>, which picture was <code>cut</code>, the plant's name in the paper (<code>as</code>) where it differs, and what the paper says of the plant <code>shown</code>.</li>
   </ul>
   <h3 id="dossier-keys">The id and the names</h3>
   <ul class="rules">

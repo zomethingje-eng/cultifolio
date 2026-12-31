@@ -351,6 +351,7 @@ import { referenceOf } from '../src/lib/dossier/reference';
 import { ownNames } from '../src/lib/dossier/own-names';
 import { offlineFetcher, offlineWords, parseOfflineAsk, closedFetcher, type OfflineStats, carryRederivedRows, carriedRow, carriedDetail, literatureOff, keptInatId, carryInatRows, keptInatSetRow, keepsInatSet, carryWdNames } from '../src/lib/dossier/rederive';
 import { fillField, fieldWords, type FieldCounts } from '../src/lib/dossier/field-photos';
+import { applyPaperPhotos, paperRefused, readPaperPhotos } from '../src/lib/dossier/paper-photos';
 import { startCorpusRun, prevIdsFor, heldElsewhereIn, fillOpenGbifAll, fillCommonsAll, type DossierStore } from '../src/lib/dossier/corpus-run';
 import { fillGbifLicenceAll, fillGbifBasisAll, fillRangeSource, fillKewLinks, fillInatIds, fillWikidata, wikidataRetryList, inatTaxonRow, checkSummaries, recordedProof, rebuildList, kewRebuildList, keysMissing } from '../src/lib/dossier/corpus-fills';
 import { proofByName } from '../src/lib/dossier/summary-proof';
@@ -3291,6 +3292,27 @@ function rekeyFromV2(): void {
   writeIndexFromDisk();
 }
 
+/**
+ * Round 454: the pictures of papers put on their pages (`paper-photos.ts`), and any the list holds no more taken off, before
+ * the index reads the pages. A page built again loses its own until here. The list's records that no page takes are said.
+ */
+function paperPhotosPass(dir: string): void {
+  const records = readPaperPhotos(JSON.parse(readFileSync(`${CODE_ROOT}/corrections/paper-photos.json`, 'utf8')));
+  let on = 0, changed = 0;
+  const pages = new Set(records.map((r) => `${r.page}.json`)), out: string[] = [];
+  for (const f of existsSync(dir) ? readdirSync(dir) : []) {
+    if (!DOSSIER_FILE.test(f)) continue;
+    const text = readFileSync(`${dir}/${f}`, 'utf8');
+    if (!pages.has(f) && !text.includes('"src":"paper"')) continue;
+    let d: Parameters<typeof applyPaperPhotos>[0];
+    try { d = JSON.parse(text); } catch { continue; } // said as not read by the scan
+    if (applyPaperPhotos(d, records)) { writeAtomic(`${dir}/${f}`, JSON.stringify(d)); changed++; }
+    on += (d.photos ?? []).filter((p) => p.src === 'paper').length;
+    for (const r of records) if (`${r.page}.json` === f) { const why = paperRefused(d, r); if (why) out.push(`${r.id}: ${why}`); }
+  }
+  console.log(`  pictures from papers: ${records.length} in the list, ${on} on their pages; ${changed} dossier${changed === 1 ? '' : 's'} written anew${out.length ? `; not shown: ${out.join('; ')}` : ''}`);
+}
+
 function writeIndexFromDisk(): void {
   // Round eighty-one (the owner's queued item): an index the same code would write from the same files is not written
   // again (`index-stamp.ts`), as after a fill's run that changed nothing, or the plan's --index after the fill's last run.
@@ -3313,6 +3335,7 @@ function writeIndexFromDisk(): void {
   }
   // Each page under the id the rule gives first (round seventy-eight): everything after reads the files by id.
   if (!fixtures && !rekeyDisk()) { console.error('  the index, its products and the manifest are left as they were.'); return; }
+  if (!fixtures) paperPhotosPass(`${outDir}/s/v${DOSSIER_V}`);
   markSharedPhotos(`${outDir}/s/v${DOSSIER_V}`);
   const index = uniqueSlugs(scanDossiers(true).sort((a, b) => a.name.localeCompare(b.name)));
   // A write-then-rename a stopped run left half done: the dossier it was replacing is whole, and the temporary file goes (the scan reads only `<key>.json`).

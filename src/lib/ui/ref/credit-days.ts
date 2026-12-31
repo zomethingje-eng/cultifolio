@@ -12,7 +12,7 @@
 export type CreditUp = Record<string, { status: string; at?: string; asOf?: string } | undefined>;
 type P = { src?: string; captive?: boolean; read?: string };
 
-const NAME: Record<string, string> = { inat: 'iNaturalist', commons: 'Wikimedia Commons', gbif: 'GBIF' };
+const NAME: Record<string, string> = { inat: 'iNaturalist', commons: 'Wikimedia Commons', gbif: 'GBIF', paper: 'its paper' };
 
 /** The record-of-sources row a photograph came by. */
 export const rowOf = (p: P): string | null => (p.src === 'inat' ? (p.captive ? 'inat.photos.cultivated' : 'inat.photos.wild') : p.src === 'commons' ? 'commons' : p.src === 'gbif' ? 'gbif.media' : null);

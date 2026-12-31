@@ -7,7 +7,7 @@
  *
  * Now each index written leaves a stamp, `cache/index-stamp.json` (never under static/, so never uploaded): a fingerprint
  * of what the index is made from, namely every dossier and genus record on disk by its name, size and time, the index and
- * the manifest as written, and the builder's code and data files (`src/lib/`, the files at the top of `scripts/`,
+ * the manifest as written, and the builder's code and data files (`src/lib/`, the files at the top of `scripts/`, the lists in `corrections/`,
  * `package-lock.json`) by their content. An index asked for when the fingerprint is the stamp's is not written again: the
  * same code over the same files writes the same index. Any change at all (a dossier written, a file of the code changed by
  * a delivery, the manifest replaced) writes it as before, so a fix applied at index time still reaches the index. Deleting
@@ -46,7 +46,7 @@ export function indexFingerprint(root: string, corpus: string, code = root): str
     h.update(`${f}\t${s.size}\t${s.mtimeMs}\n`);
   }
   // The code by content, from the builder's own checkout (`code`), which is the project folder on the owner's PC.
-  const files = [...filesUnder(code, 'src/lib', () => true, true), ...filesUnder(code, 'scripts', (n) => /\.(?:ts|mjs|js|json|txt)$/.test(n), false), ...(existsSync(join(code, 'package-lock.json')) ? ['package-lock.json'] : [])];
+  const files = [...filesUnder(code, 'src/lib', () => true, true), ...filesUnder(code, 'scripts', (n) => /\.(?:ts|mjs|js|json|txt)$/.test(n), false), ...(existsSync(join(code, 'corrections')) ? filesUnder(code, 'corrections', (n) => /\.json$/.test(n), false) : []), ...(existsSync(join(code, 'package-lock.json')) ? ['package-lock.json'] : [])];
   for (const f of files) h.update(`${f}\t`).update(readFileSync(join(code, f))).update('\n');
   return h.digest('hex');
 }

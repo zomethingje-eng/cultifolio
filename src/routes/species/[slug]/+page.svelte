@@ -66,7 +66,7 @@
   import CompareButton from '$lib/ui/CompareButton.svelte';
   import ShareCard from '$lib/ui/ShareCard.svelte';
   import { isDatasetDoi, literatureOff } from '$dossier/sources/openalex';
-  import { photoAt, photoOf, srcsetOf, shownAt, inatLargeSize } from '$dossier/photo-size';
+  import { ownSize, photoAt, photoOf, srcsetOf, shownAt, inatLargeSize } from '$dossier/photo-size';
   import { heroOf, spreadByObserver } from '$dossier/dedupe';
   import { showable, photoSourceGaps, markWords, UNMARKED_WORDS, CULTIVATED_WORDS, NONE_WORDS, markCounts, marksLine } from '$lib/ui/ref/photos';
   import { notAnswered, climateDetail, registersNotChecked, namesSource, UPSTREAM_NAME, askedDay, registerRow } from '$lib/ui/ref/upstream';
@@ -185,6 +185,7 @@
   const kindPhotos = $derived(photoKind === 'wild' ? photos.filter((p) => p.captive === false) : photoKind === 'cult' ? photos.filter((p) => p.captive === true) : photoKind === 'none' ? photos.filter((p) => p.captive == null) : photos);
   const hero = $derived(heroOf(photos)); // round 159: the pills are the Photographs section's, and leave the lead as it is
   const heroSrc = $derived(hero ? shownAt(hero) : undefined);
+  const heroOwn = $derived(hero ? ownSize(hero) : undefined);
   /** Round 164: the lead's sizes a desktop can take, asked at quality 80 once those copies are made (`LEAD_Q80`). */
   // Round 239: the 500 px candidate too, at quality 80 once the phone's are (the same path the phone's source asks).
   const heroBig = $derived(new Set(hero ? leadQ80(hero, LEAD_PHONE_Q80) : []));
@@ -1077,9 +1078,9 @@
     <!-- Its box is reserved (4 to 3 on a desktop, a third of the window's height on a phone), so nothing moves when it lands. -->
     <!-- Round 332: the photograph's own size declared as well, where the page holds it (the box decides the drawn size; the
          cold pass of round 318 listed it as an image with no size declared). -->
-    <div class="hero photo" class:only={photos.length < 2}>
+    <div class="hero photo" class:only={photos.length < 2} class:own={!!heroOwn}>
       <!-- One size by surface, not by pixel density (round thirty-five, R2-7; round forty-two, 1). -->
-      <div class="phbox"><a class="phlink" href={hero.page ?? hero.url} rel="noopener" onclick={(e) => openPhoto(e, hero, [hero, ...photos.filter((p) => p !== hero)])}><picture><source media="(max-width: 640px)" srcset={phoneImgUrl(photoOf(hero, 'medium'))} /><img src={leadImgUrl(photoOf(hero, 'large'))} srcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']), heroBig)} sizes={HERO_SIZES} width={hero.width || undefined} height={hero.height || undefined} alt={heroAlt} loading="eager" fetchpriority="high" bind:this={leadImg} use:failedBeforeHydration={() => (heroFailed = true)} use:leadShape /></picture></a>{#if photos.length > 1}<a class="phpill" href="#{myPhotos.length ? 's-photos-open' : 's-photos'}">{photos.length} photographs ›</a>{/if}</div>
+      <div class="phbox"><a class="phlink" href={hero.page ?? hero.url} rel="noopener" onclick={(e) => openPhoto(e, hero, [hero, ...photos.filter((p) => p !== hero)])}><picture><source media="(max-width: 640px)" srcset={phoneImgUrl(photoOf(hero, 'medium'))} /><img src={leadImgUrl(photoOf(hero, 'large'))} srcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']), heroBig)} sizes={HERO_SIZES} width={hero.width || undefined} height={hero.height || undefined} alt={heroAlt} style:max-width={heroOwn?.w} style:max-height={heroOwn?.h} loading="eager" fetchpriority="high" bind:this={leadImg} use:failedBeforeHydration={() => (heroFailed = true)} use:leadShape /></picture></a>{#if photos.length > 1}<a class="phpill" href="#{myPhotos.length ? 's-photos-open' : 's-photos'}">{photos.length} photographs ›</a>{/if}</div>
       <!-- Licence first, then the author's line, whether it was in cultivation, and the day observed, on one line (round
            sixty-two; outside review A12; round eighty-six, review W's W11); a licence the author's line contradicts is said. -->
       <a class="cred" href={hero.page ?? hero.url} rel="noopener">{#if heroCredit.lic}<span class="lic">{heroCredit.lic}{heroCredit.disagree ? '; the author\'s line names another licence' : ''}</span>{/if}<span class="by">{heroCredit.whoAlone}<span class="xtra">{markWords(hero) ? ` · ${markWords(hero)}` : ''}{#if hero.observedOn}{' · '}<span class="nobr">observed {hero.observedOn}</span>{/if}</span></span></a>
@@ -2294,6 +2295,9 @@
   /* An upright lead whole in its box (round eighty-five; A9g, A16c; \`lead-shape.ts\`), on the placeholder's ground: the
      blurred fill of itself behind it is gone with the look (round eighty-seven; DESIGN-87, no blurred photograph). */
   .hero.photo:global(.tall) img { object-fit: contain; }
+  /* Round 454: a small picture from a paper, no larger than it is, in the middle of its box. */
+  .hero.photo.own picture { display: grid; grid-template: 100% / 100%; place-items: center; }
+  .hero.photo.own img { grid-area: 1 / 1; object-fit: contain; } /* the picture's <source> is a grid item too */
   #records-unchecked p { margin: 0; }
   #records-unchecked .unchecked-why { margin: 2px 0 -6px; }
   /* Paper (round eighty-four; W10, A11): the page's figures and sheets, not the screen's controls. The actions, the unit

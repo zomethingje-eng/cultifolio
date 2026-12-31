@@ -95,7 +95,7 @@ describe('round 433: a plant known to be taken from the wild', () => {
   it('no page\'s script imports the list or what reads it', () => {
     const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(ts|svelte)$/.test(f)).map((f) => join('src', f).replace(/\\/g, '/'));
     const holders = files.filter((f) => /^\s*(?:import(?! type)|export)\b[^;]*from '[^']*(?:wild-theft(?:\.json)?|cites-points)'/m.test(readFileSync(f, 'utf8'))).sort();
-    expect(holders).toEqual(['src/lib/core/cites-points.ts', 'src/lib/dossier/build-kew.ts', 'src/lib/dossier/build.ts', 'src/lib/dossier/places-fill.ts', 'src/lib/dossier/sheet.ts', 'src/lib/server/dossiers.ts', 'src/lib/server/wild-theft.ts']);
+    expect(holders).toEqual(['src/lib/core/cites-points.ts', 'src/lib/dossier/build-kew.ts', 'src/lib/dossier/build.ts', 'src/lib/dossier/paper-photos.ts', 'src/lib/dossier/places-fill.ts', 'src/lib/dossier/sheet.ts', 'src/lib/server/dossiers.ts', 'src/lib/server/wild-theft.ts']);
     // Of those, what a page's own code names is the sheet, by its types alone.
     const named = files.filter((f) => f.endsWith('.svelte') || f.endsWith('.svelte.ts')).filter((f) => /^\s*import(?! type)[^;]*from '[^']*(?:dossier\/(?:sheet|build|build-kew|places-fill)|lib\/server\/)/m.test(readFileSync(f, 'utf8')));
     expect(named).toEqual([]);

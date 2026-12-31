@@ -25,7 +25,7 @@
  */
 import raw from '../../../corrections/hand-list.json';
 
-export type HandPhoto = { src: 'inat' | 'gbif' | 'commons'; id: string; do: 'lead' | 'not shown'; page?: string; why: string; day: string };
+export type HandPhoto = { src: 'inat' | 'gbif' | 'commons' | 'paper'; id: string; do: 'lead' | 'not shown'; page?: string; why: string; day: string };
 export type HandName = { name: string; page?: string; why: string; day: string; /** The rule's word, where a rule and not an entry holds the name (round 308). */ rule?: string };
 export type HandRule = { word: string; why: string; day: string };
 export type HandKey = { page: string; pageId: string; key: number; label: string; status: string; except?: number[]; why: string; day: string };
@@ -55,7 +55,7 @@ export function checkHandEntry(e: unknown, kind: Kind): string | null {
     if (typeof x.status !== 'string' || !/^[A-Z_]+$/.test(x.status)) return 'status';
     if (x.except !== undefined && (!Array.isArray(x.except) || !x.except.every((k) => Number.isInteger(k) && k > 0 && k !== x.key))) return 'except';
   } else if (kind === 'photos') {
-    if (x.src !== 'inat' && x.src !== 'gbif' && x.src !== 'commons') return 'src';
+    if (x.src !== 'inat' && x.src !== 'gbif' && x.src !== 'commons' && x.src !== 'paper') return 'src';
     if (typeof x.id !== 'string' || !x.id.trim()) return 'id';
     if (x.do !== 'lead' && x.do !== 'not shown') return 'do';
     if (x.do === 'lead' && !x.page) return 'a lead names its page';

@@ -12,6 +12,11 @@ export const srcsetOf = (url: string, sizes: PhotoSize[]): string | undefined =>
   // gets no srcset, since one address at two declared widths downloads the original either way (round thirty-five, R1-13).
   if (INAT.test(url)) return sizes.map((s) => `${photoAt(url, s)} ${WIDTH[s]}w`).join(', ');
   if (GBIF.test(url)) return sizes.map((s) => `${photoAt(url, s)} ${PX[s]}w`).join(', ');
+  const pw = paperWidth(url);
+  if (pw) {
+    const ws = [...new Set(sizes.map((s) => paperAt(pw, s)))];
+    return ws.length > 1 ? ws.map((x) => `${url.replace(PAPER_W, `/${x}.jpg`)} ${x}w`).join(', ') : undefined;
+  }
   // A Commons thumbnail at Commons' own widths, never wider than the one the dossier keeps: the lead's 960 gives
   // 500w and 960w (round sixty-nine; triage-68 K4, R46-9). An original upload has no widths to offer, and gets none.
   const w = commonsWidth(url);
@@ -27,10 +32,18 @@ const INAT = /^(https:\/\/(?:inaturalist-open-data\.s3\.amazonaws\.com|static\.i
 const GBIF = /^https:\/\/api\.gbif\.org\/v1\/image\/cache\/fit-in\/\d+x\//;
 const PX: Record<PhotoSize, number> = { square: 120, small: 160, medium: 400, large: 1024 };
 
+/** A paper's picture (round 454): kept at 120, 240 and 500 pixels wide where it is wider than that, and at its own width. */
+const PAPER = /^https:\/\/img\.cultifolio\.com\/paper\/[^/?#]+\/(\d+)\.jpg$/, PAPER_W = /\/\d+\.jpg$/;
+const PAPER_PX: Record<PhotoSize, number> = { square: 120, small: 240, medium: 500, large: 1024 };
+const paperWidth = (url: string): number | null => Number(PAPER.exec(url)?.[1]) || null;
+const paperAt = (w: number, size: PhotoSize): number => Math.min(w, PAPER_PX[size]);
+
 export function photoAt(url: string, size: PhotoSize): string {
   const m = INAT.exec(url);
   if (m) return `${m[1]}${size}${m[3]}`;
   if (GBIF.test(url)) return url.replace(/fit-in\/\d+x\//, `fit-in/${PX[size]}x/`);
+  const pw = paperWidth(url);
+  if (pw) return url.replace(PAPER_W, `/${paperAt(pw, size)}.jpg`);
   // A Commons thumbnail at the width the slot needs, from Commons' standard list, and never wider than the one kept:
   // 40- and 56-pixel rows fetched the 500-pixel tile (round sixty-nine; triage-68 K4, R46-9). An original is left as it is.
   const w = commonsWidth(url);
@@ -75,7 +88,7 @@ const COMMONS_THUMB = /^https:\/\/upload\.wikimedia\.org\/[^?#]+\/thumb\/[^?#]+\
  * smaller sizes come from `photoAt` and `srcsetOf`, at Commons' standard widths (round sixty-nine).
  */
 export const shownAt = (p: { url: string; thumb?: string; width?: number | null }): string => {
-  if (INAT.test(p.url) || GBIF.test(p.url)) return p.url;
+  if (INAT.test(p.url) || GBIF.test(p.url) || PAPER.test(p.url)) return p.url;
   if (COMMONS.test(p.url)) return !COMMONS_THUMB.test(p.url) && !midWidth(p.width) && p.thumb && (COMMONS.test(p.thumb) || GBIF.test(p.thumb)) ? p.thumb : p.url;
   return p.thumb ?? p.url;
 };
@@ -129,3 +142,7 @@ export function inatLargeSize(p: { src: string; width?: number | null; height?: 
   const s = Math.min(1, 1024 / Math.max(p.width, p.height));
   return { width: Math.round(p.width * s), height: Math.round(p.height * s) };
 }
+
+/** A paper's picture narrower than a page's widest box for it is drawn no larger than it is (round 454; reply 151): the most its image may take. */
+export const ownSize = (p: { src: string; width?: number; height?: number }): { w: string; h: string } | undefined =>
+  p.src === 'paper' && p.width && p.height && p.width < 460 ? { w: `min(100%, ${p.width}px)`, h: `min(100%, ${p.height}px)` } : undefined;

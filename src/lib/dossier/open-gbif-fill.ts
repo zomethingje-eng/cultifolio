@@ -37,7 +37,7 @@ export const askedOpen = (d: Pick<Dossier, 'upstream'>) => { const x = (d.upstre
  * Whether a page shows no photograph and GBIF may still give one (round 453): it holds none, or every one it holds is
  * another page's too and none came from GBIF. Before, a page whose stored photographs were all hidden was passed by.
  */
-export const wantsOpen = (d: Pick<Dossier, 'photos'>) => !(d.photos ?? []).some((p) => !isSpecimenMedia(p) && (!p.shared?.length || p.src === 'gbif'));
+export const wantsOpen = (d: Pick<Dossier, 'photos'>) => !(d.photos ?? []).some((p) => !isSpecimenMedia(p) && p.src !== 'paper' && (!p.shared?.length || p.src === 'gbif'));
 
 export async function fillOpenGbif(d: Pick<Dossier, 'key' | 'ids' | 'photos' | 'upstream'>, f: JsonFetcher, now = () => new Date().toISOString(), given?: { keys: ReadonlySet<number> }, keys?: readonly ExtraKey[]): Promise<OpenFill> {
   // By the page's GBIF key (round seventy-eight: its `key` is its id). A page without one is asked by the keys its

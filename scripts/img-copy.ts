@@ -28,7 +28,7 @@ import { parseDossier, DOSSIER_V } from '../src/lib/dossier/schema';
 import { heldNamesOf } from '../src/lib/dossier/photo-kind';
 import { pageWanted, rowWanted, leadWanted, phoneWanted, rowPhone } from '../src/lib/dossier/img-wanted';
 import { SERVED, servedKey } from '../src/lib/core/img';
-import { imgKey, leadKey } from '../src/lib/core/img';
+import { imgKey, leadKey, IMG_ORIGIN } from '../src/lib/core/img';
 import { takeLock } from './run-lock.mjs';
 
 export const REMOTE = 'r2img:cultifolio-img';
@@ -123,6 +123,15 @@ async function realFetch(url: string): Promise<Answer> {
   } catch { return null; }
 }
 
+/**
+ * A paper's picture (round 454) is asked of no one: the site cut it (scripts/paper-photos.ts), and the bucket is given the
+ * file on this PC. One not made yet is "not answered", never gone, so the step that makes it can follow.
+ */
+export const fromHere = (root: string, ask: (url: string) => Promise<Answer>) => async (url: string): Promise<Answer> => {
+  if (!url.startsWith(`${IMG_ORIGIN}/paper/`)) return ask(url);
+  try { return { status: 200, type: 'image/jpeg', bytes: new Uint8Array(readFileSync(join(root, 'bulk/img', imgKey(url)!))) }; } catch { return null; }
+};
+
 /** The real rclone runner, for scripts/img-lead.ts run alone. */
 export const realExecFor = (): Exec => realExec;
 
@@ -141,7 +150,8 @@ export const uploadArgs = (dir: string): string[] => ['copy', dir, REMOTE, '--no
 
 /** The run: 0 when every copy is up, 3 when some are left (run this again), 1 when rclone failed. */
 export async function copyImages(o: CopyOptions): Promise<{ code: number; line: string; copied: number; left: number }> {
-  const { root, fetchImg = realFetch, exec = realExec, log = (s) => process.stdout.write(s), now = Date.now, batchFiles = 2000, backoffMs = 30_000, lanes: laneCount = LANES, giveUpAfter = HOST_GIVES_UP } = o;
+  const { root, exec = realExec, log = (s) => process.stdout.write(s), now = Date.now, batchFiles = 2000, backoffMs = 30_000, lanes: laneCount = LANES, giveUpAfter = HOST_GIVES_UP } = o;
+  const fetchImg = fromHere(root, o.fetchImg ?? realFetch);
   const t0 = now();
   const work = join(root, 'bulk/img');
   mkdirSync(work, { recursive: true });

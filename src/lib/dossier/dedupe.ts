@@ -38,6 +38,7 @@ export const isGif = (url: string): boolean => /\.gif(\?|$)/i.test(url);
  */
 export function leadRank(p: { src?: string; captive?: boolean; url?: string; specimen?: boolean; field?: boolean }): number {
   if (isSpecimenMedia(p)) return 4;
+  if (p.src === 'paper') return 3.5; // round 454 (the reviewer's reply 150): any openly licensed photograph of the plant leads before a paper's
   if (p.src === 'commons') return 3;
   if (p.captive) return 2;
   return p.src === 'inat' ? 0 : 1;

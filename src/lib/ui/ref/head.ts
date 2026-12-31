@@ -192,6 +192,7 @@ export function photoSource(url: string | null | undefined): string | null {
   if (/^https:\/\/(?:inaturalist-open-data\.s3\.amazonaws\.com|static\.inaturalist\.org)\//.test(url)) return 'iNaturalist';
   if (/^https:\/\/upload\.wikimedia\.org\//.test(url)) return 'Wikimedia Commons';
   if (/^https:\/\/api\.gbif\.org\//.test(url)) return 'GBIF';
+  if (/^https:\/\/img\.cultifolio\.com\/paper\//.test(url)) return 'a published paper';
   return null;
 }
 
@@ -219,7 +220,7 @@ export function withoutLicence(who: string): string {
   const out = who
     .replace(/,?\s*(?:some|no|all) rights reserved/gi, '')
     .replace(/\s*\(\s*(?:cc[\s-]?0|cc[\s-]by(?:[\s-](?:sa|nc|nd))*(?:\s[\d.]+)?|public domain)\s*\)/gi, '')
-    .replace(/,\s*(?:cc[\s-]?0|cc[\s-]by(?:[\s-](?:sa|nc|nd))*(?:\s[\d.]+)?|public domain)(?=\s*(?:,|$))/gi, '')
+    .replace(/,\s*(?:cc[\s-]?0|cc[\s-]by(?:[\s-](?:sa|nc|nd))*(?:\s[\d.]+)?|public domain)(?=\s*(?:[,;]|$))/gi, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
   return out && out !== '(c)' ? out : who;
@@ -248,6 +249,11 @@ export function licenceLink(p: { src: string; attribution: string; licence?: Lic
     if (p.licence === 'cc0') return { label: 'CC0', href: 'https://creativecommons.org/publicdomain/zero/1.0/' };
     return p.licence === 'by' || p.licence === 'by-sa' ? { label: `${licenceLabel(p.licence)} 4.0`, href: `https://creativecommons.org/licenses/${p.licence}/4.0/` } : null;
   }
+  if (p.src === 'paper') { // the version the paper states (round 454)
+    const v = /, CC BY (\d\.\d)(?=, from a paper by |; the paper names )/.exec(p.attribution)?.[1];
+    if (p.licence === 'cc0') return { label: 'CC0', href: 'https://creativecommons.org/publicdomain/zero/1.0/' };
+    return v ? { label: `CC BY ${v}`, href: `https://creativecommons.org/licenses/by/${v}/` } : null;
+  }
   if (p.src !== 'commons' || (p.licence !== 'by' && p.licence !== 'by-sa')) return null;
   const m = /\bCC BY(-SA)? (\d\.\d)(?: ([a-z]{2}))?(?=,? via |$)/.exec(p.attribution.trim());
   if (!m || (p.licence === 'by-sa') !== !!m[1]) return null;
@@ -270,10 +276,14 @@ export function shownAttribution(p: { attribution: string }): string {
   return a;
 }
 
+/** A credit that names a paper and no photographer (round 454): never after "Photo:", which would call its authors that. */
+const NO_ONE_NAMED = /^From a paper by /;
+
 /** A tile's credit line: the author and licence where the tile has them, else the source it came from, else nothing. */
 export function tileCredit(t: { credit?: string | null; thumb?: string | null }): string | null {
   // The index's credit, licence first (`tileCreditOf`; round sixty-three). One that is a licence alone, as an index built
   // before round eighty-two wrote for iNaturalist's CC0 line, says that no author is stated (round eighty-two).
+  if (t.credit && NO_ONE_NAMED.test(t.credit)) return t.credit; // the authors of a paper, not of the photograph (round 454)
   if (t.credit?.trim()) return `Photo: ${t.credit.trim()}${t.credit.includes(',') ? '' : `, ${AUTHOR_NOT_STATED}`}`;
   const s = photoSource(t.thumb);
   return s ? `Photo: ${s}` : null;
@@ -308,6 +318,9 @@ export function tileCreditOf(p: { attribution: string; licence?: LicenceTag | nu
   // it (round seventy-one; S-F6: 807 tiles, Geissorhiza aspera's on the front page, said "Photo: iNaturalist").
   // Since round eighty-two the tile says so: "CC0, author not stated", never the licence alone (the reviews' 26 and 1).
   if (p.licence === 'cc0' && /^no rights reserved$/i.test(p.attribution.trim())) return `${c.lic}, ${AUTHOR_NOT_STATED}`;
+  // A paper's picture (round 454): the photographer, or the paper where it names none.
+  const pp = /^(?:From a paper by (.+?) \(.*\), CC[^;]*; the paper names no photographer|(.+?), CC[^,]*, from a paper by .+)$/.exec(p.attribution.trim());
+  if (pp) return pp[1] ? `From a paper by ${pp[1]}, ${c.lic}` : `${c.lic}, ${pp[2]}`;
   const raw = p.attribution.trim(); // the source's own line, not the page's "author not stated" words (round eighty-two)
   const cm = splitCommonsCredit(raw);
   const m = cm ? [raw, cm.author, cm.short] : INAT_LINE.exec(raw) ?? VIA_LINE.exec(raw);

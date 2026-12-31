@@ -399,7 +399,7 @@ export const Climate = v.variant('status', [
 ]);
 
 export const Photo = v.object({
-  src: v.picklist(['inat', 'commons', 'gbif', 'user']),
+  src: v.picklist(['inat', 'commons', 'gbif', 'paper', 'user']),
   id: v.string(),
   url: v.string(),
   thumb: v.string(),
@@ -431,6 +431,8 @@ export const Photo = v.object({
   specimen: v.optional(v.boolean()),
   /** Round 453: true for a photograph of the living plant that a museum's own record says it is (`field-photos.ts`), so its host is not read as a herbarium's. */
   field: v.optional(v.boolean()),
+  /** Round 454: a picture from a paper's figure (`paper-photos.ts`): the paper's title, which picture it is, the paper's own name for the plant where it differs, and what it says of the plant shown ("in a pot"). */
+  paper: v.optional(v.object({ title: v.string(), cut: v.string(), as: v.optional(v.string()), shown: v.optional(v.string()), counted: v.optional(v.string()), unplaced: v.optional(v.literal(true)) })),
   /**
    * For a Commons file: the slips of the species' epithet in its title ("mammillaria mabudae", lower case) that Kew and
    * GBIF were asked of and accept as no species, so the title is the species' (`slipStanding`; self-review 70, S-C9). A

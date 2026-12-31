@@ -19,7 +19,7 @@ import { showable, markWords } from './photos';
 import { creditParts } from './head';
 import { esc } from './server-markup';
 
-const VIA: Record<string, string> = { inat: 'iNaturalist', commons: 'Wikimedia Commons', gbif: 'GBIF' };
+const VIA: Record<string, string> = { inat: 'iNaturalist', commons: 'Wikimedia Commons', gbif: 'GBIF', paper: 'a published paper' };
 
 /** The photograph chosen, or null: a wild one that is not the page's lead. */
 export function groundPhotoOf(d: Pick<Dossier, 'photos'>): Dossier['photos'][number] | null {
