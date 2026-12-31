@@ -11,7 +11,7 @@
  * 3. The line about this month is said only by `habitatMonth`'s rule, in the habitat's own months, never moved.
  * 4. The example of a fixed sentence is the species page's own first sentence, cut into parts and nothing added.
  * 5. The years of nights are NASA POWER's as asked for; no count on the page is typed in its source.
- * 6. The words that must stay true at a phone's width: "for most", "unless you turn on sync", "not marked cultivated".
+ * 6. The words that must stay true at a phone's width: "for most" (the first paragraph's "when known", round 449), "unless you turn on sync", "not marked cultivated".
  * 7. The footer's sentence on the site's own addresses is left off exactly where Cloudflare's check is asked (`edgeChecked`).
  *
  * On 9874a642: every test FAILED (no $dossier/todays-plant, $lib/server/todays-plant, front/ or footer-own).
@@ -135,7 +135,7 @@ describe('r360a 5 and 6: counts and words', () => {
     const doors = src[2];
     expect(doors).toContain('Twelve months of climate and, for most, ${nights} years of coldest nights.');
     expect(doors).toContain('On your device unless you turn on sync.');
-    expect(src[0]).toContain('for most');
+    expect(src[0]).toContain('when known'); // round 449: "for most" until then
     expect(src[3]).toContain('not marked cultivated');
     expect(src[3]).toContain('modelled extinction risk');
     expect(src.join('\n')).not.toMatch(/\b(needs|wants|tolerates|prefers) (a (?!look)|an|the|full|some|bright|little|regular)\b/);
