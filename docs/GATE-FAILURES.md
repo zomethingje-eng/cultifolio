@@ -251,3 +251,6 @@ Repeated causes and their guards:
   on the page itself, was never seen. It stands there for one second, and Playwright looks once a second by then, so a busy PC could miss it; other browsers were at work beside the
   run. The page had opened again as it should, by the failure's own picture of it. The page now keeps that the screen was put there and the test reads that. What failed on 2bbfb3f0,
   the page opening again after it, is asked as before.
+- **Round 455 on GitHub (32763c67), all three engines: CODE.** r450a 6, both widths, both tries: "Pick on a map" leads to /browse#map, and the region map, a layer Back closes since this round, took the "#map" off the address
+  as it opened: a step added to the history with an empty address drops the part after "#". The step keeps it now, for every sheet. The specs that open the map by its address were not among those run here before the
+  push; every spec that names the map, a sheet or the menu was run after it.

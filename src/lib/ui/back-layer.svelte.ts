@@ -123,7 +123,8 @@ export function backLayer(name: string, open: () => boolean, close: () => void):
   const put = () => {
     if (mine && !leaving && (page.state.layers ?? []).includes(name)) return;
     try {
-      pushState('', { ...page.state, layers: [...(page.state.layers ?? []), name] });
+      // With the address's own place on the page: '' alone drops it, and /browse#map was /browse while its map was open (round 455).
+      pushState(location.hash, { ...page.state, layers: [...(page.state.layers ?? []), name] });
     } catch {
       return; // before the router has started: the layer works without the entry
     }
