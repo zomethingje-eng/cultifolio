@@ -12,6 +12,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { ready } from './helpers/smoke';
+import { menuGroup } from './helpers/menu';
 
 test.use({ serviceWorkers: 'block' });
 // Round 198 (the review hand-off's 72.13): the first words are the site's short form ($lib/ui/site-words).
@@ -27,7 +28,10 @@ test('r155a 1: the row is the places and Add (Growers and Compare among them at 
     }
     const more = w === 1280 ? page.getByRole('button', { name: 'Menu' }) : page.locator('#tabbar button.moretab');
     await expect.poll(async () => { await more.click(); return more.getAttribute('aria-expanded'); }).toBe('true');
-    for (const l of ['About', 'Labels', 'Settings']) await expect(page.locator('#menu').getByRole('link', { name: l, exact: true })).toBeVisible();
+    for (const [l, g] of [['About Cultifolio', 'About'], ['Labels', 'Your plants'], ['Settings', null]] as const) {
+      if (g) await menuGroup(page, g); // round 450
+      await expect(page.locator('#menu').getByRole('link', { name: l, exact: true })).toBeVisible();
+    }
     await page.keyboard.press('Escape');
   }
 });

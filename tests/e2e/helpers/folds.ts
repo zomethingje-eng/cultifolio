@@ -2,7 +2,7 @@
 // section as opened on the device before the page loads, so the page is drawn as it was; the folds themselves are r265b's.
 import type { BrowserContext, Page } from '@playwright/test';
 
-export const ALL_SECTIONS = ['s-summary', 's-cold', 's-climate', 's-habitat', 's-cultivation', 's-growers', 's-photos', 's-related', 's-registers', 's-research', 's-facts'];
+export const ALL_SECTIONS = ['s-summary', 's-cold', 's-climate', 's-habitat', 's-cultivation', 's-growers', 's-photos', 's-related', 's-registers', 's-research', 's-facts', 'set-beside']; // round 450: the comparison's box folds on a phone too
 
 export async function allOpen(target: Page | BrowserContext): Promise<void> {
   await target.addInitScript((ids) => {

@@ -54,7 +54,7 @@ test('the species page says GBIF\'s records, the map, the climate and the neares
   // No word of "pending" anywhere a reader would read it as a build still to come.
   await expect(page.locator('article.species')).not.toContainText('Climate pending');
   // The add link files no GBIF key: there is none.
-  await expect(page.getByRole('link', { name: 'Add one to my plants' }).first()).toHaveAttribute('href', '/plants/new?species=Hesperocyparis%20lusitanica');
+  await expect(page.getByRole('link', { name: 'Add to my plants' }).first()).toHaveAttribute('href', '/plants/new?species=Hesperocyparis%20lusitanica');
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? '{}');
   expect(JSON.stringify(ld)).toContain('"propertyID":"IPNI","value":"60451554-2"');
   expect(JSON.stringify(ld)).not.toContain('"GBIF"');
@@ -87,7 +87,7 @@ test('the search finds it by its name and by Kew\'s older name, as a page with n
 test('a plant of it is filed with no GBIF key, and its page says why there is no habitat to compare', async ({ page }) => {
   await page.goto('/species/hesperocyparis-lusitanica');
   await ready(page);
-  await page.getByRole('link', { name: 'Add one to my plants' }).first().click();
+  await page.getByRole('link', { name: 'Add to my plants' }).first().click();
   await expect(page).toHaveURL(/\/plants\/new\?species=Hesperocyparis%20lusitanica$/);
   await ready(page);
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());

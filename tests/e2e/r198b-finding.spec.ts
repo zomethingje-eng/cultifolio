@@ -1,7 +1,7 @@
 /**
  * Round 198 (docs/REVIEW-ROUND-198.md; the review hand-off's round 72, "Finding your way", and 72.13). Proves, as served:
  *
- * 1. More holds Growers after Today, the about pages' first four, "All about pages" and the glossary; the footer leads
+ * 1. More holds Growers, and in its About row (round 450) the about pages' first four, "All about pages" and the glossary; the footer leads
  *    with Growers and Guides and then lists the about pages in the row's order; "All about pages" lands on the row.
  * 2. /glossary heads its groups, holds a dotted word's entry, and a tip's "More" opens it there; /about/how#glossary points
  *    to it; /about/posting draws the about pages' row.
@@ -14,6 +14,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ABOUT_PAGES } from '../../src/lib/ui/about-pages';
 import { SITE_SHORT, SITE_TITLE } from '../../src/lib/ui/site-words';
+import { menuGroup } from './helpers/menu';
 
 test.use({ locale: 'en-GB' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
@@ -23,11 +24,10 @@ test('r198b 1: More, the footer and the about pages\' row, one list @phone', asy
   // The header's Menu on a desktop, the tab bar's More on a phone: the one drawn.
   await page.getByRole('button', { name: /^(Menu|More menu)$/ }).filter({ visible: true }).first().click();
   await expect(page.locator('#menu')).toBeVisible();
-  const items = page.locator('#menu > a');
-  const labels = (await items.allInnerTexts()).map((s) => s.trim());
-  expect(labels.slice(0, 6)).toEqual(['Reference', 'My plants', 'Spaces', 'Propagation', 'Today', 'Growers']);
-  const about = labels.indexOf('About');
-  expect(labels.slice(about, about + 7)).toEqual(['About', 'How it is made', 'The data', 'Privacy', 'All about pages', 'Glossary', 'Source']);
+  // Round 450: five rows, the about pages in the last one.
+  await expect(page.locator('#menu > :is(a, details.mgroup)').locator('xpath=self::a | self::details/summary')).toHaveText(['Find a plant', 'Your plants', 'Growers', 'Settings', 'About']);
+  await menuGroup(page, 'About');
+  expect((await page.locator('#menu details[open] > a').allInnerTexts()).map((s) => s.trim())).toEqual(['About Cultifolio', 'How it is made', 'The data', 'Privacy', 'All about pages', 'Glossary', 'Source']);
   await page.keyboard.press('Escape');
   const foot = (await page.locator('footer .links1 a').allInnerTexts()).map((s) => s.trim());
   const want = ['Growers', 'Guides', ...ABOUT_PAGES.flatMap((a) => (a.id === 'changes' ? [a.label, 'Feed'] : [a.label])), 'Glossary', 'Compare species']; // round 271: the repository is the licence line's "Source code"

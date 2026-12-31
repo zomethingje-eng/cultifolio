@@ -15,6 +15,7 @@ import { chromiumOnly } from './helpers/engines';
 import { test, expect, type Page } from '@playwright/test';
 import { goneQuiet } from './helpers/settled';
 import { allowWrites, seedWait, SEED_REQUESTS, WEBKIT_MS_PER_REQUEST } from './helpers/pace';
+import { menuGroup } from './helpers/menu';
 
 const quiet = () => { try { sessionStorage.setItem('cultifolio.backupNudgeHidden', '1'); } catch { /* fine */ } };
 test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
@@ -41,7 +42,7 @@ async function ownGreenhouseThenExample(page: Page) {
   await page.locator('#loc-add').click();
   await expect(page.locator('.tree')).toContainText('Greenhouse');
   await page.getByRole('button', { name: 'Menu' }).click();
-  await page.locator('#menu-example').click();
+  await menuGroup(page, 'Your plants'); await page.locator('#menu-example').click();
   await expect(page.locator('html[data-demo]')).toBeAttached({ timeout: 20_000 });
   await page.goto('/plants'); await ready(page);
   await expect(page.locator('.rows > *')).toHaveCount(12, { timeout: seedWait() });

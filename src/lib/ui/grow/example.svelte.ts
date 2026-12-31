@@ -198,7 +198,7 @@ export async function leaveExample(to = '/', onStay?: () => void): Promise<boole
 }
 /**
  * An "add" pressed in the example leads out of it first (round sixty-seven; triage-66 V1; S-A1, R45-1): the top bar's
- * "+", "Add one to my plants", Places' "New place", Propagation's "New batch", My plants' Add. A first plant typed into
+ * "+", "Add to my plants", Places' "New place", Propagation's "New batch", My plants' Add. A first plant typed into
  * the example was numbered after its twelve and deleted with it. For a link's `onclick`: outside the example it does
  * nothing and the link goes as it would; inside, the link is not followed and the example is left for `href`. True when
  * it took the press.

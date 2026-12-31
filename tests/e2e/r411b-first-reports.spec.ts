@@ -115,7 +115,8 @@ test('r411b 5: the front page\'s three lines lead to where each is done @phone',
 
 test('r411b 6: "their own reports" on a first visit leads to this plant\'s own @phone', async ({ page }) => {
   await page.goto('/species/refusia-testii'); await ready(page);
-  await page.locator('#stance-reports').click();
+  // Round 450: on a phone the lines on what the site is stand in Cultivation.
+  await page.locator('#stance-reports, #cult-reports').filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/species\/refusia-testii#(s-growers|growers-quiet)$/);
   const at = page.url().split('#')[1];
   await expect(page.locator(`#${at}`)).toBeInViewport();

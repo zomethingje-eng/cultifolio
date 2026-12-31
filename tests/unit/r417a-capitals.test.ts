@@ -13,7 +13,7 @@ const files = (readdirSync('src', { recursive: true }) as string[]).map((f) => `
 const CAPITALS: Record<string, string> = {
   'src/lib/browse/MapPicker.svelte | .l1 h3': 'a continent',
   'src/lib/ui/Climograph.svelte | .quarterlab': 'cold quarter, on the chart', 'src/lib/ui/Climograph.svelte | .zerolab': 'frost, on the chart',
-  'src/lib/ui/CompareBar.svelte | .lab': 'Compare', 'src/lib/ui/StateNote.svelte | .word': 'Waiting', 'src/lib/ui/grow/ExampleChip.svelte | .examplechip .pill': 'Example', 'src/lib/ui/grow/KeepSheet.svelte | .tag': 'recommended',
+  'src/lib/ui/CompareTray.svelte | .lab': 'Compare', 'src/lib/ui/StateNote.svelte | .word': 'Waiting', 'src/lib/ui/grow/ExampleChip.svelte | .examplechip .pill': 'Example', 'src/lib/ui/grow/KeepSheet.svelte | .tag': 'recommended',
   'src/lib/ui/grow/Lineage.svelte | .lin thead th': 'Part, Plant, How', 'src/lib/ui/grow/Lineage.svelte | .lin tbody th': 'Offspring', 'src/lib/ui/grow/Lineage.svelte | .sub': 'Crosses',
   'src/lib/ui/kit/FigureTile.svelte | .nm': 'a figure\'s name', 'src/lib/ui/ref/HabitatLine.svelte | .open': 'Cold, Heat, Rain, Light, Air, Ground',
   'src/lib/ui/theme.css | .k': 'Spaces, Show', 'src/lib/ui/theme.css | table.data th': 'taken off below it', 'src/lib/ui/theme.css | .kick': 'taken over below it', 'src/lib/ui/theme.css | h2.sec': 'taken off below it', 'src/lib/ui/theme.css | .factgrid b': 'taken off below it',

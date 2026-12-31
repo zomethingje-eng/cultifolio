@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The payoff after "Add one to my plants" (round 107; the first hand-off's round 7): on the visit the save opened, one
+   * The payoff after "Add to my plants" (round 107; the first hand-off's round 7): on the visit the save opened, one
    * comparison of the plant's space with its species' habitat, each figure named with its source and no advice
    * (`payoff.ts`). Where the plant has no space, the card asks for one there, in one step; where the space holds no floor,
    * for the floor, saved to the space. "Close" puts it away; a reload or a shared address never shows it (the router's

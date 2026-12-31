@@ -16,6 +16,7 @@
  */
 import { test, expect, type Page, type Browser } from '@playwright/test';
 import { addAndWait } from './helpers/added';
+import { menuGroup } from './helpers/menu';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -53,6 +54,7 @@ test('r105b 2: Sync shows once there is something to sync, and Sync and Add say 
   // A first visit: nothing to sync, so no sync control; /sync is still in "More".
   await expect(page.locator('#topbar a.iconbtn.sync')).toHaveCount(0);
   await page.getByRole('button', { name: 'More menu' }).first().click();
+  await menuGroup(page, 'Your plants'); // round 450
   await expect(page.locator('#menu').getByRole('link', { name: 'Sync', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   const add = page.locator('#topbar a.addbtn');

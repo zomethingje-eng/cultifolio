@@ -11,7 +11,7 @@
    *  puts the species on the wanted list when it starts, says so and offers Undo; once started, the button below. */
   let live = $state(app.started);
   onMount(() => { live = true; });
-  let { slug, name, gbifKey }: { slug: string; name: string; gbifKey?: number | null } = $props();
+  let { slug, name, gbifKey, short = false }: { slug: string; name: string; gbifKey?: number | null; /** Round 450: in a phone's one row, "Wanted"; its name is the whole of it. */ short?: boolean } = $props();
   const on = $derived.by(() => {
     const t = collection.ready ? collection.taxon(slug) : undefined;
     return !!t?.followed;
@@ -33,7 +33,8 @@
 </script>
 
 <!-- aria-disabled, not disabled: a disabled button drops keyboard focus to the page while it saves (round sixty-one; the accessibility review, 2). -->
-{#if !live}<a class="btn held" href="/plants?want={encodeURIComponent(slug)}#wanted" title="Keep this species on your wanted list without a plant of it"><span>Add to wanted</span></a>{:else if grown}<a class="btn held" href="/plants?q={encodeURIComponent(name)}"><span>In your plants</span></a>{:else}<button class="btn held" type="button" aria-pressed={on} aria-disabled={!collection.ready || busy} title="Keep this species on your wanted list without a plant of it" onclick={toggle}><span>{on ? 'On your wanted list ✓' : 'Add to wanted'}</span></button>{/if}{#if wanted}<a class="wantedlink small hit" href="/plants#wanted">See the list ›</a>{/if}
+{#snippet wantedWords()}{#if short}<span class="sr">Add to{' '}</span>Wanted{:else}Add to wanted{/if}{/snippet}
+{#if !live}<a class="btn held" class:short href="/plants?want={encodeURIComponent(slug)}#wanted" title="Keep this species on your wanted list without a plant of it"><span>{@render wantedWords()}</span></a>{:else if grown}<a class="btn held" class:short href="/plants?q={encodeURIComponent(name)}"><span>{#if short}<span class="sr">In your plants:{' '}</span>Yours{:else}In your plants{/if}</span></a>{:else}<button class="btn held" class:short type="button" aria-pressed={on} aria-disabled={!collection.ready || busy} title="Keep this species on your wanted list without a plant of it" onclick={toggle}><span>{#if on}{short ? 'Wanted ✓' : 'On your wanted list ✓'}{:else}{@render wantedWords()}{/if}</span></button>{/if}{#if wanted && !short}<a class="wantedlink small hit" href="/plants#wanted">See the list ›</a>{/if}
 
 <style>
   /* The room of the wider of its first two labels from the first paint, so what stands beside it does not move when the collection opens. */
@@ -41,5 +42,7 @@
   .held > span, .held::before, .held::after { grid-area: 1 / 1; }
   .held::before { content: 'Add to wanted'; visibility: hidden; }
   .held::after { content: 'In your plants'; visibility: hidden; }
+  .short::before { content: 'Wanted ✓'; }
+  .short::after { content: none; }
   .wantedlink { margin-left: 8px; white-space: nowrap; display: inline-flex; align-items: center; min-height: var(--tap); }
 </style>

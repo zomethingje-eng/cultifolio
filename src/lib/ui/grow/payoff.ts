@@ -1,5 +1,5 @@
 /**
- * The payoff after "Add one to my plants" (round 107; the first hand-off's round 7): one comparison, at once, of a figure
+ * The payoff after "Add to my plants" (round 107; the first hand-off's round 7): one comparison, at once, of a figure
  * the grower entered for the plant's space and the species' habitat figure beside it, each named, and no advice (rules 1
  * and 3). It is the first of these that the records hold, in this order:
  *

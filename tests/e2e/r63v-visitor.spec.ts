@@ -13,6 +13,7 @@ import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { goneQuiet } from './helpers/settled';
 import { inject, type Row } from './helpers/inject';
 import { allowWrites, seedWait, SEED_REQUESTS, WEBKIT_MS_PER_REQUEST } from './helpers/pace';
+import { menuGroup } from './helpers/menu';
 
 // Round eighty-seven (DESIGN-87, the owner's look): the tab bar is Reference, My plants, Today and More (the menu), and the
 // top bar's places Reference, My plants, Today and About; the same for everyone, as round sixty-three's five were.
@@ -55,8 +56,12 @@ test('r63v V1: a visitor and a grower see the same tabs, and Compare and About a
   await expect(page.locator('footer.credits a[href="/compare"]')).toHaveCount(1);
   await expect(page.locator('footer.credits a[href="/about/how"]').first()).toBeVisible();
   await page.getByRole('button', { name: 'Menu' }).click();
+  await menuGroup(page, 'Find a plant'); // round 450: each in its group
   await expect(page.locator('#menu a[href="/compare"]')).toBeVisible();
+  await menuGroup(page, 'About');
   await expect(page.locator('#menu a[href="/about/how"]')).toBeVisible();
+  await menuGroup(page, 'Your plants');
+  await expect(page.locator('#menu #menu-example')).toBeVisible();
   await expect(page.locator('#menu #menu-example')).toHaveText('See the example collection');
   await page.keyboard.press('Escape');
   await grower(page);
@@ -98,7 +103,7 @@ test('r63v V2: Today by tab on an empty device does not open the example; its bu
   for (const [path, own] of [['/places', 'No spaces yet'], ['/propagation', 'Nothing in progress.']] as const) {
     // From the menu, the tab bar's More, since round eighty-seven (DESIGN-87).
     await page.locator('#tabbar button.moretab').click();
-    await page.locator(`#menu a[href="${path}"]`).click();
+    await menuGroup(page, 'Your plants'); await page.locator(`#menu a[href="${path}"]`).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await offered(page, own);
   }
@@ -119,7 +124,7 @@ test('r63v V2: Today by tab on an empty device does not open the example; its bu
   await offered(page, 'No growing plants yet.');
   // The button on Propagation opens it there (in the menu since round eighty-seven).
   await page.getByRole('button', { name: 'Menu' }).click();
-  await page.locator('#menu a[href="/propagation"]').click();
+  await menuGroup(page, 'Your plants'); await page.locator('#menu a[href="/propagation"]').click();
   await expect(page).toHaveURL(/\/propagation$/);
   await page.locator('#see-example').click();
   await inExample(page, '/propagation');
@@ -199,7 +204,7 @@ test('r63v V2: a grower with plants is never taken into the example, and can loo
   }
   await expect(page.locator('.emptybox')).toContainText('Nothing in progress.'); // Propagation's own empty state, as before
   await page.getByRole('button', { name: 'Menu' }).click();
-  await page.locator('#menu-example').click();
+  await menuGroup(page, 'Your plants'); await page.locator('#menu-example').click();
   await inExample(page, '/today');
   await expect(page.locator('#demobar')).toContainText('Your own collection is kept apart, as you left it.'); // round sixty-seven; triage-66 V4, from the same test as an empty page
   await expect(page.locator('#demo-add')).toHaveCount(0);

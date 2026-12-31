@@ -1,7 +1,7 @@
 /**
  * Round 107 (docs/PLAN-107.md; the first hand-off's round 7, the tracker's payoff):
  *
- * - The payoff after "Add one to my plants": one comparison of two figures, each named, no advice: the space's
+ * - The payoff after "Add to my plants": one comparison of two figures, each named, no advice: the space's
  *   coldest against the average coldest night of the year (NASA POWER; the cold floor until round 359), else beside the
  *   coldest month's average nightly low (CHELSA), else its light against the open sky (CHELSA), else the card asks.
  * - The backup line asks once, at the tenth plant, with no backup and no sync, until "Not now", a backup or sync.

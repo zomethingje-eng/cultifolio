@@ -66,7 +66,7 @@ test('r119b 3: a plant added says "Added as" with Undo; one tap on a space chip 
   allowWrites(30_000);
   await space(page, 'Bench 2');
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await page.getByRole('link', { name: 'Add one to my plants' }).click();
+  await page.getByRole('link', { name: 'Add to my plants' }).click();
   await ready(page);
   await page.selectOption('#f-loc', { label: 'No space' });
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());

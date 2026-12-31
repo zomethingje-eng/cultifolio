@@ -77,7 +77,7 @@ async function addInSpace(page: Page, name: string) {
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('#e-floor')).toHaveCount(0);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await page.getByRole('link', { name: 'Add one to my plants' }).click();
+  await page.getByRole('link', { name: 'Add to my plants' }).click();
   await expect(page).toHaveURL(/\/plants\/new\?species=/);
   await ready(page);
   const opt = await page.locator('#f-loc option', { hasText: name }).getAttribute('value');

@@ -9,6 +9,7 @@ import { addAndWait } from './helpers/added';
 import { NO_STATE } from './helpers/folds';
 
 import { openRow } from './helpers/record';
+import { menuGroup } from './helpers/menu';
 smokeSetup();
 
 test('front page renders server-side with the fixture corpus: closed genus rows, one open by URL, no JavaScript needed', async ({ browser }) => {
@@ -42,12 +43,19 @@ test('the menu behind the mark reaches every place from any page', async ({ page
   await page.getByRole('button', { name: 'Menu' }).click();
   const menu = page.locator('#menu');
   await expect(menu).toBeVisible();
-  for (const l of ['Reference', 'My plants', 'Spaces', 'Propagation', 'Today', 'Compare species', 'Labels', 'Backup', 'Sync', 'Growers', 'About', 'How it is made', 'The data', 'Privacy', 'All about pages', 'Glossary', 'Source']) await expect(menu.getByRole('link', { name: l, exact: true })).toBeVisible();
+  // Round 450: five rows, three of them groups, one open at a time; the menu opens with all closed.
+  for (const [g, ls] of [['Find a plant', ['Reference', 'Browse with filters', 'Compare species']], ['Your plants', ['My plants', 'Today', 'Spaces', 'Propagation', 'Labels', 'Backup', 'Sync']], ['About', ['About Cultifolio', 'How it is made', 'The data', 'Privacy', 'All about pages', 'Glossary', 'Source']]] as const) {
+    await menuGroup(page, g);
+    for (const l of ls) await expect(menu.getByRole('link', { name: l, exact: true })).toBeVisible();
+    for (const l of ['Growers', 'Settings']) await expect(menu.getByRole('link', { name: l, exact: true })).toBeVisible();
+    await expect(menu.locator('details[open]')).toHaveCount(1);
+  }
   await expect(menu.locator('a.on')).toHaveText('Reference'); // "Reference" since round eighty-seven (DESIGN-87)
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
   await page.getByRole('button', { name: 'Menu' }).click();
+  await menuGroup(page, 'Your plants'); 
   await menu.getByRole('link', { name: 'Spaces', exact: true }).click(); // round 121
   await expect(page).toHaveURL(/\/places$/);
   await expect(page.locator('#menu')).toHaveCount(0); // closed by the navigation
@@ -272,7 +280,7 @@ test('the path species → my plants → bench is prefilled at every step and lo
   await expect(page.locator('.tree .row', { hasText: 'East sill' })).toBeVisible();
   // species page → Add one: the species arrives filled in
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await page.getByRole('link', { name: 'Add one to my plants' }).click();
+  await page.getByRole('link', { name: 'Add to my plants' }).click();
   await expect(page).toHaveURL(/\/plants\/new\?species=/);
   await expect(page.locator('#species-name')).toHaveValue('Copiapoa cinerea');
   const opt = await page.locator('#f-loc option', { hasText: 'East sill' }).getAttribute('value');

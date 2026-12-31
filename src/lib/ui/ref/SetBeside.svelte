@@ -24,6 +24,7 @@
   import { besideNames, besideParts, besidePlaces, itsMark } from './beside-marks';
   import { dayLengths } from '$climate/day-length';
   import type { SiteMonth } from '$climate/site-climate';
+  import { foldSection, FOLD_SCRIPT, PHONE_QUERY } from './fold-rule';
   import { site as siteStore } from '$lib/ui/site.svelte';
   import { collection } from '$lib/db/open';
   import type { Accession } from '$lib/db/types';
@@ -176,8 +177,13 @@
   }
 </script>
 
+<!-- Round 450 (the owner, 30 December 2026): on a phone a small button that opens the box where it stands, by the sections' own
+     rule: closed before the first paint, open where the reader opened it before, or an address or a link names it. Wider, the
+     box as it was, its heading a heading. -->
 <section class="beside" id="set-beside" aria-labelledby="set-beside-h">
-  <h2 id="set-beside-h">Set it beside where you grow</h2>
+  <details class="bfold" data-fold="set-beside" data-anchors="set-beside set-beside-h" open use:foldSection={'set-beside'}>
+  <summary onclick={(e) => { if (!matchMedia(PHONE_QUERY).matches) e.preventDefault(); }}><h2 id="set-beside-h">Set it beside where you grow</h2></summary>
+  {@html `<script>${FOLD_SCRIPT}</script>`}
   <div class="kinds">
     {#each KINDS as c (c.k)}
       <a href="#s-cultivation" class="kind" data-kind={c.k} class:on={view === c.k} role={mounted ? 'button' : undefined} aria-pressed={mounted ? view === c.k : undefined}
@@ -202,10 +208,23 @@
     <p class="close">{BESIDE_CLOSING}</p>
     </div>
   </div>
+  </details>
 </section>
 
 <style>
-  .beside { margin: 12px 0 0; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--card-bg); }
+  .beside { margin: 12px 0 0; }
+  .bfold { padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--card-bg); }
+  .bfold > summary { display: block; list-style: none; cursor: auto; }
+  .bfold > summary::-webkit-details-marker { display: none; }
+  @media (max-width: 700px) {
+    .beside { margin-top: 6px; }
+    .bfold > summary { display: inline-flex; align-items: center; gap: 0.5em; cursor: pointer; }
+    .bfold[open] > summary { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .bfold:not([open]) { padding: 0; border: 0; background: none; }
+    .bfold:not([open]) > summary { min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid var(--field-edge); border-radius: 999px; background: var(--card-bg); }
+    .beside .bfold h2 { margin: 0; }
+    .beside .bfold:not([open]) h2 { color: var(--accent); font-size: var(--fs-md); }
+  }
   .beside h2 { margin: 0 0 10px; font-family: var(--ui); font-size: var(--fs-lg); font-weight: 600; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--ink); }
   .kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 8px; }
   .kind { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 10px; border: 1px solid var(--field-edge); border-radius: 10px; background: var(--card-bg); color: var(--ink); text-decoration: none; text-align: center; cursor: pointer; }

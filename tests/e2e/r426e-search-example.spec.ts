@@ -14,6 +14,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ready, addPlant } from './helpers/smoke';
 import { allowWrites, seedWait, SEED_REQUESTS, WEBKIT_MS_PER_REQUEST } from './helpers/pace';
+import { menuGroup } from './helpers/menu';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -76,7 +77,7 @@ test('r426e 3a: with a plant of one\'s own, the bar\'s two sentences have a spac
   await page.goto('/today');
   await ready(page);
   await page.getByRole('button', { name: 'Menu' }).click();
-  await page.locator('#menu-example').click();
+  await menuGroup(page, 'Your plants'); await page.locator('#menu-example').click();
   await expect(page.locator('html[data-demo]')).toBeAttached({ timeout: 20_000 });
   await expect(page.locator('#demobar .demoown')).toBeVisible();
   expect(await page.locator('#demobar').innerText()).toMatch(/leaving deletes it\. Your own collection is kept apart/);

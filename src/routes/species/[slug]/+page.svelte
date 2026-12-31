@@ -1049,14 +1049,15 @@
        the photographs behind the pill on the lead, the relatives in Related. -->
   <!-- Round 270 (UX-5 4.3): from 900 px two columns: at the left the photograph, the name card, the six, the compare row
        and an index of the sections; at the right the brief and the sections. Under 900 px one column, as before. -->
-  {#snippet addOne()}<a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}><span class="addw"><span>{collection.ready && mine.length ? 'Add another' : 'Add one to my plants'}</span></span></a>{/snippet}
-  {#snippet sow()}{@const to = `/propagation/new?${addQuery}${data.spore ? '&method=spore' : ''}`}<a class="btn" href={to} onclick={(e) => addLeavesExample(e, to)}>{data.spore ? 'Sow spores' : 'Sow seed'}</a><!-- leads out of the example first (round sixty-nine; triage-68 X7; S-C4) -->{/snippet}
+  {#snippet addOne()}<a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}><span class="addw"><span>{collection.ready && mine.length ? 'Add another' : 'Add to my plants'}</span></span></a>{/snippet}
+  {#snippet sow(cls: string)}{@const to = `/propagation/new?${addQuery}${data.spore ? '&method=spore' : ''}`}<a class={cls} href={to} onclick={(e) => addLeavesExample(e, to)}>{data.spore ? 'Sow spores' : 'Sow seed'}</a><!-- leads out of the example first (round sixty-nine; triage-68 X7; S-C4) -->{/snippet}
+  <!-- What the site is: at the top on a wide screen's first visit, at the head of Cultivation on a phone (round 450). -->
+  {#snippet whatItIs(id: string)}<p>Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own. What growers did belongs in {#if data.growers}<a href="#s-growers" id={id} onclick={(e) => goTab(e, document.getElementById('s-growers')?.offsetParent ? 's-growers' : 'growers-quiet')}>their own reports</a>{:else}<a href="/growers">their own reports</a>{/if}, each signed.</p>{/snippet}
   {#snippet verbs(sowFirst: boolean)}
     <span class="acts2">
-      {#if sowFirst}{@render sow()}{/if}
-      <FollowButton slug={d.slug} name={d.name.scientific} gbifKey={d.ids.gbif} />
+      {#if sowFirst}{@render sow('btn')}{/if}
+      <FollowButton slug={d.slug} name={d.name.scientific} gbifKey={d.ids.gbif} short={!sowFirst} />
       <CompareButton slug={d.slug} name={d.name.scientific} />
-      {#if !sowFirst}{@render sow()}{/if}
       {#if d.climate.status === 'ok'}<ShareCard input={{ units: u, name: d.name.scientific, family: d.name.family, origin: d.distribution.native.map((r) => unitName(r.name)), slug: d.slug, cells: d.climate.cells, areas: !!coarse, south: sheet.year?.south, records: d.climate.records, planted, landFraction: d.climate.landFraction ?? null, climate: { months: d.climate.months, p10: d.climate.p10, p90: d.climate.p90, cells: d.climate.cells, extremes: d.climate.extremes ?? null }, extremesStatus: d.climate.extremesStatus ?? null, extremesLapse: d.climate.extremesLapse ?? null, annualRain: d.climate.annualRain ?? null, gauges: d.climate.gauges ?? null }} />{/if}
     </span>
   {/snippet}
@@ -1134,12 +1135,13 @@
       {/if}
     </div>
   {/if}
-  <!-- Round 379 (Design's reply 14, 3): on a phone Add follows the six, and the other verbs stay with it on one line (reply 15, 3); wider, all stand in the lead. One of the two is drawn. -->
+  <!-- Round 379 (Design's reply 14, 3): on a phone Add follows the six, and the other verbs stay with it on one line (reply 15, 3); wider, all stand in the lead. One of the two is drawn.
+       Round 450 (the owner, 30 December 2026: the plant before the reader's own plants): a small outlined button, the others beside it, and Sow seed in Cultivation. -->
   <div class="topadd" id="top-add">{@render addOne()}{@render verbs(false)}</div>
   <!-- Round 358 (stage 1 of the first-visit rework, 4.3): what the site is, on a first visit, until "Got it". Under the
        six on a phone (Design's reply 2: the figures are what a first visit came for), under the name on a desktop. -->
   {#if stance}
-    <div class="stance" id="stance"><p>Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own. What growers did belongs in {#if data.growers}<a href="#s-growers" id="stance-reports" onclick={(e) => goTab(e, document.getElementById('s-growers')?.offsetParent ? 's-growers' : 'growers-quiet')}>their own reports</a>{:else}<a href="/growers">their own reports</a>{/if}, each signed.</p><button type="button" class="btn" onclick={gotIt}>Got it</button></div>
+    <div class="stance" id="stance">{@render whatItIs('stance-reports')}<button type="button" class="btn" onclick={gotIt}>Got it</button></div>
   {/if}
   {#if glance || (!unchecked && d.climate.status !== 'refused')}
     {#if glance}
@@ -1169,7 +1171,7 @@
     {#if d.key && data.growers}{@const gn = data.growers.cards?.length ?? 0}
       <!-- Round 358 (4.7): what growers have written of this plant, in one card before the verbs; the section is below. -->
       <!-- Round 379 (Design's reply 14, 3): with nothing written yet, one line on a phone. What is written comes with the page, so neither turns into the other as it opens. -->
-      <div class="gcard" class:none={data.growers.cards !== null && !gn && !data.growers.guide} id="growers-card"><div><h2 class="gch">From growers</h2><p>{#if data.growers.cards === null}The reports could not be loaded.{:else if gn}{gn === 1 ? '1 report on this plant.' : `${gn} reports on this plant.`}{:else if data.growers.guide}A grower's guide, and no report yet.{:else if data.growers.relatives}{@const rel = data.growers.relatives}<span class="gwide">None on this plant yet.{' '}</span><span class="gslim">:{' '}</span><a href={rel.href} id="growers-card-genus">{`${rel.n} ${rel.n === 1 ? 'report' : 'reports'} on other ${rel.genus} ›`}</a><span class="gslim">.{' '}</span>{:else}<span class="gwide">Reports are just opening. None for this plant yet.</span><span class="gslim">: none for this plant yet.{' '}</span>{/if}</p>{#if data.growers.lines.length}<!-- Round 411: what the first three say, worked out by the server; it said only that they are signed and dated. --><ul class="gthree">{#each data.growers.lines as l (l.rid)}<li><a href="/growers/report/{l.rid}">{#if l.opening}<b>“{l.opening}”</b>{' '}{/if}<span class="gwho">{l.what}</span></a></li>{/each}</ul>{/if}</div>{#if gn || data.growers.guide}<a class="btn" href="#s-growers">Read {gn === 1 && !data.growers.guide ? 'it' : 'them'}</a>{:else if data.growers.cards !== null}<a class="btn" href="/growers/write?species={d.slug}">Write the first</a>{/if}</div>
+      <div class="gcard" class:none={data.growers.cards !== null && !gn && !data.growers.guide} id="growers-card"><div><h2 class="gch">From growers</h2><p>{#if data.growers.cards === null}The reports could not be loaded.{:else if gn}{gn === 1 ? '1 report on this plant.' : `${gn} reports on this plant.`}{:else if data.growers.guide}A grower's guide, and no report yet.{:else if data.growers.relatives}{@const rel = data.growers.relatives}<span class="gwide">None on this plant yet.{' '}</span><span class="gslim">:{' '}</span><a href={rel.href} id="growers-card-genus">{`${rel.n} ${rel.n === 1 ? 'report' : 'reports'} on other ${rel.genus} ›`}</a><span class="gslim">.{' '}</span>{:else}<span class="gwide">Reports are just opening. None for this plant yet.</span>{/if}</p>{#if data.growers.lines.length}<!-- Round 411: what the first three say, worked out by the server; it said only that they are signed and dated. --><ul class="gthree">{#each data.growers.lines as l (l.rid)}<li><a href="/growers/report/{l.rid}">{#if l.opening}<b>“{l.opening}”</b>{' '}{/if}<span class="gwho">{l.what}</span></a></li>{/each}</ul>{/if}</div>{#if gn || data.growers.guide}<a class="btn" href="#s-growers">Read {gn === 1 && !data.growers.guide ? 'it' : 'them'}</a>{:else if data.growers.cards !== null}<a class="btn" href="/growers/write?species={d.slug}">Write the first</a>{/if}</div>
     {/if}
     <!-- The one filled button, the reader's own plants beside it, and the other verbs as quiet links (round fifty, 3; round 156). -->
     <div class="acts">
@@ -1471,11 +1473,12 @@
   <p class="actlab" aria-hidden="true">Growing it</p>
   <!-- Round 265 (item 8): with no habitat climate there is nothing to compare; on a phone the section is one quiet line
        when it holds nothing else, and otherwise a row that says so. Desktop is as it was. -->
-  {#if cultQuiet}<p class="quietline" id="cultivation-quiet">Growing it · no habitat climate to compare</p>{/if}
+  {#if cultQuiet}<p class="quietline" id="cultivation-quiet">Growing it · no habitat climate to compare · {@render sow('')}</p>{/if}
   <div class="cfold" class:quiet={cultQuiet}>
   <Fold row id="s-cultivation" line={d.climate.status === 'ok' ? lines.growing : 'No habitat climate to compare'}>{#snippet heading()}Cultivation{/snippet}
   <!-- Round 210 (the review hand-off's 80, mocks 4a and 4b): four comparisons, the habitat's figures beside the reader's
        site and spaces; the rule-read cards fold under one line below them. -->
+  <div class="onphone what2">{@render whatItIs('cult-reports')}</div>
   <p class="secsub">The habitat&rsquo;s figures beside where you grow it: your location, or one of your spaces. Two sets of figures, side by side.</p>
   <div class="note-slot" data-key={d.key}>
     {#if sheet.arch}
@@ -1517,6 +1520,7 @@
     {/if}
     {#if sheetCards.length || sheet.arch}
       <!-- One account of the method per section, closed: the grey "by rule" lines under every block are gone (round sixty; visitor 2). -->
+      <p class="onphone cultgrow" id="cult-sow">{@render sow('btn')}</p>
       {#if gReports}<p class="cultgrow" id="cultivation-growers"><a href="#s-growers" class="hit">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"} on what they do ›</a></p>{/if}
       <details class="why howmade">
         <summary>How this section is made</summary>
@@ -1877,7 +1881,7 @@
   .spcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; min-height: 30px; }
   .addw { display: inline-grid; }
   .addw > span, .addw::before { grid-area: 1 / 1; }
-  .addw::before { content: 'Add one to my plants'; visibility: hidden; }
+  .addw::before { content: 'Add to my plants'; visibility: hidden; }
   .gchip { margin-left: auto; display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--tint-warm); color: var(--ink) !important; font-size: var(--fs-sm); font-weight: 600; text-decoration: none !important; box-shadow: 0 0 0 1px var(--rule); }
   .gchip .gs { display: none; }
   .yougrow1 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin-left: 12px; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--band-sunk); color: var(--ink); font-size: var(--fs-sm); font-weight: 600; }
@@ -1925,6 +1929,7 @@
   .acts .btn.pri, .topadd .btn.pri { min-height: 46px; padding: 0 22px; border-radius: var(--r-ctl); font-size: var(--fs-md); }
   .acts .mine { margin: 0; display: inline-flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: var(--fs-md); }
   .acts2 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 22px; }
+  .onphone { display: none; }
   /* Round 270: the brief and the verbs follow the compare row under 900 px (they stood beside the photograph from 701 px). */
   .rcol > .lead .brief { margin-top: 18px; }
   .sindex { display: none; }
@@ -2425,9 +2430,16 @@
     .cut2 .pqdots { padding-left: 0; background: none; }
   }
   @media (max-width: 700px) {
-    .topadd { display: block; grid-area: add; margin-top: 14px; }
+    /* Round 450: what a reader does with the plant on two small rows, Add with the other verbs and then "Set it beside where you
+       grow" closed (SetBeside.svelte); what the site is stands in Cultivation, and "none yet" is said by its own section. */
+    .topadd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; grid-area: add; margin-top: 10px; }
+    .topadd .btn.pri { min-height: 44px; padding: 0 14px; border: 1px solid var(--field-edge); background: var(--card-bg); color: var(--accent); border-radius: 999px; font-size: var(--fs-md); white-space: nowrap; }
+    .top > .stance, .gcard.none:not(:has(#growers-card-genus)) { display: none; }
+    .onphone { display: block; }
+    .what2 { font-size: var(--fs-md); line-height: 1.45; color: var(--ink2); }
+    .what2 :global(p) { margin: 0 0 8px; }
     .lead .acts > :global(.btn.pri), .lead .acts > .acts2, .lead .acts:not(:has(.compared)) { display: none; }
-    .topadd .acts2 { display: flex; justify-content: space-between; gap: 0 6px; margin-top: 2px; }
+    .topadd .acts2 { display: flex; flex: 1 1 auto; justify-content: space-evenly; gap: 0 6px; }
     /* One row in any face: a second one moved the page by 41 px as the web font came (round 383). In rem, so that a reader's larger text wraps. */
     .topadd { container: topadd / inline-size; }
     @container topadd (min-width: 17rem) {
@@ -2435,7 +2447,9 @@
       .acts2:not(:has([role='status'])) :global(.btn) { white-space: nowrap; }
     }
     .topadd :global(.cardw) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .gcard.none { display: block; margin: 16px 0 6px; padding: 0; border: 0; background: none; font-size: var(--fs-sm); line-height: 1.45; }
+    /* One line where only relatives have reports (round 379; round 450: with none at all, the section below says so). */
+    .gcard.none:has(#growers-card-genus) { display: block; }
+    .gcard.none { margin: 16px 0 6px; padding: 0; border: 0; background: none; font-size: var(--fs-sm); line-height: 1.45; }
     .gcard.none > div, .gcard.none .gch, .gcard.none p { display: inline; margin: 0; font-family: var(--ui); font-size: inherit; }
     .gcard.none .gwide { display: none; }
     .gcard.none .gslim { display: inline; }

@@ -4,6 +4,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { goneQuiet } from './helpers/settled';
 import { inject, type Row } from './helpers/inject';
+import { menuGroup } from './helpers/menu';
 
 test.use({ serviceWorkers: 'block' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
@@ -82,8 +83,9 @@ test('r67p P6: the menu says the current page and its items take a thumb; Today\
   await inject(page, [['location', 'gh', 'name', 'Greenhouse'], ...plant('r1', '2026-0001', 'Copiapoa cinerea', 'gh'), ...plant('r2', '2026-0002', 'Lithops lesliei', 'gh')], Date.now() - 90 * 86_400_000);
   await page.goto('/plants'); await ready(page);
   await page.getByRole('button', { name: 'Menu' }).click();
+  await menuGroup(page, 'Your plants'); // round 450
   await expect(page.locator('#menu a[aria-current="page"]')).toHaveText('My plants');
-  for (const h of await page.locator('#menu a, #menu .menuexample').evaluateAll((els) => els.filter((e) => (e as HTMLElement).offsetParent).map((e) => e.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(44);
+  for (const h of await page.locator('#menu summary, #menu > a, #menu details[open] a, #menu details[open] .menuexample').evaluateAll((els) => els.filter((e) => (e as HTMLElement).offsetParent).map((e) => e.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(44);
   await page.keyboard.press('Escape');
   await page.goto('/today'); await ready(page);
   await expect(page.getByRole('heading', { name: /^Greenhouse ?, 2 growing\b/ })).toBeVisible({ timeout: 30_000 }); // round 120: the space's pill follows in its name

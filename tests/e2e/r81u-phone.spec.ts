@@ -26,6 +26,7 @@ import { chromiumOnly } from './helpers/engines';
 import { test, expect, type Page } from '@playwright/test';
 import { ready, addPlant } from './helpers/smoke';
 import { inject } from './helpers/inject';
+import { menuGroup } from './helpers/menu';
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
@@ -47,6 +48,7 @@ test('r81u phone 1: in landscape the menu is no taller than the screen, and its 
   await page.getByRole('button', { name: 'Menu' }).click();
   const menu = page.locator('#menu');
   await expect(menu).toBeVisible();
+  await menuGroup(page, 'About'); // round 450: five rows fit; its last group opened, the list is longer than the screen
   const m = (await menu.boundingBox())!;
   expect(m.y + m.height, `menu ${JSON.stringify(m)}`).toBeLessThanOrEqual(LANDSCAPE.height);
   // Settings and Source are inside the menu, reached by scrolling the menu itself, not the page under it.

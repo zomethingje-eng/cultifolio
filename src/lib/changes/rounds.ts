@@ -117,6 +117,18 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 450,
+    date: '2026-12-31',
+    reader: 'On a phone a plant\'s own information now comes sooner, and the More menu is five rows.',
+    lines: [
+      'Under a plant\'s six figures, adding it to your plants and "Set it beside where you grow" are now small buttons. The second opens in place.',
+      'The lines on what the site is, and "Sow seed", are in Cultivation on a phone.',
+      'Three of the menu\'s rows open to show the rest. Nothing that was in it has gone.',
+      'The front page has "More ways to find a plant", and one of them opens the map of regions at once.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 449,
     date: '2026-12-31',
     reader: "The front page's first paragraph now says what a plant's page can hold.",

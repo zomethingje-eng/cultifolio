@@ -15,7 +15,7 @@ export const HABITAT_PAGES: Readonly<Record<string, HabitatPage>> = {
   hero: { what: "The front page's hero card", where: '/', state: 'held' },
   pair: { what: "The front page's pair: the source line under its five rows", where: '/', state: 'held' },
   record: { what: "A plant's record, where it quotes the habitat (its habitat line and the month card)", where: '/plants/[acc]', state: 'held' },
-  payoff: { what: 'The payoff after "Add one to my plants": the habitat figure set beside the space', where: '/plants/[acc]', state: 'held' },
+  payoff: { what: 'The payoff after "Add to my plants": the habitat figure set beside the space', where: '/plants/[acc]', state: 'held' },
   share: { what: "The share card: the og:image is the lead photograph or the site's fixed image, with no figure drawn; its description is the meta description, which names its sources (the page it opens says the day)", where: 'og:image', state: 'no figure' },
   today: { what: 'Today: one line under how it decides, its sources and the span of days its plants\' species were read (their sheets\' `src`)', where: '/today', state: 'held', round: 311 },
   frost: { what: 'Frost plants: one line under the list, the listed species\' span', where: '/frost', state: 'held', round: 311 },

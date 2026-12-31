@@ -17,7 +17,7 @@
    * lens's marks and its Yours and Not yours (`lens`, worked out in the browser); and on a phone the count and the
    * view's switch held at the top while the results scroll.
    */
-  import { goto } from '$app/navigation';
+  import { afterNavigate, goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import PinButton from './PinButton.svelte';
   import PinSince from './PinSince.svelte';
@@ -47,6 +47,10 @@
   const pinState = new PinState(() => view.pin);
   let scripted = $state(false);
   onMount(() => { pinState.start(); scripted = true; if (location.hash === '#bv-rail') railOpen = true; });
+  /** Round 450: "Pick on a map", in the menu and on the front page, is this page's address with #map: the map opened, over whatever width; the address is the page's own again as it closes. */
+  let atMap = $state(false);
+  afterNavigate(({ to }) => { atMap = to?.url.hash === '#map'; });
+  function mapShut() { atMap = false; if (location.hash === '#map') void goto(location.pathname + location.search, { replaceState: true, noScroll: true, keepFocus: true }); }
   /** The lens's marks: the page's species the grower grows, while it is on. */
   const mine = $derived(lens?.mine ?? null);
   /** The results this page shows, all, or the grower's or the others' where the lens says so (in this tab alone). Round 433: "Yours" is every
@@ -123,6 +127,7 @@
 
 <!-- Narrowed to the grower's own species (or the others), a link fetched ahead of a press would name one of theirs to the
      server: nothing here is fetched ahead then, as on every list of the reader's own plants (round 407). -->
+{#if scripted && atMap}<MapPicker picker={view.picker} onshut={mapShut} />{/if}
 <div class="bv" data-sveltekit-preload-data={shown !== 'all' ? 'off' : undefined}>
   <div class="phonebar">
     <!-- Round 214 (the owner's rule of 6 December 2026, b): until the page has started, Filters is a link to the rail, which
@@ -172,7 +177,7 @@
 
     <section aria-labelledby="bv-native">
       <h2 id="bv-native" class="sec">Native to</h2>
-      {#if scripted}<MapPicker picker={view.picker} />{/if}
+      {#if scripted && !atMap}<MapPicker picker={view.picker} />{/if}
       <p class="line plain">
         {#each r.line as l, i}{#if i}<span aria-hidden="true">{" › "}</span>{/if}<a href={l.href}>{l.label}</a>{/each}
       </p>

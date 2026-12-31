@@ -19,11 +19,11 @@ for (const [w, h] of [[390, 844], [1280, 800]] as const) {
   test(`r415b 1: ${w} px: the button, the box, the place @phone`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/'); await ready(page);
-    const b = page.locator('.tries a').last();
+    const b = page.locator('.tries > a').last();
     await expect(b).toHaveText('Native where you live →');
     await expect(page.getByRole('link', { name: 'Native where you live', exact: true }).first()).toBeVisible();
     await expect(b).toBeInViewport({ ratio: 1 });
-    const hs = await page.locator('.tries a:visible').evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().height)));
+    const hs = await page.locator('.tries > a:visible').evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().height)));
     expect(new Set(hs).size, hs.join()).toBe(1);
     await b.click();
     await expect(page).toHaveURL(/\/region#where$/); await ready(page);

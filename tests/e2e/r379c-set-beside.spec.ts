@@ -64,7 +64,7 @@ for (const scheme of ['light', 'dark'] as const)
       const els = [box, ...box.querySelectorAll('.kind, .ans, .ans *, .pl, .pl *, .close')];
       const all = els.flatMap((e) => { const s = getComputedStyle(e); return [['color', s.color], ['background', s.backgroundColor], ['border', s.borderTopWidth === '0px' ? 'transparent' : s.borderTopColor]].map(([k, v]) => ({ of: `${e.className || e.tagName} ${k}`, v: rgb(v) })); });
       const one = (q: string, p: 'color' | 'backgroundColor') => rgb(getComputedStyle(box.querySelector(q)!)[p]);
-      return { all, bg: rgb(getComputedStyle(box).backgroundColor), yours: one('.ans .yo', 'color'), its: one('.ans .its', 'color'), text: one('.ans', 'color'), markYours: one('.pl .yo', 'backgroundColor'), markIts: one('.pl .its', 'backgroundColor'), at: ['.pl .its', '.pl .yo'].map((q) => { const r = box.querySelector(q)!.getBoundingClientRect(); return r.left + r.width / 2; }) };
+      return { all, bg: one('.bfold', 'backgroundColor'), yours: one('.ans .yo', 'color'), its: one('.ans .its', 'color'), text: one('.ans', 'color'), markYours: one('.pl .yo', 'backgroundColor'), markIts: one('.pl .its', 'backgroundColor'), at: ['.pl .its', '.pl .yo'].map((q) => { const r = box.querySelector(q)!.getBoundingClientRect(); return r.left + r.width / 2; }) };
     });
     expect(c.all.filter((e) => isVerdict(e.v)).map((e) => `${e.of} ${e.v}`)).toEqual([]);
     expect(c.yours).toEqual(c.text);

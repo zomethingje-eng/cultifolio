@@ -170,7 +170,10 @@ describe('round seventy-four: a grower\'s greenhouse, bench or windowsill is a "
     // The menu and the top bar's trail (its section's name). Round eighty-seven (DESIGN-87, the owner's look): the tab bar and
     // the top bar hold Reference, My plants, Today and About (and More, the menu); My spaces is in the menu, so two, not three.
     // Round 105: a list page has no crumb (the first hand-off's round 3), so the section names it read are gone: the menu's one.
-    expect(layout.match(/\{ href: '\/places', label: 'Spaces'/g)).toHaveLength(1);
+    // Round 450: the menu's list is its own file.
+    const menu = readFileSync('src/lib/ui/menu.ts', 'utf8');
+    expect(menu.match(/\{ href: '\/places', label: 'Spaces'/g)).toHaveLength(1);
+    expect(menu).not.toMatch(/label: 'Places'/);
     expect(layout).not.toMatch(/label: 'Places'/);
     const list = readFileSync('src/routes/places/+page.svelte', 'utf8');
     expect(list).toContain('<title>Spaces · Cultifolio</title>');

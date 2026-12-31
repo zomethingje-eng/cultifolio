@@ -108,7 +108,7 @@ test('the species page carries the envelope: median with its span, the cells it 
   await expect(page.locator('.wglist b', { hasText: /^Densest part$/ })).toBeVisible(); // round 159: the marker's place, named for what it is
   await expect(page.locator('[data-fold="s-habitat"] *').first()).not.toContainText('Habitat centre');
   // the plant page's season tile is a figure with its months, hemisphere and shift, and a link to the sheet
-  await page.getByRole('link', { name: 'Add one to my plants' }).click();
+  await page.getByRole('link', { name: 'Add to my plants' }).click();
   // On the add form first: since round 221 the species page's "Add to wanted" also starts with "Add" (84.20).
   await expect(page).toHaveURL(/\/plants\/new\?/);
   await page.locator('form button.add').click();

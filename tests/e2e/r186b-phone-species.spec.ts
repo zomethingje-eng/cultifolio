@@ -14,7 +14,7 @@
  * On ac7a199: 1 FAILED (the temperature chart 77 px tall at 390, six ticks, "JanFeb…" in 12 px words over 30 px each);
  * 2 FAILED (the controls on two lines); 3 FAILED (the panel opened below the screen; Escape did nothing); 4 FAILED (no
  * wordmark at 390; no site line); 5 FAILED (the name at y 706, the six at 914); 6 FAILED ("You grow" below the first
- * screen; "Add one to my plants").
+ * screen; "Add to my plants").
  * On ef719d8: 3 FAILED in WebKit and phone-WebKit, 6 of 6 (Escape left the panel open: Safari does not focus a tapped
  * button, so the keydown never reached the section's handler); it is heard on the document since.
  */
@@ -85,7 +85,9 @@ test('r186b 4: at 390 px a detail page shows the site\'s mark beside Back, and o
   await expect(mark).toHaveAccessibleName('Cultifolio');
   await expect(page.locator('#topbar a[aria-label="Back"]')).toBeVisible();
   // Round 358: the stance says what the site is, on a first visit, until "Got it" (rounds 186 to 357: a line on every visit).
-  const line = page.locator('#stance');
+  // Round 450: at the head of Cultivation on a phone, on every visit, so that the figures come first.
+  await expect(page.locator('#stance')).toBeHidden();
+  const line = page.locator('details[data-fold="s-cultivation"] .what2');
   await expect(line).toBeVisible();
   await expect(line).toContainText('It gives no care advice of its own.');
 });
@@ -105,7 +107,7 @@ test('r186b 6: a species the reader grows says so on its first screen, and the b
   await page.setViewportSize(PHONE);
   await page.goto(PAGE); await ready(page);
   await expect(page.locator('#you-grow')).toHaveCount(0);
-  await page.getByRole('link', { name: 'Add one to my plants' }).click();
+  await page.getByRole('link', { name: 'Add to my plants' }).click();
   await expect(page.locator('#species-name')).toHaveValue('Copiapoa cinerea');
   await addPlant(page);
   await page.goto(PAGE); await ready(page);

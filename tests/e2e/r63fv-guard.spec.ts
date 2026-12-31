@@ -11,6 +11,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { goneQuiet } from './helpers/settled';
 import { inject } from './helpers/inject';
+import { menuGroup } from './helpers/menu';
 
 const quiet = () => { try { localStorage.setItem('cultifolio.persistAfterFirst', '1'); sessionStorage.setItem('cultifolio.backupNudgeHidden', '1'); } catch { /* fine */ } };
 test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
@@ -60,7 +61,7 @@ test('r63fv 2: the menu\'s "See the example collection" from a half-typed plant 
   const asked: string[] = [];
   page.on('dialog', (d) => { asked.push(d.message()); void d.dismiss(); });
   await page.getByRole('button', { name: 'Menu' }).click();
-  await page.locator('#menu-example').click();
+  await menuGroup(page, 'Your plants'); await page.locator('#menu-example').click();
   await expect.poll(() => asked.length).toBe(1);
   expect(asked[0]).toContain('What you typed for this plant will be lost');
   await goneQuiet(page); // a negative, read once the page has gone quiet (helpers/settled.ts): the move refused stays refused
@@ -79,7 +80,7 @@ test('r63fv 3: the Places tab tapped with the add form open keeps the form, not 
   await page.fill('#loc-name', 'Greenhouse');
   // My spaces is in the menu since round eighty-seven (DESIGN-87): opened from there, as a phone reader now does.
   await page.locator('#tabbar button.moretab').click();
-  await page.locator('#menu a[href="/places"]').click();
+  await menuGroup(page, 'Your plants'); await page.locator('#menu a[href="/places"]').click();
   await goneQuiet(page); // a negative, read once the page has gone quiet (helpers/settled.ts): the example does not open by itself
   await expect(page).toHaveURL(/\/places(#add)?$/);
   await expect(page.locator('html[data-demo]')).not.toBeAttached();

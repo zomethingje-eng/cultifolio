@@ -59,7 +59,7 @@ test('r102a 2: the counts are the index\'s, and the strip shows six at most', as
 test('r102a 3: each example under the search lands on a page that answers', async ({ page, request }) => {
   await page.goto('/');
   await ready(page);
-  const links = page.locator('.tries a');
+  const links = page.locator('.tries > a');
   const n = await links.count();
   expect(n).toBeGreaterThan(0);
   for (let i = 0; i < n; i++) {
@@ -68,7 +68,7 @@ test('r102a 3: each example under the search lands on a page that answers', asyn
     expect([200, 301, 302], href).toContain(r.status());
   }
   // Round 360: an everyday name goes straight to its page; none is a search any more.
-  await expect(page.locator('.tries a[href^="/search?q="]')).toHaveCount(0);
+  await expect(page.locator('.tries > a[href^="/search?q="]')).toHaveCount(0);
 });
 
 test('r102a 4: every catalogue address and a search still draw what they drew @phone', async ({ page }) => {

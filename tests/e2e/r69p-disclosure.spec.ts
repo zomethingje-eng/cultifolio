@@ -36,6 +36,9 @@ const forecast = (alertsStatus: string) => JSON.stringify({ lat: 40.38, lon: -80
 const setups: Record<string, (page: Page) => Promise<Page>> = {
   settings: async (page) => { await page.goto('/settings'); await ready(page); return page; },
   changes: async (page) => { await page.goto('/changes'); await ready(page); return page; }, // round 405
+  menu: async (page) => { await page.goto('/about/how'); await ready(page); await page.getByRole('button', { name: 'More menu' }).click(); await expect(page.locator('#menu')).toBeVisible(); return page; }, // round 450
+  front: async (page) => { await page.goto('/'); await ready(page); return page; }, // round 450
+  'species-phone': async (page) => { await page.setViewportSize({ width: 390, height: 844 }); await page.goto('/species/copiapoa-cinerea'); await ready(page); await page.locator('#set-beside details').evaluate((d) => { (d as HTMLDetailsElement).open = false; }); return page; }, // round 450: the comparison's button, drawn at 700 px and under
   how: async (page) => { await page.goto('/about/how'); await ready(page); return page; },
   privacy: async (page) => { await page.goto('/about/privacy'); await ready(page); return page; }, // round 260
   species: async (page) => { await page.goto('/species/copiapoa-cinerea'); await ready(page); return page; },

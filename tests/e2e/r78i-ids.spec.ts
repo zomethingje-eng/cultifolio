@@ -31,7 +31,7 @@ test('a species page is its id, and gives the grower its GBIF key: the add links
   await page.goto('/species/copiapoa-cinerea');
   await ready(page);
   await expect(page.locator('.note-slot')).toHaveAttribute('data-key', 'k2735933');
-  const add = page.getByRole('link', { name: 'Add one to my plants' }).first();
+  const add = page.getByRole('link', { name: 'Add to my plants' }).first();
   await expect(add).toHaveAttribute('href', /[?&]key=5384013(&|$)/);
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? '{}');
   expect(JSON.stringify(ld)).toContain('"propertyID":"GBIF","value":"5384013"');

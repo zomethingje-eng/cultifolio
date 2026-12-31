@@ -17,6 +17,7 @@ import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { goneQuiet } from './helpers/settled';
 import { inject, type Row } from './helpers/inject';
 import { allowWrites, seedWait, SEED_REQUESTS, WEBKIT_MS_PER_REQUEST } from './helpers/pace';
+import { menuGroup } from './helpers/menu';
 
 const quiet = () => { try { sessionStorage.setItem('cultifolio.backupNudgeHidden', '1'); } catch { /* fine */ } };
 /** Every "keep data" ask, recorded with the page and the collection it was asked from. */
@@ -64,6 +65,7 @@ test('r67v V3: a second example tab told of another tab\'s Leave, its "Leave sit
   second.on('dialog', (d) => (d.type() === 'beforeunload' && stay ? d.dismiss() : d.accept()));
   await second.goto('/plants'); await ready(second);
   await second.getByRole('button', { name: 'Menu' }).click();
+  await menuGroup(second, 'Your plants');
   await second.locator('#menu-example').click();
   await expect(second.locator('html[data-demo]')).toBeAttached({ timeout: 20_000 });
   await second.goto('/plants/new'); await ready(second);
@@ -181,7 +183,7 @@ test('r67v V4: a grower with only places, looking at the example from the menu, 
   await own(page, [['location', 'gh', 'name', 'Greenhouse'], ['location', 'gh', 'type', 'greenhouse']]);
   await page.goto('/today'); await ready(page);
   await page.getByRole('button', { name: 'Menu' }).click();
-  await page.locator('#menu-example').click();
+  await menuGroup(page, 'Your plants'); await page.locator('#menu-example').click();
   await expect(page.locator('html[data-demo]')).toBeAttached({ timeout: 20_000 });
   await expect(page.locator('#demobar')).toContainText('Your own collection is kept apart, as you left it.');
   await expect(page.locator('#demo-add')).toHaveCount(0); // base: "Your own starts when you add a plant", and "Add your first plant"
@@ -216,7 +218,7 @@ test('r67v V5: the seed comes with its mark and boundary, a cut-off mark is repa
   expect(asked.join(' ')).toMatch(/Leave the example collection\? The (record you added or changed here is|\d+ records you added or changed here are) deleted with it\./);
 });
 
-test('r67v V1: inside the example the top bar\'s "+", "Add one to my plants" and "New space" lead out of it first', async ({ page }) => {
+test('r67v V1: inside the example the top bar\'s "+", "Add to my plants" and "New space" lead out of it first', async ({ page }) => {
   test.setTimeout(120_000);
   // Round 259 (its second sighting, gate b, WebKit): each add counts the visitor's changes in the example's log before it
   // leaves (leaveExample, sampleEdits), and in WebKit on the PC every IndexedDB request waits its turn at about 16 ms,

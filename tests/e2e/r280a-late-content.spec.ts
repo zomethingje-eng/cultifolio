@@ -6,13 +6,13 @@
  *
  * - The header's Sync link (audit 4): with the device's hint, its room is held, so the search box and More stay put.
  * - The front page's "Your species" line (audit 9): held from the hint, so the search box stays put.
- * - A species page the grower grows (audit 10): "Add another" keeps the width of "Add one to my plants", and the
+ * - A species page the grower grows (audit 10): "Add another" keeps the width of "Add to my plants", and the
  *   chip line its height, so the verbs and the photograph stay put.
  * - /settings' passcode (audit 1): the way-back line says it is reading, in held room; the fields and the button stay
  *   put, and a press before the read is said, not lost.
  *
  * On cc5af178 (round 268): FAILED (the Sync link arrived and moved the search box and More; "Your species" arrived over
- * the search box; "Add another" was narrower than "Add one to my plants" and moved Sow seed; the way-back line vanished
+ * the search box; "Add another" was narrower than "Add to my plants" and moved Sow seed; the way-back line vanished
  * under the passcode fields once the backup was read).
  */
 import { test, expect, type Page } from '@playwright/test';

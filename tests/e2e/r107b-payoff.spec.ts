@@ -36,7 +36,7 @@ async function space(page: Page, name: string, floor: string | null) {
 }
 async function addFromSpecies(page: Page, spaceName: string | null) {
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await page.getByRole('link', { name: 'Add one to my plants' }).click();
+  await page.getByRole('link', { name: 'Add to my plants' }).click();
   await expect(page).toHaveURL(/\/plants\/new\?species=/);
   await ready(page);
   await expect(page.locator('#species-name')).toHaveValue('Copiapoa cinerea');

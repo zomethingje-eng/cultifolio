@@ -9,7 +9,7 @@
  *    ellipsis at the third's end, and its source named on it. "more" opens "What it is", where the whole quotation is with
  *    its credit and licence. The words are never changed in the page: a screen reader meets the whole sentence.
  * 4. A page with no quotation draws nothing there.
- * 5. With nothing written by growers, one line on a phone, its last words the link; the card on a desktop.
+ * 5. With nothing written by growers, no word of it over the sections on a phone (round 450); the card on a desktop.
  * 6. Nothing on the first screens moves as the page opens, for a visitor and for a reader who grows the plant.
  * 7. The name, the cards' sources and the row of verbs keep their lines in a face 2% wider or narrower, at seven phone widths.
  *
@@ -38,16 +38,18 @@ const flowOf = (page: Page, sels: string[]) => page.evaluate((ss) => {
 
 test('r379b 1: a phone\'s order, drawn and read', async ({ page }) => {
   await open(page, 390, 844);
-  const flow = ['.top > .hero', 'h1.sci', '#first-quote', '#how-we-know', 'dl.six', '#top-add .btn.pri', '#top-add .acts2', '#stance', '#set-beside', '#growers-card', 'section.brief'];
+  const flow = ['.top > .hero', 'h1.sci', '#first-quote', '#how-we-know', 'dl.six', '#top-add .btn.pri', '#set-beside', 'section.brief']; // round 450: what the site is and "none yet" are in their sections
   const r = await flowOf(page, flow);
   expect([...r.tops].sort((a, b) => a - b), flow.join(' > ')).toEqual(r.tops);
   expect(r.dom).toBe(true);
-  await expect(page.getByRole('link', { name: 'Add one to my plants' })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Add to my plants' })).toHaveCount(1);
   // Design's reply 15, 3: the other four on one line under Add, and nowhere else.
   const verbs = page.locator('#top-add .acts2 > .btn');
-  await expect(verbs).toHaveText(['Add to wanted', 'Compare', 'Sow seed', /^Share card/]);
+  await expect(verbs).toHaveText([/^Add to\s+Wanted$/, 'Compare', /^Share card/]);
   const ys = await verbs.evaluateAll((es) => es.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(ys).size, ys.join(' ')).toBe(1);
+  await expect(page.locator('#stance')).toBeHidden();
+  await expect(page.locator('#growers-card.none')).toBeHidden(); // the run's one server may hold a report another test posted: then its line stands
   await expect(page.locator('.lead .acts')).toBeHidden();
   const card = (await page.locator('dl.six > .card').nth(1).boundingBox())!, bar = (await page.locator('#tabbar').boundingBox())!;
   expect(card.y + card.height, 'the first two figures whole over the tab bar').toBeLessThanOrEqual(bar.y);
@@ -115,22 +117,19 @@ test('r379b 4: no quotation, nothing there', async ({ page }) => {
   expect(gap).toBeLessThanOrEqual(7);
 });
 
-test('r379b 5: From growers, one line on a phone and the card on a desktop, until a report is there', async ({ page }) => {
+test('r379b 5: From growers, nothing said over the sections on a phone and the card on a desktop, until a report is there', async ({ page }) => {
   await open(page, 390, 844, '/species/refusia-testii'); // the fixture's plant that no file posts a report on (r161a)
   const card = page.locator('#growers-card');
-  await expect(card.locator('.gwide')).toBeHidden();
-  expect((await card.innerText()).replace(/\s+/g, '')).toBe('Fromgrowers:noneforthisplantyet.Writethefirst'); // the engines put the parts' spaces differently
-  const link = card.getByRole('link', { name: 'Write the first' });
-  await expect(link).toHaveAttribute('href', '/growers/write?species=refusia-testii');
-  const tall = (await card.boundingBox())!.height;
-  expect(tall, 'one line').toBeLessThan(30);
+  await expect(card).toBeHidden(); // round 450: its own section says it, with the way to write the first
+  await expect(page.locator('#growers-quiet')).toContainText('no guide or report yet');
+  await expect(page.locator('#growers-quiet').getByRole('link', { name: 'Write the first' })).toHaveAttribute('href', '/growers/write?species=refusia-testii');
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(card).toContainText('Reports are just opening. None for this plant yet.');
   await expect(card.locator('.gslim')).toBeHidden();
   expect((await card.boundingBox())!.height).toBeGreaterThan(50);
 });
 
-const WATCH = ['#first-quote', '#how-we-know', 'dl.six', '#top-add', '#stance', '#set-beside', '#growers-card', '#top-add .acts2'];
+const WATCH = ['#first-quote', '#how-we-know', 'dl.six', '#top-add', '#set-beside', 'section.brief', '#top-add .acts2'];
 for (const grows of [false, true])
   test(`r379b 6: nothing moves as the page opens, for ${grows ? 'a reader who grows the plant' : 'a visitor'}`, async ({ page, context }) => {
     await page.setViewportSize({ width: 390, height: 2600 }); // tall, so every watched part is on the screen and its moves count

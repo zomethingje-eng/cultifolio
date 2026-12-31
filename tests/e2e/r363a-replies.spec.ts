@@ -39,11 +39,11 @@ test('r363a 2: the box\'s lines follow each other, with no blank between or unde
 test('r363a 3: a phone\'s examples are everyday names and a place @phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/'); await ready(page);
-  const shown = await page.locator('.tries a').evaluateAll((as) => as.filter((a) => (a as HTMLElement).offsetParent).map((a) => ({ place: a.classList.contains('place'), href: a.getAttribute('href')!, y: Math.round(a.getBoundingClientRect().top) })));
+  const shown = await page.locator('.tries > a').evaluateAll((as) => as.filter((a) => (a as HTMLElement).offsetParent).map((a) => ({ place: a.classList.contains('place'), href: a.getAttribute('href')!, y: Math.round(a.getBoundingClientRect().top) })));
   expect(shown.length).toBeGreaterThan(0);
   expect(shown.length).toBeLessThanOrEqual(4);
   // The test plant's region has no page, so no place is offered there; where one is, a phone shows it.
-  expect(await page.locator('.tries a.place:not(:visible)').count()).toBe(0);
+  expect(await page.locator('.tries > a.place:not(:visible)').count()).toBe(0);
   expect(shown.filter((s) => !s.place).length).toBeLessThanOrEqual(3);
   expect(shown.some((s) => s.href.startsWith('/genus/'))).toBe(false);
   expect(new Set(shown.map((s) => s.y)).size).toBeLessThanOrEqual(2);

@@ -15,6 +15,7 @@ import { servePhotos } from './r62w-shapes';
 
 import { openRow } from './helpers/record';
 import { openSix, closeSix } from './helpers/six';
+import { menuGroup } from './helpers/menu';
 smokeSetup();
 
 /* ---------------------------------------------------------------- the round after deploy: search, first screen, related, compare, card, today */
@@ -246,7 +247,7 @@ test('the species page reads in reference order: the facts and the figures, then
   await expect(page.locator('.whatlist > div', { hasText: 'Described by' })).toContainText('(Phil.) Britton & Rose'); // round 157: said once, in "What it is"
   await expect(page.locator('[data-fold="s-facts"] .facts .fact', { hasText: 'Wild spots' })).toContainText('352 in range');
   // one primary action; the other verbs are a quieter row under it
-  await expect(page.locator('.lead .acts .btn.pri')).toHaveText('Add one to my plants');
+  await expect(page.locator('.lead .acts .btn.pri')).toHaveText('Add to my plants');
   await expect(page.locator('.lead .acts2 .btn').first()).toHaveText('Sow seed');
   // the cards: closed at rest to their name since round sixty, but the first open since round 106 (a row of closed
   // titles read as empty), opened with a click and no JavaScript needed. Since round 210 (the review hand-off's 80) they
@@ -284,6 +285,7 @@ test('a visitor sees the same places in the top bar and the phone\'s tab bar, an
   await page.setViewportSize({ width: 1280, height: 800 });
   // a click that lands before hydration opens nothing: poll the button's own state rather than the first click
   await expect.poll(async () => { await page.getByRole('button', { name: 'Menu' }).click(); return page.getByRole('button', { name: 'Menu' }).getAttribute('aria-expanded'); }).toBe('true');
+  await menuGroup(page, 'Your plants'); // round 450
   await expect(page.locator('#menu').getByRole('link', { name: 'Spaces', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   // the species page says what it is, once, under the name
@@ -415,11 +417,11 @@ test('keyboard: the menu keeps Tab inside and Escape returns focus; Enter in the
   await page.goto('/'); await ready(page);
   const menu = page.getByRole('button', { name: 'Menu' });
   await expect.poll(async () => { await menu.focus(); await page.keyboard.press('Enter'); return menu.getAttribute('aria-expanded'); }).toBe('true'); // before hydration the key does nothing
-  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Reference'); // "Reference" since round eighty-seven
+  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Find a plant'); // the first row since round 450
   await page.keyboard.press('Shift+Tab');
-  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Source');
+  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('About'); // the last row, its group shut
   await page.keyboard.press('Tab');
-  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Reference'); // "Reference" since round eighty-seven
+  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Find a plant'); // the first row since round 450
   await page.keyboard.press('Escape');
   await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-controls'))).toBe('menu'); // the menu's button ("More" since round eighty-seven)
   // the search: Enter opens the first match
@@ -1028,7 +1030,7 @@ test('round twenty-nine: a potting is judged by what was in the pot on its day, 
 
 test('round thirty-four: a genus address opens the catalogue for a grower with plants, not their own list', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await page.getByRole('link', { name: 'Add one to my plants' }).click();
+  await page.getByRole('link', { name: 'Add to my plants' }).click();
   await addPlant(page);
   // the front page is the grower's own species now
   await page.goto('/?view=mine');
@@ -1081,7 +1083,7 @@ test('round thirty-eight: a monotypic genus does not quote the species paragraph
 
 test('round forty: on "Your species" the search box stays on the device; the catalogue is one deliberate step away; punctuation and chips in a catalogue search', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await page.getByRole('link', { name: 'Add one to my plants' }).click();
+  await page.getByRole('link', { name: 'Add to my plants' }).click();
   await addPlant(page);
   const searches: string[] = [];
   page.on('request', (r) => { if (r.url().includes('/api/search')) searches.push(r.url()); });
@@ -1128,7 +1130,7 @@ test('round forty: on "Your species" the search box stays on the device; the cat
 
 test('round forty: a measurement typed in inches is stored in millimetres and read back in the reader\'s units (R2-2)', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await page.getByRole('link', { name: 'Add one to my plants' }).click();
+  await page.getByRole('link', { name: 'Add to my plants' }).click();
   await addPlant(page);
   await page.goto('/settings');
   await ready(page);
@@ -1291,7 +1293,7 @@ test('round forty-eight: a letter tapped on a phone lands with its heading just 
 
 test('round forty-nine: Water is one tap with an Undo, on the plant page and on the list; Archive asks first (3)', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await page.getByRole('link', { name: 'Add one to my plants' }).click();
+  await page.getByRole('link', { name: 'Add to my plants' }).click();
   await addPlant(page);
   const acc = page.url().split('/').pop()!;
   // the plant page: one tap writes the line; Undo takes it back

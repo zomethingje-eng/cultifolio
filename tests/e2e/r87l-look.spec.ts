@@ -5,6 +5,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { NO_STATE } from './helpers/folds';
+import { menuGroup } from './helpers/menu';
 
 test.use({ serviceWorkers: 'block' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached', timeout: 60_000 }); }
@@ -123,6 +124,8 @@ test('r87 look 6: the tab bar is Reference, My plants, Today and More, and More 
   await expect(more).toHaveAccessibleName('More menu');
   await more.click();
   await expect(page.locator('#menu')).toBeVisible();
+  await menuGroup(page, 'Your plants'); // round 450
+  await expect(page.locator('#menu a[href="/places"]')).toBeVisible();
   await expect(page.locator('#menu a[href="/places"]')).toHaveText('Spaces'); // round 121
   await expect(page.locator('#menu a[href="/propagation"]')).toHaveText('Propagation'); // round 268: Batches renamed
   await page.keyboard.press('Escape');

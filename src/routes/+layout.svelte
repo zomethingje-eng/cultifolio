@@ -19,7 +19,6 @@
   import CompareBar from '$lib/ui/CompareBar.svelte';
   import InstallBar from '$lib/ui/InstallBar.svelte';
   import { install } from '$lib/ui/install.svelte';
-  import InstallButton from '$lib/ui/InstallButton.svelte';
   // Round sixty, agent F: the sample's banner, persist after the first plant, the backup nudge. By its own path, not the
   // grow barrel, which brought every grower feature and the backup module into every page (round sixty-one; the
   // accessibility review, 3).
@@ -42,7 +41,8 @@
   import { syncWords } from '$lib/ui/sync-words';
   import { countView, registerNow } from '$lib/ui/worker-gate';
   import { frame } from '$lib/ui/frame.svelte';
-  import { ABOUT_PAGES, MORE_ABOUT, ALL_ABOUT_HREF } from '$lib/ui/about-pages';
+  import { ABOUT_PAGES } from '$lib/ui/about-pages';
+  import { MENU, YOURS, relOf, isHere, type MenuLink } from '$lib/ui/menu';
   import { SITE_SHORT, SEARCH_PLACEHOLDER } from '$lib/ui/site-words';
   import { SOURCE_COUNT, SOURCES_NAMED } from '$lib/ui/footer-sources';
   import { ownAddresses } from '$lib/ui/footer-own';
@@ -70,27 +70,6 @@
     app.started = true;
     if (early) void tick().then(() => { openedBy = early.classList.contains('tabdet') ? moreBtn : menuBtn; menuOpen = true; });
   });
-  const menu = [
-    { href: '/', label: 'Reference' },
-    { href: '/plants', label: 'My plants' },
-    { href: '/places', label: 'Spaces' }, // round 121 (MYPLANTS 29, the owner's decision 1): headings and menus say Spaces
-    { href: '/propagation', label: 'Propagation' },
-    { href: '/today', label: 'Today' },
-    { href: '/growers', label: 'Growers' }, // round 198 (the review hand-off's 72.10): in the first group, after Today
-    null,
-    { href: '/compare', label: 'Compare species' },
-    { href: '/labels', label: 'Labels' },
-    { href: '/settings', label: 'Settings' },
-    { href: '/backup', label: 'Backup' },
-    { href: '/sync', label: 'Sync' },
-    null,
-    // Round 198 (the review hand-off's 72.20, 72.9): the about pages' one list, its first four and "All about pages", then
-    // the glossary at its own address.
-    ...ABOUT_PAGES.slice(0, MORE_ABOUT).map((a) => ({ href: a.href, label: a.label })),
-    { href: ALL_ABOUT_HREF, label: 'All about pages' },
-    { href: '/glossary', label: 'Glossary' },
-    { href: 'https://github.com/zomethingje-eng/cultifolio', label: 'Source' }
-  ];
   /**
    * Anyone can look at the example from the menu, a grower with plants too: their own collection is left as it is, and
    * Leave returns to it (round sixty-three, V2). By the app's own move to Today first, so the page being left asks about
@@ -210,7 +189,7 @@
     if (menuOpen && menuEl) visible(menuEl)[0]?.focus();
   });
   /** The menu's focusable items that are actually shown: the close button is hidden on a desktop and must not swallow the focus. */
-  const visible = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('a, button')].filter((x) => x.offsetParent !== null);
+  const visible = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('a, button, summary')].filter((x) => x.offsetParent !== null && !x.closest('details:not([open]) > :not(summary)')); // round 450: nor what a closed group holds
   function trapTab(e: KeyboardEvent, el: HTMLElement | null | undefined = menuEl) {
     if (e.key !== 'Tab' || !el) return;
     const items = visible(el);
@@ -721,7 +700,7 @@
     {#each navs as pl}<a href={pl.href} class:on={pl.on(page.url.pathname)} class:wide={pl.wide} aria-current={pl.on(page.url.pathname) ? 'page' : undefined}>{pl.label}</a>{/each}
   </nav>
   <!-- A disclosure of links, not an ARIA menu: expanded and controls say all of it, and "has a popup" promised menu keys it never had (round fifty-eight; the accessibility review). -->
-  {#if live}<button class="menubtn" type="button" bind:this={menuBtn} aria-expanded={menuOpen} aria-controls="menu" onclick={() => toggleMenu(menuBtn)}>More<span class="sr"> menu</span></button>{:else}<details class="menudet bardet"><summary class="menubtn">More<span class="sr"> menu</span></summary>{@render earlyMenu()}</details>{/if}
+  {#if live}<button class="menubtn" type="button" bind:this={menuBtn} aria-expanded={menuOpen} aria-controls="menu" onclick={() => toggleMenu(menuBtn)}>More<span class="sr"> menu</span></button>{:else}<details class="menudet bardet"><summary class="menubtn">More<span class="sr"> menu</span></summary>{@render earlyMenu('bar')}</details>{/if}
   <!-- Round 105 (the first hand-off's round 3): Sync only once sync is set up or the collection holds a record, so a first
        visit sees no sync control for nothing to sync (/sync stays in "More"); Sync and Add say their names beside the
        sign from 901 px, the visible word the start of each one's accessible name (WCAG 2.5.3). -->
@@ -743,28 +722,34 @@
     <addWays.C ways={addWays.waysFor(pageSpecies)} compact onpick={() => closeAdd(false)} />
   </div>
 {/if}
-{#snippet earlyMenu()}
-  <!-- The menu's links, for the native disclosure before the page starts (round 214): the same items as the panel's, the
+{#snippet menuLink(m: MenuLink)}
+  <!-- The current page said to a screen reader, not only in colour (round sixty-seven; triage-66 P6, R45-25). -->
+  {@const on = isHere(m.href, page.url.pathname)}<a href={m.href} class:on aria-current={on ? 'page' : undefined} rel={relOf(m.href)}>{m.label}</a>
+{/snippet}
+<!-- Round 450 (the owner's ask of 30 December 2026): five rows where nineteen links stood, three of them groups. A group is
+     a native disclosure, so it opens before the page starts too; one `name`, so one is open at a time. The menu opens with
+     all closed, and the group that holds the page being read is marked as a link to it is. -->
+{#snippet menuRows(of: string)}
+  {#each MENU as m (m.label)}
+    {#if 'items' in m}<details class="mgroup" name="menu-{of}"><summary class:on={m.items.some((x) => isHere(x.href, page.url.pathname))}>{m.label}</summary>
+      {#each m.items as x (x.href)}{@render menuLink(x)}{/each}
+      {#if m.label === YOURS && !demoTab}{#if of === 'open'}<button class="menuexample" type="button" id="menu-example" onclick={menuExample}>See the example collection</button>{:else}<a href="/plants?example=1">See the example collection</a>{/if}{/if}
+    </details>{:else}{@render menuLink(m)}{/if}
+  {/each}
+{/snippet}
+{#snippet earlyMenu(of: string)}
+  <!-- The menu's rows, for the native disclosure before the page starts (round 214): the same as the panel's, the
        example's entry a link to My plants that enters it there; Install needs the page's script and is left out. -->
-  <nav class="menu-early" aria-label="Everything">
-    {#each menu as m, i (i)}
-      {#if m}{@const on = m.href === '/' ? page.url.pathname === '/' || page.url.pathname.startsWith('/species') : page.url.pathname.startsWith(m.href)}<a href={m.href} class:on aria-current={on ? 'page' : undefined} rel={m.href.startsWith('http') ? 'external' : undefined}>{m.label}</a>{:else}<hr />{/if}
-      {#if i === 5 && !demoTab}<a href="/plants?example=1">See the example collection</a>{/if}
-    {/each}
-  </nav>
+  <nav class="menu-early" aria-label="Everything">{@render menuRows(of)}</nav>
 {/snippet}
 {#if menuOpen}
   <div class="scrim" onclick={closeMenu} aria-hidden="true"></div>
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <nav id="menu" aria-label="Everything" bind:this={menuEl} onkeydown={trapTab}>
     <div class="menuhead"><span class="kick">Cultifolio</span><button class="iconbtn" type="button" aria-label="Close menu" onclick={closeMenu}>×</button></div>
-    {#each menu as m, i (i)}
-      <!-- The current page said to a screen reader, not only in colour (round sixty-seven; triage-66 P6, R45-25). -->
-      {#if m}{@const on = m.href === '/' ? page.url.pathname === '/' || page.url.pathname.startsWith('/species') : page.url.pathname.startsWith(m.href)}<a href={m.href} class:on aria-current={on ? 'page' : undefined} rel={m.href.startsWith('http') ? 'external' : undefined}>{m.label}</a>{:else}<hr />{/if}
-      {#if i === 5 && !demoTab}<button class="menuexample" type="button" id="menu-example" onclick={menuExample}>See the example collection</button>{/if}
-    {/each}
+    {@render menuRows('open')}
     <!-- Round 190 (track A's round 177, 70.7): Install, where the browser offers it; nothing otherwise, or inside the app. -->
-    <InstallButton label="Install the app" cls="menuexample" id="menu-install" />
+    {#if install.available}{#await import('$lib/ui/InstallButton.svelte') then { default: InstallButton }}<InstallButton label="Install the app" cls="menuexample" id="menu-install" />{:catch}{/await}{/if}
   </nav>
 {/if}
 {#if vaultNote}<p class="vaultnote">{vaultNote}</p>{/if}
@@ -869,7 +854,7 @@
   </button>{:else}<details class="menudet tabdet"><summary class="moretab">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
     <span>More</span><span class="sr">{' menu'}</span>
-  </summary>{@render earlyMenu()}</details>{/if}
+  </summary>{@render earlyMenu('tab')}</details>{/if}
 </nav>
 
 <style>
@@ -1061,14 +1046,25 @@
   /* No taller than the window, and scrolled by a finger on it, not the page under it (round eighty-one; the phone review's 6). */
   #menu, .menu-early { max-height: calc(100vh - 57px - 8px - env(safe-area-inset-bottom)); max-height: calc(100dvh - 57px - 8px - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
   /* A thumb's height, 44 px, as the touch token: the items were 41 px (round sixty-seven; triage-66 P6, R45-25). */
-  #menu a, .menu-early a { display: flex; align-items: center; padding: 6px 16px; color: var(--link); font-weight: 400; font-size: var(--fs-md); min-height: 44px; }
-  #menu a:hover, .menu-early a:hover { background: var(--sunk); text-decoration: underline; }
+  #menu a, .menu-early a, .mgroup > summary { display: flex; align-items: center; padding: 6px 16px; color: var(--link); font-weight: 400; font-size: var(--fs-md); min-height: 44px; }
+  #menu a:hover, .menu-early a:hover, .mgroup > summary:hover { background: var(--sunk); text-decoration: underline; }
   /* A link's look for the one item that is a button (it switches the tab into the example before it loads). */
   #menu .menuexample { display: block; width: 100%; text-align: start; padding: 6px 16px; border: 0; background: none; color: var(--link); font: inherit; font-weight: 400; font-size: var(--fs-md); min-height: 44px; cursor: pointer; }
   #menu .menuexample:hover { background: var(--sunk); text-decoration: underline; }
-  #menu a.on, .menu-early a.on { color: var(--ink); font-weight: 600; }
+  #menu a.on, .menu-early a.on, .mgroup > summary.on { color: var(--ink); font-weight: 600; }
+  /* Round 450: the groups. */
+  .menudet .mgroup > summary, #menu .mgroup > summary { text-decoration: none; }
+  .mgroup > summary { justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; }
+  .mgroup > summary::-webkit-details-marker { display: none; }
+  /* The site's one mark for "opens here", the sections' chevron (Design's reply 37), drawn by its two edges: down where shut,
+     up where open. Here for the menu's rows, the front page's "More ways" and a phone's "Set it beside where you grow". */
+  :global(:is(.mgroup, .ways, .bfold) > summary)::after { content: ''; flex: none; width: 7px; height: 7px; margin: -4px 3px 0; border: solid var(--ink2); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+  :global(:is(.mgroup, .ways, .bfold)[open] > summary)::after { margin-top: 4px; transform: rotate(-135deg); }
+  @media (min-width: 701px) { :global(.bfold > summary)::after { display: none; } }
+  .mgroup[open] { padding-bottom: 6px; }
+  #menu .mgroup > :is(a, .menuexample), .menu-early .mgroup > a { padding-left: 32px; }
+  .mgroup:not(:first-child), .mgroup ~ :global(a) { border-top: 1px solid var(--rule2); }
   #menu .menuhead { display: none; align-items: center; justify-content: space-between; padding: 0 4px 4px 16px; }
-  #menu hr, .menu-early hr { border: 0; border-top: 1px solid var(--rule); margin: 6px 0; }
   @media (max-width: 700px) { #menu, .menu-early { top: 0; left: 0; right: auto; bottom: 0; max-height: none; width: min(78vw, 300px); border-radius: 0; border-width: 0 1px 0 0; padding-top: max(8px, env(safe-area-inset-top)); overflow-y: auto; } #menu .menuhead { display: flex; } }
   /* Round 318 (the audit's second pass): main holds its first block's top margin (flow-root), where the margin fell
      through main and set main's own top. A page drawn on the device changes its first block as it starts (My plants, a

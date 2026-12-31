@@ -21,7 +21,7 @@ export async function ready(p: import('@playwright/test').Page) {
 /** Click Add on the add-plant form. A name the reference does not hold (the name service is not reachable here) is asked about once, and the second Add keeps it as typed (round twenty-three, 4). */
 export async function addPlant(p: import('@playwright/test').Page) {
   // The form's own Add: since round 221 a species page's "Add to wanted" also starts with "Add", and a test that clicked
-  // "Add one to my plants" and called this at once pressed it before the form had come (four smoke-3 tests, Chromium).
+  // "Add to my plants" and called this at once pressed it before the form had come (four smoke-3 tests, Chromium).
   const add = () => p.locator('form').getByRole('button', { name: /^Add/ });
   await add().click();
   // Either wording of the asked state: Add pressed before the name check answered ("press Add to keep exactly what you

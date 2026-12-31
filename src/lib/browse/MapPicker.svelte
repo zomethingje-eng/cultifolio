@@ -14,12 +14,13 @@
    * of what "Show" gives is asked as the ticks change (part=count). Light tint: the rest of each ticked region's TDWG
    * region (level 2), close by and one press to add (C9).
    */
-  import { tick } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { browseData } from './data';
   import { frameOf, viewBoxOf, WORLD, LAND_FILE, REGIONS_FILE, type Frame } from './map-draw';
   import type { BrowseView } from './view';
 
-  let { picker }: { picker: BrowseView['picker'] } = $props();
+  let { picker, onshut }: { picker: BrowseView['picker']; /** Round 450: opened by its address, /browse#map, with no button of its own; called as it closes. */ onshut?: () => void } = $props();
+  onMount(() => { if (onshut) void show(); });
   type L3 = { code: string; label: string; up: string; n: number; lon: number; lat: number; small: boolean };
   type Data = { l1: Array<[string, string]>; l2: Array<[string, string, string]>; l3: L3[] };
 
@@ -163,9 +164,9 @@
   const ring = $derived(Math.max(0.5, frame.w * 0.011));
 </script>
 
-<button type="button" class="opener" onclick={show}>Pick regions on a map</button>
+{#if !onshut}<button type="button" class="opener" onclick={show}>Pick regions on a map</button>{/if}
 
-<dialog bind:this={dialog} class="picker" aria-labelledby="mp-h" onclose={() => (said = '')}>
+<dialog bind:this={dialog} class="picker" aria-labelledby="mp-h" onclose={() => { said = ''; onshut?.(); }}>
   <div class="top">
     <h2 id="mp-h">Where do they grow wild?</h2>
     <button type="button" class="x" aria-label="Close the map" onclick={close}>Close</button>

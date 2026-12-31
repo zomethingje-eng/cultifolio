@@ -139,6 +139,7 @@ test.describe('r265b on a phone', () => {
     await expect(page.locator('details[data-fold="s-facts"]')).toHaveAttribute('open', '');
     // Round 272: the compare row opened the "where you grow" sheet; round 359: each of the four choices that replaced it
     // opens it at its own kind.
+    await page.locator('#set-beside summary').click(); // round 450: a small button on a phone
     await page.locator('#set-beside [data-kind=greenhouse]').click();
     await expect(page.locator('#where-temp')).toBeVisible({ timeout: 10_000 });
   });

@@ -17,6 +17,10 @@ export const DISCLOSURES: Disclosure[] = [
   // never meets it. tests/e2e/r214b-before-start.spec.ts presses both with JavaScript off, and the bar's before the start.
   { file: 'src/routes/+layout.svelte', cls: 'menudet bardet', at: 'how', sel: 'details.bardet', unreached: 'drawn only before the page starts; pressed by r214b 1 and 10' },
   { file: 'src/routes/+layout.svelte', cls: 'menudet tabdet', at: 'how', sel: 'details.tabdet', unreached: 'drawn only before the page starts; pressed by r214b 1 (390)' },
+  // Round 450: the More menu's three groups (one element in the source), and the front page's other ways to find a plant.
+  { file: 'src/routes/+layout.svelte', cls: 'mgroup', at: 'menu', sel: '#menu details.mgroup >> nth=1' },
+  { file: 'src/lib/ui/front/Below.svelte', cls: 'ways', at: 'front', sel: 'details#front-ways' },
+  { file: 'src/lib/ui/ref/SetBeside.svelte', cls: 'bfold', at: 'species-phone', sel: '#set-beside details.bfold' },
   // /about/how's lists of rules in full (round eighty-four): four of the sources' rules, and six of the privacy
   // section's, on /about/privacy since round 260 (the UX hand-off's 97).
   ...[0, 1, 2, 3].map((n) => ({ file: 'src/routes/about/how/+page.svelte', cls: 'more', at: 'how', sel: `details.more >> nth=${n}` })),

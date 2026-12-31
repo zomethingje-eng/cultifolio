@@ -23,6 +23,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { sectionOf } from '$lib/ui/section';
 import { ABOUT_PAGES, MORE_ABOUT, ALL_ABOUT_HREF } from '$lib/ui/about-pages';
+import { MENU, WAYS, isHere, type MenuGroup } from '$lib/ui/menu';
 import { SITE_SENTENCE, SITE_REACH, SITE_SHORT, SITE_TITLE } from '$lib/ui/site-words';
 
 const read = (f: string) => readFileSync(f, 'utf8');
@@ -63,21 +64,33 @@ describe('r198a 2: one list of about pages, and Growers in reach', () => {
     expect(nav).toContain('{#each ABOUT_PAGES as l (l.id)}');
     expect(nav).toContain('id="about-pages"');
     const layout = read('src/routes/+layout.svelte');
-    expect(layout).toContain('...ABOUT_PAGES.slice(0, MORE_ABOUT)');
-    expect(layout).toContain("{ href: ALL_ABOUT_HREF, label: 'All about pages' }");
+    // Round 450: More's rows are a list of their own, src/lib/ui/menu.ts, its About row these.
+    const about = MENU.find((m) => m.label === 'About')! as MenuGroup;
+    expect(about.items.map((x) => x.href)).toEqual([...ABOUT_PAGES.slice(0, MORE_ABOUT).map((a) => a.href), ALL_ABOUT_HREF, '/glossary', 'https://github.com/zomethingje-eng/cultifolio']);
     expect(layout).toMatch(/const footLinks = \[\s*\{ href: '\/growers', label: 'Growers' \}, \{ href: '\/guides', label: 'Guides' \},\s*\.\.\.ABOUT_PAGES/);
     expect(layout).not.toMatch(/label: 'Data' \}/);
     for (const f of ['about/+page.svelte', 'about/how/+page.svelte', 'about/data/+page.svelte', 'about/questions/+page.svelte', 'about/corrections/+page.svelte', 'about/formats/+page.svelte', 'about/posting/+page.svelte', 'changes/+page.svelte', 'glossary/+page.svelte']) {
       expect(read(`src/routes/${f}`), f).toMatch(/<AboutNav at="[a-z]+" \/>/);
     }
   });
-  it('Growers is in More\'s first group, after Today, and the example\'s button still follows the group\'s places', () => {
-    const layout = read('src/routes/+layout.svelte');
-    const menu = layout.slice(layout.indexOf('const menu = ['), layout.indexOf('];', layout.indexOf('const menu = [')));
-    const first = menu.slice(0, menu.indexOf('null'));
-    expect([...first.matchAll(/label: '([^']+)'/g)].map((m) => m[1])).toEqual(['Reference', 'My plants', 'Spaces', 'Propagation', 'Today', 'Growers']); // round 268 (UX-5 7.3): Batches is named Propagation
-    expect(layout).toContain('{#if i === 5 && !demoTab}');
-    expect(menu).toContain("{ href: '/glossary', label: 'Glossary' }");
+  it('round 450: More is five rows, three of them groups, and every address of the nineteen links it was is still in it', () => {
+    expect(MENU.map((m) => m.label)).toEqual(['Find a plant', 'Your plants', 'Growers', 'Settings', 'About']);
+    expect(MENU.filter((m) => 'items' in m).map((m) => m.label)).toEqual(['Find a plant', 'Your plants', 'About']);
+    const all = MENU.flatMap((m) => ('items' in m ? m.items.map((x) => x.href) : [m.href]));
+    for (const h of ['/', '/plants', '/places', '/propagation', '/today', '/growers', '/compare', '/labels', '/settings', '/backup', '/sync', '/about', '/about/how', '/about/data', '/about/privacy', '/about#about-pages', '/glossary']) expect(all, h).toContain(h);
+    expect(new Set(all).size).toBe(all.length);
+    expect(new Set(MENU.flatMap((m) => ('items' in m ? m.items.map((x) => x.label) : [m.label]))).size).toBe(all.length);
+  });
+  it('round 450: each way to find a plant is a page of the site, and the page being read is told by its address', () => {
+    for (const w of WAYS) {
+      const path = w.href.split('#')[0];
+      expect(['+page.svelte', '+page.server.ts', '+server.ts'].some((f) => existsSync(`src/routes${path}/${f}`)), w.href).toBe(true);
+    }
+    expect(isHere('/', '/species/copiapoa-cinerea')).toBe(true);
+    expect(isHere('/', '/browse')).toBe(false);
+    expect(isHere('/region', '/region/chile-north')).toBe(true);
+    expect(isHere('/region#where', '/region')).toBe(false);
+    expect(isHere('/group', '/growers')).toBe(false);
   });
 });
 

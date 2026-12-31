@@ -335,7 +335,7 @@ describe('hover preloading on the pages about your own plants (the full detail)'
     expect(layout.indexOf('<footer')).toBeGreaterThan(layout.indexOf('</main>'));
     // The tray sits outside <main> too, and carries the page's setting on both its parts.
     expect(layout).toMatch(/<CompareBar preload=\{privateRoute \? 'off' : 'hover'\} \/>/);
-    expect([...raw('src/lib/ui/CompareBar.svelte').matchAll(/<div class="(tray|cmppill)"[^>]*data-sveltekit-preload-data=\{preload\}/g)].length).toBe(2);
+    expect([...raw('src/lib/ui/CompareTray.svelte').matchAll(/<div class="(tray|cmppill)"[^>]*data-sveltekit-preload-data=\{preload\}/g)].length).toBe(2);
   });
   it('"these pages" are the pages about your own plants: every route that shows the collection is private', () => {
     const priv = new RegExp(/const privateRoute = \$derived\((\/.*\/)\.test\(page\.url\.pathname\)\)/.exec(layout)![1].slice(1, -1));

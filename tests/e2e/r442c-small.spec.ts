@@ -87,12 +87,12 @@ test('r442c 3: a correction goes once the entry is put right', async ({ page }) 
 test('r442c 4: a plant you have is not on the wanted list @phone', async ({ page }) => {
   await open(page);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await page.getByRole('button', { name: 'Add to wanted', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'On your wanted list ✓' })).toBeVisible();
+  await page.getByRole('button', { name: /^Add to\s+wanted$/i }).click();
+  await expect(page.getByRole('button', { name: /^(On your wanted list|Wanted) ✓$/ })).toBeVisible();
   await inject(page, plant('f1', '2026-0444'), Date.now() - DAY, 'r442cdddddddddd1');
   await page.reload(); await ready(page);
-  await expect(page.locator('a:visible', { hasText: /^In your plants$/ })).toHaveAttribute('href', '/plants?q=Copiapoa%20cinerea');
-  await expect(page.getByText('On your wanted list ✓')).toHaveCount(0);
+  await expect(page.locator('a:visible', { hasText: /^In your plants(:\s*Yours)?$/ })).toHaveAttribute('href', '/plants?q=Copiapoa%20cinerea');
+  await expect(page.getByText(/^(On your wanted list|Wanted) ✓$/)).toHaveCount(0);
 });
 
 test("r442c 5: the form for a wrong plant has its title in sight and the sheet's number @phone", async ({ page }) => {
