@@ -108,8 +108,8 @@ describe('"A Commons file is shown only as a JPEG or WebP photograph" (70b): the
     expect(commonsKind('File:Aloe vera seeds.jpg', names)).not.toBeNull();
     expect(commonsKind('File:Aloe vera seed pod.jpg', names)).toBeNull();
   });
-  it('"where Commons got a file, GBIF or iNaturalist, is not read"; a living plant in a garden is shown, whatever its category', () => {
-    expect(said('how', 'A living plant in a garden is shown, whatever its category').text).toMatch(/where Commons got a file, GBIF or iNaturalist, is not read/);
+  it('"That Commons got a file through GBIF or iNaturalist does not leave it out" (round 453: a GBIF record that is a pressed sheet does, r453b); a living plant in a garden is shown, whatever its category', () => {
+    expect(said('how', 'That Commons got a file through GBIF').text).toMatch(/through GBIF or iNaturalist does not leave it out/);
     expect(commonsKind('File:Aloe vera 1.jpg', names, ['Media from GBIF', 'Aloe vera'])).toBeNull();
     expect(commonsKind('File:Aloe vera 1.jpg', names, ['Specimens in the Huntington Desert Garden'])).toBeNull();
   });

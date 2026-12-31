@@ -32,6 +32,17 @@ export const IDS_PER_ASK = 30;
 /** Whether the reference holds a name as one of its own species other than the one being built: never a taxon to take for it. */
 export type HeldElsewhere = (name: string) => boolean;
 
+/** The one species of several taxa when every other is a taxon inside it; undefined when two are different plants (round 453). */
+export function overItsOwn<T extends { name: string }>(taxa: readonly T[]): T | undefined {
+  const top = taxa.filter((t) => t.name.trim().split(/\s+/).length === 2);
+  return taxa.length > 1 && top.length === 1 && taxa.every((t) => t === top[0] || t.name.startsWith(`${top[0].name} `)) ? top[0] : undefined;
+}
+/** Whether a record's "two taxa answered to" named a species and only taxa inside it: asked again, once, by `--fill inat` (round 453). */
+export function answeredNow(row?: { status?: string; detail?: string }): boolean {
+  const list = row?.status === 'ambiguous' ? /two taxa answered to [^(]+\(([^)]+)\)/.exec(row.detail ?? '')?.[1] : undefined;
+  return !!list && !!overItsOwn(list.split('; ').map((x) => ({ name: x.replace(/, \d+$/, '') })));
+}
+
 export async function taxon(f: JsonFetcher, name: string, heldElsewhere?: HeldElsewhere): Promise<SourceResult<InatTaxon>> {
   const r = await f<{ results: InatTaxon[] }>(`${INAT}/taxa?q=${encodeURIComponent(name)}&taxon_id=${PLANTAE}&rank=species,subspecies,variety,form&per_page=5`);
   if (r.status !== 'ok') return r;
@@ -45,6 +56,10 @@ export async function taxon(f: JsonFetcher, name: string, heldElsewhere?: HeldEl
   // neighbour the search ranked first (round sixty-eight).
   const syn = r.data.results.filter((t) => (t.matched_term ?? '').toLowerCase() === name.toLowerCase() && t.rank !== 'genus');
   // Two taxa claiming the name is two answers, said as such, never "none" (round sixty-nine; triage-68 M8).
+  // Round 453: a species and its own subspecies are one answer, the species (Amauropelta bergiana and A. b. bergiana, for
+  // Thelypteris bergiana), and it is judged below as any other is.
+  const whole = overItsOwn(syn);
+  if (whole) syn.splice(0, syn.length, whole);
   if (syn.length > 1) return { status: 'ambiguous', detail: `not taken: two taxa answered to ${name} (${syn.map((t) => `${t.name}, ${t.id}`).join('; ')})` };
   if (!syn.length) return { status: 'none' };
   // iNaturalist's synonymy lumps on other types (Aloe barbadensis into A. vera): a taxon the reference holds as another

@@ -252,7 +252,7 @@ import { offlinePages, offlineWhy, type OfflinePage } from '../src/lib/dossier/o
 import { buildDossier, rangeTest, regionsOf, sharedOf, NETWORK_EXTRAS, photosFromMedia, mergeGbifPhotos, gbifPhotosFromFile, withoutGivenMedia, commonsEnough, type SkippableSource } from '../src/lib/dossier/build';
 import { commonsRecordOf } from '../src/lib/dossier/commons-record';
 import { mendGbifThumb, mendCommonsThumb } from '../src/lib/dossier/md5';
-import { heroOf } from '../src/lib/dossier/dedupe';
+import { heroOf, isSpecimenMedia } from '../src/lib/dossier/dedupe';
 import { shownPhotos, heldNamesOf, kindNamesOf, sharedPhotos, markShared, judgePhotos, type HeldNames } from '../src/lib/dossier/photo-kind';
 import { fillCommonsKindAll } from '../src/lib/dossier/commons-fill';
 import { uncreditedPhoto } from '../src/lib/dossier/photo-credit';
@@ -350,6 +350,7 @@ import { pendingDropOf, dropsAsWritten, type PendingDrop } from '../src/lib/doss
 import { referenceOf } from '../src/lib/dossier/reference';
 import { ownNames } from '../src/lib/dossier/own-names';
 import { offlineFetcher, offlineWords, parseOfflineAsk, closedFetcher, type OfflineStats, carryRederivedRows, carriedRow, carriedDetail, literatureOff, keptInatId, carryInatRows, keptInatSetRow, keepsInatSet, carryWdNames } from '../src/lib/dossier/rederive';
+import { fillField, fieldWords, type FieldCounts } from '../src/lib/dossier/field-photos';
 import { startCorpusRun, prevIdsFor, heldElsewhereIn, fillOpenGbifAll, fillCommonsAll, type DossierStore } from '../src/lib/dossier/corpus-run';
 import { fillGbifLicenceAll, fillGbifBasisAll, fillRangeSource, fillKewLinks, fillInatIds, fillWikidata, wikidataRetryList, inatTaxonRow, checkSummaries, recordedProof, rebuildList, kewRebuildList, keysMissing } from '../src/lib/dossier/corpus-fills';
 import { proofByName } from '../src/lib/dossier/summary-proof';
@@ -1375,7 +1376,7 @@ async function fillPhotos(): Promise<void> {
     const wildRow = d.upstream?.['inat.photos.wild'];
     // A "not asked: already from the GBIF download" stands only while those photographs are here (round sixty-seven; triage-66 N4).
     // With the open data, the wild set costs nothing, so a "not asked" for the GBIF download's photographs is asked now (round seventy-nine).
-    const wildDone = settled('inat.photos.wild') || (!open && (wildRow?.detail ?? '').startsWith('not asked') && d.photos.some((p) => p.src === 'gbif' && !p.captive));
+    const wildDone = settled('inat.photos.wild') || (!open && (wildRow?.detail ?? '').startsWith('not asked') && d.photos.some((p) => p.src === 'gbif' && !p.captive && !p.shared?.length));
     // `--cultivated`: the cultivated set alone, the one the open data cannot give (round seventy-eight).
     // A cultivated record of the rule before (research grade and captive, which finds nothing) is asked again (round seventy-eight).
     const cultDone = inat.cultivatedSettled(d.upstream?.['inat.photos.cultivated']);
@@ -1402,7 +1403,9 @@ async function fillPhotos(): Promise<void> {
     const kr = kewLoaded && held ? kewReading(d, kewLoaded.kew, kewLoaded.day) : null;
     const kewAgain = !!kr && !kr.mark.split('; ').every((m) => (wildRow?.detail ?? '').includes(m)) && (!wildOnly && !cultivatedOnly);
     if (kewAgain) n.kew++;
-    const againWild = apiEra || cc0Wild || kewAgain, againCult = cc0Cult || (kewAgain && cultDone && d.photos.some((p) => p.src === 'inat' && !!p.captive));
+    // Round 453: "two taxa answered", one of them a species and the other its own subspecies, is one answer now: asked again.
+    const oneNow = !wildOnly && !cultivatedOnly && !d.ids.inat && inat.answeredNow(d.upstream?.['inat.taxon']);
+    const againWild = apiEra || cc0Wild || kewAgain || oneNow, againCult = oneNow || cc0Cult || (kewAgain && cultDone && d.photos.some((p) => p.src === 'inat' && !!p.captive));
     const need = wildOnly ? (!wildDone || againWild) && !!d.ids.inat && idChecked && held : cultivatedOnly ? !cultDone || againCult : !wildDone || !cultDone || votedToAsk || againWild || againCult;
     if (need) {
       todo.push({ path: `${dir}/${file}`, againWild, againCult });
@@ -1454,7 +1457,7 @@ async function fillPhotos(): Promise<void> {
       if (!inat.cultivatedSettled(d.upstream['inat.photos.cultivated']) || againCult) cult.push(id);
       if (cultivatedOnly) continue;
       const row = d.upstream['inat.photos.wild'];
-      const toApi = open?.holds(id) ? (open.count(id) ?? 0) > WILD_PER_TAXON && (mostVotedToAsk(open, id, row) || againWild) : !['ok', 'none'].includes(row?.status ?? '') && d.photos.filter((p) => p.src === 'gbif' && !p.captive).length < 6;
+      const toApi = open?.holds(id) ? (open.count(id) ?? 0) > WILD_PER_TAXON && (mostVotedToAsk(open, id, row) || againWild) : !['ok', 'none'].includes(row?.status ?? '') && d.photos.filter((p) => p.src === 'gbif' && !p.captive && !p.shared?.length).length < 6;
       if (toApi) wild.push(id);
     }
     for (let i = 0; i < cult.length; i += CULTIVATED_BATCH) { const r = await bf.prefetch('cultivated', cult.slice(i, i + CULTIVATED_BATCH), 12); if (r) return r; }
@@ -1511,7 +1514,8 @@ async function fillPhotos(): Promise<void> {
     // The GBIF download already carries iNaturalist's wild photographs (research-grade, open licences): when six or more
     // are there, the wild set is not asked for again; the cultivated set, which GBIF never has, always is.
     const settled = (k: string) => ['ok', 'none'].includes(d.upstream[k]?.status ?? '');
-    const wildFromGbif = d.photos.filter((p) => p.src === 'gbif' && !p.captive).length;
+    // Round 453: those another page holds too are shown by neither, so they do not count: 15 pages were left with none.
+    const wildFromGbif = d.photos.filter((p) => p.src === 'gbif' && !p.captive && !p.shared?.length).length;
     // The open data's answer costs no request, so it is read whatever GBIF gave; the API's only where it was asked before.
     // Round eighty: the 24 most-voted, where the open data gave its 24 newest of a taxon it holds more than 24 of.
     const voted = !wildOnly && !cultivatedOnly && mostVotedToAsk(open, id, d.upstream['inat.photos.wild']);
@@ -1859,12 +1863,27 @@ function pruneUncredited(): void {
 
 /**
  * `--fill gbif-open`: photographs for every dossier on disk that has none, from GBIF's records under an open licence (one
- * API request a species; round sixty-eight). Then the index is written, as the other fills do.
+ * API request a species; round sixty-eight). Then the index is written, as the other fills do. Round 453: a page without a
+ * GBIF key of its own by the keys its records are read under; then, for every page still showing none, the Smithsonian's
+ * field photographs (`field-photos.ts`), 120 pages a request. `--files <list>` asks for the pages a list names, a key a line. `--dry-run` asks and counts, and writes nothing.
  */
 async function fillOpenGbifPhotos(): Promise<void> {
-  const c = await fillOpenGbifAll(diskStore(), upstream(), (n) => { if (n.asked % 100 === 0) process.stdout.write(`\r  ${n.asked} asked, ${n.filled} given photographs…   `); }, (k) => givenAwayOf.get(k));
+  const store: DossierStore = dryRun ? { ...diskStore(), write: () => {} } : diskStore();
+  // `--files <list>`: these pages alone, a key a line, asked again whatever GBIF answered before.
+  const list = args.includes('--files') ? args[args.indexOf('--files') + 1] : undefined;
+  const only = list ? new Set(readFileSync(list, 'utf8').split(/\r?\n/).filter(Boolean)) : undefined;
+  const none: Array<{ file: string; d: Parameters<typeof fillField>[0][number]['d'] }> = [], held = new Map<string, string>();
+  const c = await fillOpenGbifAll(store, upstream(), (n) => { if (n.asked % 100 === 0) process.stdout.write(`\r  ${n.asked} asked, ${n.filled} given photographs…   `); }, (k) => givenAwayOf.get(k), (page) => kewExtra.get(page), (file, d) => {
+    held.set(d.name.scientific.toLowerCase(), String(d.key));
+    if (!d.photos?.some((p) => !p.shared?.length && !isSpecimenMedia(p))) none.push({ file, d });
+  }, only);
   if (c.failed) unfinished();
   console.log(`\r  ${c.asked} dossiers had no photograph: ${c.filled} were given ${c.photos} from GBIF's openly licensed records, ${c.none} have none there, ${c.failed} not answered (asked again by a later fill)${c.before ? `; ${c.before} passed by, an earlier fill having found none` : ''}.`);
+  const s: FieldCounts = await fillField(none, upstream(), store.write, { givenOf: (k) => givenAwayOf.get(k), heldElsewhere: (n, page) => (held.get(n.toLowerCase()) ?? page) !== page, dry: dryRun });
+  if (s.failed) unfinished();
+  console.log(`  ${s.pages} dossiers show no photograph after that: ${s.filled} ${dryRun ? 'would be' : 'were'} given ${fieldWords(s.photos)} (${s.records} records read in ${s.requests} requests${s.failed ? `, ${s.failed} not answered: asked again by a later fill` : ''}).`);
+  for (const x of s.lines) console.log(`    ${x}`);
+  if (dryRun) { console.log('  dry run: nothing written.'); return; }
   writeIndexFromDisk();
 }
 
@@ -1890,11 +1909,15 @@ function indexHeld(): HeldNames | null {
  * Commons photograph, fifty files a request, kept with it, so the kind rule reads them; resumable; then the index.
  */
 async function fillCommonsKindStep(): Promise<void> {
-  const c = await fillCommonsKindAll(diskStore(), upstream(), indexHeld(), (n) => process.stdout.write(`\r  ${n.requests} requests, ${n.read} files read…   `));
+  // `--files <list>` (round 453): the files a list names, one title a line, asked again whatever was read before.
+  const list = args.includes('--files') ? args[args.indexOf('--files') + 1] : undefined;
+  const only = list ? new Set(readFileSync(list, 'utf8').split(/\r?\n/).filter(Boolean)) : undefined;
+  const c = await fillCommonsKindAll(diskStore(), upstream(), indexHeld(), (n) => process.stdout.write(`\r  ${n.requests} requests, ${n.read} files read…   `), only);
   console.log(`\r  ${c.files} Commons photographs: ${c.before} had their categories; ${c.asked} asked in ${c.requests} requests, ${c.read} answered${c.missing ? ` (${c.missing} no longer on Commons)` : ''}; ${c.dossiers} dossiers written; ${c.hidden} photographs now left out${c.lines.length ? `:\n${c.lines.map((l) => `    ${l}`).join('\n')}` : '.'}`);
   // Round seventy-one (C's need): the slips asked of Kew and GBIF, the Commons copies of iNaturalist photographs, the credits read again.
   console.log(`  ${c.slipsAsked} slips asked of Kew and GBIF, ${c.slipsOwn} the species'${c.slipsUnchecked ? `, ${c.slipsUnchecked} not answered (run again)` : ''}; ${c.copies} Commons copies of iNaturalist photographs found by their source; ${c.credits} credits read again; ${c.shownAgain} photographs shown again.`);
-  if (c.unchecked || c.slipsUnchecked) unfinished();
+  if (c.citedUnread) console.log(`  ${c.citedUnread} name a GBIF record GBIF did not answer for (run again)`);
+  if (c.unchecked || c.slipsUnchecked || c.citedUnread) unfinished();
   if (c.unchecked) console.log(`  ${c.unchecked} not checked${c.refused ? ` (Commons refused: ${c.refused})` : ''}; run --fill commons-kind again: it picks up where it stopped.`);
   writeIndexFromDisk();
 }

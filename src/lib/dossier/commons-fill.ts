@@ -8,9 +8,9 @@
 import type { JsonFetcher } from './fetch';
 import type { Dossier, Photo } from './schema';
 import type { DossierStore } from './corpus-run';
-import { commonsPhotos, commonsCategories, strikesOut, inatSource } from './sources/commons';
+import { commonsPhotos, citedKind, commonsCategories, strikesOut, inatSource } from './sources/commons';
 import { mwGet, mwError } from './sources/wikimedia';
-import { commonsKind, slipsToAsk, askSlip, sourceKind, kindNamesOf, sisterEpithetTitle, describesSpecies, SOURCE_KIND_RULE, type HeldNames, type KindNames } from './photo-kind';
+import { commonsKind, slipsToAsk, askSlip, sourceKind, citedOccurrence, kindNamesOf, sisterEpithetTitle, describesSpecies, SOURCE_KIND_RULE, type HeldNames, type KindNames } from './photo-kind';
 import { commonsAuthor, commonsCredit, splitCommonsCredit } from './photo-credit';
 
 export type CommonsFill = { added: number } | { none: true } | { failed: string };
@@ -31,7 +31,8 @@ export const askedCommons = (d: Pick<Dossier, 'upstream'>) => {
  * misfiled picture; it gets Commons at its next build, as every species does.
  */
 export const COMMONS_FILL_BELOW = 6;
-export const wantsCommons = (d: Pick<Dossier, 'photos' | 'upstream'>) => (d.photos?.length ?? 0) < COMMONS_FILL_BELOW && !askedCommons(d);
+/** Round 453: counted without those another page holds too, which no page shows. */
+export const wantsCommons = (d: Pick<Dossier, 'photos' | 'upstream'>) => (d.photos ?? []).filter((p) => !p.shared?.length).length < COMMONS_FILL_BELOW && !askedCommons(d);
 
 export async function fillCommons(d: Pick<Dossier, 'key' | 'photos' | 'upstream'> & { ids?: { gbif?: number } } & { name: { scientific: string; synonyms?: string[] } }, f: JsonFetcher, now = () => new Date().toISOString(), held?: HeldNames | null): Promise<CommonsFill> {
   // The species' older names go with it, so a file named under one is the species and one named as another is not (round sixty-nine; triage-68 K1);
@@ -96,9 +97,11 @@ export type KindCounts = {
   credits: number;
   /** Photographs the read left out before this fill and shows now (a slip Kew and GBIF accept as no species). */
   shownAgain: number;
+  /** Files whose source is a GBIF record GBIF did not answer for (round 453). */
+  citedUnread: number;
 };
 
-type KindAnswer = { categories: string[]; struck: boolean; inat: string | null; artist: string | null; kind: string | null; description?: string | null } | 'missing';
+type KindAnswer = { categories: string[]; struck: boolean; inat: string | null; artist: string | null; kind: string | null; cites?: number | null; description?: string | null } | 'missing';
 type Stored = Pick<Dossier, 'key'> & { ids?: { gbif?: number } } & { name: { scientific: string; synonyms?: string[]; authorship?: string; kew?: KindNames['kew'] }; photos?: Photo[] };
 /**
  * A Commons photograph the fill asks for: one without its categories, or (round seventy-one; self-review 70, S-C5, S-C9,
@@ -128,8 +131,11 @@ const descriptionToRead = (p: Photo, names: KindNames) => p.src === 'commons' &&
 const kindToReadAgain = (p: Photo, names: KindNames) => p.src === 'commons' && /by its description/.test(p.kind ?? '') && (p.kindRule ?? 0) < SOURCE_KIND_RULE && !commonsKind(p.id, names, { categories: p.categories, struck: p.struck, credit: p.attribution, slips: p.slips });
 const namesOf = (d: Stored, held?: HeldNames | null): KindNames => kindNamesOf(d, held)!;
 
-export async function fillCommonsKindAll(store: DossierStore, f: JsonFetcher, held?: HeldNames | null, progress?: (c: KindCounts) => void): Promise<KindCounts> {
-  const c: KindCounts = { files: 0, before: 0, requests: 0, asked: 0, read: 0, missing: 0, unchecked: 0, dossiers: 0, hidden: 0, lines: [], slipsAsked: 0, slipsOwn: 0, slipsUnchecked: 0, copies: 0, credits: 0, shownAgain: 0 };
+export async function fillCommonsKindAll(store: DossierStore, f: JsonFetcher, held?: HeldNames | null, progress?: (c: KindCounts) => void, only?: ReadonlySet<string>): Promise<KindCounts> {
+  // `only` (round 453): the files named and no other, asked whether read before or not.
+  const wants = (p: Photo, names: KindNames) => (only ? p.src === 'commons' && only.has(p.id) : needsAsking(p, names, held));
+  const citedAnswers = new Map<number, string | null | 'unread'>();
+  const c: KindCounts = { files: 0, before: 0, requests: 0, asked: 0, read: 0, missing: 0, unchecked: 0, dossiers: 0, hidden: 0, lines: [], slipsAsked: 0, slipsOwn: 0, slipsUnchecked: 0, copies: 0, credits: 0, shownAgain: 0, citedUnread: 0 };
   const slipAnswers = new Map<string, boolean | null>();
   const wanted = new Map<string, string[]>();
   for (const file of store.files()) {
@@ -138,7 +144,7 @@ export async function fillCommonsKindAll(store: DossierStore, f: JsonFetcher, he
     for (const p of d.photos ?? []) {
       if (p.src !== 'commons') continue;
       c.files++;
-      if (!needsAsking(p, names, held)) { c.before++; continue; }
+      if (!wants(p, names)) { c.before++; continue; }
       (wanted.get(p.id) ?? wanted.set(p.id, []).get(p.id)!).push(file);
     }
   }
@@ -174,7 +180,7 @@ export async function fillCommonsKindAll(store: DossierStore, f: JsonFetcher, he
     const was0 = JSON.stringify(d);
     let changed = false;
     for (const p of d.photos ?? []) {
-      if (!needsAsking(p, names, held)) continue;
+      if (!wants(p, names)) continue;
       const a = answers.get(p.id);
       if (!a) continue;
       if (a === 'missing') { c.lines.push(`${d.ids?.gbif ?? d.key}\t${d.name.scientific}\tno longer on Commons (left as it is)\t${p.id}`); continue; }
@@ -184,7 +190,12 @@ export async function fillCommonsKindAll(store: DossierStore, f: JsonFetcher, he
       if (a.struck) p.struck = true;
       else delete p.struck;
       if (a.inat) { if (p.inat !== a.inat) c.copies++; p.inat = a.inat; }
+      // Round 453: a source that is a GBIF record, by what GBIF says that record is; unanswered, the file is asked again.
+      if (!a.kind && a.cites && !citedAnswers.has(a.cites)) citedAnswers.set(a.cites, await citedKind(f, a.cites));
+      const cited = !a.kind && a.cites ? citedAnswers.get(a.cites)! : null;
       if (a.kind) p.kind = a.kind;
+      else if (cited === 'unread') { c.citedUnread++; }
+      else if (cited) p.kind = cited;
       else delete p.kind;
       p.kindRule = SOURCE_KIND_RULE;
       if (descriptionToRead(p, names)) p.described = describesSpecies(a.description, names);
@@ -193,7 +204,7 @@ export async function fillCommonsKindAll(store: DossierStore, f: JsonFetcher, he
       const author = commonsAuthor(a.artist);
       if (parts && author && commonsCredit(author, parts.short) !== p.attribution) { p.attribution = commonsCredit(author, parts.short); c.credits++; }
       // Each slip in the title asked of Kew and GBIF once a fill (S-C9); a source that does not answer leaves it unasked and the file out.
-      let unchecked = false;
+      let unchecked = cited === 'unread';
       for (const name of held ? slipsToAsk(p.id, names, p.slips) : []) {
         if (!slipAnswers.has(name)) {
           const r = await askSlip(f, name, { scientific: d.name.scientific, authorship: d.name.authorship, key: d.ids?.gbif, synonyms: d.name.synonyms ?? [] });
@@ -230,7 +241,7 @@ export function readKindReply(data: KindReply, asked: readonly string[]): Map<st
     if (p.missing != null && !p.imageinfo) { out.set(t, 'missing'); continue; }
     const meta = p.imageinfo?.[0]?.extmetadata;
     if (!meta) continue;
-    out.set(t, { categories: commonsCategories(meta.Categories?.value), struck: strikesOut(meta.ImageDescription?.value), inat: inatSource(meta.Credit?.value, meta.ImageDescription?.value), artist: meta.Artist?.value ?? null, kind: sourceKind(meta.Credit?.value, meta.ImageDescription?.value), ...(meta.ImageDescription?.value ? { description: meta.ImageDescription.value } : {}) });
+    out.set(t, { categories: commonsCategories(meta.Categories?.value), struck: strikesOut(meta.ImageDescription?.value), inat: inatSource(meta.Credit?.value, meta.ImageDescription?.value), artist: meta.Artist?.value ?? null, kind: sourceKind(meta.Credit?.value, meta.ImageDescription?.value), ...(citedOccurrence(meta.Credit?.value) ? { cites: citedOccurrence(meta.Credit?.value) } : {}), ...(meta.ImageDescription?.value ? { description: meta.ImageDescription.value } : {}) });
   }
   return out;
 }

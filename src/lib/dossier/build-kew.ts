@@ -47,7 +47,7 @@ import { viaSource, type RangeVia } from './range-via';
 import { ownNames, isOwnName, canonicalOf, type OwnNames } from './own-names';
 import { canonicalOfKew, sameTypeLabel, type SameTypeName } from './kew-rows';
 import { kewItemUrl, kewAskable, kewItemsOf, entityUrl } from './batch';
-import { regionsOf, readRecords, funnelOf, rangeTest, admissionRecord, apiDatasetsOf, ownShown, COMMONS_BELOW, commonsNotAsked, commonsNameCheck, kewIdOfPageKey, wideRangeWords, gaugeLandOf, drawnLandOf, extremesUpstream, withPlace, withCoarse, defaultWords, noPlacedWords, extraOccurrences, extraKeyWords, READ_WORDS, noClimate, INAT_LEFT_TO_FILL, INAT_SETS_LEFT, type BuildResult, type BuildOptions, type EnvelopeOptions, type SkippableSource, type ClimateProvider } from './build';
+import { regionsOf, readRecords, funnelOf, rangeTest, admissionRecord, apiDatasetsOf, ownShown, extraMedia, photosFromMedia, COMMONS_BELOW, commonsNotAsked, commonsNameCheck, kewIdOfPageKey, wideRangeWords, gaugeLandOf, drawnLandOf, extremesUpstream, withPlace, withCoarse, defaultWords, noPlacedWords, extraOccurrences, extraKeyWords, READ_WORDS, noClimate, INAT_LEFT_TO_FILL, INAT_SETS_LEFT, type BuildResult, type BuildOptions, type EnvelopeOptions, type SkippableSource, type ClimateProvider } from './build';
 import { institutionWords, type PlaceIndex } from './clean';
 import type { ExtraKey, NoKeyLine } from './extra-keys';
 import type { Climate } from './schema';
@@ -488,7 +488,15 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
       mark('inat.photos.cultivated', { status: t.status, detail: why });
     }
   }
-  skipped('gbif.media', NO_GBIF_WHY);
+  // Round 453: GBIF's photographs of the records the page reads, under the same keys and exceptions. Before, a page without a
+  // key of its own was given no GBIF photograph though its records held some (Abies marocana's).
+  if (!keyList.length) skipped('gbif.media', NO_GBIF_WHY);
+  else if (skip('gbif.media')) skipped('gbif.media');
+  else if (!o.quick && photos.length < 6) {
+    const m = await extraMedia(f, { status: 'none' }, keyList);
+    mark('gbif.media', m);
+    if (m.status === 'ok') photos.push(...photosFromMedia(m.data));
+  }
   // Counted as the page will show them, as `buildDossier` counts (round eighty-seven; `ownShown`).
   const shownOwn = o.quick || skip('commons') ? 0 : ownShown(photos, kindNamesOf({ key: pageId, name: { scientific, synonyms, authorship: k.authors || undefined } }, o.held), o.sharedBefore);
   if (skip('commons')) skipped('commons');

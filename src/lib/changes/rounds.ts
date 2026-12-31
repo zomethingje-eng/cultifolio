@@ -117,6 +117,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 453,
+    date: '2026-12-31',
+    reader: 'More plants have a photograph, and pressed plants no longer stand as photographs of living ones.',
+    lines: [
+      'Plants with no photograph are asked for again where a rule had passed them over, and the Smithsonian\'s own photographs of living plants are read.',
+      'A pressed, dried plant from Wikimedia Commons is no longer shown as a photograph of the plant.'
+    ],
+    figures: 'No figure changed, only photographs.'
+  },
+  {
     n: 452,
     date: '2026-12-31',
     reader: 'The empty search box now lists the last plants you looked at.',

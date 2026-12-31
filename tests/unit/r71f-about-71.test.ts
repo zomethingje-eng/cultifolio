@@ -198,7 +198,7 @@ describe('C: the kinds a Commons file is shown as none of', () => {
   });
   it('"a pressed, mounted or museum specimen (…) or one whose source is a herbarium\'s or museum\'s specimen record, or whose description calls it one"', () => {
     // Round seventy-two (C8): the description's words are named, and a plant on show in a museum is shown.
-    expect(said('how', 'Not a pressed, mounted or museum specimen').text).toMatch(/or one whose source is a herbarium's or museum's specimen record, or whose description calls it a herbarium, pressed, mounted, dried or preserved specimen, or a specimen of a natural-history museum \(a plant on show in another museum is shown\)/);
+    expect(said('how', 'Not a pressed, mounted or museum specimen').text).toMatch(/or one whose source is a herbarium's or museum's specimen record or a GBIF record that GBIF holds as a preserved specimen, or whose description calls it a herbarium, pressed, mounted, dried or preserved specimen, or a specimen of a natural-history museum \(a plant on show in another museum is shown\)/);
     expect(commonsKind('File:Aloe vera 1.jpg', n, { kind: 'a pressed or mounted specimen' })).not.toBeNull(); // the kind the fill reads from the source (C's r71c-photographs)
   });
   it('"known by the photograph Commons names as its source or by the number at the end of its name"', () => {

@@ -129,7 +129,7 @@ describe('the script\'s wiring (M11, S-F5, R46-31)', () => {
     const c = await fillOpenGbifAll(store(docs), f);
     expect(asked.map((u) => /taxonKey=(\d+)/.exec(u)?.[1])).toEqual(['2']);
     expect(c).toMatchObject({ asked: 1, before: 1 });
-    expect(script).toMatch(/fillOpenGbifAll\(diskStore\(\)/);
+    expect(script).toMatch(/fillOpenGbifAll\(store, upstream\(\)/); // round 453: the corpus on disk, or a dry run's that writes nothing
   });
   it('--fill commons resumes: a dossier asked before, or with six photographs, is not asked', async () => {
     const six = Array.from({ length: 6 }, (_, i) => ({ src: 'inat', id: String(i) }));

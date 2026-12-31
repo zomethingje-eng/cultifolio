@@ -10,7 +10,13 @@
     { "src": "inat", "id": "453167944", "do": "lead", "page": "rhododendron-ponticum", "why": "a wild plant in flower: the lead was a planted one with the small flowers of another rhododendron", "day": "2026-12-29" },
     { "src": "inat", "id": "565265121", "do": "lead", "page": "rhododendron-thomsonii", "why": "the species' loose bells: the lead was a planted one with the round, full head of another species or a hybrid", "day": "2026-12-29" },
     { "src": "inat", "id": "107571541", "do": "lead", "page": "paeonia-officinalis", "why": "the single flower of the wild plant: the lead was a planted one with a double garden flower", "day": "2026-12-29" },
-    { "src": "inat", "id": "145086665", "do": "lead", "page": "welwitschia-mirabilis", "why": "a whole wild plant on open desert, the front page's own photograph: the lead was a close view of a planted one's leaves", "day": "2026-12-30" }
+    { "src": "inat", "id": "145086665", "do": "lead", "page": "welwitschia-mirabilis", "why": "a whole wild plant on open desert, the front page's own photograph: the lead was a close view of a planted one's leaves", "day": "2026-12-30" },
+    { "src": "gbif", "id": "1321004462:0", "do": "not shown", "page": "borismene-japurensis", "why": "a sawn stem, not the living plant, though its record calls it a photograph of the species", "day": "2026-12-31" },
+    { "src": "gbif", "id": "1317477473:0", "do": "not shown", "page": "oenothera-triangulata", "why": "dried fruit, not the living plant, though its record calls it a photograph of the species", "day": "2026-12-31" },
+    { "src": "gbif", "id": "1320543409:0", "do": "not shown", "page": "oenothera-triangulata", "why": "dried fruit, not the living plant, though its record calls it a photograph of the species", "day": "2026-12-31" },
+    { "src": "gbif", "id": "4509568477:0", "do": "not shown", "page": "leonia-glycycarpa", "why": "a dried leaf on a board, not the living plant, though its record is filed as an observation", "day": "2026-12-31" },
+    { "src": "gbif", "id": "4509568461:0", "do": "not shown", "page": "pouteria-baehniana", "why": "a dried leaf on a board, not the living plant, though its record is filed as an observation", "day": "2026-12-31" },
+    { "src": "gbif", "id": "6943620753:0", "do": "not shown", "page": "ochna-gamostigmata", "why": "a garden's sign with the name, not the plant; the next photograph of the same record shows it", "day": "2026-12-31" }
   ],
   "names": [
     { "name": "Hottentot-fig", "why": "a slur for the Khoikhoi, as a heading (finding 67.3)", "day": "2026-12-03" },

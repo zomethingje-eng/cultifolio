@@ -383,7 +383,8 @@ export function withoutGivenMedia(m: MediaAnswer, given?: { keys: ReadonlySet<nu
  */
 export function mergeGbifPhotos(prev: Photo[], fresh: Photo[]): Photo[] {
   if (!fresh.length) return prev;
-  return dedupePhotos([...prev.filter((p) => p.src !== 'gbif'), ...fresh]);
+  // A museum's field photograph (round 453) comes of its own question, so a set read again says nothing of it.
+  return dedupePhotos([...prev.filter((p) => p.src !== 'gbif' || p.field), ...fresh]);
 }
 
 /**
@@ -394,7 +395,7 @@ export function mergeGbifPhotos(prev: Photo[], fresh: Photo[]): Photo[] {
  * photographs off 303 of them, and all of them off 39.
  */
 export function gbifPhotosFromFile(prev: Photo[], fresh: Photo[], inatInFile: boolean): Photo[] {
-  const kept = inatInFile ? [] : prev.filter((p) => p.src === 'gbif' && /^https:\/\/(www\.)?inaturalist(-open-data\.s3\.amazonaws\.com|\.org)\//.test(p.url));
+  const kept = prev.filter((p) => p.src === 'gbif' && (p.field || (!inatInFile && /^https:\/\/(www\.)?inaturalist(-open-data\.s3\.amazonaws\.com|\.org)\//.test(p.url))));
   const gbif = [...kept, ...fresh.filter((p) => p.src === 'gbif')];
   return [...prev.filter((p) => p.src !== 'gbif'), ...(kept.length ? dedupePhotos(gbif).slice(0, 24) : gbif)];
 }

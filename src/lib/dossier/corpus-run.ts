@@ -7,7 +7,8 @@
 import type { JsonFetcher } from './fetch';
 import type { Dossier } from './schema';
 import { mwWait, MAXLAG_TRIES, lagSpell } from './sources/wikimedia';
-import { fillOpenGbif, askedOpen } from './open-gbif-fill';
+import { fillOpenGbif, askedOpen, wantsOpen } from './open-gbif-fill';
+import type { ExtraKey } from './extra-keys';
 import { fillCommons, askedCommons, wantsCommons } from './commons-fill';
 import type { BuildOptions } from './build';
 import type { HeldNames } from './photo-kind';
@@ -77,21 +78,26 @@ export type FillCounts = { asked: number; filled: number; photos: number; none: 
  * `--fill gbif-open` over every dossier (round sixty-eight): those with no photograph are asked once; one an earlier fill
  * asked and found none for is passed by, so a fill stopped part way resumes where it was.
  */
-export async function fillOpenGbifAll(store: DossierStore, f: JsonFetcher, progress?: (c: FillCounts) => void, givenOf?: (gbifKey: number) => { keys: ReadonlySet<number> } | undefined): Promise<FillCounts> {
+export async function fillOpenGbifAll(store: DossierStore, f: JsonFetcher, progress?: (c: FillCounts) => void, givenOf?: (gbifKey: number) => { keys: ReadonlySet<number> } | undefined, keysOf?: (page: string) => readonly ExtraKey[] | undefined, after?: (file: string, d: Dossier) => void, only?: ReadonlySet<string>): Promise<FillCounts> {
   const c: FillCounts = { asked: 0, filled: 0, photos: 0, none: 0, failed: 0, before: 0 };
   for (const file of store.files()) {
     const d = store.read<Pick<Dossier, 'key' | 'ids' | 'photos' | 'upstream'>>(file);
-    if (d.photos?.length) continue;
-    if (askedOpen(d)) { c.before++; continue; }
-    // A page without a GBIF key (round seventy-nine): GBIF's records are not asked for it, and its record says why.
-    if (d.ids?.gbif == null) continue;
+    // Every page as it stands after this fill, for what is asked next of those still showing none (round 453).
+    const next = () => after?.(file, d as Dossier);
+    // `only`: the pages a list names, asked whatever was answered before (round 453).
+    if (!wantsOpen(d) || (only && !only.has(String(d.key)))) { next(); continue; }
+    if (!only && askedOpen(d)) { c.before++; next(); continue; }
+    // A page without a GBIF key is asked by the keys its records are read under (round 453); with none, it is passed by.
+    const keys = d.ids?.gbif == null ? keysOf?.(String(d.key)) : undefined;
+    if (d.ids?.gbif == null && !keys?.length) { next(); continue; }
     c.asked++;
-    const r = await fillOpenGbif(d, f, undefined, givenOf?.(d.ids.gbif));
-    if ('failed' in r) { c.failed++; continue; }
+    const r = await fillOpenGbif(d, f, undefined, d.ids.gbif == null ? undefined : givenOf?.(d.ids.gbif), keys);
+    if ('failed' in r) { c.failed++; next(); continue; }
     if ('none' in r) c.none++;
     else if (r.added) { c.filled++; c.photos += r.added; }
     store.write(file, d);
     progress?.(c);
+    next();
   }
   return c;
 }

@@ -36,7 +36,7 @@ export const isGif = (url: string): boolean => /\.gif(\?|$)/i.test(url);
  * Commons file now leads only a dossier with no photograph from iNaturalist or GBIF (round sixty-nine; triage-68 K5,
  * S-B2, R46-16). A photograph with no source named is read by its flag, as before.
  */
-export function leadRank(p: { src?: string; captive?: boolean; url?: string; specimen?: boolean }): number {
+export function leadRank(p: { src?: string; captive?: boolean; url?: string; specimen?: boolean; field?: boolean }): number {
   if (isSpecimenMedia(p)) return 4;
   if (p.src === 'commons') return 3;
   if (p.captive) return 2;
@@ -47,10 +47,12 @@ export function leadRank(p: { src?: string; captive?: boolean; url?: string; spe
  * GBIF media of a preserved specimen: a herbarium sheet or a museum's fruit, which led Adenia goetzei, Ceropegia
  * stapeliiformis and Franklinia alatamaha over Commons photographs of the living plant (round seventy, second pass;
  * REVIEW-TRIAGE-69 C7, R47-10). Known by the flag a build sets from the record's basisOfRecord (`specimen`), and, in a
- * dossier built before, by the herbaria's own image hosts. It ranks below Commons, and is still shown.
+ * dossier built before, by the herbaria's own image hosts. It ranks below Commons, and is still shown. Round 453: a
+ * photograph whose own record says it is of the living plant (`field`) is none, whatever its host.
  */
-const HERBARIUM_HOSTS = /^https?:\/\/(?:oxalis\.br\.fgov\.be|collections\.nmnh\.si\.edu|specimens\.kew\.org|sweetgum\.nybg\.org|mediaphoto\.mnhn\.fr|herbarium\.bgbm\.org|[^/]*herbari[^/]*)\//i;
-export const isSpecimenMedia = (p: { src?: string; url?: string; specimen?: boolean }): boolean => p.src === 'gbif' && (p.specimen === true || HERBARIUM_HOSTS.test(p.url ?? ''));
+// Round 453: Meise's second address (its manifests, which are no picture) and Berlin's, looked at: sheets, and drawings of them.
+const HERBARIUM_HOSTS = /^https?:\/\/(?:[^/]*\boxalis\.br\.fgov\.be|image\.bgbm\.org|collections\.nmnh\.si\.edu|specimens\.kew\.org|sweetgum\.nybg\.org|mediaphoto\.mnhn\.fr|herbarium\.bgbm\.org|[^/]*herbari[^/]*)\//i;
+export const isSpecimenMedia = (p: { src?: string; url?: string; specimen?: boolean; field?: boolean }): boolean => p.src === 'gbif' && (p.specimen === true || (!p.field && HERBARIUM_HOSTS.test(p.url ?? '')));
 
 /**
  * The photograph to show first (round eighty-two; the independent review's 13: Echeveria elegans led with a cropped

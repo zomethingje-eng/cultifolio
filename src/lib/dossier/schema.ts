@@ -429,6 +429,8 @@ export const Photo = v.object({
    * ranked below Commons as a lead.
    */
   specimen: v.optional(v.boolean()),
+  /** Round 453: true for a photograph of the living plant that a museum's own record says it is (`field-photos.ts`), so its host is not read as a herbarium's. */
+  field: v.optional(v.boolean()),
   /**
    * For a Commons file: the slips of the species' epithet in its title ("mammillaria mabudae", lower case) that Kew and
    * GBIF were asked of and accept as no species, so the title is the species' (`slipStanding`; self-review 70, S-C9). A

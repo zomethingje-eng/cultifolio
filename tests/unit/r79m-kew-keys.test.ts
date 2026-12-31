@@ -139,7 +139,7 @@ describe('the builder reads their records into the page, which keeps no GBIF key
     expect(d.upstream['gbif.occurrences'].status).toBe('ok');
     expect(d.upstream['gbif.occurrences'].detail).toContain(KEW_KEYS_WORDS);
     expect(d.upstream['gbif.occurrences'].detail).toContain("3 records of GBIF's key 5599083, Abelia parvifolia Hemsl.");
-    expect(d.upstream['gbif.media'].detail).toBe(NO_GBIF_WHY);
+    expect(d.upstream['gbif.media'].status).toBe('none'); // round 453: asked under the same key, and the records hold none
     expect(recordsUnchecked(d)).toBe(false);
     expect(kewKeysSentence(d.occurrences.keys!)).toBe("This species has no GBIF key of its own. Its records are GBIF's under the key of the name Kew's World Checklist holds as this plant: 5599083 (Abelia parvifolia Hemsl., 3 records). No name was matched to GBIF; the keys are read from Kew's synonymy.");
   });

@@ -6,7 +6,9 @@
 import type { JsonFetcher } from './fetch';
 import type { Dossier } from './schema';
 import * as gbif from './sources/gbif';
-import { photosFromMedia, mergeGbifPhotos, withoutGivenMedia } from './build';
+import type { ExtraKey } from './extra-keys';
+import { isSpecimenMedia } from './dedupe';
+import { photosFromMedia, mergeGbifPhotos, withoutGivenMedia, extraMedia } from './build';
 
 /** What the fill did for one dossier: photographs added, none there, or the source not answering (the dossier untouched). */
 export type OpenFill = { added: number } | { none: true } | { failed: string };
@@ -21,22 +23,35 @@ export const OPEN_NONE = 'no GBIF record under an open licence has a photograph'
  */
 export const OPEN_NONE_SHOWN = 'GBIF records under an open licence have photographs, none naming the author its licence requires';
 
-/** Whether this fill has already asked for this dossier and been told there is none. */
-// Its words, alone or followed by the photographs left out as another page's (round eighty-six, final review S1).
-export const askedOpen = (d: Pick<Dossier, 'upstream'>) => { const x = d.upstream?.['gbif.media']?.detail ?? ''; return [OPEN_NONE, OPEN_NONE_SHOWN].some((w) => x === w || x.startsWith(`${w}; `)); };
+/** What a dossier records when all of them are a herbarium's scans, filed as observations (round 453): such a picture is not shown. */
+export const OPEN_NONE_LIVING = 'GBIF records under an open licence have pictures, all from a herbarium\'s own address';
 
-export async function fillOpenGbif(d: Pick<Dossier, 'key' | 'ids' | 'photos' | 'upstream'>, f: JsonFetcher, now = () => new Date().toISOString(), given?: { keys: ReadonlySet<number> }): Promise<OpenFill> {
-  // By the page's GBIF key (round seventy-eight: its `key` is its id). A page without one (round seventy-nine) is not asked.
-  if (d.ids.gbif == null) return { failed: 'not asked: the page has no GBIF key' };
+/**
+ * Whether GBIF has already answered for this dossier with none: this fill, or the build from the GBIF download (round 453:
+ * 15,927 pages, asked one by one each time the fill ran, for a photograph added since on about one in 400).
+ */
+// Its words, alone or followed by the photographs left out as another page's (round eighty-six, final review S1).
+export const askedOpen = (d: Pick<Dossier, 'upstream'>) => { const x = (d.upstream?.['gbif.media']?.detail ?? '').replace(/^carried from build of [^;]*; that build: /, ''); return [OPEN_NONE, OPEN_NONE_SHOWN, OPEN_NONE_LIVING].some((w) => x === w || x.startsWith(`${w}; `)) || (d.upstream?.['gbif.media']?.status === 'none' && x.startsWith('from the GBIF download')); };
+
+/**
+ * Whether a page shows no photograph and GBIF may still give one (round 453): it holds none, or every one it holds is
+ * another page's too and none came from GBIF. Before, a page whose stored photographs were all hidden was passed by.
+ */
+export const wantsOpen = (d: Pick<Dossier, 'photos'>) => !(d.photos ?? []).some((p) => !isSpecimenMedia(p) && (!p.shared?.length || p.src === 'gbif'));
+
+export async function fillOpenGbif(d: Pick<Dossier, 'key' | 'ids' | 'photos' | 'upstream'>, f: JsonFetcher, now = () => new Date().toISOString(), given?: { keys: ReadonlySet<number> }, keys?: readonly ExtraKey[]): Promise<OpenFill> {
+  // By the page's GBIF key (round seventy-eight: its `key` is its id). A page without one is asked by the keys its
+  // records are read under, with their exceptions (round 453); with no such key either, it is not asked.
+  if (d.ids.gbif == null && !keys?.length) return { failed: 'not asked: the page has no GBIF key' };
   // The photographs of records another page reads by Kew's synonymy left out, as a build leaves them (round eighty-six,
   // final review S1; `withoutGivenMedia`).
-  const g = withoutGivenMedia(await gbif.media(f, d.ids.gbif), given);
+  const g = withoutGivenMedia(d.ids.gbif == null ? await extraMedia(f, { status: 'none' }, keys!) : await gbif.media(f, d.ids.gbif), given);
   const m = g.m;
   const said = (x: string) => [x, g.words].filter(Boolean).join('; ');
   if (m.status === 'ok') {
-    const fresh = photosFromMedia(m.data);
+    const named = photosFromMedia(m.data), fresh = named.filter((p) => !isSpecimenMedia(p));
     if (!fresh.length) {
-      d.upstream['gbif.media'] = { status: 'none', at: now(), detail: said(OPEN_NONE_SHOWN) };
+      d.upstream['gbif.media'] = { status: 'none', at: now(), detail: said(named.length ? OPEN_NONE_LIVING : OPEN_NONE_SHOWN) };
       return { none: true };
     }
     d.photos = mergeGbifPhotos(d.photos ?? [], fresh);

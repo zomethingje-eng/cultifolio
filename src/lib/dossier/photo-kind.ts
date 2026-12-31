@@ -851,7 +851,7 @@ export const leadOf = <P extends PhotoLike>(photos: readonly P[], names?: KindNa
  * Smithsonian National Museum of Natural History"), or whose description calls it a herbarium or pressed specimen. Read
  * where Commons answers (the build, `--fill commons-kind`) and kept with the photograph as `kind`, which the read obeys.
  */
-const SPECIMEN_SOURCE = /collections\.nmnh\.si\.edu\/search\/botany|sweetgum\.nybg\.org|specimens\.kew\.org|plants\.jstor\.org|oxalis\.br\.fgov\.be|mediaphoto\.mnhn\.fr|herbarium|herbier|herbar|data\.rbge\.org\.uk\/herb|\/specimens?\//i;
+const SPECIMEN_SOURCE = /collections\.nmnh\.si\.edu\/search\/botany|sweetgum\.nybg\.org|specimens\.kew\.org|plants\.jstor\.org|oxalis\.br\.fgov\.be|mediaphoto\.mnhn\.fr|herbarium|herbier|herbar|data\.rbge\.org\.uk\/herb|\/specimens?\/|science\.mnhn\.fr\/institution\/mnhn\/collection\/p\/|apps\.kew\.org\/herbcat|data\.nhm\.ac\.uk\/(?:dataset|object)/i;
 const SPECIMEN_WORDS = /\b(?:herbarium|pressed|mounted|dried|type|voucher)\s+(?:specimens?|sheets?)\b|\bspecimens?\s+(?:from|in|of)\s+(?:the\s+)?[^.]{0,80}?\b(?:herbarium|herbier)\b|\bherbarium sheet\b/i;
 /**
  * A specimen "in the … Museum" is a sheet only where the description also says pressed, mounted, dried, preserved or
@@ -861,6 +861,12 @@ const SPECIMEN_WORDS = /\b(?:herbarium|pressed|mounted|dried|type|voucher)\s+(?:
  */
 const MUSEUM_SPECIMEN = /\bspecimens?\s+(?:from|in|of)\s+(?:the\s+)?[^.]{0,80}?\bmuseum\b/i;
 const MUSEUM_SHEET = /\b(?:pressed|mounted|dried|preserved|herbari\w*|natural history)\b/i;
+/**
+ * The GBIF record a Commons file's source names (round 453): "Aa weddelliana.jpg", the lead of its page, is Mandon's sheet
+ * of 1857, and its source says only the record's address. What the record is, GBIF says (`citedKind`): 27 of the first 27
+ * such files the site held were preserved specimens. Null when the source names none.
+ */
+export const citedOccurrence = (credit?: string | null): number | null => { const m = /gbif\.org\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?occurrence\/(\d+)/i.exec(credit ?? ''); return m ? Number(m[1]) : null; };
 export function sourceKind(credit?: string | null, description?: string | null): string | null {
   if (SPECIMEN_SOURCE.test(credit ?? '')) return 'a herbarium sheet (by its source)';
   const text = (description ?? '').replace(/<[^>]+>/g, ' ');

@@ -5,9 +5,10 @@
 import type { JsonFetcher, FetchResult } from '../fetch';
 import type { Photo } from '../schema';
 import { mendCommonsThumb } from '../md5';
-import { commonsKind, commonsFirstByEpithet, slipsToAsk, askSlip, sourceKind, sisterEpithetTitle, describesSpecies, type KindNames } from '../photo-kind';
+import { commonsKind, commonsFirstByEpithet, slipsToAsk, askSlip, sourceKind, citedOccurrence, sisterEpithetTitle, describesSpecies, type KindNames } from '../photo-kind';
 import { commonsLicence, commonsAuthor, commonsCredit } from '../photo-credit';
 import { mwGet, mwError } from './wikimedia';
+import { occurrence } from './gbif';
 
 /* ---------- Wikimedia Commons: per-file licence via extmetadata ---------- */
 
@@ -102,6 +103,20 @@ export async function itemCommonsPhotos(f: JsonFetcher, item: { wikidata?: strin
 /** `itemCommonsPhotos`' answer as the page's record of Commons: its status, and its detail with the category read and why. */
 export const withCategoryRead = (c: { r: FetchResult<Photo[]>; detail?: string }) => ({ status: c.r.status, detail: [('detail' in c.r ? c.r.detail : undefined), c.detail].filter(Boolean).join('; ') || undefined });
 
+/**
+ * What a Commons file is by the GBIF record its source names (round 453): a sheet where GBIF's basis of record is a preserved
+ * specimen, nothing said where it is another or the record is gone, `unread` where GBIF did not answer. Every file the rule
+ * left out on 31 December 2026 was looked at: one was a living plant, its uploader naming the sheet the plant was known by.
+ */
+const LIVING_BY_EYE = new Set([2513512371]); // Agrostis alpina, "flower (02)": in the field, not Naturalis' sheet L.1206129
+export async function citedKind(f: JsonFetcher, key: number): Promise<string | null | 'unread'> {
+  if (LIVING_BY_EYE.has(key)) return null;
+  const r = await occurrence(f, key);
+  if (r.status === 'none') return null;
+  if (r.status !== 'ok') return 'unread';
+  return r.data.basisOfRecord === 'PRESERVED_SPECIMEN' ? 'a herbarium sheet (by its source)' : null;
+}
+
 /** One category's photographs, and how many files Commons answered in it before any rule (round ninety-six: an empty category is known). */
 async function readCategory(f: JsonFetcher, category: string, max: number, names?: KindNames): Promise<{ r: FetchResult<Photo[]>; files: number }> {
   const r = await mwGet<{ query?: { pages?: Record<string, { title: string; imageinfo?: ImageInfo[] }> } }>(f, 
@@ -129,7 +144,11 @@ async function readCategory(f: JsonFetcher, category: string, max: number, names
       }
     }
     const photo = commonsPhoto(p.title, p.imageinfo?.[0], who, slips);
-    if (photo) out.push(photo);
+    if (!photo) continue;
+    // Round 453: a file whose source is a GBIF record is what that record is; one GBIF does not answer for waits, as a slip does.
+    const cited = citedOccurrence(p.imageinfo?.[0]?.extmetadata?.Credit?.value);
+    if (cited && (await citedKind(f, cited)) !== null) continue;
+    out.push(photo);
   }
   const ordered = commonsFirstByEpithet(out, who).slice(0, max);
   return { r: ordered.length ? { status: 'ok', data: ordered } : { status: 'none' }, files: pages.length };

@@ -844,7 +844,7 @@ device.json          the exporting device's settings { site: { lat, lon, name?, 
     <li>Any photograph may carry <code>shared</code>: the ids of the other species' pages that hold it, Kew's ids before GBIF's, each by number, written when the index is made. It is then not shown.</li>
     <li>A Commons photograph carries <code>judged</code> (<code>{`{ not, rank }`}</code>), written when the index is made, with every name the reference holds. <code>not</code> is why the file is not a photograph of the species, absent when it is one.</li>
     <li><code>rank</code> is 0 when its title holds the species' own epithet, 1 an older name's, 2 neither. The site shows the file, and orders the Commons files, by it; a file without one by the same rules with no names but the species' own.</li>
-    <li>A GBIF photograph whose record is not an observation of the living plant carries <code>specimen</code>, and is not shown.</li>
+    <li>A GBIF photograph whose record is not an observation of the living plant carries <code>specimen</code>, and is not shown. One of the Smithsonian's photographs of living plants carries <code>field</code>.</li>
   </ul>
   <h3 id="dossier-keys">The id and the names</h3>
   <ul class="rules">
@@ -854,7 +854,7 @@ device.json          the exporting device's settings { site: { lat, lon, name?, 
     <li>A <code>k</code> page's <code>name</code> is Kew's accepted name for its entry, with Kew's author; GBIF's name for its key, where it differs, is among its older names.</li>
     <li><code>ids.gbif</code> is absent for a species Kew accepts whose name GBIF's backbone holds as no one accepted species. Its <code>key</code> is <code>k</code> and Kew's plant_name_id.</li>
     <li>Its name block (with <code>name.kew</code>), range and IPNI and POWO numbers are read from Kew's file (<code>upstream['kew.names']</code>, <code>asOf</code> the file's day). Its Wikidata item is the one that carries that IPNI or POWO number.</li>
-    <li>GBIF is not asked by its name: its <code>gbif.species</code>, <code>gbif.synonyms</code>, <code>gbif.vernacular</code> and <code>gbif.media</code> rows are <code>skipped</code>, with the reason.</li>
+    <li>GBIF is not asked by its name: its <code>gbif.species</code>, <code>gbif.synonyms</code> and <code>gbif.vernacular</code> rows are <code>skipped</code>, with the reason. So is <code>gbif.media</code> where the page reads no GBIF key; where it does, the photographs of those records are asked for.</li>
     <li>Its English names are its item's, in <code>name.vernacular</code> with <code>source</code> "Wikidata". <code>upstream['wikidata.names']</code> says what was read: <code>ok</code> or <code>none</code> where Wikidata answered; <code>skipped</code>, <code>refused</code> or <code>error</code>, with why, where it was not checked.</li>
     <li>Where Kew's synonymy gives it GBIF keys of its own (<a href="https://github.com/zomethingje-eng/cultifolio/blob/main/scripts/extra-keys-kew.txt">the list of keys from Kew</a>), its <code>occurrences</code>, <code>centroid</code> and <code>climate</code> are read from their records as any page's, and <code>occurrences.keys</code> names each key.</li>
     <li>Otherwise its <code>gbif.occurrences</code> and <code>climate</code> rows are <code>skipped</code> with the reason, its <code>occurrences</code> are empty with <code>rangeTested</code> false, and it has no <code>centroid</code>. Its <code>climate</code> is <code>pending</code> with the reason, and the site says each as not asked, never none.</li>
