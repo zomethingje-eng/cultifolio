@@ -66,7 +66,8 @@ export async function listsStep({ root, exec, say, heapMb, corpus, accept = fals
     writeFileSync(at(LISTS_CHANGED), changed.join('\n') + '\n');
     return fail(`${n(changed.length)} pages the lists held before would change with no round to say why; read ${LISTS_CHANGED}, then run a plan of "lists --accept"`);
   }
-  if (!added.length && !changed.length && !moved.length) { say(`  nothing to send: the site keeps the read ${held.read}\n`); return { status: 'done' }; }
+  // Round 451: a read whose marks changed (a list by region reads them) is sent though no page's own rows did.
+  if (!added.length && !changed.length && !moved.length && next.marks === held.marks) { say(`  nothing to send: the site keeps the read ${held.read}\n`); return { status: 'done' }; }
   const from = `${LISTS_NEXT}/${OPEN}/${next.read}`, to = `${LISTS_BUCKET}/${next.read}`;
   for (const args of [['copy', from, to, '--checksum', '--transfers', '16', '--s3-no-check-bucket', '--stats-one-line'], ['check', from, to, '--one-way'], ['copy', `${LISTS_NEXT}/${OPEN}/now.json`, LISTS_BUCKET, '--s3-no-check-bucket']])
     if ((await exec('rclone', args, say, { cwd: root, env: process.env })) !== 0) return fail(`the lists' new read was not sent whole (rclone ${args[0]}); the site still serves ${held.read}`);

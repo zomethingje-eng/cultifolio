@@ -15,6 +15,8 @@ export const WAYS: readonly MenuLink[] = [
   { href: '/browse', label: 'Browse with filters' },
   { href: '/browse#map', label: 'Pick on a map' }, // the owner's ask of 31 December 2026 (UTC): the region picker of round 87, open
   { href: '/region#where', label: 'Native where you live' },
+  { href: '/climate-like-yours', label: 'A climate like yours' }, // round 451, with the next
+  { href: '/flowering', label: 'Native plants in flower' },
   { href: '/houseplants', label: 'Houseplants' },
   { href: '/group', label: 'Plant groups' },
   { href: '/genus', label: 'Genera' },

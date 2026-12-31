@@ -11,10 +11,11 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { cardFaults, LIST_ACCEPTED_SHIFT, LIST_BY_ACCEPTED, LIST_SETS_READ, LIST_SHARDS, NO_ENTRY, NOT_ASKED, NOT_MATCHED, NOT_SHOWN, listNowPath, listShardOf, listShardPath, type ListCard, type ListEntry, type ListNow, type ListSet, type ListShard } from '../../src/lib/dossier/lists';
+import { cardFaults, LIST_ACCEPTED_SHIFT, LIST_BY_ACCEPTED, LIST_SETS_READ, LIST_SHARDS, NO_ENTRY, NOT_ASKED, NOT_MATCHED, NOT_SHOWN, listMarksPath, listNowPath, listShardOf, listShardPath, type ListCard, type ListEntry, type ListNow, type ListSet, type ListShard } from '../../src/lib/dossier/lists';
 import { col, guard, matchRow, parseDelimited, readText, type How, type KewAll, type Places, type Row } from './list-lib';
 import { words } from '../select-species-lib';
-import { UNDER } from '../../src/lib/dossier/food-note';
+import { foodNote, UNDER } from '../../src/lib/dossier/food-note';
+import { marksOf, type ListMarks } from '../../src/lib/dossier/list-marks';
 
 /** A page as the loader needs it: its key ("k" and Kew's number where Kew holds the species), and what a scope may read. */
 export type PageEntry = { key: string; name?: string; family?: string; origin?: string[] };
@@ -49,6 +50,8 @@ export interface ListReader {
    * page is stored as not shown, with that reason: held by the source, nothing drawn; never as none or not matched.
    */
   quiet?(facts: readonly string[], page?: ReaderPage): boolean | number;
+  /** Round 451: the areas of Kew's the source names the plant for, and those where it calls it invasive, for the marks on a list by region (`marksOf`). */
+  areas?(facts: readonly string[], page?: ReaderPage): { all: readonly string[]; invasive: readonly string[] };
   /**
    * How a page's facts are worded. A string: the row's words. Several strings: the parts of the entry, one a row or a
    * part of a row as the card's rows say ('' for a part the page has none of). Null: these facts are not worded (a code
@@ -112,6 +115,8 @@ export interface Loaded {
   from?: string;
   /** The pages with an entry: the words taken, or why the page is not matched, not shown or not asked (`LIST_WHY`; 0 where no reason is kept). A page with none has no entry. */
   entries: Map<string, ListEntry>;
+  /** Round 451: `ListReader.areas` of each page the source holds. */
+  areas?: Map<string, { all: readonly string[]; invasive: readonly string[] }>;
   count: {
     rows: number; names: number; how: Record<How, number>; refused: Record<string, number>;
     taken: number; none: number; notMatched: number; notAsked: number;
@@ -193,7 +198,7 @@ export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index:
     if (r.fact && !f.includes(r.fact)) f.push(r.fact);
     facts.set(m.key, f);
   }
-  const entries = new Map<string, ListEntry>();
+  const entries = new Map<string, ListEntry>(), areas: Loaded['areas'] = new Map();
   const count = { rows: rows.length, names: seen.size, how, refused, taken: 0, none: 0, notMatched: 0, notAsked: 0, notShown: 0, notWorded: 0, quiet: 0, byAccepted: 0, heldOutside: 0 };
   for (const e of index) {
     const own = facts.get(e.key), by = own?.length ? undefined : under.get(e.key), f = own?.length ? own : by?.facts;
@@ -205,6 +210,8 @@ export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index:
       const acc = accepted.has(e.key), shift = acc ? LIST_ACCEPTED_SHIFT : 0;
       if (acc) count.byAccepted++;
       const page: ReaderPage | undefined = d.reader.places ? { native: (e.key.startsWith('k') ? places.get(e.key.slice(1))?.native : undefined) ?? NO_NATIVE } : undefined;
+      const named = d.reader.areas?.(f, page);
+      if (named?.all.length) areas.set(e.key, named);
       const q = d.reader.quiet?.(f, page);
       if (q !== undefined && q !== false) { entries.set(e.key, NOT_SHOWN.own + (q === true ? 0 : q) + shift); count.quiet++; count.notShown++; continue; }
       const words = d.reader.word(f, page);
@@ -221,7 +228,7 @@ export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index:
     if (outside) { entries.set(e.key, NOT_ASKED.outside); count.notAsked++; continue; }
     count.none++;
   }
-  return { id: d.card.id, entries, count, refusedNames };
+  return { id: d.card.id, entries, count, refusedNames, ...(d.reader.areas ? { areas } : {}) };
 }
 
 /** One source, from its folder: the checksum guard first, and nothing read from a file that is not the one described. */
@@ -271,7 +278,7 @@ export function pagesHash(shards: ReadonlyMap<string, { pages: ListShard['pages'
   return h.digest('hex');
 }
 
-export interface Built { now: ListNow; shards: Map<string, ListShard> }
+export interface Built { now: ListNow; shards: Map<string, ListShard>; marks: ListMarks }
 
 /**
  * The shards of one set: every page of the index is in its shard, with an entry for each source it has one of, so a
@@ -288,15 +295,20 @@ export function buildSet(set: ListSet, day: string, ds: readonly Description[], 
     for (const l of loaded) { const x = l.entries.get(e.key); if (x !== undefined) page[l.id] = x; }
     pages.get(listShardOf(e.key, shards))!.pages[e.key] = page;
   }
-  // The name last: it takes in what the shards hold (`readId`).
-  const read = readId(day, ds, loaded.map((l) => l.from), pagesHash(pages));
+  // Round 451: what a list of many plants says beside one, from the same entries its page draws: a file of the read's own.
+  const cards = ds.map((d) => d.card), nowOf = (r: string): ListNow => ({ v: 1, set, read: r, day, shards, sources: [] });
+  const food: string[] = [];
+  for (const p of pages.values()) for (const [key, entries] of Object.entries(p.pages)) if (foodNote(true, [{ cards, now: nowOf(''), entries }])) food.push(key);
+  const marks = marksOf(food, loaded.find((l) => l.areas)?.areas ?? new Map()), marked = createHash('sha256').update(JSON.stringify(marks)).digest('hex').slice(0, 8);
+  // The name last: it takes in what the shards hold (`readId`), and the marks.
+  const read = readId(day, ds, loaded.map((l) => l.from), `${pagesHash(pages)}\nmarks ${marked}`);
   const out = new Map<string, ListShard>();
   for (const [s, p] of pages) out.set(s, { v: 1, set, read, pages: p.pages });
   // Round 326 (the reviewer's replies 48 and 49): each source's count of pages not asked for want of their records in
   // the download read (code 24), for /about/data's sentence; none written where there are none.
   const notIn = (l: Loaded) => index.reduce((n, e) => n + (l.entries.get(e.key) === NOT_ASKED.notDerived ? 1 : 0), 0);
   const sources = ds.map((d, i) => { const n = notIn(loaded[i]); return { id: d.card.id, version: d.card.version, ...(n ? { notInDownload: n } : {}) }; });
-  return { now: { v: 1, set, read, day, shards, sources }, shards: out };
+  return { now: { v: 1, set, read, day, shards, sources, marks: marked }, shards: out, marks };
 }
 
 /**
@@ -318,6 +330,7 @@ export function writeSet(out: string, b: Built): { files: number; bytes: number;
     writeFileSync(p, text);
     bytes += Buffer.byteLength(text); largest = Math.max(largest, Buffer.byteLength(text));
   }
+  writeFileSync(join(out, listMarksPath(b.now.set, b.now.read)), JSON.stringify(b.marks) + '\n'); // round 451
   writeFileSync(join(out, listNowPath(b.now.set)), JSON.stringify(b.now) + '\n');
   return { files: b.shards.size + 1, bytes, largest };
 }

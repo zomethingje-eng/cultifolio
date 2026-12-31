@@ -306,6 +306,11 @@ group('r297a 6: naturalised (GloNAF)', () => {
     expect(rows[1]).toEqual({ name: 'Nerium oleander', ipni: '81229-1', fact: 'naturalised\u0001CAL' });
     expect(rows.find((x) => x.name === 'Acer palmatum')!.ipni).toBeUndefined();
   });
+  it('round 451: the areas a list by region reads: Kew\'s own, less the native ones; a whole country only where it is one area', () => {
+    expect(r.areas!(facts('Nerium oleander'))).toEqual({ all: ['CAL', 'HAW', 'NSW'], invasive: ['HAW'] }); // "the United States" says nothing of one state
+    expect(r.areas!(facts('Nerium oleander'), { native: new Set(['CAL']) } as never)).toEqual({ all: ['HAW', 'NSW'], invasive: ['HAW'] });
+    expect(r.areas!(['naturalised\u0001c:DE', 'invasive\u0001c:DE', 'naturalised\u0001x:STM'])).toEqual({ all: ['GER'], invasive: ['GER'] });
+  });
   it('where a region is: the Kew area it lies in; else the country it or a parent is; else its topmost parent, by no name', () => {
     expect(facts('Nerium oleander')).toEqual(['naturalised\u0001c:US', 'naturalised\u0001CAL', 'invasive\u0001HAW', 'naturalised\u0001NSW', 'invasive\u0001x:STM']);
     // The contiguous United States is no Kew area and no country: its parent is one. China's parent is no country: China is.

@@ -320,7 +320,7 @@ export const LIST_ACCEPTED_WORDS = 'matched by its accepted name; the same words
  * `notInDownload` (round 326, the reviewer's replies 48 and 49): how many pages of the index the source was not asked
  * for because their GBIF records are not in the download read (code 24); written only where there are some.
  */
-export interface ListNow { v: 1; set: ListSet; read: string; day: string; shards: number; sources: Array<{ id: string; version: string; notInDownload?: number }> }
+export interface ListNow { v: 1; set: ListSet; read: string; day: string; shards: number; sources: Array<{ id: string; version: string; notInDownload?: number }>; /** Round 451: the read holds `marks.json`, and eight letters of its hash. */ marks?: string }
 
 /** One shard of a read: the pages whose key hashes to it; each page's entries by source id. */
 export interface ListShard { v: 1; set: ListSet; read: string; pages: Record<string, Record<string, ListEntry>> }
@@ -329,6 +329,8 @@ export const LIST_SHARDS = 256;
 /** The bucket's paths (R2 only: static/s is kept out of the Worker's assets, so no route serves these as files). */
 export const listNowPath = (set: ListSet) => `s/lists/${set}/now.json`;
 export const listShardPath = (set: ListSet, read: string, shard: string) => `s/lists/${set}/${read}/${shard}.json`;
+/** Round 451: the read's marks (`$dossier/list-marks`), one file beside its shards. */
+export const listMarksPath = (set: ListSet, read: string) => `s/lists/${set}/${read}/marks.json`;
 /** A page's shard: the Red List's hash of the key, so one rule places a page in both sets. */
 export const listShardOf = (key: string, shards = LIST_SHARDS): string => redListShardOf(key, shards);
 

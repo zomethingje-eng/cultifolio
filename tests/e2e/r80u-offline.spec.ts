@@ -139,7 +139,9 @@ test('r80u offline 2: the install fetches what offline use needs, not the share 
   // Rounds 450 and 452 (31 December 2026): offlineBuild lists 293 files on round 449's build, 296 with 450 (the menu's rows, and Compare's
   // tray, its script and its styles, a file of their own now) and 298 with 452 (the plants looked at, and what the layout asks for once a
   // collection opens). The list and 12 is 310, and WebKit asked 310; so 320, the margin of ten.
-  expect(files.length, report).toBeLessThan(320);
+  // Round 451 (31 December 2026): 302, the town's box and what reads a town's climate being files of their own now. The list and 12 is 314,
+  // and WebKit asked 314; so 324.
+  expect(files.length, report).toBeLessThan(324);
   await ctx.close();
 });
 

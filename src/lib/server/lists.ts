@@ -8,11 +8,13 @@
  *
  * Null where there is no read (the page then says what it said before: with no build in the bucket, nothing changes).
  */
-import { listReader, LIST_SETS_READ, type ListCard, type ListEntry, type ListNow, type ListRead, type ListSet, type ListShown, type ListTableSet } from '$dossier/lists';
+import { isListMarks, marksOf, type ListMarks } from '$dossier/list-marks';
+import { foodNote } from '$dossier/food-note';
+import { listMarksPath, listReader, LIST_SETS_READ, type ListCard, type ListEntry, type ListNow, type ListRead, type ListSet, type ListShown, type ListTableSet } from '$dossier/lists';
 import { LIST_CARDS } from '$dossier/list-cards';
 import type { Loaded, Platform, Fetch } from './dossiers';
 
-type Fixture = { cards: ListCard[]; now: ListNow; pages: Record<string, Record<string, ListEntry>> };
+type Fixture = { cards: ListCard[]; now: ListNow; pages: Record<string, Record<string, ListEntry>>; areas?: Record<string, { all: string[]; invasive: string[] }> };
 const fixture = (import.meta.glob('/fixtures/lists.json', { eager: true, import: 'default' }) as Record<string, Fixture>)['/fixtures/lists.json'] ?? null;
 
 const readers = new Map<ListSet, ReturnType<typeof listReader>>(LIST_SETS_READ.map((s) => [s, listReader(s)] as const));
@@ -75,4 +77,20 @@ export async function listsNow(platform: Platform, fetch: Fetch, c: Loaded): Pro
       return { cards: LIST_CARDS, now: null, set, failed: true };
     }
   }));
+}
+
+let marksHeld: { read: string; marks: ListMarks } | null = null;
+/** Round 451: the read's marks for a list of many plants (`$dossier/list-marks`); null where the read has none or did not answer. */
+export async function listMarks(platform: Platform, fetch: Fetch, c: Loaded): Promise<ListMarks | null> {
+  if (c.corpus === 'fixture') return fixture ? marksOf(Object.keys(fixture.pages).filter((k) => foodNote(true, [{ cards: fixture.cards, now: fixture.now, entries: fixture.pages[k] }])), new Map(Object.entries(fixture.areas ?? {}))) : null;
+  const read = reading(platform, fetch, c);
+  try {
+    const now = await readers.get('open')?.now(read);
+    if (!now?.marks) return null;
+    if (marksHeld?.read !== now.read) { const x = await read(listMarksPath('open', now.read)); if (!isListMarks(x)) return null; marksHeld = { read: now.read, marks: x }; }
+    return marksHeld.marks;
+  } catch (e) {
+    console.warn("the list sources' marks could not be read", e);
+    return null;
+  }
 }

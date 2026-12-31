@@ -76,6 +76,7 @@ const ALLOWED: Array<[string, RegExp]> = [
   // Round 414 (the reviewer's reply 110): where a species' records stand, beside the weather stations
   ['geographic', /not known for these places|stands among (these|their) places|half or more of their places|Pages whose places lie there|at a page's own places|falls at those places|no gauge among its places/],
   ['geographic', /a word of a place|the places it grows/],
+  ['geographic', /choose a place nearby|can differ from place to place/], // round 451: the reviewer's words, of a town and of a region
   ['geographic', /among a place's maps|Commons files as a place/],
   // Round 277 (UX-4's 112): the ecoregions' unit, a cell of the climate grid holding a wild record
   ['geographic', /a tenth of its places|a tenth of the page's places|The unit is the place|the page's places|places it holds|with the places|counted by place|a tenth of the places|holding the most places|counts the places its wild records|prefers or needs a place/],

@@ -266,8 +266,9 @@ group('r291a 7: a build\'s shards, and the way back to a page\'s row', () => {
     expect(page('k1')).toEqual({}); // there, with no entry: none
   });
   it('the read names each source with its version, and its name changes with a file\'s checksum', () => {
-    const written = pagesHash(built.shards);
-    expect(built.now).toEqual({ v: 1, set: 'open', read: readId('2026-12-17', ds, [], written), day: '2026-12-17', shards: 4, sources: [{ id: 'test-class', version: 'version 2' }] });
+    const written = `${pagesHash(built.shards)}\nmarks ${built.now.marks}`; // round 451: the read is named by its marks too
+    expect(built.now.marks).toMatch(/^[0-9a-f]{8}$/);
+    expect(built.now).toEqual({ v: 1, set: 'open', read: readId('2026-12-17', ds, [], written), day: '2026-12-17', shards: 4, sources: [{ id: 'test-class', version: 'version 2' }], marks: built.now.marks });
     expect(built.now.read).toMatch(/^2026-12-17-[0-9a-f]{8}$/);
     expect(readId('2026-12-17', [d({ files: [{ file: 'testus.csv', bytes: 10, sha256: 'b'.repeat(64) }] })], [], written)).not.toBe(built.now.read);
     expect(() => buildSet('open', '17 December', ds, loaded, index)).toThrow(/not a day/);
@@ -288,7 +289,7 @@ group('r291a 7: a build\'s shards, and the way back to a page\'s row', () => {
     // A list read from its own files alone keeps the name it had.
     expect(from().now.read).toBe(built.now.read);
     expect(a.now.read).not.toBe(built.now.read);
-    expect(readId('2026-12-17', ds, [tallyA], pagesHash(a.shards))).toBe(a.now.read);
+    expect(readId('2026-12-17', ds, [tallyA], `${pagesHash(a.shards)}\nmarks ${a.now.marks}`)).toBe(a.now.read);
     expect(readId('2026-12-17', ds, [undefined])).toBe(readId('2026-12-17', ds));
   });
   it('of two sources, the one counted from a tally changes the name and the other does not', () => {

@@ -25,6 +25,8 @@ import { sitemapParts } from '$lib/server/sitemap';
 import { browseTableOf, browseCountsOf, BROWSE_FILE, BROWSE_COUNTS_FILE } from '$lib/browse/table';
 import { entranceCountsOf } from '$lib/browse/counts';
 import { POSITIONS_FILE, type Positions } from './positions';
+import { LIKE_FILE, type LikeTable } from '$climate/like';
+import { FLOWER_FILE, type FlowerTable } from './flowering-regions';
 import { prepared } from '$lib/browse/engine';
 
 export interface Products {
@@ -81,7 +83,7 @@ export function olderGeneraOf(index: readonly Pick<IndexEntry, 'name' | 'syn' | 
   return [...n].filter(([, c]) => c >= 3).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 }
 
-export function buildProducts(index: IndexEntry[], indexText: string, sheetsOf: (count: number) => Map<string, Sheet[]>, built = new Date().toISOString(), aliases: readonly Alias[] = [], synonymsOf?: (key: PageId) => readonly string[] | undefined, sink?: (hash: string, body: string) => void, o: { grown?: GrownRule; positions?: () => Positions | null } = {}): Products {
+export function buildProducts(index: IndexEntry[], indexText: string, sheetsOf: (count: number) => Map<string, Sheet[]>, built = new Date().toISOString(), aliases: readonly Alias[] = [], synonymsOf?: (key: PageId) => readonly string[] | undefined, sink?: (hash: string, body: string) => void, o: { grown?: GrownRule; positions?: () => Positions | null; /** Round 451: the climates of "A climate like yours", and the plants in flower by region. */ like?: () => LikeTable | null; flowers?: () => FlowerTable | null } = {}): Products {
   const files = new Map<string, string>();
   const hashes: Record<string, string> = {};
   const put = (name: string, body: string) => { files.set(name, body); hashes[name] = md5(body); };
@@ -97,6 +99,10 @@ export function buildProducts(index: IndexEntry[], indexText: string, sheetsOf: 
   // Round 356: the six figures' cut points, from the pages the sheets were just read from (`positions.ts`). Optional.
   const pos = o.positions?.();
   if (pos) put(POSITIONS_FILE, JSON.stringify(pos));
+  // Round 451: two optional tables by the index's places, for two pages of their own.
+  const like = o.like?.(), flowers = o.flowers?.();
+  if (like) put(LIKE_FILE, JSON.stringify(like));
+  if (flowers) put(FLOWER_FILE, JSON.stringify(flowers));
   const postings = postingFilesFor(index.length);
   const posted = buildPostings(index, postings);
   for (const [f, body] of posted) put(`postings/${f}.json`, JSON.stringify(body));

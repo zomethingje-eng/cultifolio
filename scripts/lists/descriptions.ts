@@ -500,6 +500,11 @@ const glonaf: ListReader = {
   folder: '10-glonaf',
   places: true,
   rows: (dir) => glonafRows(parseDelimited(readText(join(dir, 'glonaf_taxon_wcvp.csv'))), parseDelimited(readText(join(dir, 'glonaf_region.csv'))), parseDelimited(readText(join(dir, 'glonaf_flora2.csv')))),
+  areas(facts, page) {
+    // A country named whole is each of its areas only where it is one area of Kew's: "the United States" says nothing of Pennsylvania.
+    const of = (only: (status: string) => boolean) => { const { areas, whole } = glonafSplit(facts, only, page?.native ?? NO_AREAS); return [...areas, ...whole.flatMap((c) => (countryAreas(c).length === 1 ? countryAreas(c) : []))]; };
+    return { all: of(() => true), invasive: of((s) => s === 'invasive') };
+  },
   quiet(facts, page) {
     // Every area GloNAF lists the plant for is one Kew gives as native: no row is drawn (the card's own reason).
     const s = glonafSplit(facts, () => true, page?.native ?? NO_AREAS);

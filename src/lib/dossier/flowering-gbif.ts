@@ -60,7 +60,7 @@ export const FLOWERING_SQL = `SELECT ${BB}.taxonkey AS taxonkey, ${BB}.acceptedt
 export const isFlowering = (cond: string | undefined): boolean => !!cond && cond.split('|').some((p) => p.trim().toLowerCase() === FLOWERS);
 
 /** `side`: round 243, the side of the equator the plant was seen on; absent in a download without the column, or a row with no latitude. */
-export interface FloweringRow { taxon?: number; accepted?: number; species?: number; month: number; n: number; side?: 'N' | 'S' }
+export interface FloweringRow { taxon?: number; accepted?: number; species?: number; month: number; n: number; side?: 'N' | 'S'; /** Round 451: the region of Kew's it was seen in, in the download counted by area. */ region?: string }
 
 export interface FloweringTable {
   rows: FloweringRow[];
@@ -132,11 +132,21 @@ export interface PageKeys { own?: number; givenAway?: ReadonlySet<number>; extra
  * holds the side of the equator, the twelve on each side too (`north`, `south`); a row with no latitude is in `months` alone.
  */
 export function countUnder(t: FloweringTable, k: PageKeys): { months: number[]; keys: number[]; north?: number[]; south?: number[] } {
+  const gave = new Set<number>();
   const months = Array(12).fill(0) as number[];
   const north = t.sided ? (Array(12).fill(0) as number[]) : undefined;
   const south = t.sided ? (Array(12).fill(0) as number[]) : undefined;
-  const seen = new Set<number>();
-  const gave = new Set<number>();
+  for (const r of rowsUnder(t, k, gave)) {
+    months[r.month - 1] += r.n;
+    if (r.side === 'N' && north) north[r.month - 1] += r.n;
+    else if (r.side === 'S' && south) south[r.month - 1] += r.n;
+  }
+  return { months, keys: [...gave].sort((a, b) => a - b), ...(north && south ? { north, south } : {}) };
+}
+
+/** The rows that are a page's, each once, by its keys (round 451: read by region too); `gave` takes the keys that gave one. */
+export function rowsUnder(t: Pick<FloweringTable, 'rows' | 'byKey'>, k: PageKeys, gave = new Set<number>()): FloweringRow[] {
+  const seen = new Set<number>(), out: FloweringRow[] = [];
   const take = (key: number, ok: (r: FloweringRow) => boolean) => {
     for (const i of t.byKey.get(key) ?? []) {
       if (seen.has(i)) continue;
@@ -144,9 +154,7 @@ export function countUnder(t: FloweringTable, k: PageKeys): { months: number[]; 
       if (!ok(r)) continue;
       seen.add(i);
       gave.add(key);
-      months[r.month - 1] += r.n;
-      if (r.side === 'N' && north) north[r.month - 1] += r.n;
-      else if (r.side === 'S' && south) south[r.month - 1] += r.n;
+      out.push(r);
     }
   };
   const away = k.givenAway;
@@ -155,7 +163,7 @@ export function countUnder(t: FloweringTable, k: PageKeys): { months: number[]; 
     const ex = x.except?.length ? new Set(x.except) : undefined;
     take(x.key, (r) => !ex || (r.taxon !== undefined && !ex.has(r.taxon)));
   }
-  return { months, keys: [...gave].sort((a, b) => a - b), ...(north && south ? { north, south } : {}) };
+  return out;
 }
 
 /** The download as the page cites it: GBIF's key for it, its DOI, and the day GBIF made it. */

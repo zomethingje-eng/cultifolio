@@ -54,6 +54,8 @@ function fixturesByKey(): Map<PageId, Dossier> {
   }
   return fixturesParsed;
 }
+/** Round 451: the test copy's pages, for the tables a build makes (`./find`). */
+export const fixtureDossiers = fixturesByKey;
 
 export type Platform = App.Platform | undefined;
 

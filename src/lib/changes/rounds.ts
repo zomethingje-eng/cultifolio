@@ -127,6 +127,18 @@ export const ROUNDS: readonly Round[] = [
     figures: 'No figure changed.'
   },
   {
+    n: 451,
+    date: '2026-12-31',
+    reader: 'Two new ways to find a plant: by a climate like your town\'s, and native plants recorded in flower near you, month by month.',
+    lines: [
+      '"A climate like yours" lists species whose wild habitat has winter nights, summer days and yearly rain close to your town\'s. It compares climates and does not say what will grow there.',
+      'Its rows say which plants are native to your region by Kew, and which GloNAF reports there as naturalised or invasive.',
+      '"Native plants in flower" lists, by region and month, the native plants seen in flower on iNaturalist, all years together. A region with too few records says so.',
+      'With a location set, a species page says whether Kew gives the plant as native to your region.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 450,
     date: '2026-12-31',
     reader: 'On a phone a plant\'s own information now comes sooner, and the More menu is five rows.',

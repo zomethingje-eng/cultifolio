@@ -337,6 +337,11 @@ import { loadKewSpecies } from './kew-species-load';
 import { refetchNames, vernacularMark } from './names-step';
 import { stampOnBuild, restamp, dayNumber, type Changed } from '../src/lib/dossier/changed';
 import { PositionsTally, FIGURES, type Positions } from '../src/lib/dossier/positions';
+import { LikeTally } from '../src/lib/dossier/like-table';
+import type { LikeTable } from '../src/lib/climate/like';
+import { regionOfOrigin } from '../src/lib/browse/tdwg';
+import { flowerTable, type FlowerTable } from '../src/lib/dossier/flowering-regions';
+import { loadFloweringRegions } from './flowering-areas';
 import { deriveFigures, FiguresTally } from '../src/lib/dossier/habitat-figures';
 import { tileCreditOf } from '../src/lib/ui/ref/head';
 import { markFewPlaces, withPlaceShown } from '../src/lib/core/cites-points';
@@ -2263,6 +2268,9 @@ async function fillFloweringStep(): Promise<void> {
   process.exit(2);
 }
 
+/** The keys a page's flowering is counted under: its own, less those given to other pages, and its other keys; with no GBIF key, those Kew's synonymy gives. */
+const floweringKeys = (key: string, own?: number | null): PageKeys => (typeof own === 'number' ? { own, givenAway: givenAwayOf.get(own)?.keys, extra: extraKeys.get(own) ?? [] } : { extra: kewExtra.get(key) ?? [] });
+
 /**
  * `--fill flowering-gbif [--dry-run]` (round ninety-two; `src/lib/dossier/flowering-gbif.ts`, docs/PLAN-92.md): every
  * page's flowering by month counted from GBIF's download of iNaturalist's research-grade observations
@@ -2280,12 +2288,7 @@ async function fillFloweringGbifStep(): Promise<void> {
   const got = await loadFloweringDownload(dir);
   if ('refused' in got) { console.error(`  not counted, nothing written: ${got.refused}`); process.exit(2); }
   const store = diskStore();
-  const keysOf = (d: FloweringGbifPage): PageKeys => {
-    const own = d.ids.gbif;
-    if (typeof own === 'number') return { own, givenAway: givenAwayOf.get(own)?.keys, extra: extraKeys.get(own) ?? [] };
-    return { extra: kewExtra.get(d.key) ?? [] };
-  };
-  const c = fillFloweringGbif(store, got.table, got.dl, today(), keysOf, { dryRun: dry });
+  const c = fillFloweringGbif(store, got.table, got.dl, today(), (d: FloweringGbifPage) => floweringKeys(d.key, d.ids.gbif), { dryRun: dry });
   console.log(floweringGbifLine(c, got.table, got.dl, dry));
   const tsv = `${dir}/flowering-compare.tsv`;
   const head = 'page\tname\tapi\tgbif\tratio\tpeak_api\tpeak_gbif\ttenths_same\tcosine\tsharply_apart';
@@ -2906,10 +2909,21 @@ async function fillSample(): Promise<void> {
 }
 
 /**
+ * Round 451: the plants in flower by region (`$dossier/flowering-regions`), from the download counted by area, under the keys each page's own
+ * flowering is counted by. No file, no table: the page then says it is not read yet.
+ */
+function flowersNow(index: readonly IndexEntry[]): FlowerTable | null {
+  const got = fixtures ? null : loadFloweringRegions(bulkDir ?? 'bulk');
+  if (!got) { console.log('  in flower by region: no download counted by area here, so no table'); return null; }
+  const t = flowerTable(got.table, got.dl, index.map((e) => ({ family: e.family, regions: (e.origin ?? []).map((o) => regionOfOrigin(o)).filter((c): c is string => !!c && c.length === 3), keys: floweringKeys(e.key, e.gbif) })));
+  console.log(`  in flower by region: ${Object.keys(t.regions).length} regions, ${Object.values(t.regions).reduce((n, g) => n + g.enough, 0)} plants with enough observations in one they are native to (${got.dl.doi})`);
+  return t;
+}
+/**
  * The sheets of every species in the index (src/lib/dossier/sheet.ts), filed under the hash bucket of its slug for the
  * count given: one object read a bucket instead of a few hundred (`/api/sheets?b=`; round twelve, 8).
  */
-function sheetBuckets(index: IndexEntry[], idxDir: string, count: number, aliases: readonly Alias[] = [], positions?: PositionsTally): { buckets: Map<string, Sheet[]>; n: number } {
+function sheetBuckets(index: IndexEntry[], idxDir: string, count: number, aliases: readonly Alias[] = [], positions?: PositionsTally, like?: LikeTally): { buckets: Map<string, Sheet[]>; n: number } {
   const buckets = new Map<string, Sheet[]>();
   let n = 0;
   // The old addresses of pages merged into these (round seventy-three; `aliasesOf`): the kept page's sheet under each, so a plant under the old name finds it.
@@ -2917,10 +2931,11 @@ function sheetBuckets(index: IndexEntry[], idxDir: string, count: number, aliase
   // device takes it only for a plant of the page's own key. Each copy carries its page's own address.
   const alias = new Map<PageId, Array<{ slug: string; via: 'gbif' | 'merged' }>>();
   for (const { slug, entry, via } of aliasesOf(index, aliases)) alias.set(entry.key, [...(alias.get(entry.key) ?? []), { slug, via: via ?? 'merged' }]);
-  for (const e of index) {
+  for (const [i, e] of index.entries()) {
     try {
       const d = parseDossier(JSON.parse(readFileSync(`${idxDir}/${e.key}.json`, 'utf8')));
       positions?.add(d);
+      like?.add(i, d, e.grown);
       const b = bucketOf(e.slug, count);
       (buckets.get(b) ?? buckets.set(b, []).get(b)!).push({ ...sheetOf(d, e.thumb, e.credit), slug: e.slug }); // filed under the index slug, and carrying it: a suffixed homonym's sheet must not answer to the plain name (round sixteen, 8)
       for (const old of alias.get(e.key) ?? []) { const ob = bucketOf(old.slug, count); (buckets.get(ob) ?? buckets.set(ob, []).get(ob)!).push({ ...sheetOf(d, e.thumb, e.credit), slug: old.slug, via: old.via, page: e.slug }); }
@@ -2970,7 +2985,7 @@ function grownRule(index: IndexEntry[]): GrownRule | null {
   console.log(`  the front page's strip: from the ${genera.length} popular genera, each by its species most observed in cultivation (${species.size} species counted in ${listFile})`);
   return { genera, species };
 }
-function writeProducts(index: IndexEntry[], idxDir: string, indexText: string, sheetsOf: (count: number) => Map<string, Sheet[]>, aliases: readonly Alias[] = [], synonymsOf?: (key: PageId) => readonly string[] | undefined, positions?: () => Positions | null): Manifest {
+function writeProducts(index: IndexEntry[], idxDir: string, indexText: string, sheetsOf: (count: number) => Map<string, Sheet[]>, aliases: readonly Alias[] = [], synonymsOf?: (key: PageId) => readonly string[] | undefined, positions?: () => Positions | null, more: { like?: () => LikeTable | null; flowers?: () => FlowerTable | null } = {}): Manifest {
   let prev: Manifest | null = null;
   try { prev = JSON.parse(readFileSync(`${idxDir}/manifest.json`, 'utf8')) as Manifest; } catch { /* the first build with a manifest */ }
   if (prev && (typeof prev.files !== 'object' || !Object.values(prev.files).every(isFileHash))) prev = null; // a manifest of round fifty-three's layout names directories, not files
@@ -2987,7 +3002,7 @@ function writeProducts(index: IndexEntry[], idxDir: string, indexText: string, s
   // The search's key files are written as they are made (round seventy-seven): at fifty thousand species they are
   // gigabytes, and holding them all before writing would not fit.
   const grown = grownRule(index);
-  const { manifest, files, storedHashes } = buildProducts(index, indexText, sheetsOf, undefined, aliases, synonymsOf, (hash, body) => { keyBytes += body.length; write(hash, body); }, { ...(grown ? { grown } : {}), ...(positions ? { positions } : {}) });
+  const { manifest, files, storedHashes } = buildProducts(index, indexText, sheetsOf, undefined, aliases, synonymsOf, (hash, body) => { keyBytes += body.length; write(hash, body); }, { ...(grown ? { grown } : {}), ...(positions ? { positions } : {}), ...more });
   for (const [name, body] of files) write(manifest.files[name], body);
   const changed = prev?.id !== manifest.id || prev.buckets !== manifest.buckets || prev.postings !== manifest.postings;
   if (changed) {
@@ -3319,11 +3334,15 @@ function writeIndexFromDisk(): void {
   // record's older names for the name files: the Worker then reads a page without the index.
   const synonyms = judgeDossiers(idxDir, index);
   // Round 356: the six figures of every page, read as its sheet is, for the positions' table.
-  let tally = new PositionsTally();
-  writeProducts(shownIndex, idxDir, indexText, (count) => { tally = new PositionsTally(); return sheetBuckets(index, idxDir, count, aliases, tally).buckets; }, aliases, (key) => synonyms.get(key), () => {
+  let tally = new PositionsTally(), like = new LikeTally();
+  writeProducts(shownIndex, idxDir, indexText, (count) => { tally = new PositionsTally(); like = new LikeTally(); return sheetBuckets(index, idxDir, count, aliases, tally, like).buckets; }, aliases, (key) => synonyms.get(key), () => {
     const t = tally.table();
     console.log(t ? `  the six figures' places: ${t.climates} species with a habitat climate from ${t.least} or more records (${FIGURES.map((f) => `${f} ${t.of[f].n}`).join(', ')})` : '  the six figures\' places: no species with a habitat climate, so no table');
     return t;
+  }, {
+    // Round 451: "A climate like yours" and the plants in flower by region, by the index's places.
+    like: () => { const t = like.table; console.log(`  a climate like yours: ${t.at.length} species with their three figures and what each page says against them`); return t.at.length ? t : null; },
+    flowers: () => flowersNow(index)
   });
   // A dossier under a synonym is a page the backbone would not put its records under: a rebuild follows it to
   // the accepted species. A doubtful name has nothing to follow to (the backbone holds it as doubtful, with no
