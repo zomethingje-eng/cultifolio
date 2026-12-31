@@ -34,13 +34,13 @@ describe('r427a: the crossings of freezing', () => {
   it('half the cells or more hold no figure: no line, of whatever else it says', () => {
     expect(at({ freeze: six(1, 12, 20, 10) })).toBeNull();
     expect(at({ freeze: six(1, 12, 20, 3) })).toBeNull();
-    expect(at({ freeze: six(1, 12, 20, 3), snow: six(0, 4, 9, 20) })).toBe("Snow covers the ground 4 days a year (10th to 90th percentile 0 to 9). These are the medians across the range's 20 cells (CHELSA V2.1, 1981-2010); the frost nights above are counted at one spot.");
+    expect(at({ freeze: six(1, 12, 20, 3), snow: six(0, 4, 9, 20) })).toBe("Snow covers the ground 4 days a year (10th to 90th percentile 0 to 9). These are the medians across the range's 20 cells (CHELSA V2.1, 1981-2010); the frost nights above are counted at one spot. Set beside 2,283 weather stations, CHELSA counted 38 days of snow cover a year too many on average.");
   });
   it('fewer than half: how many hold one, and the median there', () => {
     expect(at({ freeze: six(1, 12, 20, 14) })).toBe("In 14 of the range's 20 cells CHELSA counts crossings of 0 °C, freezing or thawing: 12.0 a year there, the median. CHELSA V2.1, 1981-2010; the frost nights above are counted at one spot.");
     expect(at({ freeze: six(1, 12, 20, 11), units: 'us' })).toContain("In 11 of the range's 20 cells CHELSA counts crossings of 32 °F, freezing or thawing: 12.0 a year there, the median.");
     // The snow's figure is of every cell and the crossings' is not, so each says its own.
-    expect(at({ freeze: six(1, 12, 20, 14), snow: six(0, 4, 9, 20) })).toBe("Snow covers the ground 4 days a year (10th to 90th percentile 0 to 9), the median across the range's 20 cells. In 14 of the range's 20 cells CHELSA counts crossings of 0 °C, freezing or thawing: 12.0 a year there, the median. CHELSA V2.1, 1981-2010; the frost nights above are counted at one spot.");
+    expect(at({ freeze: six(1, 12, 20, 14), snow: six(0, 4, 9, 20) })).toBe("Snow covers the ground 4 days a year (10th to 90th percentile 0 to 9), the median across the range's 20 cells. In 14 of the range's 20 cells CHELSA counts crossings of 0 °C, freezing or thawing: 12.0 a year there, the median. CHELSA V2.1, 1981-2010; the frost nights above are counted at one spot. Set beside 2,283 weather stations, CHELSA counted 38 days of snow cover a year too many on average.");
   });
   it('every cell: as it was', () => {
     expect(at({ freeze: six(1, 12, 20, 20) })).toBe("The temperature crosses 0 °C, freezing or thawing, 12.0 times a year (10th to 90th percentile 1.0 to 20.0). These are the medians across the range's 20 cells (CHELSA V2.1, 1981-2010); the frost nights above are counted at one spot.");
