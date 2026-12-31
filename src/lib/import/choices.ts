@@ -36,7 +36,7 @@ export const sheetCode = (rows: string[][]): string => lineHash(rows.map((r) => 
 
 /** The lines' part of the choices. A line left out by the import itself (its number held here, changed since, its name alone a plant's here) is read so again, and is no choice; what the grower said of the last kind is one (round 436). */
 export function lineChoices(rows: ImportRow[]): Pick<ImportChoices, 'left' | 'kept' | 'names'> {
-  const auto = (r: ImportRow) => !!(r.already || r.changed);
+  const auto = (r: ImportRow) => !!(r.already || r.changed || r.leftOn);
   const keys = (rs: ImportRow[]) => rs.flatMap((r) => r.importKeys ?? []);
   return {
     left: keys(rows.filter((r) => r.drop && !auto(r) && !undecided(r))),
@@ -50,7 +50,7 @@ export function chosenAgain(rows: ImportRow[], c: Pick<ImportChoices, 'left' | '
   return rows.map((r) => {
     const has = (s: Set<string>) => !!r.importKeys?.some((k) => s.has(k));
     const name = r.importKeys?.map((k) => c.names[k]).find(Boolean);
-    return r.done ? r : { ...r, ...(name ? { name } : {}), ...(has(left) ? { drop: true, ...(r.nameOnly ? { decided: 'same' as const } : {}) } : has(kept) ? { drop: false, ...(r.nameOnly ? { decided: 'new' as const } : {}) } : {}) };
+    return r.done ? r : { ...r, ...(name ? { name } : {}), ...(has(left) ? { drop: true, ...(r.nameOnly ? { decided: 'same' as const } : {}) } : has(kept) ? { drop: false, decided: 'new' as const } : {}) }; // decided on any such line, so one asked about by the reference's name is not asked again when its answer comes (round 457)
   });
 }
 /** Whether these lines are the sheet that import was adding: at least half of its plants' keys are theirs. Another sheet with a line in common is not. */
