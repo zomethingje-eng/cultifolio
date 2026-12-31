@@ -73,7 +73,7 @@ describe('round 433: a plant known to be taken from the wild', () => {
     expect(roundedWords({ deg: 0.1, taken: 'US National Park Service' }, { status: 'none' })).toBe("The points and the marker are shown rounded to 0.1° (about 10\u00a0km), here and in this page's own data file, because the plant is known to be taken illegally from the wild (US National Park Service).");
     expect(flat('src/routes/about/how/+page.svelte')).toContain('A plant with four places or more is shown exactly, unless CITES lists it or a source says it is taken illegally from the wild. That last list is short, and a plant missing from it is not thereby safe.');
     const formats = flat('src/routes/about/formats/+page.svelte');
-    expect(formats).toContain('undecided?, few?, taken? }');
+    expect(formats).toContain('undecided?, few?, scoped?, taken? }');
     expect(formats).toContain('(<code>taken</code>) where a published source says the plant is taken illegally from the wild, and the field names who says so. One reason is given, the first of these that applies.');
   });
   it('the check of an entry', () => {

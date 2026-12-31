@@ -86,7 +86,7 @@ describe('round 419: a few wild places are shown rounded', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8').replace(/\s+/g, ' ');
     expect(how).toContain('A plant with four places or more is shown exactly, unless CITES lists it or a source says it is taken illegally from the wild.' /* round 433's third reason, in the reviewer's words of reply 135 */);
     expect(how).toContain('until it holds 12 spots and five such places');
-    expect(readFileSync('src/routes/about/formats/+page.svelte', 'utf8')).toContain('undecided?, few?, taken? }');
+    expect(readFileSync('src/routes/about/formats/+page.svelte', 'utf8')).toContain('undecided?, few?, scoped?, taken? }');
   });
   it("Today's day-one list counts what is left of its four in words", () => {
     expect([4, 3, 2, 1].map(leftWords)).toEqual(['four things', 'three of four things left', 'two of four things left', 'one of four things left']);
