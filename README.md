@@ -8,10 +8,10 @@ Cultifolio is for anyone who grows plants at home, indoors, on a patio or in a g
   ETOPO, Natural Earth, iNaturalist, Wikimedia Commons, Wikidata, Wikipedia and others). Each figure says which source it
   came from and how it was derived. A source that did not answer is said to have not answered, never shown as none.
   Nothing on a species page is written by a person or by AI, apart from credited quotations and growers'
-  own signed reports.
+  own signed guides.
 - **Your collection:** your own plants, spaces, propagation batches and labels, kept in your browser. Sync is optional
   and end-to-end encrypted, and the server stores only ciphertext. There are no accounts and no analytics.
-- **From growers:** reports and guides growers post, signed, dated and shown beside the habitat's figures, never merged
+- **From growers:** guides growers post, each one's experience of growing a plant, signed, dated and shown beside the habitat's figures, never merged
   into them.
 
 ## Running it

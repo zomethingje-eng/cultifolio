@@ -1,7 +1,8 @@
 # Guides
 
 A guide is a folder here, `guides/<name>/`, holding `guide.md` and its pictures (JPEG, PNG or WebP). The editor adds one
-as a commit, through the usual gate; `npx tsx scripts/check-guides.ts` reads every guide and says what it read.
+as a commit, through the usual gate. Guides growers post on the site stand in the same list at /guides, by an id (`r` and
+twelve letters or digits), so no folder may have a name of that shape, nor `write`; `npx tsx scripts/check-guides.ts` reads every guide and says what it read.
 
 `guide.md` opens with a head between two `---` lines: `title`, `grower` (optional), `by`, `written`, `updated`
 (optional), `covers` ("species <name>", "genus <name>" or "family <name>", separated by ";"), `setting`, `hemisphere`,

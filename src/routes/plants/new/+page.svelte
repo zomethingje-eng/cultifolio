@@ -421,7 +421,7 @@
   </PageHead>
   <!-- In the example: the plant joins it and goes with it; "Keep it as my own" leaves with everything typed, the place included, and no "Leave site?" (round sixty-seven; triage-66 V1; round sixty-nine, triage-68 X3). -->
   <ExampleAddLine what="plant" draft={draftOf} hold={(on) => (saved = on)} />
-  {#if thenReport}<p class="small thenrep" id="then-report">Then you can write its report. Where it is kept and since when are what a report needs most.</p>{/if}
+  {#if thenReport}<p class="small thenrep" id="then-report">Then you can write its guide. Where it is kept and since when are what a guide needs most.</p>{/if}
   <div class="cult sheet">
 
   <!-- One hint line under the field; the ways to write a cultivar or a cross are one tap away, not a fourth paragraph (round sixty; the grower review, 18). -->

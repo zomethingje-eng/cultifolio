@@ -38,11 +38,11 @@
   $effect(() => { if (rid) void read(); });
 
   const words: Record<string, string> = {
-    waiting: 'Your grower\'s report waits for the editor: only you can see it.',
-    held: 'Your grower\'s report waits for the editor, as its words hold an address or a number.',
-    live: 'Your grower\'s report is on the species page.',
-    down: 'Your grower\'s report was taken down by the editor',
-    withdrawn: 'You withdrew your grower\'s report.'
+    waiting: 'Your guide waits for the editor: only you can see it.',
+    held: 'Your guide waits for the editor, as its words hold an address or a number.',
+    live: 'Your guide is on the species page.',
+    down: 'Your guide was taken down by the editor',
+    withdrawn: 'You withdrew your guide.'
   };
   async function withdraw() {
     if (!rid) return;
@@ -58,7 +58,7 @@
 
 {#if rid && at && at !== 'unread'}
   <p class="small reportline" id="report-state">
-    {words[at.state] ?? 'Your grower\'s report.'}{at.state === 'down' && at.reason ? `: ${at.reason}.` : ''}{at.state === 'live' && at.photo === 'waiting' ? ' Its photograph waits to be looked at.' : ''}
+    {words[at.state] ?? 'Your guide.'}{at.state === 'down' && at.reason ? `: ${at.reason}.` : ''}{at.state === 'live' && at.photo === 'waiting' ? ' Its photograph waits to be looked at.' : ''}
     {#if at.state !== 'withdrawn' && at.state !== 'down'}
       <a href={href}>Change it</a> ·
       {#if confirm}<button class="linkish" type="button" id="report-withdraw-yes" onclick={withdraw}>Withdraw it? Press again</button>{:else}<button class="linkish" type="button" id="report-withdraw" onclick={() => (confirm = true)}>Withdraw it</button>{/if}
@@ -70,12 +70,12 @@
     {/if}
   </p>
 {:else if rid && at === 'unread'}
-  <p class="small faint reportline">Your grower's report's state could not be read just now.</p>
+  <p class="small faint reportline">Whether your guide is up could not be read just now.</p>
 {:else if !rid && collection.ready && draftKind}
-  <p class="small reportline none" id="report-draft"><b>Grower's report:</b> a draft is kept · <a href="{base}?kind={draftKind}">Go on with it</a></p>
+  <p class="small reportline none" id="report-draft"><b>Guide:</b> a draft is kept · <a href="{base}?kind={draftKind}">Go on with it</a></p>
 {:else if !rid && collection.ready && !lossAsked}
   <!-- Round 162 (the look hand-off's 56): the door, one visible row; the menu's entry stays. Nothing is sent until a report is written. -->
-  <p class="small reportline none" id="report-none"><b>Grower's report:</b> none yet · <a href={href}>Write one</a></p>
+  <p class="small reportline none" id="report-none"><b>Guide:</b> none yet · <a href={href}>Write one</a></p>
 {/if}
 
 <style>

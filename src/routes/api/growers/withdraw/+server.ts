@@ -12,7 +12,7 @@ export const POST: RequestHandler = async ({ request, platform, fetch, getClient
   try { body = JSON.parse(new TextDecoder().decode(await readBody(request, 4096, 'a grower\'s request'))); } catch { return refuse(400, 'the body is not JSON'); }
   const who = await tokenOf(body);
   if (!who) return refuse(403, 'the grower\'s key does not match');
-  if (typeof body.rid !== 'string' || !ridOk(body.rid)) return refuse(400, 'which report?');
+  if (typeof body.rid !== 'string' || !ridOk(body.rid)) return refuse(400, 'which guide?');
   const now = new Date().toISOString();
   const a = await registry<{ ok: boolean; why?: string; photoGone?: boolean; views?: ViewChange[] }>(platform, { op: 'withdraw', gid: who.gid, hash: who.hash, rid: body.rid, now });
   if (!a.ok) return refusal(a.why!);

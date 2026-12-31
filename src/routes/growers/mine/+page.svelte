@@ -45,7 +45,7 @@
       if (s.rid !== m.rid) continue;
       const id = s.id.slice('report-'.length);
       const kind = s.reportKind === 'loss' ? 'loss' : 'growing';
-      if (id.startsWith('mem-')) { const sp = s.species as { slug?: string } | undefined; return sp?.slug && typeof s.draft === 'string' ? `/growers/write?species=${encodeURIComponent(sp.slug)}&draft=${encodeURIComponent(s.draft)}` : null; }
+      if (id.startsWith('mem-')) { const sp = s.species as { slug?: string } | undefined; return sp?.slug && typeof s.draft === 'string' ? `/guides/write?species=${encodeURIComponent(sp.slug)}&draft=${encodeURIComponent(s.draft)}` : null; }
       if (collection.accession(id)) return `/plants/${encodeURIComponent(id)}/report?kind=${kind}`;
       if (collection.sowing(id)) return `/propagation/${encodeURIComponent(id)}/report?kind=${kind}`;
     }
@@ -60,26 +60,26 @@
   }
 </script>
 
-<svelte:head><title>My reports · Cultifolio</title><meta name="robots" content="noindex" /></svelte:head>
+<svelte:head><title>My guides · Cultifolio</title><meta name="robots" content="noindex" /></svelte:head>
 <p class="small"><a href="/growers">‹ Growers</a></p>
-<PageHead title="My reports" sub="Every grower's report this device's key has posted, read from the server for you alone." />
+<PageHead title="My guides" sub="Every guide this device's key has posted, read from the server for you alone." />
 {#if list === null}
-  <p class="faint">Reading your reports…</p>
+  <p class="faint">Reading your guides…</p>
 {:else if list === 'nokey'}
-  <p class="empty" id="mine-nokey">This device holds no grower's key, so it has posted no report. A key is made with your first report, kept with your collection, in your backup and synced: a device that syncs with the one you posted from lists them here.</p>
+  <p class="empty" id="mine-nokey">This device holds no grower's key, so it has posted no guide. A key is made with your first guide, kept with your collection, in your backup and synced: a device that syncs with the one you posted from lists them here.</p>
 {:else if list === 'unread'}
-  <p class="empty" id="mine-unread">Your reports could not be read just now. They are asked again when you open this page.</p>
+  <p class="empty" id="mine-unread">Your guides could not be read just now. They are asked again when you open this page.</p>
 {:else if !list.length}
-  <p class="empty" id="mine-none">No report posted with this key yet. <a href="/growers#growers-write" class="hit">Write one ›</a></p>
+  <p class="empty" id="mine-none">No guide posted with this key yet. <a href="/growers#growers-write" class="hit">Write one ›</a></p>
 {:else}
   {#if held}
-    <p class="small" id="mine-name">Signed <b>{held.name}</b>.{#if held.pending} <span id="mine-name-waits">Your new name, <b>{held.pending}</b>, waits for the editor.</span>{:else if held.refused && collection.grower?.name === held.refused} <span id="mine-name-refused">The editor did not take the name <b>{held.refused}</b>; your reports are signed as above.</span>{/if}</p>
+    <p class="small" id="mine-name">Signed <b>{held.name}</b>.{#if held.pending} <span id="mine-name-waits">Your new name, <b>{held.pending}</b>, waits for the editor.</span>{:else if held.refused && collection.grower?.name === held.refused} <span id="mine-name-refused">The editor did not take the name <b>{held.refused}</b>; your guides are signed as above.</span>{/if}</p>
   {:else if collection.grower?.name}<p class="small" id="mine-name">Signed <b>{collection.grower.name}</b>.</p>{/if}
   <ul class="mine" id="mine-list">
     {#each list as m (m.rid)}
       {@const ch = m.state === 'down' && !sentBack(m.reason) ? null : changeHref(m)}
       <li data-rid={m.rid}>
-        <a class="mt" href="/growers/report/{m.rid}">{m.report ? shareTitle(m.report) : 'A report'}</a>
+        <a class="mt" href="/guides/{m.rid}">{m.report ? shareTitle(m.report) : 'A guide'}</a>
         <span class="small">{STATE[m.state] ?? m.state}{m.state === 'live' ? PHOTO[m.photo ?? ''] ?? '' : ''}{m.state === 'down' && m.reason ? `: ${m.reason}` : ''} · posted {utcDay(m.posted)}{m.updated ? ` · changed ${utcDay(m.updated)}` : ''}{m.report?.basis === 'memory' ? ' · from memory' : ''}</span>
         {#if m.state === 'down' && sentBack(m.reason) && ch}
           <span class="small acts"><a href={ch} id="mine-correct-{m.rid}">{m.reason === SLIP ? 'Correct it' : 'Add to it'}</a> <span class="faint">posted again, it waits to be read</span></span>

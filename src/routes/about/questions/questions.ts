@@ -28,7 +28,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'care', q: 'Is this care advice?',
-    a: ['The habitat figures are not care advice.', 'They describe where a species is recorded growing wild, month by month; how a plant is kept at home is the grower\'s judgment, and each grower\'s report is one grower\'s account.'],
+    a: ['The habitat figures are not care advice.', 'They describe where a species is recorded growing wild, month by month; how a plant is kept at home is the grower\'s judgment, and each guide is one grower\'s experience.'],
     href: '/about#not', more: 'What this is not', at: 'src/routes/about/+page.svelte'
   },
   {
@@ -47,7 +47,7 @@ export const QUESTIONS: Question[] = [
     href: '/about/how#list', more: 'Which species are here', at: 'src/routes/about/how/+page.svelte'
   },
   {
-    id: 'reports', q: 'Can I reuse a grower\'s report?',
+    id: 'reports', q: 'Can I reuse a grower\'s guide?',
     a: ['What you post, your words and your photograph, is licensed CC BY 4.0: anyone may reuse it, crediting you as "© your name, CC BY 4.0".', 'Withdrawing takes it off this site; copies others made under the licence keep it.'],
     href: '/about/posting', more: 'Posting terms', at: 'src/routes/about/posting/+page.svelte'
   },

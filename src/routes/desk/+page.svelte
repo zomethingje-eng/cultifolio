@@ -237,7 +237,7 @@
         {/if}
       {:else}<p class="small muted">The document could not be read.</p>{/if}
       {#if row.state === 'held' && row.held}<p class="small muted">Held because its words contain {row.held}.</p>{/if}
-      {#if flagged && row.hidden}<p class="small muted">Hidden until you look: three growers with an accepted report flagged it.</p>{/if}
+      {#if flagged && row.hidden}<p class="small muted">Hidden until you look: three growers with an accepted guide flagged it.</p>{/if}
       {#if flagged && row.said?.length}
         <div class="said"><p class="small"><b>Why it was flagged</b>, as readers said it{row.said.length >= 20 ? ' (the last 20)' : ''}:</p>
           <ul class="small">{#each [...row.said].reverse() as x, i (i)}<li><span class="plain">{x.reason}</span> <span class="faint">· {x.day}</span></li>{/each}</ul></div>
@@ -253,9 +253,9 @@
           {:else if row.state !== 'live'}<button class="btn pri" type="button" disabled={busy} onclick={() => act('accept', { rid: row.rid })}>Accept</button>
           {:else if photoWaits(row)}<button class="btn pri" type="button" disabled={busy} onclick={() => act('photo-accept', { rid: row.rid })}>Accept the photograph</button>
             <button class="btn" type="button" disabled={busy} onclick={() => act('photo-down', { rid: row.rid })}>Take the photograph down</button>{/if}
-          <button class="btn" type="button" onclick={() => { downFor = row.rid; downReason = REASONS[0]; }}>{photoWaits(row) && !flagged ? 'Take the report down…' : 'Take down…'}</button>
+          <button class="btn" type="button" onclick={() => { downFor = row.rid; downReason = REASONS[0]; }}>{photoWaits(row) && !flagged ? 'Take the guide down…' : 'Take down…'}</button>
         </div>
-        {#if row.grower?.state === 'new' && !flagged}<p class="faint small">Accepting lets this grower's later reports appear at once.</p>{/if}
+        {#if row.grower?.state === 'new' && !flagged}<p class="faint small">Accepting lets this grower's later guides appear at once.</p>{/if}
         {#if row.photo === 'waiting' && row.grower && !row.grower.trustPhotos && (row.grower.photosOk ?? 0) >= TRUST_OFFER_AFTER}<p class="small" id="trust-offer-{row.rid}">{row.grower.photosOk} of this grower's photographs accepted. <button class="linkish" type="button" disabled={busy} onclick={() => act('trust-photos', { gid: row.gid })}>Trust the next ones</button></p>{/if}
       {/if}
     </article>
@@ -266,7 +266,7 @@
     {#each data.names ?? [] as g (g.id)}
       <article class="deskcard" id="name-{g.id}">
         <div class="dhead"><span class="pill b">A new name</span><span class="faint small">grower since {g.first}</span></div>
-        <p class="small"><b>{g.name}</b> asks to sign as <b class="plain">{g.pending}</b>{g.pendingSame ? ", which reads as another accepted grower's name" : g.guideName ? ", which reads as a guide's author" : ''}. An accepted grower's new name waits for you, since their reports appear unread. Their cards keep "{g.name}" until you decide.</p>
+        <p class="small"><b>{g.name}</b> asks to sign as <b class="plain">{g.pending}</b>{g.pendingSame ? ", which reads as another accepted grower's name" : g.guideName ? ", which reads as a guide's author" : ''}. An accepted grower's new name waits for you, since their guides appear unread. Their cards keep "{g.name}" until you decide.</p>
         <div class="dbtns"><button class="btn" type="button" disabled={busy} onclick={() => act('name-accept', { gid: g.id })}>Accept the name</button><button class="btn pri" type="button" disabled={busy} onclick={() => act('name-refuse', { gid: g.id })}>Keep "{g.name}"</button></div>
       </article>
     {/each}
@@ -275,7 +275,7 @@
     {@render pager('wpage', data.waitingPage)}
   {:else if tab === 'since'}
     <!-- Round 193 (65.13): what went live or changed without being read, since the editor last marked this read. -->
-    <p class="small muted" id="desk-seen">{data.seen ? `Since you marked this read on ${utcDay(data.seen)} at ${data.seen.slice(11, 16)} UTC` : 'Everything live, since you have not marked this read yet'}: an accepted grower's reports and changes, which appear unread.</p>
+    <p class="small muted" id="desk-seen">{data.seen ? `Since you marked this read on ${utcDay(data.seen)} at ${data.seen.slice(11, 16)} UTC` : 'Everything live, since you have not marked this read yet'}: an accepted grower's guides and changes, which appear unread.</p>
     {#each data.renames ?? [] as l (l.at + (l.gid ?? ''))}<p class="small" data-rename={l.gid}>Renamed: "{l.from}" to "{l.to}" · {utcDay(l.at)}</p>{/each}
     {#each data.since ?? [] as row, i (row.rid)}{@render card(row, false, i)}{:else}{#if !data.renames?.length}<p class="empty">Nothing new since you last looked.</p>{/if}{/each}
     {@render pager('spage', data.sincePage)}
@@ -322,7 +322,7 @@
         {#if allFor?.gid === g.id}
           <!-- Round 193 (65.6): Block took the grower's posts and left their live reports up; it now offers to take them down. -->
           <div class="downform" id="all-form-{g.id}">
-            <label class="field"><span>{allFor.block ? 'Block, and take down every report of theirs that waits or is live? ' : 'Take down every report of theirs that waits or is live, '}for this reason <span class="faint">(they are shown it)</span></span><select id="all-reason" bind:value={allReason}>{#each REASONS as x}<option value={x}>{x}</option>{/each}</select></label>
+            <label class="field"><span>{allFor.block ? 'Block, and take down every guide of theirs that waits or is live? ' : 'Take down every guide of theirs that waits or is live, '}for this reason <span class="faint">(they are shown it)</span></span><select id="all-reason" bind:value={allReason}>{#each REASONS as x}<option value={x}>{x}</option>{/each}</select></label>
             <div class="actions"><button class="btn" type="button" onclick={() => (allFor = null)}>Cancel</button>
               {#if allFor.block}<button class="btn" type="button" id="block-only" disabled={busy} onclick={() => act('block', { gid: g.id })}>Block only</button>{/if}
               <button class="btn danger" type="button" id="all-down-go" disabled={busy} onclick={() => takeDownAll(g.id, allFor!.block)}>{allFor.block ? 'Block and take them down' : 'Take them all down'}</button></div>
@@ -332,7 +332,7 @@
     {:else}<p class="empty">No grower {q ? 'by that name' : 'yet'}.</p>{/each}
     {#if (data.growersTotal ?? 0) > data.growers.length}<p class="small faint" id="desk-growers-more">The first {data.growers.length} of {data.growersTotal?.toLocaleString('en-GB')}; find one by name.</p>{/if}
   {:else}
-    <ul class="desklog">{#each data.log as l (l.at + l.act + (l.rid ?? l.gid ?? ''))}<li data-at={l.at}><span class="mono small">{l.at.slice(0, 16).replace('T', ' ')}</span> {l.act}{l.rid ? ` · report ${l.rid}` : ''}{l.pid ? ` · problem ${l.pid}` : ''}{l.gid ? ` · grower ${l.gid}` : ''}{l.from != null ? ` · "${l.from}" to "${l.to}"` : ''}{l.n != null ? ` · ${l.n} report${l.n === 1 ? '' : 's'}` : ''}{l.reason ? ` · ${l.reason}` : ''}</li>{:else}<li class="faint">Nothing done yet.</li>{/each}</ul>
+    <ul class="desklog">{#each data.log as l (l.at + l.act + (l.rid ?? l.gid ?? ''))}<li data-at={l.at}><span class="mono small">{l.at.slice(0, 16).replace('T', ' ')}</span> {l.act}{l.rid ? ` · guide ${l.rid}` : ''}{l.pid ? ` · problem ${l.pid}` : ''}{l.gid ? ` · grower ${l.gid}` : ''}{l.from != null ? ` · "${l.from}" to "${l.to}"` : ''}{l.n != null ? ` · ${l.n} guide${l.n === 1 ? '' : 's'}` : ''}{l.reason ? ` · ${l.reason}` : ''}</li>{:else}<li class="faint">Nothing done yet.</li>{/each}</ul>
   {/if}
   <p class="small"><button class="linkish" type="button" onclick={() => { keepDeskPassphrase(null); held = null; data = null; }}>Forget the key on this device</button></p>
 {/if}

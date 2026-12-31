@@ -5,7 +5,7 @@
  * Most helpful goes to the newer; a species page keeps its own default, the reports nearest the reader's conditions.
  *
  * Round 411: `record`, for growers' reports alone: those from a record first, then the longest held, then the newest. The
- * order a species page and the front page pick reports by, and a choice on /growers/reports.
+ * order a species page and the front page pick reports by, and a choice on /guides.
  *
  * Round 424: "held" is what the report says of it (`heldMonths`): its age, else the months since it was got, else how long
  * it says the plant stood there; a report from memory that said "stood there 14 years" was filed with those that say
@@ -22,8 +22,8 @@ export const SORTS: ReadonlyArray<{ k: SortBy; label: string }> = [
   { k: 'oldest', label: 'Oldest' },
   { k: 'helpful', label: 'Most helpful' }
 ];
-/** The orders of a list of reports alone (/growers/reports). */
-export const REPORT_SORTS: ReadonlyArray<{ k: SortBy; label: string }> = [...SORTS, { k: 'record', label: 'From records first' }];
+/** The orders of a list of reports alone (/guides). */
+export const REPORT_SORTS: ReadonlyArray<{ k: SortBy; label: string }> = [...SORTS, { k: 'record', label: 'From logs first' }];
 export const sortOf = (v: string | null | undefined, fallback: SortBy = 'newest', of: ReadonlyArray<{ k: SortBy }> = SORTS): SortBy => of.find((s) => s.k === v)?.k ?? fallback;
 
 type Item = { posted?: string; updated?: string | null; written?: string; helpful?: number; report?: unknown };

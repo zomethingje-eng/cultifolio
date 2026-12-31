@@ -63,17 +63,17 @@
   const away = () => void collection.put('setting', SEEN, putAway(rec)).catch(() => { /* not kept: said again on the next visit */ });
   /** The longest the line can become while it stands, for a report with the editor; kept once the answer is read, so the line does not shrink on the screen. */
   let kept: string | undefined;
-  const room = $derived.by(() => (kept = waits.length ? `Your report on ${waits.map((w) => w.species ?? '').sort((a, b) => b.length - a.length)[0]} needs a small correction before it can go up. Correct it Put away` : kept));
+  const room = $derived.by(() => (kept = waits.length ? `Your guide to ${waits.map((w) => w.species ?? '').sort((a, b) => b.length - a.length)[0]} needs a small correction before it can go up. Correct it Put away` : kept));
   const allUp = $derived(items.every((n) => n.kind === 'up'));
 </script>
 
 {#if first || waits.length}
   <p class="small rnews" id="report-news" role="status" data-room={room} bind:this={line}><span>
-    {#if items.length > 1}{#if allUp}{items.length} reports are up.{:else}There is news of {items.length} of your reports.{/if} <a href="/growers/mine">See them</a>
-    {:else if !first}{#if waits.length > 1}{waits.length} of your reports are with the editor.{:else}Your report{#if waits[0].species}{' '}on <i>{waits[0].species}</i>{/if} is with the editor.{/if}
-    {:else if first.kind === 'up'}Your report on <i>{first.species}</i> is up. <a href={first.href}>See it</a>
-    {:else if first.kind === 'down'}Your report{#if first.species}{' '}on <i>{first.species}</i>{/if} was taken down: <a href={first.href}>see why</a>
-    {:else}Your report{#if first.species}{' '}on <i>{first.species}</i>{/if} needs {first.kind === 'slip' ? 'a small correction' : 'one more line'} before it can go up. <a href={first.href}>{first.kind === 'slip' ? 'Correct it' : 'Add to it'}</a>{/if}{#if back.length}{' '}<button class="linkish" type="button" onclick={away}>Put away</button>{/if}
+    {#if items.length > 1}{#if allUp}{items.length} guides are up.{:else}There is news of {items.length} of your guides.{/if} <a href="/growers/mine">See them</a>
+    {:else if !first}{#if waits.length > 1}{waits.length} of your guides are with the editor.{:else}Your guide{#if waits[0].species}{' '}to <i>{waits[0].species}</i>{/if} is with the editor.{/if}
+    {:else if first.kind === 'up'}Your guide to <i>{first.species}</i> is up. <a href={first.href}>See it</a>
+    {:else if first.kind === 'down'}Your guide{#if first.species}{' '}to <i>{first.species}</i>{/if} was taken down: <a href={first.href}>see why</a>
+    {:else}Your guide{#if first.species}{' '}to <i>{first.species}</i>{/if} needs {first.kind === 'slip' ? 'a small correction' : 'one more line'} before it can go up. <a href={first.href}>{first.kind === 'slip' ? 'Correct it' : 'Add to it'}</a>{/if}{#if back.length}{' '}<button class="linkish" type="button" onclick={away}>Put away</button>{/if}
   </span></p>
 {/if}
 

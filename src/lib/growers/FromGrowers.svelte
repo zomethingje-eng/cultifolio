@@ -67,7 +67,7 @@
   const list = $derived(cards ?? []);
   const tally = $derived(counts(list.map((c) => ({ report: c.report as Report, grower: c.grower.id, rid: c.rid }))));
   /** Round 187 (65.9): under each tile, how many of the reports it counts are from records and how many from memory. */
-  const basisLine = (x: { basis: { record: number; memory: number } }) => [x.basis.record ? `${x.basis.record} from records` : '', x.basis.memory ? `${x.basis.memory} from memory` : ''].filter(Boolean).join(', ');
+  const basisLine = (x: { basis: { record: number; memory: number } }) => [x.basis.record ? `${x.basis.record} from logs` : '', x.basis.memory ? `${x.basis.memory} from memory` : ''].filter(Boolean).join(', ');
   const lostReports = $derived(list.map((c) => c.report as Report).filter((r) => r.kind === 'loss'));
   const losses = $derived(lostReports.length);
   /** What was lost, named: "3 reports from 3 growers, 1 lost" read as a lost report (the reviewer's reply 127). */
@@ -96,7 +96,7 @@
     return orderReports(list, order);
   });
   /** Round 424: the whole list opens in the order it was pressed in; losses and nearest are this section's alone, so from records first. */
-  const allHref = $derived.by(() => { const by: SortBy = order === 'losses' || order === 'nearest' ? 'record' : order; return `/growers/reports?species=${speciesKey}${by === 'newest' ? '' : `&sort=${by}`}`; });
+  const allHref = $derived.by(() => { const by: SortBy = order === 'losses' || order === 'nearest' ? 'record' : order; return `/guides?species=${speciesKey}${by === 'newest' ? '' : `&sort=${by}`}`; });
   /** Round 431: in the two orders the site itself chooses, the reports the card near the top gave a line to are here too, after the first three. */
   const shown = $derived.by(() => { const three = ordered.slice(0, 3); return order === 'record' || order === 'nearest' ? [...three, ...cardThree(list).filter((c) => !three.includes(c))] : three; });
   const canNear = $derived(!!(mine.setting || mine.hemisphere || mine.usda));
@@ -158,10 +158,10 @@
   <div class="gtop">
     <!-- Round 161 (the look hand-off's 55 f): what the site can say truly. It writes none of the growers' words; it cannot know
          how a grower wrote them, and a card's title is put together by rule, so it does not say "nothing here is generated". -->
-    <p class="ghead">What people who grow it have recorded and written. Each entry is one grower's, signed and dated. The site writes none of it, and nothing here changes the habitat's figures.</p>
+    <p class="ghead">What people who grow it have written. Each guide is one grower's experience, signed and dated, with their tips. The site writes none of it, and nothing here changes the habitat's figures.</p>
     {#if mounted}
-      {#if minePlants.length === 1}<a class="btn pri" id="write-report" href="/plants/{encodeURIComponent(minePlants[0].id)}/report">Write a report on your plant</a>
-      {:else}<button class="btn pri" type="button" id="write-report" aria-expanded={asking} onclick={() => (asking = !asking)}>Write a report on your plant</button>{/if}
+      {#if minePlants.length === 1}<a class="btn pri" id="write-report" href="/plants/{encodeURIComponent(minePlants[0].id)}/report">Write a guide</a>
+      {:else}<button class="btn pri" type="button" id="write-report" aria-expanded={asking} onclick={() => (asking = !asking)}>Write a guide</button>{/if}
     {/if}
   </div>
   {#if asking}
@@ -173,30 +173,30 @@
         <p class="small" id="write-reading">Reading your record…</p>
       {:else if goneMine.length}
         <ul class="small" id="write-gone">{#each goneMine as p (p.id)}{@const on = goneOn(p)}<li>Your {p.acc ?? p.id} {p.deacc === 'failed' ? 'failed' : 'died'}{on ? ` on ${on}` : ''}. <a href="/plants/{encodeURIComponent(p.id)}/report?kind=loss">Write up what happened?</a></li>{/each}</ul>
-        <p class="gways"><a class="btn" id="write-memory" href="/growers/write?species={slug}">Write from memory</a></p>
+        <p class="gways"><a class="btn" id="write-memory" href="/guides/write?species={slug}">Write from memory</a></p>
       {:else}
         <p class="small">You have no plant of it in your record.</p>
-        <p class="gways"><a class="btn" href="/plants/new?species={encodeURIComponent(speciesName)}{gbifKey != null ? `&key=${gbifKey}` : ''}&then=report">Add it to my plants first</a> <a class="btn" id="write-memory" href="/growers/write?species={slug}">Write from memory</a></p>
+        <p class="gways"><a class="btn" href="/plants/new?species={encodeURIComponent(speciesName)}{gbifKey != null ? `&key=${gbifKey}` : ''}&then=report">Add it to my plants first</a> <a class="btn" id="write-memory" href="/guides/write?species={slug}">Write from memory</a></p>
       {/if}
     </div>
   {/if}
 
   {#if cards === null}
-    <p class="gempty" id="growers-unread">The growers' reports could not be loaded just now. The rest of the page is unaffected. They are asked for again on the next visit.</p>
+    <p class="gempty" id="growers-unread">The growers' guides could not be loaded just now. The rest of the page is unaffected. They are asked for again on the next visit.</p>
   {:else if !list.length && !guide && !own}
-    <div class="gempty" id="growers-none">{#if relatives && relatives.n > 0}<p id="growers-relatives"><b>No report on this species yet.</b> {relatives.n} report{relatives.n === 1 ? '' : 's'} on other <i>{relatives.genus}</i>, each on its own species' page. <a href={relatives.href} class="hit">See them ›</a></p>{:else}<p><b>No reports yet, and no guide covers this species.</b> If you grow it, a report from your own plant's record takes a few minutes. A loss is worth as much as a success.</p>{/if}<p class="small"><a href="/growers" class="hit">How this works ›</a></p></div>
+    <div class="gempty" id="growers-none">{#if relatives && relatives.n > 0}<p id="growers-relatives"><b>No guide to this species yet.</b> {relatives.n} guide{relatives.n === 1 ? '' : 's'} to other <i>{relatives.genus}</i>, each on its own species' page. <a href={relatives.href} class="hit">See them ›</a></p>{:else}<p><b>No guides to this species yet.</b> If you grow it, or grew it, a guide takes a few minutes. One to a plant that died is worth as much as any.</p>{/if}<p class="small"><a href="/growers" class="hit">How this works ›</a></p></div>
   {:else}
     {#if tally.growers < SHOW_FROM}
-      <p class="gcount small" id="growers-count"><b>{n(list.length, 'report')} from {n(tally.growers, 'grower')}.</b> Counts across growers appear here from the third grower.</p>
+      <p class="gcount small" id="growers-count"><b>{n(list.length, 'guide')} from {n(tally.growers, 'grower')}.</b> Counts across growers appear here from the third grower.</p>
     {/if}
     {#if list.length === 1}<p class="small" id="growers-one">One grower's account. Another may do otherwise.</p>{/if}
-    {#if own}<ReportCard report={own.report as Report} grower={own.grower} posted={own.posted} updated={own.updated} rid={own.rid} {temp} own="A first report is read by the editor before it appears. Your later ones appear at once." />{/if}
+    {#if own}<ReportCard report={own.report as Report} grower={own.grower} posted={own.posted} updated={own.updated} rid={own.rid} {temp} own="A first guide is read by the editor before it appears. Your later ones appear at once." />{/if}
     {#if list.length}
       <div class="glisthead">
-        <h3 class="gh3">Reports</h3>
+        <h3 class="gh3">Guides</h3>
         {#if list.length > 3}
-          <div class="seg" role="group" aria-label="Order the reports">
-            <button type="button" class:on={order === 'record'} aria-pressed={order === 'record'} onclick={() => pickOrder('record')}>From records first</button>
+          <div class="seg" role="group" aria-label="Order the guides">
+            <button type="button" class:on={order === 'record'} aria-pressed={order === 'record'} onclick={() => pickOrder('record')}>From logs first</button>
             <button type="button" class:on={order === 'newest'} aria-pressed={order === 'newest'} onclick={() => pickOrder('newest')}>Newest</button>
             <button type="button" class:on={order === 'oldest'} aria-pressed={order === 'oldest'} onclick={() => pickOrder('oldest')}>Oldest</button>
             <button type="button" class:on={order === 'helpful'} aria-pressed={order === 'helpful'} onclick={() => pickOrder('helpful')}>Most helpful</button>
@@ -209,49 +209,49 @@
         {@const why = order === 'nearest' ? nearness(c.report as Report, mine).why.join(' · ') || 'nothing in common with your conditions' : null}
         <div class="rc"><ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} {temp} {why} tally={tallies[c.grower.id] ?? null} /></div>
       {/each}
-      {#if list.length > shown.length || order === 'losses'}<p class="small"><a href={allHref} id="growers-all" class="hit">All {list.length} reports ›</a></p>{/if}
+      {#if list.length > shown.length || order === 'losses'}<p class="small"><a href={allHref} id="growers-all" class="hit">All {list.length} guides ›</a></p>{/if}
     {/if}
 
     {#if tally.growers >= SHOW_FROM}
-      <div class="tiles" id="growers-tiles" role="group" aria-label="Counts across growers' reports">
-        <p class="tileshead small"><span class="pill a">Growers' records</span> <span class="faint" id="growers-tally">{n(tally.reports, 'report')} from {n(tally.growers, 'grower')}, {lostWords}</span></p>
+      <div class="tiles" id="growers-tiles" role="group" aria-label="Counts across growers' guides">
+        <p class="tileshead small"><span class="pill a">Growers' guides</span> <span class="faint" id="growers-tally">{n(tally.reports, 'guide')} from {n(tally.growers, 'grower')}, {lostWords}</span></p>
         {#if anyTile}<div class="tilegrid">
           <!-- Round 187 (65.9): no tie and no value of one report is a headline; Watered and Medium count living plants, the
                lost apart; the coldest nights are listed, each with its setting and linked to its report (round 411);
                under each tile, how many are from records and how many from memory (rule 7). Round 424: only the tiles two
                growers or more give a figure for (`drawn`); the losses are in the line above whoever they are by. -->
-          {#if ts.drawn}<div class="gtile" id="tile-setting"><span class="eyebrow">Setting</span><b>{ts.value ? cap(ts.value as string) : cap(ts.note ?? 'not said')}</b><span class="small faint">{#if ts.value}by {n(ts.leadBy ?? 0, 'grower')}, in {ts.under[0].n} of {tally.reports} reports{#each ts.under.slice(1) as u (u.label)}{' '}· {u.label} {u.n}{/each}{:else}{ts.under.map((u) => `${u.label} ${u.n}`).join(' · ')}{/if}</span><span class="small faint tbasis">{basisLine(ts)}</span></div>{/if}
+          {#if ts.drawn}<div class="gtile" id="tile-setting"><span class="eyebrow">Setting</span><b>{ts.value ? cap(ts.value as string) : cap(ts.note ?? 'not said')}</b><span class="small faint">{#if ts.value}by {n(ts.leadBy ?? 0, 'grower')}, in {ts.under[0].n} of {tally.reports} guides{#each ts.under.slice(1) as u (u.label)}{' '}· {u.label} {u.n}{/each}{:else}{ts.under.map((u) => `${u.label} ${u.n}`).join(' · ')}{/if}</span><span class="small faint tbasis">{basisLine(ts)}</span></div>{/if}
           {#if tm.drawn}<div class="gtile" id="tile-medium"><span class="eyebrow">Medium, living plants</span><b>{cap((tm.value as string | null) ?? tm.note ?? 'not said')}</b><span class="small faint">{tm.value ? `by ${n(tm.leadBy ?? 0, 'grower')}, in ${tm.under[0].n} of ${tm.holding} that recorded one` : tm.under.filter((u) => !u.label.endsWith(' named')).map((u) => `${u.label} ${u.n}`).join(' · ')}{#if topPart}{tm.under.length > 1 ? ' · ' : ''}{topPart.label.replace(' named', '')} named by {topPart.n}{/if}{#if tm.lostApart}{' '}· {tm.lostApart} lost, counted apart{/if}</span><span class="small faint tbasis">{basisLine(tm)}</span></div>{/if}
           {#if tw.drawn}<div class="gtile" id="tile-watered"><span class="eyebrow">Watered, living plants</span><b>{tw.value}</b><span class="small faint">by {n(tw.growers, 'grower')}{#if tw.lostApart}{' '}· {tw.lostApart} lost, counted apart{/if}</span><span class="small faint tbasis">{basisLine(tw)}</span>{#if habitat}<span class="hab">Habitat: {habitat.rain} of rain a year{habitat.high ? ', reads high' : ''}{habitat.fog ? '; fog and dew are not measured' : ''}</span>{/if}</div>{/if}
           {#if tl.drawn}<div class="gtile" id="tile-held"><span class="eyebrow">Longest held</span><b>{cap(ageWords(tl.value as number))}</b><span class="small faint">the longest of {tl.holding}, by {n(tl.growers, 'grower')}</span><span class="small faint tbasis">{basisLine(tl)}</span></div>{/if}
-          {#if tc.drawn}<div class="gtile" id="tile-coldest"><span class="eyebrow">Coldest nights come through</span><ul class="nights">{#each (tc.nights ?? []).slice(0, NIGHTS) as x, i (i)}<li><b>{deg(x.c)}</b> <span class="small faint">{x.detail}{#if x.rid}{' '}· <a href="/growers/report/{x.rid}">its report</a>{/if}</span></li>{/each}</ul>{#if (tc.nights?.length ?? 0) > NIGHTS}<span class="small faint">and {(tc.nights?.length ?? 0) - NIGHTS} more, less cold, in the reports</span>{/if}<span class="small faint">by {n(tc.growers, 'grower')}</span><span class="small faint tbasis">{basisLine(tc)}</span>{#if habitat?.low && habitat.years}<span class="hab">Habitat: record low {habitat.low} in {habitat.years} years</span>{/if}</div>{/if}
+          {#if tc.drawn}<div class="gtile" id="tile-coldest"><span class="eyebrow">Coldest nights come through</span><ul class="nights">{#each (tc.nights ?? []).slice(0, NIGHTS) as x, i (i)}<li><b>{deg(x.c)}</b> <span class="small faint">{x.detail}{#if x.rid}{' '}· <a href="/guides/{x.rid}">its guide</a>{/if}</span></li>{/each}</ul>{#if (tc.nights?.length ?? 0) > NIGHTS}<span class="small faint">and {(tc.nights?.length ?? 0) - NIGHTS} more, less cold, in the guides</span>{/if}<span class="small faint">by {n(tc.growers, 'grower')}</span><span class="small faint tbasis">{basisLine(tc)}</span>{#if habitat?.low && habitat.years}<span class="hab">Habitat: record low {habitat.low} in {habitat.years} years</span>{/if}</div>{/if}
           {#if tile('Lost').drawn}<div class="gtile" id="tile-lost"><span class="eyebrow">Lost</span><b>{losses} of {tally.reports}</b><span class="small faint">by {n(tile('Lost').growers, 'grower')}{tile('Lost').under.length ? ': ' : ''}{tile('Lost').under.map((u) => `${u.label.toLowerCase()} ${u.n}`).join(' · ')}</span></div>{/if}
           {#if tg.value != null}<div class="gtile" id="tile-germination"><span class="eyebrow">Germination</span><b>{tg.extra?.up} of {tg.extra?.sown} up</b><span class="small faint">across {tg.holding} sowings, by {n(tg.growers, 'grower')}{#if tg.extra?.firstMin != null}{' '}· first up at day {tg.extra.firstMin === tg.extra.firstMax ? tg.extra.firstMin : `${tg.extra.firstMin} to ${tg.extra.firstMax}`}{/if}</span><span class="small faint tbasis">{basisLine(tg)}</span></div>{/if}
           {#if tf.value != null}<div class="gtile" id="tile-flowered"><span class="eyebrow">First flowered, from seed</span><b>At {tf.value}</b><span class="small faint">by {n(tf.growers, 'grower')}</span><span class="small faint tbasis">{basisLine(tf)}</span></div>{/if}
         </div>
         <!-- Two facts side by side, and no line drawn between them (rules 3 and 7). -->
         <p class="small tilesfoot" id="growers-beside">Counts of what growers posted, each shown only where two growers or more recorded it{habitat ? ", set beside the habitat's figures. Neither changes the other." : '.'}{#if habitat?.read}{' '}<span id="growers-read">The habitat's figures: {habitat.read}.</span>{/if}</p>
-        {:else}<p class="small tilesfoot" id="growers-no-figure">No figure is given by two growers yet, so none is counted here. What each grower gives is in their report.</p>{/if}
+        {:else}<p class="small tilesfoot" id="growers-no-figure">No figure is given by two growers yet, so none is counted here. What each grower gives is in their guide.</p>{/if}
       </div>
     {/if}
 
     <div class="gside">
       <div class="gcard" id="growers-guide">
-        <span class="pill">Guide</span>
+        <span class="pill">Longer guide</span>
         {#if guide}
           <h3 class="gh3"><a href="/guides/{guide.name}">{guide.title}</a></h3>
           <p class="small muted">By {guide.by} · {settingWords(guide.setting)} · {guide.years} year{guide.years === 1 ? '' : 's'} growing it · {guide.updated ?? guide.written}</p>
           <p class="small"><a href="/guides/{guide.name}" class="hit">Read the guide ›</a></p>
         {:else}
-          <h3 class="gh3">Signed guide</h3>
-          <p class="small"><b>None covers this species.</b> A guide is a longer account of one species, or of a group grown alike, written and signed by a named grower.</p>
+          <h3 class="gh3">Longer guides</h3>
+          <p class="small"><b>None covers this species.</b> A longer guide is about one species, or a group grown alike, by a named grower, and the editor adds it.</p>
           <p class="small"><a href="/guides" class="hit">All guides ›</a></p>
         {/if}
       </div>
       <div class="gcard" id="growers-how">
         <span class="pill">How this works</span>
         <h3 class="gh3">What appears here, and what does not</h3>
-        <p class="small">Reports and guides only. A grower's first report is read by the editor before it appears. Nobody tests what a report says. There are no comments: a grower who sees it differently writes their own.</p>
+        <p class="small">Guides only. A grower's first guide is read by the editor before it appears. Nobody tests what a guide says. There are no comments: a grower who sees it differently writes their own.</p>
         <p class="small"><a href="/growers" class="hit">The rules in full ›</a></p>
       </div>
     </div>

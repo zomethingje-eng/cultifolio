@@ -1435,7 +1435,7 @@
             {#if a.status !== 'dead'}<button role="menuitem" type="button" id="menu-move" onclick={() => { closeCardMenu(); moveTo = a.locationId ?? null; moving = true; }}>Move…</button>{/if}
             <a role="menuitem" href="/labels?acc={a.id}" onclick={() => closeCardMenu()}>Label</a>
             <!-- Round 142 (GROWERS 38): a grower's report from this plant's record; after a death, a loss report. -->
-            <a role="menuitem" id="menu-report" href="/plants/{encodeURIComponent(a.id)}/report{a.status === 'dead' ? '?kind=loss' : ''}" onclick={() => closeCardMenu()}>{a.status === 'dead' ? 'Write up what happened' : "Write a grower's report"}</a>
+            <a role="menuitem" id="menu-report" href="/plants/{encodeURIComponent(a.id)}/report{a.status === 'dead' ? '?kind=loss' : ''}" onclick={() => closeCardMenu()}>{a.status === 'dead' ? 'Write up what happened' : "Write a guide"}</a>
             {#if a.status === 'growing'}<hr role="separator" />
             <a role="menuitem" href="/propagation/new?parent={a.id}" onclick={() => closeCardMenu()}>Propagate</a>
             <button role="menuitem" type="button" onclick={() => { closeCardMenu(); openSplit(); }}>Split off an item…</button>

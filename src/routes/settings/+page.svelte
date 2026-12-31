@@ -488,14 +488,14 @@
 <h2 class="sec" id="data">Your data</h2>
 <div class="cult">
   <div class="body">
-    <p class="small" style="margin: 0 0 10px">Your collection stays in this browser unless you turn on sync{#if sync.configured}; it is on, so it is also in an encrypted vault only your key opens{/if}. The server keeps short-lived rate counters by internet address. With sync on it keeps your encrypted vault, whose sizes and timing it can see and whose contents it cannot (<a href="/about/formats#sync">what the server can see</a>). If you post a report, press Helpful, or send a flag or a problem, it keeps that too (<a href="/about/privacy">Privacy</a>). There are no accounts and no analytics.</p>
+    <p class="small" style="margin: 0 0 10px">Your collection stays in this browser unless you turn on sync{#if sync.configured}; it is on, so it is also in an encrypted vault only your key opens{/if}. The server keeps short-lived rate counters by internet address. With sync on it keeps your encrypted vault, whose sizes and timing it can see and whose contents it cannot (<a href="/about/formats#sync">what the server can see</a>). If you post a guide, press Helpful, or send a flag or a problem, it keeps that too (<a href="/about/privacy">Privacy</a>). There are no accounts and no analytics.</p>
     <div class="row">
       <a class="btn" href="/backup">Back up or restore</a>
       <a class="btn" href="/sync">Sync between devices</a>
       <a class="btn" href="/about/formats">The file formats</a>
       <a class="btn" href="/about/privacy">What the site knows about you</a>
       <DeskLine link />
-      {#if collection.grower?.key}<a class="btn" href="/growers/mine" id="settings-my-reports">My reports</a>{/if}
+      {#if collection.grower?.key}<a class="btn" href="/growers/mine" id="settings-my-reports">My guides</a>{/if}
       <InstallButton cls="btn" />
     </div>
     <!-- Round 177 (70.11): where the collection is saved, what the site uses of the browser's allowance, and what the browser says of keeping it. -->

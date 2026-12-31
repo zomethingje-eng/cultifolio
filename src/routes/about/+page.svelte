@@ -39,7 +39,7 @@
     <p class="owner">Made by JF, who grows cacti, succulents and rare bulbs and got tired of care advice that never said where it came from. So every figure here says where it came from. Built with Claude; it writes nothing about any one species.</p>
     <!-- The owner's aim for the site, in his direction of 2 December 2026: one reference, one's own collection, and what growers
          share, each kept as itself (rule 7). His to edit. -->
-    <p class="aim" id="aim">Cultifolio is built to be where a grower looks first for a species: everything the public record holds about it in the wild, its range, its habitat's climate month by month, its photographs and its literature, with every figure's source and the day it was read. Beside the reference sits your own collection: your plants, their spaces and their care, each set against its species' habitat, and kept on your device unless you sync it, encrypted with a key only you hold. And growers share how they grow. Each report is signed and dated, and shown beside the habitat's figures, never merged into them, so what one grower learns can help the next.</p>
+    <p class="aim" id="aim">Cultifolio is built to be where a grower looks first for a species: everything the public record holds about it in the wild, its range, its habitat's climate month by month, its photographs and its literature, with every figure's source and the day it was read. Beside the reference sits your own collection: your plants, their spaces and their care, each set against its species' habitat, and kept on your device unless you sync it, encrypted with a key only you hold. And growers share how they grow. Each guide is signed and dated, and shown beside the habitat's figures, never merged into them, so what one grower learns can help the next.</p>
   </section>
 
   <section aria-labelledby="what">
@@ -52,7 +52,7 @@
   <!-- Round 196 (the review hand-off's 72, decision 11): what the reference is not, read against the code and the corpus (rule 5). -->
   <section aria-labelledby="not">
     <h2 id="not">What this is not</h2>
-    <p>The habitat figures are not care advice. They describe where a species is recorded growing wild, month by month; how a plant is kept at home is the grower's judgment, and each grower's report is one grower's account.</p>
+    <p>The habitat figures are not care advice. They describe where a species is recorded growing wild, month by month; how a plant is kept at home is the grower's judgment, and each guide is one grower's experience.</p>
     <Coverage as="sentence" />
     <p>Not measured: the soil and how it drains, the shade and shelter a plant grows in, fog and dew, and the small climate of a crevice or a slope inside a grid cell. The figures are of the habitat, not of how a plant does in cultivation.</p>
     <p>To report an error, use "Report a problem with this page" on the species page, beside "Cite this page", or mail <a href={CONTACT_HREF}>{CONTACT}</a>. What was wrong, and whose error it was, is listed on <a href="/about/corrections">Corrections</a>.</p>
@@ -63,7 +63,7 @@
     <ul id="will-not-list">
       <li>No care text written by a program, and no computed watering schedule.</li>
       <li>No identifying a plant from a photograph.</li>
-      <li>No comments. Helpful counts readers who found a report useful; it is never the default order and makes no one an expert.</li>
+      <li>No comments. Helpful counts readers who found a guide useful; it is never the default order and makes no one an expert.</li>
       <li>No rankings of growers.</li>
       <li>No accounts.</li>
       <li>No marketplace, and no affiliate links.</li>
@@ -95,7 +95,7 @@
   <section aria-labelledby="pays">
     <h2 id="pays">Who pays, and if this site closes</h2>
     <p>The owner pays the running costs. There is no advertising and nothing is sold.</p>
-    <p id="closes">If the site closes, what it holds is not lost with it. The code is open (<a href="#source">the source</a>), so anyone may run it. While it runs, the index and every species page's file can be downloaded (<a href="/about/data">the data</a>){#if GBIF_DERIVED_DOI}, and the GBIF records the pages read are registered with GBIF as a derived dataset, <a href="https://doi.org/{GBIF_DERIVED_DOI}" rel="noopener">{GBIF_DERIVED_DOI}</a>{/if}. A copy of the reference as built on 24 December 2026 is deposited in Zenodo as <a href="https://doi.org/{DEPOSIT.doi}" rel="noopener">{DEPOSIT.doi}</a>. Growers' reports are licensed CC BY 4.0, so anyone may rehost them with credit. Your own plants are on your device and in your backups, in a format <a href="/about/formats">set out in full</a>.</p>
+    <p id="closes">If the site closes, what it holds is not lost with it. The code is open (<a href="#source">the source</a>), so anyone may run it. While it runs, the index and every species page's file can be downloaded (<a href="/about/data">the data</a>){#if GBIF_DERIVED_DOI}, and the GBIF records the pages read are registered with GBIF as a derived dataset, <a href="https://doi.org/{GBIF_DERIVED_DOI}" rel="noopener">{GBIF_DERIVED_DOI}</a>{/if}. A copy of the reference as built on 24 December 2026 is deposited in Zenodo as <a href="https://doi.org/{DEPOSIT.doi}" rel="noopener">{DEPOSIT.doi}</a>. Growers' guides are licensed CC BY 4.0, so anyone may rehost them with credit. Your own plants are on your device and in your backups, in a format <a href="/about/formats">set out in full</a>.</p>
   </section>
 
   <section aria-labelledby="contact">

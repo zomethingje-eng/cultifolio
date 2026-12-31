@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The species a report from memory is on (round 424; the fourth outside review): the site search's own answer, as you
+   * The species a guide from memory is to (round 424; the fourth outside review): the site search's own answer, as you
    * type, everyday names and older names too ("jade plant", "christmas cactus"), each row the way to that plant's form.
    * The box took a page's botanical name alone, and told anyone who typed "jade plant" that no species page has the name,
    * which was untrue.
@@ -26,7 +26,7 @@
 
   type Hit = SearchFound[number];
   const ROWS = 6;
-  const href = (h: Hit) => `/growers/write?species=${encodeURIComponent(h.slug)}`;
+  const href = (h: Hit) => `/guides/write?species=${encodeURIComponent(h.slug)}`;
   const fold = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/×/g, ' ').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
   let q = $state('');
@@ -72,7 +72,7 @@
     active = -1;
     if (!text.trim()) { hits = null; note = null; none = false; busy = false; waiting = null; answered = null; return; }
     if (!collection.ready && !collection.failed) { waiting = text; busy = true; return; }
-    if (plantNumberShaped(text, collection.ready ? collection.scheme : null)) { hits = null; none = false; note = 'Not searched: it is shaped like one of your plant numbers, which stay on this device. A report from memory starts from a plant’s name.'; busy = false; answered = text; return; }
+    if (plantNumberShaped(text, collection.ready ? collection.scheme : null)) { hits = null; none = false; note = 'Not searched: it is shaped like one of your plant numbers, which stay on this device. A guide from memory starts from a plant’s name.'; busy = false; answered = text; return; }
     busy = true;
     timer = setTimeout(async () => {
       const s = await searchCatalogue(text, ROWS);

@@ -39,9 +39,9 @@
 {#if open && !answered}
   <section class="lossoffer" id="loss-offer" aria-labelledby="loss-offer-h">
     <p class="small recorded">Recorded: {recorded}.</p>
-    <span class="pill b">Loss report</span>
-    <h2 class="lh" id="loss-offer-h" tabindex="-1">{hadGrowing ? 'Your report says it was growing. Write up what happened?' : 'Write up what happened?'}</h2>
-    <p class="small">{hadGrowing ? 'The report you posted stays as written; this one goes beside it.' : 'What killed a plant is the hardest knowledge to find. Yours would sit on the species page.'}</p>
+    <span class="pill b">A guide</span>
+    <h2 class="lh" id="loss-offer-h" tabindex="-1">{hadGrowing ? 'Your guide says it was growing. Write up what happened?' : 'Write up what happened?'}</h2>
+    <p class="small">{hadGrowing ? 'The guide you posted stays as written; this one goes beside it, on the species page.' : 'What killed a plant is hard to find written down. Your guide would stand on the species page with the others.'}</p>
     <div class="lbtns"><a class="btn pri" id="loss-write" {href}>Write it up</a><button class="btn" type="button" id="loss-not-now" onclick={notNow}>Not now</button></div>
     <p class="faint small">Asked once. It stays in this {href.startsWith('/propagation') ? "batch's page" : "plant's menu"} if you change your mind.</p>
   </section>

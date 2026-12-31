@@ -19,28 +19,28 @@
   const since = $derived(data.g.grower.first ? `${MON[Number(data.g.grower.first.slice(5, 7)) - 1]} ${data.g.grower.first.slice(0, 4)}` : null);
 </script>
 
-<SiteHead title={`${data.g.grower.name}, a grower`} path="/growers/{page.params.gid}" description={`${data.g.grower.name}'s reports and guides on Cultifolio, each signed and dated with its basis. A grower's words are their own.`} />
-<PageHead title={data.g.grower.name} sub={[latest ? settingWords(latest.setting) : '', latest ? `${latest.hemisphere}ern hemisphere` : '', latest?.climate?.koppen ?? '', since ? `reporting since ${since}` : ''].filter(Boolean).join(' · ')} />
-{#if data.g.grower.recognised}<p class="small" id="recognised"><span class="pill">Known to the editor</span> Marked by the editor on {data.g.grower.recognised}: a grower the editor knows. It is not a count, and no judgment of what a report says.</p>{/if}
+<SiteHead title={`${data.g.grower.name}, a grower`} path="/growers/{page.params.gid}" description={`${data.g.grower.name}'s guides on Cultifolio, each signed and dated with its basis. A grower's words are their own.`} />
+<PageHead title={data.g.grower.name} sub={[latest ? settingWords(latest.setting) : '', latest ? `${latest.hemisphere}ern hemisphere` : '', latest?.climate?.koppen ?? '', since ? `posting since ${since}` : ''].filter(Boolean).join(' · ')} />
+{#if data.g.grower.recognised}<p class="small" id="recognised"><span class="pill">Known to the editor</span> Marked by the editor on {data.g.grower.recognised}: a grower the editor knows. It is not a count, and no judgment of what a guide says.</p>{/if}
 
 <dl class="gcounts" id="grower-counts">
-  <div><dt>Reports</dt><dd>{data.g.counts.reports}</dd></div>
-  <div><dt>From their own records</dt><dd>{data.g.counts.fromRecord} of {data.g.counts.reports}</dd></div>
-  <div><dt>Longest record</dt><dd>{data.g.counts.longest != null ? ageWords(data.g.counts.longest) : 'none from a record'}</dd></div>
-  <div><dt>Loss reports</dt><dd>{data.g.counts.losses}</dd></div>
+  <div><dt>Guides</dt><dd>{data.g.counts.reports}</dd></div>
+  <div><dt>From their own logs</dt><dd>{data.g.counts.fromRecord} of {data.g.counts.reports}</dd></div>
+  <div><dt>Longest log</dt><dd>{data.g.counts.longest != null ? ageWords(data.g.counts.longest) : 'none from a log'}</dd></div>
+  <div><dt>To plants that died</dt><dd>{data.g.counts.losses}</dd></div>
   <div><dt>Marked helpful</dt><dd id="grower-helpful">{data.tally.total.toLocaleString('en-GB')}{#if data.tally.total}<span class="sub">{' '}by {data.tally.readers.toLocaleString('en-GB')} reader{data.tally.readers === 1 ? '' : 's'}</span>{/if}</dd></div>
 </dl>
-<p class="faint small">These are counts of what this grower has posted, and how often readers marked it helpful, on reports and guides. A mark says a reader found it useful, not that it is right. The site does not rank growers or call anyone an expert.</p>
+<p class="faint small">These are counts of what this grower has posted, and how often readers marked it helpful, on every guide of theirs. A mark says a reader found it useful, not that it is right. The site does not rank growers or call anyone an expert.</p>
 {#if data.g.cards.length + data.guides.length > 1}<SortLinks current={data.sort} />{/if}
 
 {#if data.guides.length}
-  <h2 class="sec" id="their-guides">Guides</h2>
+  <h2 class="sec" id="their-guides">Longer guides</h2>
   <ul>{#each data.guides as x (x.name)}<li><a href="/guides/{x.name}">{x.title}</a> <span class="faint small">· {x.written}{x.helpful ? ` · Helpful · ${x.helpful}` : ''}</span></li>{/each}</ul>
 {/if}
-<h2 class="sec" id="their-reports">Reports</h2>
+<h2 class="sec" id="their-reports">Guides</h2>
 {#each data.g.cards as c (c.rid)}
   <ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} temp={t} />
-{:else}<p class="empty">No live report.</p>{/each}
+{:else}<p class="empty">No live guide.</p>{/each}
 
 <style>
   .gcounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 10px; margin: 12px 0 6px; }

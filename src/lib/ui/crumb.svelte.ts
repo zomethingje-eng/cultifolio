@@ -44,17 +44,16 @@ export const FIXED_TRAIL_ROUTES = Object.keys(TRAILS);
 export function routeCrumb(id: string | null, params: Record<string, string>, url: URL): { parts: CrumbPart[]; held: boolean } {
   if (id && TRAILS[id]) return { parts: TRAILS[id], held: false };
   // The query only where the trail needs it: a prerendered page (the about pages, changes) may not read it at all.
-  const loss = () => url.searchParams.get('kind') === 'loss';
   const enc = encodeURIComponent;
   switch (id) {
     case '/plants/[acc]':
       return { parts: [{ label: 'My plants', href: '/plants' }, { label: '' }], held: true };
     case '/plants/[acc]/report':
-      return { parts: [{ label: 'My plants', href: '/plants' }, { label: '', href: `/plants/${enc(params.acc)}` }, { label: loss() ? 'Loss report' : 'Report' }], held: true };
+      return { parts: [{ label: 'My plants', href: '/plants' }, { label: '', href: `/plants/${enc(params.acc)}` }, { label: 'Guide' }], held: true };
     case '/propagation/[id]':
       return { parts: [{ label: 'Propagation', href: '/propagation' }, { label: '' }], held: true };
     case '/propagation/[id]/report':
-      return { parts: [{ label: 'Propagation', href: '/propagation' }, { label: '', href: `/propagation/${enc(params.id)}` }, { label: loss() ? 'Loss report' : 'Report' }], held: true };
+      return { parts: [{ label: 'Propagation', href: '/propagation' }, { label: '', href: `/propagation/${enc(params.id)}` }, { label: 'Guide' }], held: true };
     case '/places/[id]':
       return { parts: [{ label: 'Spaces', href: '/places' }, { label: '' }], held: true };
     case '/plants/round': {

@@ -909,7 +909,7 @@
   function growersLine(cards: Array<{ report: unknown }>): string | null {
     if (!cards.length) return null;
     const settings = [...new Set(cards.map((c) => settingWords(String((c.report as { setting?: string }).setting ?? ''))).filter(Boolean))];
-    return `${cards.length} report${cards.length === 1 ? '' : 's'}${settings.length ? ` · ${settings.join(' · ')}` : ''}`;
+    return `${cards.length} guide${cards.length === 1 ? '' : 's'}${settings.length ? ` · ${settings.join(' · ')}` : ''}`;
   }
   // Round 265 (item 7): the record's card. The records in the facts' own words, the sources that answered as the record
   // lists them (RecordParts' "Where each figure comes from"), and whether the editor's desk takes a problem.
@@ -1072,7 +1072,7 @@
   {#snippet addOne()}<a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}><span class="addw"><span>{collection.ready && mine.length ? 'Add another' : 'Add to my plants'}</span></span></a>{/snippet}
   {#snippet sow(cls: string)}{@const to = `/propagation/new?${addQuery}${data.spore ? '&method=spore' : ''}`}<a class={cls} href={to} onclick={(e) => addLeavesExample(e, to)}>{data.spore ? 'Sow spores' : 'Sow seed'}</a><!-- leads out of the example first (round sixty-nine; triage-68 X7; S-C4) -->{/snippet}
   <!-- What the site is: at the top on a wide screen's first visit, at the head of Cultivation on a phone (round 450). -->
-  {#snippet whatItIs(id: string)}<p>Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own. What growers did belongs in {#if data.growers}<a href="#s-growers" id={id} onclick={(e) => goTab(e, 's-growers')}>their own reports</a>{:else}<a href="/growers">their own reports</a>{/if}, each signed.</p>{/snippet}
+  {#snippet whatItIs(id: string)}<p>Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own. What growers did belongs in {#if data.growers}<a href="#s-growers" id={id} onclick={(e) => goTab(e, 's-growers')}>their own guides</a>{:else}<a href="/growers">their own guides</a>{/if}, each signed.</p>{/snippet}
   {#snippet verbs(sowFirst: boolean)}
     <span class="acts2">
       {#if sowFirst}{@render sow('btn')}{/if}
@@ -1110,7 +1110,7 @@
   <div class="idcard" class:nophoto={!hero}>
     <div class="who">
       <!-- The trail of the reference: the family, the genus, and where the species stands in the genus's row. -->
-      <div class="crumbrow"><div class="viewsw" role="group" aria-label="How much of the page is open"><button type="button" class="vbrief" aria-pressed={!full} onclick={() => setView(false)}>Brief</button><button type="button" class="vfull" aria-pressed={full} onclick={() => setView(true)}>Full</button></div><p class="spcrumb plain"><span class="trail">{#if d.name.family}<a href="/family/{slugify(d.name.family)}">{d.name.family}</a>{' › '}{/if}{#if genusPage}<a href="/genus/{genusSlug}">{#if data.genusAt}<span class="cnt">{data.genusAt.of.toLocaleString('en-GB')} species in{' '}</span>{/if}<i>{genusName}</i></a>{:else}<i>{genusName}</i>{/if}</span>{#if !collection.ready}<span class="yougrow1 hint" aria-hidden="true"><span>You grow 1</span>{' · '}<span class="accno">2026-0001</span>{' '}›</span>{/if}{#if collection.ready && mine.length}<!-- Round 186 (the review hand-off's 71.5): a species the reader grows says so on its first screen, drawn on the device once the collection opens, in a line that is there for every visitor. --><span class="yougrow1" id="you-grow"><a href="#s-cultivation">You grow {mine.length}</a>{#each mine.slice(0, 3) as a (a.id)}{' · '}<a class="accno" href={plantHref(a)} title={a.status !== 'growing' ? a.status : 'yours'}>{accNo(a)}</a>{/each}{#if mine.length > 3}<span class="more">{' '}+{mine.length - 3}</span>{/if}{' '}›</span>{/if}{#if gReports || gGuide}<a class="gchip hit" id="growers-chip" href="#s-growers">{#if gReports}<span class="gl">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"}</span><span class="gs">{gReports} report{gReports === 1 ? '' : 's'}</span>{/if}{#if gReports && gGuide}{' · '}{/if}{#if gGuide}1 guide{/if} ›</a>{/if}</p></div>
+      <div class="crumbrow"><div class="viewsw" role="group" aria-label="How much of the page is open"><button type="button" class="vbrief" aria-pressed={!full} onclick={() => setView(false)}>Brief</button><button type="button" class="vfull" aria-pressed={full} onclick={() => setView(true)}>Full</button></div><p class="spcrumb plain"><span class="trail">{#if d.name.family}<a href="/family/{slugify(d.name.family)}">{d.name.family}</a>{' › '}{/if}{#if genusPage}<a href="/genus/{genusSlug}">{#if data.genusAt}<span class="cnt">{data.genusAt.of.toLocaleString('en-GB')} species in{' '}</span>{/if}<i>{genusName}</i></a>{:else}<i>{genusName}</i>{/if}</span>{#if !collection.ready}<span class="yougrow1 hint" aria-hidden="true"><span>You grow 1</span>{' · '}<span class="accno">2026-0001</span>{' '}›</span>{/if}{#if collection.ready && mine.length}<!-- Round 186 (the review hand-off's 71.5): a species the reader grows says so on its first screen, drawn on the device once the collection opens, in a line that is there for every visitor. --><span class="yougrow1" id="you-grow"><a href="#s-cultivation">You grow {mine.length}</a>{#each mine.slice(0, 3) as a (a.id)}{' · '}<a class="accno" href={plantHref(a)} title={a.status !== 'growing' ? a.status : 'yours'}>{accNo(a)}</a>{/each}{#if mine.length > 3}<span class="more">{' '}+{mine.length - 3}</span>{/if}{' '}›</span>{/if}{#if gReports || gGuide}<a class="gchip hit" id="growers-chip" href="#s-growers">{#if gReports}<span class="gl">{gReports} {gReports === 1 ? "grower's guide" : "growers' guides"}</span><span class="gs">{gReports} guide{gReports === 1 ? '' : 's'}</span>{/if}{#if gReports && gGuide}{' · '}{/if}{#if gGuide}1 guide{/if} ›</a>{/if}</p></div>
       <h1 class="sci"><SpeciesName name={d.name.scientific} authorship={d.name.authorship} /></h1>
       <!-- Up to three common names, a middle dot between them; the rest a tap away (round 156). -->
       {#if common.length || d.name.status !== 'accepted'}<p class="vern">
@@ -1191,7 +1191,7 @@
     {#if d.key && data.growers}{@const gn = data.growers.cards?.length ?? 0}
       <!-- Round 358 (4.7): what growers have written of this plant, in one card before the verbs; the section is below. -->
       <!-- Round 379 (Design's reply 14, 3): with nothing written yet, one line on a phone. What is written comes with the page, so neither turns into the other as it opens. -->
-      <div class="gcard" class:none={data.growers.cards !== null && !gn && !data.growers.guide} id="growers-card"><div><h2 class="gch">From growers</h2><p>{#if data.growers.cards === null}The reports could not be loaded.{:else if gn}{gn === 1 ? '1 report on this plant.' : `${gn} reports on this plant.`}{:else if data.growers.guide}A grower's guide, and no report yet.{:else if data.growers.relatives}{@const rel = data.growers.relatives}<span class="gwide">None on this plant yet.{' '}</span><span class="gslim">:{' '}</span><a href={rel.href} id="growers-card-genus">{`${rel.n} ${rel.n === 1 ? 'report' : 'reports'} on other ${rel.genus} ›`}</a><span class="gslim">.{' '}</span>{:else}<span class="gwide">Reports are just opening. None for this plant yet.</span>{/if}</p>{#if data.growers.lines.length}<!-- Round 411: what the first three say, worked out by the server; it said only that they are signed and dated. --><ul class="gthree">{#each data.growers.lines as l (l.rid)}<li><a href="/growers/report/{l.rid}">{#if l.opening}<b>“{l.opening}”</b>{' '}{/if}<span class="gwho">{l.what}</span></a></li>{/each}</ul>{/if}</div>{#if gn || data.growers.guide}<a class="btn" href="#s-growers">Read {gn === 1 && !data.growers.guide ? 'it' : 'them'}</a>{:else if data.growers.cards !== null}<a class="btn" href="/growers/write?species={d.slug}">Write the first</a>{/if}</div>
+      <div class="gcard" class:none={data.growers.cards !== null && !gn && !data.growers.guide} id="growers-card"><div><h2 class="gch">From growers</h2><p>{#if data.growers.cards === null}The guides could not be loaded.{:else if gn}{gn === 1 ? '1 guide to this plant.' : `${gn} guides to this plant.`}{:else if data.growers.guide}A longer guide covers it.{:else if data.growers.relatives}{@const rel = data.growers.relatives}<span class="gwide">None to this plant yet.{' '}</span><span class="gslim">:{' '}</span><a href={rel.href} id="growers-card-genus">{`${rel.n} ${rel.n === 1 ? 'guide' : 'guides'} to other ${rel.genus} ›`}</a><span class="gslim">.{' '}</span>{:else}<span class="gwide">Guides are just opening. None to this plant yet.</span>{/if}</p>{#if data.growers.lines.length}<!-- Round 411: what the first three say, worked out by the server; it said only that they are signed and dated. --><ul class="gthree">{#each data.growers.lines as l (l.rid)}<li><a href="/guides/{l.rid}">{#if l.opening}<b>“{l.opening}”</b>{' '}{/if}<span class="gwho">{l.what}</span></a></li>{/each}</ul>{/if}</div>{#if gn || data.growers.guide}<a class="btn" href="#s-growers">Read {gn === 1 && !data.growers.guide ? 'it' : 'them'}</a>{:else if data.growers.cards !== null}<a class="btn" href="/guides/write?species={d.slug}">Write the first</a>{/if}</div>
     {/if}
     <!-- The one filled button, the reader's own plants beside it, and the other verbs as quiet links (round fifty, 3; round 156). -->
     <div class="acts">
@@ -1541,7 +1541,7 @@
     {#if sheetCards.length || sheet.arch}
       <!-- One account of the method per section, closed: the grey "by rule" lines under every block are gone (round sixty; visitor 2). -->
       <p class="onphone cultgrow" id="cult-sow">{@render sow('btn')}</p>
-      {#if gReports}<p class="cultgrow" id="cultivation-growers"><a href="#s-growers" class="hit">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"} on what they do ›</a></p>{/if}
+      {#if gReports}<p class="cultgrow" id="cultivation-growers"><a href="#s-growers" class="hit">{gReports} {gReports === 1 ? "grower's guide" : "growers' guides"} on what they do ›</a></p>{/if}
       <details class="why howmade">
         <summary>How this section is made</summary>
         <div class="whybody">
@@ -1569,9 +1569,9 @@
          were read: "could not be loaded" is not "none"), none on the genus, and nothing of the reader's own (FromGrowers'
          holds: their waiting report, a plant of it). Since round 265 a phone hid all of that under the line. -->
     {@const quiet = !data.growers.guide && !gc.length && data.growers.cards !== null && !(data.growers.relatives?.n) && !growHolds}
-    {#if quiet}<p class="quietline" id="growers-quiet">From growers · no guide or report yet · <a href="/growers/write?species={d.slug}">Write the first</a></p>{/if}
+    {#if quiet}<p class="quietline" id="growers-quiet">From growers · no guide yet · <a href="/guides/write?species={d.slug}">Write the first</a></p>{/if}
     <div class="gfold" class:quiet>
-      <Fold row id="s-growers" line={data.growers.guide ? null : gc.length ? growersLine(gc) : 'no guide or report yet'}>{#snippet heading()}From growers{/snippet}
+      <Fold row id="s-growers" line={data.growers.guide ? null : gc.length ? growersLine(gc) : 'no guide yet'}>{#snippet heading()}From growers{/snippet}
         <FromGrowers heading={false} cards={data.growers.cards} guide={data.growers.guide} speciesKey={d.key} speciesName={d.name.scientific} gbifKey={d.ids.gbif ?? null} slug={d.slug} temp={(c) => temp(c, u, 1)} tallies={data.growers.tallies ?? {}} habitat={growHabitat} relatives={data.growers.relatives ?? null} bind:holds={growHolds} />
       </Fold>
       {#if data.growers.guide}{@const g = data.growers.guide}
@@ -1581,7 +1581,7 @@
           <p class="small muted">By {g.by} · {g.updated ?? g.written}</p>
           {#if g.opening}<p class="gopening">{g.opening}</p>{/if}
           <p class="small"><a href="/guides/{g.name}" class="hit">Read the guide ›</a></p>
-          <p class="small muted gcount">{gc.length ? `${gc.length} report${gc.length === 1 ? '' : 's'} from growers, in the section` : 'No report from a grower yet'}</p>
+          <p class="small muted gcount">{gc.length ? `${gc.length} guide${gc.length === 1 ? '' : 's'} posted by growers, in the section` : 'None posted by a grower yet'}</p>
         </div>
       {/if}
     </div>

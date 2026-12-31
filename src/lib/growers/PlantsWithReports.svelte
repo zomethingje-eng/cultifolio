@@ -11,7 +11,7 @@
 
 <ul class="plants">
   {#each plants as p (p.key)}
-    <li><a href="/growers/reports?species={p.key}"><span class="nm">{#if p.common}<b>{p.common}</b>{' '}{/if}<SpeciesName name={p.name} /></span> <span class="n">{p.n}{p.n === 1 ? ' report' : ' reports'}</span></a></li>
+    <li><a href="/guides?species={p.key}"><span class="nm">{#if p.common}<b>{p.common}</b>{' '}{/if}<SpeciesName name={p.name} /></span> <span class="n">{p.n}{p.n === 1 ? ' guide' : ' guides'}</span></a></li>
   {/each}
 </ul>
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * "Report a problem" on a grower's report (round 141; GROWERS round 35 c): a reason from the list, "other" with 60
+   * "Report a problem" on a grower's guide (round 141; GROWERS round 35 c): a reason from the list, "other" with 60
    * characters. It goes to the editor's desk. A grower with an accepted report flags with their key, and three such flags
    * hide a report until the editor looks; anyone else's reach the desk and hide nothing.
    */
@@ -28,9 +28,9 @@
 
 <div class="problem" id="report-problem">
   {#if sent}
-    <p class="small" role="status">Sent to the editor, who reads it against the report. Thank you.</p>
+    <p class="small" role="status">Sent to the editor, who reads it against the guide. Thank you.</p>
   {:else if !open}
-    <button class="linkish small" type="button" onclick={() => (open = true)}>Report a problem with this report</button>
+    <button class="linkish small" type="button" onclick={() => (open = true)}>Report a problem with this guide</button>
   {:else}
     <form onsubmit={send} class="pform">
       <fieldset><legend class="eyebrow">What is wrong</legend>

@@ -1,10 +1,10 @@
 /**
- * The plants that have a report, for /growers and /growers/reports (round 436). Counted from the registry's list, which
+ * The plants that have a report, for /growers and /guides (round 436). Counted from the registry's list, which
  * both pages read already; the names are the reference's own. Pure, so the rule is tested apart from the pages.
  */
 export type PlantRow = { key: string; name: string; common: string | null; n: number };
 
-/** How many plants /growers names, and /growers/reports: a name is one small file of the reference to read. */
+/** How many plants /growers names, and /guides: a name is one small file of the reference to read. */
 export const PLANTS_FRONT = 12, PLANTS_ALL = 60;
 
 /** The plants of these reports with how many each has, the one with the latest report first (the list comes newest first). */

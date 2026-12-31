@@ -112,11 +112,11 @@
   <h2 id="g-growers">Growers</h2>
   <dl class="gloss">
     <dt>The editor</dt><dd>The site's owner, reading what waits before it appears.</dd>
-    <dt>From growers</dt><dd>A species page's section of growers' reports and guides, kept apart from the habitat's figures.</dd>
-    <dt>Grower's report</dt><dd>One grower's account of one plant or batch, from their record or from memory; a loss report is of a plant that died.</dd>
-    <dt>Guide</dt><dd>A longer signed account of one species, or a group grown alike, by a named grower.</dd>
-    <dt>Helpful</dt><dd>The one mark a reader can give a report: a count of presses, with no opposite.</dd>
-    <dt>Known to the editor</dt><dd>A mark on a grower the editor knows. It is not a count, and no judgment of what a report says.</dd>
+    <dt>From growers</dt><dd>A species page's section of guides by growers, kept apart from the habitat's figures.</dd>
+    <dt>Guide</dt><dd>One grower's experience of growing a plant, signed and dated, with their tips, from the plant's log or from memory. A longer guide is about one species, or a group grown alike, and the editor adds it.</dd>
+    <dt>Your log</dt><dd>A plant's dated lines, kept on your device: waterings, repottings, flowers. Nothing in it is posted unless you put it in a guide.</dd>
+    <dt>Helpful</dt><dd>The one mark a reader can give a guide: a count of presses, with no opposite.</dd>
+    <dt>Known to the editor</dt><dd>A mark on a grower the editor knows. It is not a count, and no judgment of what a guide says.</dd>
     <dt>Medium</dt><dd>What a plant grows in. Its mineral share is how much of it, by volume, is mineral: all, most, half, some or none.</dd>
   </dl>
   </section>

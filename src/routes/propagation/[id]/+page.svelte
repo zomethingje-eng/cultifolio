@@ -643,7 +643,7 @@
   <PlantReportLine id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report" loss={s.status === 'failed'} />
   <MomentOffer id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report" moments={batchMoments({ veg: m.veg, pots, failed: s.status === 'failed', germinated: st.germinated, potted: st.potted, restored: restoredWithin(), lossAsked: lossAsk && !lossAnswered(collection.settingRecord(`report-${s.id}`)) })} />
   <!-- Round 142 (GROWERS 38): a grower's report from this batch's record; after its losses, a loss report. -->
-  <p class="small" id="batch-report"><a href="/propagation/{encodeURIComponent(s.id)}/report{s.status === 'failed' ? '?kind=loss' : ''}" class="hit">{s.status === 'failed' ? 'Write up what happened' : "Write a grower's report on this batch"} ›</a></p>
+  <p class="small" id="batch-report"><a href="/propagation/{encodeURIComponent(s.id)}/report{s.status === 'failed' ? '?kind=loss' : ''}" class="hit">{s.status === 'failed' ? 'Write up what happened' : "Write a guide to this batch"} ›</a></p>
 
   {#if !raised.length}
     <div class="dangerrow">

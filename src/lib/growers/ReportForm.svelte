@@ -124,7 +124,7 @@
   const batchIn = $derived(batch ? { ...batch, germinated: stats?.germinated, lost: stats?.lost } : undefined);
   // Round 189 (65.23): the hemisphere chosen is kept with the grower's name, and stays a choice that can be changed.
   // Round 431 (an outside review): the kept one, and the zone and class below, are read as they stand, not once as the form is drawn.
-  // On /growers/write loaded in full that is before the collection opens: Settings' hemisphere stood in the kept one's place, and
+  // On /guides/write loaded in full that is before the collection opens: Settings' hemisphere stood in the kept one's place, and
   // Preview wrote the empty zone over the kept one. What the writer chooses here comes before both.
   let hemiChosen = $state<'north' | 'south' | null>(null);
   const hemiKept = $derived(collection.growerHemisphere);

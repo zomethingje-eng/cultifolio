@@ -15,7 +15,7 @@ export const POST: RequestHandler = async ({ request, platform, fetch, getClient
   if (stop) return stop;
   let body: Record<string, unknown> = {};
   try { body = JSON.parse(new TextDecoder().decode(await readBody(request, 4096, 'a flag'))); } catch { return refuse(400, 'the body is not JSON'); }
-  if (typeof body.rid !== 'string' || !ridOk(body.rid)) return refuse(400, 'which report?');
+  if (typeof body.rid !== 'string' || !ridOk(body.rid)) return refuse(400, 'which guide?');
   const reason = String(body.reason ?? '');
   if (!(FLAG_REASONS as readonly string[]).includes(reason)) return refuse(400, 'a reason from the list', { field: 'reason' });
   const note = reason === 'other' ? String(body.note ?? '').trim().slice(0, 60) : '';
@@ -23,7 +23,7 @@ export const POST: RequestHandler = async ({ request, platform, fetch, getClient
   const who = body.token ? await tokenOf(body) : null;
   const now = new Date().toISOString();
   const a = await registry<{ ok: boolean; why?: string; until?: string; views?: ViewChange[] }>(platform, { op: 'flag', rid: body.rid, reason: note ? `other: ${note}` : reason, ip: clientIp(getClientAddress), day: utcDay(now), gid: who?.gid ?? null, hash: who?.hash ?? null });
-  if (!a.ok) return a.why === 'not-live' ? refuse(404, 'that report is not live') : refusal(a.why!, a.until);
+  if (!a.ok) return a.why === 'not-live' ? refuse(404, 'that guide is not live') : refusal(a.why!, a.until);
   await applyViews(platform, a.views ?? [], fetch, locals.forgetPage);
   return json({ ok: true }, { headers: { 'cache-control': 'no-store' } });
 };
