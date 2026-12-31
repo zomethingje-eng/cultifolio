@@ -245,3 +245,5 @@ Repeated causes and their guards:
 - **Rounds 449, 450 and 452 on GitHub (ac92b76d), chromium 3/4: SITE.** r63u U1, both tries: the italic serif's stand-in on Linux (Liberation Serif Italic) set the test's sentences at 97.1% of the web font's
   width, where 97.5% is the limit. It stood at 97.5% in round 448 and passed; the front page's new first line, which the test reads, took it over. Its average, 859, was fitted at 20 px, where Chromium on Linux
   draws letters at whole pixels. It is Times New Roman Italic's metric twin and takes that face's 836 now, about 99.8%. Only a reader on Linux without Times sees the face, and only until the web font comes.
+- **Rounds 449 to 452 on GitHub (4037d2a8), chromium 1/4 and webkit 1/4: TEST.** r176b 2, both tries: seven names on /about/corrections' hand list where the test asked for six. Round 451 set "Trille blanc" back
+  on the list, as the reviewer asked, and the test's count was not raised. The specs that open a page the hand list feeds were not among those run here before the push; they are to be when the list changes.

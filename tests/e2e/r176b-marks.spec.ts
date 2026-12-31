@@ -25,8 +25,8 @@ test('r176b 2: /about/corrections lists the hand list, each entry with its day a
   await expect(page.locator('#hand-list')).toHaveText('The hand list');
   const names = page.locator('#hand-names-list li');
   // Round 308: the names rule leaves out the five names that held one of its words, so the list holds six; round 308b
-  // moved "Wandering-Jew" to the rules (the reviewer's reply 62), so five; round 439 added "Mountain Ash", so six.
-  await expect(names).toHaveCount(6);
+  // moved "Wandering-Jew" to the rules (the reviewer's reply 62), so five; round 439 added "Mountain Ash", so six; round 451 set "Trille blanc" back, so seven.
+  await expect(names).toHaveCount(7);
   await expect(names.first()).toContainText('2026-12-03');
   await expect(names.first()).toContainText('"Hottentot-fig", on every page');
   // Round 308: the hand list's rule, printed as a rule.
