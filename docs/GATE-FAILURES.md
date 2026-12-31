@@ -242,3 +242,6 @@ Repeated causes and their guards:
 - **Round 452's own repeats on this PC, before the push: SITE.** r80u layout 13 failed 15 times of 40 in WebKit and phone-WebKit: on /about/how, and four times on /changes, two scripts "preloaded using link
   preload but not used within a few seconds". They are the late part of the layout (`GrowLate`), which round 452 asks for once a collection opens: Vite announced its scripts and imported it once they were in,
   and the engine looked in between. The late parts of the layout are asked for by their import alone now (vite.config.ts); their styles are still named. The same test then passed 40 of 40 in those two, 80 of 80 in all.
+- **Rounds 449, 450 and 452 on GitHub (ac92b76d), chromium 3/4: SITE.** r63u U1, both tries: the italic serif's stand-in on Linux (Liberation Serif Italic) set the test's sentences at 97.1% of the web font's
+  width, where 97.5% is the limit. It stood at 97.5% in round 448 and passed; the front page's new first line, which the test reads, took it over. Its average, 859, was fitted at 20 px, where Chromium on Linux
+  draws letters at whole pixels. It is Times New Roman Italic's metric twin and takes that face's 836 now, about 99.8%. Only a reader on Linux without Times sees the face, and only until the web font comes.

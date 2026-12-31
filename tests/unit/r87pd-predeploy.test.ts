@@ -47,6 +47,8 @@ describe('r87pd 1: the Georgia faces, measured', () => {
   it('the Times faces: the italic over 836 as measured in round eighty-seven, the upright over 836.8 measured on the PC', () => {
     expect(num(face('Source Serif 4 Fallback Times', '100 900'), 'size-adjust')).toBe(108.0344);
     expect(num(face('Source Serif 4 Fallback Times', '100 900', 'normal'), 'size-adjust')).toBe(117.6229);
+    // Round 449: Liberation Serif is Times New Roman's metric twin, in both styles (its italic was 105.1418 on 7df17856: FAILED).
+    for (const st of ['italic', 'normal']) expect(num(face('Source Serif 4 Fallback Liberation', '100 900', st), 'size-adjust')).toBe(num(face('Source Serif 4 Fallback Times', '100 900', st), 'size-adjust'));
   });
 });
 

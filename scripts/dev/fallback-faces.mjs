@@ -58,7 +58,7 @@
 //   DejaVu Sans Bold 100.8/100.6% (mean 100.70%): 1176 x 1.0070 = 1184.2
 //   DejaVu Sans Oblique 98.5/100.4% (mean 99.45%): 1041 x 0.9945 = 1035.3
 //   DejaVu Sans Bold Oblique 102.5/100.2% (mean 101.35%): 1176 x 1.0135 = 1191.9
-//   Liberation Serif Italic 102.7/101.6% (mean 102.15%): 840.9 x 1.0215 = 859
+//   Liberation Serif Italic 102.7/101.6% (mean 102.15%): 840.9 x 1.0215 = 859 (836 since round 449: see below)
 //   Liberation Serif Bold Italic 99.5/102.2% (mean 100.85%): 857 x 1.0085 = 864.3
 //   DejaVu Serif Italic 97.9/102.4% (mean 100.15%): 1058 x 1.0015 = 1059.6
 //   DejaVu Serif Bold Italic 96.7/101.0% (mean 98.85%): 1183.5 x 0.9885 = 1169.9
@@ -105,12 +105,15 @@ const SANS = [
 // 936.5. Liberation Serif is Times New Roman's metric twin, so it starts at Times's 836.8; Noto Serif's and DejaVu
 // Serif's upright start at their italic's figure; all three are on no machine here and are measured on GitHub's runner
 // by r63u U1 and fitted again before the round is committed.
+// Round 449 (r63u U1 on GitHub, 31 December 2026): Liberation Serif Italic's 859 was fitted at 20 px, where Chromium on
+// Linux draws letters at whole pixels; at 200 px it set the sentences at 97.5% in round 448 and 97.1% with the front
+// page's new first line. It is Times New Roman Italic's metric twin, so it takes Times's 836, as the upright takes 836.8.
 const pair = (r, i, upm) => [['100 900', 'normal', 400, ...r, upm], ['100 900', 'italic', 400, ...i, upm]];
 const SERIF = [
   ['Georgia', pair([['Georgia'], 916], [['Georgia Italic', 'Georgia-Italic'], 936.5], 2048)],
   ['Times', pair([['Times New Roman', 'TimesNewRomanPSMT'], 836.8], [['Times New Roman Italic', 'TimesNewRomanPS-ItalicMT'], 836], 2048)],
   ['Noto', pair([['Noto Serif', 'NotoSerif-Regular', 'NotoSerif'], 469], [['Noto Serif Italic', 'NotoSerif-Italic'], 469], 1000)],
-  ['Liberation', pair([['Liberation Serif', 'LiberationSerif'], 836.8], [['Liberation Serif Italic', 'LiberationSerif-Italic'], 859], 2048)],
+  ['Liberation', pair([['Liberation Serif', 'LiberationSerif'], 836.8], [['Liberation Serif Italic', 'LiberationSerif-Italic'], 836], 2048)],
   ['DejaVu', pair([['DejaVu Serif', 'DejaVuSerif'], 1059.6], [['DejaVu Serif Italic', 'DejaVuSerif-Italic'], 1059.6], 2048)]
 ];
 /** [suffix, locals, advance, upm] */
