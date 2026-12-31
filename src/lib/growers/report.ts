@@ -41,7 +41,7 @@ export * from './report-terms';
  *
  * 6 since round 458, still before any was posted: reports and guides are one thing, the guide. How it spends the winter
  * (`winterWords`) and tips for a beginner (`tips`), in the grower's words; how many plants it speaks of (`plants`); a plant
- * its grower no longer has (`status.state` 'gone'), which is neither alive nor lost; `genusToo`, that they grow the other
+ * its grower no longer has (`status.state` 'gone'), which is neither alive nor lost; `genusOthers`, that they grow the other
  * species of the genus the same way; and a first flower counted from the month the plant was got (`flowered.gotMonths`),
  * its age (`ageMonths`) only where the day of sowing is known. Its `words` answer "How has it gone?" in
  * 300 characters, the card's first words, so it holds no `asked`.
@@ -121,7 +121,7 @@ export interface Report {
   /** Round 458: their tips for someone starting out. */
   tips?: string;
   /** Round 458: they grow the other species of its genus the same way: shown on the genus's page too, marked as written about this one. */
-  genusToo?: true;
+  genusOthers?: number;
   photo?: { month: string; caption?: string };
   /** Format 2 (round 161): counts from the plant's record on the day written, each only where it is one or more. */
   /** Round 173: and the log's dated lines, how many (`lines`) and the months of the first and the last. */
@@ -137,7 +137,7 @@ export const FORMAT_4: readonly (keyof Report)[] = ['wrong', 'stoodMonths'];
 /** Round 411: the fields new in format 5. */
 export const FORMAT_5: readonly (keyof Report)[] = ['waterWords', 'lightWords', 'asked', 'entry'];
 /** Round 458: the fields new in format 6. */
-export const FORMAT_6: readonly (keyof Report)[] = ['winterWords', 'tips', 'plants', 'genusToo'];
+export const FORMAT_6: readonly (keyof Report)[] = ['winterWords', 'tips', 'plants', 'genusOthers'];
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
@@ -206,7 +206,7 @@ export function checkReport(doc: unknown): { ok: true; report: Report } | { ok: 
   for (const k of FORMAT_5) if (k in d && (d.format as number) < 5) return bad(k, `${k} is format 5's`);
   for (const k of FORMAT_6) if (k in d && (d.format as number) < 6) return bad(k, `${k} is format 6's`);
   if ('plants' in d && !isInt(d.plants, 1, LIMITS.plants)) return bad('plants', 'how many plants is a whole number from 1');
-  if ('genusToo' in d && d.genusToo !== true) return bad('genusToo', 'true, or left out');
+  if ('genusOthers' in d && !isInt(d.genusOthers, 1, 2000)) return bad('genusOthers', 'how many other species is a whole number from 1, or left out');
   if ('entry' in d && (d.entry !== true || d.basis !== 'memory')) return bad('entry', 'true, on a guide from memory, or left out');
   if ('asked' in d && (d.asked !== 'how' || !('words' in d))) return bad('asked', "'how', with the words it asked for, or left out");
   if ('stoodMonths' in d && !isInt(d.stoodMonths, 1, 1200)) return bad('stoodMonths', 'how long it has stood there is one month to a hundred years');

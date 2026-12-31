@@ -494,7 +494,7 @@
    * the glossary, Compare species and the source.
    */
   const footLinks = [
-    { href: '/growers', label: 'Growers' }, { href: '/guides', label: 'Guides' },
+    { href: '/growers', label: 'Growers' }, { href: '/guides', label: "Growers' guides" },
     ...ABOUT_PAGES.flatMap((a) => (a.id === 'changes' ? [{ href: a.href, label: a.label }, { href: '/changes.atom', label: 'Feed' }] : [{ href: a.href, label: a.label }])),
     { href: '/glossary', label: 'Glossary' }, { href: '/compare', label: 'Compare species' }
   ]; // the repository is the licence line's "Source code" (round 271)

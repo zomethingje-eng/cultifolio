@@ -3,11 +3,11 @@ import type { RequestHandler } from './$types';
 import { genusLive, speciesCards } from '$lib/server/growers-read';
 import { pagesOfKeys } from '$lib/server/growers-species';
 import { genusOf } from '$core/names';
-import { cardTitle } from '$lib/growers/card';
+import { cardTitle, lostAmong, lostSaid } from '$lib/growers/card';
 import { sortItems } from '$lib/growers/sort';
 import type { Report } from '$lib/growers/report';
 
-/** The species whose cards are read for a guide ticked for the whole genus, those with the most guides first, and how many of them are shown. */
+/** The species whose cards are read for a guide whose grower grows other species of the genus the same way, those with the most guides first, and how many of them are shown. */
 const READ = 24, ALSO = 6;
 
 /**
@@ -17,7 +17,7 @@ const READ = 24, ALSO = 6;
  * and the species' names only: no report's figures are merged or summed across species (rule 7). The registry not
  * answering is said as such (`unread`), never as none (rule 2).
  *
- * Round 458: and the guides whose growers ticked that they grow the rest of the genus the same way (`also`), each with the
+ * Round 458: and the guides whose growers say they grow other species of the genus the same way, one or more (`also`), each with the
  * species it is written about, which the genus page says with it; on no other species' page.
  */
 export const GET: RequestHandler = async ({ url, platform, fetch }) => {
@@ -30,7 +30,11 @@ export const GET: RequestHandler = async ({ url, platform, fetch }) => {
   let pages;
   try { pages = await pagesOfKeys(platform, fetch, [...n.keys()]); } catch { return json({ unread: true }, { headers: { 'cache-control': 'no-store' } }); }
   const species = pages.filter((p) => genusOf(p.name) === g).map((p) => ({ name: p.name, slug: p.slug, n: n.get(p.key as string) ?? 0 })).filter((s) => s.n > 0).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
-  const read = await Promise.all(pages.filter((p) => genusOf(p.name) === g).sort((a, b) => (n.get(b.key as string) ?? 0) - (n.get(a.key as string) ?? 0)).slice(0, READ).map(async (p) => (await speciesCards(platform, p.key as string).catch(() => null))?.cards.map((c) => ({ ...c, slug: p.slug })) ?? []));
-  const also = sortItems(read.flat().filter((c) => (c.report as Report).genusToo), 'newest').slice(0, ALSO).map((c) => { const t = cardTitle(c.report as Report); return { rid: c.rid, species: t.name, slug: c.slug, rest: t.rest, by: c.grower.name }; });
-  return json({ genus: g, also, reports: species.reduce((a, s) => a + s.n, 0), species }, { headers: { 'cache-control': 'public, max-age=300' } });
+  const mine = pages.filter((p) => genusOf(p.name) === g);
+  const got = await Promise.all([...mine].sort((a, b) => (n.get(b.key as string) ?? 0) - (n.get(a.key as string) ?? 0)).slice(0, READ).map(async (p) => (await speciesCards(platform, p.key as string).catch(() => null))?.cards.map((c) => ({ ...c, slug: p.slug })) ?? null));
+  const read = got.flatMap((x) => x ?? []);
+  // Of plants that died, counted only where every guide of the genus was read (rule 2).
+  const lost = mine.length <= READ && got.every((x) => x !== null) ? lostAmong(read.map((c) => c.report)) : null;
+  const also = sortItems(read.filter((c) => ((c.report as Report).genusOthers ?? 0) >= 1), 'newest').slice(0, ALSO).map((c) => { const t = cardTitle(c.report as Report); return { rid: c.rid, species: t.name, slug: c.slug, rest: t.rest, by: c.grower.name, n: (c.report as Report).genusOthers! }; });
+  return json({ genus: g, also, died: lostSaid(lost), reports: species.reduce((a, s) => a + s.n, 0), species }, { headers: { 'cache-control': 'public, max-age=300' } });
 };

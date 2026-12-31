@@ -36,7 +36,7 @@
   import { fromRecord, settingAlong, batchAlive, FORM_OPT_IN, type Chip } from './from-record';
   import { factsOf, sinceDraft } from './since-draft';
   import { WATERS, SUNS, SUN_SETTINGS, type Water, type Sun } from './report';
-  import { dryWords, flowerFacts, germinationWords, sizeWords, wateringsSaid } from './card';
+  import { ASK_LOSS, dryWords, flowerFacts, germinationWords, sizeWords, wateringsSaid } from './card';
   import { SEEN, seenAs } from './news';
   import { BOXES, SAY_ONE, saysSomething } from './says';
   import { stoodQuestion } from './stood';
@@ -151,7 +151,7 @@
   let winterWords = $state('');
   let tips = $state('');
   let plants = $state<string | number | null>('');
-  let genusToo = $state(false);
+  let genusOthers = $state<string | number | null>('');
   /** Round 187 (65.2): the grower's zone or climate class, as they state it, kept with their name; no position leaves the device. */
   let usdaChosen = $state<string | null>(null);
   let koppenChosen = $state<string | null>(null);
@@ -221,6 +221,7 @@
 
   const today = localDate();
   const plantsNow = $derived(numberOf(plants));
+  const othersNow = $derived(numberOf(genusOthers));
   /** Round 458: the day the plant was sown, where it was potted up from a batch of seed or spores: its age is known only then. */
   const sownOn = $derived.by(() => { const s = plant?.sowingId ? collection.sowing(plant.sowingId) : undefined; return s && (s.method === 'seed' || s.method === 'spore') ? s.sown : null; });
   const goneNow = $derived(now === 'gone' ? { on: plant?.deaccOn ?? null } : null);
@@ -245,7 +246,7 @@
     if (winterWords.trim()) out.winterWords = winterWords.trim().slice(0, LIMITS.short);
     if (tips.trim()) out.tips = tips.trim().slice(0, LIMITS.tips);
     if (plantsNow != null && !out.count) out.plants = plantsNow;
-    if (genusToo) out.genusToo = true;
+    if (othersNow != null && othersNow >= 1) out.genusOthers = othersNow;
     if (out.cold?.cameThrough && cover.trim()) out.cold = { ...out.cold, cameThrough: { ...out.cold.cameThrough, cover: cover.trim().slice(0, LIMITS.cover) } };
     if (wrong.trim()) out.wrong = wrong.trim().slice(0, 1500);
     const there = Math.round((numberOf(stood) ?? 0) * (stoodUnit === 'years' ? 12 : 1));
@@ -274,7 +275,7 @@
       ...(batch ? [{ k: 'count' as Chip, at: 'count' as const, label: full.count?.alive != null ? `${full.count.alive} alive` : full.count?.lost != null ? `${full.count.lost} of ${full.count.of} lost` : 'how many', held: !!full.count, add: at }] : []),
       { k: 'light', at: 'light', label: full.light ? [full.light.hours != null ? `${full.light.hours}\u00a0h of light a day` : '', full.light.ppfd != null ? `${full.light.ppfd}\u00a0µmol/m²/s` : ''].filter(Boolean).join(', ') : 'light', held: !!full.light, add: sp },
       { k: 'watered', at: 'water', label: by ? wateringsSaid(by) : 'waterings', held: !!by, add: at },
-      { k: 'dryMonths', at: 'water', label: full.dryMonths ? `kept dry ${runs(full.dryMonths)}` : 'months kept dry', held: !!full.dryMonths, add: plant ? `${at}?edit=1` : sp },
+      { k: 'dryMonths', at: 'water', label: full.dryMonths ? `planned dry ${runs(full.dryMonths)}` : 'dry months', held: !!full.dryMonths, add: plant ? `${at}?edit=1` : sp },
       { k: 'floor', at: 'winter', label: full.cold?.floorC != null ? `the space gets no colder than ${t(full.cold.floorC)}` : 'how cold the space gets', held: full.cold?.floorC != null, add: sp },
       { k: 'coldest', at: 'winter', label: full.cold?.cameThrough ? `${it} came through ${t(full.cold.cameThrough.lowC)}` : 'a cold night', held: !!full.cold?.cameThrough, add: at ? `${at}#cold-nights` : '' },
       { k: 'raised', at: 'more', label: full.raised ? raisedWords(full.raised) : 'how it was raised', held: !!full.raised, add: `${at}?edit=1` },
@@ -299,7 +300,7 @@
     if (!cs.length) return [];
     if (at === 'more') return cs.map((c) => ({ id: c.k, text: `Your log says: ${c.label}.`, label: c.label, ks: [c.k] }));
     const said = cs.map((c) => c.label).join('; ');
-    return [{ id: at, text: at === 'light' ? `Your log has the space at ${said}.` : at === 'winter' || cs[0].k === 'dryMonths' ? `Your log says ${said}.` : `Your log has ${said}.`, label: said, ks: cs.map((c) => c.k) }];
+    return [{ id: at, text: at === 'light' ? `Your log has the space at ${said}.` : at === 'winter' ? `Your log says ${said}.` : cs[0].k === 'dryMonths' ? `Your log has it ${said}.` : `Your log has ${said}.`, label: said, ks: cs.map((c) => c.k) }];
   };
   const takeAll = (ks: Chip[], on: boolean) => { const n = new Set(use); for (const k of ks) if (on) n.add(k); else n.delete(k); use = n; };
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -345,7 +346,7 @@
     (e?.matches('input, select, textarea') ? e : e?.querySelector<HTMLElement>('input, select, textarea, button'))?.focus({ preventScroll: true });
   }
   /** Where a field the check refuses is typed. */
-  const AT: Record<string, string> = { words: 'r-words', wrong: 'r-wrong', tips: 'r-tips', plants: 'r-plants', stoodMonths: 'r-stood', since: 'm-since', status: 'm-lost', cold: 'm-cold', waterWords: 'r-water-words', lightWords: 'r-light-words', winterWords: 'r-winter-words', medium: 'r-med', cause: 'cause-other', sun: 'r-sun-pct', photo: 'r-caption' };
+  const AT: Record<string, string> = { words: 'r-words', wrong: 'r-wrong', tips: 'r-tips', plants: 'r-plants', genusOthers: 'r-genus', stoodMonths: 'r-stood', since: 'm-since', status: 'm-lost', cold: 'm-cold', waterWords: 'r-water-words', lightWords: 'r-light-words', winterWords: 'r-winter-words', medium: 'r-med', cause: 'cause-other', sun: 'r-sun-pct', photo: 'r-caption' };
   const past = $derived(now !== 'alive');
   const it = $derived(batch ? 'they' : 'it');
   const do_ = $derived(past ? 'did' : batch ? 'do' : 'does');
@@ -379,7 +380,7 @@
       was = { rid, posted: m.posted, report: p, photo: !!p.photo };
       if (restoredDraft) return; // the draft kept on this device is newer than what was posted (round 189)
       words = p.words ?? ''; wrong = p.wrong ?? '';
-      winterWords = p.winterWords ?? ''; tips = p.tips ?? ''; plants = p.plants ?? ''; genusToo = !!p.genusToo;
+      winterWords = p.winterWords ?? ''; tips = p.tips ?? ''; plants = p.plants ?? ''; genusOthers = p.genusOthers ?? '';
       stoodUnit = p.stoodMonths && p.stoodMonths % 12 ? 'months' : 'years';
       stood = p.stoodMonths ? (stoodUnit === 'months' ? p.stoodMonths : p.stoodMonths / 12) : '';
       now = p.status.state; mLost = p.status.lostMonth ?? '';
@@ -415,7 +416,7 @@
   const FORM_KEY = untrack(() => (subjectId ? `reportdraft-${subjectId}-${kind}` : memDraft ? `reportdraft-mem-d-${memDraft}` : `reportdraft-mem-new-${species.key}`));
   /** The one kept form per species from before round 244, read once into the form it belongs to and then cleared. */
   const LEGACY_KEY = untrack(() => (subjectId ? null : `reportdraft-mem-${species.key}`));
-  const snapshot = $derived({ settingChosen, hemiChosen, use: [...use], now, water, waterWords, lightWords, winterWords, tips, plants, genusToo, stoodUnit, cover, mounted, sunKind, sunPct, mSetting, mRaised, mSince, mAge, mLost, mFloor, mCold, mDry, mFlower, mPhotoMonth, medium, words, wrong, stood, cause, causeOther, caption, photoPick, memoryDraft });
+  const snapshot = $derived({ settingChosen, hemiChosen, use: [...use], now, water, waterWords, lightWords, winterWords, tips, plants, genusOthers, stoodUnit, cover, mounted, sunKind, sunPct, mSetting, mRaised, mSince, mAge, mLost, mFloor, mCold, mDry, mFlower, mPhotoMonth, medium, words, wrong, stood, cause, causeOther, caption, photoPick, memoryDraft });
   let restoredDraft = $state(false);
   let restoredAt = $state<string | null>(null);
   /** Round 442: what the grower had put in from the log and the log now says otherwise (`since-draft.ts`), each with its way out. */
@@ -442,7 +443,7 @@
     winterWords = (str(f.winterWords) ?? '').slice(0, LIMITS.short);
     tips = (str(f.tips) ?? '').slice(0, LIMITS.tips);
     plants = numOrText(f.plants);
-    genusToo = f.genusToo === true;
+    genusOthers = typeof f.genusOthers === 'string' || typeof f.genusOthers === 'number' ? f.genusOthers : '';
     stoodUnit = f.stoodUnit === 'months' ? 'months' : 'years';
     cover = (str(f.cover) ?? '').slice(0, LIMITS.cover);
     mounted = f.mounted === true;
@@ -535,7 +536,7 @@
   let msg = $state('');
   /** Round 458: the field the message is about; it is said there, and at the foot only where it is about none. */
   let msgAt = $state('');
-  const HERE = ['m-setting', 'r-setting', 'r-stood', 'r-plants', 'm-lost', 'r-hemi', 'r-light-words', 'r-water-words', 'r-winter-words', 'r-med', 'r-words', 'r-wrong', 'cause-other', 'r-tips', 'm-photo-month', 'r-caption'];
+  const HERE = ['m-setting', 'r-setting', 'r-stood', 'r-plants', 'm-lost', 'r-hemi', 'r-light-words', 'r-water-words', 'r-winter-words', 'r-med', 'r-words', 'r-wrong', 'cause-other', 'r-tips', 'r-genus', 'm-photo-month', 'r-caption'];
   /** Said beside the box for how long it has stood there, not at the form's foot. */
   let stoodAsk = $state('');
   $effect(() => { void stood; void mSince; void mAge; void mLost; stoodAsk = ''; }); // asked again at the next press
@@ -797,7 +798,7 @@
       {/if}
     </div>
     <div class="q">
-      <label class="field words"><span>Your tips for someone starting out</span><textarea id="r-tips" rows="2" maxlength={LIMITS.tips} bind:value={tips} use:grow={tips} aria-describedby="r-tips-left"></textarea></label>{@render left(LIMITS.tips - tips.length, 'r-tips')}{@render said('r-tips')}
+      <label class="field words"><span>{now === 'lost' ? ASK_LOSS : 'Your tips for someone starting out'}</span><textarea id="r-tips" rows="2" maxlength={LIMITS.tips} bind:value={tips} use:grow={tips} aria-describedby="r-tips-left"></textarea></label>{@render left(LIMITS.tips - tips.length, 'r-tips')}{@render said('r-tips')}
     </div>
     <!-- Round 436 (an outside review): "Never posted: your town" is true of the record's fields, not of what is typed. -->
     <p class="small" id="r-open">Readers see everything you type here, including any place you name.</p>
@@ -865,7 +866,10 @@
       </div>
     </details>
 
-    <label class="check genus"><input id="r-genus" type="checkbox" bind:checked={genusToo} /> <span>I grow the other species of <i>{genusOf(species.name)}</i> the same way <span class="faint">(optional; the guide is then on the genus's page too, marked as written about this species)</span></span></label>
+    <div class="q">
+      <label class="field short"><span>Do you grow other species of <i>{genusOf(species.name)}</i> the same way? How many?</span><input id="r-genus" type="number" inputmode="numeric" min="0" max="2000" step="1" bind:value={genusOthers} aria-describedby="r-genus-eg" /></label>
+      <p class="faint small eg" id="r-genus-eg">Leave it empty if you grow none. With a number, the guide is on the genus's page too, marked as written about this species.</p>{@render said('r-genus')}
+    </div>
 
     <p class="foot small">{#if signed}Signed <b>{signed}</b>.{' '}{/if}{footLine}{#if signed} <button class="linkish" type="button" onclick={() => { nameDraft = signed ?? ''; step = 'name'; }}>Change</button>{/if}</p>
     {#if msg && !HERE.includes(msgAt)}<p class="bad small" role="alert" id="r-msg">{msg}</p>{/if}
@@ -960,7 +964,6 @@
   .fromlog button { min-height: 44px; }
   .fromlog.in { background: var(--accent-soft); }
   .bad.here { margin: 0; color: var(--bad); font-weight: 600; }
-  .genus { align-items: flex-start; }
   .notes { border: 1px solid var(--rule); border-radius: var(--r-sm); background: var(--card); padding: 10px 14px; align-self: start; }
   .notes ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; max-height: 24rem; overflow: auto; }
   .notes li { white-space: pre-wrap; overflow-wrap: anywhere; }

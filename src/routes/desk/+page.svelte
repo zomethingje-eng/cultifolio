@@ -229,7 +229,7 @@
         {#if row.grower?.sameName}<p class="small bad">This name reads as another accepted grower's.</p>{/if}
         {#if row.grower?.guideName}<p class="small bad">This name reads as a guide's author.</p>{/if}
         {@render reading(r)}
-        {#if r.genusToo}<p class="small muted">{genusWords(r)}</p>{/if}
+        {#if r.genusOthers}<p class="small muted">{genusWords(r)}</p>{/if}
         {#if r.photo?.caption}<p class="small muted">Photograph: {r.photo.caption}</p>{/if}
         {#if row.was?.report}{@const w = row.was.report}
           <div class="dwas"><p class="small"><b>Before the change</b> of {row.updated ? utcDay(row.updated) : ''}, as posted on {utcDay(row.was.at)}:</p>

@@ -12,6 +12,7 @@
   import PlantsWithReports from '$lib/growers/PlantsWithReports.svelte';
   import SortLinks from '$lib/growers/SortLinks.svelte';
   import { REPORT_SORTS } from '$lib/growers/sort';
+  import { guidesCounted } from '$lib/growers/card';
   import { temp } from '$core/units';
   import type { Report } from '$lib/growers/report';
   let { data } = $props();
@@ -34,8 +35,8 @@
   };
 </script>
 
-<SiteHead title={titled ? `Guides to ${titled}` : 'Guides'} path="/guides" description="Guides by growers: each one's experience of growing a plant, with their tips, signed and dated with its basis. What a grower says is the grower's, never merged into the habitat's figures." />
-<PageHead title={titled ? `Guides: ${titled}` : data.genus ? `Guides: ${data.genus}` : 'Guides'} sub="Each is one grower's experience of growing a plant, signed and dated, with their tips. It is theirs, not advice from the site." />
+<SiteHead title={titled ? `Growers' guides to ${titled}` : "Growers' guides"} path="/guides" description="Guides by growers: each one's experience of growing a plant, with their tips, signed and dated with its basis. What a grower says is the grower's, never merged into the habitat's figures." />
+<PageHead title={titled ? `Growers' guides: ${titled}` : data.genus ? `Growers' guides: ${data.genus}` : "Growers' guides"} sub="Each is one grower's experience of growing a plant, signed and dated, with their tips. It is theirs, not advice from the site." />
 {#if data.plant}<p class="small" id="reports-habitat"><a href="/species/{data.plant.slug}" class="hit">Where it grows wild: its page ›</a></p>{/if}
 <p class="small"><a href="/growers" class="hit">How this works ›</a> <a href="/growers#growers-write" class="hit" id="guides-write">Write a guide ›</a></p>
 {#if data.cards?.length && data.plants === 'unread'}<p class="small" id="reports-plants-unread">The plants with guides could not be read just now.</p>
@@ -60,7 +61,8 @@
 {:else if !data.cards.length}
   <div class="empty" id="reports-none"><p><b>{data.editors.length ? 'None posted by a grower yet.' : 'No guides yet.'}</b> If you grow one of these plants, a guide takes a few minutes, and one to a plant that died is worth as much as any.</p><p class="small">{FIRST_READ} To write the first, open one of <a href="/plants">your plants</a> and choose Write a guide, or <a href="/growers#growers-write" id="reports-from-memory">write from memory</a>.</p></div>
 {:else}
-  {#if data.pages > 1}<p class="small muted" id="reports-page">Page {data.page} of {data.pages}{data.total != null ? `, ${data.total} guides in all` : ''}.</p>{/if}
+  <p class="small" id="guides-count"><b>{guidesCounted(data.total ?? data.cards.length, data.lost)}</b>.</p>
+  {#if data.pages > 1}<p class="small muted" id="reports-page">Page {data.page} of {data.pages}.</p>{/if}
   {#each data.cards as c (c.rid)}
     <ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} temp={t} headingLevel={2} tally={data.tallies[c.grower.id] ?? null} />
   {/each}

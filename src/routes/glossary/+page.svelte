@@ -112,7 +112,7 @@
   <h2 id="g-growers">Growers</h2>
   <dl class="gloss">
     <dt>The editor</dt><dd>The site's owner, reading what waits before it appears.</dd>
-    <dt>From growers</dt><dd>A species page's section of guides by growers, kept apart from the habitat's figures.</dd>
+    <dt>Growers' guides</dt><dd>A species page's section of guides by growers, kept apart from the habitat's figures.</dd>
     <dt>Guide</dt><dd>One grower's experience of growing a plant, signed and dated, with their tips, from the plant's log or from memory. A longer guide is about one species, or a group grown alike, and the editor adds it.</dd>
     <dt>Your log</dt><dd>A plant's dated lines, kept on your device: waterings, repottings, flowers. Nothing in it is posted unless you put it in a guide.</dd>
     <dt>Helpful</dt><dd>The one mark a reader can give a guide: a count of presses, with no opposite.</dd>

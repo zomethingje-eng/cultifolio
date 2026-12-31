@@ -44,8 +44,29 @@ export const sinceWords = (r: Report): string | null => (r.since ? `${began(r)} 
  * plant had been held. Round 458: how it was raised and when it was got stand among the facts, not in the title.
  */
 export function cardTitle(r: Report): { name: string; rest: string } {
-  const place = SETTINGS.find((s) => s.k === r.setting)?.label ?? r.setting;
-  return { name: r.species.name, rest: `${r.stoodMonths ? `${ageWords(r.stoodMonths)} ` : ''}${place}`.trim() }; // a guide being written may not say where yet
+  const place = SETTINGS.find((s) => s.k === r.setting)?.label ?? r.setting, there = r.stoodMonths ? ageWords(r.stoodMonths) : '';
+  if (r.status.state !== 'lost') return { name: r.species.name, rest: `${there ? `${there} ` : ''}${place}`.trim() }; // a guide being written may not say where yet
+  // Round 458 (the reviewer's reply 153): a loss is seen first, in the heading: "died after 2 years on a windowsill". Where the time
+  // held and the time in the place differ, or only one is known, the two are said apart, as above.
+  const m = heldMonths(r), many = r.count?.lost != null && r.count.of != null ? `${r.count.lost} of ${r.count.of} ` : '';
+  const died = `${many}died${m == null ? '' : m ? ` after ${ageWords(m)}` : ' within a month'}`;
+  return { name: r.species.name, rest: !place ? died : there && m != null && ageWords(m) === there ? `${died} ${place}` : `${died}, ${there ? `${there} ` : ''}${place}` };
+}
+/**
+ * Round 458 (the reviewer's reply 153): how many guides, and how many of them are of a plant that died: "6 growers' guides, 1 of a
+ * plant that died". `lost` null where not every guide counted was read, so nothing is said of it (rule 2).
+ */
+export const guidesCounted = (n: number, lost: Lost | null): string => `${n.toLocaleString('en-GB')} ${n === 1 ? "grower's guide" : "growers' guides"}${lostSaid(lost)}`;
+export type Lost = { plants: number; batches: number };
+/** Its second half, ", 1 of a plant that died"; empty where none did, or where not every guide was read. */
+export function lostSaid(lost: Lost | null): string {
+  const of = (x: number, one: string, many: string) => (x ? `${x.toLocaleString('en-GB')} of ${x === 1 ? one : many}` : '');
+  const l = lost ? [of(lost.plants, 'a plant that died', 'plants that died'), of(lost.batches, 'a batch with losses', 'batches with losses')].filter(Boolean).join(' and ') : '';
+  return l ? `, ${l}` : '';
+}
+export function lostAmong(reports: ReadonlyArray<unknown>): Lost {
+  const lost = (reports as Report[]).filter((r) => r.kind === 'loss'), batches = lost.filter((r) => r.subject === 'batch').length;
+  return { plants: lost.length - batches, batches };
 }
 /** Round 458: how many plants it speaks of, as its grower says, or a batch's that are alive. */
 export const plantsWords = (r: Report): string | null => { const n = r.plants ?? r.count?.alive; return n == null ? null : `${n.toLocaleString('en-GB')} plant${n === 1 ? '' : 's'}`; };
@@ -87,6 +108,8 @@ export function stateChip(r: Report): string {
   const m = heldMonths(r);
   return m == null ? `${it} died` : m ? `${it} died after ${ageWords(m)}` : `${it} died within a month`;
 }
+/** The same in few words, beside a heading that has said the rest. */
+export const stateTag = (r: Report): string => (r.status.state !== 'lost' ? stateChip(r) : r.subject === 'batch' ? 'Losses' : 'It died');
 /** Round 406: how long the plant was held, or the batch since its start, in its own words among the facts. */
 export function heldWords(r: Report): string | null {
   const m = r.status.ageMonths, lost = r.status.state === 'lost';
@@ -96,7 +119,16 @@ export function heldWords(r: Report): string | null {
 }
 /** Round 458: whose figures a row's are, the one spelling of it (the reviewer's to change): a row filled from the log ends with it. */
 export const FROM_LOG = 'from their log';
-export const basisChip = (r: Report) => (r.basis === 'record' ? cap(FROM_LOG) : 'From memory');
+/**
+ * Round 458 (the reviewer's reply 153): a guide whose rows hold both, a line of the log's and words or a choice of the grower's
+ * own, says "partly from their log". How it has gone, the mix and the tips are not counted: no log could say the first or the
+ * last, and nothing in a guide tells where a mix was read.
+ */
+export function basisChip(r: Report): string {
+  if (r.basis !== 'record') return 'From memory';
+  const own = !!(r.lightWords || r.waterWords || r.winterWords || r.wrong || r.water || r.sun || r.cause);
+  return own ? `Partly ${FROM_LOG}` : cap(FROM_LOG);
+}
 /**
  * Round 161 (the look hand-off's 55 e), round 173 (64.3): what the log holds, or null. No years: the years a grower has held
  * a plant are their acquisition date as entered (the title says them), not years of record. Round 411: what it holds first,
@@ -193,15 +225,16 @@ export function wateringsSaid(byMonth: readonly number[]): string {
 }
 const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
 /**
- * The months kept dry. Round 458: where the log on the same card holds a watering in one of them, both are said: "kept dry
- * December to February" stood over a December watering.
+ * The dry months. From the app they are the months set for the plant or its space, not what was done, so they are said as planned
+ * (round 458; the reviewer's reply 153), and where the log on the same card holds a watering in one of them, both are said:
+ * "kept dry December to February" stood over a December watering. From memory they are the grower's own statement.
  */
 export function dryWords(r: Report): string | null {
   const dry = r.dryMonths ?? r.watered?.dryMonths;
   if (!dry?.length) return null;
-  const wet = dry.filter((m) => (r.waterings?.byMonth[m - 1] ?? 0) > 0);
-  if (!wet.length) return `kept dry ${runs([...dry])}`;
-  return `usually kept dry ${runs([...dry])}; watered ${times(wet.reduce((n, m) => n + r.waterings!.byMonth[m - 1], 0))} in ${runs(wet)}`;
+  const wet = dry.filter((m) => (r.waterings?.byMonth[m - 1] ?? 0) > 0), said = r.basis === 'memory' && !r.entry ? 'kept' : 'planned';
+  if (!wet.length) return `${said} dry ${runs([...dry])}`;
+  return `${said} dry ${runs([...dry])}; watered ${times(wet.reduce((n, m) => n + r.waterings!.byMonth[m - 1], 0))} in ${runs(wet)}`;
 }
 
 /**
@@ -237,6 +270,8 @@ export function aboutFacts(r: Report): string[] {
 }
 
 export interface GuideRow { k: 'light' | 'water' | 'winter' | 'mix' | 'feeding' | 'flowering' | 'wrong' | 'tips'; label: string; /** The grower's words. */ text: string | null; /** What they chose on the form. */ facts: string[]; /** What they put in from their log: the site's sentence about it, never set as their words. */ log: string[] }
+/** Round 458 (the reviewer's reply 153): what the tips box asks of a plant that died, and what its row on the card is headed. */
+export const ASK_LOSS = 'What would you do differently?';
 /** Round 458: a guide's labelled rows, always in this order, an empty one left out. */
 export function guideRows(r: Report, asGiven: (c: number) => string): GuideRow[] {
   const temp = plainDegrees(asGiven), some = (xs: Array<string | null | undefined | false>) => xs.filter((x): x is string => !!x);
@@ -255,7 +290,7 @@ export function guideRows(r: Report, asGiven: (c: number) => string): GuideRow[]
     { k: 'feeding', label: 'Feeding', text: null, ...mine([], some([r.fed && `fed ${times(r.fed.lastYear)} in the year before`])) },
     { k: 'flowering', label: 'Flowering', text: null, ...mine([], flowerFacts(r)) },
     { k: 'wrong', label: 'What went wrong', text: r.wrong ?? null, facts: some([cause && `what they think killed ${r.subject === 'batch' ? 'them' : 'it'}: ${cause}`]), log: [] },
-    { k: 'tips', label: 'Tips', text: r.tips ?? null, facts: [], log: [] }
+    { k: 'tips', label: r.kind === 'loss' ? ASK_LOSS : 'Tips', text: r.tips ?? null, facts: [], log: [] }
   ];
   return rows.filter((x) => x.text || x.facts.length || x.log.length);
 }
@@ -302,7 +337,7 @@ export function reportText(r: Report, o: { name: string; posted: string; updated
     shareTitle(r),
     [`Guide`, basisChip(r).toLowerCase(), stateChip(r).toLowerCase(), plantsWords(r), `${r.hemisphere}ern hemisphere${r.climate?.usda ? `, their zone ${r.climate.usda}` : ''}${r.climate?.koppen ? `, their climate ${r.climate.koppen} (Köppen)` : ''}`].filter(Boolean).join(' · ')
   ];
-  if (r.genusToo) lines.push(genusWords(r));
+  if (r.genusOthers) lines.push(genusWords(r));
   const facts = [...aboutFacts(r), wateringsWords(r), evidenceBeside(r)].filter(Boolean);
   if (facts.length) lines.push(facts.join(' · '));
   for (const p of wordParts(r)) lines.push('', ...(p.ask ? [`${p.ask}:`] : []), p.text.trim());
@@ -311,5 +346,6 @@ export function reportText(r: Report, o: { name: string; posted: string; updated
   lines.push('', `© ${o.name}, CC BY 4.0 · posted ${utcDay(o.posted)}${o.updated ? `, updated ${utcDay(o.updated)}` : ''} · Cultifolio`, o.url);
   return lines.join('\n');
 }
-/** Round 458: the tick "I grow the other species of the genus the same way", said on the guide. */
-export const genusWords = (r: Report): string => `Written about ${r.species.name}; they say they grow the other species of ${genusOf(r.species.name)} the same way.`;
+/** Round 458: how many other species of the genus its grower says they grow the same way (the reviewer's reply 153: a number, not a tick). */
+export const genusWords = (r: Report): string => genusSaid(r.species.name, r.genusOthers!);
+export const genusSaid = (name: string, n: number): string => `Written about ${name}. The grower says they grow ${n.toLocaleString('en-GB')} other species of ${genusOf(name)} the same way.`;

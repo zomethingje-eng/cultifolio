@@ -17,7 +17,7 @@
 import { lists, speciesCards } from './growers-read';
 import type { Card } from './growers-do';
 import type { Report } from '$lib/growers/report';
-import { aboutFacts, cardTitle, utcDay, basisChip, stateChip, evidenceBeside, factsSaid, guideRows, logSaid, plantsWords, cutWords, quoted, wordParts } from '$lib/growers/card';
+import { aboutFacts, cardTitle, utcDay, basisChip, stateTag, evidenceBeside, factsSaid, guideRows, logSaid, plantsWords, cutWords, quoted, wordParts } from '$lib/growers/card';
 import { sortItems } from '$lib/growers/sort';
 import { FRONT_FROM } from '$lib/growers/limits';
 import type { Platform } from './dossiers';
@@ -67,7 +67,7 @@ export function frontCard(c: Card, temp: (c: number) => string): FrontCard {
     rest: t.rest,
     grower: { id: c.grower.id, name: c.grower.name },
     day: utcDay(c.updated ?? c.posted),
-    chips: [stateChip(r)],
+    chips: [stateTag(r)],
     // As the cards say it (ReportCard's line of where): the zone or class is the grower's statement of their site.
     where: [plantsWords(r), `${r.hemisphere}ern hemisphere`, r.climate?.usda ? `their zone ${r.climate.usda}` : '', r.climate?.koppen ? `their climate ${r.climate.koppen} (Köppen)` : '', basisChip(r).toLowerCase()].filter(Boolean).join(' · '),
     evidence: evidenceBeside(r),

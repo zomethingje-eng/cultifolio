@@ -11,7 +11,7 @@ Cultifolio is for anyone who grows plants at home, indoors, on a patio or in a g
   own signed guides.
 - **Your collection:** your own plants, spaces, propagation batches and labels, kept in your browser. Sync is optional
   and end-to-end encrypted, and the server stores only ciphertext. There are no accounts and no analytics.
-- **From growers:** guides growers post, each one's experience of growing a plant, signed, dated and shown beside the habitat's figures, never merged
+- **Growers' guides:** guides growers post, each one's experience of growing a plant, signed, dated and shown beside the habitat's figures, never merged
   into them.
 
 ## Running it

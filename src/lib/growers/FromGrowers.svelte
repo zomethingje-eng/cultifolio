@@ -12,7 +12,7 @@
   import { counts, SHOW_FROM } from './counts';
   import { nearness } from './near';
   import { cardThree, growerTurns, orderReports, sortItems, type SortBy } from './sort';
-  import { settingWords, ageWords, plainDegrees } from './card';
+  import { settingWords, ageWords, plainDegrees, guidesCounted, lostAmong } from './card';
   import type { Report } from './report';
   import { collection } from '$lib/db/open';
   import { lossAnswered } from './loss-answered';
@@ -70,8 +70,8 @@
   const basisLine = (x: { basis: { record: number; memory: number } }) => [x.basis.record ? `${x.basis.record} from logs` : '', x.basis.memory ? `${x.basis.memory} from memory` : ''].filter(Boolean).join(', ');
   const lostReports = $derived(list.map((c) => c.report as Report).filter((r) => r.kind === 'loss'));
   const losses = $derived(lostReports.length);
-  /** What was lost, named: "3 reports from 3 growers, 1 lost" read as a lost report (the reviewer's reply 127). */
-  const lostWords = $derived.by(() => { const b = lostReports.filter((r) => r.subject === 'batch').length; return !losses ? 'none lost' : `${[losses - b ? n(losses - b, 'plant') : '', b ? (b === 1 ? '1 batch' : `${b} batches`) : ''].filter(Boolean).join(' and ')} lost`; });
+  /** Round 458 (the reviewer's reply 153): "6 growers' guides, 1 of a plant that died". */
+  const counted = $derived(guidesCounted(list.length, lostAmong(list.map((c) => c.report))));
   const tile = (k: string) => tally.tiles.find((x) => x.name === k)!;
   const ts = $derived(tile('Setting'));
   const tm = $derived(tile('Medium'));
@@ -154,7 +154,7 @@
 </script>
 
 <section class="growers" aria-labelledby="s-growers">
-  {#if heading}<h2 class="sec" id="s-growers">From growers</h2>{/if}
+  {#if heading}<h2 class="sec" id="s-growers">Growers' guides</h2>{/if}
   <div class="gtop">
     <!-- Round 161 (the look hand-off's 55 f): what the site can say truly. It writes none of the growers' words; it cannot know
          how a grower wrote them, and a card's title is put together by rule, so it does not say "nothing here is generated". -->
@@ -187,7 +187,7 @@
     <div class="gempty" id="growers-none">{#if relatives && relatives.n > 0}<p id="growers-relatives"><b>No guide to this species yet.</b> {relatives.n} guide{relatives.n === 1 ? '' : 's'} to other <i>{relatives.genus}</i>, each on its own species' page. <a href={relatives.href} class="hit">See them ›</a></p>{:else}<p><b>No guides to this species yet.</b> If you grow it, or grew it, a guide takes a few minutes. One to a plant that died is worth as much as any.</p>{/if}<p class="small"><a href="/growers" class="hit">How this works ›</a></p></div>
   {:else}
     {#if tally.growers < SHOW_FROM}
-      <p class="gcount small" id="growers-count"><b>{n(list.length, 'guide')} from {n(tally.growers, 'grower')}.</b> Counts across growers appear here from the third grower.</p>
+      <p class="gcount small" id="growers-count"><b>{counted}</b>, from {n(tally.growers, 'grower')}. Counts across growers appear here from the third grower.</p>
     {/if}
     {#if list.length === 1}<p class="small" id="growers-one">One grower's account. Another may do otherwise.</p>{/if}
     {#if own}<ReportCard report={own.report as Report} grower={own.grower} posted={own.posted} updated={own.updated} rid={own.rid} {temp} own="A first guide is read by the editor before it appears. Your later ones appear at once." />{/if}
@@ -214,7 +214,7 @@
 
     {#if tally.growers >= SHOW_FROM}
       <div class="tiles" id="growers-tiles" role="group" aria-label="Counts across growers' guides">
-        <p class="tileshead small"><span class="pill a">Growers' guides</span> <span class="faint" id="growers-tally">{n(tally.reports, 'guide')} from {n(tally.growers, 'grower')}, {lostWords}</span></p>
+        <p class="tileshead small"><span id="growers-tally"><b>{counted}</b>, from {n(tally.growers, 'grower')}</span></p>
         {#if anyTile}<div class="tilegrid">
           <!-- Round 187 (65.9): no tie and no value of one report is a headline; Watered and Medium count living plants, the
                lost apart; the coldest nights are listed, each with its setting and linked to its report (round 411);

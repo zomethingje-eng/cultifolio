@@ -1,16 +1,18 @@
 /**
  * Round 458: reports and guides are one thing, the guide, in format 6 (docs/REVIEW-ROUND-458.md).
  *
- * 1. Format 6's new fields are taken and checked (`winterWords`, `tips`, `plants`, `genusToo`, a plant no longer theirs, a first
+ * 1. Format 6's new fields are taken and checked (`winterWords`, `tips`, `plants`, `genusOthers`, a plant no longer theirs, a first
  *    flower counted from when it was got, "How has it gone?" in 300 characters); formats 1 to 5 still read, and hold none.
  * 2. Fault (a): a setting the grower changed carries none of the old space's cold floor, dry months or light.
- * 3. Fault (b): "kept dry December to February" beside a December watering says both.
+ * 3. Fault (b): "kept dry December to February" beside a December watering says both, as planned: the months are set, not observed.
  * 4. Fault (c): the first flower of a plant that was bought is counted from when it was got, never as its age.
  * 5. Fault (d): "I no longer have it" is neither alive nor lost, on the card and in the counts.
  * 6. Words in any one box are needed, and one is enough; the server holds a post for an address in the winter or the tips.
  * 7. The card's rows stand in one order, an empty one left out; what came of the log is never set as the grower's words.
+ * 8. The reviewer's reply 153: a loss is in the heading, counted over a list, and its last box asks what they would do
+ *    differently; the genus is a number; a guide of both says "partly from their log".
  *
- * On 8e20cde1 (its growers' code put beside this file): all 8 FAILED (format 6, `winterWords`, 'gone' and `gotMonths` refused; the greenhouse's 5 °C, dry months and 14 h
+ * On 8e20cde1 (its growers' code put beside this file): all 9 FAILED (format 6, `winterWords`, 'gone' and `gotMonths` refused; the greenhouse's 5 °C, dry months and 14 h
  * carried to a windowsill; "kept dry Dec Jan Feb" alone; "first flowered at 5 months" of a bought plant; no `guideRows`).
  */
 import { readFileSync } from 'node:fs';
@@ -35,9 +37,9 @@ const rec = (o: Partial<Parameters<typeof fromRecord>[0]> = {}) => fromRecord({ 
 
 describe('r458a: a guide, format 6', () => {
   it('1: the new fields are taken, checked, and of no older format', () => {
-    const g = r({ words: 'It took its time.', winterWords: 'Bone dry at 5 degrees.', tips: 'Wait for the pot to feel light.', plants: 4, genusToo: true, flowered: { gotMonths: 5 } });
+    const g = r({ words: 'It took its time.', winterWords: 'Bone dry at 5 degrees.', tips: 'Wait for the pot to feel light.', plants: 4, genusOthers: 4, flowered: { gotMonths: 5 } });
     expect(checkReport(g)).toMatchObject({ ok: true });
-    for (const k of ['winterWords', 'tips', 'plants', 'genusToo'] as const) {
+    for (const k of ['winterWords', 'tips', 'plants', 'genusOthers'] as const) {
       expect(ALLOWED).toContain(k);
       expect(checkReport({ ...r({ format: 5 }), [k]: g[k] }), k).toMatchObject({ ok: false, field: k });
     }
@@ -47,7 +49,7 @@ describe('r458a: a guide, format 6', () => {
     expect(checkReport(r({ words: 'x'.repeat(301) }))).toMatchObject({ ok: false, field: 'words' });
     expect(checkReport(r({ wrong: 'x'.repeat(1500) })).ok).toBe(true);
     for (const plants of [0, 1.5, -2]) expect(checkReport(r({ plants }))).toMatchObject({ ok: false, field: 'plants' });
-    expect(checkReport({ ...r(), genusToo: false })).toMatchObject({ ok: false, field: 'genusToo' });
+    expect(checkReport({ ...r(), genusOthers: 0 })).toMatchObject({ ok: false, field: 'genusOthers' });
     expect(checkReport(r({ format: 5, status: { state: 'gone' } }))).toMatchObject({ ok: false, field: 'status' });
     expect(checkReport(r({ format: 5, flowered: { gotMonths: 5 } }))).toMatchObject({ ok: false, field: 'flowered' });
     expect(checkReport(r({ flowered: { gotMonths: 5, ageMonths: 5 } }))).toMatchObject({ ok: false, field: 'flowered' });
@@ -64,9 +66,9 @@ describe('r458a: a guide, format 6', () => {
   });
 
   it('3: dry months beside a watering in one of them', () => {
-    expect(card.dryWords(rec({ setting: 'greenhouse' }))).toBe('usually kept dry December to February; watered once in December');
-    expect(card.dryWords(rec({ setting: 'greenhouse', events: [ev('2025-12-14', 'water'), ev('2026-01-02', 'water'), ev('2026-01-20', 'water')] }))).toBe('usually kept dry December to February; watered 3 times in December to January');
-    expect(card.dryWords(rec({ setting: 'greenhouse', events: [ev('2026-05-14', 'water'), ev('2026-06-02', 'water')] }))).toBe('kept dry December to February');
+    expect(card.dryWords(rec({ setting: 'greenhouse' }))).toBe('planned dry December to February; watered once in December');
+    expect(card.dryWords(rec({ setting: 'greenhouse', events: [ev('2025-12-14', 'water'), ev('2026-01-02', 'water'), ev('2026-01-20', 'water')] }))).toBe('planned dry December to February; watered 3 times in December to January');
+    expect(card.dryWords(rec({ setting: 'greenhouse', events: [ev('2026-05-14', 'water'), ev('2026-06-02', 'water')] }))).toBe('planned dry December to February');
   });
 
   it('4: a first flower is an age only where the day of sowing is known', () => {
@@ -110,6 +112,29 @@ describe('r458a: a guide, format 6', () => {
     expect(card.guideRows(r({ words: 'Slow.', waterWords: 'Weekly.' }), t).map((x) => x.label)).toEqual(['Water']);
     expect(card.wordParts(g)).toEqual([{ ask: null, text: 'Slow.' }]);
     expect(card.cardTitle(r({ stoodMonths: 108 }))).toEqual({ name: species.name, rest: '9 years on a windowsill' });
+  });
+
+  it("8: a loss is seen first, and the genus is a number", () => {
+    const lost = (o: Partial<Report> = {}, ageMonths?: number) => r({ kind: 'loss', status: { state: 'lost', ...(ageMonths != null ? { ageMonths } : {}) }, ...o });
+    const rest = (x: Report) => card.cardTitle(x).rest;
+    expect(rest(lost({ stoodMonths: 24 }))).toBe('died after 2 years on a windowsill');
+    // Held and stood are joined only where they are one time (round 406).
+    expect(rest(lost({}, 24))).toBe('died after 2 years, on a windowsill');
+    expect(rest(lost({ stoodMonths: 24 }, 36))).toBe('died after 3 years, 2 years on a windowsill');
+    expect(rest(lost())).toBe('died, on a windowsill');
+    expect(rest(r({ status: { state: 'gone' } }))).toBe('on a windowsill');
+    expect(card.guideRows(lost({ tips: 'Less water.' }), t).map((x) => x.label)).toEqual(['What would you do differently?']);
+    const said = (rs: Report[]) => card.guidesCounted(rs.length, card.lostAmong(rs));
+    expect(said([r(), r(), r(), r(), r(), lost()])).toBe("6 growers' guides, 1 of a plant that died");
+    expect(said([lost(), lost(), r({ status: { state: 'gone' } })])).toBe("3 growers' guides, 2 of plants that died");
+    expect(said([r()])).toBe("1 grower's guide");
+    expect(card.guidesCounted(60, null)).toBe("60 growers' guides");
+    expect(card.genusWords(r({ genusOthers: 4 }))).toBe('Written about Copiapoa cinerea. The grower says they grow 4 other species of Copiapoa the same way.');
+    const logged = { basis: 'record' as const, fed: { lastYear: 2 } };
+    expect(card.basisChip(r({ ...logged, words: 'Slow.', tips: 'Wait.' }))).toBe('From their log');
+    expect(card.basisChip(r({ ...logged, waterWords: 'Weekly.' }))).toBe('Partly from their log');
+    expect(card.basisChip(r({ waterWords: 'Weekly.' }))).toBe('From memory');
+    expect(card.dryWords(r({ dryMonths: [12, 1, 2] }))).toBe('kept dry December to February');
   });
 
   it('what is not put in from the log is not in the guide, and a guide of none of it is from memory', () => {

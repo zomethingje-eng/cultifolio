@@ -69,7 +69,7 @@
      opening words. Not read: neither a count nor "none" (rule 2). -->
 <section class="sec box growers" id="front-growers" aria-labelledby="front-growers-h">
   <div>
-    <h2 id="front-growers-h">From growers</h2>
+    <h2 id="front-growers-h">Growers' guides</h2>
     <p>{#if reports === 0}<b>Guides are just opening. None published yet.</b>{' '}{:else if reports}<b>{n(reports)} guide{reports === 1 ? '' : 's'}</b> so far.{' '}{/if}A guide is one grower's experience of growing a plant, signed and dated, with their tips. A plant that died counts as much as one that did not. The site gives no care advice of its own.</p>
     {#if card}
       <!-- The card's lines are worked out on the server by the growers' cards' rules (`frontCard`): no card code here. -->

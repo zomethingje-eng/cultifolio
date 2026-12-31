@@ -8,7 +8,7 @@
   import RelRead from '$lib/ui/ref/RelRead.svelte';
   import { leadQ80 } from '$dossier/img-wanted';
   import FromGrowers from '$lib/growers/FromGrowers.svelte';
-  import { settingWords } from '$lib/growers/card';
+  import { settingWords, guidesCounted, lostAmong } from '$lib/growers/card';
   import { ownSynonyms, isAutonymName, namesAndParts, partShort, partsShown } from '$core/shown-names';
   import Fold from '$lib/ui/ref/Fold.svelte';
   import YearStrip from '$lib/ui/ref/YearStrip.svelte';
@@ -909,7 +909,7 @@
   function growersLine(cards: Array<{ report: unknown }>): string | null {
     if (!cards.length) return null;
     const settings = [...new Set(cards.map((c) => settingWords(String((c.report as { setting?: string }).setting ?? ''))).filter(Boolean))];
-    return `${cards.length} guide${cards.length === 1 ? '' : 's'}${settings.length ? ` · ${settings.join(' · ')}` : ''}`;
+    return `${guidesCounted(cards.length, lostAmong(cards.map((c) => c.report)))}${settings.length ? ` · ${settings.join(' · ')}` : ''}`;
   }
   // Round 265 (item 7): the record's card. The records in the facts' own words, the sources that answered as the record
   // lists them (RecordParts' "Where each figure comes from"), and whether the editor's desk takes a problem.
@@ -1178,7 +1178,7 @@
     {#if coldDrawn}<a href="#hardiness" class:on={active === 'hardiness'} onclick={(e) => goTab(e, 'hardiness')}><span class="ixn">How cold it gets</span>{#if facts.cold}<span class="ixf">{facts.cold}</span>{/if}</a>{/if}
     <a href="#s-habitat" class:on={active === 's-habitat'} onclick={(e) => goTab(e, 's-habitat')}><span class="ixn">{recordedOnly ? 'Where it is recorded' : 'Where it grows wild'}</span>{#if facts.wild}<span class="ixf">{facts.wild}</span>{/if}</a>{#if data.ground}<a href="#s-ground" class:on={active === 's-ground'} onclick={(e) => goTab(e, 's-ground')}><span class="ixn">What it grows on</span>{#if data.ground.index}<span class="ixf">{data.ground.index}</span>{/if}</a>{/if}
     <a href="#{ix.cult}" class:on={active === 's-cultivation'} onclick={(e) => goTab(e, ix.cult)}><span class="ixn">Cultivation</span>{#if facts.growing}<span class="ixf">{facts.growing}</span>{/if}</a>
-    {#if data.growers}<a href="#{ix.grow}" class:on={active === 's-growers'} onclick={(e) => goTab(e, ix.grow)}><span class="ixn">From growers</span>{#if data.growers.cards?.length}<span class="ixf">{data.growers.cards.length}</span>{/if}</a>{/if}
+    {#if data.growers}<a href="#{ix.grow}" class:on={active === 's-growers'} onclick={(e) => goTab(e, ix.grow)}><span class="ixn">Growers' guides</span>{#if data.growers.cards?.length}<span class="ixf">{data.growers.cards.length}</span>{/if}</a>{/if}
     {#if photos.length}<a href="#s-photos" class:on={active === 's-photos' || active === 's-photos-open'} onclick={(e) => goTab(e, 's-photos')}><span class="ixn">{photos.length === 1 ? 'Photograph' : 'Photographs'}</span>{#if facts.photos}<span class="ixf">{facts.photos}</span>{/if}</a>{/if}
     {#if data.siblings.length || data.near.length || unchecked}<a href="#s-related" class:on={active === 's-related'} onclick={(e) => goTab(e, 's-related')}><span class="ixn">Related</span>{#if facts.related}<span class="ixf">{facts.related}</span>{/if}</a>{/if}
     <a href="#s-registers" class:on={active === 's-registers'} onclick={(e) => goTab(e, 's-registers')}><span class="ixn">Names &amp; registers</span>{#if facts.registers}<span class="ixf">{facts.registers}</span>{/if}</a>
@@ -1191,7 +1191,7 @@
     {#if d.key && data.growers}{@const gn = data.growers.cards?.length ?? 0}
       <!-- Round 358 (4.7): what growers have written of this plant, in one card before the verbs; the section is below. -->
       <!-- Round 379 (Design's reply 14, 3): with nothing written yet, one line on a phone. What is written comes with the page, so neither turns into the other as it opens. -->
-      <div class="gcard" class:none={data.growers.cards !== null && !gn && !data.growers.guide} id="growers-card"><div><h2 class="gch">From growers</h2><p>{#if data.growers.cards === null}The guides could not be loaded.{:else if gn}{gn === 1 ? '1 guide to this plant.' : `${gn} guides to this plant.`}{:else if data.growers.guide}A longer guide covers it.{:else if data.growers.relatives}{@const rel = data.growers.relatives}<span class="gwide">None to this plant yet.{' '}</span><span class="gslim">:{' '}</span><a href={rel.href} id="growers-card-genus">{`${rel.n} ${rel.n === 1 ? 'guide' : 'guides'} to other ${rel.genus} ›`}</a><span class="gslim">.{' '}</span>{:else}<span class="gwide">Guides are just opening. None to this plant yet.</span>{/if}</p>{#if data.growers.lines.length}<!-- Round 411: what the first three say, worked out by the server; it said only that they are signed and dated. --><ul class="gthree">{#each data.growers.lines as l (l.rid)}<li><a href="/guides/{l.rid}">{#if l.opening}<b>“{l.opening}”</b>{' '}{/if}<span class="gwho">{l.what}</span></a></li>{/each}</ul>{/if}</div>{#if gn || data.growers.guide}<a class="btn" href="#s-growers">Read {gn === 1 && !data.growers.guide ? 'it' : 'them'}</a>{:else if data.growers.cards !== null}<a class="btn" href="/guides/write?species={d.slug}">Write the first</a>{/if}</div>
+      <div class="gcard" class:none={data.growers.cards !== null && !gn && !data.growers.guide} id="growers-card"><div><h2 class="gch">Growers' guides</h2><p>{#if data.growers.cards === null}The guides could not be loaded.{:else if gn}{`${guidesCounted(gn, lostAmong(data.growers.cards.map((c) => c.report)))}.`}{:else if data.growers.guide}A longer guide covers it.{:else if data.growers.relatives}{@const rel = data.growers.relatives}<span class="gwide">None to this plant yet.{' '}</span><span class="gslim">:{' '}</span><a href={rel.href} id="growers-card-genus">{`${rel.n} ${rel.n === 1 ? 'guide' : 'guides'} to other ${rel.genus} ›`}</a><span class="gslim">.{' '}</span>{:else}<span class="gwide">Guides are just opening. None to this plant yet.</span>{/if}</p>{#if data.growers.lines.length}<!-- Round 411: what the first three say, worked out by the server; it said only that they are signed and dated. --><ul class="gthree">{#each data.growers.lines as l (l.rid)}<li><a href="/guides/{l.rid}">{#if l.opening}<b>“{l.opening}”</b>{' '}{/if}<span class="gwho">{l.what}</span></a></li>{/each}</ul>{/if}</div>{#if gn || data.growers.guide}<a class="btn" href="#s-growers">Read {gn === 1 && !data.growers.guide ? 'it' : 'them'}</a>{:else if data.growers.cards !== null}<a class="btn" href="/guides/write?species={d.slug}">Write the first</a>{/if}</div>
     {/if}
     <!-- The one filled button, the reader's own plants beside it, and the other verbs as quiet links (round fifty, 3; round 156). -->
     <div class="acts">
@@ -1232,7 +1232,7 @@
     <a href="#s-habitat" class:on={active === 's-habitat'} onclick={(e) => goTab(e, 's-habitat')}>Where it grows</a>{#if data.ground}<a href="#s-ground" class:on={active === 's-ground'} onclick={(e) => goTab(e, 's-ground')}>Grows on</a>{/if}
     <span class="actsep" aria-hidden="true"></span>
     <a href="#s-cultivation" class:on={active === 's-cultivation'} onclick={(e) => goTab(e, 's-cultivation')}>Cultivation</a>
-    {#if data.growers}<a href="#s-growers" class:on={active === 's-growers'} onclick={(e) => goTab(e, 's-growers')}>From growers{#if data.growers.cards?.length}{' '}<span class="tabn">{data.growers.cards.length}</span>{/if}</a>{/if}
+    {#if data.growers}<a href="#s-growers" class:on={active === 's-growers'} onclick={(e) => goTab(e, 's-growers')}>Growers' guides{#if data.growers.cards?.length}{' '}<span class="tabn">{data.growers.cards.length}</span>{/if}</a>{/if}
     <span class="actsep" aria-hidden="true"></span>
     {#if photos.length}<a href="#s-photos" class:on={active === 's-photos' || active === 's-photos-open'} onclick={(e) => goTab(e, 's-photos')}>{photos.length === 1 ? 'Photograph' : 'Photographs'}</a>{/if}
     {#if data.siblings.length || data.near.length || unchecked}<a href="#s-related" class:on={active === 's-related'} onclick={(e) => goTab(e, 's-related')}>Related</a>{/if}
@@ -1569,9 +1569,9 @@
          were read: "could not be loaded" is not "none"), none on the genus, and nothing of the reader's own (FromGrowers'
          holds: their waiting report, a plant of it). Since round 265 a phone hid all of that under the line. -->
     {@const quiet = !data.growers.guide && !gc.length && data.growers.cards !== null && !(data.growers.relatives?.n) && !growHolds}
-    {#if quiet}<p class="quietline" id="growers-quiet">From growers · no guide yet · <a href="/guides/write?species={d.slug}">Write the first</a></p>{/if}
+    {#if quiet}<p class="quietline" id="growers-quiet">Growers' guides · none yet · <a href="/guides/write?species={d.slug}">Write the first</a></p>{/if}
     <div class="gfold" class:quiet>
-      <Fold row id="s-growers" line={data.growers.guide ? null : gc.length ? growersLine(gc) : 'no guide yet'}>{#snippet heading()}From growers{/snippet}
+      <Fold row id="s-growers" line={data.growers.guide ? null : gc.length ? growersLine(gc) : 'none yet'}>{#snippet heading()}Growers' guides{/snippet}
         <FromGrowers heading={false} cards={data.growers.cards} guide={data.growers.guide} speciesKey={d.key} speciesName={d.name.scientific} gbifKey={d.ids.gbif ?? null} slug={d.slug} temp={(c) => temp(c, u, 1)} tallies={data.growers.tallies ?? {}} habitat={growHabitat} relatives={data.growers.relatives ?? null} bind:holds={growHolds} />
       </Fold>
       {#if data.growers.guide}{@const g = data.growers.guide}

@@ -9,7 +9,7 @@
    * grower's words are text, never run and never made into a link.
    */
   import type { Report } from './report';
-  import { aboutFacts, cardTitle, factsSaid, FROM_LOG, logSaid, quoted, genusWords, guideRows, plantsWords, stateChip, basisChip, cutWords, wordParts, evidenceBeside, MON, wateringMonths, wateringsOneMonth, wateringsWords, wateringsSpan } from './card';
+  import { aboutFacts, cardTitle, factsSaid, FROM_LOG, logSaid, quoted, genusWords, guideRows, plantsWords, stateTag, basisChip, cutWords, wordParts, evidenceBeside, MON, wateringMonths, wateringsOneMonth, wateringsWords, wateringsSpan } from './card';
   import Helpful from './Helpful.svelte';
   import { utcDay } from './card';
 
@@ -57,12 +57,12 @@
     {#if own}<p class="ownnote small" role="status"><b>Only you can see this.</b> {own}</p>{/if}
     <div class="rtop">
       <span class="pill" class:a={report.kind !== 'loss'} class:b={report.kind === 'loss'}>Guide</span>
-      <span class="chip" class:lost={report.status.state === 'lost'}>{stateChip(report)}</span>
+      <span class="chip" class:lost={report.status.state === 'lost'}>{stateTag(report)}</span>
     </div>
     <svelte:element this={`h${headingLevel}`} class="rtitle" id="report-{rid}-h"><i>{t.name}</i>{t.rest ? `, ${t.rest}` : ''}</svelte:element>
     {#if report.writtenAs}<p class="small muted">Written as <i>{report.writtenAs}</i>.</p>{/if}
     <p class="rwho small">{#if link}<a href="/growers/{grower.id}">{grower.name}</a>{:else}<b>{grower.name}</b>{/if} <span class="faint">{grower.reports} guide{grower.reports === 1 ? '' : 's'}</span>{#if tally && tally.total > 0}<span class="faint gtally">{' '}· marked helpful {tally.total.toLocaleString('en-GB')} time{tally.total === 1 ? '' : 's'}</span>{/if}{#if grower.recognised}{#if link}<a class="recog" href="/growers/{grower.id}#recognised" title="Marked by the editor on {grower.recognised}: a grower the editor knows. Not a count, and no judgment of what a guide says">Known to the editor</a>{:else}<span class="recog" title="Marked by the editor on {grower.recognised}: a grower the editor knows. Not a count, and no judgment of what a guide says">Known to the editor</span>{/if}{/if} · {where} · <span title="The day in UTC">{day(updated ?? posted)}</span>{#if updated && !full}{' '}(updated){/if}</p>
-    {#if report.genusToo}<p class="small muted" id="report-{rid}-genus">{genusWords(report)}</p>{/if}
+    {#if report.genusOthers}<p class="small muted" id="report-{rid}-genus">{genusWords(report)}</p>{/if}
     {#each words as w}{#if w.ask}<p class="small rask"><b>{w.ask}</b></p>{/if}<p class="rwords" class:full>{quoted(w.text)}</p>{/each}
     {#if rows.length}
       <dl class="rrows" id="report-{rid}-rows">
