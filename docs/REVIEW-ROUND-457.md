@@ -16,5 +16,14 @@ Four outside reviews of round 455 (31 December 2026). The fourth, headed "Cultif
 
 Left for later: about 534 pages list an older name whose spelling Kew files elsewhere (needs a rule read by hand); 360 pages say no iNaturalist records where the count is filed under another name; the houseplants list needs a source.
 
+## Steps that lost something
+- **Import.** A line whose name is a plant's current name, or the one it was received under, asks whether it is that plant. A line left out is remembered with its day (`$lib/import/left.ts`), by a code and not its words.
+- **Back.** /climate-like-yours, My plants and a genus's page come back as they were left; the phone's search panel closes; the search box has the address's words. A filter's × adds no step. The last choice of List or Tiles is kept.
+- **Search.** Everyday words that led to the wrong plant lead to the right one; the slipper orchids' genera are a short list kept by hand (`GROUP_OF_GENERA`).
+- **The tracker.** Record shows six kinds first, and refuses a Note without words and a Measured without a figure. Several plants repotted together take their pot and mix once.
+- /changes: round 442 says which lights to check, round 444 that 183 pages lost a soil temperature.
+
+Not done: on /climate-like-yours, Back asks again for a held location's climate square; the town and the lists are not asked again.
+
 ## Tests
-tests/unit/r457a-true-of-the-plant.test.ts.
+tests/unit/r457a-true-of-the-plant.test.ts, r457b-import-names, r457b-repot-many, r457b-search, r457b-words; tests/e2e/r457a-climate-words, r457b-back, r457b-tracker.
