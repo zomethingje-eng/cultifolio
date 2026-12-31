@@ -41,7 +41,7 @@ export function newsOf(mine: readonly Mine[], seen: Record<string, string>): New
   return mine
     .filter((m) => m.report && m.state === 'live' && seen[m.rid] !== 'live')
     .sort((a, b) => ((a.updated ?? a.posted) < (b.updated ?? b.posted) ? 1 : -1))
-    .map((m) => ({ rid: m.rid, species: m.report!.species.name, kind: 'up', href: `/growers/report/${m.rid}` }));
+    .map((m) => ({ rid: m.rid, species: m.report!.species.name, kind: 'up', href: `/guides/${m.rid}` }));
 }
 
 /** What is kept of a report that came down: its kind and the version of it that did, so one sent back again is said again. */

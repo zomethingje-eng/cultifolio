@@ -7,7 +7,7 @@
  *   by:         the name it is signed with
  *   written:    a day; updated: a day (optional)
  *   covers:     one or more of "species <name>", "genus <name>", "family <name>", separated by ";"
- *   setting:    as a report's; hemisphere: north or south; climate: a Köppen class and a USDA zone (optional)
+ *   setting:    as a posted guide's; hemisphere: north or south; climate: a Köppen class and a USDA zone (optional)
  *   years:      how long the author has grown what it covers
  *   licence:    CC-BY-4.0
  *   source:     where the text was first published, as "first published in <where>, <year>" says it (optional;
@@ -47,6 +47,8 @@ const isDay = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date
 
 /** Read a guide's file: its head checked field by field, refused naming the field; its body kept as written. */
 export function readGuide(name: string, text: string): { ok: true; guide: Guide } | { ok: false; why: string } {
+  // Round 458: posted guides stand at the same addresses, by their ids, and the form at /guides/write: neither is a file's name.
+  if (/^r[a-z0-9]{12}$/.test(name) || name === 'write') return { ok: false, why: `${name}: a guide's folder may not have a posted guide's id for a name, nor "write"` };
   const t = text.replace(/\r\n?/g, '\n');
   const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(t);
   if (!m) return { ok: false, why: `${name}: no head between two --- lines` };

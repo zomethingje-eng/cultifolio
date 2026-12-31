@@ -172,11 +172,11 @@ for (const path of ['/about/how', '/about/privacy', `/species/${species}`, '/off
 // lookups the species page reads. Until round 172 it asked for the whole index, which the live corpus refuses, and was a
 // 404 for every species while every test, on the fixture read through its index, passed.
 {
-  const path = `/growers/write?species=${species}&${fresh}`;
+  const path = `/guides/write?species=${species}&${fresh}`;
   const r = await get(path, { headers: { accept: 'text/html' } });
   const name = species.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
   if (r.status !== 200 || !r.text.includes(name)) fail(`${path}: "Write from memory" should open for ${name} (a 404 here is the growers' code asking for the whole index)`, r);
-  ok(`/growers/write?species=${species}: opens for the species`);
+  ok(`/guides/write?species=${species}: opens for the species`);
 }
 
 // A species page rendered once is answered from the Worker's own cache for the next minute (round forty-three, 3): the

@@ -32,13 +32,14 @@ export const GET: RequestHandler = async ({ params, platform, fetch, getClientAd
   if (n === speciesFiles + (hasBrowse(c) ? 2 : 1) && postingOpen(platform)) {
     const l = await lists(platform);
     // Round 188: a list with nothing in it yet is left out until it has its first entry.
-    const hasReports = !!l?.reports?.length, hasGuides = guides().length > 0;
-    const urls = ['/growers', ...(hasReports ? ['/growers/reports'] : []), ...(hasGuides ? ['/guides'] : []), ...guides().map((g) => `/guides/${g.name}`), ...(l?.reports ?? []).map((r) => `/growers/report/${r.rid}`), ...(l?.growers ?? []).map((g) => `/growers/${g.id}`)];
-    // Round 151: the lists their newest report's day (/growers, /growers/reports) and newest guide's (/guides), not none.
+    const hasReports = !!l?.reports?.length, hasGuides = hasReports || guides().length > 0;
+    const urls = ['/growers', ...(hasGuides ? ['/guides'] : []), ...guides().map((g) => `/guides/${g.name}`), ...(l?.reports ?? []).map((r) => `/guides/${r.rid}`), ...(l?.growers ?? []).map((g) => `/growers/${g.id}`)];
+    // Round 151: the lists their newest entry's day: /growers its newest posted guide's, /guides (round 458: the one list) the newer of
+    // that and the newest file's; not none.
     const dayOf = (iso: string) => Math.floor(Date.parse(iso) / 86_400_000);
     const newestReport = (l?.reports ?? []).reduce<number | null>((m, r) => Math.max(m ?? 0, dayOf(r.updated ?? r.posted)), null);
     const newestGuide = guides().reduce<number | null>((m, g) => Math.max(m ?? 0, dayOf(g.head.updated ?? g.head.written)), null);
-    const days = [newestReport, ...(hasReports ? [newestReport] : []), ...(hasGuides ? [newestGuide] : []), ...guides().map((g) => Date.parse(g.head.updated ?? g.head.written) / 86_400_000), ...(l?.reports ?? []).map((r) => Date.parse(r.updated ?? r.posted) / 86_400_000), ...(l?.growers ?? []).map((g) => Date.parse(g.latest) / 86_400_000)].map((d) => (d == null ? null : Math.floor(d)));
+    const days = [newestReport, ...(hasGuides ? [Math.max(newestReport ?? 0, newestGuide ?? 0)] : []), ...guides().map((g) => Date.parse(g.head.updated ?? g.head.written) / 86_400_000), ...(l?.reports ?? []).map((r) => Date.parse(r.updated ?? r.posted) / 86_400_000), ...(l?.growers ?? []).map((g) => Date.parse(g.latest) / 86_400_000)].map((d) => (d == null ? null : Math.floor(d)));
     return new Response(sitemapPart(urls, days, lastmodOf(c.manifest?.built)), { headers: { ...headers, 'cache-control': SITEMAP_OTHER_CACHE } });
   }
   if (fromFiles(c)) {

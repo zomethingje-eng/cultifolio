@@ -87,6 +87,16 @@ export function _homeMoved(url: URL): string | null {
   return by === 'genus' ? `/genus/${open}` : by === 'family' ? `/family/${open}` : null;
 }
 
+/**
+ * Round 458: growers' reports and guides are one thing, the guide, at one address: /growers/reports, /growers/write and
+ * /growers/report/<id> lead to /guides, /guides/write and /guides/<id>, the query kept. A page loaded by address only: an app
+ * of the older build asks its own data requests, which are answered as not found, and it then loads the address whole.
+ */
+export function _guideMoved(url: URL): string | null {
+  const m = /^\/growers\/(?:(reports|write)|report\/(r[a-z0-9]{12}))\/?$/.exec(url.pathname);
+  return m ? `/guides${m[2] ? `/${m[2]}` : m[1] === 'write' ? '/write' : ''}${url.search}` : null;
+}
+
 const MOVED: Array<[RegExp, string]> = [
   [/^\/benches(?=\/|$)/, '/places'],
   [/^\/sowings(?=\/|$)/, '/propagation'],
@@ -162,7 +172,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   for (const [from, to] of MOVED) if (from.test(event.url.pathname)) return new Response(null, { status: 301, headers: { location: event.url.pathname.replace(from, to) + event.url.search, 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', ...Object.fromEntries(SECURITY) } });
   // A page loaded by address only: a prerendered page may not read its query, and the old catalogue's own moves inside the
   // app (a row opened in place, a chip) are data requests it still answers until it retires whole.
-  const home = building || event.isDataRequest ? null : _homeMoved(event.url);
+  const home = building || event.isDataRequest ? null : _homeMoved(event.url) ?? _guideMoved(event.url);
   if (home) return new Response(null, { status: 301, headers: { location: home, 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', ...Object.fromEntries(SECURITY) } });
   if (_foreignWrite(event.request, event.url)) return new Response('a write from another site', { status: 403, headers: { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', ...Object.fromEntries(SECURITY) } });
   const path = pathKey(event.url.pathname);
