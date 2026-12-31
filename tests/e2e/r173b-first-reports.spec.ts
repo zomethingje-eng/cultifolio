@@ -93,12 +93,12 @@ test('r173b 3: a batch with nothing up has no growing report', async ({ page }) 
   await open(page);
   await inject(page, [['sowing', 'z1', 'no', 'S2026-009'], ['sowing', 'z1', 'taxonName', 'Copiapoa cinerea'], ['sowing', 'z1', 'method', 'seed'], ['sowing', 'z1', 'sown', '2026-10-01'], ['sowing', 'z1', 'count', 40], ['sowing', 'z1', 'status', 'active']], Date.now() - 86_400_000, 'r173bbbbbbbbb003');
   await page.goto('/propagation/z1/report'); await ready(page);
-  await expect(page.locator('#r-nothing-up')).toContainText('Nothing in this batch is recorded as up yet');
-  await expect(page.locator('#record-chips')).not.toContainText('alive');
+  await expect(page.locator('#r-nothing-up')).toContainText('Nothing in this batch is logged as up yet');
+  await expect(page.locator('[data-chip=count]')).toHaveCount(0);
   await page.locator('#r-setting').selectOption('windowsill');
   await page.getByRole('radio', { name: 'Northern' }).click();
   await page.locator('#r-preview').click();
-  await expect(page.locator('#r-msg')).toContainText('Nothing in this batch is recorded as up yet');
+  await expect(page.locator('#r-msg')).toContainText('Nothing in this batch is logged as up yet');
 });
 
 test('r173b 4: "Change it" loads what was posted; the photograph is kept, then removed', chromiumOnly(POSTS_WHY), async ({ page }) => {
@@ -117,9 +117,9 @@ test('r173b 4: "Change it" loads what was posted; the photograph is kept, then r
   await expect(page.locator('#report-posted')).toContainText('Posted.');
 
   await page.goto('/plants/c1/report'); await ready(page);
-  await expect(page.locator('#r-changing')).toContainText('You are changing the report posted on');
+  await expect(page.locator('#r-changing')).toContainText('You are changing the guide posted on');
   await expect(page.locator('#r-words')).toHaveValue('First text: pumice and a deep pot.');
-  await expect(page.locator('#r-photo-was').getByRole('button', { name: 'Keep it' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#r-photo-was').getByRole('button', { name: 'Keep the one posted' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#r-caption')).toHaveValue('In its second summer');
   await page.locator('#r-words').fill('Second text: the photograph kept.');
   await toPreview(page, 'Changing Grower');

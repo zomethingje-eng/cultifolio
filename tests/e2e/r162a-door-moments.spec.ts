@@ -1,7 +1,7 @@
 /**
  * Round 162 (the look hand-off's 56): asking at good moments, and the door on the plant's page.
  *
- * Proves: a plant with no report says so in one visible row, "Grower's report: none yet · Write one"; a plant held more
+ * Proves: a plant with no report says so in one visible row, 'Guide: none yet · Write one'; a plant held more
  * than a year offers "A year with this plant…", once, with "Not now" as large as the offer and remembered across a
  * reload; a first flowering recorded comes first; nothing is asked of the server for a moment (it is worked out on the
  * device); a batch's first germination is offered once.
@@ -24,7 +24,7 @@ test('r162a 1: the door, and a year with the plant asked once; Not now remembere
   const asked: string[] = [];
   page.on('request', (r) => { if (/\/api\/growers\//.test(r.url()) && r.method() === 'POST') asked.push(r.url()); });
   await page.goto('/plants/m1'); await ready(page);
-  await expect(page.locator('#report-none')).toContainText("Grower's report: none yet · Write one");
+  await expect(page.locator('#report-none')).toContainText('Guide: none yet · Write one');
   await expect(page.locator('#report-none a')).toHaveAttribute('href', '/plants/m1/report?kind=growing'); // round 189: the kind said
   const offer = page.locator('#moment-offer');
   await expect(offer).toContainText('A year with this plant. Write up what you have learned?');

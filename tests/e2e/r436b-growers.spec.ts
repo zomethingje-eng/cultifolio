@@ -40,16 +40,16 @@ test('r436b 1: the plants with reports @phone', chromiumOnly(POSTS_WHY), async (
   try {
     expect((await act(request, 'accept', rid)).status()).toBe(200);
     await page.goto('/growers'); await ready(page);
-    const row = page.locator('#growers-plants a[href="/growers/reports?species=k457911"]');
-    await expect(row).toHaveText(/^\s*Mexican cypress\s+Hesperocyparis lusitanica\s+\d+ reports?\s*$/);
+    const row = page.locator('#growers-plants a[href="/guides?species=k457911"]');
+    await expect(row).toHaveText(/^\s*Mexican cypress\s+Hesperocyparis lusitanica\s+\d+ guides?\s*$/);
     const tap = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tap'))); // the site's own: 36 px, 40 in a narrow window, 44 for a finger
     expect(tap).toBeGreaterThanOrEqual(36);
     expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(tap);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.goto('/growers/reports'); await ready(page);
-    await expect(page.locator('#reports-plants h2')).toHaveText(/^Plants with reports · \d+$/);
-    await page.locator('#reports-plants a[href="/growers/reports?species=k457911"]').click();
-    await expect(page.locator('h1')).toHaveText("Growers' reports on Mexican cypress, Hesperocyparis lusitanica"); // round 442: by its everyday name too
+    await page.goto('/guides'); await ready(page);
+    await expect(page.locator('#reports-plants h2')).toHaveText(/^Plants with guides · \d+$/);
+    await page.locator('#reports-plants a[href="/guides?species=k457911"]').click();
+    await expect(page.locator('h1')).toHaveText("Growers' guides: Mexican cypress, Hesperocyparis lusitanica"); // round 442: by its everyday name too
     await expect(page.locator(`#report-${rid}`)).toBeVisible();
     await expect(page.locator('#reports-plants')).toHaveCount(0);
   } finally { await act(request, 'take-down', rid); }

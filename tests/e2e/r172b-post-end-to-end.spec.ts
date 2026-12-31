@@ -8,7 +8,7 @@
  *   worker is in place, and offline it opens; after posting, a full load of the species page shows the author's waiting
  *   report ("Only you can see this.").
  *
- * On fb53d01: 1 FAILED (/growers/write?species= a 404 on a corpus read through its files); 2 FAILED (the photograph
+ * On fb53d01: 1 FAILED (/guides/write?species= a 404 on a corpus read through its files); 2 FAILED (the photograph
  * "could not be made ready": the policy refused the fetch of its object URL); 3 FAILED (the report page's address asked
  * of the server, and offline "No connection"); 4 FAILED (on a full load the card was not there).
  */
@@ -36,12 +36,14 @@ const policyRefusals = (page: Page) => {
   return said;
 };
 
+const H1 = 'Write a guide'; // round 458
+
 test.describe('on a corpus read through its files', () => {
   test.use({ serviceWorkers: 'block' });
 
   test('r172b 1: "Write from memory" opens for a species and posts @files', async ({ page }) => {
     const refused = policyRefusals(page);
-    const res = await page.goto('/growers/write?species=welwitschia-mirabilis'); await ready(page);
+    const res = await page.goto('/guides/write?species=welwitschia-mirabilis'); await ready(page);
     expect(res!.status()).toBe(200);
     await page.locator('#m-setting').selectOption('windowsill');
     await page.locator('#r-figures > summary').click(); // round 406: the figures are in one fold
@@ -105,17 +107,17 @@ test.describe('the report pages from the device', () => {
     await expect.poll(() => page.evaluate(async () => { for (const k of await caches.keys()) if (await (await caches.open(k)).match('/plants')) return true; return false; }), { timeout: 30_000 }).toBe(true);
     const before = net.seen.length;
     await page.goto('/plants/rp1/report'); await ready(page);
-    await expect(page.locator('h1')).toHaveText('Report on this plant');
+    await expect(page.locator('h1')).toHaveText(H1);
     expect(net.seen.slice(before).filter((u) => u.startsWith('/plants/rp1'))).toEqual([]);
     net.cut();
     await page.goto('/plants/rp1/report'); await ready(page);
-    await expect(page.locator('h1')).toHaveText('Report on this plant');
+    await expect(page.locator('h1')).toHaveText(H1);
     await ctx.close();
   });
 });
 
 test('r172b 4: after posting, a full load of the species page shows the author\'s waiting report', chromiumOnly(POSTS_WHY), async ({ page }) => {
-  await page.goto('/growers/write?species=copiapoa-humilis'); await ready(page);
+  await page.goto('/guides/write?species=copiapoa-humilis'); await ready(page);
   await page.locator('#m-setting').selectOption('greenhouse');
   await page.locator('#r-figures > summary').click(); // round 406: the figures are in one fold
   await page.locator('#m-raised').selectOption('seed');

@@ -19,9 +19,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
+import { openFold, useThis } from './helpers/growers-page';
 
 test.use({ serviceWorkers: 'block' });
-const fold = (page: Page) => page.locator('#r-figures');
 async function named(page: Page, name: string) {
   await page.locator('#r-preview').click();
   await expect(page.locator('#g-nickname')).toHaveText('A nickname will do.');
@@ -32,29 +32,27 @@ async function named(page: Page, name: string) {
 const utcDay = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 test('r411b 1 and 2: from memory, the seasons, the water and the light, and a preview that is what everyone will see @phone', async ({ page }) => {
-  await page.goto('/growers/write?species=copiapoa-cinerea'); await ready(page);
-  await expect(page.locator('h1')).toHaveText('A report on Copiapoa cinerea, from memory');
-  await expect(page.locator('main')).toContainText('For a plant you grow, or grew, and have no record of here.');
+  await page.goto('/guides/write?species=copiapoa-cinerea'); await ready(page);
+  await expect(page.locator('h1')).toHaveText('Write a guide: Copiapoa cinerea');
+  await expect(page.locator('main')).toContainText('For a plant you keep no log of here; the guide says it is from memory.');
   await page.locator('#m-setting').selectOption('seasons');
-  await expect(page.locator('#report-form')).toContainText('How long has it been grown so?');
   await page.locator('#r-stood').fill('14');
   await page.locator('#r-hemi').getByRole('radio', { name: 'Northern' }).check();
-  await fold(page).locator('summary').click();
   await page.locator('#r-water-words').fill('Weekly in summer, never in winter.');
   await page.locator('#r-light-words').fill('A south window, then full sun.');
   await expect(page.locator('#r-preview')).toHaveText('Preview');
   await expect(page.locator('#r-nothing-yet')).toHaveText('You choose a name next. Nothing is posted until you press Post on the screen after it.');
   const card = await named(page, 'Window Sill');
   await expect(card.locator('.rtitle')).toHaveText('Copiapoa cinerea, 14 years indoors in winter, outside in summer');
-  await expect(card).toContainText('How often they water it, in summer and in winter: Weekly in summer, never in winter.');
-  await expect(card).toContainText('Where its light comes from: A south window, then full sun.');
+  await expect(card).toContainText('“Weekly in summer, never in winter.”');
+  await expect(card).toContainText('“A south window, then full sun.”');
   await expect(card).toContainText('Window Sill');
   await expect(page.locator('#r-signed')).toContainText('Signed Window Sill');
   await expect(page.locator('#r-dated b')).toHaveText(new RegExp(utcDay().split(' ')[2]));
   expect(await card.textContent(), 'the card and the list give one date').toContain((await page.locator('#r-dated b').textContent())!);
-  await expect(page.locator('#r-dated')).toContainText('the day in UTC, as every report is');
+  await expect(page.locator('#r-dated')).toContainText('the day in UTC, as every guide is');
   await expect(page.locator('#r-licence')).toHaveText('Free to reuse with credit (CC BY 4.0)');
-  await expect(page.locator('#report-preview')).toContainText('One person reads first reports, by hand, and there is no set time.');
+  await expect(page.locator('#report-preview')).toContainText('One person reads first guides, by hand, and there is no set time.');
   await page.locator('#r-name-change').click();
   await page.locator('#g-name').fill('Porch Light');
   await page.locator('#g-name-go').click();
@@ -63,17 +61,15 @@ test('r411b 1 and 2: from memory, the seasons, the water and the light, and a pr
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('r411b 3: a species with no habitat climate is asked how they grow it, and the card shows the question', async ({ page }) => {
-  await page.goto('/growers/write?species=welwitschia-mirabilis'); await ready(page);
-  await expect(page.locator('#report-form')).toContainText('How do you grow it, and what happened?');
-  await expect(page.locator('#report-form')).not.toContainText('would not suggest');
-  await page.locator('#m-setting').selectOption('greenhouse');
-  await page.locator('#r-hemi').getByRole('radio', { name: 'Southern' }).check();
-  await page.locator('#r-words').fill('Deep pot, all grit.');
-  await expect(await named(page, 'Deep Pot')).toContainText('How they grow it, and what happened');
+test('r411b 3: every species is asked the same, how it has gone, and nothing of the habitat (round 458)', async ({ page }) => {
+  for (const slug of ['welwitschia-mirabilis', 'copiapoa-cinerea']) {
+    await page.goto(`/guides/write?species=${slug}`); await ready(page);
+    await expect(page.locator('#report-form')).toContainText('How has it gone?');
+    await expect(page.locator('#report-form')).not.toContainText('would not suggest');
+  }
 });
 
-test('r411b 4: "From their record" only where the log has lines on two days', async ({ page }) => {
+test('r411b 4: "from their log" only where the log has lines on two days and something of it was put in', async ({ page }) => {
   await page.goto('/plants'); await ready(page);
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
   const plant = (id: string, acc: string): Row[] => Object.entries({ acc, taxonName: 'Copiapoa cinerea', status: 'growing', nameKind: 'species', acquired: '2015-09-10', medStep: 'most', medPot: '12 cm' }).map(([f, v]) => ['accession', id, f, v] as Row);
@@ -85,22 +81,23 @@ test('r411b 4: "From their record" only where the log has lines on two days', as
     await page.locator('#r-setting').selectOption('greenhouse');
     await page.locator('#r-hemi').getByRole('radio', { name: 'Northern' }).check();
     await page.locator('#r-words').fill('Dry from October.');
+    await openFold(page);
+    await useThis(page, 'since');
   };
   await start('fr1');
-  await expect(page.locator('#r-why-memory')).toContainText('lines on two days or more. The day you got it does not count, nor does a last watering or repotting that an imported sheet brought.');
-  await expect(page.locator('#r-held')).toHaveText('From your record: acquired Sep 2015, 12 cm pot.');
   let card = await named(page, 'Thin Log');
-  await expect(card).toContainText('From memory');
-  await expect(card).toContainText('acquired Sep 2015, by their own record');
-  await expect(card).not.toContainText('From their record');
+  await expect(card).toContainText('from memory');
+  await expect(card).toContainText('Acquired Sep 2015, by their own log');
+  await expect(card).not.toContainText('from their log');
   await start('fr2');
-  await expect(page.locator('#r-why-memory')).toHaveCount(0);
-  await expect(page.locator('#r-held')).toHaveText('From your record: acquired Sep 2015, 12 cm pot, 2 waterings, 1 repot.');
-  await expect(fold(page)).not.toHaveAttribute('open', '');
+  await useThis(page, 'water');
+  await useThis(page, 'evidence');
   await expect(page.locator('#r-nothing-yet')).toHaveText('Nothing is posted until you press Post on the next screen.');
   await page.locator('#r-preview').click();
   card = page.locator('#report-preview .rcard');
-  await expect(card).toContainText('From their record: 2 waterings · 1 repot · log from May 2026 to Jun 2026');
+  await expect(card.locator('.rwho')).toContainText('from their log');
+  await expect(card.locator('[data-row=water]')).toContainText('2 waterings, all between May and June · from their log');
+  await expect(card).toContainText('From their log: 2 waterings · 1 repot · log from May 2026 to Jun 2026');
 });
 
 test('r411b 5: the front page\'s three lines lead to where each is done @phone', async ({ page }) => {

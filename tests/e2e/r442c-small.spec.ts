@@ -48,26 +48,29 @@ for (const [what, tmax] of [['a hot day', 50], ['a mild one', 15]] as const) {
   });
 }
 
-test('r442c 2: a draft opened again says what the record has gained since', async ({ page }) => {
+test('r442c 2: a draft opened again says what of the log it holds has changed since', async ({ page }) => {
   await open(page);
   const now = Date.now(), day = (n: number) => new Date(now - n * DAY).toISOString().slice(0, 10);
-  await inject(page, plant('d1', '2024-0442', { acquired: '2024-01-05' }), now - 60 * DAY, 'r442cbbbbbbbbbb1');
+  const water = (id: string, n: number) => rec('event', id, { acc: 'd1', d: day(n), t: 'water' });
+  await inject(page, [...plant('d1', '2024-0442', { acquired: '2024-01-05' }), ...water('w1', 50), ...water('w2', 45)], now - 60 * DAY, 'r442cbbbbbbbbbb1');
   await page.goto('/plants/d1/report'); await ready(page);
   await page.locator('#r-words').fill('Dry all winter.');
+  await page.locator('[data-chip=water]').click(); // round 458: put in by the grower; until then every line went in by itself
   await page.locator('a[href="/plants/d1"]:visible').first().click(); // by the page's own link, as a grower leaves: the draft is written on the way
   await expect(page).toHaveURL(/\/plants\/d1$/); await expect(page.locator('h1').first()).toBeVisible();
   await page.goto('/plants/d1/report'); await ready(page);
   await expect(page.locator('#r-words')).toHaveValue('Dry all winter.');
+  await expect(page.locator('[data-chip=water]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#r-draft-since')).toHaveCount(0);
-  await inject(page, [40, 20, 3].flatMap((n, i) => rec('event', `w${i}`, { acc: 'd1', d: day(n), t: 'water' })), now - 30 * DAY, 'r442cbbbbbbbbbb2');
+  await inject(page, [20, 3].flatMap((n, i) => water(`x${i}`, n)), now - 30 * DAY, 'r442cbbbbbbbbbb2');
   await page.goto('/plants/d1/report'); await ready(page);
   const said = page.locator('#r-draft-since');
-  await expect(said).toContainText("The plant's record has changed since. The report is now from your record. New or changed in it; tap one to leave it out:");
+  await expect(said).toContainText('Your log has changed since. What you put in from it now says this; tap one to take it out:');
   const waters = said.locator('[data-since=watered]');
-  await expect(waters).toContainText('Waterings by month, 3 waterings');
+  await expect(waters).toContainText('4 waterings');
   await waters.click();
   await expect(waters).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('#record-chips [data-chip=watered]')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-chip=water]')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#r-words')).toHaveValue('Dry all winter.');
 });
 
@@ -78,8 +81,8 @@ test('r442c 3: a correction goes once the entry is put right', async ({ page }) 
   await page.locator('#r-setting').selectOption('greenhouse');
   await page.locator('#r-hemi input[value=north]').check();
   await page.locator('#r-preview').click();
-  await expect(page.locator('#r-msg')).toContainText('Say one thing about it');
-  await page.locator('#r-stood').fill('2');
+  await expect(page.locator('#r-msg')).toContainText('Write in one of the boxes');
+  await page.locator('#r-tips').fill('Go slow.');
   await expect(page.locator('#r-msg')).toHaveCount(0);
   await expect(page.locator('#report-form')).toBeVisible();
 });

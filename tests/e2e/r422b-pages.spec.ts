@@ -46,7 +46,7 @@ test.describe('sections closed, as a first visit has them', () => {
     expect(await clear(page, line)).toBe(true);
     if (phone) {
       expect(await clear(page, '#growers-quiet a')).toBe(true);
-      await expect(page.locator('nav.tabs a.on')).toContainText('From growers');
+      await expect(page.locator('nav.tabs a.on')).toContainText("Growers' guides");
     }
   });
 

@@ -1,5 +1,5 @@
 /**
- * Round 141 (GROWERS rounds 36 and 37; docs/REVIEW-ROUND-141.md): "From growers" on a species page in its three states,
+ * Round 141 (GROWERS rounds 36 and 37; docs/REVIEW-ROUND-141.md): "From growers" on a species page in its three states ("Growers' guides" since round 458),
  * a report's page, a grower's page and the lists, on the running Worker with growers posted and accepted through the API.
  *
  * - Nothing yet: one slim card, no tiles, no list.
@@ -77,11 +77,11 @@ test('r141b 1: no reports: one slim card, and the section is in the HTML the ser
   await noReports(request);
   const html = await (await request.get(`/species/${SLUG}`)).text();
   expect(html).toContain('id="s-growers"');
-  expect(html).toContain('No reports yet, and no guide covers this species.');
+  expect(html).toContain('No guides to this species yet.');
   await page.goto(`/species/${SLUG}`); await ready(page);
   await expect(page.locator('#growers-none')).toBeVisible();
   await expect(page.locator('#growers-tiles')).toHaveCount(0);
-  await expect(page.locator('nav.tabs a[href="#s-growers"]')).toHaveText('From growers');
+  await expect(page.locator('nav.tabs a[href="#s-growers"]')).toHaveText("Growers' guides");
   await page.locator('#s-growers').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'test-results/r141b-state1.png', fullPage: false });
 });
@@ -90,27 +90,28 @@ test('r141b 2: one report: the sentence, the card, the guide and "How this works
   const g = await grower();
   const a = await postAccepted(request, g, 'Sample Grower One', report({ raised: 'seed', since: '2023-05', medium: { step: 'all', parts: ['pumice', 'grit'], pot: '12 cm deep' }, watered: { medianDays: 12, gaps: 6, dryMonths: [11, 12, 1, 2] }, cold: { cameThrough: { lowC: -3, roots: 'dry', outcome: 'unharmed' }, floorC: 2 }, words: 'A deep pot of pumice and grit. Kept bone dry from November to February, it took a night of minus three in the greenhouse without a mark. The habitat figures suggest more summer rain than I give; mine rot when the roots stay wet.' }));
   await page.goto(`/species/${SLUG}`); await ready(page);
-  await expect(page.locator('#growers-count')).toContainText('1 report from 1 grower.');
+  await expect(page.locator('#growers-count')).toContainText("1 grower's guide, from 1 grower.");
   await expect(page.locator('#growers-count')).toContainText('Counts across growers appear here from the third grower.');
   // Round 411: one account is said to be one; the card near the top says what the report does, in the server's page.
   await expect(page.locator('#growers-one')).toHaveText("One grower's account. Another may do otherwise.");
-  await expect(page.locator('#growers-card')).toContainText('1 report on this plant.');
-  await expect(page.locator('#growers-card .gthree li')).toHaveText(["“A deep pot of pumice and grit.” Sample Grower One, one grower's account · in a greenhouse, northern hemisphere · held 3 years · alive when written · from their record"]);
+  await expect(page.locator('#growers-card')).toContainText("1 grower's guide.");
+  await expect(page.locator('#growers-card .gthree li')).toHaveText(["“A deep pot of pumice and grit.” Sample Grower One, one grower's account · in a greenhouse, northern hemisphere · held 3 years · alive when written · from their log"]);
   expect(await (await request.get(`/species/${SLUG}`)).text()).toContain('“A deep pot of pumice and grit.”</b>');
   const card = page.locator(`#report-${a.rid}`);
-  await expect(card).toContainText('Welwitschia mirabilis, from seed, acquired May 2023 · in a greenhouse when written');
+  await expect(card).toContainText('Welwitschia mirabilis, in a greenhouse');
   await expect(card).toContainText('Alive when written');
-  await expect(card).toContainText('From their record');
+  await expect(card).toContainText('from their log');
+  await expect(card).toContainText('From seed · acquired May 2023'); // round 458: facts, not the title
   await expect(page.locator('#growers-guide')).toContainText('None covers this species.');
   await expect(page.locator('#growers-how')).toContainText('There are no comments');
   await page.locator('#s-growers').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'test-results/r141b-state2.png', fullPage: false });
-  await card.getByRole('link', { name: 'Read the whole report ›' }).click();
+  await card.getByRole('link', { name: 'Read the whole guide ›' }).click();
   await expect(page.locator('#report-credit')).toContainText('© Sample Grower One, CC BY 4.0');
   await expect(page.locator('#report-problem')).toBeVisible();
   await page.screenshot({ path: 'test-results/r141b-report.png', fullPage: true });
   await page.goto(`/growers/${g.gid}`); await ready(page);
-  await expect(page.locator('#grower-counts')).toContainText('From their own records1 of 1');
+  await expect(page.locator('#grower-counts')).toContainText('From their own logs1 of 1');
   await expect(page.getByText('The site does not rank growers or call anyone an expert.')).toBeVisible();
 });
 
@@ -120,7 +121,7 @@ test('r141b 3: three or more: the tiles say what they count; a withdrawn address
   const loss = await postAccepted(request, g3, 'Sample Grower Three', report({ kind: 'loss', basis: 'memory', setting: 'windowsill', status: { state: 'lost', ageMonths: 14 }, cause: 'rot', words: 'Lost to rot in its first wet winter.' }));
   await page.goto(`/species/${SLUG}`); await ready(page);
   const tiles = page.locator('#growers-tiles');
-  await expect(tiles).toContainText('3 reports from 3 growers');
+  await expect(tiles).toContainText("3 growers' guides, 1 of a plant that died, from 3 growers");
   // Round 187 (65.9): Watered counts living plants, in waterings a year (every 12 and every 20 days: 30 and 18 a year).
   await expect(tiles).toContainText('Watered, living plants');
   // Round 411: the least and the most, and no middle; the reports stand before the counts.
@@ -130,17 +131,17 @@ test('r141b 3: three or more: the tiles say what they count; a withdrawn address
   // Round 413: a tile needs two growers; one grower's coldest night stands in that grower's report.
   // Round 424: and is not drawn without them; the one loss is in the line of counts.
   await expect(page.locator('#tile-coldest, #tile-lost, #tile-medium')).toHaveCount(0);
-  await expect(page.locator('#growers-tally')).toHaveText('3 reports from 3 growers, 1 plant lost');
+  await expect(page.locator('#growers-tally')).toHaveText("3 growers' guides, 1 of a plant that died, from 3 growers");
   await expect(page.locator('#growers-card .gthree li .gwho')).toHaveText([/^Sample Grower (One|Two) · /, /^Sample Grower (One|Two) · /, /^Sample Grower Three · /]);
   expect(await page.locator('#growers-tiles').evaluate((t) => [...document.querySelectorAll('.growers .rc')].every((c) => !!(c.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)))).toBe(true);
   await expect(tiles).toContainText('1 from memory'); // the loss, from memory, counted apart under the tiles that hold it
-  await expect(page.locator(`#report-${loss.rid}`)).toContainText('Loss report');
+  await expect(page.locator(`#report-${loss.rid}`)).toContainText('Welwitschia mirabilis, died after 1 year, on a windowsill') // round 458: a loss is in the heading;
   await page.locator('#growers-tiles').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'test-results/r141b-state3.png', fullPage: false });
   // The loss withdrawn by its grower: its address says so.
   await request.post('/api/growers/withdraw', { data: { ...g3, rid: loss.rid } });
-  await page.goto(`/growers/report/${loss.rid}`);
-  await expect(page.locator('#report-gone')).toHaveText('This report was withdrawn by the grower who wrote it.');
+  await page.goto(`/guides/${loss.rid}`);
+  await expect(page.locator('#report-gone')).toHaveText('This guide was withdrawn by the grower who wrote it.');
   await page.goto('/growers'); await ready(page);
   await expect(page.locator('.glist')).toContainText('Sample Grower Two');
 });

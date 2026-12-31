@@ -11,12 +11,16 @@
  *    shared description and the copied text read either.
  * 5. The form as served: what shows first in its order, one fold, closed, and every other field in it.
  *
+ * Round 458 (one guide): how it was raised and when it was got left the title for the facts, a loss is said in the title, and
+ * the form asks more, in an order of its own; what went wrong is a row of the card.
+ *
  * On a0e3518d, read from its code and not run there: 1 fails (no such fields), 2 and 3 fail ("windowsill, eleven years",
  * "Alive at 11 years"), 4 fails (no wordParts), 5 fails (no fold).
  */
 import { describe, it, expect, vi } from 'vitest';
 import { checkReport, type Report } from '$lib/growers/report';
-import { cardTitle, factsLine, heldWords, leadWords, reportText, shareTitle, shareWords, stateChip, wordParts } from '$lib/growers/card';
+import { cardTitle, guideRows, heldWords, leadWords, reportText, shareTitle, shareWords, stateChip, wordParts } from '$lib/growers/card';
+import { factsLine } from './helpers/guide-facts';
 import { stoodQuestion } from '$lib/growers/stood';
 import { latestRow } from '$lib/growers/latest-rows';
 
@@ -47,31 +51,33 @@ describe('1. what is stored', () => {
 describe('2. the title', () => {
   it('joins the time and the place only where the grower said how long', () => {
     expect(cardTitle(r({ stoodMonths: 132 })).rest).toBe('11 years on a windowsill');
-    expect(shareTitle(r({ stoodMonths: 7, raised: 'seed', setting: 'outdoors' }))).toBe('Copiapoa cinerea, from seed, 7 months outdoors');
+    expect(shareTitle(r({ stoodMonths: 7, raised: 'seed', setting: 'outdoors' }))).toBe('Copiapoa cinerea, 7 months outdoors');
   });
-  it('else says each apart, and only what is known', () => {
-    expect(cardTitle(r()).rest).toBe('acquired Sep 2015 · on a windowsill when written');
-    expect(cardTitle(r({ since: undefined })).rest).toBe('on a windowsill when written');
-    expect(cardTitle(r({ raised: 'bought', setting: 'greenhouse' })).rest).toBe('bought, acquired Sep 2015 · in a greenhouse when written');
-    expect(cardTitle(r({ subject: 'batch', raised: 'seed' })).rest).toBe('from seed, sown Sep 2015 · on a windowsill when written');
-    expect(cardTitle(r({ subject: 'batch', raised: 'cutting' })).rest).toBe('from a cutting, started Sep 2015 · on a windowsill when written');
+  it('else says the place alone; how it was raised and when it was got are facts (round 458)', () => {
+    expect(cardTitle(r()).rest).toBe('on a windowsill');
+    expect(cardTitle(r({ since: undefined })).rest).toBe('on a windowsill');
+    const about = (o: Partial<Report>) => factsLine(r(o), t).slice(0, 2);
+    expect(about({ raised: 'bought', setting: 'greenhouse' })).toEqual(['bought', 'acquired Sep 2015']);
+    expect(about({ subject: 'batch', raised: 'seed' })).toEqual(['from seed', 'sown Sep 2015']);
+    expect(about({ subject: 'batch', raised: 'cutting' })).toEqual(['from a cutting', 'started Sep 2015']);
   });
   it('a plant raised from seed is said as acquired, not sown: a seedling may have been bought', () => {
-    expect(cardTitle(r({ raised: 'seed' })).rest).toContain('acquired Sep 2015');
+    expect(factsLine(r({ raised: 'seed' }), t)).toContain('acquired Sep 2015');
   });
-  it('a lost plant stands nowhere now', () => {
-    expect(cardTitle(loss()).rest).toBe('acquired Sep 2015 · on a windowsill');
-    expect(cardTitle(loss({ stoodMonths: 24 })).rest).toBe('2 years on a windowsill');
+  it('a lost plant is said so in the title, first (round 458, the reviewer)', () => {
+    expect(cardTitle(loss()).rest).toBe('died after 11 years, on a windowsill'); // held 11 years; how long on the sill is not said
+    expect(cardTitle(loss({ stoodMonths: 132 })).rest).toBe('died after 11 years on a windowsill');
+    expect(cardTitle(loss({ stoodMonths: 24 })).rest).toBe('died after 11 years, 2 years on a windowsill');
   });
   it('an older report from memory was asked "Since", and is said so', () => {
-    expect(cardTitle(r({ format: 3, basis: 'memory' })).rest).toBe('since Sep 2015 · on a windowsill when written');
+    expect(factsLine(r({ format: 3, basis: 'memory' }), t)[0]).toBe('since Sep 2015');
   });
 });
 
 describe('3. the years held', () => {
-  it('are not on the chip, nor in a title that does not say how long it stood there', () => {
+  it('are not on a living plant\'s chip, nor in a title that does not say how long it stood there', () => {
     expect(stateChip(r())).toBe('Alive when written');
-    expect(stateChip(loss())).toBe('Lost');
+    expect(stateChip(loss())).toBe('It died after 11 years');
     expect(shareTitle(r())).not.toMatch(/year/);
   });
   it('are a fact in their own words', () => {
@@ -81,8 +87,8 @@ describe('3. the years held', () => {
     expect(heldWords(r({ status: { state: 'alive', ageMonths: 0 } }))).toBe('held under a month when written');
     expect(heldWords(r({ status: { state: 'alive' } }))).toBeNull();
   });
-  it('and the month it was got is said once: in the title, or among the facts', () => {
-    expect(factsLine(r(), t)).toEqual(['held 11 years when written']);
+  it('and the month it was got is said once, among the facts', () => {
+    expect(factsLine(r(), t)).toEqual(['acquired Sep 2015', 'held 11 years when written']);
     expect(factsLine(r({ stoodMonths: 132 }), t)).toEqual(['acquired Sep 2015', 'held 11 years when written', 'how long it stood there: their own answer']);
   });
   it('the years in the place are said as the grower\'s own answer on a report from a record, on the card and in the copied text', () => {
@@ -115,9 +121,10 @@ describe('3a. longer in the place than held is asked, and changed for no one', (
 
 describe('4. the two texts', () => {
   const both = { words: 'Weekly in summer.', wrong: 'Two seedlings to rot.' };
-  it('each under its question; a loss opens with what went wrong', () => {
-    expect(wordParts(r(both))).toEqual([{ ask: "What they do that the habitat's figures would not suggest", text: both.words }, { ask: 'What went wrong, or what they lost', text: both.wrong }]);
-    expect(wordParts(loss(both)).map((p) => p.text)).toEqual([both.wrong, both.words]);
+  it('each under its question: how it has gone first, what went wrong its own row (round 458)', () => {
+    expect(wordParts(r(both))).toEqual([{ ask: "What they do that the habitat's figures would not suggest", text: both.words }]);
+    expect(guideRows(r(both), t).filter((x) => x.text)).toEqual([{ k: 'wrong', label: 'What went wrong', text: both.wrong, facts: [], log: [] }]);
+    expect(leadWords(loss(both))).toBe(both.wrong); // a loss of an older format opens with what went wrong, where one line is all there is
   });
   it("an older report's one text answers no question it was not asked", () => {
     expect(wordParts(r({ format: 3, words: 'Pumice.' }))).toEqual([{ ask: null, text: 'Pumice.' }]);
@@ -127,23 +134,25 @@ describe('4. the two texts', () => {
     expect(leadWords(only)).toBe(both.wrong);
     expect(latestRow({ rid: 'x', report: only, grower: { name: 'Sample Grower' }, posted: '2026-12-25T10:00:00Z', updated: null }).opening).toBe(both.wrong);
     expect(shareWords(only, 'Sample Grower')).toBe('Two seedlings to rot. © Sample Grower, CC BY 4.0.');
-    const text = reportText(r(both), { name: 'Sample Grower', posted: '2026-12-25T10:00:00Z', url: 'https://cultifolio.com/growers/report/x', temp: t });
-    expect(text).toContain("What they do that the habitat's figures would not suggest:\nWeekly in summer.\n\nWhat went wrong, or what they lost:\nTwo seedlings to rot.\n\n©");
+    const text = reportText(r(both), { name: 'Sample Grower', posted: '2026-12-25T10:00:00Z', url: 'https://cultifolio.com/guides/x', temp: t });
+    expect(text).toContain("What they do that the habitat's figures would not suggest:\nWeekly in summer.\n\nWhat went wrong: Two seedlings to rot.\n\n©");
   });
 });
 
 describe('5. the form as served', () => {
-  it('asks first where, how long and the two questions; the rest is in one closed fold', async () => {
+  it('asks where, how long, how it is and how it has gone first, in the order of round 458; the mix and the rest are two closed rows', async () => {
     const { render } = await import('svelte/server');
     const { default: ReportForm } = await import('$lib/growers/ReportForm.svelte');
     const h = render(ReportForm, { props: { species: { key: 'k1', name: 'Copiapoa cinerea' }, back: { href: '/', label: 'Back' } } as never }).body;
     const at = (id: string) => { const i = h.indexOf(`id="${id}"`); expect(i, id).toBeGreaterThan(0); return i; };
-    const first = ['m-setting', 'r-stood', 'm-alive', 'r-words', 'r-wrong', 'r-hemi', 'r-figures'].map(at);
+    const first = ['m-setting', 'r-stood', 'r-plants', 'r-now-alive', 'r-hemi', 'r-words', 'r-light-words', 'r-water-words', 'r-winter-words', 'r-mix', 'r-wrong', 'r-tips', 'r-photo', 'r-figures', 'r-genus', 'r-preview'].map(at);
     expect(first).toEqual([...first].sort((a, b) => a - b));
-    expect(h.match(/<details/g)).toHaveLength(1);
-    expect(/<details[^>]*>/.exec(h)![0]).not.toContain('open');
-    const end = h.indexOf('</details>');
-    for (const id of ['m-raised', 'm-since', 'm-floor', 'm-cold', 'm-dry', 'm-flower', 'r-mounted', 'r-med', 'r-water', 'r-usda', 'r-koppen', 'r-zone-hint', 'm-photo']) { expect(at(id), id).toBeGreaterThan(at('r-figures')); expect(at(id), id).toBeLessThan(end); }
+    const folds = h.match(/<details[^>]*>/g)!;
+    expect(folds).toHaveLength(2);
+    for (const d of folds) expect(d).not.toContain('open');
+    for (const id of ['r-mounted', 'r-med']) expect(at(id), id).toBeLessThan(at('r-wrong'));
+    const end = h.lastIndexOf('</details>');
+    for (const id of ['m-raised', 'm-since', 'm-cold', 'm-flower', 'r-water', 'r-koppen', 'r-zone-hint']) { expect(at(id), id).toBeGreaterThan(at('r-figures')); expect(at(id), id).toBeLessThan(end); }
     expect(at('r-preview')).toBeGreaterThan(end);
   });
 });

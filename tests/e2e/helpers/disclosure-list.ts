@@ -43,13 +43,14 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/lib/browse/WhereLive.svelte', cls: 'wherelist', at: 'regions', sel: 'details.wherelist' },
   { file: 'src/lib/browse/WhereLive.svelte', cls: 'wherein', at: 'regions-list', sel: 'details.wherein >> nth=0' },
   // Round 406: the report form's one fold.
+  { file: 'src/lib/growers/ReportForm.svelte', cls: 'figures', at: 'write', sel: 'details#r-mix' }, // round 458
   { file: 'src/lib/growers/ReportForm.svelte', cls: 'figures', at: 'write', sel: 'details#r-figures' },
   // Round 273 (UX-5 5.2): Growers once a report is live; the fixture's registry holds none until a test posts one.
   { file: 'src/routes/growers/+page.svelte', cls: 'wway', at: 'how', sel: 'details#growers-pick', unreached: 'drawn once a report is live; pressed by r273b 1 after it posts one' },
   { file: 'src/routes/growers/+page.svelte', cls: 'wway', at: 'how', sel: 'details#growers-frommem', unreached: 'drawn once a report is live; pressed by r273b 1 after it posts one' },
   { file: 'src/routes/growers/+page.svelte', cls: 'how', at: 'how', sel: 'details#growers-how', unreached: 'drawn once a report is live; opened by r273b 1 from "How reports work"' },
   // Round 436: the plants with reports, over the list of every report.
-  { file: 'src/routes/growers/reports/+page.svelte', cls: '', at: 'how', sel: 'details#reports-plants', unreached: 'drawn once a report is live; its rows are pressed by r436b 1 after it posts one' },
+  { file: 'src/routes/guides/+page.svelte', cls: '', at: 'how', sel: 'details#reports-plants', unreached: 'drawn once a report is live; its rows are pressed by r436b 1 after it posts one' },
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'cult acc', at: 'species-byrule', sel: 'details.cult.acc >> nth=1' }, // round 106: the first is open at rest
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'why howmade', at: 'species', sel: 'details.why.howmade' },
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species', sel: 'details#one-chart-fold' },

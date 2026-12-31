@@ -113,6 +113,6 @@ test('r409b 5: a genus\'s count twice on a phone, its heading kept for a screen 
 
 test('r409b 6: the report form opens with the hemisphere this device holds', async ({ page, context }) => {
   await growsIn(context, 's');
-  await page.goto('/growers/write?species=copiapoa-cinerea'); await ready(page);
+  await page.goto('/guides/write?species=copiapoa-cinerea'); await ready(page);
   await expect(page.locator('#r-hemi').getByRole('radio', { name: 'Southern' })).toBeChecked();
 });

@@ -53,7 +53,7 @@ async function seeded(rows: Row[]): Promise<Mounted> {
 }
 
 /** The line said for none, drawn and seen (not the held room's unseen copy). */
-const noneSaid = (page: Page) => page.getByText('No plant in your record on this device.').evaluateAll((es) => es.some((e) => (e as HTMLElement).offsetHeight > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.mineheld')));
+const noneSaid = (page: Page) => page.getByText('No plant of yours on this device.').evaluateAll((es) => es.some((e) => (e as HTMLElement).offsetHeight > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.mineheld')));
 const tops = (page: Page) => page.evaluate(() => (window as unknown as { __tops: number[] }).__tops.slice());
 const frames = (page: Page, n = 6) => page.evaluate((n) => new Promise<void>((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
 async function openNow(page: Page) {

@@ -40,7 +40,7 @@ describe('1. the desk', () => {
       await card('r1').getByRole('button', { name: 'Accept the photograph', exact: true }).waitFor();
       expect(await tab()).toBe('Waiting · 2');
       expect(await card('r1').locator('.pill').textContent()).toBe('Photograph');
-      expect(await card('r1').getByRole('button').allTextContents()).toEqual(['Accept the photograph', 'Take the photograph down', 'Take the report down…']);
+      expect(await card('r1').getByRole('button').allTextContents()).toEqual(['Accept the photograph', 'Take the photograph down', 'Take the guide down…']);
       expect(await card('r1').textContent()).not.toContain('Accepting lets this grower');
       await press('r1', 'Take the photograph down');
       await expect.poll(tab).toBe('Waiting · 1');
@@ -78,9 +78,9 @@ describe('3. the plants with reports', () => {
     const m = await mount('src/routes/growers/+page.svelte', { data: GROWERS }, { viewport: phone });
     try {
       const li = m.page.locator('#growers-plants li a');
-      expect((await li.allTextContents()).map(flat)).toEqual(['jade plant Crassula ovata 3 reports', 'Copiapoa cinerea 1 report']);
-      expect(await li.first().getAttribute('href')).toBe('/growers/reports?species=k1');
-      expect(await m.page.locator('#growers-plants a[href="/growers/reports#reports-plants"]').textContent()).toBe('All 14 ›');
+      expect((await li.allTextContents()).map(flat)).toEqual(['jade plant Crassula ovata 3 guides', 'Copiapoa cinerea 1 guide']);
+      expect(await li.first().getAttribute('href')).toBe('/guides?species=k1');
+      expect(await m.page.locator('#growers-plants a[href="/guides#reports-plants"]').textContent()).toBe('All 14 ›');
       expect(flat(await m.page.locator('#growers-latest-rows .rtop').textContent())).toBe('jade plant Crassula ovata From memory');
       expect(await m.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     } finally { await m.close(); }
@@ -93,11 +93,11 @@ describe('3. the plants with reports', () => {
   }, SLOW);
   it('on the page of every report, open where it is short; not on one plant\'s own list', async () => {
     const c = { rid: 'r1', key: 'k1', posted: '2026-12-26T10:00:00Z', updated: null, photo: null, helpful: 0, grower: { id: 'g', name: 'A Grower', reports: 1, recognised: null }, report: report() };
-    const REPORTS = { units: 'metric', species: null, genus: null, sort: 'newest', page: 1, pages: 1, total: 1, unread: 0, plants: { rows: PLANTS, all: 2 }, cards: [c], tallies: {} };
-    const seen = async (data: object) => { const m = await mount('src/routes/growers/reports/+page.svelte', { data }, { viewport: phone }); try { const d = m.page.locator('#reports-plants'); return (await d.count()) ? [flat(await d.locator('h2').textContent()), await d.evaluate((e) => (e as HTMLDetailsElement).open), await d.locator('li').count()] : null; } finally { await m.close(); } };
-    expect(await seen(REPORTS)).toEqual(['Plants with reports · 2', true, 2]);
+    const REPORTS = { units: 'metric', species: null, genus: null, sort: 'newest', page: 1, pages: 1, total: 1, unread: 0, editors: [], lost: null, plants: { rows: PLANTS, all: 2 }, cards: [c], tallies: {} };
+    const seen = async (data: object) => { const m = await mount('src/routes/guides/+page.svelte', { data }, { viewport: phone }); try { const d = m.page.locator('#reports-plants'); return (await d.count()) ? [flat(await d.locator('h2').textContent()), await d.evaluate((e) => (e as HTMLDetailsElement).open), await d.locator('li').count()] : null; } finally { await m.close(); } };
+    expect(await seen(REPORTS)).toEqual(['Plants with guides · 2', true, 2]);
     const many = Array.from({ length: 9 }, (_, i) => ({ ...PLANTS[1], key: `k${i}`, name: `Aloe a${i}` }));
-    expect(await seen({ ...REPORTS, plants: { rows: many, all: 9 } })).toEqual(['Plants with reports · 9', false, 9]);
+    expect(await seen({ ...REPORTS, plants: { rows: many, all: 9 } })).toEqual(['Plants with guides · 9', false, 9]);
     expect(await seen({ ...REPORTS, species: 'k1', plants: null })).toBeNull();
     expect(await seen({ ...REPORTS, cards: [], plants: { rows: [], all: 0 } })).toBeNull();
   }, SLOW);

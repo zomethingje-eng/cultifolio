@@ -40,7 +40,7 @@ test('r424b 1: the box finds a plant by its everyday name, and Enter goes on wit
   await box(page).fill('copiapoa');
   await expect(list(page).first()).toBeVisible();
   expect(await list(page).count()).toBeGreaterThan(1);
-  await expect(page.locator('#growers-species-list a[data-slug=copiapoa-cinerea]')).toHaveAttribute('href', '/growers/write?species=copiapoa-cinerea');
+  await expect(page.locator('#growers-species-list a[data-slug=copiapoa-cinerea]')).toHaveAttribute('href', '/guides/write?species=copiapoa-cinerea');
   await box(page).press('Enter');
   await expect(page.locator('#growers-species-msg')).toHaveText('More than one plant answers. Choose yours in the list.');
   await expect(page).toHaveURL(/\/growers$/);
@@ -58,7 +58,7 @@ test('r424b 1: the box finds a plant by its everyday name, and Enter goes on wit
   await expect(page.locator('#growers-species-list')).toContainText('Everyday name “cedar of goa”');
   await expect(page.locator(`#growers-species-list a[data-slug=${SLUG}]`)).toContainText('Cedar of Goa');
   await box(page).press('Enter');
-  await expect(page).toHaveURL(new RegExp(`/growers/write\\?species=${SLUG}$`));
+  await expect(page).toHaveURL(new RegExp(`/guides/write\\?species=${SLUG}$`));
   await expect(page.locator('#report-form')).toBeVisible();
 });
 
@@ -114,11 +114,11 @@ test('r424b 2: three growers before one grower\'s second, each named; the whole 
   const shown = () => page.locator('.growers .rc .rcard').evaluateAll((es) => es.map((e) => e.id.replace('report-', '')));
   expect((await shown()).slice(0, 3)).toEqual([rids[0], rids[3], rids[4]]);
   await expect(page.locator('#growers-all')).toHaveAttribute('href', /&sort=record$/);
-  await page.getByRole('group', { name: 'Order the reports' }).getByRole('button', { name: 'Oldest' }).click();
+  await page.getByRole('group', { name: 'Order the guides' }).getByRole('button', { name: 'Oldest' }).click();
   await expect(page.locator('#growers-all')).toHaveAttribute('href', /&sort=oldest$/);
-  await page.getByRole('group', { name: 'Order the reports' }).getByRole('button', { name: 'From records first' }).click();
+  await page.getByRole('group', { name: 'Order the guides' }).getByRole('button', { name: 'From logs first' }).click();
   await page.locator('#growers-all').click();
-  await expect(page.locator('#reports-order')).toContainText("Each grower's first report before anyone's second.");
+  await expect(page.locator('#reports-order')).toContainText("Each grower's first guide before anyone's second.");
   const ids = await page.locator('.rcard').evaluateAll((es) => es.map((e) => e.id.replace('report-', '')));
   expect(ids.filter((x) => rids.includes(x))).toEqual([rids[0], rids[3], rids[4], rids[1], rids[2]]);
   for (const rid of rids) await desk(request, { act: 'take-down', rid, reason: 'not about this plant' });
@@ -133,7 +133,7 @@ test("r424b 2b (round 431): on a phone the card's lines are ways to their report
   const lines = page.locator('#growers-card .gthree a');
   await expect(async () => {
     await page.goto(`/species/${SLUG}`); await ready(page);
-    expect(await lines.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual([grow[0], grow[1], lost].map((r) => `/growers/report/${r}`));
+    expect(await lines.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual([grow[0], grow[1], lost].map((r) => `/guides/${r}`));
   }).toPass({ timeout: 90_000, intervals: [1000, 5000] });
   for (const h of await lines.evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -141,7 +141,7 @@ test("r424b 2b (round 431): on a phone the card's lines are ways to their report
   expect(await page.locator('.growers .rc .rcard').evaluateAll((es) => es.map((e) => [e.id.replace('report-', ''), (e as HTMLElement).checkVisibility({ contentVisibilityAuto: false })]))).toEqual([...grow, lost].map((r) => [r, true]));
   await page.locator('#growers-card').screenshot({ path: 'test-results/r431-card.png' });
   await lines.last().click();
-  await expect(page).toHaveURL(new RegExp(`/growers/report/${lost}$`));
+  await expect(page).toHaveURL(new RegExp(`/guides/${lost}$`));
   await page.goto('/growers'); await ready(page); await opened(page);
   await page.locator('#growers-frommem > summary').click();
   await expect(page.locator('#growers-species')).toBeFocused();
@@ -154,7 +154,7 @@ test("r424b 2b (round 431): on a phone the card's lines are ways to their report
 test('r424b 3: a writer is told once that a report is up, and until it is put away that one needs a line more', chromiumOnly(POSTS_WHY), async ({ page, context, request }) => {
   const asks: string[] = [];
   context.on('request', (q) => { if (q.url().endsWith('/api/growers/mine')) asks.push(new URL(q.frame().url()).pathname); });
-  await page.goto(`/growers/write?species=${SLUG}`); await ready(page); await opened(page);
+  await page.goto(`/guides/write?species=${SLUG}`); await ready(page); await opened(page);
   await page.locator('#m-setting').selectOption('outdoors');
   await page.locator('#r-words').fill('Sample words for a test of the news.');
   await page.getByRole('radio', { name: 'Northern' }).click();
@@ -172,14 +172,14 @@ test('r424b 3: a writer is told once that a report is up, and until it is put aw
   await page.route('**/api/growers/mine', async (r) => { await held; await r.continue(); });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/plants'); await ready(page);
-  await expect(line).toHaveText('Your report on Hesperocyparis lusitanica is with the editor.');
+  await expect(line).toHaveText('Your guide to Hesperocyparis lusitanica is with the editor.');
   const tall = () => line.evaluate((e) => Math.round(e.getBoundingClientRect().height));
   const before = await tall();
   answer();
-  await expect(line).toHaveText('Your report on Hesperocyparis lusitanica is up. See it');
+  await expect(line).toHaveText('Your guide to Hesperocyparis lusitanica is up. See it');
   expect(await tall()).toBe(before);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await expect(line.locator('a')).toHaveAttribute('href', `/growers/report/${rid}`);
+  await expect(line.locator('a')).toHaveAttribute('href', `/guides/${rid}`);
   // Read, it is not said again on the next page, and the visit asks once.
   await page.getByRole('navigation').getByRole('link', { name: 'Growers', exact: true }).first().click();
   await expect(page.locator('#growers-my-reports')).toBeAttached();
@@ -191,7 +191,7 @@ test('r424b 3: a writer is told once that a report is up, and until it is put aw
   await desk(request, { act: 'take-down', rid, reason: TOO_LITTLE });
   const next = await context.newPage();
   await next.goto('/growers'); await ready(next); await opened(next);
-  await expect(next.locator('#report-news')).toHaveText('Your report on Hesperocyparis lusitanica needs one more line before it can go up. Add to it Put away');
+  await expect(next.locator('#report-news')).toHaveText('Your guide to Hesperocyparis lusitanica needs one more line before it can go up. Add to it Put away');
   await next.locator('#report-news a').click();
   await expect(next.locator(`#mine-correct-${rid}`)).toHaveText('Add to it');
   // Round 431: said on the next visit too, until it is put away; then on none.
@@ -216,7 +216,7 @@ test('r424b 3b: My plants says a report is with the editor from the start; Growe
   await page.goto('/growers'); await ready(page); await opened(page);
   await inject(page, [['setting', 'reports-seen', 'states', { r1: 'waiting', r2: 'live' }], ['setting', 'reports-seen', 'names', { r1: 'Aloe ferox' }]], Date.now() - 86_400_000, 'r424cccccccccccc');
   await page.goto('/plants'); await ready(page); await opened(page);
-  await expect(page.locator('#report-news')).toHaveText('Your report on Aloe ferox is with the editor.');
+  await expect(page.locator('#report-news')).toHaveText('Your guide to Aloe ferox is with the editor.');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.addInitScript(() => {
     const w = window as unknown as { __tops: number[] }; w.__tops = [];
@@ -238,10 +238,9 @@ test('r424b 4: a device that never posted asks nothing', async ({ page }) => {
   expect(asks).toEqual([]);
 });
 
-test('r424b 5: how you grow it is asked first, and a night typed as 6 is 6 °C @phone', async ({ page }) => {
-  await page.goto('/growers/write?species=copiapoa-cinerea'); await ready(page);
-  await expect(page.locator('label[class*=words]').first()).toContainText('How do you grow it, and what happened?');
-  await expect(page.locator('#r-words-habitat')).toHaveText("If you do anything the habitat's figures on the plant's page would not suggest, say that too.");
+test('r424b 5: how it has gone is asked first of the boxes, and a night typed as 6 is 6 °C @phone', async ({ page }) => {
+  await page.goto('/guides/write?species=copiapoa-cinerea'); await ready(page);
+  await expect(page.locator('label[class*=words]').first()).toContainText('How has it gone?'); // round 458
   await page.locator('#m-setting').selectOption('greenhouse');
   await page.locator('#r-hemi').getByRole('radio', { name: 'Northern' }).check();
   await page.locator('#r-words').fill('Dry from October.');
@@ -252,6 +251,6 @@ test('r424b 5: how you grow it is asked first, and a night typed as 6 is 6 °C @
   await page.locator('#g-name').fill('Sample Grower Six');
   await page.locator('#g-name-go').click();
   const card = page.locator('#report-preview .rcard');
-  await expect(card).toContainText('How they grow it, and what happened');
+  await expect(card.locator('.rwords')).toHaveText('“Dry from October.”');
   await expect(card).toContainText(/came through 6\s°[CF]/);
 });

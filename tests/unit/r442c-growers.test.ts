@@ -55,22 +55,22 @@ describe('2. since the draft', () => {
 });
 
 describe("3. one plant's list", () => {
-  const PAGE = 'src/routes/growers/reports/+page.svelte';
+  const PAGE = 'src/routes/guides/+page.svelte';
   const card = { rid: 'r1', key: 'k1', grower: { id: 'g1', name: 'A grower', reports: 1, recognised: null }, photo: null, posted: '2026-12-01T10:00:00Z', updated: null, helpful: 0, report: { format: 5, draft: 'dbppppppppp', kind: 'growing', basis: 'memory', subject: 'plant', species: { key: 'k1', name: 'Crassula ovata' }, written: '2026-12-01', setting: 'windowsill', hemisphere: 'north', status: { state: 'alive' }, words: 'Dry in winter.' } };
-  const data = (o: object) => ({ data: { units: 'metric', species: null, plant: null, genus: null, usual: 'newest', sort: 'newest', page: 1, pages: 1, total: 1, unread: 0, plants: null, cards: [card], tallies: {}, ...o } });
+  const data = (o: object) => ({ data: { units: 'metric', species: null, plant: null, genus: null, usual: 'newest', sort: 'newest', page: 1, pages: 1, total: 1, unread: 0, editors: [], lost: null, plants: null, cards: [card], tallies: {}, ...o } });
   it('is titled by both names, leads to the species page, and opens From records first', async () => {
     const m = await mount(PAGE, data({ species: 'k1', plant: { slug: 'crassula-ovata', name: 'Crassula ovata', common: 'jade plant' }, usual: 'record', sort: 'record' }));
     try {
-      expect(await m.page.locator('h1').textContent()).toBe("Growers' reports on jade plant, Crassula ovata");
+      expect(await m.page.locator('h1').textContent()).toBe("Growers' guides: jade plant, Crassula ovata");
       const link = m.page.locator('#reports-habitat a');
       expect([await link.textContent(), await link.getAttribute('href')]).toEqual(['Where it grows wild: its page ›', '/species/crassula-ovata']);
       const order = m.page.locator('#sort-links a');
       expect(await order.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['?species=k1&sort=newest', '?species=k1&sort=oldest', '?species=k1&sort=helpful', '?species=k1']);
-      expect(await m.page.locator('#sort-links a[aria-current=true]').textContent()).toBe('From records first');
+      expect(await m.page.locator('#sort-links a[aria-current=true]').textContent()).toBe('From logs first');
     } finally { await m.close(); }
     const all = await mount(PAGE, data({}));
     try {
-      expect(await all.page.locator('h1').textContent()).toBe("Growers' reports");
+      expect(await all.page.locator('h1').textContent()).toBe("Growers' guides");
       expect(await all.page.locator('#reports-habitat').count()).toBe(0);
       expect(await all.page.locator('#sort-links a').first().getAttribute('href')).toBe('?');
     } finally { await all.close(); }
@@ -107,7 +107,7 @@ describe('4. a plant to write of', () => {
       await expect.poll(() => p.locator('#growers-write').textContent()).toContain('And 2 more that match, in My plants');
       await box.fill('welwitschia');
       await p.locator('#growers-find-none').waitFor();
-      expect(await p.locator('#growers-find-none').textContent()).toBe('No growing plant in your record matches “welwitschia”.');
+      expect(await p.locator('#growers-find-none').textContent()).toBe('None of your growing plants matches “welwitschia”.');
       expect(await box.inputValue()).toBe('welwitschia');
     } finally { await m.close(); }
   }, SLOW);

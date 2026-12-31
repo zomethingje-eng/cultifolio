@@ -42,9 +42,9 @@ async function postLive(request: APIRequestContext, words: string) {
 test('r273b 1: Growers reads first once a report is live @phone', chromiumOnly(POSTS_WHY), async ({ page, request }) => {
   const rid = await postLive(request, `Kept dry from October, ${id30(6)}.\nA second line not shown in the row.`);
   await page.goto('/growers'); await ready(page);
-  await expect(page.locator('main')).toContainText('How others grow it: reports and guides from people who grow these plants, signed and dated. The site gives no care advice of its own.');
-  await expect(page.locator('#latest-h')).toHaveText('Latest reports');
-  await expect(page.locator('#growers-latest a[href="/growers/reports"]')).toHaveText(/^All \d+ ›$/);
+  await expect(page.locator('main')).toContainText('How others grow it: guides by people who grow these plants, signed and dated, with their tips. The site gives no care advice of its own.');
+  await expect(page.locator('#latest-h')).toHaveText('Latest guides');
+  await expect(page.locator('#growers-latest a[href="/guides"]')).toHaveText(/^All \d+ ›$/);
   // The newest three are shown. Specs beside this one post reports too (r191b, r193b, r197b; and this one repeated), so
   // this report can be pushed out of the three between its post and the page's load (seen on the PC at --repeat-each 3,
   // round 273): every row is held to the row's form (a report may have no words, so no opening line), and this report's own words where it is still one of the three.
@@ -56,7 +56,7 @@ test('r273b 1: Growers reads first once a report is live @phone', chromiumOnly(P
     await expect(rows.nth(i).locator('.sp')).toHaveText(/\S/);
     await expect(rows.nth(i).locator('.rmeta')).toHaveText(/^\S.* · \d{4}-\d{2}-\d{2}$/);
   }
-  const row = page.locator(`#growers-latest-rows a[href="/growers/report/${rid}"]`);
+  const row = page.locator(`#growers-latest-rows a[href="/guides/${rid}"]`);
   if (await row.count()) {
     await expect(row.locator('.sp')).toHaveText('Copiapoa cinerea');
     await expect(row.locator('.tag')).toHaveText('From memory');
@@ -73,7 +73,7 @@ test('r273b 1: Growers reads first once a report is live @phone', chromiumOnly(P
   await page.locator('details#growers-pick > summary').click();
   await expect(page.locator('details#growers-pick')).toHaveAttribute('open', '');
   await expect(page.locator('details#growers-how')).not.toHaveAttribute('open', '');
-  await page.getByRole('link', { name: 'How reports work ›' }).click();
+  await page.getByRole('link', { name: 'How guides work ›' }).click();
   await expect(page.locator('details#growers-how')).toHaveAttribute('open', '');
   await expect(page.locator('details#growers-how .rules')).toBeInViewport();
 });

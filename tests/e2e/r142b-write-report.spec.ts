@@ -2,8 +2,8 @@
  * Round 142 (GROWERS round 38; docs/REVIEW-ROUND-142.md): writing and posting a grower's report, on the e2e server with a
  * secret of its own, so posting is open there.
  *
- * - The chips from the record: watered with three gaps or more holds the median, a cold night not recorded is dashed;
- *   a chip left out is not in what is posted.
+ * - What the log holds stands at the question it answers and goes in only by "Use this" (round 458; chips that went in
+ *   unless tapped out until then); a cold night not logged is a way to log it; what is not put in is not posted.
  * - The first-time sheet asks the name once; the preview's card is the species page's, with what is posted and what never
  *   is (the never-list read from the code).
  * - A first post waits ("It is with the editor"); after the editor accepts it, it is on the species page.
@@ -16,7 +16,7 @@ import { test, expect } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
 import { E2E_EDITOR } from './helpers/editor';
-import { openFold } from './helpers/growers-page';
+import { openFold, useThis } from './helpers/growers-page';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -31,15 +31,16 @@ test('r142b 1: a report from a plant\'s record: chips, the first-time sheet, the
     ...[40, 30, 20, 10, 2].flatMap((n, i) => Object.entries({ acc: 'w1', d: day(n), t: 'water' }).map(([f, v]) => ['event', `wl${i}`, f, v] as Row))
   ], Date.now() - 86_400_000, 'r142bbbbbbbbb001');
   await page.goto('/plants/w1/report'); await ready(page);
+  // Round 458: each question its log can answer says what the log holds, and nothing goes in unasked for.
+  await expect(page.locator('[data-chip=water]')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.fromlog', { has: page.locator('[data-chip=water]') })).toContainText('5 waterings');
+  await expect(page.locator('.fromlog', { has: page.locator('[data-chip=winter]') })).toContainText('5 °C');
+  await useThis(page, 'water');
   await openFold(page);
-  const chips = page.locator('#record-chips');
-  await expect(chips.locator('[data-chip="watered"]')).toContainText('Waterings by month, 5 waterings'); // round 187 (65.8): counted by month, not the middle gap
-  await expect(chips.locator('[data-chip="floor"]')).toContainText('Space no colder than 5 °C');
-  await expect(chips.locator('a[data-chip="coldest"]')).toContainText('A cold night'); // dashed: not in the record
-  await expect(chips.locator('[data-chip="raised"]')).toContainText('From seed');
-  // Left out: the space's floor.
-  await chips.locator('[data-chip="floor"]').click();
-  await expect(chips.locator('[data-chip="floor"]')).toHaveAttribute('aria-pressed', 'false');
+  await useThis(page, 'evidence');
+  await expect(page.locator('#r-not-logged a[data-chip=coldest]')).toBeVisible(); // not in the log: the way to log it
+  await useThis(page, 'raised'); await useThis(page, 'since');
+  await openFold(page, 'r-mix');
   await page.locator('#r-med label.mstep', { hasText: 'All mineral' }).click();
   await page.locator('#r-med .mpart', { hasText: /^pumice$/ }).click();
   await page.locator('#r-words').fill('Pure pumice and a deep pot. Watered more often than the habitat suggests, never in winter.');
@@ -53,9 +54,10 @@ test('r142b 1: a report from a plant\'s record: chips, the first-time sheet, the
   await page.locator('#g-name').fill('E2E Writer');
   await page.locator('#g-name-go').click();
   const pv = page.locator('#report-preview');
-  await expect(pv).toContainText('This is the whole report');
-  await expect(pv.locator('.rcard')).toContainText('Copiapoa cinerea, from seed, acquired May 2023 · in a greenhouse when written');
-  await expect(pv.locator('.rcard')).not.toContainText('no colder than'); // left out, so not posted
+  await expect(pv).toContainText('This is the whole guide');
+  await expect(pv.locator('.rcard')).toContainText('From seed · acquired May 2023');
+  await expect(pv.locator('.rtitle')).toHaveText('Copiapoa cinerea, in a greenhouse');
+  await expect(pv.locator('.rcard')).not.toContainText('no colder than'); // not put in, so not posted
   await expect(page.locator('#never-list')).toHaveText('Your town or coordinates, plant numbers, sources and prices, your notes, your other plants.');
   await page.locator('#r-post').click();
   await expect(page.locator('#report-posted')).toContainText('It is with the editor.');
@@ -67,7 +69,7 @@ test('r142b 1: a report from a plant\'s record: chips, the first-time sheet, the
   const desk = await (await request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'list' } })).json();
   const mine = desk.waiting.find((r: { grower: { name: string } | null }) => r.grower?.name === 'E2E Writer');
   expect(mine).toBeTruthy();
-  expect(mine.doc.cold).toBeUndefined(); // the chip left out is absent from the document
+  expect(mine.doc.cold).toBeUndefined(); // what was not put in is absent from the document
   await request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', act: 'accept', rid: mine.rid } });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   // The page draws three reports; other specs post on this species to the same server, and with more than three this one may
@@ -79,7 +81,7 @@ test('r142b 1: a report from a plant\'s record: chips, the first-time sheet, the
 });
 
 test('r142b 2: a report from memory: the chips by hand, and nothing written to any plant', async ({ page }) => {
-  await page.goto('/growers/write?species=welwitschia-mirabilis'); await ready(page);
+  await page.goto('/guides/write?species=welwitschia-mirabilis'); await ready(page);
   await page.locator('#m-setting').selectOption('windowsill');
   await page.locator('#r-figures > summary').click(); // round 406: the figures are in one fold
   await page.locator('#m-raised').selectOption('seed');
@@ -89,8 +91,8 @@ test('r142b 2: a report from memory: the chips by hand, and nothing written to a
   await page.locator('#r-preview').click();
   await page.locator('#g-name').fill('Memory Writer');
   await page.locator('#g-name-go').click();
-  await expect(page.locator('#report-preview .rcard')).toContainText('From memory');
-  await expect(page.locator('#report-preview .rcard')).toContainText('Welwitschia mirabilis, from seed, acquired Dec 2024 · on a windowsill when written');
+  await expect(page.locator('#report-preview .rcard')).toContainText('from memory');
+  await expect(page.locator('#report-preview .rcard')).toContainText('From seed · acquired Dec 2024');
   await page.locator('#r-post').click();
   await expect(page.locator('#report-posted')).toContainText('Posted.');
 });

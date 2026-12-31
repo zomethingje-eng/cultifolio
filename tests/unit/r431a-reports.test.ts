@@ -98,11 +98,12 @@ describe('r431a 3: where each grows wild, beside a name several share', () => {
 });
 
 describe('r431a 4: a report says one thing at least', () => {
-  it('words, what went wrong, a loss, or how long it stood there; not what the record alone fills', async () => {
+  it('words in any one box; not a loss or a time alone (round 458), nor what the log alone fills', async () => {
     const thin = rec([ev('2026-11-03'), ev('2026-12-10')], { sourceForm: 'seed' });
     expect(checkReport(thin).ok).toBe(true); // the document is a report's still (r406a)
     expect(saysSomething(thin)).toBe(false);
-    for (const o of [{ words: 'Dry.' }, { wrong: 'Rot.' }, { waterWords: 'Weekly.' }, { lightWords: 'A south window.' }, { stoodMonths: 12 }, { kind: 'loss', status: { state: 'lost' } }] as Array<Partial<Report>>) expect(saysSomething({ ...thin, ...o }), JSON.stringify(o)).toBe(true);
+    for (const o of [{ words: 'Dry.' }, { wrong: 'Rot.' }, { waterWords: 'Weekly.' }, { lightWords: 'A south window.' }, { winterWords: 'Dry.' }, { tips: 'Go slow.' }] as Array<Partial<Report>>) expect(saysSomething({ ...thin, ...o }), JSON.stringify(o)).toBe(true);
+    for (const o of [{ stoodMonths: 12 }, { kind: 'loss', status: { state: 'lost' } }] as Array<Partial<Report>>) expect(saysSomething({ ...thin, ...o }), JSON.stringify(o)).toBe(false);
     expect(saysSomething(r({ words: '  ', raised: 'seed', since: '2020-01' }))).toBe(false);
   });
   it('the server refuses it in the same words, and takes a loss with none', async () => {

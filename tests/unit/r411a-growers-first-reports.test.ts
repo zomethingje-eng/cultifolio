@@ -16,8 +16,9 @@
  */
 import { describe, it, expect } from 'vitest';
 import { checkReport, type Report } from '$lib/growers/report';
-import { fromRecord, logEarns, heldItems, heldLine } from '$lib/growers/from-record';
-import { cardTitle, factsLine, ownWords, reportText, evidenceLine, wordParts } from '$lib/growers/card';
+import { fromRecord, logEarns } from '$lib/growers/from-record';
+import { cardTitle, guideRows, reportText, evidenceLine, wordParts } from '$lib/growers/card';
+import { factsLine } from './helpers/guide-facts';
 import { nearness } from '$lib/growers/near';
 import { sortItems, sortOf, REPORT_SORTS } from '$lib/growers/sort';
 import { counts, agesRange } from '$lib/growers/counts';
@@ -39,7 +40,7 @@ describe('1: indoors in winter, outside in summer', () => {
     expect(checkReport(r({ format: 4 }))).toMatchObject({ ok: false, field: 'setting' });
   });
   it('is said as a routine, with its sun said as the summer\'s', () => {
-    expect(cardTitle(r({ since: '2015-09' })).rest).toBe('acquired Sep 2015 · indoors in winter, outside in summer');
+    expect(cardTitle(r({ since: '2015-09' })).rest).toBe('indoors in winter, outside in summer');
     expect(cardTitle(r({ stoodMonths: 168 })).rest).toBe('14 years indoors in winter, outside in summer');
     const s = r({ sun: { kind: 'full' } });
     expect(checkReport(s).ok).toBe(true);
@@ -63,9 +64,9 @@ describe('2 and 5: the water and the light in words, and the question asked', ()
     expect(checkReport({ ...w, format: 4, setting: 'indoors' })).toMatchObject({ ok: false, field: 'waterWords' });
     expect(checkReport(r({ lightWords: 'x'.repeat(201) }))).toMatchObject({ ok: false, field: 'lightWords' });
   });
-  it('stand on the card and in a copy under what was asked', () => {
-    expect(ownWords(w)).toEqual([{ ask: 'How often they water it, in summer and in winter', text: 'Weekly in summer, never in winter.' }, { ask: 'Where its light comes from', text: 'A south window.' }]);
-    expect(reportText(w, { name: 'Ana', posted: '2026-12-26T10:00:00Z', url: 'https://x', temp: t })).toContain('Where its light comes from:\nA south window.');
+  it('stand on the card and in a copy in rows of their own (round 458; under what was asked until then)', () => {
+    expect(guideRows(w, t).map((x) => [x.label, x.text])).toEqual([['Light', 'A south window.'], ['Water', 'Weekly in summer, never in winter.']]);
+    expect(reportText(w, { name: 'Ana', posted: '2026-12-26T10:00:00Z', url: 'https://x', temp: t })).toContain('Light: A south window.\nWater: Weekly in summer, never in winter.');
   });
   it('the words stand under the question the form asked', () => {
     expect(wordParts(r({ asked: 'how' }))[0].ask).toBe('How they grow it, and what happened');
@@ -87,7 +88,7 @@ describe('4: "From their record" is earned', () => {
     expect(x).toMatchObject({ basis: 'memory', entry: true, since: '2015-05' });
     for (const k of ['evidence', 'waterings', 'fed', 'size'] as const) expect(x[k], k).toBeUndefined();
     expect(x.status.ageMonths).toBeUndefined();
-    expect(factsLine(x, t)).toContain('acquired May 2015, by their own record');
+    expect(factsLine(x, t)).toContain('acquired May 2015, by their own log');
     expect(evidenceLine(x)).toBeNull();
   });
   it('with a log, what it holds leads and its span follows; the acquisition is no line of it', () => {
@@ -100,17 +101,6 @@ describe('4: "From their record" is earned', () => {
   it('a format 5 report from the record with one line in its log is refused', () => {
     const x = rec([ev('2026-01-02', 'water'), ev('2026-02-02', 'water')]);
     expect(checkReport({ ...x, evidence: { ...x.evidence!, lines: 1, last: x.evidence!.first } })).toMatchObject({ ok: false, field: 'evidence' });
-  });
-});
-
-describe('3: the closed fold\'s line', () => {
-  it('says the month, the pot and the counts, and how many more', () => {
-    const w = Array.from({ length: 78 }, (_, i) => ev(`2025-0${1 + (i % 9)}-${String(1 + (i % 28)).padStart(2, '0')}`, 'water')).map((e, i) => ({ ...e, id: `w${i}` }));
-    const items = heldItems(rec(w, { leaveOut: new Set(['floor']) }), t);
-    expect(items.slice(0, 3)).toEqual(['acquired May 2015', '12 cm pot', '78 waterings']);
-    expect(heldLine(items.slice(0, 3))).toBe('From your record: acquired May 2015, 12 cm pot, 78 waterings.');
-    expect(heldLine(['a', 'b', 'c', 'd', 'e', 'f'])).toBe('From your record: a, b, c, d, and 2 more.');
-    expect(heldLine([])).toBeNull();
   });
 });
 
@@ -147,8 +137,8 @@ describe('10: a report as one line of the species page\'s card', () => {
   it('its setting, how long, alive or lost, from what, by whom (round 424), and its opening words', () => {
     const grower = { name: 'Ana' };
     expect(glanceLine({ rid: 'a', grower, report: r({ stoodMonths: 168, words: 'Dry from October.\nMore.' }) })).toEqual({ rid: 'a', what: 'Ana · 14 years indoors in winter, outside in summer, northern hemisphere · alive when written · from memory', opening: 'Dry from October.' });
-    expect(glanceLine({ rid: 'b', grower, report: r({ basis: 'record', setting: 'greenhouse', status: { state: 'alive', ageMonths: 60 }, words: undefined }) })).toMatchObject({ what: 'Ana · in a greenhouse, northern hemisphere · held 5 years · alive when written · from their record', opening: null });
-    expect(glanceLine({ rid: 'c', grower, report: r({ kind: 'loss', setting: 'outdoors', status: { state: 'lost', lostMonth: '2026-01' } }) }).what.toLowerCase()).toContain('lost');
+    expect(glanceLine({ rid: 'b', grower, report: r({ basis: 'record', setting: 'greenhouse', status: { state: 'alive', ageMonths: 60 }, words: undefined }) })).toMatchObject({ what: 'Ana · in a greenhouse, northern hemisphere · held 5 years · alive when written · from their log', opening: null });
+    expect(glanceLine({ rid: 'c', grower, report: r({ kind: 'loss', setting: 'outdoors', status: { state: 'lost', lostMonth: '2026-01' } }) }).what.toLowerCase()).toContain('died');
   });
 });
 

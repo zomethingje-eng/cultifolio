@@ -21,7 +21,8 @@ import { describe, it, expect } from 'vitest';
 import type { Accession, PlantEvent, Sowing } from '$lib/db/types';
 import { fromRecord, FORM_OPT_IN } from '$lib/growers/from-record';
 import { checkReport, CAUSES, REPORT_FORMAT, type Report } from '$lib/growers/report';
-import { factsLine, germinationWords, wateringsWords } from '$lib/growers/card';
+import { germinationWords, wateringsWords } from '$lib/growers/card';
+import { factsLine } from './helpers/guide-facts';
 import { counts } from '$lib/growers/counts';
 
 let n = 0;
@@ -35,7 +36,7 @@ describe('r187a: what a report carries', () => {
   it("1: a batch's germination from its record, and on the card", () => {
     const events = [ev('b1', '2026-09-15', 'germinate', { n: 17 }), ev('b1', '2026-09-26', 'germinate', { n: 23 })];
     const r = fromRecord({ kind: 'growing', draft: 'dbppppppppp', written: '2026-11-01', species: sp, batch: { ...batch, germinated: 23, lost: 2 }, events, setting: 'windowsill', hemisphere: 'north' });
-    expect(REPORT_FORMAT).toBe(5); // round 406
+    expect(REPORT_FORMAT).toBe(6); // round 458
     expect(r.germination).toEqual({ sown: 40, up: 23, firstDay: 14, lastDay: 25, treatment: 'soaked a night', bottomHeat: false, covered: true });
     expect(r.count).toEqual({ alive: 21 });
     expect(checkReport(r).ok).toBe(true);
@@ -67,7 +68,7 @@ describe('r187a: what a report carries', () => {
       ev('p1', '2023-03-01', 'measure', { measures: { diam: 12 } }), ev('p1', '2026-10-01', 'measure', { measures: { diam: 48 } })];
     const base = { kind: 'growing' as const, draft: 'dbppppppppp', written: '2026-11-01', species: sp, plant, events, setting: 'greenhouse' as const, hemisphere: 'north' as const };
     const r = fromRecord(base);
-    expect(r.flowered).toEqual({ ageMonths: 22, months: [3, 4], years: 2 });
+    expect(r.flowered).toEqual({ gotMonths: 22, months: [3, 4], years: 2 }); // round 458: the day it was sown is not in this log, so from when it was got
     expect(r.fed).toEqual({ lastYear: 2 });
     expect(r.size).toEqual({ metric: 'diam', first: 12, firstOn: '2023-03', last: 48, lastOn: '2026-10' });
     expect('form' in r).toBe(false); // out until ticked
@@ -76,7 +77,7 @@ describe('r187a: what a report carries', () => {
     expect(ticked.form).toEqual({ cultivar: 'Super Kabuto', field: 'SB 829' });
     expect(checkReport(ticked).ok).toBe(true);
     const f = factsLine(ticked, temp);
-    expect(f).toEqual(expect.arrayContaining(["'Super Kabuto'", 'field number SB 829', 'fed 2 times in the year before', 'flowered in Mar Apr, in 2 years', 'diameter 12 mm (Mar 2023) to 48 mm (Oct 2026)']));
+    expect(f).toEqual(expect.arrayContaining(["'Super Kabuto'", 'field number SB 829', 'fed twice in the year before', 'flowered in Mar Apr, in 2 years', 'diameter 12 mm (Mar 2023) to 48 mm (Oct 2026)']));
     const lost = fromRecord({ ...base, kind: 'loss', lostOn: '2026-10-20' });
     expect(lost.status).toMatchObject({ state: 'lost', lostMonth: '2026-10' });
     expect(checkReport(lost).ok).toBe(true);

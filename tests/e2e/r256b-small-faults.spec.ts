@@ -146,24 +146,25 @@ test('r256b 5: the example collection: headers, log controls, Today, the phone b
 });
 
 test('r256b 6: the report form: the foot as sentences; the hemisphere before the months; Preview takes you to it', async ({ page }) => {
-  await page.goto('/growers/write?species=welwitschia-mirabilis'); await ready(page);
+  await page.goto('/guides/write?species=welwitschia-mirabilis'); await ready(page);
   const foot = page.locator('form p.foot');
   if (!(await page.getByRole('radio', { name: 'Northern' }).isChecked()) && !(await page.getByRole('radio', { name: 'Southern' }).isChecked())) {
     const t = (await foot.innerText()).trim();
     expect(t).toMatch(/^Still to choose: where it grows, your hemisphere\. Open to reuse with credit\.$/);
   }
   const order = await page.evaluate(() => {
-    const all = [...document.querySelectorAll('#m-cold, #r-hemi, #m-dry')].map((e) => e.id);
+    const all = [...document.querySelectorAll('#r-winter-words, #r-hemi, #m-cold')].map((e) => e.id);
     return all;
   });
-  expect(order).toEqual(['r-hemi', 'm-cold', 'm-dry']); // round 406: asked before the fold, which holds the months
+  expect(order).toEqual(['r-hemi', 'r-winter-words', 'm-cold']); // asked before the winter and the row that holds the cold night (round 458: the dry months are in the winter's words)
   if (!(await page.getByRole('radio', { name: 'Northern' }).isChecked()) && !(await page.getByRole('radio', { name: 'Southern' }).isChecked())) {
     await page.evaluate(() => scrollTo(0, 0));
+    await page.locator('#m-setting').selectOption('windowsill'); // where it grows is asked first (round 458)
     await page.locator('#r-preview').click();
     await expect(page.locator('#r-msg')).toHaveText('Say which hemisphere you grow in.');
     await expect(page.locator('#r-hemi')).toBeInViewport();
   }
   await page.getByRole('radio', { name: 'Northern' }).click();
   await page.locator('#m-setting').selectOption('windowsill');
-  await expect(foot).toContainText('Windowsill, northern hemisphere. Open to reuse with credit.');
+  await expect(foot).toContainText('On a windowsill, northern hemisphere, from memory.');
 });

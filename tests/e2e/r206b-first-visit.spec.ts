@@ -62,6 +62,6 @@ test("r206b 5: a genus page's growers' line, read after the page is drawn, does 
   const yOf = () => tile.evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
   const before = await yOf();
   release();
-  await expect(page.locator('#genus-growers')).toContainText("3 growers' reports on 1 species");
+  await expect(page.locator('#genus-growers')).toContainText("3 growers' guides to 1 species");
   expect(await yOf()).toBe(before);
 });

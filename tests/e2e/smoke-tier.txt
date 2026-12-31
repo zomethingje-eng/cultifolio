@@ -33,7 +33,7 @@ the app shell is installed for offline use
 r81u offline 1: with the network gone, a species page read by a link inside the app opens
 r172b 3: a full load of a plant
 
-# Growers' reports, on the corpus read as the live site reads it (round 63's test): written, posted, shown, accepted.
+# Growers' guides, on the corpus read as the live site reads it (round 63's test): written, posted, shown, accepted.
 r172b 1: "Write from memory" opens for a species and posts
 r172b 2: a plant
 r172b 4: after posting, a full load of the species page shows

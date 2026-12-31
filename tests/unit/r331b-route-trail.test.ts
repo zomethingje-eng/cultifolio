@@ -41,10 +41,10 @@ describe('r331b: the trail from the route', () => {
     expect(routeCrumb('/propagation/[id]', { id: 's1' }, u('/propagation/s1')).parts[0]).toEqual({ label: 'Propagation', href: '/propagation' });
     expect(routeCrumb('/places/[id]', { id: 'l1' }, u('/places/l1')).parts[0]).toEqual({ label: 'Spaces', href: '/places' });
     const rep = routeCrumb('/plants/[acc]/report', { acc: 'a b' }, u('/plants/a%20b/report'));
-    expect(rep.parts.map((p) => p.label)).toEqual(['My plants', '', 'Report']);
+    expect(rep.parts.map((p) => p.label)).toEqual(['My plants', '', 'Guide']);
     expect(rep.parts[1].href).toBe('/plants/a%20b');
-    expect(routeCrumb('/plants/[acc]/report', { acc: 'a' }, u('/plants/a/report?kind=loss')).parts[2].label).toBe('Loss report');
-    expect(routeCrumb('/propagation/[id]/report', { id: 's' }, u('/propagation/s/report?kind=loss')).parts.map((p) => p.label)).toEqual(['Propagation', '', 'Loss report']);
+    expect(routeCrumb('/plants/[acc]/report', { acc: 'a' }, u('/plants/a/report?kind=loss')).parts[2].label).toBe('Guide');
+    expect(routeCrumb('/propagation/[id]/report', { id: 's' }, u('/propagation/s/report?kind=loss')).parts.map((p) => p.label)).toEqual(['Propagation', '', 'Guide']);
   });
   it('a photo round is held only with a space', () => {
     expect(routeCrumb('/plants/round', {}, u('/plants/round'))).toEqual({ parts: [{ label: 'My plants', href: '/plants' }, { label: 'Photo round' }], held: false });

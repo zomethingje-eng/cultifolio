@@ -14,7 +14,8 @@ import { orderReports, sortItems } from '$lib/growers/sort';
 import { glanceLines } from '$lib/growers/latest-rows';
 import { fromRecord, fromSheet, logEarns } from '$lib/growers/from-record';
 import { counts } from '$lib/growers/counts';
-import { factsLine, plainDegrees } from '$lib/growers/card';
+import { plainDegrees } from '$lib/growers/card';
+import { factsLine } from './helpers/guide-facts';
 import { answered, keptOf, newsOf, seenOf, settledOf, waitingOf } from '$lib/growers/news';
 import { SLIP, TOO_LITTLE } from '$lib/growers/slip';
 import { checkReport, type Report } from '$lib/growers/report';
@@ -132,7 +133,7 @@ describe('a writer\'s news', () => {
     expect([...keptOf(answered(mine, null)), ...newsOf(mine, {})]).toEqual([
       { rid: 'b', species: 'Aloe ferox', kind: 'line', href: '/growers/mine' },
       { rid: 'c', species: 'Aloe ferox', kind: 'slip', href: '/growers/mine' },
-      { rid: 'a', species: 'Aloe ferox', kind: 'up', href: '/growers/report/a' }
+      { rid: 'a', species: 'Aloe ferox', kind: 'up', href: '/guides/a' }
     ]);
   });
   it('nothing of what was said, waits or was withdrawn; what came down is kept and not among these (round 431)', () => {
@@ -153,11 +154,10 @@ describe('a writer\'s news', () => {
 
 describe('the form as served', () => {
   const form = async (props: object) => (await import('svelte/server')).render((await import('$lib/growers/ReportForm.svelte')).default, { props: { species: { key: 'k1', name: 'Copiapoa cinerea' }, back: { href: '/', label: 'Back' }, ...props } as never }).body;
-  it('asks how you grow it first on every plant; the habitat is a line under it, where there is one', async () => {
-    const [a, b] = [await form({ hasClimate: true }), await form({ hasClimate: false })];
-    for (const h of [a, b]) expect(h).toContain('How do you grow it, and what happened?');
-    expect(a).toContain('id="r-words-habitat"');
-    expect(b).not.toContain('would not suggest');
+  it('asks how it has gone, on every plant alike, and nothing of the habitat (round 458)', async () => {
+    const h = await form({});
+    expect(h).toContain('How has it gone?');
+    expect(h).not.toContain('would not suggest');
   });
   it('asks when it was got, and not how long it was held as well', async () => {
     const h = await form({});

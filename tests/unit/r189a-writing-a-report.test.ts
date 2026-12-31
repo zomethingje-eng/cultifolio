@@ -15,7 +15,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { checkReport, REPORT_FORMAT, type Report } from '../../src/lib/growers/report';
-import { factsLine } from '../../src/lib/growers/card';
+import { factsLine } from './helpers/guide-facts';
 import { plantMoments, batchMoments, batchLossAsked, momentShown, lossAnswered, restoredWithin, markRestore, LAST_RESTORE } from '../../src/lib/growers/moments';
 
 const t = (c: number) => `${c} °C`;
@@ -36,7 +36,7 @@ describe('1. a loss from memory', () => {
     const line = factsLine(memoryLoss(), t).join(' · ');
     expect(line).toContain('winters down to 3 °C');
     expect(line).toContain('came through -2 °C');
-    expect(line).toContain('kept dry Jan Feb Dec');
+    expect(line).toContain('kept dry December to February');
     expect(line).toContain('flowered in Mar Apr');
     expect(line).not.toContain('has flowered');
     expect(line).toContain('lost in Feb 2026');

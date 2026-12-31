@@ -58,7 +58,7 @@ test('r191b 1: /growers says how to write one; My reports with no key says why',
   await expect(page.locator('#growers-species-msg')).toHaveText('No name in the reference matches “No such plantname”. Botanical names and English names are searched. Search for it ›');
   await page.locator('#growers-species').fill('Copiapoa cinerea');
   await page.locator('#growers-memory button[type=submit]').click();
-  await expect(page).toHaveURL(/\/growers\/write\?species=copiapoa-cinerea$/);
+  await expect(page).toHaveURL(/\/guides\/write\?species=copiapoa-cinerea$/);
   await expect(page.locator('#report-form')).toBeVisible();
   await page.goto('/growers/mine'); await ready(page);
   await expect(page.locator('#mine-nokey')).toContainText('This device holds no grower\'s key');
@@ -67,7 +67,7 @@ test('r191b 1: /growers says how to write one; My reports with no key says why',
 
 test('r191b 2: a report from memory is listed on My reports and changed from there', chromiumOnly(POSTS_WHY), async ({ page }) => {
   await open(page);
-  await page.goto('/growers/write?species=hesperocyparis-lusitanica'); await ready(page); // not Copiapoa, whose reports r161a clears
+  await page.goto('/guides/write?species=hesperocyparis-lusitanica'); await ready(page); // not Copiapoa, whose reports r161a clears
   await page.getByRole('radio', { name: 'Northern' }).click();
   await page.locator('#m-setting').selectOption('greenhouse');
   await page.locator('#r-words').fill('Grew it for six years in a cold house, from memory.');
@@ -82,7 +82,7 @@ test('r191b 2: a report from memory is listed on My reports and changed from the
   const row = page.locator('#mine-list li').first();
   await expect(row).toContainText('from memory');
   await row.getByRole('link', { name: 'Change it' }).click();
-  await expect(page).toHaveURL(/\/growers\/write\?species=hesperocyparis-lusitanica&draft=d/);
+  await expect(page).toHaveURL(/\/guides\/write\?species=hesperocyparis-lusitanica&draft=d/);
   await expect(page.locator('#r-words')).toHaveValue('Grew it for six years in a cold house, from memory.');
   await expect(page.locator('#m-setting')).toHaveValue('greenhouse');
 });
@@ -90,13 +90,13 @@ test('r191b 2: a report from memory is listed on My reports and changed from the
 test("r191b 3: a report copied as text; a genus page's line; /guides says what a guide is", chromiumOnly(POSTS_WHY), async ({ page, context, request }) => {
   const rid = await postAccepted(request, 'Copied with its credit.');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto(`/growers/report/${rid}`); await ready(page);
+  await page.goto(`/guides/${rid}`); await ready(page);
   await page.locator('#report-copy').click();
   await expect(page.locator('#report-copy')).toHaveText('Copied as text');
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toContain('Copied with its credit.');
   expect(text).toContain('© Copy Grower, CC BY 4.0 · posted ');
-  expect(text.trim().endsWith(`/growers/report/${rid}`)).toBe(true);
+  expect(text.trim().endsWith(`/guides/${rid}`)).toBe(true);
   // The genus API counts the live report on its species, by species.
   const gj = (await (await request.get('/api/growers/genus?g=Hesperocyparis')).json()) as { reports: number; species: Array<{ slug: string; n: number }> };
   expect(gj.species.find((x) => x.slug === 'hesperocyparis-lusitanica')?.n).toBeGreaterThanOrEqual(1);
@@ -106,7 +106,7 @@ test("r191b 3: a report copied as text; a genus page's line; /guides says what a
   await page.route('**/api/growers/genus?g=Copiapoa', (r) => r.fulfill({ json: { genus: 'Copiapoa', reports: 3, species: [{ name: 'Copiapoa cinerea', slug: 'copiapoa-cinerea', n: 2 }, { name: 'Copiapoa humilis', slug: 'copiapoa-humilis', n: 1 }] } }));
   await page.goto('/genus/copiapoa'); await ready(page);
   const line = page.locator('#genus-growers');
-  await expect(line.locator('a[href="/growers/reports?genus=Copiapoa"]')).toHaveText("3 growers' reports on 2 species of Copiapoa ›");
+  await expect(line.locator('a[href="/guides?genus=Copiapoa"]')).toHaveText("3 growers' guides to 2 species of Copiapoa ›");
   await expect(page.locator('#genus-growers-species')).toHaveText('Copiapoa cinerea (2), Copiapoa humilis (1)');
   await expect(page.locator('#genus-growers-species a[href="/species/copiapoa-cinerea#s-growers"]')).toBeVisible();
   const g = await (await request.get('/guides')).text();

@@ -15,7 +15,6 @@
  * On 8e20cde1 (its growers' code put beside this file): all 9 FAILED (format 6, `winterWords`, 'gone' and `gotMonths` refused; the greenhouse's 5 °C, dry months and 14 h
  * carried to a windowsill; "kept dry Dec Jan Feb" alone; "first flowered at 5 months" of a bought plant; no `guideRows`).
  */
-import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import type { Accession, PlantEvent } from '$lib/db/types';
 import { checkReport, type Report } from '$lib/growers/report';
@@ -24,6 +23,7 @@ import * as card from '$lib/growers/card';
 import { saysSomething } from '$lib/growers/says';
 import { heldMonths } from '$lib/growers/held';
 import { counts } from '$lib/growers/counts';
+import { heldBy } from '$lib/server/growers';
 import { ALLOWED } from '$lib/growers/report-lists';
 
 let n = 0;
@@ -99,8 +99,8 @@ describe('r458a: a guide, format 6', () => {
     for (const k of ['words', 'lightWords', 'waterWords', 'winterWords', 'wrong', 'tips'] as const) expect(saysSomething(r({ [k]: 'x' })), k).toBe(true);
     expect(saysSomething(r({ stoodMonths: 12 }))).toBe(false);
     expect(saysSomething(r({ kind: 'loss', status: { state: 'lost' }, cause: 'rot' }))).toBe(false);
-    const src = readFileSync('src/lib/server/growers.ts', 'utf8');
-    for (const k of ['winterWords', 'tips']) expect(src).toContain(`holdReason(report.${k})`);
+    for (const k of ['words', 'winterWords', 'tips'] as const) expect(heldBy(r({ [k]: 'Ask me on 555-010-2030.' })), k).toBeTruthy();
+    expect(heldBy(r({ tips: 'Go slow.' }))).toBeNull();
   });
 
   it('7: the rows, their order, and whose words they are', () => {

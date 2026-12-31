@@ -36,7 +36,7 @@ describe('r198a 1: the kicker is the section', () => {
   it('each part of the site by its address', () => {
     for (const p of ['/', '/species/copiapoa-cinerea', '/browse', '/genus/copiapoa', '/family/cactaceae', '/region/chile-north', '/compare']) expect(sectionOf(p), p).toBe('Reference');
     for (const p of ['/plants', '/plants/new', '/places', '/propagation/new', '/labels', '/today', '/settings', '/backup', '/sync']) expect(sectionOf(p), p).toBe('My plants');
-    for (const p of ['/growers', '/growers/reports', '/guides', '/desk']) expect(sectionOf(p), p).toBe('Growers');
+    for (const p of ['/growers', '/guides', '/guides/write', '/desk']) expect(sectionOf(p), p).toBe('Growers');
     for (const p of ['/about', '/about/posting', '/changes', '/glossary']) expect(sectionOf(p), p).toBe('About');
   });
   it('PageHead reads it, and no page names "Cultifolio" or a kicker of its own outside the four', () => {
@@ -67,7 +67,7 @@ describe('r198a 2: one list of about pages, and Growers in reach', () => {
     // Round 450: More's rows are a list of their own, src/lib/ui/menu.ts, its About row these.
     const about = MENU.find((m) => m.label === 'About')! as MenuGroup;
     expect(about.items.map((x) => x.href)).toEqual([...ABOUT_PAGES.slice(0, MORE_ABOUT).map((a) => a.href), ALL_ABOUT_HREF, '/glossary', 'https://github.com/zomethingje-eng/cultifolio']);
-    expect(layout).toMatch(/const footLinks = \[\s*\{ href: '\/growers', label: 'Growers' \}, \{ href: '\/guides', label: 'Guides' \},\s*\.\.\.ABOUT_PAGES/);
+    expect(layout).toMatch(/const footLinks = \[\s*\{ href: '\/growers', label: 'Growers' \}, \{ href: '\/guides', label: "Growers' guides" \},\s*\.\.\.ABOUT_PAGES/);
     expect(layout).not.toMatch(/label: 'Data' \}/);
     for (const f of ['about/+page.svelte', 'about/how/+page.svelte', 'about/data/+page.svelte', 'about/questions/+page.svelte', 'about/corrections/+page.svelte', 'about/formats/+page.svelte', 'about/posting/+page.svelte', 'changes/+page.svelte', 'glossary/+page.svelte']) {
       expect(read(`src/routes/${f}`), f).toMatch(/<AboutNav at="[a-z]+" \/>/);

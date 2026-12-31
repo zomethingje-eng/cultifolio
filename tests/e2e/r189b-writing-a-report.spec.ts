@@ -48,11 +48,10 @@ test('r189b 1: a form left by a dashed chip comes back whole', async ({ page }) 
   await page.locator('#r-words').fill('Kept dry all winter and it did not mind.');
   await openFold(page);
   await page.locator('#r-water').selectOption('rain');
-  await page.locator('#r-usda').selectOption('8a');
-  await expect(page.locator('#r-kept-hint')).toContainText('this report is kept as you left it');
-  await page.locator('#record-chips a.dashed[data-chip=flowered]').click();
+  await expect(page.locator('#r-not-logged')).toContainText('this guide is kept as you left it');
+  await page.locator('#r-not-logged a[data-chip=flowered]').click();
   await expect(page).toHaveURL(/\/plants\/dk1$/);
-  await expect(page.locator('#report-draft')).toContainText("Grower's report: a draft is kept · Go on with it");
+  await expect(page.locator('#report-draft')).toContainText('Guide: a draft is kept · Go on with it');
   await page.locator('#report-draft a').click();
   await expect(page.locator('#r-draft-back')).toContainText('is back, as you left it');
   await expect(page.locator('#r-words')).toHaveValue('Kept dry all winter and it did not mind.');
@@ -66,27 +65,27 @@ test('r189b 1: a form left by a dashed chip comes back whole', async ({ page }) 
 
 test('r189b 2: a loss from memory, said as from memory; the terms linked; the first said', async ({ page }) => {
   await open(page);
-  await page.goto('/growers/write?species=copiapoa-cinerea'); await ready(page);
+  await page.goto('/guides/write?species=copiapoa-cinerea'); await ready(page);
   await expect(page.locator('#m-setting')).toHaveValue('');
   await page.locator('#r-preview').click();
   await expect(page.locator('#r-msg')).toContainText(/hemisphere|Say where it grew/);
   await page.locator('#r-hemi').getByRole('radio', { name: 'Southern' }).check();
   await page.locator('#r-hemi').getByRole('radio', { name: 'Northern' }).check(); // a wrong tap undone
   await page.locator('#m-setting').selectOption('greenhouse');
-  await page.locator('#m-alive').uncheck();
-  await page.locator('#r-figures > summary').click(); // round 406: the cause and the figures are in one fold
+  await page.locator('#r-now-lost').check();
+  await expect(page.locator('label:has(#r-tips) > span')).toHaveText('What would you do differently?'); // round 458
   await expect(page.getByRole('radiogroup', { name: 'What you think killed it' })).toBeVisible();
   await page.getByRole('button', { name: 'Rot', exact: true }).click();
   await page.locator('#m-lost').fill('2026-02');
-  await page.locator('#m-floor').fill('3');
-  await page.locator('#m-dry').getByRole('button', { name: 'Jan' }).click();
+  await page.locator('#r-winter-words').fill('Down to 3 °C, dry in January.'); // round 458: the winter in words
+  await page.locator('#r-figures > summary').click();
   await page.locator('#m-flower').getByRole('button', { name: 'Mar' }).click();
   await toPreview(page);
   const facts = page.locator('#report-preview .rfacts');
-  await expect(facts).toContainText('winters down to 3');
-  await expect(facts).toContainText('kept dry Jan');
-  await expect(facts).toContainText('flowered in Mar');
-  await expect(facts).toContainText('lost in Feb 2026');
+  await expect(page.locator('#report-preview [data-row=winter]')).toContainText('“Down to 3 °C, dry in January.”');
+  await expect(page.locator('#report-preview [data-row=flowering]')).toContainText('Flowered in Mar');
+  await expect(page.locator('#report-preview .rtitle')).toHaveText('Copiapoa cinerea, died, in a greenhouse');
+  await expect(facts).toContainText('Lost in Feb 2026');
   const terms = page.locator('#r-terms');
   await expect(terms).toHaveAttribute('href', '/about/posting');
   await expect(terms).toHaveAttribute('target', '_blank');
@@ -114,10 +113,10 @@ test('r189b 3: a death recorded brings the loss offer into view, and its note in
   expect(box!.y - (notice!.y + notice!.height)).toBeLessThan(40);
   await expect(page.locator('#report-none')).toHaveCount(0); // not asked twice
   await page.locator('#loss-write').click();
-  await expect(page.locator('#r-wrong')).toHaveValue('Soft at the base after a cold wet week.'); // round 406: the second box's
-  await expect(page.locator('#r-words-note')).toContainText('Opened with the note on the Died line of your record');
-  await expect(page.locator('#r-held')).toContainText('cause: rot'); // round 411: said on the closed fold
-  await openFold(page);
+  await expect(page.locator('#r-words-note')).toContainText('Your log says it died of rot. “Soft at the base after a cold wet week.”');
+  await expect(page.locator('#r-wrong')).toHaveValue(''); // round 458: nothing goes in from the log unasked for
+  await page.locator('[data-chip=died]').click();
+  await expect(page.locator('#r-wrong')).toHaveValue('Soft at the base after a cold wet week.');
   await expect(page.getByRole('button', { name: 'Rot', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -133,7 +132,7 @@ test('r189b 4: the species page offers a dead plant its loss report; Add first c
   await expect(gone.locator('a')).toHaveAttribute('href', '/plants/dk4/report?kind=loss');
   await expect(page.locator('#write-ask')).not.toContainText('no plant of it');
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013&then=report'); await ready(page);
-  await expect(page.locator('#then-report')).toContainText('Then you can write its report.');
+  await expect(page.locator('#then-report')).toContainText('Then you can write its guide.');
   await page.selectOption('#f-loc', { label: 'No space' });
   await page.getByRole('button', { name: /^Add/ }).first().click();
   await expect(page).toHaveURL(/\/plants\/[^/]+\/report$/);

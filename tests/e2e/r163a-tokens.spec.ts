@@ -83,7 +83,7 @@ test('r163a 2: the front page shows a live report as a card, with the count, a w
   expect(rid).toBeTruthy();
   await expect(sec.locator('h2')).toHaveText('From growers');
   await expect(sec.locator('article.frontcard')).toHaveCount(1);
-  await expect(sec.locator('h2 + p')).toHaveText(/^\d[\d,]* reports? so far\. A report is one grower's signed, dated account of one plant: .* The site gives no care advice of its own\.$/); // round 360
-  await expect(sec.getByRole('link', { name: "Read growers' reports" })).toHaveAttribute('href', '/growers/reports');
-  await expect(sec.getByRole('link', { name: 'Write one' })).toHaveAttribute('href', '/growers/write');
+  await expect(sec.locator('h2 + p')).toHaveText(/^\d[\d,]* guides? so far\. A guide is one grower's experience of growing a plant, signed and dated, with their tips\. .* The site gives no care advice of its own\.$/); // round 360
+  await expect(sec.getByRole('link', { name: "Read growers' guides" })).toHaveAttribute('href', '/guides');
+  await expect(sec.getByRole('link', { name: 'Write one' })).toHaveAttribute('href', '/guides/write');
 });

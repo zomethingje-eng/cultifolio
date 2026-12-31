@@ -27,7 +27,7 @@ const look = (page: Page) => page.evaluate(() => {
   }
   return { long, old, page: getComputedStyle(document.body).backgroundColor, root: getComputedStyle(document.documentElement).backgroundColor };
 });
-const PAGES = ['/', '/browse?r=NAM', '/browse?r=NAM&view=map', '/region', '/region/namibia', '/genus/copiapoa', '/group', '/compare?a=copiapoa-cinerea&b=welwitschia-mirabilis', '/species/copiapoa-cinerea', '/species/welwitschia-mirabilis', '/about', '/about/data', '/about/how', '/growers', '/growers/write', '/plants', '/plants/new', '/propagation/new', '/labels', '/places', '/settings'];
+const PAGES = ['/', '/browse?r=NAM', '/browse?r=NAM&view=map', '/region', '/region/namibia', '/genus/copiapoa', '/group', '/compare?a=copiapoa-cinerea&b=welwitschia-mirabilis', '/species/copiapoa-cinerea', '/species/welwitschia-mirabilis', '/about', '/about/data', '/about/how', '/growers', '/guides/write', '/plants', '/plants/new', '/propagation/new', '/labels', '/places', '/settings'];
 
 for (const w of [390, 1280]) test(`r417b 1, 2: ${w} px: the page is white; capitals for one or two words alone @phone`, async ({ page }) => {
   test.setTimeout(180_000);

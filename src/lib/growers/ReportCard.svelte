@@ -9,7 +9,7 @@
    * grower's words are text, never run and never made into a link.
    */
   import type { Report } from './report';
-  import { aboutFacts, cardTitle, factsSaid, FROM_LOG, logSaid, quoted, genusWords, guideRows, plantsWords, stateTag, basisChip, cutWords, wordParts, evidenceBeside, MON, wateringMonths, wateringsOneMonth, wateringsWords, wateringsSpan } from './card';
+  import { aboutFacts, cardTitle, factsSaid, FROM_LOG, logSaid, quoted, genusWords, guideRows, plantsWords, stateTag, basisChip, cutWords, wordParts, evidenceBeside, MON, wateringMonths, wateringsWords, wateringsSpan } from './card';
   import Helpful from './Helpful.svelte';
   import { utcDay } from './card';
 
@@ -71,13 +71,13 @@
         {/each}
       </dl>
     {/if}
-    {#if report.waterings}
+    {#if report.waterings && wm.length > 1}
       <!-- Round 187 (65.8): the waterings counted by month of the year over the whole record, as small bars, the
            span said; a count, beside the habitat's rain and never merged with it. Round 431: a bar for a month the log
-           covers, none for one it does not; one month is said, and not drawn. -->
-      <div class="rwater small" id="report-{rid}-waterings">{#if wm.length === 1}<span>{wateringsOneMonth(report)}.</span>{:else}<span class="eyebrow">Waterings by month</span>
+           covers, none for one it does not; one month is said, and not drawn (round 458: in the row for water). -->
+      <div class="rwater small" id="report-{rid}-waterings"><span class="eyebrow">Waterings by month</span>
         <span class="wbars" class:some={wm.length <= 6} role="img" aria-label={wateringsWords(report)}>{#each wm as x (x.m)}<span class="wb"><i style="height: {Math.round((x.n / wmax) * 100)}%"></i><b>{wm.length > 6 ? MON[x.m][0] : MON[x.m]}</b></span>{/each}</span>
-        <span class="faint">{report.waterings.byMonth.reduce((a, b) => a + b, 0).toLocaleString('en-GB')} in all, {span?.span}{span?.none}</span>{/if}
+        <span class="faint">{report.waterings.byMonth.reduce((a, b) => a + b, 0).toLocaleString('en-GB')} in all, {span?.span}{span?.none}</span>
       </div>
     {/if}
     {#if evidence}<p class="revid small" id="report-{rid}-evidence"><b>{FROM_LOG[0].toUpperCase()}{FROM_LOG.slice(1)}:</b> {evidence}</p>{/if}

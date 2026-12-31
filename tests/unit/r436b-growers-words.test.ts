@@ -27,15 +27,15 @@ describe('1. the card on a species page', () => {
     expect(what({})).toBe('Ana · in a greenhouse, northern hemisphere · alive when written · from memory');
   });
   it('says what a lost plant was lost to, where its grower said', () => {
-    expect(lost('cold', 24)).toBe('Ana · in a greenhouse, southern hemisphere · lost after 2 years to cold · from memory');
-    expect(lost('cold')).toContain(' · lost to cold · ');
-    expect(lost('dry', 24)).toContain(' · lost after 2 years, too dry · ');
-    expect(lost('rooted')).toContain(' · lost, never rooted · ');
-    expect(lost({ other: 'vine weevil' }, 24)).toContain(' · lost after 2 years: “vine weevil” · ');
+    expect(lost('cold', 24)).toBe('Ana · in a greenhouse, southern hemisphere · it died after 2 years, of cold · from memory');
+    expect(lost('cold')).toContain(' · it died, of cold · ');
+    expect(lost('dry', 24)).toContain(' · it died after 2 years, too dry · ');
+    expect(lost('rooted')).toContain(' · it died, never rooted · ');
+    expect(lost({ other: 'vine weevil' }, 24)).toContain(' · it died after 2 years: “vine weevil” · ');
   });
   it('and says no cause where the report gives none, or its grower was not sure', () => {
-    expect(lost(undefined, 24)).toContain(' · lost after 2 years · ');
-    expect(lost('unsure')).toContain(' · lost · ');
+    expect(lost(undefined, 24)).toContain(' · it died after 2 years · ');
+    expect(lost('unsure')).toContain(' · it died · ');
   });
 });
 

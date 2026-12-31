@@ -6,7 +6,7 @@
  * 3. The pickers' legends are set as the form's other field labels are (the class swap: `.field > .lbl`), not in
  *    sentence case beside small-capital labels.
  *
- * Not run on the old code. There, by the hand-off's measure on /growers/write?species=welwitschia-mirabilis: a wrapped row
+ * Not run on the old code. There, by the hand-off's measure on /guides/write?species=welwitschia-mirabilis: a wrapped row
  * of 42 x 34 px chips, eleven and then "Dec" alone at 1280 px, seven and five at 390 px; the legend in sentence case.
  */
 import { test, expect, type Page } from '@playwright/test';
@@ -14,7 +14,7 @@ import { ready } from './helpers/smoke';
 
 test.use({ locale: 'en-GB', serviceWorkers: 'block' });
 
-const PICKERS = ['#m-dry', '#m-flower'];
+const PICKERS = ['#m-flower']; // round 458: the dry months are said in the winter's words
 
 async function chips(page: Page, sel: string) {
   return page.locator(`${sel} button.mchip`).evaluateAll((bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return { t: b.textContent!.trim(), x: r.left, y: Math.round(r.top), h: r.height }; }));
@@ -22,7 +22,7 @@ async function chips(page: Page, sel: string) {
 
 test('r260b-months 1: at 1280 px each month picker is one row of twelve', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/growers/write?species=copiapoa-cinerea'); await ready(page);
+  await page.goto('/guides/write?species=copiapoa-cinerea'); await ready(page);
   await page.locator('#r-figures > summary').click(); // round 406: the months are in the one fold
   for (const sel of PICKERS) {
     const c = await chips(page, sel);
@@ -37,7 +37,7 @@ test('r260b-months 1: at 1280 px each month picker is one row of twelve', async 
 
 test('r260b-months 2: at 390 px two rows of six, each chip at least 44 px tall @phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/growers/write?species=copiapoa-cinerea'); await ready(page);
+  await page.goto('/guides/write?species=copiapoa-cinerea'); await ready(page);
   await page.locator('#r-figures > summary').click(); // round 406: the months are in the one fold
   for (const sel of PICKERS) {
     const c = await chips(page, sel);
@@ -52,7 +52,7 @@ test('r260b-months 2: at 390 px two rows of six, each chip at least 44 px tall @
 });
 
 test('r260b-months 3: the pickers\' legends are set as the other field labels are', async ({ page }) => {
-  await page.goto('/growers/write?species=copiapoa-cinerea'); await ready(page);
+  await page.goto('/guides/write?species=copiapoa-cinerea'); await ready(page);
   await page.locator('#r-figures > summary').click(); // round 406: the months are in the one fold
   const look = (sel: string) => page.locator(sel).first().evaluate((e) => { const s = getComputedStyle(e); return [s.textTransform, s.fontSize, s.fontWeight, s.letterSpacing, s.color].join(' '); });
   const label = await look('label.field:has(#m-setting) > span');

@@ -283,7 +283,7 @@ export function guideRows(r: Report, asGiven: (c: number) => string): GuideRow[]
   const rows: GuideRow[] = [
     { k: 'light', label: 'Light', text: r.lightWords ?? null, ...mine(some([sun]), some([r.light?.hours != null && `${r.light.hours}\u00a0h of light a day`, r.light?.ppfd != null && `${r.light.ppfd}\u00a0µmol/m²/s at the plant`])) },
     // A report of format 1 or 2 keeps its figure, its basis said in full (65.8: "(middle of 3)" said nothing).
-    { k: 'water', label: 'Water', text: r.waterWords ?? null, ...mine(some([r.water && (WATERS.find((w) => w.k === r.water)?.label ?? r.water)]), some([r.waterings && wateringsSaid(r.waterings.byMonth), r.watered && `watered every ${r.watered.medianDays} days, the middle of the last ${r.watered.gaps} gaps when written`, dryWords(r)])) },
+    { k: 'water', label: 'Water', text: r.waterWords ?? null, ...mine(some([r.water && (WATERS.find((w) => w.k === r.water)?.label ?? r.water)]), some([r.waterings && (wateringMonths(r).length === 1 ? wateringsOneMonth(r) : wateringsSaid(r.waterings.byMonth)), r.watered && `watered every ${r.watered.medianDays} days, the middle of the last ${r.watered.gaps} gaps when written`, dryWords(r)])) },
     // Round 189 (65.4): from memory the floor is the grower's winter minimum, as they say it; from the record, the space's.
     { k: 'winter', label: 'Winter', text: r.winterWords ?? null, ...mine([], some([r.cold?.floorC != null && (r.basis === 'memory' && !r.entry ? `winters down to ${temp(r.cold.floorC)}` : `the space no colder than ${temp(r.cold.floorC)}`), c && `came through ${temp(c.lowC)}${c.roots ? `, roots ${c.roots}` : ''}${c.outcome ? `, ${c.outcome === 'diedback' ? 'died back' : c.outcome}` : ''}${c.cover ? `, covered by: ${c.cover}` : ''}`])) },
     { k: 'mix', label: 'Mix and pot', text: why ? `Why this mix: ${why}` : null, facts: some([mediumWords(r), r.mounted && 'mounted or no medium']), log: [] },
@@ -338,7 +338,7 @@ export function reportText(r: Report, o: { name: string; posted: string; updated
     [`Guide`, basisChip(r).toLowerCase(), stateChip(r).toLowerCase(), plantsWords(r), `${r.hemisphere}ern hemisphere${r.climate?.usda ? `, their zone ${r.climate.usda}` : ''}${r.climate?.koppen ? `, their climate ${r.climate.koppen} (Köppen)` : ''}`].filter(Boolean).join(' · ')
   ];
   if (r.genusOthers) lines.push(genusWords(r));
-  const facts = [...aboutFacts(r), wateringsWords(r), evidenceBeside(r)].filter(Boolean);
+  const facts = [...aboutFacts(r), wateringMonths(r).length > 1 && wateringsWords(r), evidenceBeside(r)].filter(Boolean); // one month's are said in the row for water
   if (facts.length) lines.push(facts.join(' · '));
   for (const p of wordParts(r)) lines.push('', ...(p.ask ? [`${p.ask}:`] : []), p.text.trim());
   const rows = guideRows(r, o.temp);

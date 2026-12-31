@@ -25,7 +25,7 @@ test('r358b 1: what the site is, once; "Got it" puts it away for the next page, 
   await page.goto(PAGE); await ready(page);
   const stance = page.locator('#stance');
   await expect(stance).toBeVisible();
-  await expect(stance).toHaveText(/^Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it\. It gives no care advice of its own\. What growers did belongs in their own reports, each signed\.\s*Got it$/);
+  await expect(stance).toHaveText(/^Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it\. It gives no care advice of its own\. What growers did belongs in their own guides, each signed\.\s*Got it$/);
   await stance.getByRole('button', { name: 'Got it' }).click();
   await expect(stance).toHaveCount(0);
   expect(await key(page, 'cultifolio.stanceSeen')).toBe('1');
@@ -103,6 +103,6 @@ test('r358b 6: the growers\' card says what the section holds', async ({ page })
   const card = page.locator('#growers-card');
   await expect(card).toBeVisible();
   // Other tests publish reports on this plant while this one runs: the card is held to what it says itself.
-  if (/\d+ reports? on this plant/.test((await card.textContent()) ?? '')) await expect(card.getByRole('link', { name: /^Read (them|it)$/ })).toHaveAttribute('href', '#s-growers'); // each report's line is a link of its own (round 431)
-  else { await expect(card).toContainText('Reports are just opening. None for this plant yet.'); await expect(card.getByRole('link', { name: 'Write the first' })).toHaveAttribute('href', '/growers/write?species=welwitschia-mirabilis'); }
+  if (/\d+ growers?'s? guides?/.test((await card.textContent()) ?? '')) await expect(card.getByRole('link', { name: /^Read (them|it)$/ })).toHaveAttribute('href', '#s-growers'); // each report's line is a link of its own (round 431)
+  else { await expect(card).toContainText('Guides are just opening. None to this plant yet.'); await expect(card.getByRole('link', { name: 'Write the first' })).toHaveAttribute('href', '/guides/write?species=welwitschia-mirabilis'); }
 });

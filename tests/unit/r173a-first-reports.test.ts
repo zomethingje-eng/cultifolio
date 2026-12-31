@@ -202,7 +202,7 @@ describe('r173a 7: search engines hear only of a report shown', () => {
     expect(toAnnounce([{ key: 'k', rid, show: false, was: true }])).toEqual([rid]);
     await accept(rid);
     await send({ ...g, report: doc({ words: 'Changed once live.' }) });
-    expect(announced).toContain(`/growers/report/${rid}`);
+    expect(announced).toContain(`/guides/${rid}`);
     // the species' object never holds the draft
     const cards = (await speciesOp(objects.get('species:k339841') as never, { op: 'read' })) as { cards: Array<{ report: Record<string, unknown> }> };
     expect(cards.cards[0].report).not.toHaveProperty('draft');

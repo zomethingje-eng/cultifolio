@@ -61,7 +61,7 @@ describe('r273a 2: Compare\'s pairs', () => {
 describe('r273a 3: a Growers row', () => {
   const report = { species: { key: 'k1', name: 'Lithops lesliei' }, basis: 'record', setting: 'windowsill', hemisphere: 'south', words: 'Grown on a north sill for six years.\nWatered in summer only.' };
   it('names the species, the tag, the grower, where, the day and the opening line', () => {
-    expect(latestRow({ rid: 'r1', report, grower: { name: 'A Grower' }, posted: '2026-11-02T10:00:00Z', updated: null })).toEqual({ rid: 'r1', species: 'Lithops lesliei', tag: 'From their record', grower: 'A Grower', where: expect.stringMatching(/, southern hemisphere$/), day: '2026-11-02', opening: 'Grown on a north sill for six years.' });
+    expect(latestRow({ rid: 'r1', report, grower: { name: 'A Grower' }, posted: '2026-11-02T10:00:00Z', updated: null })).toEqual({ rid: 'r1', species: 'Lithops lesliei', tag: 'From their log', grower: 'A Grower', where: expect.stringMatching(/, southern hemisphere$/), day: '2026-11-02', opening: 'Grown on a north sill for six years.' });
     expect(latestRow({ rid: 'r2', report: { ...report, basis: 'memory', words: undefined }, grower: { name: 'B' }, posted: '2026-11-02T10:00:00Z', updated: '2026-12-01T09:00:00Z' })).toMatchObject({ tag: 'From memory', day: '2026-12-01', opening: null });
   });
   it('keeps a long opening to its first sentence', () => {

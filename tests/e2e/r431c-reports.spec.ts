@@ -1,7 +1,7 @@
 /**
  * Round 431 (an outside review of growers' reports) in the browser.
  *
- * 1. /growers/write loaded in full: the hemisphere, zone and class kept with the grower's name are in the form, Preview
+ * 1. /guides/write loaded in full: the hemisphere, zone and class kept with the grower's name are in the form, Preview
  *    keeps them, and where Settings say the other hemisphere the form says whose is shown.
  * 2. An everyday name several plants share: each row in the box, and in the box on Growers, says where the plant grows wild,
  *    at 390 px no higher than the row of one plant with its count.
@@ -14,6 +14,7 @@
  * 3 FAILED (the preview opened); r424b 2b FAILED (no links in the card).
  */
 import { test, expect, type Page } from '@playwright/test';
+import { SAY_ONE } from '../../src/lib/growers/says';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
 import { countRequests, idbQuiet } from './helpers/idb-count';
@@ -29,12 +30,12 @@ test('r431c 1: the hemisphere, zone and class kept with the name are in the form
   await page.evaluate(() => localStorage.setItem('cultifolio.hemisphere', 'n'));
   await inject(page, [['setting', 'grower', 'name', 'Saved Grower'], ['setting', 'grower', 'usda', '6b'], ['setting', 'grower', 'koppen', 'Cfa'], ['setting', 'grower', 'hemisphere', 'south']], day(), 'r431aaaaaaaaa001');
   for (let i = 0; i < 2; i++) { // the second load reads what Preview left
-    await page.goto('/growers/write?species=copiapoa-cinerea'); await ready(page); await opened(page);
+    await page.goto('/guides/write?species=copiapoa-cinerea'); await ready(page); await opened(page);
     await expect(page.locator('#r-hemi').getByRole('radio', { name: 'Southern' })).toBeChecked();
-    await expect(page.locator('#r-hemi-from')).toHaveText('As you last chose on a report; your settings say northern.');
-    await expect(page.locator('#r-usda')).toHaveValue('6b');
+    await expect(page.locator('#r-hemi-from')).toHaveText('As you last chose on a guide; your settings say northern.');
     await expect(page.locator('#r-koppen')).toHaveValue('Cfa');
     if (!i) await page.locator('#m-setting').selectOption('greenhouse');
+    await expect(page.locator('#r-usda')).toHaveValue('6b'); // asked outdoors and under glass (round 458)
     if (!i) await page.locator('#r-words').fill('Dry from October.');
     await page.locator('#r-preview').click();
     await expect(page.locator('#report-preview .rwho')).toContainText('southern hemisphere · their zone 6b · their climate Cfa');
@@ -66,7 +67,7 @@ for (const [where, path, box, row] of [['the box', '/', 'main .frontsearch input
   });
 }
 
-test('r431c 3: a record with nothing typed is asked for one thing; years in the place are enough', async ({ page }) => {
+test('r431c 3: a record with nothing typed is asked for a few words; years alone are not enough (round 458)', async ({ page }) => {
   await page.goto('/plants'); await ready(page); await opened(page);
   const line = (id: string, d: string, t: string): Row[] => Object.entries({ acc: 'say1', d, t }).map(([f, v]) => ['event', id, f, v] as Row);
   await inject(page, [...Object.entries({ acc: '2015-0431', taxonName: 'Copiapoa cinerea', status: 'growing', nameKind: 'species', acquired: '2015-09-10', sourceForm: 'plant' }).map(([f, v]) => ['accession', 'say1', f, v] as Row), ...line('say1a', '2026-12-02', 'water'), ...line('say1b', '2026-12-05', 'water')], day(), 'r431aaaaaaaaa004');
@@ -74,13 +75,17 @@ test('r431c 3: a record with nothing typed is asked for one thing; years in the 
   await page.locator('#r-setting').selectOption('greenhouse');
   await page.locator('#r-hemi').getByRole('radio', { name: 'Northern' }).check();
   await page.locator('#r-preview').click();
-  await expect(page.locator('#r-msg')).toHaveText('Say one thing about it: how you grow it, how long it has stood there, or what went wrong.');
+  await expect(page.locator('#r-msg')).toHaveText(SAY_ONE);
   await expect(page.locator('#r-words')).toBeFocused();
   await page.locator('#r-stood').fill('11');
+  await page.locator('#r-preview').click();
+  await expect(page.locator('#r-msg')).toHaveText(SAY_ONE);
+  await page.locator('#r-tips').fill('Wait for it.');
+  await page.locator('[data-chip=water]').click();
   await page.locator('#r-preview').click();
   await page.locator('#g-name').fill('One Thing');
   await page.locator('#g-name-go').click();
   const card = page.locator('#report-preview .rcard');
   await expect(card.locator('.rtitle')).toHaveText('Copiapoa cinerea, 11 years in a greenhouse'); // got as a plant, and no price: not said to be bought
-  await expect(card.locator('.rwater')).toContainText('Two waterings recorded in December 2026.');
+  await expect(card.locator('[data-row=water]')).toContainText('Two waterings recorded in December 2026 · from their log');
 });

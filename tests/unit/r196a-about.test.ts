@@ -77,7 +77,7 @@ describe('r196a 2: what this is not, what it will not do, who pays, if it closes
     for (const w of ['identifying a plant from a photograph', 'No comments', 'No rankings of growers', 'No accounts', 'No marketplace', 'no affiliate links', 'No single score']) expect(items.join(' ')).toContain(w);
     // Helpful exists (round 146): the list says what it is rather than "no likes".
     expect(items.join(' ')).not.toMatch(/no likes/i);
-    expect(items.join(' ')).toContain('Helpful counts readers who found a report useful');
+    expect(items.join(' ')).toContain('Helpful counts readers who found a guide useful');
   });
   it('who pays, with no figure; what is kept if it closes, the DOI read from /about/data\'s constant', () => {
     const pays = section(src, 'pays');

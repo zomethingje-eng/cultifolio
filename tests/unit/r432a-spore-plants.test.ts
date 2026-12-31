@@ -39,7 +39,7 @@ const { PROP_METHODS } = await import('$lib/db/types');
 const { waysFor } = await import('$lib/ui/grow/ways');
 const { firstUpWords } = await import('$lib/ui/grow/firsts');
 const { raisedOf, fromRecord } = await import('$lib/growers/from-record');
-const { raisedWords, cardTitle } = await import('$lib/growers/card');
+const { raisedWords, aboutFacts } = await import('$lib/growers/card');
 const { checkpointsOf } = await import('$lib/ui/grow/checkpoints');
 const { batchesCsv } = await import('$lib/backup/backup');
 const { batchMoments } = await import('$lib/growers/moments');
@@ -112,7 +112,7 @@ describe('4. the words', () => {
     expect(grew.germination).toMatchObject({ up: 40 });
     expect(grew.germination).not.toHaveProperty('sown');
     expect(lost.count).toEqual({ lost: 25, of: 40 });
-    expect(cardTitle({ ...grew, setting: 'greenhouse' } as never).rest).toContain('from spores, sown');
+    expect(aboutFacts({ ...grew, setting: 'greenhouse' } as never).slice(0, 2)).toEqual(['from spores', 'sown Jan 2026, by their own log']); // round 458: among the facts
   });
 });
 

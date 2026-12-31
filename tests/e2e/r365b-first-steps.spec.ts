@@ -73,11 +73,11 @@ test('r365b 4: Growers with no report leads with what there is to read', async (
   await page.goto('/growers'); await ready(page);
   const n = await page.locator('#growers-opening').count();
   test.skip(!n && (await page.locator('#growers-latest').count()) > 0, 'another test has posted a report on this server');
-  await expect(page.locator('#opening-h')).toHaveText('Reports are just opening. None published yet.');
+  await expect(page.locator('#opening-h')).toHaveText('Guides are just opening. None published yet.');
   const top = async (s: string) => (await page.locator(s).boundingBox())!.y;
   expect(await top('#growers-opening')).toBeLessThan(await top('#growers-write'));
-  await expect(page.locator('#growers-first-read')).toHaveText("A grower's first report is read by the editor before it appears.");
+  await expect(page.locator('#growers-first-read')).toHaveText("A grower's first guide is read by the editor before it appears.");
   await page.goto('/guides'); await ready(page);
   const none = page.locator('#guides-none');
-  if (await none.count()) { await expect(none).toContainText("A grower's first report is read by the editor before it appears."); await expect(none).not.toContainText('needs no editor'); }
+  if (await none.count()) { await expect(none).toContainText("A grower's first guide is read by the editor before it appears."); await expect(none).not.toContainText('needs no editor'); }
 });

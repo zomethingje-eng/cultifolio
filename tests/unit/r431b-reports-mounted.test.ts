@@ -49,16 +49,16 @@ describe('r431b: the form from memory, drawn before the collection opens', () =>
       expect(await p.locator('#r-hemi-from').count()).toBe(0);
       await open(m);
       await expect.poll(() => p.locator('#r-hemi input[value=south]').isChecked()).toBe(true);
-      expect(await p.locator('#r-hemi-from').textContent()).toBe('As you last chose on a report; your settings say northern.');
+      expect(await p.locator('#r-hemi-from').textContent()).toBe('As you last chose on a guide; your settings say northern.');
+      await p.locator('#m-setting').selectOption('greenhouse'); // round 458: the zone is asked outdoors and under glass
       expect([await p.locator('#r-usda').inputValue(), await p.locator('#r-koppen').inputValue()]).toEqual(['6b', 'Cfa']);
-      await p.locator('#m-setting').selectOption('greenhouse');
       await p.locator('#r-words').fill('Dry from October.');
       await p.locator('#r-preview').click();
       await p.locator('#report-preview').waitFor();
-      expect(await p.locator('.rwho').textContent()).toContain('greenhouse · southern hemisphere · their zone 6b · their climate Cfa');
+      expect(await p.locator('.rwho').textContent()).toContain('southern hemisphere · their zone 6b · their climate Cfa');
       expect(await saved(m)).toEqual({ usda: '6b', koppen: 'Cfa', hemisphere: 'south' });
       // The writer's own choice takes the words away, and is kept.
-      await p.getByRole('button', { name: '‹ Back to the report' }).click();
+      await p.getByRole('button', { name: '‹ Back to the guide' }).click();
       await p.locator('#r-hemi input[value=north]').check();
       await expect.poll(() => p.locator('#r-hemi-from').count()).toBe(0);
     } finally { await s.close(); }
@@ -68,7 +68,7 @@ describe('r431b: the form from memory, drawn before the collection opens', () =>
     const s = await seeded(GROWER);
     try {
       const m = await mount(FORM, props, { into: s.page, setup: later });
-      await m.page.locator('#r-figures > summary').click();
+      await m.page.locator('#m-setting').selectOption('greenhouse');
       await m.page.locator('#r-usda').selectOption('9a');
       await open(m);
       await expect.poll(() => m.page.locator('#r-koppen').inputValue()).toBe('Cfa');
@@ -93,7 +93,7 @@ describe('r431b: the card\'s waterings', () => {
     const one = await mount('src/lib/growers/ReportCard.svelte', cardProps({ waterings: { byMonth: byMonth({ 11: 1 }), from: '2026-12', to: '2026-12' }, evidence: { lines: 2, first: '2026-12', last: '2026-12', waterings: 1 } }), { viewport: phone });
     try {
       expect(await one.page.locator('.wbars').count()).toBe(0);
-      expect((await one.page.locator('.rwater').textContent())!.replace(/\s+/g, ' ').trim()).toBe('One watering recorded in December 2026.');
+      expect((await one.page.locator('[data-row=water] dd').textContent())!.replace(/\s+/g, ' ').trim()).toBe('One watering recorded in December 2026 · from their log'); // round 458: in its row
     } finally { await one.close(); }
   }, SLOW);
 });
@@ -143,7 +143,7 @@ describe('r431b: the line of news', () => {
   const rows: Row[] = [['setting', 'grower', 'key', KEY], ['setting', 'reports-posted', 'keys', ['k1']], ['setting', 'reports-seen', 'states', { r1: 'down' }]]; // said once by the code before
   const text = async (m: Mounted) => ((await m.page.locator('#report-news').textContent()) ?? '').replace(/\s+/g, ' ').trim();
   it('6. a line needed and a take-down are said until put away', async () => {
-    for (const [reason, words] of [[TOO_LITTLE, 'Your report on Aloe ferox needs one more line before it can go up. Add to it Put away'], ['not about this plant', 'Your report on Aloe ferox was taken down: see why Put away']] as const) {
+    for (const [reason, words] of [[TOO_LITTLE, 'Your guide to Aloe ferox needs one more line before it can go up. Add to it Put away'], ['not about this plant', 'Your guide to Aloe ferox was taken down: see why Put away']] as const) {
       const s = await seeded(rows);
       const visit = (reached = true) => mount(NEWS, {}, { into: s.page, setup: SUBTLE + now, answer: (r) => (reached ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mine('down', reason)) }) : r.abort('internetdisconnected')) });
       try {

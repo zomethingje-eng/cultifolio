@@ -51,13 +51,13 @@ test('r140b 1: a first report waits; the desk opens with the passphrase and Acce
   await page.getByRole('button', { name: 'Open the desk' }).click();
   const card = page.locator(`#desk-${posted.rid}`);
   await expect(card).toContainText('Copiapoa cinerea');
-  await expect(card).toContainText('first report');
+  await expect(card).toContainText('first guide');
   await card.getByRole('button', { name: 'Accept' }).click();
   await expect(card).toHaveCount(0);
   const after = await (await request.get(`/api/growers/species/${posted.key}`)).json();
   expect(after.cards.find((c: { rid: string }) => c.rid === posted.rid)).toMatchObject({ grower: { name: 'E2E Grower' } });
   await page.locator('#desk-tab-log').click();
-  await expect(page.locator('.desklog')).toContainText(`accept · report ${posted.rid}`);
+  await expect(page.locator('.desklog')).toContainText(`accept · guide ${posted.rid}`);
   // Kept on this device: the desk opens again without asking.
   await page.reload(); await ready(page);
   await expect(page.locator('#desk-tab-waiting')).toBeVisible();

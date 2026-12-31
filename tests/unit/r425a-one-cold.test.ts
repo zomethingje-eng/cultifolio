@@ -69,7 +69,7 @@ describe('r425a', () => {
     const usual = rids(alive);
     expect(rids([...alive, card('old', true, '2026-11-01'), card('new', true, '2026-11-20')])).toEqual([usual[0], usual[1], 'new']);
     expect(rids([alive[0], card('new', true, '2026-11-20')])).toEqual(['a', 'new']);
-    expect(src('src/routes/growers/reports/+page.svelte')).toContain('Where a plant was lost, the newest such report is among the three on the species page.');
+    expect(src('src/routes/guides/+page.svelte')).toContain('Where a plant died, the newest such guide is among the three on the species page.');
   });
   it('5: the flora\'s habitat text stands under the brief; its flowering time where it was', () => {
     const at = Object.fromEntries(LIST_CARDS_EFLORA.map((c) => [c.id, [...new Set(c.rows!.map((r) => r.section))]]));

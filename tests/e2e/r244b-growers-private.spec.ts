@@ -33,7 +33,7 @@ async function open(page: Page) {
 }
 /** A report from memory on Hesperocyparis lusitanica (which no test counts), posted from the form. */
 async function postFromMemory(page: Page, words: string) {
-  await page.goto('/growers/write?species=hesperocyparis-lusitanica'); await ready(page);
+  await page.goto('/guides/write?species=hesperocyparis-lusitanica'); await ready(page);
   await expect(page.locator('#r-draft-back')).toHaveCount(0);
   await expect(page.locator('#r-words')).toHaveValue('');
   await page.getByRole('radio', { name: 'Northern' }).click();

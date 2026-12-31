@@ -582,7 +582,7 @@ test('r318b 16: growers, a count left with no plant growing: the line said for n
   expect(none.first, 'no count, none growing: the line\'s room held, nothing moves').toBe(none.now);
   const g = await growersAt(page, '3');
   await expect(page.locator('#growers-mine')).toHaveCount(0);
-  await expect(page.getByText('No plant in your record on this device.')).toBeVisible();
+  await expect(page.getByText('No plant of yours on this device.')).toBeVisible();
   expect(g.now, 'at rest, where it stands with no count').toBe(none.now);
   expect(Math.abs(g.now - g.first!), 'the form\'s move, no more than before this round (the line said for none)').toBeLessThanOrEqual(g.block);
   await expect.poll(() => gn(page), { message: 'the layout cleared the count' }).toBeNull();
@@ -641,7 +641,7 @@ test('r318b 17: growers, a count set and the collection sealed until the passcod
   await expect(two.locator('#lockscreen')).toBeVisible({ timeout: 20_000 });
   expect(await two.evaluate(() => [document.documentElement.dataset.sealed, document.documentElement.dataset.growingN])).toEqual(['1', '2']);
   // Past the ceiling: the line said for none is the state the ceiling leaves under the lock (no fixed pause, r85q-sleeps).
-  await expect(two.getByText('No plant in your record on this device.')).toBeAttached({ timeout: 10_000 });
+  await expect(two.getByText('No plant of yours on this device.')).toBeAttached({ timeout: 10_000 });
   await frames(two);
   await expect(two.locator('#growers-mine')).toHaveCount(0);
   const first = await two.evaluate(() => (window as unknown as { __r318form?: number }).__r318form ?? null);
@@ -662,7 +662,7 @@ test('r318b 18: growers, a count set and the collection not opened by the ceilin
   });
   await page.goto('/growers'); await ready(page);
   await layoutA(page);
-  await expect(page.getByText('No plant in your record on this device.'), 'past the ceiling, the collection still opening').toBeVisible({ timeout: 4000 });
+  await expect(page.getByText('No plant of yours on this device.'), 'past the ceiling, the collection still opening').toBeVisible({ timeout: 4000 });
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
   await expect(page.locator('#growers-mine li')).toHaveCount(2);
   await frames(page);

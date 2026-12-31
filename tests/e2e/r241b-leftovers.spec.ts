@@ -17,7 +17,7 @@
  * 4. In the dark theme, My plants' space picker (#plants-space) is drawn on the theme's own field ground (#1d201e) in
  *    its ink, and reads at 4.5 to 1 or better. The review's axe pass measured 4.27; Chromium here measured 8.9, the
  *    picker on the browser's own grey (rgb(59, 59, 59)), the one select of the tracker not on the site's field.
- * 5. /growers/write with no species lands on /growers' "Write a report", not "Not found".
+ * 5. /guides/write with no species lands on /growers' "Write a guide", not "Not found".
  *
  * On efc2527: no size tags, a tap 5 px above the pill landed on the photograph, the picker on the browser's own
  * dark grey, and the bare address answered 404: FAILED.
@@ -101,8 +101,8 @@ test('r241b 4: the space picker reads at 4.5 to 1 in the dark theme', async ({ p
   expect(await page.locator('#plants-space').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(27, 31, 28)'); // round 268's dark card, #1b1f1c
 });
 
-test('r241b 5: /growers/write with no species lands on Write a report', async ({ page }) => {
-  const r = await page.goto('/growers/write');
+test('r241b 5: /guides/write with no species lands on Write a guide', async ({ page }) => {
+  const r = await page.goto('/guides/write');
   expect(r?.status()).toBe(200);
   await expect(page).toHaveURL(/\/growers#growers-write$/);
   await expect(page.locator('#write-h')).toHaveText(WRITE_HEADING); // round 273: "Write your own" once a report is live

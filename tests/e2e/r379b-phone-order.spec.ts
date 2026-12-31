@@ -121,10 +121,10 @@ test('r379b 5: From growers, nothing said over the sections on a phone and the c
   await open(page, 390, 844, '/species/refusia-testii'); // the fixture's plant that no file posts a report on (r161a)
   const card = page.locator('#growers-card');
   await expect(card).toBeHidden(); // round 450: its own section says it, with the way to write the first
-  await expect(page.locator('#growers-quiet')).toContainText('no guide or report yet');
-  await expect(page.locator('#growers-quiet').getByRole('link', { name: 'Write the first' })).toHaveAttribute('href', '/growers/write?species=refusia-testii');
+  await expect(page.locator('#growers-quiet')).toContainText("Growers' guides · none yet · Write the first");
+  await expect(page.locator('#growers-quiet').getByRole('link', { name: 'Write the first' })).toHaveAttribute('href', '/guides/write?species=refusia-testii');
   await page.setViewportSize({ width: 1280, height: 900 });
-  await expect(card).toContainText('Reports are just opening. None for this plant yet.');
+  await expect(card).toContainText('Guides are just opening. None to this plant yet.');
   await expect(card.locator('.gslim')).toBeHidden();
   expect((await card.boundingBox())!.height).toBeGreaterThan(50);
 });

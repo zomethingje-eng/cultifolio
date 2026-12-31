@@ -19,7 +19,7 @@ const CAPITALS: Record<string, string> = {
   'src/lib/ui/theme.css | .k': 'Spaces, Show', 'src/lib/ui/theme.css | table.data th': 'taken off below it', 'src/lib/ui/theme.css | .kick': 'taken over below it', 'src/lib/ui/theme.css | h2.sec': 'taken off below it', 'src/lib/ui/theme.css | .factgrid b': 'taken off below it',
   'src/lib/ui/theme.css | .toollab': 'a page\'s kicker', 'src/lib/ui/theme.css | .secrule h2, .secrule h4': 'taken off below it', 'src/lib/ui/theme.css | .tile .fam': 'taken off below it', 'src/lib/ui/theme.css | .azrow .fam': 'taken off below it', 'src/lib/ui/theme.css | table.wx th': 'taken off below it',
   'src/lib/ui/theme.css | .kick, .toollab': 'a page\'s kicker: Reference, My plants',
-  'src/routes/guides/[name]/+page.svelte | .gfacts dt': 'Covers, Grown, Where, By', 'src/routes/plants/+page.svelte | .rowhead': 'Plant, Space, Watered, Number', 'src/routes/plants/flowering/+page.svelte | .fc thead th': 'the months',
+  'src/lib/growers/EditorsGuide.svelte | .gfacts dt': 'Covers, Grown, Where, By', 'src/routes/plants/+page.svelte | .rowhead': 'Plant, Space, Watered, Number', 'src/routes/plants/flowering/+page.svelte | .fc thead th': 'the months',
   'src/routes/plants/[acc]/+page.svelte | .vern .kind': 'hybrid, cultivar', 'src/routes/plants/[acc]/+page.svelte | .phgrid .tag': 'cover', 'src/routes/plants/[acc]/+page.svelte | .mtiles span': 'Nights, Days, Rain',
   'src/routes/species/[slug]/+page.svelte | .reltile .rf': 'a family', 'src/routes/species/[slug]/+page.svelte | .acc > summary .pmw': 'open, close', 'src/routes/species/[slug]/+page.svelte | .sheet .rowk': 'Temperature, Humidity',
   'src/routes/sync/+page.svelte | .typeback input': 'a key as it is typed', 'src/routes/sync/+page.svelte | .keyin': 'a key as it is typed'

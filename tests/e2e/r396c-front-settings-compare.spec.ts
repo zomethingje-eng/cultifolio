@@ -62,8 +62,8 @@ test('r396c 3: "Look up a plant" is the search box; growers\' reports are said t
   await page.locator('#front-look-up').click();
   await expect(page.locator('#search')).toBeFocused();
   await expect(page.locator('#search')).toBeInViewport();
-  const none = await page.locator('#front-growers').getByText('Reports are just opening. None published yet.').count();
-  await expect(page.locator('.under .free', { hasText: "No grower's report is published yet." })).toHaveCount(none);
+  const none = await page.locator('#front-growers').getByText('Guides are just opening. None published yet.').count();
+  await expect(page.locator('.under .free', { hasText: "No grower's guide is published yet." })).toHaveCount(none);
   const ctx = await browser.newContext({ baseURL, javaScriptEnabled: false, storageState: NO_STATE });
   try {
     const p = await ctx.newPage();

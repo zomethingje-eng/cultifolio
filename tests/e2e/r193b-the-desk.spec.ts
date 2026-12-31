@@ -94,7 +94,7 @@ test('r193b 2: Block offers to take down every report of the grower\'s', chromiu
   await page.getByRole('button', { name: 'Find' }).click();
   await page.locator(`#block-${g.gid}`).click();
   const form = page.locator(`#all-form-${g.gid}`);
-  await expect(form).toContainText('Block, and take down every report of theirs that waits or is live?');
+  await expect(form).toContainText('Block, and take down every guide of theirs that waits or is live?');
   await form.locator('#all-reason').selectOption('selling something');
   await form.locator('#all-down-go').click();
   await expect(form).toHaveCount(0);
@@ -103,13 +103,13 @@ test('r193b 2: Block offers to take down every report of the grower\'s', chromiu
   expect(now).not.toContain(a.rid);
   expect(now).not.toContain(b.rid);
   await page.locator('#desk-tab-log').click();
-  await expect(page.locator('.desklog')).toContainText(`take-down-all · grower ${g.gid} · 2 reports · selling something`);
+  await expect(page.locator('.desklog')).toContainText(`take-down-all · grower ${g.gid} · 2 guides · selling something`);
 });
 
 test('r193b 3: a slip sent back is the author\'s to correct from My reports; posted again, it waits', chromiumOnly(POSTS_WHY), async ({ page, request }) => {
   await page.goto('/plants'); await ready(page);
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
-  await page.goto('/growers/write?species=hesperocyparis-lusitanica'); await ready(page);
+  await page.goto('/guides/write?species=hesperocyparis-lusitanica'); await ready(page);
   await page.getByRole('radio', { name: 'Northern' }).click();
   await page.locator('#m-setting').selectOption('outdoors');
   await page.locator('#r-words').fill('Hardy here, with a slip in it.');

@@ -18,7 +18,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { registryOp, type RegistryOp } from '$lib/server/growers-do';
 import { newestFirst, frontCard, type ListedReport, type ListedGrower } from '$lib/server/front-report';
-import { cardTitle, factsLine, evidenceLine, stateChip, basisChip, kindTag, cutWords } from '$lib/growers/card';
+import { aboutFacts, cardTitle, evidenceBeside, factsSaid, guideRows, quoted, stateTag, basisChip, cutWords } from '$lib/growers/card';
 import type { Report } from '$lib/growers/report';
 import { pairSide, pairHref, FRONT_PAIR } from '$lib/ui/front-pair';
 import { examplePreview, previewOf } from '$lib/ui/front-plants';
@@ -117,8 +117,9 @@ describe('r271a 1b: the card\'s lines are the growers\' cards\' own', () => {
     const report = { format: 3, draft: 'dx', kind: 'growing', basis: 'record', subject: 'plant', species: { key: 'k1', name: 'Copiapoa cinerea' }, written: DAY, setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 50 }, coldest: { c: 3 }, words: 'Kept dry from November. It flowered in its third year.' } as unknown as Report;
     const t = (c: number) => `${c} °C`;
     const c = frontCard({ rid: 'r1', report, grower: { id: 'g1', name: 'Sample Grower', reports: 1, recognised: null }, photo: null, posted: T(9), updated: null, helpful: 0 }, t);
-    expect(c).toMatchObject({ rid: 'r1', kind: kindTag(report), name: cardTitle(report).name, rest: cardTitle(report).rest, grower: { id: 'g1', name: 'Sample Grower' }, day: DAY, chips: [basisChip(report), stateChip(report)], evidence: evidenceLine(report), facts: factsLine(report, t), words: cutWords(report.words!).text });
-    expect(c.where).toMatch(/^\S.* · northern hemisphere$/); // the setting's words, then the hemisphere, as the cards say it
+    expect(c).toMatchObject({ rid: 'r1', loss: false, name: cardTitle(report).name, rest: cardTitle(report).rest, grower: { id: 'g1', name: 'Sample Grower' }, day: DAY, chips: [stateTag(report)], evidence: evidenceBeside(report), about: factsSaid(aboutFacts(report)), words: quoted(cutWords(report.words!).text) });
+    expect(c.rows.map((x) => x.label)).toEqual(guideRows(report, t).map((x) => x.label)); // round 458: labelled rows
+    expect(c.where).toBe(`northern hemisphere · ${basisChip(report).toLowerCase()}`); // as the cards say it
   });
 });
 

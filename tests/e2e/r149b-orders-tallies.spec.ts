@@ -40,11 +40,11 @@ test('r149b 1: the orders as links; Most helpful puts the marked report first; t
   const first = await post(request, g, 'Ordered Grower', `da${stamp}`, 'The first of two, never marked.');
   const second = await post(request, g, 'Ordered Grower', `db${stamp}`, 'The second of two, marked helpful once.');
   // A reader marks the second.
-  await page.goto(`/growers/report/${second.rid}`); await ready(page);
+  await page.goto(`/guides/${second.rid}`); await ready(page);
   await page.locator(`#helpful-${second.rid}`).click();
   await expect(page.locator(`#helpful-${second.rid}`)).toHaveAttribute('aria-pressed', 'true');
   // Most helpful: the marked report before the other of this grower's.
-  await page.goto(`/growers/reports?species=${second.key}&sort=helpful`); await ready(page);
+  await page.goto(`/guides?species=${second.key}&sort=helpful`); await ready(page);
   const links = page.locator('#sort-links');
   await expect(links.locator('a[aria-current="true"]')).toHaveText('Most helpful');
   const ids = await page.locator('article[id^="report-"]').evaluateAll((xs) => xs.map((x) => x.id));

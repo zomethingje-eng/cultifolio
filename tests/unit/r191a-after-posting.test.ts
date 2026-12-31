@@ -43,7 +43,7 @@ describe('1. paged at 50', () => {
 });
 
 describe('2. the all-reports page', () => {
-  const s = src('src/routes/growers/reports/+page.server.ts');
+  const s = src('src/routes/guides/+page.server.ts');
   it("reads only the page's objects for newest and oldest", () => {
     expect(s).toMatch(/wholeList \? l\.reports : pageOf\(sortItems\(l\.reports, sort\), page\)\.items/);
   });
@@ -52,7 +52,7 @@ describe('2. the all-reports page', () => {
   });
   it('counts the species it could not read, and says none answered, not none', () => {
     expect(s).toContain('unread');
-    const page = src('src/routes/growers/reports/+page.svelte');
+    const page = src('src/routes/guides/+page.svelte');
     expect(page).toContain('reports-unread');
     expect(page).toContain('reports-unread-all');
     expect(page).toContain('reports-none');
@@ -63,12 +63,12 @@ describe('3. a report copied as text', () => {
   const r = { format: REPORT_FORMAT, draft: 'dabcdefghjkm', kind: 'growing', basis: 'record', subject: 'plant', species: { key: 'g5384013', name: 'Copiapoa cinerea' },
     written: '2026-12-04', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 36 }, licence: 'CC-BY-4.0', cold: { floorC: 5 }, words: 'Dry from November.' } as unknown as Report;
   it('carries the name, the licence, the days, the words and the address', () => {
-    const text = reportText(r, { name: 'A. Grower', posted: '2026-12-01T10:00:00Z', updated: '2026-12-03T09:00:00Z', url: 'https://cultifolio.com/growers/report/r1', temp: t });
+    const text = reportText(r, { name: 'A. Grower', posted: '2026-12-01T10:00:00Z', updated: '2026-12-03T09:00:00Z', url: 'https://cultifolio.com/guides/r1', temp: t });
     expect(text.split('\n')[0]).toContain('Copiapoa cinerea');
-    expect(text).toContain('greenhouse, northern hemisphere');
+    expect(text).toContain('northern hemisphere');
     expect(text).toContain('Dry from November.');
     expect(text).toContain('© A. Grower, CC BY 4.0 · posted 2026-12-01, updated 2026-12-03 · Cultifolio');
-    expect(text.trim().endsWith('https://cultifolio.com/growers/report/r1')).toBe(true);
+    expect(text.trim().endsWith('https://cultifolio.com/guides/r1')).toBe(true);
   });
 });
 
@@ -81,7 +81,7 @@ describe('4. a guide names where it was first published', () => {
     expect(readGuide('g', G('')).ok && (readGuide('g', G('')) as { guide: { head: { source?: string } } }).guide.head.source).toBeUndefined();
   });
   it('is shown on the guide page and documented for the editor', () => {
-    expect(src('src/routes/guides/[name]/+page.svelte')).toContain('guide-source');
+    expect(src('src/lib/growers/EditorsGuide.svelte')).toContain('guide-source');
     expect(src('guides/README.md')).toContain('`source`');
   });
 });

@@ -26,7 +26,7 @@ const build = (o: Partial<Parameters<typeof fromRecord>[0]> = {}) => fromRecord(
 describe('r161b: the counts behind a report from the record', () => {
   it('counts waterings and repots up to the day written, and the photographs held, in format 2', () => {
     const r = build();
-    expect(REPORT_FORMAT).toBe(5); // rounds 187, 406 and 411: formats 3, 4 and 5 keep the counts
+    expect(REPORT_FORMAT).toBe(6); // rounds 187, 406, 411 and 458: formats 3 to 6 keep the counts
     expect(r.format).toBe(REPORT_FORMAT);
     expect(r.evidence).toEqual({ lines: 5, first: '2025-04', last: '2026-10', waterings: 4, repots: 1, photos: 3 }); // the watering of 18 December is after the day written
     expect(checkReport(r).ok).toBe(true);

@@ -30,7 +30,7 @@ test('r143b 1: Helpful marks, a second press takes it back, the count follows', 
   const g = await grower();
   const p = await (await request.post('/api/growers/post', { data: { ...g, name: 'Helped Grower', report: { format: 1, draft: `d${[...crypto.getRandomValues(new Uint8Array(14))].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join('')}`, kind: 'growing', basis: 'memory', subject: 'plant', species: { key: 'k1', name: 'Hesperocyparis lusitanica' }, written: '2026-11-29', setting: 'outdoors', hemisphere: 'north', status: { state: 'alive', ageMonths: 60 }, licence: 'CC-BY-4.0', words: 'Hardy here.' } } })).json();
   await request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', act: 'accept', rid: p.rid } });
-  await page.goto(`/growers/report/${p.rid}`); await ready(page);
+  await page.goto(`/guides/${p.rid}`); await ready(page);
   const b = page.locator(`#helpful-${p.rid}`);
   await expect(b).toHaveText(/^\s*Helpful\s*$/);
   await b.click();
@@ -57,8 +57,8 @@ test('r143b 2: after a death the offer is made once; Not now is remembered', asy
   await page.locator('#loss-write').click();
   await expect(page).toHaveURL(/\/plants\/x1\/report\?kind=loss/);
   await expect(page.locator('#loss-recorded')).toContainText('Recorded: died 2026-11-20, rot.');
-  await expect(page.locator('#r-held')).toContainText('cause: rot');
-  await openFold(page); // round 411: the rest of the form is closed over what the record holds
+  await expect(page.locator('#r-words-note')).toContainText('Your log says it died of rot.');
+  await page.locator('[data-chip=died]').click(); // round 458: put in by the grower, not by itself
   await expect(page.getByRole('button', { name: 'Rot', exact: true })).toHaveAttribute('aria-pressed', 'true'); // the death line's cause, exactly a cause
   await page.goto('/plants/x1'); await ready(page);
   await page.locator('#loss-not-now').click();
@@ -72,8 +72,8 @@ test('r143b 3: /about/how prints the allow-list and the limits from the code; th
   await page.locator('#from-growers ~ details summary, section:has(#from-growers) details summary').first().click();
   const sec = page.locator('section:has(#from-growers)');
   for (const f of ['format', 'draft', 'species', 'medium', 'words', 'licence']) await expect(sec.locator('code', { hasText: new RegExp(`^${f}$`) })).toHaveCount(1);
-  await expect(sec).toContainText('10 reports posted or changed a grower a day');
+  await expect(sec).toContainText('10 guides posted or changed a grower a day');
   await page.goto('/about/posting'); await ready(page);
   await expect(page.locator('ol.terms')).toContainText('CC BY 4.0');
-  await expect(page.locator('ol.terms')).toContainText('Nobody tests what a report says.');
+  await expect(page.locator('ol.terms')).toContainText('Nobody tests what a guide says.');
 });

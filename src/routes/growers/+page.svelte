@@ -113,7 +113,7 @@
   <!-- Round 273 (UX-5 5.2): once a report exists the page reads first: the newest reports, the guides, then the way to
        write one; "How this works" keeps its words, behind its link. With none, the writing card leads (below). -->
   <section aria-labelledby="latest-h" id="growers-latest">
-    <div class="sechead"><h2 class="sec" id="latest-h">Latest guides</h2><a class="hit small" href="/guides">All {data.reports + data.guides} ›</a></div>
+    <div class="sechead"><h2 class="sec" id="latest-h">Latest guides</h2><a class="hit small" href="/guides">All {(data.reports ?? 0) + data.guides} ›</a></div>
     <ul class="rows" id="growers-latest-rows">
       {#each data.latestRows as r (r.rid)}
         <li><a href="/guides/{r.rid}"><span class="rtop">{#if r.common}{r.common}{' '}{/if}<i class="sp">{r.species}</i> <span class="tag">{r.tag}</span></span>

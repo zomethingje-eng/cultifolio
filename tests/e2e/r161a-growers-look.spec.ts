@@ -124,14 +124,14 @@ test('r161a 2: three live reports: the chip, Cultivation\'s pointer, and three t
       await page.goto(`/species/${SLUG}`); await ready(page);
       const chip = page.locator('#growers-chip');
       await expect(chip).toBeVisible();
-      await expect(chip).toHaveText(w > 700 ? `${n} growers' reports ›` : `${n} reports ›`, { useInnerText: true, timeout: 3000 }); // the words shown at that width
+      await expect(chip).toHaveText(w > 700 ? `${n} growers' guides ›` : `${n} guides ›`, { useInnerText: true, timeout: 3000 }); // the words shown at that width
     }).toPass({ timeout: 75_000, intervals: [1000, 5000] });
     await expect(page.locator('#growers-chip')).toHaveAttribute('href', '#s-growers');
   }
-  await expect(page.locator('#cultivation-growers')).toContainText(`${n} growers' reports on what they do`);
+  await expect(page.locator('#cultivation-growers')).toContainText(`${n} growers' guides on what they do`);
   const tiles = page.locator('#growers-tiles');
   await expect(tiles.locator('.hab')).toHaveText([/^Habitat: \d+\smm of rain a year; fog and dew are not measured$/, /^Habitat: record low 4\.0\s°C in \d+ years$/]);
-  await expect(page.locator('#growers-tally')).toHaveText(new RegExp(`^${n} reports from \\d+ growers, (none|\\d+ plants?|\\d+ batch(es)?|\\d+ plants? and \\d+ batch(es)?) lost$`)); // round 424: the one line of counts
+  await expect(page.locator('#growers-tally')).toHaveText(new RegExp(`^${n} growers' guides(, \\d+ of (a plant that died|plants that died|a batch with losses|batches with losses)( and \\d+ of (a batch|batches) with losses)?)?, from \\d+ growers$`)); // round 424: the one line of counts
   await expect(page.locator('#growers-beside')).toHaveText(new RegExp(`^Counts of what growers posted, each shown only where two growers or more recorded it, set beside the habitat's figures\\. Neither changes the other\\. The habitat's figures: [^.]+ · read 20 September 2026\\.$`)); // round 311: the species page's own sources and the day read (the fixture's)
   await expect(page.locator('#s-growers')).not.toContainText(/\b(so|therefore|should|needs)\b/);
   // On a phone the three as on a wider screen (round 431: two and a link hid a loss the card near the top had shown).
@@ -145,12 +145,12 @@ test('r161a 3: a relative\'s reports are pointed to, never shown or counted here
   // minute behind, so the page is read again until it shows.
   const rel = page.locator('#growers-relatives');
   await expect(async () => { await page.goto('/species/copiapoa-humilis'); await ready(page); await expect(rel).toBeVisible({ timeout: 2000 }); }).toPass({ timeout: 90_000, intervals: [5000] });
-  await expect(rel).toContainText(/No report on this species yet\. \d+ reports? on other Copiapoa, each on its own species' page\./);
-  await expect(rel.getByRole('link', { name: 'See them ›' })).toHaveAttribute('href', '/growers/reports?genus=Copiapoa');
+  await expect(rel).toContainText(/No guide to this species yet\. \d+ guides? to other Copiapoa, each on its own species' page\./);
+  await expect(rel.getByRole('link', { name: 'See them ›' })).toHaveAttribute('href', '/guides?genus=Copiapoa');
   await expect(page.locator('#growers-tiles, #growers-chip')).toHaveCount(0);
   await expect(page.locator('#s-growers')).not.toContainText('Sample Grower');
   await rel.getByRole('link', { name: 'See them ›' }).click();
-  await expect(page.locator('h1')).toContainText("Growers' reports on Copiapoa");
+  await expect(page.locator('h1')).toContainText("Growers' guides: Copiapoa");
   await expect(page.locator('main')).toContainText('Sample Grower One');
   for (const rid of posted) await answered(() => request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', act: 'take-down', rid, reason: 'not about this plant' } }));
 });

@@ -1394,7 +1394,7 @@
        The allow-list, the never-list and the limits are printed from the code that applies them (rule 5). -->
   <section aria-labelledby="from-growers">
   <h2 id="from-growers">Growers' guides</h2>
-  <p class="sum">A species page can hold guides by growers. A guide is one grower's experience of growing a plant, signed and dated, with their tips; it is theirs, not advice from the site, and is kept apart from the habitat's figures. A grower can post one while the editor's desk is open (<DeskOpen />); a first guide is read before it appears. Nobody tests what one says.</p>
+  <p class="sum">A guide is one grower's experience of growing a plant, signed and dated, with their tips. It is theirs, not advice from the site, and is kept apart from the habitat's figures. A grower can post one while the editor's desk is open (<DeskOpen />); a first guide is read before it appears, and nobody tests what one says.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: guides by growers</span></summary>
   <ul class="rules">
     <li id="growers-page">Once one guide is live, <a href="/growers">Growers</a> opens on the latest guides, the plants that have one, the longer guides, then the way to write your own. With none yet, it opens on how to write the first.</li>

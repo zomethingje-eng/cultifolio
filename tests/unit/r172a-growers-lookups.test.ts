@@ -30,7 +30,7 @@ import { deriveGrowerKeys, newGrowerKey } from '$lib/growers/key';
 import { photoCheck } from '$lib/growers/photo';
 import { stripJpegMeta } from '$lib/photo/strip';
 import type { Report } from '$lib/growers/report';
-import { load as writeLoad } from '../../src/routes/growers/write/+page.server';
+import { load as writeLoad } from '../../src/routes/guides/write/+page.server';
 
 const e = (k: number, name: string, o: Partial<IndexEntry> = {}): IndexEntry => ({ key: `k${k}`, gbif: 9000 + k, slug: slugify(name), name, family: 'Welwitschiaceae', origin: ['Namibia'], photos: 1, open: 1, climate: 'ok', changed: 20765, ...o });
 const IDX: IndexEntry[] = [
@@ -123,7 +123,7 @@ describe('the growers find a species through the lookups', () => {
 
   it('the write page opens for a species on the files-read corpus; an address no page has is a 404; a lookup not read is a 503', async () => {
     let { platform } = platformOf();
-    expect(await settle(writeLoad(writeEv(platform, 'welwitschia-mirabilis')))).toEqual({ ok: { species: { key: 'k339841', name: 'Welwitschia mirabilis', slug: 'welwitschia-mirabilis' }, hasClimate: true, noFlowers: true } });
+    expect(await settle(writeLoad(writeEv(platform, 'welwitschia-mirabilis')))).toEqual({ ok: { species: { key: 'k339841', name: 'Welwitschia mirabilis', slug: 'welwitschia-mirabilis' }, noFlowers: true } }); // round 458: the form asks nothing of the habitat
     expect(await settle(writeLoad(writeEv(platform, 'welwitschia-nonesuch')))).toMatchObject({ status: 404 });
     _forgetIndex();
     const store = bucket();

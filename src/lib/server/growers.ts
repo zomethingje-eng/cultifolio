@@ -18,7 +18,7 @@ import { genusOf } from '$core/names';
 import { announceLater } from './indexnow';
 import { json } from '@sveltejs/kit';
 import { checkReport, type Report } from '$lib/growers/report';
-import { SAY_ONE, saysSomething } from '$lib/growers/says';
+import { BOXES, SAY_ONE, saysSomething } from '$lib/growers/says';
 import { photoCheck } from '$lib/growers/photo';
 import { utcDay } from '$lib/growers/card';
 import type { Match } from '$lib/growers/match';
@@ -72,6 +72,15 @@ export async function editorOk(platform: Platform, presented: string | null): Pr
   for (let i = 0; i < 64; i++) d |= got.charCodeAt(i) ^ want.charCodeAt(i);
   return d === 0;
 }
+
+/** Every text of a guide a post reads for an address or a number, each box a grower writes in among them (round 458: the winter and the tips too). */
+export const heldBy = (r: Report): string | null => {
+  for (const x of [...BOXES.map((k) => r[k]), r.cold?.cameThrough?.cover, r.species?.name, r.photo?.caption, r.medium?.why, r.medium?.pot, r.medium?.other, typeof r.cause === 'object' ? r.cause.other : undefined]) {
+    const why = holdReason(x);
+    if (why) return why;
+  }
+  return null;
+};
 
 /**
  * Why words are held, whoever wrote them: a web address, an email address or a phone number (GROWERS 35 b). The editor
@@ -171,7 +180,7 @@ export async function handlePost(platform: Platform, fetch: Fetch, getClientAddr
   const ip = clientIp(getClientAddress);
   const now = new Date().toISOString();
   // Round 169: the species' name as the grower wrote it is shown ("Written as") and is read for the hold too.
-  const hold = holdReason(report.words) ?? holdReason(report.wrong) ?? holdReason(report.waterWords) ?? holdReason(report.lightWords) ?? holdReason(report.winterWords) ?? holdReason(report.tips) ?? holdReason(report.cold?.cameThrough?.cover) ?? holdReason(report.species?.name) ?? holdReason(report.photo?.caption) ?? holdReason(report.medium?.why) ?? holdReason(report.medium?.pot) ?? holdReason(report.medium?.other) ?? (typeof report.cause === 'object' ? holdReason(report.cause.other) : null);
+  const hold = heldBy(report);
   const a = await registry<{ ok: boolean; why?: string; until?: string; rid?: string; state?: string; photo?: string | null; photoGone?: boolean; replaced?: boolean; first?: boolean; grower?: Grower; views?: ViewChange[] }>(platform, { op: 'post', gid: who.gid, hash: who.hash, name, rid: newRid(), key: m.page.key, genus: genusOf(m.page.name) || null, draft: report.draft, hold, photo: !!photo, keepPhoto, day: utcDay(now), ip, net: growersNet(ip), now, perAddress: perAddressOf(platform) });
   if (!a.ok) return refusal(a.why!, a.until);
   const r2 = store(platform);
