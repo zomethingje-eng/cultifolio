@@ -6,8 +6,8 @@
    * /api/suggest), and Species, the catalogue's own search unchanged (/api/search: older names, GBIF's names, common
    * names, typing errors, each row saying why it matched). A full species name typed wins Enter; otherwise Enter opens
    * the row picked, the first by default. The empty box shows the views pinned in the collection (round eighty-seven,
-   * C6; each opens its view with what changed since it was last seen) and the searches chosen here before, kept in this
-   * browser only ($lib/browse/recent).
+   * C6; each opens its view with what changed since it was last seen) and the plants looked at (round 452) and the searches chosen here before, kept in
+   * this browser only ($lib/browse/recent).
    *
    * The combobox pattern of ARIA 1.2: the input owns a listbox; arrows move through its options, Enter opens one,
    * Escape closes the list and then empties the box, Tab leaves. "/" anywhere outside a field puts the cursor here: the
@@ -22,7 +22,7 @@
   import { searchCatalogue, suggestRows, plantNumberShaped, type SearchFound } from '$lib/ui/index.svelte';
   import { collection } from '$lib/db/open';
   import { olderNameOf, homonymOf, mergedOf, foundBy, olderGenusNote, olderGenusOf, olderGenusRow, searchedSentence, narrowSentence, limitSentence } from '$lib/ui/ref/searched';
-  import { recentSearches, rememberSearch, forgetSearches, pinnedViews, type Recent } from './recent';
+  import { recentSearches, rememberSearch, forgetSearches, pinnedViews, lookedAt, forgetLooked, type Looked, type Recent } from './recent';
   import { openPin } from './pinned.svelte';
   import type { Suggestion } from './suggest';
   import { rowFigures, nativeTo } from './row-words';
@@ -45,7 +45,7 @@
   /** The results page for the words (round 184, 68.4 and 68.31): its own address, never the front page's `/?q=`. */
   const resultsHref = (t: string) => `/search?q=${encodeURIComponent(t)}`;
 
-  type Group = 'mine' | 'pinned' | 'recent' | 'everyday' | 'browse' | 'species' | 'all' | 'clear';
+  type Group = 'mine' | 'pinned' | 'looked' | 'recent' | 'everyday' | 'browse' | 'species' | 'all' | 'clear' | 'unlook';
   type Option = { id: string; group: Group; label: string; /** The whole label is a scientific name, or this part of it is. */ sci?: boolean | string; /** The everyday name typed, as the page shows it: set heavier, before `sub`. */ name?: string; sub?: string; href: string; exact?: boolean; /** A species whose names do not say why it answers. */ unsaid?: boolean; /** A pin's browse query. */ view?: string };
 
   // svelte-ignore state_referenced_locally
@@ -67,6 +67,8 @@
   let note = $state<string | null>(null);
   let busy = $state(false);
   let recent = $state<Recent[]>([]);
+  /** The plants looked at lately, but the one on this page (round 452). */
+  let looked = $state<Looked[]>([]);
   let pinned = $state<Recent[]>([]);
   let input: HTMLInputElement | undefined = $state();
   let asked = 0;
@@ -164,6 +166,8 @@
     if (!typed) {
       const out: Option[] = [
         ...pinned.map((r, i) => ({ id: `${id}-p${i}`, group: 'pinned' as const, label: r.label, sub: r.sub, href: r.href, view: r.view })),
+        ...looked.map((l, i) => ({ id: `${id}-l${i}`, group: 'looked' as const, label: l.name, sci: true, sub: l.common, href: `/species/${l.slug}` })),
+        ...(looked.length ? [{ id: `${id}-unlook`, group: 'unlook' as const, label: 'Clear plants looked at', href: '' }] : []),
         ...recent.map((r, i) => ({ id: `${id}-r${i}`, group: 'recent' as const, label: r.label, sub: r.q !== r.label ? `searched “${r.q}”` : undefined, href: r.href }))
       ];
       if (recent.length) out.push({ id: `${id}-clear`, group: 'clear', label: 'Clear recent searches', href: '' });
@@ -257,7 +261,7 @@
 
   function choose(o: Option | undefined) {
     if (!o) return;
-    if (o.group === 'clear') { forgetSearches(); recent = []; active = -1; input?.focus(); return; }
+    if (o.group === 'clear' || o.group === 'unlook') { if (o.group === 'clear') { forgetSearches(); recent = []; } else { forgetLooked(); looked = []; } active = -1; input?.focus(); return; }
     const typed = q.trim();
     if (typed || o.group === 'recent') rememberSearch({ q: typed || o.label, label: o.label, href: o.href });
     open = false;
@@ -300,13 +304,15 @@
    */
   onMount(() => { if (!q.trim() || q === value) return; if (document.activeElement === input) { onfocus(); oninput(); } else kept = true; });
   function oninput() { open = true; active = -1; enterPending = false; ask(q); }
-  function onfocus() { focused = true; if (kept) { kept = false; ask(q); } recent = recentSearches(); pinned = pinnedViews(); pinsRead = collection.ready; open = true; }
+  function onfocus() { focused = true; if (kept) { kept = false; ask(q); } readKept(); pinned = pinnedViews(); pinsRead = collection.ready; open = true; }
+  /** What this device keeps, for the empty box: a plant looked at is not listed again as a search. */
+  function readKept() { const all = lookedAt(); looked = all.filter((l) => `/species/${l.slug}` !== location.pathname); recent = recentSearches().filter((r) => !all.some((l) => `/species/${l.slug}` === r.href)); }
   function onblur() { focused = false; setTimeout(() => { if (!focused) open = false; }, 120); }
 
-  const groupLabel = $derived<Record<Group, string>>({ mine: 'Your plants', pinned: 'Pinned', recent: 'Recent searches', everyday: everyday ?? '', browse: everyday && onlyThatGenus(everydayAs ?? '', browse) ? GENUS_OF_NAME : placed ? 'Places' : browse[0]?.near ? NEAREST : 'Browse', species: 'Species', all: '', clear: '' });
+  const groupLabel = $derived<Record<Group, string>>({ mine: 'Your plants', pinned: 'Pinned', looked: 'Plants looked at', recent: 'Recent searches', everyday: everyday ?? '', browse: everyday && onlyThatGenus(everydayAs ?? '', browse) ? GENUS_OF_NAME : placed ? 'Places' : browse[0]?.near ? NEAREST : 'Browse', species: 'Species', all: '', clear: '', unlook: '' });
   const groups = $derived.by(() => {
     const out: Array<{ g: Group; items: Array<{ o: Option; i: number }> }> = [];
-    options.forEach((o, i) => { const last = out[out.length - 1]; const g = o.group === 'clear' ? 'recent' : o.group; if (last && last.g === g) last.items.push({ o, i }); else out.push({ g, items: [{ o, i }] }); });
+    options.forEach((o, i) => { const last = out[out.length - 1]; const g = o.group === 'clear' ? 'recent' : o.group === 'unlook' ? 'looked' : o.group; if (last && last.g === g) last.items.push({ o, i }); else out.push({ g, items: [{ o, i }] }); });
     return out;
   });
   /**
@@ -366,7 +372,7 @@
             onclick={(e) => { e.preventDefault(); choose(o); }}>
             <span class="lab">{#if o.sci === true}<i>{o.label}</i>{:else if typeof o.sci === 'string' && o.label.includes(o.sci)}{o.label.slice(0, o.label.indexOf(o.sci))}<i>{o.sci}</i>{o.label.slice(o.label.indexOf(o.sci) + o.sci.length)}{:else}{o.label}{/if}</span>
             {#if o.name || o.sub}<span class="sub">{#if o.name}<b>{o.name}</b>{o.sub ? ' · ' : ''}{/if}{o.sub ?? ''}</span>{/if}
-            {#if i === (active >= 0 ? active : enterPick) && o.group !== 'clear'}<span class="enter" class:waits aria-hidden="true">Enter</span>{/if}
+            {#if i === (active >= 0 ? active : enterPick) && o.group !== 'clear' && o.group !== 'unlook'}<span class="enter" class:waits aria-hidden="true">Enter</span>{/if}
           </a>
         {/each}
       </div>
@@ -397,7 +403,7 @@
   .sub { grid-column: 1; font-size: var(--fs-head); color: var(--mut, var(--ink3)); overflow-wrap: anywhere; }
   .enter { grid-column: 2; grid-row: 1; font-size: var(--fs-xs); color: var(--mut, var(--ink3)); border: 1px solid var(--kbd, var(--rule2)); border-radius: 3px; padding: 0 4px; align-self: center; }
   .enter.waits { visibility: hidden; }
-  .opt.all .lab, .opt.clear .lab { color: var(--link, var(--accent)); }
+  .opt.all .lab, .opt.clear .lab, .opt.unlook .lab { color: var(--link, var(--accent)); }
   .foot { margin: 6px 12px 2px; font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
   /* The home page's large box (round 104): the box the page sets; its panel under it in every width, never over the bar. */
   .large { max-width: none; }

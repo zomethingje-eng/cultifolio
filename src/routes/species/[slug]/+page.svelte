@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { rememberLooked } from '$lib/browse/recent';
   import { alikeOf, chosenOf } from '$climate/kept-spot';
   import { chosenWords, IN_PART, ONE_IN_FORTY, restsOn } from '$lib/ui/ref/sourcing';
   import { imgUrl, imgSrcset, imgHosts, leadImgUrl, phoneImgUrl, LEAD_PHONE_Q80 } from '$core/img';
@@ -421,6 +422,7 @@
     site.load();
     collection.load();
   });
+  $effect(() => rememberLooked({ name: d.name.scientific, ...(common[0] ? { common: common[0] } : {}), slug: d.slug })); // round 452: on this device alone
   /**
    * Paper opens the cultivation sheets and the table of figures (round eighty-four; W10, A11): closed, the four sheets a
    * grower prints for the greenhouse printed as four titles and half a blank page. Opened for the print and closed again

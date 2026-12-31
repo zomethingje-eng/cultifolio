@@ -132,7 +132,7 @@ describe('every ask in the app goes through the gate', () => {
     return out;
   }
   it("GrowLayer's first-plant ask calls askToKeep and never persist() itself", () => {
-    const g = readFileSync('src/lib/ui/grow/GrowLayer.svelte', 'utf8');
+    const g = readFileSync('src/lib/ui/grow/GrowLate.svelte', 'utf8');
     expect(g).toMatch(/askToKeep\('first'\)/);
     expect(g).not.toMatch(/\.persist\(\)/);
   });

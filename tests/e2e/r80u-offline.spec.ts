@@ -50,6 +50,9 @@ test('r80u offline 1: with the network gone, Compare and the other pages that ar
     const res = await page.goto(to).catch((e: Error) => e);
     expect(res instanceof Error ? res.message : 'answered', to).toBe('answered');
     await expect(page.locator('h1'), to).toContainText('No connection');
+    // The heading is in the page before its scripts are. In phone-WebKit a script lost as the page changed had the page open itself again
+    // (app.html), and the next address was asked for in the middle of that (round 452's run): it is asked for once the page is ready.
+    await ready(page);
   }
   await ctx.close();
 });
@@ -133,7 +136,10 @@ test('r80u offline 2: the install fetches what offline use needs, not the share 
   // Round 424 (27 December 2026): offlineBuild lists 284 files on round 421's build and 290 on this one. The 6 are the
   // collection's own: the line of news on My plants (its styles, its rule and its state), and the import's plan, its
   // choices and its sheet's lines. The list and 12 is 302, and phone-WebKit asked 302 on GitHub; so 312, the margin of ten.
-  expect(files.length, report).toBeLessThan(312);
+  // Rounds 450 and 452 (31 December 2026): offlineBuild lists 293 files on round 449's build, 296 with 450 (the menu's rows, and Compare's
+  // tray, its script and its styles, a file of their own now) and 298 with 452 (the plants looked at, and what the layout asks for once a
+  // collection opens). The list and 12 is 310, and WebKit asked 310; so 320, the margin of ten.
+  expect(files.length, report).toBeLessThan(320);
   await ctx.close();
 });
 

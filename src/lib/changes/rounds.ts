@@ -117,6 +117,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 452,
+    date: '2026-12-31',
+    reader: 'The empty search box now lists the last plants you looked at.',
+    lines: [
+      'Press the search box before typing and the last eight species pages you opened are there, the latest first.',
+      'The list is kept on your device alone and is never sent. "Clear plants looked at" empties it.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 450,
     date: '2026-12-31',
     reader: 'On a phone a plant\'s own information now comes sooner, and the More menu is five rows.',

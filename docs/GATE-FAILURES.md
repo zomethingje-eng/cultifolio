@@ -232,3 +232,13 @@ Repeated causes and their guards:
   by sending it elsewhere once the first group of 50 is in; until the next page took its place the page went on, and on the runner a second group went in. The page said truly
   what had been added. The test's closed page writes nothing more now. With the
   close 300 ms late the old test FAILED here in the same words (100 of 110), and the new one passed 300, 1,000 and 2,500 ms late. r410b 2 closes its page so too, and is mended alike.
+- **Round 452's whole run on this PC, before the push: TEST.** r422b 1 failed on the phone, both tries; alone it passes. Round 450 moved the link to growers' reports into Cultivation on a phone, and the
+  test opened that section only where it saw "no guide or report yet". Another test had posted reports on a related species to the run's one server, so the line was rightly not there, the section stayed closed
+  and the link was never in sight. The test goes by the window's width now. The page did as it should.
+- **Round 451's run on this PC, before any push: TEST, two in r80u-offline, mended in round 452.** (1) offline 2, WebKit and phone-WebKit, passed on the retry only: 314 files where fewer than 312 were asked.
+  The install's list is 302 files there and WebKit asks up to 12 beside it. Round 452's own list is 298, so it stood two under the ceiling: 320 now, by the rule in the test. (2) offline 1, phone-WebKit, passed on
+  the retry only: "/privacy is interrupted by another navigation". By the trace an import failed as /compare's second address opened, and the page opened itself again as it should; the test had seen the heading, which
+  is there before the scripts, and asked for the next address meanwhile. It waits for the page to be ready.
+- **Round 452's own repeats on this PC, before the push: SITE.** r80u layout 13 failed 15 times of 40 in WebKit and phone-WebKit: on /about/how, and four times on /changes, two scripts "preloaded using link
+  preload but not used within a few seconds". They are the late part of the layout (`GrowLate`), which round 452 asks for once a collection opens: Vite announced its scripts and imported it once they were in,
+  and the engine looked in between. The late parts of the layout are asked for by their import alone now (vite.config.ts); their styles are still named. The same test then passed 40 of 40 in those two, 80 of 80 in all.

@@ -47,7 +47,7 @@ const LAYOUT_GROW = new Map([
   ['src/lib/db/demo.ts', 'which collection the page is in (the example or your own), read before anything is drawn'],
   ['src/lib/db/types.ts', "the records' types and a few labels, no store code"],
   ['src/lib/db/links.ts', "a plant's and a batch's address, for the search box's rows"],
-  ['src/lib/ui/grow/GrowLayer.svelte', "the example's bar, the first plant's persist ask and the backup nudge (round sixty)"],
+  ['src/lib/ui/grow/GrowLayer.svelte', "the example's bar, and the way to GrowLate once a collection is open (round sixty; round 452)"],
   ['src/lib/ui/grow/DemoBar.svelte', "the example's bar, drawn by GrowLayer on every page while the example is open"],
   ['src/lib/ui/grow/ExampleChip.svelte', "\"Example\" in the top bar while the page is in the example, markup and style only (round sixty-nine; triage-68 X8)"],
   ['src/lib/ui/grow/example.svelte.ts', 'the example as the answer to an empty grower page, decided by the layout (round sixty-three, V2)'],

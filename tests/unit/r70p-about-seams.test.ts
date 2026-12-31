@@ -239,7 +239,7 @@ describe('"keep data", asked at most once a month (the key list, cultifolio.pers
     // The two callers: a load with something in the collection, and the first plant; the example refuses inside the gate.
     expect(raw('src/lib/db/collection.svelte.ts')).toMatch(/if \(this\.state\.size > 0\) void askToKeep\('load'\)/);
     expect(raw('src/lib/ui/keep-ask.ts')).toMatch(/if \(PAGE_IN_DEMO\) return Promise\.resolve\(null\);/);
-    expect(source.filter((f) => /askToKeep\(/.test(raw(f)) && !f.endsWith('keep-ask.ts')).sort()).toEqual(['src/lib/db/collection.svelte.ts', 'src/lib/ui/grow/GrowLayer.svelte']);
+    expect(source.filter((f) => /askToKeep\(/.test(raw(f)) && !f.endsWith('keep-ask.ts')).sort()).toEqual(['src/lib/db/collection.svelte.ts', 'src/lib/ui/grow/GrowLate.svelte']); // round 452: the layer's later half
   });
 });
 

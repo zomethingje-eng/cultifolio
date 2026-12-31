@@ -50,6 +50,10 @@ export default defineConfig({
   // Round 299: the late parts' styles in the page's own stylesheet (scripts/late-css.mjs says why).
   // pagePlugins: also the mount helper's (tests/unit/helpers/mount.ts), so a mounted page resolves what the built one does.
   plugins: [...pagePlugins(), corpusOnDisk(), sveltekit(), offlineFiles()],
+  // Round 452: what the layout asks for late (the reminders once a collection opens, Compare's tray, the install box) is asked for by its import
+  // alone. Vite announces such a part's scripts first, as preloads, and imports it once they are in; Safari's engine looks for preloads not used
+  // a few seconds after the load, which is when a collection opens, and warned of them (r80u layout 13). Their styles are still named.
+  build: { modulePreload: { resolveDependencies: (_file, deps, { hostId }) => (/\/nodes\/0\./.test(hostId) ? deps.filter((d) => !d.endsWith('.js')) : deps) } },
   // Nor is the corpus watched: up to 145,812 files under static/s/ that no module imports (round eighty).
   server: { watch: { ignored: ['**/static/s/**'] } },
   test: {

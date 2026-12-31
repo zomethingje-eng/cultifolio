@@ -33,6 +33,22 @@ export function rememberSearch(r: Recent): void {
 export function forgetSearches(): void {
   try { localStorage.removeItem(KEY); } catch { /* nothing kept to forget */ }
 }
+/**
+ * Plants looked at lately (round 452; the owner's yes of 31 December 2026): the last eight species pages opened on this device, kept as the
+ * searches are, on it alone, and shown by the box when it is empty until "Clear plants looked at".
+ */
+const LOOKED = 'cultifolio.lookedAt';
+export interface Looked { name: string; common?: string; slug: string }
+const seen = (x: unknown): x is Looked => { const l = x as Looked; return !!l && typeof l === 'object' && typeof l.name === 'string' && /^[a-z0-9-]+$/.test(l.slug) && (l.common === undefined || typeof l.common === 'string'); };
+export function lookedAt(): Looked[] {
+  try { const x = JSON.parse(localStorage.getItem(LOOKED) ?? '[]'); return Array.isArray(x) ? x.filter(seen).slice(0, MAX) : []; } catch { return []; }
+}
+export function rememberLooked(l: Looked): void {
+  try { localStorage.setItem(LOOKED, JSON.stringify([l, ...lookedAt().filter((x) => x.slug !== l.slug)].slice(0, MAX))); } catch { /* not kept: the page is as it was */ }
+}
+export function forgetLooked(): void {
+  try { localStorage.removeItem(LOOKED); } catch { /* nothing kept to forget */ }
+}
 /** The pins the collection holds, validated on read, latest first; none while it is opening or could not open. */
 export function pins(): Pin[] {
   if (!collection.ready) return [];

@@ -36,7 +36,8 @@ test.describe('sections closed, as a first visit has them', () => {
   test('r422b 1: the link to growers\' reports lands on them @phone', async ({ page }) => {
     await page.goto('/species/copiapoa-humilis'); await ready(page);
     const phone = await page.locator('#growers-quiet').isVisible();
-    if (phone) await page.locator('details[data-fold="s-cultivation"] > summary').click(); // round 450: the line stands in Cultivation on a phone
+    // Round 450: on a phone the link stands in Cultivation. Read from the window's width: with a report posted here or on a related species (another test's), the quiet line is not there.
+    if ((page.viewportSize()?.width ?? 0) <= 700) await page.locator('details[data-fold="s-cultivation"] > summary').click();
     await page.locator('#stance-reports, #cult-reports').filter({ visible: true }).click();
     const line = phone ? '#growers-quiet' : '#s-growers';
     await expect(page).toHaveURL(/#(growers-quiet|s-growers)$/);
