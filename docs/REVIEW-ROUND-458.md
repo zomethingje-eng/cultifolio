@@ -45,3 +45,5 @@ The empty form on a phone measured 2,241 px before reply 155 and is held under 2
 GitHub's first check of b44695f4 failed in Firefox on two tests, r424b 3b and r458b 8, both by the tests' own doing; the causes and the mends are in docs/GATE-FAILURES.md. No page changed.
 
 GitHub's second check, of 025c3eec, passed in every job but one: r430a 4 passed on its retry in phone WebKit, which the gate counts as a failure. Its cause was looked for and not found (docs/GATE-FAILURES.md); the test now says what it met.
+
+GitHub's third check, of c2724ad6, passed in every job but one: r442c 5 passed on its retry in WebKit. Both causes were found and are in docs/GATE-FAILURES.md. Left for a later round: the form for a wrong plant brings itself back into sight 0.8 s after "Tell us", also when the reader has already scrolled away.

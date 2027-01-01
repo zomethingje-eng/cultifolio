@@ -107,13 +107,20 @@ test("r442c 5: the form for a wrong plant has its title in sight and the sheet's
     for (let i = 1; i < at; i++) await sheet.getByRole('button', { name: 'Next' }).click();
     told.push((await sheet.locator('[role=status]').textContent())!.match(/(\d+) of/)![1]);
     await sheet.locator('#photo-tell').click();
+    const toldAt = await page.evaluate(() => performance.now());
     await expect(sheet).toHaveCount(0);
+    // Round 458: the sheet's step back in the history, then its step to the form, whose title takes the focus last of all (let go of
+    // below, or the closing sheet gives it back at once). A photograph opened before that is closed by the step as it lands.
+    await expect(page.locator('#problem-h')).toBeFocused();
     await expect(page.locator('#problem-h')).toBeInViewport();
     await expect.poll(() => page.locator('#problem-photo option:checked').textContent()).toMatch(new RegExp(`^${told.at(-1)}\\. `));
     picked.push((await page.locator('#problem-photo option:checked').textContent())!.split('.')[0]);
     // In sight: what is on the page at the title's middle is the title, not the row of sections over it.
     await expect.poll(() => page.locator('#problem-h').evaluate((h) => { const b = h.getBoundingClientRect(), e = document.elementFromPoint(b.left + 8, b.top + 6); return !!e && (h === e || h.contains(e)); })).toBe(true);
-    await page.evaluate(() => scrollTo(0, 0));
+    // And the form's last look at where its title stands (PageProblem, 800 ms after): it brings the title back if the page has been moved,
+    // and moved the photograph from under the next press between its down and its up.
+    await page.waitForFunction((t) => performance.now() > t + 1000, toldAt);
+    await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); scrollTo(0, 0); });
   }
   expect(picked).toEqual(told);
 });
