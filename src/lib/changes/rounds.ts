@@ -117,6 +117,18 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 458,
+    date: '2027-01-01',
+    reader: 'Growers\' reports and guides are one thing now: a guide, one grower\'s experience of growing a plant, with their tips.',
+    lines: [
+      'A guide says how it has gone, its light, water and winter, what went wrong, and tips. Any one of these is enough to post.',
+      'Written from a plant in your collection, nothing goes in from its log until you press "Use this".',
+      'A guide to a plant that died says so in its heading, and says what its grower would do differently.',
+      'All guides are at /guides. Links to the old addresses still work.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 457,
     date: '2026-12-31',
     reader: 'Species pages say how far off their humidity, cloud and snow can be, and Back finds more pages as you left them.',

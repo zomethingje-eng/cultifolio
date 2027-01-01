@@ -30,20 +30,3 @@ A plant with no photograph of its own can be given one from the device too, and 
 **Tests.** r458a, unit, nine: the first eight FAILED on 8e20cde1's code, run against it; the ninth reads a function it does not have. r458b, browser, eight: its head says what failed before.
 
 Checked so far, 31 December 2026: each changed unit file run alone passes; the build passes with every page under its ceiling (made before the last wording changes). Not run yet, the PC being held for round 457: svelte-check, the whole unit suite on the final code, any browser test, the pictures, the empty form's measured height.
-
-**Draft of the entry for Changes** (put in src/lib/changes/rounds.ts when the round boards):
-
-```ts
-  {
-    n: 458,
-    date: '2027-01-01',
-    reader: 'Growers\' reports and guides are one thing now: a guide, one grower\'s experience of growing a plant, with their tips.',
-    lines: [
-      'A guide says how it has gone, its light, water and winter, what went wrong, and tips. Any one of these is enough to post.',
-      'Written from a plant in your collection, nothing goes in from its log until you press "Use this".',
-      'A guide to a plant that died says so in its heading, and says what its grower would do differently.',
-      'All guides are at /guides. Links to the old addresses still work.'
-    ],
-    figures: 'No figure changed.'
-  },
-```

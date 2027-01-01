@@ -36,7 +36,7 @@ describe('r87p changes 1: each entry is a recorded round', () => {
     expect(layout).toContain(REPO);
   });
   it('each date is a calendar day, the dates never rising down the list', () => {
-    for (const r of ROUNDS) expect(r.date, `round ${r.n}`).toMatch(/^2026-\d{2}-\d{2}$/);
+    for (const r of ROUNDS) expect(r.date, `round ${r.n}`).toMatch(/^20\d{2}-\d{2}-\d{2}$/);
     const ds = ROUNDS.map((r) => r.date);
     expect(ds).toEqual([...ds].sort().reverse());
   });
