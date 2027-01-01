@@ -69,12 +69,13 @@ describe('numbers given explicitly: the numbers the review shows are the numbers
   it('a number taken by another tab after the review gets the next free one, said', async () => {
     const { collection, commitImport } = await fresh();
     const rows = sheetOf('species,qty\nAloe vera,2\n');
-    const plan = planNumbers(rows, [], collection.scheme, 2026, (n) => collection.isNumberTaken(n));
-    await collection.addAccession({ taxonName: 'Lithops lesliei', acc: '2026-0002' });
+    const Y = new Date().getFullYear(); // the number given in its place is of the year the import is saved in (round 457: 2026 was written here, and the test failed on 1 January 2027)
+    const plan = planNumbers(rows, [], collection.scheme, Y, (n) => collection.isNumberTaken(n));
+    await collection.addAccession({ taxonName: 'Lithops lesliei', acc: `${Y}-0002` });
     const res = await commitImport(rows, new Map(), plan, { makePlaces: false });
     expect(res.failed).toBeNull();
-    expect(res.added.map((a) => a.acc)).toEqual(['2026-0001', '2026-0003']);
-    expect(res.renumbered).toEqual([{ line: 2, given: '2026-0002', got: '2026-0003' }]);
+    expect(res.added.map((a) => a.acc)).toEqual([`${Y}-0001`, `${Y}-0003`]);
+    expect(res.renumbered).toEqual([{ line: 2, given: `${Y}-0002`, got: `${Y}-0003` }]);
   });
   it('a year-only row of three is one commit, numbered for its year (the records review, 10; the triage, 2; B6)', async () => {
     const { run } = await fresh();
