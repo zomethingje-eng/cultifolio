@@ -1,0 +1,26 @@
+{
+  "id": "graptopetalum-paraguayense-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/ghost-plant/",
+  "licence": null,
+  "rank": "species",
+  "about": "Graptopetalum paraguayense",
+  "on": [
+    "graptopetalum-paraguayense"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full or half-day sun; as a houseplant, near a south, east, or west window",
+    "water": "soil should almost completely dry between waterings",
+    "temperature": "as low as 10 degrees F",
+    "mix": "soil with good drainage; in a container, well-drained potting media",
+    "sowing": "a fallen leaf, given time to form a callous before planting",
+    "wrong": "if losing an excessive number of leaves, may be overwatered; leaf coating can be damaged by handling",
+    "tips": "can be trimmed to create a fuller shape"
+  }
+}

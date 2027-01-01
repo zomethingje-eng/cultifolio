@@ -6,7 +6,8 @@
    * phone a sheet over the whole screen.
    *
    * The map is one control a keyboard reaches with Tab: the arrow keys move from region to region (the nearest in that
-   * direction), Space or Enter ticks or unticks the region reached, + and - zoom, and each move is said. The list is the
+   * direction), Space or Enter ticks or unticks the region reached, + and - zoom, and each move is said. By hand, two fingers zoom and
+   * move it, and one finger or the mouse moves it once zoomed in. The list is the
    * same choice by name, continent by continent and region by region, each with its count and "Tick all".
    *
    * Nothing is fetched until it is opened: then the regions and their counts under the view's other filters
@@ -17,7 +18,7 @@
   import { onMount, tick } from 'svelte';
   import { browseData } from './data';
   import { backLayer } from '$lib/ui/back-layer.svelte';
-  import { frameOf, viewBoxOf, WORLD, LAND_FILE, REGIONS_FILE, type Frame } from './map-draw';
+  import { clampFrame, frameOf, holdOf, movedFrame, WORLD, LAND_FILE, REGIONS_FILE, type Frame, type Hold } from './map-draw';
   import type { BrowseView } from './view';
 
   let { picker, onshut }: { picker: BrowseView['picker']; /** Round 450: opened by its address, /browse#map, with no button of its own; called as it closes. */ onshut?: () => void } = $props();
@@ -137,15 +138,13 @@
     }
     const r = byCode.get(cur!)!;
     // Keep the region reached in the frame.
-    if (r.lon < frame.x || r.lon > frame.x + frame.w || -r.lat < frame.y || -r.lat > frame.y + frame.h) frame = clampFrame({ ...frame, x: r.lon - frame.w / 2, y: -r.lat - frame.h / 2 });
+    if (!inFrame(r)) frame = clampFrame({ ...frame, x: r.lon - frame.w / 2, y: -r.lat - frame.h / 2 });
     said = `${r.label}, in ${l2Name.get(r.up) ?? ''}: ${chosen.has(r.code) ? 'ticked' : 'not ticked'}, ${fmt(r.n)} species native there`;
   }
-  function clampFrame(f: Frame): Frame {
-    const w = Math.min(WORLD.w, Math.max(12, f.w)), h = (w * WORLD.h) / WORLD.w;
-    return { w, h, x: Math.min(Math.max(f.x, WORLD.x), WORLD.x + WORLD.w - w), y: Math.min(Math.max(f.y, WORLD.y), WORLD.y + WORLD.h - h) };
-  }
+  const inFrame = (r: L3) => r.lon >= frame.x && r.lon <= frame.x + frame.w && -r.lat >= frame.y && -r.lat <= frame.y + frame.h;
   function zoom(k: number) {
-    const r = byCode.get(cur ?? '');
+    // Towards the region reached, where it is in sight: a map moved by hand is not pulled back to one left behind.
+    const at = byCode.get(cur ?? ''), r = at && inFrame(at) ? at : null;
     const cx = r ? r.lon : frame.x + frame.w / 2, cy = r ? -r.lat : frame.y + frame.h / 2;
     const w = frame.w * k, h = (w * WORLD.h) / WORLD.w;
     frame = clampFrame({ x: cx - w / 2, y: cy - h / 2, w, h });
@@ -166,6 +165,52 @@
     if (!data) return;
     frame = frameOf(data.l3.filter((r) => l2Up.get(r.up) === l1).map((r) => [r.lon, r.lat] as const), 4);
   }
+
+  /* ---------- the map by hand (round 464) ----------
+     Two fingers zoom and move it; once zoomed in, one finger or the mouse moves it. With the whole world shown there is
+     nowhere to move it to, so one finger scrolls the page as it does beside the map. A press that moved ticks nothing. */
+  const fingers = new Map<number, { x: number; y: number }>();
+  let from: { f: Frame; hold: Hold; box: DOMRect } | null = null;
+  let moved = false, drawing = 0;
+  const whole = $derived(frame.w >= WORLD.w);
+  function take() { from = fingers.size && svg ? { f: frame, hold: holdOf([...fingers.values()]), box: svg.getBoundingClientRect() } : null; }
+  function down(e: PointerEvent) {
+    if (e.button || fingers.size > 1) return;
+    if (!fingers.size) moved = false;
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    take();
+  }
+  function drag(e: PointerEvent) {
+    if (!from || !fingers.has(e.pointerId)) return;
+    const two = fingers.size > 1;
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const now = holdOf([...fingers.values()]);
+    if (!two && whole) return;
+    if (!moved) {
+      if (!two && Math.hypot(now.x - from.hold.x, now.y - from.hold.y) < 6) return;
+      moved = true;
+    }
+    for (const id of fingers.keys()) if (!svg!.hasPointerCapture(id)) try { svg!.setPointerCapture(id); } catch { /* that finger is up */ }
+    cancelAnimationFrame(drawing);
+    drawing = requestAnimationFrame(() => { if (from) frame = movedFrame(from.f, from.box, from.hold, now); });
+  }
+  function lift(e: PointerEvent) {
+    if (!fingers.delete(e.pointerId)) return;
+    cancelAnimationFrame(drawing);
+    if (from && moved && e.type === 'pointerup') { const left = [...fingers.values()]; frame = movedFrame(from.f, from.box, from.hold, holdOf(left.length ? [...left, { x: e.clientX, y: e.clientY }] : [{ x: e.clientX, y: e.clientY }])); }
+    take();
+  }
+  // Two fingers are the map's, not the page's scroll; the browser lets a page say so only in a listener that is not passive.
+  $effect(() => {
+    const el = svg;
+    if (!el) return;
+    const own = (e: TouchEvent) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); };
+    const press = (e: MouseEvent) => { if (moved && e.detail) { e.stopPropagation(); e.preventDefault(); } };
+    el.addEventListener('touchmove', own, { passive: false });
+    el.addEventListener('click', press, true);
+    return () => { el.removeEventListener('touchmove', own); el.removeEventListener('click', press, true); };
+  });
+  const box4 = $derived([frame.x, frame.y, frame.w, frame.h].map((n) => +n.toFixed(3)).join(' '));
   const ring = $derived(Math.max(0.5, frame.w * 0.011));
 </script>
 
@@ -187,7 +232,7 @@
         <div class="frame">
           <!-- The map is one keyboard control (role application, arrows move between regions, Enter chooses), so its svg takes focus and keys. -->
           <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-          <svg bind:this={svg} class="map" viewBox={viewBoxOf(frame)} preserveAspectRatio="xMidYMid meet" role="application" aria-roledescription="map" tabindex="0" aria-label="Map of TDWG's level-3 regions" aria-describedby="mp-keys" onkeydown={onkey}>
+          <svg bind:this={svg} class="map" class:whole viewBox={box4} preserveAspectRatio="xMidYMid meet" role="application" aria-roledescription="map" tabindex="0" aria-label="Map of TDWG's level-3 regions" aria-describedby="mp-keys" onkeydown={onkey} onpointerdown={down} onpointermove={drag} onpointerup={lift} onpointercancel={lift}>
             <rect class="sea" x="-180" y="-90" width="360" height="180" />
             <use class="land" href="{LAND_FILE}#land" />
             {#each data.l3 as r (r.code)}
@@ -201,6 +246,7 @@
           <div class="zoom"><button type="button" aria-label="Zoom in" onclick={() => zoom(0.5)}>+</button><button type="button" aria-label="Zoom out" onclick={() => zoom(2)}>−</button></div>
         </div>
         <p id="mp-keys" class="keys">On the map: arrow keys move from region to region, Space ticks or unticks, + and - zoom.</p>
+        <p class="keys touch" aria-hidden="true">Two fingers zoom and move the map. Zoomed in, one finger moves it.</p>
         <ul class="legend plain" aria-hidden="true"><li><span class="sw on"></span>Ticked</li><li><span class="sw near"></span>Close by, in the same TDWG region: one press to add</li><li><span class="sw off"></span>Not ticked</li></ul>
         <p class="sr" role="status" aria-live="polite">{said}</p>
       </div>
@@ -249,9 +295,12 @@
   .x { border: 0; background: none; font: inherit; color: var(--link, var(--accent)); cursor: pointer; min-height: 32px; }
   .sub, .note, .keys, .src { color: var(--ink2); font-size: var(--fs-ui); margin: 8px 0; }
   .keys, .src { font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
+  .keys.touch { display: none; }
+  @media (hover: none) and (pointer: coarse) { #mp-keys { display: none; } .keys.touch { display: block; } }
   .body { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; }
   .frame { position: relative; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; aspect-ratio: 12 / 5; background: var(--field, var(--bg)); }
-  .map { display: block; width: 100%; height: 100%; cursor: pointer; }
+  .map { display: block; width: 100%; height: 100%; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .map.whole { touch-action: pan-x pan-y; }
   .map:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
   .sea { fill: var(--field, var(--bg)); }
   .land { fill: var(--rule2, #ebebe8); stroke: none; pointer-events: none; }

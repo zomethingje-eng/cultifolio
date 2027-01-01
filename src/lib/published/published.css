@@ -1,0 +1,35 @@
+/* Round 464: the look of "Published guides", whose HTML the server draws (html.ts). A file of its own, as lists.css is, so a
+   species' page carries no script for it. The class is named twice to stand over the page's own rules, as the component's did. */
+.published.published p { margin: 0; }
+.published.published .ghead { max-width: 40rem; color: var(--ink2); margin: 0 0 12px; }
+.published.published .plist { display: grid; gap: 10px; margin: 0 0 12px; }
+.published.published .plist .plist { margin: 10px 0 0; }
+.published.published .gmore { border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--card); min-width: 0; }
+.published.published .gmore > summary { position: relative; display: grid; gap: 2px; min-height: 44px; padding: 10px 44px 10px 16px; align-content: center; cursor: pointer; list-style: none; }
+.published.published .gmore > summary::-webkit-details-marker { display: none; }
+.published.published .gmore > summary::after { content: ''; position: absolute; right: 18px; top: 16px; width: 0.5rem; height: 0.5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: 0.6; }
+.published.published .gmore[open] > summary::after { transform: rotate(-135deg); top: 20px; }
+.published.published .gmore[open] > summary { padding-bottom: 2px; }
+.published.published .gmore[open] > summary .glc { display: none; }
+.published.published .glw { margin: 0; font: inherit; line-height: 1.35; overflow-wrap: anywhere; color: var(--ink2); }
+.published.published .glw b { font-weight: 600; color: var(--ink); }
+.published.published .glc { display: grid; gap: 2px; }
+.published.published .glb { font-size: var(--fs-sm); color: var(--ink2); overflow-wrap: anywhere; }
+.published.published .glb b { font-weight: 600; font-size: var(--fs-xs); color: var(--mut); }
+.published.published .pcard { min-width: 0; padding: 0 16px 12px; container-type: inline-size; }
+.published.published .pwho { font-size: var(--fs-sm); color: var(--ink2); }
+.published.published .pmark, .published.published .pcov { margin-top: 6px; }
+.published.published .prows { display: grid; margin: 10px 0 4px; font-size: var(--fs-md); }
+.published.published .prows > div { display: grid; gap: 1px 14px; padding: 7px 0; border-top: 1px solid var(--rule); }
+.published.published .prows > div:last-child { border-bottom: 1px solid var(--rule); }
+.published.published .prows dt { font-size: var(--fs-xs); font-weight: 600; color: var(--mut); }
+.published.published .prows dd { margin: 0; min-width: 0; max-width: 34rem; overflow-wrap: anywhere; }
+.published.published .pfoot { margin-top: 6px; font-weight: 600; }
+.published.published .pday { font-size: var(--fs-sm); color: var(--ink2); }
+.published.published .porig > summary, .published.published .pall > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 12px; width: fit-content; list-style: none; color: var(--accent); font-weight: 600; }
+.published.published .porig > summary::-webkit-details-marker, .published.published .pall > summary::-webkit-details-marker { display: none; }
+.published.published .porig > summary::after, .published.published .pall > summary::after { content: ''; width: 0.5rem; height: 0.5rem; margin-top: -4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.published.published .porig[open] > summary::after, .published.published .pall[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.published.published .ptext { white-space: pre-wrap; max-width: 40rem; }
+.published.published .pold { margin: 0 0 8px; color: var(--ink2); }
+@container (min-width: 460px) { .published.published .prows > div { grid-template-columns: 8rem 1fr; } }

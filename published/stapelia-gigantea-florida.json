@@ -1,0 +1,26 @@
+{
+  "id": "stapelia-gigantea-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/carrion-flower/",
+  "licence": null,
+  "rank": "species",
+  "about": "Stapelia gigantea",
+  "on": [
+    "stapelia-gigantea"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Light shade; in full sun, stems turn a bronze color",
+    "water": "Only moderate during the summer, drying out in between",
+    "winter": "Should remain dry; move containers to a protected location in cold weather",
+    "temperature": "Hardy only in zones 10-11; outside only in frost-free areas",
+    "mix": "Coarse, well-drained sand mix",
+    "sowing": "By dividing the clumps or with stem cuttings",
+    "wrong": "Root rot in soggy soil; scale, mealy bugs and mites may cause problems"
+  }
+}

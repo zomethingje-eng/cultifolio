@@ -1,0 +1,27 @@
+{
+  "id": "mammillaria-mahon-2019",
+  "author": "Pat Mahon",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2019,
+  "url": "https://hscactus.org/resources/plants-of-the-month/mammillaria-bertholdii-2019/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "mostly grafted plants",
+  "rank": "species",
+  "about": "Mammillaria bertholdii",
+  "on": [
+    "mammillaria-bertholdii"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "tips",
+  "rows": {
+    "water": "grafted: water the rootstock, to sustain the scion",
+    "winter": "on its own roots: retracts in size, so avoid watering",
+    "sowing": "almost always offered grafted; mature growth with part of the rootstock intact could root: well-drained substrate, no water until roots appear",
+    "wrong": "spider mites and mealy bugs can quickly ravage it; vigor may be diminished by overpropagation",
+    "tips": "on its own roots without definite greenhouse provenance, typically illegally pillaged: do not buy"
+  }
+}

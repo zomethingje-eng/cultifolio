@@ -1,0 +1,27 @@
+{
+  "id": "lantana-strigocamara-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/lantana/",
+  "licence": null,
+  "rank": "species",
+  "about": "Lantana strigocamara",
+  "on": [
+    "lantana-strigocamara"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "leaves are highly toxic to animals, unripened berries are poisonous, too; take care not to introduce it where animals graze",
+    "light": "full sun",
+    "water": "drought-tolerant, but will flower more when watered regularly",
+    "mix": "well-drained soil; tolerant of salt",
+    "feeding": "light applications, slow release or controlled release",
+    "wrong": "invasive; not recommended for North, Central or South Florida",
+    "tips": "during the growing season, cut back in moderation; at its end, can be cut almost to the ground"
+  }
+}

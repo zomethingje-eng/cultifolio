@@ -1,0 +1,23 @@
+{
+  "id": "cephalocereus-deem-2004",
+  "author": "Chris Deem",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2004,
+  "url": "https://hscactus.org/resources/plants-of-the-month/cephalocereus-senilis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cephalocereus senilis",
+  "on": [
+    "cephalocereus-senilis"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full light; bright light still needed in winter",
+    "water": "if the weather is cool, very sensitive to wet soil",
+    "winter": "above 59 degrees F; dry atmosphere",
+    "mix": "porous clay soils"
+  }
+}

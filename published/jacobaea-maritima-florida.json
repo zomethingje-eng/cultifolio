@@ -1,0 +1,26 @@
+{
+  "id": "jacobaea-maritima-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/dusty-miller/",
+  "licence": null,
+  "rank": "species",
+  "about": "Jacobaea maritima",
+  "on": [
+    "jacobaea-maritima"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "all parts are toxic if ingested; some gardeners report minor skin irritation when handling",
+    "light": "full sun for its snowy finish; more green than silver in shade",
+    "water": "only needed until established",
+    "winter": "should be protected from frost and freezing temperatures",
+    "temperature": "winter-hardy in zones 8-11; tolerates heat",
+    "mix": "tolerates a range of soils",
+    "tips": "plant from October through May in Florida; most Florida gardeners treat it as an annual, replaced once leggy"
+  }
+}

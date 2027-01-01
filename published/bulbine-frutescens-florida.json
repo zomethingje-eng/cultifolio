@@ -1,0 +1,25 @@
+{
+  "id": "bulbine-frutescens-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/bulbine/",
+  "licence": null,
+  "rank": "species",
+  "about": "Bulbine frutescens",
+  "on": [
+    "bulbine-frutescens"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Best in full sun, though can be grown with shade for part of the day",
+    "water": "Once established, very drought tolerant",
+    "temperature": "USDA zones 9-11; hardy to the low 20s [F]",
+    "mix": "Best in well-drained soil; grows well in poor soils",
+    "sowing": "Can be divided when clumps get big enough; will self-seed, although not the sterile 'Hallmark'",
+    "tips": "Deadheading will encourage more flowers, but is not necessary"
+  }
+}

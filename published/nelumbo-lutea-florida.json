@@ -1,0 +1,23 @@
+{
+  "id": "nelumbo-lutea-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/lotus/",
+  "licence": null,
+  "rank": "species",
+  "about": "Nelumbo lutea",
+  "on": [
+    "nelumbo-lutea"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun, for most types",
+    "water": "if in a container, 6 inches of water until growth begins",
+    "mix": "garden soil or potting mix, in a shallow, weighted container",
+    "tips": "most types require plenty of space; can also be in a container, for ease of care"
+  }
+}

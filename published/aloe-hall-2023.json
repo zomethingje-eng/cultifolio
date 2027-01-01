@@ -1,0 +1,27 @@
+{
+  "id": "aloe-hall-2023",
+  "author": "Emily Hall",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2023,
+  "url": "https://hscactus.org/resources/plants-of-the-month/aloe-castilloniae-2023/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Aloe castilloniae",
+  "on": [
+    "aloe-castilloniae"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "indoors, bright, indirect; outdoors, dappled shade, particularly in late afternoon",
+    "water": "regular, soil mostly dry between waterings; no standing water in the rosettes",
+    "temperature": "prefers 50 to 85 degrees F, not very heat tolerant; not winter-hardy, but can survive 25 degrees F if dry",
+    "mix": "porous, well-drained, gritty",
+    "feeding": "light, in spring and summer",
+    "sowing": "seed or stem cuttings",
+    "tips": "repot in spring every few years, slightly larger container; main growth in fall and winter, within its preferred temperatures"
+  }
+}

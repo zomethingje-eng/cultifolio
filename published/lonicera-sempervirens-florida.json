@@ -1,0 +1,26 @@
+{
+  "id": "lonicera-sempervirens-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/coral-honeysuckle/",
+  "licence": null,
+  "rank": "species",
+  "about": "Lonicera sempervirens",
+  "on": [
+    "lonicera-sempervirens"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Blooms best in full sun; will grow in partial shade",
+    "water": "Drought tolerant; generally low-maintenance once established",
+    "temperature": "USDA Hardiness Zones 4 to 10; in North Florida, leaves may drop in colder winters",
+    "mix": "Most soil types; best in slightly acidic, does not tolerate dry sands",
+    "flowering": "Spring and summer, on new growth",
+    "sowing": "From cuttings",
+    "tips": "Works well on trellises and fences; training and pruning can improve overall form"
+  }
+}

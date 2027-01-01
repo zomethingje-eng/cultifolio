@@ -1,0 +1,25 @@
+{
+  "id": "sphaeropteris-cooperi-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/australian-tree-fern/",
+  "licence": null,
+  "rank": "species",
+  "about": "Sphaeropteris cooperi",
+  "on": [
+    "sphaeropteris-cooperi"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "hair-like structures on the fronds cling to clothes and skin, and can be quite itchy",
+    "light": "Needs an area that is shaded",
+    "water": "Best when kept moist; occasional irrigation during dry times",
+    "temperature": "Very warm is best; outside in South and Central Florida, farther north only where protected from the cold",
+    "mix": "Well-drained soil",
+    "tips": "Best in high humidity; remove spent, lower fronds"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "agave-americana-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/agaves/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Agave",
+  "on": [
+    "agave-americana"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "most agaves are toxic if consumed without specific processes; sap of many species can be irritating to skin, wear gloves when handling and planting",
+    "light": "Most need full sun",
+    "water": "Little to no water after establishment; in humid Florida, water sparingly",
+    "winter": "In regions with cool weather, containers must be brought in",
+    "mix": "Most need well-drained, sandy soils; poor soil tolerated, as long as it's well drained",
+    "sowing": "Will die after blooming; easily propagated from plantlets (pups) at the base",
+    "wrong": "Agave snout weevil can be serious, especially on larger species; root rot in humid Florida",
+    "tips": "Take care in choosing the place: spines can be hazardous, especially around children"
+  }
+}

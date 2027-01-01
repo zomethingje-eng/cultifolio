@@ -1,0 +1,25 @@
+{
+  "id": "hydrangea-macrophylla-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/hydrangeas/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hydrangea macrophylla",
+  "on": [
+    "hydrangea-macrophylla"
+  ],
+  "for": "North and Central Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "shade",
+    "winter": "requires cool winters",
+    "mix": "moist and fertile soils; avoid wet areas",
+    "flowering": "blue in acidic soils, pink in alkaline, except cultivars bred to be pink or pure white",
+    "wrong": "deer feeding will damage it; powdery mildew and leaf spot",
+    "tips": "don't plant too deeply; pruning isn't necessary, but late summer is best, as soon as flowers have faded"
+  }
+}

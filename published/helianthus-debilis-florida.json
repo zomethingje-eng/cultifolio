@@ -1,0 +1,26 @@
+{
+  "id": "helianthus-debilis-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/beach-sunflower/",
+  "licence": null,
+  "rank": "species",
+  "about": "Helianthus debilis",
+  "on": [
+    "helianthus-debilis"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "Once established, little to no irrigation; with occasional irrigation, will spread quickly",
+    "mix": "Ideally sandy or well-drained soil; tolerates salts",
+    "feeding": "Not required, but one or two applications during the year encourage best growth, no more",
+    "sowing": "From seeds or cuttings; an annual in areas with freezing temperatures, but will generally reseed",
+    "wrong": "Over-irrigation can slow growth and cause decline; if over-watered, can get sunflower rust",
+    "tips": "In Florida, select the local subspecies: no west coast varieties on the east coast, or vice versa"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "iris-virginica-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/blue-flag-iris/",
+  "licence": null,
+  "rank": "species",
+  "about": "Iris virginica",
+  "on": [
+    "iris-virginica"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Partially shaded is best; tolerates full sun",
+    "water": "Grows in standing water; in normal garden soils, regular watering",
+    "mix": "Well-drained is best; will tolerate normal garden soils",
+    "flowering": "For a short period in the spring",
+    "sowing": "By division after it has finished flowering",
+    "tips": "Ideal for edges of ponds, streams or retention areas"
+  }
+}

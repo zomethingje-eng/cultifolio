@@ -1,0 +1,24 @@
+{
+  "id": "calendula-officinalis-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/calendula/",
+  "licence": null,
+  "rank": "species",
+  "about": "Calendula officinalis",
+  "on": [
+    "calendula-officinalis"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun or partial shade",
+    "temperature": "Reliable cool-season annual",
+    "mix": "Well-drained soil",
+    "sowing": "From seeds, as transplants can be difficult to find; self-sows",
+    "tips": "Space 12 to 18 inches apart; deadheading helps put out new flowers and can help prevent self-sowing"
+  }
+}

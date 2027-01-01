@@ -1,0 +1,25 @@
+{
+  "id": "euphorbia-milii-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/crown-of-thorns/",
+  "licence": null,
+  "rank": "species",
+  "about": "Euphorbia milii",
+  "on": [
+    "euphorbia-milii"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "spines and milky sap can cause skin irritation, take care when handling",
+    "light": "Full sun for best results",
+    "water": "As needed; good drought tolerance once established",
+    "temperature": "Protect from frost and freeze; in South Florida, can also be planted outdoors",
+    "sowing": "From tip cuttings",
+    "tips": "Good flowering container plant; tolerates salt spray"
+  }
+}

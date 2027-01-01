@@ -1,0 +1,24 @@
+{
+  "id": "bursera-grace-2011",
+  "author": "Ann Grace",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2011,
+  "url": "https://hscactus.org/resources/plants-of-the-month/bursera-fagaroides-2011/",
+  "licence": null,
+  "rank": "species",
+  "about": "Bursera fagaroides",
+  "on": [
+    "bursera-fagaroides"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "thrives with full sun in summer",
+    "water": "ample in summer, although it can tolerate prolonged drought",
+    "winter": "temperature in the 50s [F]; just enough light watering to keep the roots vital",
+    "temperature": "thrives with high temperatures in summer",
+    "tips": "can be pruned and trained into a bonsai"
+  }
+}

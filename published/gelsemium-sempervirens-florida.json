@@ -1,0 +1,27 @@
+{
+  "id": "gelsemium-sempervirens-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/carolina-jessamine/",
+  "licence": null,
+  "rank": "species",
+  "about": "Gelsemium sempervirens",
+  "on": [
+    "gelsemium-sempervirens"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "all parts are poisonous; sap can be a skin irritant for some individuals; nectar may be toxic to honeybees in large amounts",
+    "light": "Full sun for maximum flowering; will tolerate some shade",
+    "water": "Best if watered regularly; somewhat drought tolerant",
+    "temperature": "Tolerates frost",
+    "mix": "Best in a rich soil",
+    "feeding": "Can use a balanced fertilizer during the growing season; overfertilizing can reduce flowering",
+    "flowering": "Late winter to early spring",
+    "wrong": "If too dry, will drop some leaves, but usually bounces back once moisture returns"
+  }
+}

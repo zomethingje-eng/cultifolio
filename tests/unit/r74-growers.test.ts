@@ -74,6 +74,8 @@ const ALLOWED: Array<[string, RegExp]> = [
   // arch.ts does, and the search reads each group's words for its page ("carnivorous" was the saguaro)
   ['src/lib/browse/csv.ts', /Cactus or succulent; Bulb, tuber or caudex;/],
   ['src/lib/browse/habitat-filters.ts', /^(cactus|cacti|succulents?|cactus or succulent|cacti and succulents|bulbs?|caudex|caudiciforms?|bulb, tuber or caudex|bulbs, tubers and caudiciforms)$/],
+  // Round 464: a society's own name, as the source of published guides
+  ['src/lib/changes/rounds.ts', /the Henry Shaw Cactus and Succulent Society/],
   // Round 346: the storage organ list's row on /about/how names Howard et al.'s four classes (a fact of the source).
   ['src/routes/about/how/+page.svelte', /The storage organ of a monocot: bulb, corm, rhizome or tuber\./]
 ];

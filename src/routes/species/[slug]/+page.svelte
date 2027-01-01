@@ -7,7 +7,7 @@
   import { tileLines } from '$lib/browse/row-words';
   import RelRead from '$lib/ui/ref/RelRead.svelte';
   import { leadQ80 } from '$dossier/img-wanted';
-  import PublishedGuides from '$lib/published/PublishedGuides.svelte';
+  import '$lib/published/published.css'; // round 464: its HTML is the server's, so no script comes with it
   import FromGrowers from '$lib/growers/FromGrowers.svelte';
   import { settingWords, guidesCounted, lostAmong } from '$lib/growers/card';
   import { ownSynonyms, isAutonymName, namesAndParts, partShort, partsShown } from '$core/shown-names';
@@ -1182,7 +1182,7 @@
     <a href="#s-habitat" class:on={active === 's-habitat'} onclick={(e) => goTab(e, 's-habitat')}><span class="ixn">{recordedOnly ? 'Where it is recorded' : 'Where it grows wild'}</span>{#if facts.wild}<span class="ixf">{facts.wild}</span>{/if}</a>{#if data.ground}<a href="#s-ground" class:on={active === 's-ground'} onclick={(e) => goTab(e, 's-ground')}><span class="ixn">What it grows on</span>{#if data.ground.index}<span class="ixf">{data.ground.index}</span>{/if}</a>{/if}
     <a href="#{ix.cult}" class:on={active === 's-cultivation'} onclick={(e) => goTab(e, ix.cult)}><span class="ixn">Cultivation</span>{#if facts.growing}<span class="ixf">{facts.growing}</span>{/if}</a>
     {#if data.growers}<a href="#{ix.grow}" class:on={active === 's-growers'} onclick={(e) => goTab(e, ix.grow)}><span class="ixn">Growers' guides</span>{#if data.growers.cards?.length}<span class="ixf">{data.growers.cards.length}</span>{/if}</a>{/if}
-    {#if data.published}<a href="#s-published" class:on={active === 's-published'} onclick={(e) => goTab(e, 's-published')}><span class="ixn">Published guides</span><span class="ixf">{data.published.n}</span></a>{/if}
+    {#if data.published}<a href="#s-published" class:on={active === 's-published'} onclick={(e) => goTab(e, 's-published')}><span class="ixn">{data.published.name}</span><span class="ixf">{data.published.n || ''}</span></a>{/if}
     {#if photos.length}<a href="#s-photos" class:on={active === 's-photos' || active === 's-photos-open'} onclick={(e) => goTab(e, 's-photos')}><span class="ixn">{photos.length === 1 ? 'Photograph' : 'Photographs'}</span>{#if facts.photos}<span class="ixf">{facts.photos}</span>{/if}</a>{/if}
     {#if data.siblings.length || data.near.length || unchecked}<a href="#s-related" class:on={active === 's-related'} onclick={(e) => goTab(e, 's-related')}><span class="ixn">Related</span>{#if facts.related}<span class="ixf">{facts.related}</span>{/if}</a>{/if}
     <a href="#s-registers" class:on={active === 's-registers'} onclick={(e) => goTab(e, 's-registers')}><span class="ixn">Names &amp; registers</span>{#if facts.registers}<span class="ixf">{facts.registers}</span>{/if}</a>
@@ -1237,7 +1237,7 @@
     <span class="actsep" aria-hidden="true"></span>
     <a href="#s-cultivation" class:on={active === 's-cultivation'} onclick={(e) => goTab(e, 's-cultivation')}>Cultivation</a>
     {#if data.growers}<a href="#s-growers" class:on={active === 's-growers'} onclick={(e) => goTab(e, 's-growers')}>Growers' guides{#if data.growers.cards?.length}{' '}<span class="tabn">{data.growers.cards.length}</span>{/if}</a>{/if}
-    {#if data.published}<a href="#s-published" class:on={active === 's-published'} onclick={(e) => goTab(e, 's-published')}>Published guides <span class="tabn">{data.published.n}</span></a>{/if}
+    {#if data.published}<a href="#s-published" class:on={active === 's-published'} onclick={(e) => goTab(e, 's-published')}>{data.published.name}{#if data.published.n}{' '}<span class="tabn">{data.published.n}</span>{/if}</a>{/if}
     <span class="actsep" aria-hidden="true"></span>
     {#if photos.length}<a href="#s-photos" class:on={active === 's-photos' || active === 's-photos-open'} onclick={(e) => goTab(e, 's-photos')}>{photos.length === 1 ? 'Photograph' : 'Photographs'}</a>{/if}
     {#if data.siblings.length || data.near.length || unchecked}<a href="#s-related" class:on={active === 's-related'} onclick={(e) => goTab(e, 's-related')}>Related</a>{/if}
@@ -1594,10 +1594,12 @@
       {/if}
     </div>
   {/if}
-  {#if data.published}
+  {#if data.published?.n}
     <Fold row id="s-published" line={data.published.line}>{#snippet heading()}Published guides{/snippet}
-      <PublishedGuides html={data.published.html} />
+      {@html data.published.html}
     </Fold>
+  {:else if data.published}
+    {@html data.published.html}
   {/if}
   <!-- Round 161 (the look hand-off's 55 g): the reader's own notes, one dashed row under both kinds of guide, unlike a
        report's card on purpose: one is private, the other published. Kept on the device, in no count. -->
@@ -1801,7 +1803,7 @@
        eighty-seven, stage 2; the sources agent's lines), each linking IUCN's or Species+'s page by the ids the page's own
        Wikidata item gives. -->
   <div class="srclines conserve" id="conservation"><RiskLine risk={d.risk} iucnId={wdValue('P627')} redList={data.redList ?? null} html={data.redListHtml} /><CitesLine cites={d.cites} speciesPlusId={wdValue('P2040')} /></div>
-  <p class="small muted derived">Every figure here is derived from public data by a stated rule and names its source. Nothing about this species is written for its page by a person or by AI, apart from the marked, credited quotations{data.published ? ' and the rows of published guides' : ''}. <a class="help" href="/about/how#written">How&nbsp;→</a></p>
+  <p class="small muted derived">Every figure here is derived from public data by a stated rule and names its source. Nothing about this species is written for its page by a person or by AI, apart from the marked, credited quotations{data.published?.n ? ' and the rows of published guides' : ''}. <a class="help" href="/about/how#written">How&nbsp;→</a></p>
   <!-- Round 117 (SPECIES 22): the record in a reader's three parts, over "Where this page came from". -->
   <RecordParts {d} />
   <!-- Round 117 (SPECIES 22): how to cite this page, with its build's day and its fingerprint, and its data's address. -->

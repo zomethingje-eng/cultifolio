@@ -1,0 +1,27 @@
+{
+  "id": "scadoxus-multiflorus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/blood-lily/",
+  "licence": null,
+  "rank": "species",
+  "about": "Scadoxus multiflorus",
+  "on": [
+    "scadoxus-multiflorus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "contain various toxic alkaloids and can cause poisoning if consumed",
+    "light": "Only a couple hours of direct morning or evening sun; all-day sun will scorch",
+    "water": "If early summer is dry, may need water to encourage blooms",
+    "winter": "Bulbs go dormant and dry out; in North Florida, move containers to shelter",
+    "temperature": "Best above 45 degrees [F]; prone to frost and freeze damage",
+    "mix": "Moist but well-drained, with plenty of organic matter",
+    "feeding": "A little slow-release fertilizer or compost after a few years in one container",
+    "sowing": "Divide the bulb when dormant; replant with neck at the soil line"
+  }
+}

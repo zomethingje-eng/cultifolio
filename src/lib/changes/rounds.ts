@@ -117,6 +117,18 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 464,
+    date: '2027-01-01',
+    reader: 'Eighty-one more published guides, and a link from a species with none to the guides to its genus.',
+    lines: [
+      'The new guides come from the Henry Shaw Cactus and Succulent Society, the University of Florida and the Alpine Log of RHS Wisley.',
+      'Where a species has no published guide and its genus has one, its page says so and links to it.',
+      'A guide to a genus now stands on every species it names. A source that warns against growing or buying a plant has that said at the top of its card.',
+      'On the map for picking regions, two fingers zoom and move it. Zoomed in, one finger moves it, or the mouse.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 463,
     date: '2027-01-01',
     reader: 'Thirty more published guides, from a Missouri society and the University of Florida, and plain words on what Claude does with them.',

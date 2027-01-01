@@ -1,0 +1,27 @@
+{
+  "id": "mirabilis-jalapa-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/four-oclocks/",
+  "licence": null,
+  "rank": "species",
+  "about": "Mirabilis jalapa",
+  "on": [
+    "mirabilis-jalapa"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "reports of toxicity, keep out of reach from little hands and curious pets; handling roots may irritate skin, wear gloves when transplanting",
+    "light": "best in full sun",
+    "water": "drought-tolerant",
+    "winter": "in North and Central Florida, will die back",
+    "mix": "a range of soils, as long as well drained",
+    "flowering": "late spring, throughout the summer until fall",
+    "sowing": "division or seed",
+    "wrong": "can spread aggressively in the warmest regions of the state [Florida]"
+  }
+}

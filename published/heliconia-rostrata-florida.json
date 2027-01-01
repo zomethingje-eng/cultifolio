@@ -1,0 +1,30 @@
+{
+  "id": "heliconia-rostrata-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/heliconia/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Heliconia",
+  "on": [
+    "heliconia-rostrata",
+    "heliconia-bourgaeana",
+    "heliconia-caribaea",
+    "heliconia-nutans",
+    "heliconia-psittacorum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "partial sun or shade; some, like lobster claw, can tolerate full sun",
+    "water": "only a little drought tolerant",
+    "temperature": "best suited for Zones 10B-11; in Central Florida, needs frost protection and may die back in cold weather",
+    "mix": "fertile, moist soil; if sandy, till in some compost before planting",
+    "feeding": "regular during the growing season",
+    "sowing": "divide and plant the rhizomes in large sections",
+    "wrong": "some spread aggressively into nearby beds; root barriers can contain the rhizomes"
+  }
+}

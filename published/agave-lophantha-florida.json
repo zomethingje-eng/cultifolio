@@ -1,0 +1,26 @@
+{
+  "id": "agave-lophantha-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/agave-lophantha/",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave lophantha",
+  "on": [
+    "agave-lophantha"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Thrives in direct sunlight, but will tolerate partial shade",
+    "water": "Only when the soil completely dries out",
+    "temperature": "Adapted to very hot weather; can tolerate temperatures as low as 11 degrees F",
+    "mix": "Well-draining soil; prefers a sandy cactus soil mix",
+    "feeding": "Grows well without fertilizer, but can be fed a slow release one",
+    "wrong": "Susceptible to root rot due to overwatering; each plant only flowers once, then dies, leaving pups around the base",
+    "tips": "Thorns very sharp, to be avoided when tending to it"
+  }
+}

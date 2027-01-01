@@ -15,6 +15,28 @@ export const WORLD: Frame = { x: -180, y: -84, w: 360, h: 150 };
 export const viewBoxOf = (f: Frame) => `${r1(f.x)} ${r1(f.y)} ${r1(f.w)} ${r1(f.h)}`;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
+/** A frame of the map's 12:5 no wider than the world, no narrower than twelve degrees, and within the world. */
+export function clampFrame(f: Frame): Frame {
+  const w = Math.min(WORLD.w, Math.max(12, f.w)), h = (w * WORLD.h) / WORLD.w;
+  return { w, h, x: Math.min(Math.max(f.x, WORLD.x), WORLD.x + WORLD.w - w), y: Math.min(Math.max(f.y, WORLD.y), WORLD.y + WORLD.h - h) };
+}
+/** Where the fingers are: the point between them, and how far apart (1 for a single one). */
+export interface Hold { x: number; y: number; d: number }
+/** The fingers on a map: one is its own point, two are the point between them. */
+export const holdOf = (p: ReadonlyArray<{ x: number; y: number }>): Hold =>
+  p.length > 1 ? { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2, d: Math.max(1, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)) } : { x: p[0].x, y: p[0].y, d: 1 };
+/**
+ * The frame after the fingers move from `a` to `b` on a map that showed `f` in `box` (its place on the screen): the spot that
+ * was between them stays between them, and the map grows as they part (round 464).
+ */
+export function movedFrame(f: Frame, box: { left: number; top: number; width: number; height: number }, a: Hold, b: Hold): Frame {
+  const mx = box.left + box.width / 2, my = box.top + box.height / 2;
+  const unit = (g: Frame) => Math.max(g.w / box.width, g.h / box.height); // the map is drawn whole in its box (`meet`)
+  const u = unit(f), px = f.x + f.w / 2 + (a.x - mx) * u, py = f.y + f.h / 2 + (a.y - my) * u;
+  const w = Math.min(WORLD.w, Math.max(12, (f.w * a.d) / b.d)), h = (w * WORLD.h) / WORLD.w, v = unit({ x: 0, y: 0, w, h });
+  return clampFrame({ w, h, x: px - (b.x - mx) * v - w / 2, y: py - (b.y - my) * v - h / 2 });
+}
+
 /**
  * The frame that holds every point given (longitude, latitude), padded by eight degrees and widened to the map's 12:5,
  * within the world's; the world where there is no point or the points span more than most of it. A results map fits all

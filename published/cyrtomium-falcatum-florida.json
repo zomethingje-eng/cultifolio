@@ -1,0 +1,26 @@
+{
+  "id": "cyrtomium-falcatum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/holly-fern/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cyrtomium falcatum",
+  "on": [
+    "cyrtomium-falcatum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "partial to full shade",
+    "water": "regular schedule for the first season; drought-resistant",
+    "winter": "colder temperatures cause loss of fronds; damaged ones can be cut back in February",
+    "temperature": "outdoors in USDA zones 6-11",
+    "mix": "loose, fertile, moist soil; any good quality, well-drained potting media",
+    "feeding": "can be in late winter, with a general all-purpose garden fertilizer",
+    "tips": "room for about two feet tall and three feet wide; repot as needed"
+  }
+}

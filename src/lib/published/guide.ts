@@ -49,6 +49,8 @@ export interface PublishedGuide {
   note?: string;
   /** What it covers, where its page says so. */
   covers?: string;
+  /** One of the crops a species is grown as, where the page is about that one alone: "broccoli", beside its source and its year. */
+  crop?: string;
   /** Written about one species, or about a genus. */
   rank: 'species' | 'genus';
   /** That species' or genus's name, as the page writes it. */
@@ -64,6 +66,8 @@ export interface PublishedGuide {
   hemisphere: 'north' | 'south';
   /** The day the page was read, YYYY-MM-DD. */
   read: string;
+  /** The row that stands straight after "Poisonous": the source's own warning against growing or buying the plant (reply 161). */
+  first?: RowKey;
   rows: Partial<Record<RowKey, string>>;
   /** An open-licence page's own words, shown under "Read the original". */
   original?: string;
@@ -71,7 +75,7 @@ export interface PublishedGuide {
   oldProducts?: boolean;
 }
 
-const FIELDS = new Set(['id', 'author', 'source', 'at', 'year', 'url', 'licence', 'note', 'covers', 'rank', 'about', 'on', 'unnamed', 'for', 'from', 'hemisphere', 'read', 'rows', 'original', 'oldProducts']);
+const FIELDS = new Set(['id', 'author', 'source', 'at', 'year', 'url', 'licence', 'note', 'covers', 'crop', 'rank', 'about', 'on', 'unnamed', 'for', 'from', 'hemisphere', 'read', 'first', 'rows', 'original', 'oldProducts']);
 /** A row is a few words, and a card never enough of them to stand in for its page. A page that is not openly licensed gives seven rows at most,
  * about eighty words and two phrases to a row, "Poisonous" left out of all three (reply 159). */
 export const ROW_WORDS = 24, CARD_WORDS = 110, CLOSED = { rows: 7, words: 85, phrases: 2 } as const;
@@ -92,6 +96,7 @@ export function faults(id: string, x: unknown): string[] {
   if (g.licence !== null && !Object.hasOwn(OPEN_LICENCES, g.licence)) bad('licence is an open one the site shows, or null');
   if (g.original && !g.licence) bad('a page with no open licence is never shown in full');
   if (g.rank !== 'species' && g.rank !== 'genus') bad('rank is species or genus');
+  if (g.crop !== undefined && !/^[A-Za-z][a-z' -]{2,30}$/.test(g.crop)) bad('crop is a crop\'s name');
   if (!Array.isArray(g.on) || (!g.on.length && g.rank !== 'genus') || g.on.some((s) => !/^[a-z0-9-]+$/.test(s))) bad('on names no page');
   if (g.unnamed && (g.rank !== 'genus' || g.unnamed.some((s) => !g.on.includes(s)))) bad('unnamed is of pages a guide to a genus stands on');
   if (!g.for?.trim() === !g.from?.trim()) bad('it says where it was written for, or where its source is: one of the two');
@@ -99,6 +104,7 @@ export function faults(id: string, x: unknown): string[] {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(g.read ?? '') || Number.isNaN(Date.parse(g.read))) bad('read is not a day');
   const rows = Object.entries(g.rows ?? {});
   if (!rows.length) bad('no row');
+  if (g.first && !g.rows?.[g.first]) bad('first is a row it has not');
   for (const [k, v] of rows) {
     if (!ROWS.some((r) => r.k === k)) bad(`${k} is not a row`);
     else if (typeof v !== 'string' || !v.trim()) bad(`${k} is empty`);
@@ -120,7 +126,10 @@ export function faults(id: string, x: unknown): string[] {
 export const inOrder = (list: readonly PublishedGuide[]): PublishedGuide[] =>
   [...list].sort((a, b) => (a.rank === b.rank ? 0 : a.rank === 'species' ? -1 : 1) || (b.year ?? 0) - (a.year ?? 0) || (a.id < b.id ? -1 : 1));
 
-export const rowsOf = (g: PublishedGuide): Array<{ k: RowKey; label: string; text: string }> => ROWS.flatMap((r) => (g.rows[r.k] ? [{ ...r, text: g.rows[r.k]! }] : []));
+export const rowsOf = (g: PublishedGuide): Array<{ k: RowKey; label: string; text: string }> => {
+  const at = (k: RowKey) => (k === 'poison' ? 0 : k === g.first ? 1 : 2);
+  return ROWS.flatMap((r) => (g.rows[r.k] ? [{ ...r, text: g.rows[r.k]! }] : [])).sort((a, b) => at(a.k) - at(b.k));
+};
 export const yearOf = (g: PublishedGuide): string => (g.year == null ? 'No date given' : String(g.year));
 /** What a closed guide says under its head, each on a line of its own and never cut: its mix, then its water, where it gives one. */
 export interface Brief { label: string; text: string }
@@ -139,8 +148,8 @@ export function aboutWords(g: PublishedGuide, on: On): [string, string] | null {
   return ['Written about the genus ', `${moved ? ', where this plant was filed before' : unnamed ? '' : ', not this species alone'}.${unnamed ? ' It does not name this species.' : ''}`];
 }
 
-/** The name its page gives a plant that stands here under another: an older name, or one Kew files elsewhere (the reviewer's reply 158); null where they agree. */
-export const listedAs = (g: PublishedGuide): string | null => (g.rank === 'species' && !g.on.includes(g.about.toLowerCase().replace(/[^a-z]+/g, '-')) ? g.about : null);
+/** The name its page gives a plant that stands here under another: an older name, or one Kew files elsewhere (the reviewer's reply 158); null where they agree, or where its head names the crop. */
+export const listedAs = (g: PublishedGuide): string | null => (g.rank === 'species' && !g.crop && !g.on.includes(g.about.toLowerCase().replace(/[^a-z]+/g, '-')) ? g.about : null);
 
 /** Where a card's advice belongs: "Written for Florida.", or "A source in St. Louis, Missouri." where its page does not say. */
 export const whereOf = (g: PublishedGuide): string => (g.for ? `Written for ${g.for}.` : `A source in ${g.from}.`);

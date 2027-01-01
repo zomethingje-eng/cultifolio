@@ -1,0 +1,24 @@
+{
+  "id": "eschscholzia-californica-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/california-poppy/",
+  "licence": null,
+  "rank": "species",
+  "about": "Eschscholzia californica",
+  "on": [
+    "eschscholzia-californica"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "Fairly drought-tolerant, but best with weekly waterings",
+    "temperature": "May be damaged by severe freezes, but usually grows back from buds",
+    "sowing": "Seeds in the fall for spring blooms; directly in the ground, or in small pots",
+    "wrong": "Aphids may feed on tender new shoots",
+    "tips": "Choose varieties suited for your area; may need an occasional light trimming"
+  }
+}

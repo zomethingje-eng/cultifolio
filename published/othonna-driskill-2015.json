@@ -8,7 +8,13 @@
   "licence": null,
   "rank": "genus",
   "about": "Othonna",
-  "on": [],
+  "on": [
+    "othonna-cacalioides",
+    "othonna-euphorbioides",
+    "othonna-herrei",
+    "othonna-quercifolia",
+    "othonna-retrofracta"
+  ],
   "from": "St. Louis, Missouri",
   "hemisphere": "north",
   "read": "2027-01-01",

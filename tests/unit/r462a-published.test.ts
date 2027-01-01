@@ -13,9 +13,9 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
-import { aboutWords, briefOf, faults, inOrder, rowsOf, sectionLine, ROWS, type PublishedGuide } from '$lib/published/guide';
-import { publishedHtml } from '$lib/published/html';
-import { publishedFor, publishedOfGenus, rowFor } from '$lib/server/published';
+import { aboutWords, briefOf, faults, inOrder, listedAs, rowsOf, sectionLine, ROWS, type PublishedGuide } from '$lib/published/guide';
+import { pointerHtml, publishedHtml } from '$lib/published/html';
+import { genusPointer, publishedFor, publishedOfGenus, rowFor } from '$lib/server/published';
 import { GROWERS_SITES } from '$lib/ui/ref/growers-sites';
 import { mount, stopMounting, type Mounted } from './helpers/mount';
 
@@ -83,6 +83,31 @@ describe('the cards', () => {
     expect(rowFor('welwitschia-mirabilis')).toMatchObject({ label: 'Light', source: 'UC Davis Botanical Conservatory', year: '2025' });
     expect(rowFor('adenium-obesum')?.label).toBe('Light');
     expect(rowFor('no-such-plant')).toBeNull();
+  });
+  it('2g. a species with no guide of its own points to its genus\'s, the genus Kew files it in now; no guide, and none counted (round 464)', () => {
+    const one = genusPointer('Othonna', 81)!;
+    expect(one).toMatchObject({ n: 0, line: null, name: 'Published guides · genus' });
+    expect(one.html.replace(/<[^>]+>/g, '')).toBe('Published guidesNo published guide to this species yet. There is one to its genus, Othonna ›Written for the whole genus, so not all of it may suit this plant.');
+    expect(one.html).toContain('href="/genus/othonna#s-published"');
+    expect(pointerHtml('Othonna', 3)).toContain('There are 3 to its genus');
+    expect(genusPointer('Crassothonna', 9)).toBeNull(); // moved there from Othonna
+    expect(genusPointer('Othonna', 1)).toBeNull(); // a genus of one opens its species, not a page of its own
+    for (const s of ['othonna-euphorbioides', 'othonna-herrei', 'massonia-depressa', 'daubenya-aurea']) expect(publishedFor(s, s.split('-')[0]), s).not.toBeNull();
+  });
+  it('2h. a source\'s own warning against the plant stands straight after "Poisonous", and is no example for the front page (round 464)', () => {
+    const w = g({ rows: { poison: 'the sap', light: 'l', water: 'w', wrong: 'invasive' }, first: 'wrong' });
+    expect(faults('a', w)).toEqual([]);
+    expect(rowsOf(w).map((r) => r.k)).toEqual(['poison', 'wrong', 'light', 'water']);
+    expect(faults('a', g({ first: 'tips' }))).toEqual(['a: first is a row it has not']);
+    expect(rowFor('mammillaria-bertholdii')?.label).toBe('Water');
+  });
+  it('2i. one crop of a species says which, between its source and its year (round 464)', () => {
+    const b = g({ crop: 'broccoli' });
+    expect(faults('a', b)).toEqual([]);
+    expect(faults('a', g({ crop: '<b>' })).join()).toMatch(/crop is/);
+    expect(listedAs(g({ crop: 'carrots', about: 'Carrots' }))).toBeNull();
+    expect(listedAs(g({ about: 'Carrots' }))).toBe('Carrots');
+    expect(publishedHtml([b], { genus: 'Aloe', slug: 'aloe-ferox' }).match(/<h3.*?<\/h3>/)![0].replace(/<[^>]+>/g, '')).toMatch(/ · broccoli · 2020$/);
   });
   it('3. in order', () => {
     const list = [g({ id: 'g1', rank: 'genus', year: 2024 }), g({ id: 'none', year: null }), g({ id: 'old', year: 2004 }), g({ id: 'new', year: 2019 }), g({ id: 'g2', rank: 'genus', year: 2025 })];

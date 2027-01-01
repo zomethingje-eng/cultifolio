@@ -1,0 +1,26 @@
+{
+  "id": "liatris-spicata-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/liatris/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Liatris",
+  "on": [
+    "liatris-spicata"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best in full sun; shade and poorer soils possible, but it will be short-lived",
+    "water": "regular watering helps it establish; fairly drought tolerant once established",
+    "temperature": "zones 8 to 10B",
+    "mix": "well-drained soils",
+    "sowing": "can sow seeds directly into the soil",
+    "wrong": "can rot if the soil is too moist; sometimes leaf spots, rusts, powdery mildew",
+    "tips": "12 to 15 inches apart, in a mass; can be planted in spring, once possibility of frost has passed"
+  }
+}

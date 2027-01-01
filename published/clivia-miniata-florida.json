@@ -1,0 +1,26 @@
+{
+  "id": "clivia-miniata-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/clivia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Clivia miniata",
+  "on": [
+    "clivia-miniata"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "contains various toxic alkaloids and can cause poisoning if consumed",
+    "light": "Filtered bright light; will scorch in direct sunlight",
+    "winter": "To bloom, a cool, shady spot, allowed to dry out",
+    "mix": "In a pot, coarse and well-drained; orchid mixes are ideal",
+    "flowering": "Takes a few years to bloom",
+    "sowing": "Produces many seeds, easy to propagate",
+    "wrong": "Planted in soil, roots will rot, as they need to be exposed to the air"
+  }
+}

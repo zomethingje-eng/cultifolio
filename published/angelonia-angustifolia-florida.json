@@ -1,0 +1,26 @@
+{
+  "id": "angelonia-angustifolia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/angelonia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Angelonia angustifolia",
+  "on": [
+    "angelonia-angustifolia"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "Once established, can be quite drought-tolerant, especially in rich, organic soil with mulch",
+    "temperature": "Typically perennial in Florida, unless exposed to a cold winter",
+    "mix": "Moist, well-drained soil",
+    "feeding": "Light, monthly application of 10-5-10 or similar; overfertilizing gives more leaves and less flowers",
+    "wrong": "Often problem-free, but can sometimes develop powdery mildew or aphids",
+    "tips": "Plant in late spring"
+  }
+}

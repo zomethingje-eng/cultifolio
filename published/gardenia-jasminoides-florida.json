@@ -1,0 +1,25 @@
+{
+  "id": "gardenia-jasminoides-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/gardenias/",
+  "licence": null,
+  "rank": "species",
+  "about": "Gardenia jasminoides",
+  "on": [
+    "gardenia-jasminoides"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or partial shade",
+    "water": "regularly, for ideal flower production",
+    "mix": "well-drained, rich soil, pH between 5.0 and 6.5; above 7.0, consider another plant or a container",
+    "feeding": "two or three times a year; normally around February and October in South Florida, March and September in North Florida",
+    "wrong": "mealybugs, aphids, scales and whiteflies; root-knot nematodes can also be a problem",
+    "tips": "enough space for good air circulation; prune only after flowering has stopped, and before October"
+  }
+}

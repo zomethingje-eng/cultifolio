@@ -1,0 +1,26 @@
+{
+  "id": "trachelospermum-asiaticum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/asiatic-jasmine/",
+  "licence": null,
+  "rank": "species",
+  "about": "Trachelospermum asiaticum",
+  "on": [
+    "trachelospermum-asiaticum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Dense shade or full sun",
+    "water": "Needs little; with regular rainfall, extra irrigation rarely needed",
+    "temperature": "Can handle cold as well as very hot temperatures",
+    "mix": "Tolerates many soils, but prefers moist, well-draining soil when first planted",
+    "sowing": "By cuttings; dense stands can be cut like sod and moved",
+    "wrong": "Too much water, sun or fertilizer can make it aggressive; doesn't withstand foot traffic well",
+    "tips": "Plant one and a half feet apart; mow and prune once a year in the spring"
+  }
+}
