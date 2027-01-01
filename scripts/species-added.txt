@@ -29864,3 +29864,1003 @@
 3118839	Pectis angustifolia	Torr.	Asteraceae	open 54 of 2026-09-27, counts of 2026-11-22, as 122601 Pectis angustifolia; queued, added 2026-12-31	5405568
 408530	Dichanthelium microcarpon	(Muhl. ex Elliott) Mohlenbr.	Poaceae	open 53 of 2026-09-27, counts of 2026-11-22, as 1257397 Dichanthelium microcarpon; queued, added 2026-12-31	4134042
 2768724	Dimorphocarpa candicans	(Raf.) Rollins	Brassicaceae	open 53 of 2026-09-27, counts of 2026-11-22, as 161922 Dimorphocarpa candicans; queued, added 2026-12-31	3047649
+2792516	Eriastrum virgatum	(Benth.) H.Mason	Polemoniaceae	open 53 of 2026-09-27, counts of 2026-11-22, as 58964 Eriastrum virgatum; queued, added 2027-01-01	2927810
+265809	Scleria verticillata	Muhl. ex Willd.	Cyperaceae	open 53 of 2026-09-27, counts of 2026-11-22, as 145496 Scleria verticillata; queued, added 2027-01-01	2712490
+3309331	Trichostema microphyllum	K.S.McClell.	Lamiaceae	open 53 of 2026-09-27, counts of 2026-11-22, as 1483647 Trichostema microphyllum; queued, added 2027-01-01	12237711
+2660079	Astragalus inyoensis	E.Sheld.	Fabaceae	open 52 of 2026-09-27, counts of 2026-11-22, as 75651 Astragalus inyoensis; queued, added 2027-01-01	5345619
+3105923	Erigeron petrophilus	Greene	Asteraceae	open 52 of 2026-09-27, counts of 2026-11-22, as 76935 Erigeron petrophilus; queued, added 2027-01-01	3147417
+78206	Euphorbia acuta	Engelm.	Euphorbiaceae	open 52 of 2026-09-27, counts of 2026-11-22, as 509570 Euphorbia acuta; queued, added 2027-01-01	3068056
+3010894	Euploca torreyi	(I.M.Johnst.) Halse & Feuillet	Boraginaceae	open 52 of 2026-09-27, counts of 2026-11-22, as 769890 Euploca torreyi; queued, added 2027-01-01	8833563
+418657	Hesperochloa kingii	(S.Watson) Rydb.	Poaceae	open 52 of 2026-09-27, counts of 2026-11-22, as 77137 Festuca kingii; queued, added 2027-01-01	-
+3216946	Huperzia continentalis	Testo, A.Haines & A.V.Gilman	Lycopodiaceae	open 52 of 2026-09-27, counts of 2026-11-22, as 531603 Huperzia continentalis; queued, added 2027-01-01	9321183
+2495096	Linanthus filiformis	(Parry ex A.Gray) J.M.Porter & L.A.Johnson	Polemoniaceae	open 52 of 2026-09-27, counts of 2026-11-22, as 77767 Linanthus filiformis; queued, added 2027-01-01	4057334
+352717	Lobelia brevifolia	Nutt. ex A.DC.	Campanulaceae	open 52 of 2026-09-27, counts of 2026-11-22, as 224050 Lobelia brevifolia; queued, added 2027-01-01	5408438
+2375357	Mentzelia humilis	(Urb. & Gilg) J.Darl.	Loasaceae	open 52 of 2026-09-27, counts of 2026-11-22, as 148945 Mentzelia humilis; queued, added 2027-01-01	5331423
+2375352	Mentzelia torreyi	A.Gray	Loasaceae	open 52 of 2026-09-27, counts of 2026-11-22, as 78012 Mentzelia torreyi; queued, added 2027-01-01	5331498
+2915015	Streptanthus cooperi	(S.Watson) Al-Shehbaz	Brassicaceae	open 52 of 2026-09-27, counts of 2026-11-22, as 76160 Caulanthus cooperi; queued, added 2027-01-01	10930170
+2658507	Astragalus collinus	(Hook.) Douglas ex G.Don	Fabaceae	open 51 of 2026-09-27, counts of 2026-11-22, as 158861 Astragalus collinus; queued, added 2027-01-01	5343827
+2705147	Castilleja mendocinensis	(Eastw.) Pennell	Orobanchaceae	open 51 of 2026-09-27, counts of 2026-11-22, as 76147 Castilleja mendocinensis; queued, added 2027-01-01	3170584
+2705174	Castilleja nelsonii	Eastw.	Orobanchaceae	open 51 of 2026-09-27, counts of 2026-11-22, as 622913 Castilleja nelsonii; queued, added 2027-01-01	3736395
+2714866	Chamaecrista flexuosa	(L.) Greene	Fabaceae	open 51 of 2026-09-27, counts of 2026-11-22, as 84194 Chamaecrista flexuosa; queued, added 2027-01-01	2950652
+2734016	Condalia spathulata	A.Gray	Rhamnaceae	open 51 of 2026-09-27, counts of 2026-11-22, as 160824 Condalia spathulata; queued, added 2027-01-01	5372435
+2737464	Cordylanthus wrightii	A.Gray	Orobanchaceae	open 51 of 2026-09-27, counts of 2026-11-22, as 149010 Cordylanthus wrightii; queued, added 2027-01-01	5414592
+2792505	Eriastrum pluriflorum	(A.Heller) H.Mason	Polemoniaceae	open 51 of 2026-09-27, counts of 2026-11-22, as 58239 Eriastrum pluriflorum; queued, added 2027-01-01	2927823
+2343864	Lomatium hooveri	(Mathias & Constance) Constance & B.Ertter	Apiaceae	open 51 of 2026-09-27, counts of 2026-11-22, as 77811 Lomatium hooveri; queued, added 2027-01-01	3034342
+2380918	Nerisyrenia linearifolia	(S.Watson) Greene	Brassicaceae	open 51 of 2026-09-27, counts of 2026-11-22, as 165693 Nerisyrenia linearifolia; queued, added 2027-01-01	3047261
+2542950	Pedicularis langsdorffii	Fisch. ex Steven	Orobanchaceae	open 51 of 2026-09-27, counts of 2026-11-22, as 500959 Pedicularis langsdorffii; queued, added 2027-01-01	6440507
+3063674	Stephanomeria parryi	A.Gray	Asteraceae	open 51 of 2026-09-27, counts of 2026-11-22, as 79217 Stephanomeria parryi; queued, added 2027-01-01	3141089
+2625047	Agalinis filifolia	(Nutt.) Raf.	Orobanchaceae	open 50 of 2026-09-27, counts of 2026-11-22, as 158055 Agalinis filifolia; queued, added 2027-01-01	3171278
+2658582	Astragalus convallarius	Greene	Fabaceae	open 50 of 2026-09-27, counts of 2026-11-22, as 158867 Astragalus convallarius; queued, added 2027-01-01	5343968
+226413	Carex exilis	Dewey	Cyperaceae	open 50 of 2026-09-27, counts of 2026-11-22, as 159947 Carex exilis; queued, added 2027-01-01	2727176
+3042811	Cirsium wheeleri	(A.Gray) Petr.	Asteraceae	open 50 of 2026-09-27, counts of 2026-11-22, as 160641 Cirsium wheeleri; queued, added 2027-01-01	3112670
+2761925	Desmanthus cooleyi	(Eaton) Trel. ex Branner & Coville	Fabaceae	open 50 of 2026-09-27, counts of 2026-11-22, as 161707 Desmanthus cooleyi; queued, added 2027-01-01	7400438
+81892	Euphorbia revoluta	Engelm.	Euphorbiaceae	open 50 of 2026-09-27, counts of 2026-11-22, as 282349 Euphorbia revoluta; queued, added 2027-01-01	3068050
+245947	Fimbristylis spadicea	(L.) Vahl	Cyperaceae	open 50 of 2026-09-27, counts of 2026-11-22, as 290627 Fimbristylis spadicea + 162981 Fimbristylis castanea; queued, added 2027-01-01	2708229
+515104	Hypericum brachyphyllum	(Spach) Steud.	Hypericaceae	open 50 of 2026-09-27, counts of 2026-11-22, as 635321 Hypericum brachyphyllum; queued, added 2027-01-01	3189529
+3316154	Lomatium fimbriatum	(W.L.Theob.) Botello & J.F.Sm.	Apiaceae	open 50 of 2026-09-27, counts of 2026-11-22, as 1624193 Lomatium fimbriatum; queued, added 2027-01-01	-
+3063767	Malacothrix sonchoides	(Nutt.) Torr. & A.Gray	Asteraceae	open 50 of 2026-09-27, counts of 2026-11-22, as 77942 Malacothrix sonchoides; queued, added 2027-01-01	5387225
+2393343	Oreocarya hoffmannii	(I.M.Johnst.) Abrams	Boraginaceae	open 50 of 2026-09-27, counts of 2026-11-22, as 770857 Oreocarya hoffmannii; queued, added 2027-01-01	2926318
+2530481	Phacelia procera	A.Gray	Boraginaceae	open 50 of 2026-09-27, counts of 2026-11-22, as 78518 Phacelia procera; queued, added 2027-01-01	2928182
+2553867	Phoradendron hawksworthii	Wiens	Santalaceae	open 50 of 2026-09-27, counts of 2026-11-22, as 166731 Phoradendron hawksworthii; queued, added 2027-01-01	2889908
+2573504	Polygonum shastense	W.H.Brewer ex A.Gray	Polygonaceae	open 50 of 2026-09-27, counts of 2026-11-22, as 78691 Polygonum shastense; queued, added 2027-01-01	8395815
+2470128	Zornia bracteata	J.F.Gmel.	Fabaceae	open 50 of 2026-09-27, counts of 2026-11-22, as 170447 Zornia bracteata; queued, added 2027-01-01	5355285
+2695083	Camissonia pusilla	P.H.Raven	Onagraceae	open 49 of 2026-09-27, counts of 2026-11-22, as 58442 Camissonia pusilla; queued, added 2027-01-01	3189038
+2705311	Castilleja rupicola	Piper ex Fernald	Orobanchaceae	open 49 of 2026-09-27, counts of 2026-11-22, as 146931 Castilleja rupicola; queued, added 2027-01-01	3170725
+2750695	Cymopterus globosus	(S.Watson) S.Watson	Apiaceae	open 49 of 2026-09-27, counts of 2026-11-22, as 76574 Cymopterus globosus; queued, added 2027-01-01	3034487
+2345951	Lespedeza angustifolia	(Pursh) Elliott	Fabaceae	open 49 of 2026-09-27, counts of 2026-11-22, as 164565 Lespedeza angustifolia; queued, added 2027-01-01	2955689
+2494750	Linanthus inyoensis	(I.M.Johnst.) J.M.Porter & L.A.Johnson	Polemoniaceae	open 49 of 2026-09-27, counts of 2026-11-22, as 77768 Linanthus inyoensis; queued, added 2027-01-01	4057196
+2530141	Phacelia arizonica	A.Gray	Boraginaceae	open 49 of 2026-09-27, counts of 2026-11-22, as 166556 Phacelia arizonica; queued, added 2027-01-01	2928124
+2918862	Salix barclayi	Andersson	Salicaceae	open 49 of 2026-09-27, counts of 2026-11-22, as 168319 Salix barclayi; queued, added 2027-01-01	5372597
+224343	Carex alascana	Boeckeler	Cyperaceae	open 48 of 2026-09-27, counts of 2026-11-22, as 1459725 Carex alascana; queued, added 2027-01-01	2724405
+2756239	Dalea lanata	Spreng.	Fabaceae	open 48 of 2026-09-27, counts of 2026-11-22, as 122566 Dalea lanata; queued, added 2027-01-01	5353261
+3126411	Deinandra conjugens	(D.D.Keck) B.G.Baldwin	Asteraceae	open 48 of 2026-09-27, counts of 2026-11-22, as 58821 Deinandra conjugens; queued, added 2027-01-01	3106618
+2607077	Eriastrum signatum	D.Gowen	Polemoniaceae	open 48 of 2026-09-27, counts of 2026-11-22, as 76873 Eriastrum signatum; queued, added 2027-01-01	4055980
+3001002	Erythranthe arenaria	(A.L.Grant) G.L.Nesom	Phrymaceae	open 48 of 2026-09-27, counts of 2026-11-22, as 771846 Erythranthe arenaria; queued, added 2027-01-01	7835258
+2954198	Potentilla clevelandii	Greene	Rosaceae	open 48 of 2026-09-27, counts of 2026-11-22, as 77434 Horkelia clevelandii; queued, added 2027-01-01	5365550
+3309036	Senega scoparioides	(Chodat) J.F.B.Pastore & J.R.Abbott	Polygalaceae	open 48 of 2026-09-27, counts of 2026-11-22, as 1569126 Senega scoparioides; queued, added 2027-01-01	-
+500810	Asclepias connivens	Baldwin ex Elliott	Apocynaceae	open 47 of 2026-09-27, counts of 2026-11-22, as 158735 Asclepias connivens; queued, added 2027-01-01	7947055
+2661742	Astragalus panamintensis	E.Sheld. ex Coult.	Fabaceae	open 47 of 2026-09-27, counts of 2026-11-22, as 75673 Astragalus panamintensis; queued, added 2027-01-01	7733465
+222591	Bulbostylis warei	(Torr.) C.B.Clarke	Cyperaceae	open 47 of 2026-09-27, counts of 2026-11-22, as 159599 Bulbostylis warei; queued, added 2027-01-01	5292204
+2725169	Claytonia multiscapa	Rydb.	Montiaceae	open 47 of 2026-09-27, counts of 2026-11-22, as 160671 Claytonia multiscapa; queued, added 2027-01-01	7125671
+2725255	Claytonia saxosa	Brandegee	Montiaceae	open 47 of 2026-09-27, counts of 2026-11-22, as 76390 Claytonia saxosa; queued, added 2027-01-01	3084766
+2737441	Cordylanthus ramosus	Nutt. ex Benth.	Orobanchaceae	open 47 of 2026-09-27, counts of 2026-11-22, as 76443 Cordylanthus ramosus; queued, added 2027-01-01	5414575
+2804421	Euphrasia salisburgensis	Funck ex Hoppe	Orobanchaceae	open 47 of 2026-09-27, counts of 2026-11-22, as 162866 Euphrasia salisburgensis; queued, added 2027-01-01	7591079
+2818412	Gaylussacia nana	(A.Gray) Small	Ericaceae	open 47 of 2026-09-27, counts of 2026-11-22, as 48351 Gaylussacia nana; queued, added 2027-01-01	2882734
+2957305	Potentilla saxosa	Lemmon & S.A.Lemmon ex Greene	Rosaceae	open 47 of 2026-09-27, counts of 2026-11-22, as 77535 Ivesia saxosa; queued, added 2027-01-01	5370099
+261849	Rhynchospora grayi	Kunth	Cyperaceae	open 47 of 2026-09-27, counts of 2026-11-22, as 167872 Rhynchospora grayi; queued, added 2027-01-01	2721745
+2443721	Tephrosia vicioides	Schltdl.	Fabaceae	open 47 of 2026-09-27, counts of 2026-11-22, as 290468 Tephrosia vicioides; queued, added 2027-01-01	5341969
+208497	Trichostema setaceum	Houtt.	Lamiaceae	open 47 of 2026-09-27, counts of 2026-11-22, as 169936 Trichostema setaceum; queued, added 2027-01-01	2926662
+272546	Xyris brevifolia	Michx.	Xyridaceae	open 47 of 2026-09-27, counts of 2026-11-22, as 132683 Xyris brevifolia; queued, added 2027-01-01	2692699
+236492	Cyperus engelmannii	Steud.	Cyperaceae	open 46 of 2026-09-27, counts of 2026-11-22, as 1280793 Cyperus engelmannii; queued, added 2027-01-01	-
+416218	Festuca paradoxa	Desv.	Poaceae	open 46 of 2026-09-27, counts of 2026-11-22, as 162959 Festuca paradoxa; queued, added 2027-01-01	2704984
+2348199	Lupinus kuschei	Eastw.	Fabaceae	open 46 of 2026-09-27, counts of 2026-11-22, as 164905 Lupinus kuschei; queued, added 2027-01-01	2963791
+2559916	Parnassia parviflora	DC.	Celastraceae	open 46 of 2026-09-27, counts of 2026-11-22, as 78353 Parnassia parviflora; queued, added 2027-01-01	6418648
+2475035	Streptanthus glaucus	(S.Watson) Jeps.	Brassicaceae	open 46 of 2026-09-27, counts of 2026-11-22, as 76162 Caulanthus glaucus; queued, added 2027-01-01	3042051
+224716	Carex atlantica	L.H.Bailey	Cyperaceae	open 45 of 2026-09-27, counts of 2026-11-22, as 159878 Carex atlantica; queued, added 2027-01-01	2726854
+231235	Carex striata	Michx.	Cyperaceae	open 45 of 2026-09-27, counts of 2026-11-22, as 160112 Carex striata; queued, added 2027-01-01	2722537
+3041480	Cirsium canescens	Nutt.	Asteraceae	open 45 of 2026-09-27, counts of 2026-11-22, as 76344 Cirsium canescens; queued, added 2027-01-01	3112906
+2796044	Eriogonum havardii	S.Watson	Polygonaceae	open 45 of 2026-09-27, counts of 2026-11-22, as 162613 Eriogonum havardii; queued, added 2027-01-01	2889701
+3100367	Lessingia pectinata	Greene	Asteraceae	open 45 of 2026-09-27, counts of 2026-11-22, as 77715 Lessingia pectinata; queued, added 2027-01-01	3095720
+129294	Monardella douglasii	Benth.	Lamiaceae	open 45 of 2026-09-27, counts of 2026-11-22, as 61877 Monardella douglasii; queued, added 2027-01-01	2926523
+2530112	Phacelia affinis	A.Gray	Boraginaceae	open 45 of 2026-09-27, counts of 2026-11-22, as 58179 Phacelia affinis; queued, added 2027-01-01	2928168
+2411829	Physaria ovalifolia	(Rydb. ex Britton) O'Kane & Al-Shehbaz	Brassicaceae	open 45 of 2026-09-27, counts of 2026-11-22, as 359599 Physaria ovalifolia; queued, added 2027-01-01	3049249
+157062	Platanthera brevifolia	(Greene) Senghas	Orchidaceae	open 45 of 2026-09-27, counts of 2026-11-22, as 167015 Platanthera brevifolia; queued, added 2027-01-01	2798003
+3078768	Tetradymia tetrameres	(S.F.Blake) Strother	Asteraceae	open 45 of 2026-09-27, counts of 2026-11-22, as 79335 Tetradymia tetrameres; queued, added 2027-01-01	3119993
+2440783	Trifolium breweri	S.Watson	Fabaceae	open 45 of 2026-09-27, counts of 2026-11-22, as 79412 Trifolium breweri; queued, added 2027-01-01	5359321
+2439734	Trifolium virginicum	Small	Fabaceae	open 45 of 2026-09-27, counts of 2026-11-22, as 118737 Trifolium virginicum; queued, added 2027-01-01	5359396
+929	Acalypha neomexicana	Müll.Arg.	Euphorbiaceae	open 44 of 2026-09-27, counts of 2026-11-22, as 157898 Acalypha neomexicana; queued, added 2027-01-01	3056550
+225632	Carex concinna	R.Br.	Cyperaceae	open 44 of 2026-09-27, counts of 2026-11-22, as 159916 Carex concinna; queued, added 2027-01-01	2722504
+228238	Carex lonchocarpa	Willd. ex Spreng.	Cyperaceae	open 44 of 2026-09-27, counts of 2026-11-22, as 160000 Carex lonchocarpa; queued, added 2027-01-01	2722830
+2719559	Chorizanthe diffusa	Benth.	Polygonaceae	open 44 of 2026-09-27, counts of 2026-11-22, as 71084 Chorizanthe diffusa; queued, added 2027-01-01	2888935
+2731109	Collinsia linearis	A.Gray	Plantaginaceae	open 44 of 2026-09-27, counts of 2026-11-22, as 76411 Collinsia linearis; queued, added 2027-01-01	5414954
+484969	Convolvulus simulans	L.M.Perry	Convolvulaceae	open 44 of 2026-09-27, counts of 2026-11-22, as 76433 Convolvulus simulans; queued, added 2027-01-01	2928396
+2802035	Eschscholzia hypecoides	Benth.	Papaveraceae	open 44 of 2026-09-27, counts of 2026-11-22, as 56071 Eschscholzia hypecoides; queued, added 2027-01-01	2888390
+2866463	Ipomopsis macombii	(Torr. ex A.Gray) V.E.Grant	Polemoniaceae	open 44 of 2026-09-27, counts of 2026-11-22, as 164111 Ipomopsis macombii; queued, added 2027-01-01	2927968
+2357910	Myosotis verna	Nutt.	Boraginaceae	open 44 of 2026-09-27, counts of 2026-11-22, as 63920 Myosotis verna; queued, added 2027-01-01	5341179
+2398723	Oxytropis maydelliana	Trautv.	Fabaceae	open 44 of 2026-09-27, counts of 2026-11-22, as 166017 Oxytropis maydelliana; queued, added 2027-01-01	5360951
+2530580	Phacelia ivesiana	Torr.	Boraginaceae	open 44 of 2026-09-27, counts of 2026-11-22, as 78495 Phacelia ivesiana; queued, added 2027-01-01	2928262
+2424159	Rumex arcticus	Trautv.	Polygonaceae	open 44 of 2026-09-27, counts of 2026-11-22, as 168230 Rumex arcticus; queued, added 2027-01-01	2888974
+2478564	Stenandrium barbatum	Torr. & A.Gray	Acanthaceae	open 44 of 2026-09-27, counts of 2026-11-22, as 156081 Stenandrium barbatum; queued, added 2027-01-01	3173041
+518772	Utricularia simulans	Pilg.	Lentibulariaceae	open 44 of 2026-09-27, counts of 2026-11-22, as 170092 Utricularia simulans; queued, added 2027-01-01	3172434
+501396	Asclepias solanoana	Woodson	Apocynaceae	open 43 of 2026-09-27, counts of 2026-11-22, as 62293 Asclepias solanoana; queued, added 2027-01-01	3170277
+2663137	Astragalus succumbens	Douglas ex Hook.	Fabaceae	open 43 of 2026-09-27, counts of 2026-11-22, as 159012 Astragalus succumbens; queued, added 2027-01-01	5345988
+3121056	Balsamorhiza macrophylla	Nutt.	Asteraceae	open 43 of 2026-09-27, counts of 2026-11-22, as 159140 Balsamorhiza macrophylla; queued, added 2027-01-01	3137236
+2690534	Calandrinia breweri	S.Watson	Montiaceae	open 43 of 2026-09-27, counts of 2026-11-22, as 68636 Calandrinia breweri; queued, added 2027-01-01	3084695
+2606592	Castilleja victoriae	Fairbarns & J.M.Egger	Orobanchaceae	open 43 of 2026-09-27, counts of 2026-11-22, as 160227 Castilleja victoriae; queued, added 2027-01-01	3734493
+2796542	Eriogonum rotundifolium	Benth.	Polygonaceae	open 43 of 2026-09-27, counts of 2026-11-22, as 162650 Eriogonum rotundifolium; queued, added 2027-01-01	2889637
+2825862	Gilia scopulorum	M.E.Jones	Polemoniaceae	open 43 of 2026-09-27, counts of 2026-11-22, as 59663 Gilia scopulorum; queued, added 2027-01-01	5341521
+3078771	Lepidospartum latisquamum	S.Watson	Asteraceae	open 43 of 2026-09-27, counts of 2026-11-22, as 77677 Lepidospartum latisquamum; queued, added 2027-01-01	3109545
+2347114	Linum neomexicanum	Greene	Linaceae	open 43 of 2026-09-27, counts of 2026-11-22, as 223862 Linum neomexicanum; queued, added 2027-01-01	2873904
+2344069	Lomatium simplex	(Nutt. ex S.Watson) J.F.Macbr.	Apiaceae	open 43 of 2026-09-27, counts of 2026-11-22, as 128864 Lomatium simplex; queued, added 2027-01-01	8614462
+2530548	Phacelia davidsonii	A.Gray	Boraginaceae	open 43 of 2026-09-27, counts of 2026-11-22, as 78480 Phacelia davidsonii; queued, added 2027-01-01	2928204
+2530602	Phacelia lyallii	(A.Gray) Rydb.	Boraginaceae	open 43 of 2026-09-27, counts of 2026-11-22, as 166592 Phacelia lyallii; queued, added 2027-01-01	2928240
+2437482	Thelypodium integrifolium	(Nutt.) Endl.	Brassicaceae	open 43 of 2026-09-27, counts of 2026-11-22, as 79350 Thelypodium integrifolium; queued, added 2027-01-01	3053589
+207265	Tragia cordata	Michx.	Euphorbiaceae	open 43 of 2026-09-27, counts of 2026-11-22, as 169887 Tragia cordata; queued, added 2027-01-01	3061585
+2452820	Vicia pulchella	Kunth	Fabaceae	open 43 of 2026-09-27, counts of 2026-11-22, as 170215 Vicia pulchella; queued, added 2027-01-01	2974801
+1485	Acanthomintha lanceolata	Curran	Lamiaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 61794 Acanthomintha lanceolata; queued, added 2027-01-01	2927082
+3057479	Askellia elegans	(Hook.) W.A.Weber	Asteraceae	open 42 of 2026-09-27, counts of 2026-11-22, as 1294728 Askellia elegans; queued, added 2027-01-01	3143920
+2663928	Astragalus zionis	M.E.Jones	Fabaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 159045 Astragalus zionis; queued, added 2027-01-01	5347084
+225130	Carex breweri	Boott	Cyperaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 76020 Carex breweri; queued, added 2027-01-01	2722005
+229414	Carex paleacea	Schreb. ex Wahlenb.	Cyperaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 117735 Carex paleacea; queued, added 2027-01-01	2727181
+231478	Carex tenuiflora	Wahlenb.	Cyperaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 143522 Carex tenuiflora; queued, added 2027-01-01	2722975
+2705292	Castilleja raupii	Pennell	Orobanchaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 160217 Castilleja raupii; queued, added 2027-01-01	3170611
+2710796	Cerastium regelii	Ostenf.	Caryophyllaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 160342 Cerastium regelii; queued, added 2027-01-01	3085480
+2745474	Cryptantha crassisepala	(Torr. & A.Gray) Greene	Boraginaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 148435 Cryptantha crassisepala; queued, added 2027-01-01	2926222
+2745646	Cryptantha minima	Rydb.	Boraginaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 161206 Cryptantha minima; queued, added 2027-01-01	2926258
+238150	Cyperus pseudovegetus	Steud.	Cyperaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 161479 Cyperus pseudovegetus; queued, added 2027-01-01	2715990
+2796519	Eriogonum reniforme	Torr. & Frém.	Polygonaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 77026 Eriogonum reniforme; queued, added 2027-01-01	2889724
+85809	Galium bermudense	L.	Rubiaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 133301 Galium bermudense; queued, added 2027-01-01	8208975
+2825780	Gilia ophthalmoides	Brand	Polemoniaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 77274 Gilia ophthalmoides; queued, added 2027-01-01	5341531
+3218389	Hemionitis engywookii	Christenh.	Pteridaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 158623 Argyrochosma fendleri; queued, added 2027-01-01	-
+3100354	Lessingia leptoclada	A.Gray	Asteraceae	open 42 of 2026-09-27, counts of 2026-11-22, as 63001 Lessingia leptoclada; queued, added 2027-01-01	3095715
+2346634	Lupinus shockleyi	S.Watson	Fabaceae	open 42 of 2026-09-27, counts of 2026-11-22, as 77890 Lupinus shockleyi; queued, added 2027-01-01	2964006
+3079579	Packera antennariifolia	(Britton) W.A.Weber & Á.Löve	Asteraceae	open 42 of 2026-09-27, counts of 2026-11-22, as 116328 Packera antennariifolia; queued, added 2027-01-01	3114096
+2666880	Ayenia compacta	Rose	Malvaceae	open 41 of 2026-09-27, counts of 2026-11-22, as 75724 Ayenia compacta; queued, added 2027-01-01	3152182
+2720172	Chrysosplenium iowense	Rydb.	Saxifragaceae	open 41 of 2026-09-27, counts of 2026-11-22, as 160561 Chrysosplenium iowense; queued, added 2027-01-01	5371614
+2762672	Desmodium procumbens	(Mill.) C.L.Hitchc.	Fabaceae	open 41 of 2026-09-27, counts of 2026-11-22, as 161746 Desmodium procumbens; queued, added 2027-01-01	2967327
+369148	Downingia ornatissima	Greene	Campanulaceae	open 41 of 2026-09-27, counts of 2026-11-22, as 60165 Downingia ornatissima; queued, added 2027-01-01	3166298
+2837469	Hackelia velutina	(Piper) I.M.Johnst.	Boraginaceae	open 41 of 2026-09-27, counts of 2026-11-22, as 77328 Hackelia velutina; queued, added 2027-01-01	2925919
+3117976	Hymenothrix wrightii	A.Gray	Asteraceae	open 41 of 2026-09-27, counts of 2026-11-22, as 77475 Hymenothrix wrightii; queued, added 2027-01-01	3095893
+2354156	Lythrum lineare	L.	Lythraceae	open 41 of 2026-09-27, counts of 2026-11-22, as 153430 Lythrum lineare; queued, added 2027-01-01	3188750
+2375331	Mentzelia tricuspis	A.Gray	Loasaceae	open 41 of 2026-09-27, counts of 2026-11-22, as 78013 Mentzelia tricuspis; queued, added 2027-01-01	5331484
+2382058	Navarretia mellita	(Greene) Greene	Polemoniaceae	open 41 of 2026-09-27, counts of 2026-11-22, as 58975 Navarretia mellita; queued, added 2027-01-01	2927672
+2379426	Nemophila breviflora	A.Gray	Boraginaceae	open 41 of 2026-09-27, counts of 2026-11-22, as 78212 Nemophila breviflora; queued, added 2027-01-01	2928035
+3119403	Picradeniopsis multiflora	(Hook. & Arn.) B.G.Baldwin	Asteraceae	open 41 of 2026-09-27, counts of 2026-11-22, as 913178 Picradeniopsis multiflora; queued, added 2027-01-01	9433727
+3301787	Senega ambigua	(Nutt.) J.F.B.Pastore & J.R.Abbott	Polygalaceae	open 41 of 2026-09-27, counts of 2026-11-22, as 1569105 Senega ambigua; queued, added 2027-01-01	-
+2437492	Thelypodium crispum	Greene	Brassicaceae	open 41 of 2026-09-27, counts of 2026-11-22, as 64718 Thelypodium crispum; queued, added 2027-01-01	3053635
+2461279	Viola tripartita	Elliott	Violaceae	open 41 of 2026-09-27, counts of 2026-11-22, as 1470747 Viola tripartita; queued, added 2027-01-01	5331304
+2639048	Angelica dawsonii	S.Watson	Apiaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 158373 Angelica dawsonii; queued, added 2027-01-01	5371800
+3001589	Asarum chueyi	Sinn	Aristolochiaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 892611 Asarum chueyi; queued, added 2027-01-01	-
+2660151	Astragalus johannis-howellii	Barneby	Fabaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 75653 Astragalus johannis-howellii; queued, added 2027-01-01	5345254
+2678049	Boechera lyallii	(S.Watson) Dorn	Brassicaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 75799 Boechera lyallii; queued, added 2027-01-01	3043518
+222638	Burmannia biflora	L.	Burmanniaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 159606 Burmannia biflora; queued, added 2027-01-01	5300997
+2705200	Castilleja pallescens	(A.Gray) Greenm.	Orobanchaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 160211 Castilleja pallescens; queued, added 2027-01-01	3170653
+2750692	Cymopterus gilmanii	C.V.Morton	Apiaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 76573 Cymopterus gilmanii; queued, added 2027-01-01	3034459
+2756528	Dalea wrightii	A.Gray	Fabaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 161627 Dalea wrightii; queued, added 2027-01-01	5353323
+2762482	Desmodium lineatum	DC.	Fabaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 131572 Desmodium lineatum; queued, added 2027-01-01	2946841
+3106273	Erigeron utahensis	A.Gray	Asteraceae	open 40 of 2026-09-27, counts of 2026-11-22, as 76947 Erigeron utahensis; queued, added 2027-01-01	3146759
+2825652	Gilia leptantha	Parish	Polemoniaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 60531 Gilia leptantha; queued, added 2027-01-01	5341549
+3321269	Hemionitis maxonii	(Weath.) ined.	Pteridaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 966158 Pentagramma maxonii; queued, added 2027-01-01	-
+2495038	Leptosiphon breviculus	(A.Gray) J.M.Porter & L.A.Johnson	Polemoniaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 77683 Leptosiphon breviculus; queued, added 2027-01-01	5659416
+2495078	Linanthus campanulatus	(A.Gray) J.M.Porter & L.A.Johnson	Polemoniaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 77763 Linanthus campanulatus; queued, added 2027-01-01	4057488
+2348384	Lupinus grayi	S.Watson	Fabaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 77866 Lupinus grayi; queued, added 2027-01-01	2963846
+208491	Trichostema oblongum	Benth.	Lamiaceae	open 40 of 2026-09-27, counts of 2026-11-22, as 79398 Trichostema oblongum; queued, added 2027-01-01	2926655
+2618095	Acleisanthes diffusa	(A.Gray) R.A.Levin	Nyctaginaceae	open 39 of 2026-09-27, counts of 2026-11-22, as 490497 Acleisanthes diffusa; queued, added 2027-01-01	3700365
+3108613	Artemisia rothrockii	A.Gray	Asteraceae	open 39 of 2026-09-27, counts of 2026-11-22, as 75594 Artemisia rothrockii; queued, added 2027-01-01	3121355
+501531	Asclepias welshii	N.H.Holmgren & P.K.Holmgren	Apocynaceae	open 39 of 2026-09-27, counts of 2026-11-22, as 158765 Asclepias welshii; queued, added 2027-01-01	3170262
+2678700	Boerhavia linearifolia	A.Gray	Nyctaginaceae	open 39 of 2026-09-27, counts of 2026-11-22, as 159295 Boerhavia linearifolia; queued, added 2027-01-01	3086300
+2745758	Cryptantha texana	(A.DC.) Greene	Boraginaceae	open 39 of 2026-09-27, counts of 2026-11-22, as 161225 Cryptantha texana; queued, added 2027-01-01	2926175
+408560	Dichanthelium scabriusculum	(Elliott) Gould & C.A.Clark	Poaceae	open 39 of 2026-09-27, counts of 2026-11-22, as 133040 Dichanthelium scabriusculum; queued, added 2027-01-01	2702613
+369124	Downingia bella	Hoover	Campanulaceae	open 39 of 2026-09-27, counts of 2026-11-22, as 60160 Downingia bella; queued, added 2027-01-01	3166283
+534181	Eriocoma richardsonii	(Link) Romasch.	Poaceae	open 39 of 2026-09-27, counts of 2026-11-22, as 1224699 Eriocoma richardsonii; queued, added 2027-01-01	10203930
+2796164	Eriogonum latens	Jeps.	Polygonaceae	open 39 of 2026-09-27, counts of 2026-11-22, as 77003 Eriogonum latens; queued, added 2027-01-01	2889517
+2796431	Eriogonum panguicense	(M.E.Jones) Reveal	Polygonaceae	open 39 of 2026-09-27, counts of 2026-11-22, as 162643 Eriogonum panguicense; queued, added 2027-01-01	2889610
+3130538	Eupatorium mikanioides	Chapm.	Asteraceae	open 39 of 2026-09-27, counts of 2026-11-22, as 131156 Eupatorium mikanioides; queued, added 2027-01-01	5403162
+2804063	Euphrasia frigida	Pugsley	Orobanchaceae	open 39 of 2026-09-27, counts of 2026-11-22, as 162860 Euphrasia frigida; queued, added 2027-01-01	3171958
+3100353	Lessingia hololeuca	Greene	Asteraceae	open 39 of 2026-09-27, counts of 2026-11-22, as 56968 Lessingia hololeuca; queued, added 2027-01-01	3095718
+2955827	Potentilla litoralis	Rydb.	Rosaceae	open 39 of 2026-09-27, counts of 2026-11-22, as 204390 Potentilla litoralis; queued, added 2027-01-01	6368584
+2440840	Trifolium barbigerum	Torr.	Fabaceae	open 39 of 2026-09-27, counts of 2026-11-22, as 57074 Trifolium barbigerum; queued, added 2027-01-01	5358782
+2462109	Veronica rubra	(Douglas ex Hook.) M.M.Mart.Ort. & Albach	Plantaginaceae	open 39 of 2026-09-27, counts of 2026-11-22, as 737997 Veronica rubra; queued, added 2027-01-01	-
+2618091	Acleisanthes anisophylla	A.Gray	Nyctaginaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 157969 Acleisanthes anisophylla; queued, added 2027-01-01	3086317
+539592	Bletia nitida	(L.O.Williams) Sosa & M.W.Chase	Orchidaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 1269436 Bletia nitida; queued, added 2027-01-01	12254960
+2603821	Boechera polyantha	(Greene) Windham & Al-Shehbaz	Brassicaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 359639 Boechera polyantha; queued, added 2027-01-01	3043336
+2695079	Camissonia parvula	(Nutt.) P.H.Raven	Onagraceae	open 38 of 2026-09-27, counts of 2026-11-22, as 58441 Camissonia parvula; queued, added 2027-01-01	3188986
+231932	Carex verrucosa	Muhl.	Cyperaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 160139 Carex verrucosa; queued, added 2027-01-01	2722320
+2704937	Castilleja cinerea	A.Gray	Orobanchaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 76140 Castilleja cinerea; queued, added 2027-01-01	3170589
+3001748	Cleomella oxystyloides	Roalson, J.C.Hall & Riser	Cleomaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 1516640 Cleomella oxystyloides; queued, added 2027-01-01	7482291
+2727708	Cleomella plocasperma	S.Watson	Cleomaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 76398 Cleomella plocasperma; queued, added 2027-01-01	3054253
+485786	Cuscuta tuberculata	Brandegee	Convolvulaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 161286 Cuscuta tuberculata; queued, added 2027-01-01	2927534
+3126436	Deinandra kelloggii	Greene	Asteraceae	open 38 of 2026-09-27, counts of 2026-11-22, as 76615 Deinandra kelloggii; queued, added 2027-01-01	3145383
+3104868	Erigeron argentatus	A.Gray	Asteraceae	open 38 of 2026-09-27, counts of 2026-11-22, as 76899 Erigeron argentatus; queued, added 2027-01-01	3147193
+3070954	Hieracium argutum	Nutt.	Asteraceae	open 38 of 2026-09-27, counts of 2026-11-22, as 77412 Hieracium argutum; queued, added 2027-01-01	3135837
+3228447	Lomatium lithosolamans	J.F.Sm. & M.A.Feist	Apiaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 1235247 Lomatium lithosolamans; queued, added 2027-01-01	9780673
+3228598	Mimosa floridana	(Chapm.) Weakley & Flores-Cruz	Fabaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 1534811 Mimosa floridana; queued, added 2027-01-01	10730372
+2381504	Navarretia tagetina	Greene	Polemoniaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 60226 Navarretia tagetina; queued, added 2027-01-01	2927695
+2572307	Persicaria robustior	(Small) E.P.Bicknell	Polygonaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 204379 Persicaria robustior; queued, added 2027-01-01	2889144
+2530508	Phacelia gymnoclada	Torr. ex S.Watson	Boraginaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 78487 Phacelia gymnoclada; queued, added 2027-01-01	2928252
+258983	Platanthera leptopetala	(Rydb.) R.M.Bateman	Orchidaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 840640 Platanthera leptopetala; queued, added 2027-01-01	2796977
+439699	Rottboellia rugosa	Nutt.	Poaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 160776 Coelorachis rugosa; queued, added 2027-01-01	4137409
+2583923	Saxifraga hyperborea	R.Br.	Saxifragaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 78986 Saxifraga hyperborea; queued, added 2027-01-01	3032756
+2474785	Sisymbrium linifolium	(Nutt.) Nutt.	Brassicaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 148441 Sisymbrium linifolium; queued, added 2027-01-01	3046734
+2475106	Streptanthus breweri	A.Gray	Brassicaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 79258 Streptanthus breweri; queued, added 2027-01-01	3041540
+2454039	Veronica besseya	M.M.Mart.Ort. & Albach	Plantaginaceae	open 38 of 2026-09-27, counts of 2026-11-22, as 710209 Veronica besseya; queued, added 2027-01-01	-
+3145749	Asplenium bradleyi	D.C.Eaton	Aspleniaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 136553 Asplenium bradleyi; queued, added 2027-01-01	2650685
+2657991	Astragalus bolanderi	A.Gray	Fabaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 75626 Astragalus bolanderi; queued, added 2027-01-01	5346259
+2660698	Astragalus lindheimeri	Engelm. ex A.Gray	Fabaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 158926 Astragalus lindheimeri; queued, added 2027-01-01	5344516
+2660890	Astragalus magdalenae	Greene	Fabaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 75658 Astragalus magdalenae; queued, added 2027-01-01	5343904
+2661908	Astragalus phoenix	Barneby	Fabaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 158967 Astragalus phoenix; queued, added 2027-01-01	5345256
+2662760	Astragalus sericoleucus	A.Gray	Fabaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 158996 Astragalus sericoleucus; queued, added 2027-01-01	5354816
+3142367	Botrychium angustisegmentum	(Pease & A.H.Moore) Fernald	Ophioglossaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 204146 Botrychium angustisegmentum; queued, added 2027-01-01	3659320
+3132251	Brickellia desertorum	Coville	Asteraceae	open 37 of 2026-09-27, counts of 2026-11-22, as 75872 Brickellia desertorum; queued, added 2027-01-01	5388403
+229102	Carex novae-angliae	Schwein.	Cyperaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 160041 Carex novae-angliae; queued, added 2027-01-01	2725597
+3101157	Chrysothamnus greenei	(A.Gray) Greene	Asteraceae	open 37 of 2026-09-27, counts of 2026-11-22, as 76327 Chrysothamnus greenei; queued, added 2027-01-01	3148655
+3041733	Cirsium lecontei	Torr. & A.Gray	Asteraceae	open 37 of 2026-09-27, counts of 2026-11-22, as 160613 Cirsium lecontei; queued, added 2027-01-01	3113529
+485121	Cuscuta indecora	Choisy	Convolvulaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 76547 Cuscuta indecora; queued, added 2027-01-01	2927498
+408539	Dichanthelium ovale	(Elliott) Gould & C.A.Clark	Poaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 161799 Dichanthelium ovale + 161807 Dichanthelium villosissimum; queued, added 2027-01-01	2702681
+3001242	Diplacus angustatus	(A.Gray) G.L.Nesom	Phrymaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 771809 Diplacus angustatus; queued, added 2027-01-01	8428064
+3014743	Diplacus graniticola	Schoenig	Phrymaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 777240 Diplacus graniticola; queued, added 2027-01-01	9810379
+3001079	Diplacus mohavensis	(Lemmon) G.L.Nesom	Phrymaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 705146 Diplacus mohavensis; queued, added 2027-01-01	8199852
+3105350	Erigeron corymbosus	Nutt.	Asteraceae	open 37 of 2026-09-27, counts of 2026-11-22, as 162462 Erigeron corymbosus; queued, added 2027-01-01	8021907
+3243960	Erythranthe serpentinicola	D.J.Keil	Phrymaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 1190286 Erythranthe serpentinicola; queued, added 2027-01-01	10881299
+3099894	Grindelia scabra	Greene	Asteraceae	open 37 of 2026-09-27, counts of 2026-11-22, as 163423 Grindelia scabra; queued, added 2027-01-01	3146227
+2332911	Johnstonella racemosa	(S.Watson ex A.Gray) Brand	Boraginaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 770235 Johnstonella racemosa; queued, added 2027-01-01	7294606
+2375309	Mentzelia affinis	Greene	Loasaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 58194 Mentzelia affinis; queued, added 2027-01-01	5331474
+2375397	Mentzelia oreophila	J.Darl.	Loasaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 78006 Mentzelia oreophila; queued, added 2027-01-01	5331410
+2506944	Micranthes palmeri	Bush	Saxifragaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 357936 Micranthes palmeri; queued, added 2027-01-01	7966826
+2366685	Myriophyllum tenellum	Bigelow	Haloragaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 165607 Myriophyllum tenellum; queued, added 2027-01-01	5361775
+2542615	Pedicularis rainierensis	Pennell & F.A.Warren	Orobanchaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 146989 Pedicularis rainierensis; queued, added 2027-01-01	3171715
+194466	Spiranthes porrifolia	Lindl.	Orchidaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 50742 Spiranthes porrifolia; queued, added 2027-01-01	2805317
+272687	Xyris flabelliformis	Chapm.	Xyridaceae	open 37 of 2026-09-27, counts of 2026-11-22, as 170364 Xyris flabelliformis; queued, added 2027-01-01	2692843
+2661965	Astragalus plattensis	Nutt.	Fabaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 158971 Astragalus plattensis; queued, added 2027-01-01	7669670
+300614	Bloomeria clevelandii	S.Watson	Asparagaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 75774 Bloomeria clevelandii; queued, added 2027-01-01	2772241
+3130731	Brickellia rusbyi	A.Gray	Asteraceae	open 36 of 2026-09-27, counts of 2026-11-22, as 159445 Brickellia rusbyi; queued, added 2027-01-01	5388407
+2701015	Carlowrightia texana	Henrard & T.F.Daniel	Acanthaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 160153 Carlowrightia texana; queued, added 2027-01-01	3173149
+236579	Cyperus fendlerianus	Boeckeler	Cyperaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 161438 Cyperus fendlerianus; queued, added 2027-01-01	2715942
+2792082	Eremogone franklinii	(Douglas ex Hook.) R.L.Hartm. & Rabeler	Caryophyllaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 787711 Eremogone franklinii; queued, added 2027-01-01	6364598
+2796205	Eriogonum lonchophyllum	Torr. & A.Gray	Polygonaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 162631 Eriogonum lonchophyllum; queued, added 2027-01-01	2889704
+2995594	Eschscholzia androuxii	Still	Papaveraceae	open 36 of 2026-09-27, counts of 2026-11-22, as 490747 Eschscholzia androuxii; queued, added 2027-01-01	7403939
+82474	Euphorbia telephioides	Chapm.	Euphorbiaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 162853 Euphorbia telephioides; queued, added 2027-01-01	3065180
+417732	Glyceria borealis	(Nash) Batch.	Poaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 77287 Glyceria borealis; queued, added 2027-01-01	2705493
+3274573	Ionactis repens	G.L.Nesom	Asteraceae	open 36 of 2026-09-27, counts of 2026-11-22, as 1303996 Ionactis repens; queued, added 2027-01-01	11195206
+353379	Lobelia gattingeri	A.Gray	Campanulaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 916385 Lobelia gattingeri; queued, added 2027-01-01	5409053
+2379530	Nama densa	Lemmon	Boraginaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 703184 Nama densa; queued, added 2027-01-01	5535179
+2381752	Navarretia fossalis	Moran	Polemoniaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 78179 Navarretia fossalis; queued, added 2027-01-01	2927688
+2395443	Orobanche parishii	(Jeps.) Heckard	Orobanchaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 802553 Aphyllon parishii; queued, added 2027-01-01	-
+2533105	Paronychia americana	(Nutt.) Fenzl ex Walp.	Caryophyllaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 166129 Paronychia americana; queued, added 2027-01-01	5384708
+459196	Platanthera ephemerantha	R.M.Bateman	Orchidaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 473217 Platanthera ephemerantha; queued, added 2027-01-01	5950545
+2955631	Potentilla howellii	Greene	Rosaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 77440 Horkelia howellii; queued, added 2027-01-01	5365487
+261827	Rhynchospora globularis	(Chapm.) Small	Cyperaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 78850 Rhynchospora globularis + 167900 Rhynchospora saxicola; queued, added 2027-01-01	2721796
+262054	Rhynchospora nitens	(Vahl) A.Gray	Cyperaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 167886 Rhynchospora nitens; queued, added 2027-01-01	2720772
+2873020	Rumex paucifolius	Nutt.	Polygonaceae	open 36 of 2026-09-27, counts of 2026-11-22, as 78907 Rumex paucifolius; queued, added 2027-01-01	2889007
+2618097	Acleisanthes lanceolata	(Wooton) R.A.Levin	Nyctaginaceae	open 35 of 2026-09-27, counts of 2026-11-22, as 273887 Acleisanthes lanceolata; queued, added 2027-01-01	7166993
+2658021	Astragalus bourgovii	A.Gray	Fabaceae	open 35 of 2026-09-27, counts of 2026-11-22, as 158845 Astragalus bourgovii; queued, added 2027-01-01	5346208
+2661192	Astragalus mohavensis	S.Watson	Fabaceae	open 35 of 2026-09-27, counts of 2026-11-22, as 75662 Astragalus mohavensis; queued, added 2027-01-01	5342938
+3121028	Balsamorhiza macrolepis	W.M.Sharp	Asteraceae	open 35 of 2026-09-27, counts of 2026-11-22, as 69665 Balsamorhiza macrolepis; queued, added 2027-01-01	3137233
+2705096	Castilleja lassenensis	Eastw.	Orobanchaceae	open 35 of 2026-09-27, counts of 2026-11-22, as 932922 Castilleja lassenensis; queued, added 2027-01-01	3170578
+413197	Eragrostis sessilispica	Buckley	Poaceae	open 35 of 2026-09-27, counts of 2026-11-22, as 162408 Eragrostis sessilispica; queued, added 2027-01-01	2705386
+2796474	Eriogonum polycladon	Benth.	Polygonaceae	open 35 of 2026-09-27, counts of 2026-11-22, as 77021 Eriogonum polycladon; queued, added 2027-01-01	2889506
+3000916	Erythranthe marmorata	(Greene) G.L.Nesom	Phrymaceae	open 35 of 2026-09-27, counts of 2026-11-22, as 771890 Erythranthe marmorata; queued, added 2027-01-01	8073951
+3218464	Hemionitis lemmonii	(D.C.Eaton) Christenh.	Pteridaceae	open 35 of 2026-09-27, counts of 2026-11-22, as 165739 Notholaena lemmonii; queued, added 2027-01-01	-
+357692	Lobelia reverchonii	B.L.Turner	Campanulaceae	open 35 of 2026-09-27, counts of 2026-11-22, as 494033 Lobelia reverchonii; queued, added 2027-01-01	5409200
+2396108	Orthocarpus bracteosus	Benth.	Orobanchaceae	open 35 of 2026-09-27, counts of 2026-11-22, as 78289 Orthocarpus bracteosus; queued, added 2027-01-01	3171637
+2526386	Ranunculus macounii	Britton	Ranunculaceae	open 35 of 2026-09-27, counts of 2026-11-22, as 78828 Ranunculus macounii; queued, added 2027-01-01	3033430
+2524440	Ranunculus pygmaeus	Wahlenb.	Ranunculaceae	open 35 of 2026-09-27, counts of 2026-11-22, as 167751 Ranunculus pygmaeus; queued, added 2027-01-01	3033446
+286898	Ruppia cirrhosa	(Petagna) Grande	Ruppiaceae	open 35 of 2026-09-27, counts of 2026-11-22, as 61089 Ruppia cirrhosa; queued, added 2027-01-01	2863987
+3225891	Zygophyllum pachyacanthum	(Rydb.) Christenh. & Byng	Zygophyllaceae	open 35 of 2026-09-27, counts of 2026-11-22, as 77127 Fagonia pachyacantha; queued, added 2027-01-01	-
+2645281	Arabis aculeolata	Greene	Brassicaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 158471 Arabis aculeolata; queued, added 2027-01-01	5375010
+2661133	Astragalus minthorniae	(Rydb.) Jeps.	Fabaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 75661 Astragalus minthorniae; queued, added 2027-01-01	5343342
+2695094	Camissonia sierrae	P.H.Raven	Onagraceae	open 34 of 2026-09-27, counts of 2026-11-22, as 75974 Camissonia sierrae; queued, added 2027-01-01	3188944
+224713	Carex athrostachya	Olney	Cyperaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 76016 Carex athrostachya; queued, added 2027-01-01	2725564
+225599	Carex collinsii	Nutt.	Cyperaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 159913 Carex collinsii; queued, added 2027-01-01	2724073
+2720424	Chylismia heterochroma	(S.Watson) Small	Onagraceae	open 34 of 2026-09-27, counts of 2026-11-22, as 76334 Chylismia heterochroma; queued, added 2027-01-01	3665823
+2737456	Cordylanthus tenuis	A.Gray	Orobanchaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 71075 Cordylanthus tenuis; queued, added 2027-01-01	5414580
+2750676	Cymopterus corrugatus	M.E.Jones	Apiaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 161370 Cymopterus corrugatus; queued, added 2027-01-01	-
+2756412	Dalea rubescens	S.Watson	Fabaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 1401546 Dalea rubescens; queued, added 2027-01-01	5353147
+3106024	Erigeron rhizomatus	Cronquist	Asteraceae	open 34 of 2026-09-27, counts of 2026-11-22, as 162525 Erigeron rhizomatus; queued, added 2027-01-01	3146967
+3138044	Huperzia occidentalis	(Clute) Kartesz & Gandhi	Lycopodiaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 143696 Huperzia occidentalis; queued, added 2027-01-01	2688528
+515367	Hypericum edisonianum	(Small) P.B.Adams & N.Robson	Hypericaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 163964 Hypericum edisonianum; queued, added 2027-01-01	8272499
+3132728	Koanophyllon palmeri	(A.Gray) R.M.King & H.Rob.	Asteraceae	open 34 of 2026-09-27, counts of 2026-11-22, as 164351 Koanophyllon palmeri; queued, added 2027-01-01	3145053
+508641	Matelea parvifolia	(Torr.) Woodson	Apocynaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 77964 Matelea parvifolia; queued, added 2027-01-01	3170528
+425117	Muhlenbergia × involuta	Swallen	Poaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 170882 Muhlenbergia × involuta; queued, added 2027-01-01	2704057
+2530469	Phacelia palmeri	Torr. ex S.Watson	Boraginaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 166599 Phacelia palmeri; queued, added 2027-01-01	2928187
+2572447	Polygonum achoreum	S.F.Blake	Polygonaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 167223 Polygonum achoreum; queued, added 2027-01-01	5334386
+2426702	Ribes sericeum	Eastw.	Grossulariaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 78865 Ribes sericeum; queued, added 2027-01-01	2986102
+265267	Scleria ciliata	Michx.	Cyperaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 168654 Scleria ciliata; queued, added 2027-01-01	2712333
+3308729	Senega brevifolia	(Nutt.) J.F.B.Pastore & J.R.Abbott	Polygalaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 1568992 Senega brevifolia; queued, added 2027-01-01	-
+3063689	Stephanomeria runcinata	Nutt.	Asteraceae	open 34 of 2026-09-27, counts of 2026-11-22, as 148143 Stephanomeria runcinata; queued, added 2027-01-01	3141090
+208484	Trichostema laxum	A.Gray	Lamiaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 79396 Trichostema laxum; queued, added 2027-01-01	2926658
+2461491	Viola stoneana	House	Violaceae	open 34 of 2026-09-27, counts of 2026-11-22, as 1392247 Viola stoneana; queued, added 2027-01-01	5331380
+2646822	Arceuthobium littorum	Hawksw., Wiens & Nickrent	Santalaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 918453 Arceuthobium littorum; queued, added 2027-01-01	-
+3108512	Artemisia pygmaea	A.Gray	Asteraceae	open 33 of 2026-09-27, counts of 2026-11-22, as 148100 Artemisia pygmaea; queued, added 2027-01-01	3120917
+2657595	Astragalus argophyllus	Nutt.	Fabaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 75620 Astragalus argophyllus; queued, added 2027-01-01	7648660
+2658882	Astragalus desperatus	M.E.Jones	Fabaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 158876 Astragalus desperatus; queued, added 2027-01-01	5344803
+2659514	Astragalus geyeri	A.Gray	Fabaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 75645 Astragalus geyeri; queued, added 2027-01-01	5345905
+3116687	Bidens infirma	Fernald	Asteraceae	open 33 of 2026-09-27, counts of 2026-11-22, as 1676514 Bidens infirma; queued, added 2027-01-01	-
+225785	Carex cumulata	(L.H.Bailey) Mack.	Cyperaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 159927 Carex cumulata; queued, added 2027-01-01	2723470
+225913	Carex deflexa	Hornem.	Cyperaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 76030 Carex deflexa; queued, added 2027-01-01	2725975
+2705061	Castilleja hyperborea	Pennell	Orobanchaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 160198 Castilleja hyperborea; queued, added 2027-01-01	3170582
+2719542	Chorizanthe breweri	S.Watson	Polygonaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 76305 Chorizanthe breweri; queued, added 2027-01-01	2888896
+2727706	Cleomella parviflora	A.Gray	Cleomaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 76397 Cleomella parviflora; queued, added 2027-01-01	3054242
+238515	Cyperus seslerioides	Kunth	Cyperaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 161491 Cyperus seslerioides; queued, added 2027-01-01	2714747
+2759862	Delphinium hansenii	(Greene) Greene	Ranunculaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 59978 Delphinium hansenii; queued, added 2027-01-01	3033741
+2796010	Eriogonum glandulosum	(Nutt.) Nutt. ex Benth.	Polygonaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 76992 Eriogonum glandulosum; queued, added 2027-01-01	2889720
+2802737	Eucnide rupestris	(Baill.) H.J.Thomps. & W.R.Ernst	Loasaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 77104 Eucnide rupestris; queued, added 2027-01-01	2874730
+79918	Euphorbia gracillima	S.Watson	Euphorbiaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 282339 Euphorbia gracillima; queued, added 2027-01-01	3064737
+81416	Euphorbia peplidion	Engelm.	Euphorbiaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 162841 Euphorbia peplidion; queued, added 2027-01-01	3066560
+3274429	Heterotheca fulciens	G.L.Nesom	Asteraceae	open 33 of 2026-09-27, counts of 2026-11-22, as 1351313 Heterotheca fulciens; queued, added 2027-01-01	11200915
+3138046	Huperzia porophila	(F.E.Lloyd & Underw.) Holub	Lycopodiaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 163858 Huperzia porophila; queued, added 2027-01-01	2688531
+2347567	Linum compactum	A.Nelson	Linaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 223854 Linum compactum; queued, added 2027-01-01	2873906
+508696	Matelea sagittifolia	(A.Gray) Woodson ex Shinners	Apocynaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 165198 Matelea sagittifolia; queued, added 2027-01-01	3170532
+2509728	Monnina wrightii	A.Gray	Polygalaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 165519 Monnina wrightii; queued, added 2027-01-01	3191469
+2530553	Phacelia glabra	Nutt.	Boraginaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 166577 Phacelia glabra; queued, added 2027-01-01	2928242
+435687	Poa cuspidata	Nutt.	Poaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 167086 Poa cuspidata; queued, added 2027-01-01	2704244
+2523725	Ranunculus hystriculus	A.Gray	Ranunculaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 164374 Kumlienia hystricula; queued, added 2027-01-01	-
+2921917	Salix famelica	(C.R.Ball) Argus	Salicaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 553867 Salix famelica; queued, added 2027-01-01	5582369
+3081719	Senecio megacephalus	Nutt.	Asteraceae	open 33 of 2026-09-27, counts of 2026-11-22, as 168821 Senecio megacephalus; queued, added 2027-01-01	3108328
+3032898	Solanum deflexum	Greenm.	Solanaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 169059 Solanum deflexum; queued, added 2027-01-01	2931629
+2475134	Streptanthus barbiger	Greene	Brassicaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 79254 Streptanthus barbiger; queued, added 2027-01-01	3041637
+2475061	Streptanthus morrisonii	F.W.Hoffm.	Brassicaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 79268 Streptanthus morrisonii; queued, added 2027-01-01	3041524
+2436004	Tauschia parishii	(J.M.Coult. & Rose) J.F.Macbr.	Apiaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 79323 Tauschia parishii; queued, added 2027-01-01	5371829
+2468645	Yeatesia viridiflora	(Nees) Small	Acanthaceae	open 33 of 2026-09-27, counts of 2026-11-22, as 170381 Yeatesia viridiflora; queued, added 2027-01-01	3173218
+2618093	Acleisanthes chenopodioides	(A.Gray) R.A.Levin	Nyctaginaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 285748 Acleisanthes chenopodioides; queued, added 2027-01-01	3700389
+2625082	Agalinis neoscotica	(Greene) Fernald	Orobanchaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 158062 Agalinis neoscotica; queued, added 2027-01-01	3171231
+2646770	Arceuthobium abietinum	(Engelm.) Munz	Santalaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 158553 Arceuthobium abietinum; queued, added 2027-01-01	8276542
+2661405	Astragalus nevinii	A.Gray ex Lyon	Fabaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 75664 Astragalus nevinii; queued, added 2027-01-01	7963412
+3132175	Brickellia baccharidea	A.Gray	Asteraceae	open 32 of 2026-09-27, counts of 2026-11-22, as 159428 Brickellia baccharidea; queued, added 2027-01-01	5388450
+227886	Carex laevivaginata	(Kük.) Mack.	Cyperaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 159993 Carex laevivaginata; queued, added 2027-01-01	8387084
+2750752	Cymopterus ripleyi	Barneby	Apiaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 76578 Cymopterus ripleyi; queued, added 2027-01-01	3034477
+408550	Dichanthelium portoricense	(Desv.) B.F.Hansen & Wunderlin	Poaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 288231 Dichanthelium portoricense; queued, added 2027-01-01	4133779
+3001037	Diplacus jepsonii	(A.L.Grant) G.L.Nesom	Phrymaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 771824 Diplacus jepsonii; queued, added 2027-01-01	8290905
+2776294	Draba aurea	Vahl ex Hornem.	Brassicaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 162008 Draba aurea; queued, added 2027-01-01	3050180
+242699	Eleocharis nitida	Fernald	Cyperaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 162255 Eleocharis nitida; queued, added 2027-01-01	2716925
+534163	Eriocoma parishii	(Vasey) Romasch.	Poaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 1224694 Eriocoma parishii; queued, added 2027-01-01	10048356
+2796434	Eriogonum parishii	S.Watson	Polygonaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 77017 Eriogonum parishii; queued, added 2027-01-01	2889600
+79295	Euphorbia deltoidea	Engelm. ex Chapm.	Euphorbiaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 505197 Euphorbia deltoidea; queued, added 2027-01-01	3067682
+80318	Euphorbia inundata	Torr. ex Chapm.	Euphorbiaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 162833 Euphorbia inundata; queued, added 2027-01-01	3069027
+2495132	Leptosiphon septentrionalis	(H.Mason) J.M.Porter & L.A.Johnson	Polemoniaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 77702 Leptosiphon septentrionalis; queued, added 2027-01-01	5659919
+2530106	Phacelia corrugata	A.Nelson	Boraginaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 770945 Phacelia corrugata; queued, added 2027-01-01	3612359
+347934	Platanthera tescamnis	Sheviak & W.F.Jenn.	Orchidaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 52660 Platanthera tescamnis; queued, added 2027-01-01	2798379
+2419877	Ruellia purshiana	Fernald	Acanthaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 129620 Ruellia purshiana; queued, added 2027-01-01	5415381
+2920539	Salix pseudomonticola	C.R.Ball	Salicaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 168352 Salix pseudomonticola; queued, added 2027-01-01	5372820
+442405	Setaria grisebachii	E.Fourn.	Poaceae	open 32 of 2026-09-27, counts of 2026-11-22, as 168878 Setaria grisebachii; queued, added 2027-01-01	5289667
+448	Acalypha deamii	(Weath.) Ahles	Euphorbiaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 157892 Acalypha deamii; queued, added 2027-01-01	3056386
+2638539	Anemone okennonii	Keener & B.E.Dutton	Ranunculaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 857042 Anemone okennonii; queued, added 2027-01-01	-
+2660655	Astragalus leucolobus	Parry ex M.E.Jones	Fabaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 75657 Astragalus leucolobus; queued, added 2027-01-01	5344688
+2660736	Astragalus lonchocarpus	Torr.	Fabaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 158929 Astragalus lonchocarpus; queued, added 2027-01-01	5344397
+224845	Carex baileyi	Britton	Cyperaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 136606 Carex baileyi; queued, added 2027-01-01	2724005
+2705085	Castilleja kraliana	J.R.Allison	Orobanchaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 67782 Castilleja kraliana; queued, added 2027-01-01	3737147
+2705136	Castilleja lutescens	(Greenm.) Rydb.	Orobanchaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 160204 Castilleja lutescens; queued, added 2027-01-01	3170613
+2719601	Chorizanthe palmeri	S.Watson	Polygonaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 76313 Chorizanthe palmeri; queued, added 2027-01-01	2888891
+3289821	Cirsium funkiae	Ackerf.	Asteraceae	open 31 of 2026-09-27, counts of 2026-11-22, as 1367578 Cirsium funkiae; queued, added 2027-01-01	11546544
+2795587	Eriogonum androsaceum	Benth.	Polygonaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 162578 Eriogonum androsaceum; queued, added 2027-01-01	2889741
+3000923	Erythranthe unimaculata	(Pennell) G.L.Nesom	Phrymaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 771918 Erythranthe unimaculata; queued, added 2027-01-01	7614823
+418059	Graphephorum wolfii	(Vasey) J.M.Coult.	Poaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 361652 Graphephorum wolfii; queued, added 2027-01-01	5675679
+3217865	Hemionitis viscida	(Davenp.) Christenh.	Pteridaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 481744 Myriopteris viscida; queued, added 2027-01-01	-
+3120371	Lasianthaea podocephala	(A.Gray) K.M.Becker	Asteraceae	open 31 of 2026-09-27, counts of 2026-11-22, as 164432 Lasianthaea podocephala; queued, added 2027-01-01	3134321
+2343877	Lomatium insulare	(Eastw.) Munz	Apiaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 77813 Lomatium insulare; queued, added 2027-01-01	3034323
+2348569	Lupinus huachucanus	M.E.Jones	Fabaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 164901 Lupinus huachucanus; queued, added 2027-01-01	2964464
+2396242	Orthocarpus purpureoalbus	A.Gray ex S.Watson	Orobanchaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 50645 Orthocarpus purpureoalbus; queued, added 2027-01-01	3171629
+2542170	Pedicularis dudleyi	Elmer	Orobanchaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 78370 Pedicularis dudleyi; queued, added 2027-01-01	3171706
+2530136	Phacelia barnebyana	J.T.Howell	Boraginaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 78472 Phacelia barnebyana; queued, added 2027-01-01	2928176
+2530579	Phacelia ixodes	Kellogg	Boraginaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 166585 Phacelia ixodes; queued, added 2027-01-01	2928189
+2530450	Phacelia purpusii	Brandegee	Boraginaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 78520 Phacelia purpusii; queued, added 2027-01-01	2928147
+2608191	Physaria spatulata	(Rydb.) Grady & O'Kane	Brassicaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 359549 Physaria spatulata; queued, added 2027-01-01	3049016
+308571	Potamogeton friesii	Rupr.	Potamogetonaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 167322 Potamogeton friesii; queued, added 2027-01-01	5301204
+2420220	Ruellia parryi	A.Gray	Acanthaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 168222 Ruellia parryi; queued, added 2027-01-01	5415413
+2586168	Sairocarpus kingii	(S.Watson) D.A.Sutton	Plantaginaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 168305 Sairocarpus kingii; queued, added 2027-01-01	3171869
+189391	Scutellaria multiglandulosa	(Kearney) Small ex Harper	Lamiaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 168717 Scutellaria multiglandulosa; queued, added 2027-01-01	5341337
+2486897	Silene sargentii	S.Watson	Caryophyllaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 62697 Silene sargentii; queued, added 2027-01-01	5384843
+444364	Sporobolus nealleyi	Vasey	Poaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 169297 Sporobolus nealleyi; queued, added 2027-01-01	2704796
+3102659	Xylorhiza venusta	A.Heller	Asteraceae	open 31 of 2026-09-27, counts of 2026-11-22, as 148153 Xylorhiza venusta; queued, added 2027-01-01	5396055
+272517	Xyris baldwiniana	Schult.	Xyridaceae	open 31 of 2026-09-27, counts of 2026-11-22, as 170356 Xyris baldwiniana; queued, added 2027-01-01	2692919
+394977	Aristida patula	Chapm. ex Nash	Poaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 158666 Aristida patula; queued, added 2027-01-01	2706260
+225729	Carex crawfordii	Fernald	Cyperaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 159921 Carex crawfordii; queued, added 2027-01-01	2722380
+2705088	Castilleja lacera	(Benth.) T.I.Chuang & Heckard	Orobanchaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 76144 Castilleja lacera; queued, added 2027-01-01	3170651
+2762569	Desmodium nuttallii	(Schindl.) B.G.Schub.	Fabaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 139183 Desmodium nuttallii; queued, added 2027-01-01	2967609
+408554	Dichanthelium ravenelii	(Scribn. & Merr.) Gould	Poaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 161801 Dichanthelium ravenelii; queued, added 2027-01-01	2702679
+2776179	Draba albertina	Greene	Brassicaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 76687 Draba albertina; queued, added 2027-01-01	3049522
+244107	Eriocaulon parkeri	B.L.Rob.	Eriocaulaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 162562 Eriocaulon parkeri; queued, added 2027-01-01	2690922
+2796667	Eriogonum ternatum	Howell	Polygonaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 77034 Eriogonum ternatum; queued, added 2027-01-01	2889718
+79066	Euphorbia conferta	(Small) B.E.Sm.	Euphorbiaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 505194 Euphorbia conferta; queued, added 2027-01-01	3070021
+246029	Fimbristylis thermalis	S.Watson	Cyperaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 77152 Fimbristylis thermalis; queued, added 2027-01-01	2708365
+2816024	Galactia purshii	Desv.	Fabaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 1117244 Galactia purshii; queued, added 2027-01-01	2984119
+2825496	Gilia flavocincta	A.Nelson	Polemoniaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 163285 Gilia flavocincta; queued, added 2027-01-01	5341535
+516392	Hypericum pseudomaculatum	Bush	Hypericaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 163985 Hypericum pseudomaculatum; queued, added 2027-01-01	3189455
+3139271	Isoetes nuttallii	A.Braun ex Engelm.	Isoetaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 63827 Isoetes nuttallii; queued, added 2027-01-01	2688289
+3011020	Leptosiphon croceus	(Eastw.) Strother & Kersh	Polemoniaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 77685 Leptosiphon croceus; queued, added 2027-01-01	5659411
+2607855	Micranthes bryophora	(A.Gray) Brouillet & Gornall	Saxifragaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 78022 Micranthes bryophora; queued, added 2027-01-01	5567729
+2379531	Nama carnosa	(Wooton) C.L.Hitchc.	Boraginaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 770540 Nama carnosa; queued, added 2027-01-01	-
+2542025	Pedicularis chamissonis	Steven	Orobanchaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 166237 Pedicularis chamissonis + 1123181 Pedicularis japonica; queued, added 2027-01-01	3171680
+3126725	Perityle congesta	(M.E.Jones) Shinners	Asteraceae	open 30 of 2026-09-27, counts of 2026-11-22, as 166516 Perityle congesta; queued, added 2027-01-01	-
+2530531	Phacelia exilis	(A.Gray) G.J.Lee	Boraginaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 78482 Phacelia exilis; queued, added 2027-01-01	7370762
+2530471	Phacelia pachyphylla	A.Gray	Boraginaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 78511 Phacelia pachyphylla; queued, added 2027-01-01	2928202
+2549487	Physalis fendleri	A.Gray	Solanaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 290694 Physalis fendleri; queued, added 2027-01-01	6402943
+2413152	Plagiobothrys collinus	(Phil.) I.M.Johnst.	Boraginaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 56176 Plagiobothrys collinus + 166952 Plagiobothrys pringlei; queued, added 2027-01-01	2925739
+157335	Platanthera praeclara	Sheviak & M.L.Bowles	Orchidaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 167027 Platanthera praeclara; queued, added 2027-01-01	2798503
+2574921	Polygonum minimum	S.Watson	Polygonaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 78686 Polygonum minimum; queued, added 2027-01-01	5334334
+2427758	Rhynchosia michauxii	Vail	Fabaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 131580 Rhynchosia michauxii; queued, added 2027-01-01	5350927
+262118	Rhynchospora plumosa	Elliott	Cyperaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 167894 Rhynchospora plumosa; queued, added 2027-01-01	2720689
+2475044	Streptanthus californicus	(S.Watson) Greene	Brassicaceae	open 30 of 2026-09-27, counts of 2026-11-22, as 57855 Caulanthus californicus; queued, added 2027-01-01	3042043
+296097	Allium nevadense	S.Watson	Amaryllidaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 75353 Allium nevadense; queued, added 2027-01-01	2856006
+2633951	Ammoselinum popei	Torr. & A.Gray	Apiaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 158282 Ammoselinum popei; queued, added 2027-01-01	3034505
+2659745	Astragalus hallii	A.Gray	Fabaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 158904 Astragalus hallii; queued, added 2027-01-01	5346787
+2662751	Astragalus serenoi	(Kuntze) E.Sheld.	Fabaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 59619 Astragalus serenoi; queued, added 2027-01-01	5345980
+2665200	Atriplex cristata	Humb. & Bonpl. ex Willd.	Amaranthaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 131549 Atriplex cristata + 286843 Atriplex pentandra; queued, added 2027-01-01	3083694
+231991	Carex vestita	Willd.	Cyperaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 129635 Carex vestita; queued, added 2027-01-01	2727869
+2719635	Chorizanthe spinosa	S.Watson	Polygonaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 76319 Chorizanthe spinosa; queued, added 2027-01-01	2888894
+3041868	Cirsium hydrophilum	Jeps.	Asteraceae	open 29 of 2026-09-27, counts of 2026-11-22, as 76349 Cirsium hydrophilum; queued, added 2027-01-01	3112555
+3117303	Coreopsis nuecensoides	E.B.Sm.	Asteraceae	open 29 of 2026-09-27, counts of 2026-11-22, as 1474232 Coreopsis nuecensoides; queued, added 2027-01-01	-
+3001036	Diplacus johnstonii	(A.L.Grant) G.L.Nesom	Phrymaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 771825 Diplacus johnstonii; queued, added 2027-01-01	7437378
+3104866	Erigeron arenarioides	(Eaton ex A.Gray) Rydb.	Asteraceae	open 29 of 2026-09-27, counts of 2026-11-22, as 128239 Erigeron arenarioides; queued, added 2027-01-01	8666227
+2799211	Eryngium cuneifolium	Small	Apiaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 57627 Eryngium cuneifolium; queued, added 2027-01-01	3034409
+82507	Euphorbia tetrapora	Engelm.	Euphorbiaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 162854 Euphorbia tetrapora; queued, added 2027-01-01	3070505
+3291203	Euthamia weakleyi	G.L.Nesom	Asteraceae	open 29 of 2026-09-27, counts of 2026-11-22, as 1420272 Euthamia weakleyi; queued, added 2027-01-01	11220851
+85819	Galium bifolium	S.Watson	Rubiaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 77186 Galium bifolium; queued, added 2027-01-01	2914959
+2824287	Geranium wislizeni	S.Watson	Geraniaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 163268 Geranium wislizeni; queued, added 2027-01-01	3826321
+3321270	Hemionitis rebmanii	(Winner & M.G.Simpson) ined.	Pteridaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 623010 Pentagramma rebmanii; queued, added 2027-01-01	-
+515290	Hypericum cumulicola	(Small) P.B.Adams	Hypericaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 163960 Hypericum cumulicola; queued, added 2027-01-01	7349499
+516874	Hypericum virgatum	Lam.	Hypericaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 163989 Hypericum virgatum; queued, added 2027-01-01	3189541
+2339166	Lechea divaricata	Shuttlew. ex Britton	Cistaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 164457 Lechea divaricata; queued, added 2027-01-01	5331121
+2343427	Lithospermum virginianum	L.	Boraginaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 705790 Lithospermum virginianum; queued, added 2027-01-01	4060483
+2343865	Lomatium graveolens	(S.Watson) Dorn & R.L.Hartm.	Apiaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 164732 Lomatium graveolens; queued, added 2027-01-01	3034354
+2347795	Lupinus citrinus	Kellogg	Fabaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 77855 Lupinus citrinus; queued, added 2027-01-01	2963848
+2346769	Lupinus uncialis	S.Watson	Fabaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 77894 Lupinus uncialis; queued, added 2027-01-01	2964655
+2358986	Mertensia arizonica	Greene	Boraginaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 84725 Mertensia arizonica; queued, added 2027-01-01	5341247
+2359000	Mertensia fendleri	A.Gray	Boraginaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 770379 Mertensia fendleri; queued, added 2027-01-01	7295556
+2381453	Navarretia mitracarpa	Greene	Polemoniaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 78184 Navarretia mitracarpa; queued, added 2027-01-01	-
+2393299	Oreocarya fulvocanescens	(S.Watson) Greene	Boraginaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 770854 Oreocarya fulvocanescens; queued, added 2027-01-01	4066176
+2548219	Phoradendron libocedri	(Engelm.) Howell	Santalaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 1286726 Phoradendron libocedri; queued, added 2027-01-01	2889921
+157082	Platanthera chorisiana	(Cham.) Rchb.f.	Orchidaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 135200 Platanthera chorisiana; queued, added 2027-01-01	2798128
+2565197	Primula maguirei	L.O.Williams	Primulaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 167427 Primula maguirei; queued, added 2027-01-01	5414341
+261905	Rhynchospora inundata	(Oakes) Fernald	Cyperaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 167877 Rhynchospora inundata; queued, added 2027-01-01	2720783
+262017	Rhynchospora microcarpa	Baldwin ex A.Gray	Cyperaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 167883 Rhynchospora microcarpa; queued, added 2027-01-01	2721723
+265543	Scleria muehlenbergii	Steud.	Cyperaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 168660 Scleria muehlenbergii; queued, added 2027-01-01	2712966
+3309149	Senega appendiculata	(Vell.) J.F.B.Pastore & J.R.Abbott	Polygalaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 1557490 Senega appendiculata; queued, added 2027-01-01	-
+2436005	Tauschia stricklandii	(J.M.Coult. & Rose) Mathias & Constance	Apiaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 153436 Tauschia stricklandii; queued, added 2027-01-01	5371835
+447214	Tridens chapmanii	(Small) Chase	Poaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 355643 Tridens chapmanii; queued, added 2027-01-01	5674519
+3309771	Viola grisea	(Fernald) H.E.Ballard	Violaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 1603547 Viola grisea; queued, added 2027-01-01	-
+2470512	Zeltnera exaltata	(Griseb.) G.Mans.	Gentianaceae	open 29 of 2026-09-27, counts of 2026-11-22, as 79549 Zeltnera exaltata; queued, added 2027-01-01	3842895
+3123050	Aldama cordifolia	(A.Gray) E.E.Schill. & Panero	Asteraceae	open 28 of 2026-09-27, counts of 2026-11-22, as 887139 Aldama cordifolia; queued, added 2027-01-01	9167793
+294724	Aletris obovata	Nash	Nartheciaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 158162 Aletris obovata; queued, added 2027-01-01	2756123
+2641115	Anoda pentaschista	A.Gray	Malvaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 75456 Anoda pentaschista; queued, added 2027-01-01	3152500
+3107618	Artemisia albicans	Sòn.Garcia, Garnatje, McArthur, Pellicer, S.C.Sand	Asteraceae	open 28 of 2026-09-27, counts of 2026-11-22, as 901078 Artemisia albicans; queued, added 2027-01-01	9354041
+2659167	Astragalus eremiticus	E.Sheld.	Fabaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 158889 Astragalus eremiticus; queued, added 2027-01-01	5343725
+2663292	Astragalus tener	A.Gray	Fabaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 60190 Astragalus tener; queued, added 2027-01-01	5344520
+2663442	Astragalus traskiae	Eastw.	Fabaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 75686 Astragalus traskiae; queued, added 2027-01-01	5343889
+3142268	Botrychium oneidense	(Gilbert) House	Ophioglossaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 122086 Sceptridium oneidense; queued, added 2027-01-01	-
+230942	Carex silicea	Olney	Cyperaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 160105 Carex silicea; queued, added 2027-01-01	2728468
+231167	Carex sterilis	Willd.	Cyperaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 160110 Carex sterilis; queued, added 2027-01-01	2726068
+2704959	Castilleja cryptantha	Pennell & G.N.Jones	Orobanchaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 160187 Castilleja cryptantha; queued, added 2027-01-01	3170606
+2705120	Castilleja lineariloba	(Benth.) T.I.Chuang & Heckard	Orobanchaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 58327 Castilleja lineariloba; queued, added 2027-01-01	3736876
+3104124	Chaetopappa effusa	(A.Gray) Shinners	Asteraceae	open 28 of 2026-09-27, counts of 2026-11-22, as 160374 Chaetopappa effusa; queued, added 2027-01-01	3140934
+2745512	Cryptantha fendleri	(A.Gray) Greene	Boraginaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 76504 Cryptantha fendleri; queued, added 2027-01-01	2926292
+2750745	Cymopterus petraeus	M.E.Jones	Apiaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 741759 Cymopterus petraeus; queued, added 2027-01-01	-
+2756379	Dalea pringlei	A.Gray	Fabaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 161617 Dalea pringlei; queued, added 2027-01-01	5353469
+2792502	Eriastrum filifolium	(Nutt.) Wooton & Standl.	Polemoniaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 76870 Eriastrum filifolium; queued, added 2027-01-01	2927820
+3000926	Erythranthe purpurea	N.S.Fraga	Phrymaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 705153 Erythranthe purpurea; queued, added 2027-01-01	8227989
+80634	Euphorbia longicruris	Scheele	Euphorbiaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 162835 Euphorbia longicruris; queued, added 2027-01-01	3070401
+82224	Euphorbia simulans	(L.C.Wheeler) Warnock & M.C.Johnst.	Euphorbiaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 275405 Euphorbia simulans; queued, added 2027-01-01	3068323
+86058	Galium clementis	Eastw.	Rubiaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 77191 Galium clementis; queued, added 2027-01-01	2914117
+95451	Habenaria quinqueseta	(Michx.) Eaton	Orchidaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 121489 Habenaria quinqueseta; queued, added 2027-01-01	8104602
+3218257	Hemionitis cooperae	(D.C.Eaton) Christenh.	Pteridaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 481700 Myriopteris cooperae; queued, added 2027-01-01	-
+352482	Lobelia homophylla	E.Wimm.	Campanulaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 129193 Lobelia homophylla; queued, added 2027-01-01	5408957
+2344025	Lomatium rigidum	(M.E.Jones) Jeps.	Apiaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 77825 Lomatium rigidum; queued, added 2027-01-01	3034274
+2346610	Lupinus tidestromii	Greene	Fabaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 61017 Lupinus tidestromii; queued, added 2027-01-01	2963895
+2346696	Lupinus wyethii	S.Watson	Fabaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 164935 Lupinus wyethii; queued, added 2027-01-01	2964357
+129377	Monardella ovata	Greene	Lamiaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 1557569 Monardella ovata; queued, added 2027-01-01	-
+2997213	Orbexilum psoralioides	(Walter) Vincent	Fabaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 1374072 Orbexilum psoralioides; queued, added 2027-01-01	11028170
+2542136	Pedicularis cystopteridifolia	Rydb.	Orobanchaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 166238 Pedicularis cystopteridifolia; queued, added 2027-01-01	3171682
+2530409	Phacelia saxicola	A.Gray	Boraginaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 53182 Phacelia saxicola; queued, added 2027-01-01	2928178
+2537632	Phaseolus angustissimus	A.Gray	Fabaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 166628 Phaseolus angustissimus; queued, added 2027-01-01	5350463
+2914610	Polygonum delopyrum	T.M.Schust. & Reveal	Polygonaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 167216 Polygonella ciliata; queued, added 2027-01-01	-
+2415219	Pomaria jamesii	(Torr. & A.Gray) Walp.	Fabaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 138683 Pomaria jamesii; queued, added 2027-01-01	2944632
+262922	Schoenoplectiella purshiana	(Fernald) Lye	Cyperaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 358065 Schoenoplectiella purshiana; queued, added 2027-01-01	2710808
+265570	Scleria oligantha	Michx.	Cyperaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 168662 Scleria oligantha; queued, added 2027-01-01	2712784
+3138421	Selaginella acanthonota	Underw.	Selaginellaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 137107 Selaginella acanthonota; queued, added 2027-01-01	2688231
+2488584	Silene oregana	S.Watson	Caryophyllaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 79115 Silene oregana; queued, added 2027-01-01	5384850
+2491662	Silene salmonacea	T.W.Nelson, J.P.Nelson & S.A.Erwin	Caryophyllaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 79119 Silene salmonacea; queued, added 2027-01-01	5584373
+549495	Xyris stenotera	(Malme) E.L.Bridges & Orzell	Xyridaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 1162198 Xyris stenotera; queued, added 2027-01-01	12232527
+2470495	Zeltnera arizonica	(A.Gray) G.Mans.	Gentianaceae	open 28 of 2026-09-27, counts of 2026-11-22, as 79547 Zeltnera arizonica; queued, added 2027-01-01	3842937
+2661478	Astragalus nothoxys	A.Gray	Fabaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 158951 Astragalus nothoxys; queued, added 2027-01-01	5346677
+2603816	Boechera pauciflora	(Nutt.) Windham & Al-Shehbaz	Brassicaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 75801 Boechera pauciflora; queued, added 2027-01-01	3043580
+2678674	Boerhavia gracillima	Heimerl	Nyctaginaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 159292 Boerhavia gracillima; queued, added 2027-01-01	3086296
+3142262	Botrychium minganense	Vict.	Ophioglossaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 75847 Botrychium minganense; queued, added 2027-01-01	2650201
+3217205	Botrychium neolunaria	Stensvold & Farrar	Ophioglossaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 502412 Botrychium neolunaria; queued, added 2027-01-01	9346213
+2700998	Carlowrightia linearifolia	(Torr.) A.Gray	Acanthaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 160148 Carlowrightia linearifolia; queued, added 2027-01-01	3173147
+2725252	Claytonia sarmentosa	C.A.Mey.	Montiaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 160674 Claytonia sarmentosa; queued, added 2027-01-01	3084753
+2745611	Cryptantha leiocarpa	(Fisch. & C.A.Mey.) Greene	Boraginaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 57704 Cryptantha leiocarpa; queued, added 2027-01-01	2926316
+410775	Elionurus tripsacoides	Willd.	Poaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 162270 Elionurus tripsacoides; queued, added 2027-01-01	2703622
+2796551	Eriogonum rupinum	Reveal	Polygonaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 77029 Eriogonum rupinum; queued, added 2027-01-01	2889615
+2796891	Eriogonum zionis	J.T.Howell	Polygonaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 162672 Eriogonum zionis; queued, added 2027-01-01	2889703
+3000951	Erythranthe inamoena	(Greene) G.L.Nesom	Phrymaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 771881 Erythranthe inamoena; queued, added 2027-01-01	8150102
+3119589	Euphrosyne nevadensis	(M.E.Jones) Panero	Asteraceae	open 27 of 2026-09-27, counts of 2026-11-22, as 77122 Euphrosyne nevadensis; queued, added 2027-01-01	5388561
+3238713	Gilia lyndana	Allred	Polemoniaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 1489189 Gilia lyndana; queued, added 2027-01-01	10877424
+3102406	Gutierrezia wrightii	A.Gray	Asteraceae	open 27 of 2026-09-27, counts of 2026-11-22, as 163446 Gutierrezia wrightii; queued, added 2027-01-01	5385061
+516729	Hypericum suffruticosum	P.B.Adams & N.Robson	Hypericaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 163988 Hypericum suffruticosum; queued, added 2027-01-01	7524879
+3221057	Lycopodium dubium	Zoëga	Lycopodiaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 204199 Spinulum canadense; queued, added 2027-01-01	-
+2399322	Oenothera toumeyi	(Small) Tidestr.	Onagraceae	open 27 of 2026-09-27, counts of 2026-11-22, as 914100 Oenothera toumeyi; queued, added 2027-01-01	3189361
+2530640	Paronychia drummondii	Torr. & A.Gray	Caryophyllaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 166135 Paronychia drummondii; queued, added 2027-01-01	5384700
+2530425	Phacelia quickii	J.T.Howell	Boraginaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 78521 Phacelia quickii; queued, added 2027-01-01	2928089
+2413122	Plagiobothrys acanthocarpus	(Piper) I.M.Johnst.	Boraginaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 58062 Plagiobothrys acanthocarpus; queued, added 2027-01-01	2925720
+2523709	Ranunculus inamoenus	Greene	Ranunculaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 167731 Ranunculus inamoenus; queued, added 2027-01-01	3033505
+2905745	Rhinotropis intermontana	(T.Wendt) J.R.Abbott	Polygalaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 877111 Rhinotropis intermontana; queued, added 2027-01-01	8205120
+2489278	Sedum radiatum	S.Watson	Crassulaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 61471 Sedum radiatum; queued, added 2027-01-01	5361978
+2475125	Streptanthus barbatus	S.Watson	Brassicaceae	open 27 of 2026-09-27, counts of 2026-11-22, as 79253 Streptanthus barbatus; queued, added 2027-01-01	3041533
+3320161	Xylorhiza panamintensis	B.G.Baldwin & M.Berger	Asteraceae	open 27 of 2026-09-27, counts of 2026-11-22, as 1597848 Xylorhiza panamintensis; queued, added 2027-01-01	-
+394409	Aristida basiramea	Vasey	Poaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 158653 Aristida basiramea; queued, added 2027-01-01	2706256
+501001	Asclepias hypoleuca	(A.Gray) Woodson	Apocynaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 158742 Asclepias hypoleuca; queued, added 2027-01-01	3170298
+3323224	Asclepias tonkawae	D.P.Duran, J.Ksepka, S.A.Davis, Godwin & R.A.S.Laroche	Apocynaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 1648249 Asclepias tonkawae; queued, added 2027-01-01	-
+2661543	Astragalus obscurus	S.Watson	Fabaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 75669 Astragalus obscurus; queued, added 2027-01-01	5346206
+2665819	Atriplex spinifera	J.F.Macbr.	Amaranthaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 58122 Atriplex spinifera; queued, added 2027-01-01	3083747
+2678016	Boechera divaricarpa	(A.Nelson) Á.Löve & D.Löve	Brassicaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 75788 Boechera divaricarpa; queued, added 2027-01-01	7962406
+2678084	Boechera shockleyi	(Munz) Dorn	Brassicaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 75822 Boechera shockleyi; queued, added 2027-01-01	3043578
+3132316	Brickellia floribunda	A.Gray	Asteraceae	open 26 of 2026-09-27, counts of 2026-11-22, as 159438 Brickellia floribunda; queued, added 2027-01-01	5388391
+2704907	Castilleja brevilobata	Piper	Orobanchaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 76138 Castilleja brevilobata; queued, added 2027-01-01	3738792
+3042814	Cirsium wrightii	A.Gray	Asteraceae	open 26 of 2026-09-27, counts of 2026-11-22, as 160642 Cirsium wrightii; queued, added 2027-01-01	3113171
+2725183	Claytonia palustris	Swanson & Kelley	Montiaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 76389 Claytonia palustris; queued, added 2027-01-01	3084769
+483840	Convolvulus catesbeianus	(Pursh) Elliott	Convolvulaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 159723 Calystegia catesbeiana; queued, added 2027-01-01	-
+2737430	Cordylanthus pilosus	A.Gray	Orobanchaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 57271 Cordylanthus pilosus; queued, added 2027-01-01	5414587
+2760092	Delphinium multiplex	(Ewan) C.L.Hitchc.	Ranunculaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 161671 Delphinium multiplex; queued, added 2027-01-01	3033731
+2902688	Eriogonum alexanderae	(Reveal) Grady & Reveal	Polygonaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 181932 Eriogonum alexanderae; queued, added 2027-01-01	7967174
+2795592	Eriogonum angulosum	Benth.	Polygonaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 58266 Eriogonum angulosum; queued, added 2027-01-01	2889710
+2796674	Eriogonum thompsoniae	S.Watson	Polygonaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 162662 Eriogonum thompsoniae; queued, added 2027-01-01	2889692
+3238602	Erythranthe veronicifolia	(Greene) G.L.Nesom	Phrymaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 1199880 Erythranthe veronicifolia; queued, added 2027-01-01	10870716
+79184	Euphorbia cumulicola	(Small) Oudejans	Euphorbiaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 505195 Euphorbia cumulicola; queued, added 2027-01-01	3065434
+2495113	Leptosiphon pygmaeus	(Brand) J.M.Porter & L.A.Johnson	Polemoniaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 77699 Leptosiphon pygmaeus; queued, added 2027-01-01	7131289
+2379473	Nama havardii	A.Gray	Boraginaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 165636 Nama havardii; queued, added 2027-01-01	5341674
+2378723	Nemophila pulchella	Eastw.	Boraginaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 78213 Nemophila pulchella; queued, added 2027-01-01	2928036
+134304	Neottia smallii	(Wiegand) Szlach.	Orchidaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 341155 Neottia smallii; queued, added 2027-01-01	2816168
+2390409	Oreocarya thompsonii	(I.M.Johnst.) Abrams	Boraginaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 770888 Oreocarya thompsonii; queued, added 2027-01-01	2926307
+3316985	Oreomecon pygmaea	(Rydb.) Krivenko	Papaveraceae	open 26 of 2026-09-27, counts of 2026-11-22, as 1599642 Oreomecon pygmaea; queued, added 2027-01-01	-
+3079669	Packera debilis	(Nutt.) W.A.Weber & Á.Löve	Asteraceae	open 26 of 2026-09-27, counts of 2026-11-22, as 166033 Packera debilis; queued, added 2027-01-01	3114019
+2529381	Paronychia baldwinii	(Torr. & A.Gray) Fenzl ex Walp.	Caryophyllaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 166131 Paronychia baldwinii; queued, added 2027-01-01	8348991
+2530636	Paronychia depressa	(Torr. & A.Gray) Nutt. ex A.Nelson	Caryophyllaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 166134 Paronychia depressa; queued, added 2027-01-01	5384713
+2537464	Petalonyx parryi	A.Gray	Loasaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 166540 Petalonyx parryi; queued, added 2027-01-01	-
+2530149	Phacelia austromontana	J.T.Howell	Boraginaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 78471 Phacelia austromontana; queued, added 2027-01-01	2928183
+2545605	Phoradendron capitellatum	Torr. ex Trel.	Santalaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 166730 Phoradendron capitellatum; queued, added 2027-01-01	2889906
+189403	Scutellaria nervosa	Pursh	Lamiaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 129638 Scutellaria nervosa; queued, added 2027-01-01	5341363
+3139095	Selaginella wrightii	Hieron.	Selaginellaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 168774 Selaginella wrightii; queued, added 2027-01-01	2688195
+2439819	Trifolium palmeri	S.Watson	Fabaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 79426 Trifolium palmeri; queued, added 2027-01-01	5359467
+2464506	Valeriana uliginosa	(Torr. & A.Gray) Rydb.	Caprifoliaceae	open 26 of 2026-09-27, counts of 2026-11-22, as 170119 Valeriana uliginosa; queued, added 2027-01-01	2888757
+2610881	Abutilon permolle	(Willd.) Sweet	Malvaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 157851 Abutilon permolle; queued, added 2027-01-01	3152600
+2649116	Arenaria benthamii	Fenzl ex Torr. & A.Gray	Caryophyllaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 158592 Arenaria benthamii; queued, added 2027-01-01	5384473
+2659720	Astragalus gypsodes	Barneby	Fabaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 158903 Astragalus gypsodes; queued, added 2027-01-01	5346826
+2661533	Astragalus nutzotinensis	J.Rousseau	Fabaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 158954 Astragalus nutzotinensis; queued, added 2027-01-01	5346366
+2678067	Boechera pulchra	(M.E.Jones ex S.Watson) W.A.Weber	Brassicaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 75812 Boechera pulchra; queued, added 2027-01-01	3043458
+2606524	Camissoniopsis guadalupensis	(S.Watson) W.L.Wagner & Hoch	Onagraceae	open 25 of 2026-09-27, counts of 2026-11-22, as 75978 Camissoniopsis guadalupensis; queued, added 2027-01-01	7161660
+224878	Carex barrattii	Torr. ex Schwein.	Cyperaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 159886 Carex barrattii; queued, added 2027-01-01	2725963
+2704908	Castilleja brevistyla	(Hoover) T.I.Chuang & Heckard	Orobanchaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 58326 Castilleja brevistyla; queued, added 2027-01-01	3170570
+3001821	Cleomella palmeri	(A.Gray) J.C.Hall & Roalson	Cleomaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 1415012 Cleomella palmeri; queued, added 2027-01-01	8003962
+408584	Dichanthelium tenue	(Muhl.) Freckmann & Lelong	Poaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 956612 Dichanthelium tenue; queued, added 2027-01-01	4133364
+2796451	Eriogonum pendulum	S.Watson	Polygonaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 77019 Eriogonum pendulum; queued, added 2027-01-01	2889561
+79622	Euphorbia exserta	(Small) Coker	Euphorbiaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 162823 Euphorbia exserta; queued, added 2027-01-01	3069124
+2837387	Hackelia californica	(A.Gray) I.M.Johnst.	Boraginaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 77320 Hackelia californica; queued, added 2027-01-01	2925948
+3217950	Hemionitis pringlei	(Davenp.) Christenh.	Pteridaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 481737 Myriopteris pringlei; queued, added 2027-01-01	-
+2337953	Lepidium jaredii	Brandegee	Brassicaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 58082 Lepidium jaredii; queued, added 2027-01-01	5376454
+2356416	Lupinus duranii	Eastw.	Fabaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 77860 Lupinus duranii; queued, added 2027-01-01	2963991
+2368814	Mentzelia congesta	(Nutt.) Torr. & A.Gray	Loasaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 77995 Mentzelia congesta; queued, added 2027-01-01	5331447
+2375394	Mentzelia montana	(Davidson) Davidson	Loasaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 78003 Mentzelia montana; queued, added 2027-01-01	5331418
+2393329	Oreocarya abortiva	Greene	Boraginaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 770836 Oreocarya abortiva; queued, added 2027-01-01	4066519
+3118913	Pectis filipes	Harv. & A.Gray	Asteraceae	open 25 of 2026-09-27, counts of 2026-11-22, as 166226 Pectis filipes; queued, added 2027-01-01	5405465
+2529523	Phacelia vallicola	Congdon ex Brand	Boraginaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 78530 Phacelia vallicola; queued, added 2027-01-01	2928117
+2413107	Plagiobothrys canescens	Benth.	Boraginaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 58064 Plagiobothrys canescens; queued, added 2027-01-01	2925706
+262021	Rhynchospora miliacea	(Lam.) A.Gray	Cyperaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 167884 Rhynchospora miliacea; queued, added 2027-01-01	2721398
+2998605	Sabulina californica	(A.Gray) Dillenb. & Kadereit	Caryophyllaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 836856 Sabulina californica; queued, added 2027-01-01	7779872
+3081509	Senecio lemmonii	A.Gray	Asteraceae	open 25 of 2026-09-27, counts of 2026-11-22, as 168818 Senecio lemmonii; queued, added 2027-01-01	3108274
+289149	Smilax jamesii	G.A.Wallace	Smilacaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 79134 Smilax jamesii; queued, added 2027-01-01	5295096
+194375	Spiranthes longilabris	Lindl.	Orchidaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 169269 Spiranthes longilabris; queued, added 2027-01-01	2805397
+2898871	Tephrosia mysteriosa	DeLaney	Fabaceae	open 25 of 2026-09-27, counts of 2026-11-22, as 779777 Tephrosia mysteriosa; queued, added 2027-01-01	7709900
+295136	Allium bigelovii	S.Watson	Amaryllidaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 158166 Allium bigelovii; queued, added 2027-01-01	3698013
+394561	Aristida desmantha	Trin. & Rupr.	Poaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 158657 Aristida desmantha; queued, added 2027-01-01	2706250
+2659943	Astragalus hyalinus	M.E.Jones	Fabaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 158913 Astragalus hyalinus; queued, added 2027-01-01	5354806
+2662083	Astragalus proimanthus	Barneby	Fabaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 158976 Astragalus proimanthus; queued, added 2027-01-01	5354805
+224900	Carex bella	L.H.Bailey	Cyperaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 159888 Carex bella; queued, added 2027-01-01	2724348
+225415	Carex cephaloidea	(Dewey) Dewey ex Boott	Cyperaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 159908 Carex cephaloidea; queued, added 2027-01-01	2724851
+225704	Carex corrugata	Fernald	Cyperaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 159919 Carex corrugata; queued, added 2027-01-01	2722249
+3238441	Chorizanthe aphanantha	K.M.Nelson & D.J.Keil	Polygonaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 885717 Chorizanthe aphanantha; queued, added 2027-01-01	10715804
+2719552	Chorizanthe corrugata	(Torr.) Torr. & A.Gray	Polygonaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 76307 Chorizanthe corrugata; queued, added 2027-01-01	2888912
+3290167	Chthamalia producta	(Torr.) L.O.Alvarado & E.B.Cortez	Apocynaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 1488745 Chthamalia producta; queued, added 2027-01-01	11581059
+3042430	Cirsium rhothophilum	S.F.Blake	Asteraceae	open 24 of 2026-09-27, counts of 2026-11-22, as 76356 Cirsium rhothophilum; queued, added 2027-01-01	3113056
+3057051	Crepis intermedia	A.Gray	Asteraceae	open 24 of 2026-09-27, counts of 2026-11-22, as 76474 Crepis intermedia; queued, added 2027-01-01	5403395
+3001077	Diplacus rattanii	(A.Gray) G.L.Nesom	Phrymaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 771830 Diplacus rattanii; queued, added 2027-01-01	7847453
+3001067	Erythranthe pulsiferae	(A.Gray) G.L.Nesom	Phrymaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 601921 Erythranthe pulsiferae; queued, added 2027-01-01	8293600
+3000953	Erythranthe thermalis	(A.Nelson) G.L.Nesom	Phrymaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 771916 Erythranthe thermalis; queued, added 2027-01-01	7875502
+3130529	Eupatorium linearifolium	Walter	Asteraceae	open 24 of 2026-09-27, counts of 2026-11-22, as 868964 Eupatorium linearifolium; queued, added 2027-01-01	5402801
+3119583	Euphrosyne acerosa	(Nutt.) Panero	Asteraceae	open 24 of 2026-09-27, counts of 2026-11-22, as 77121 Euphrosyne acerosa; queued, added 2027-01-01	5401782
+3093445	Filago arizonica	A.Gray	Asteraceae	open 24 of 2026-09-27, counts of 2026-11-22, as 77799 Logfia arizonica; queued, added 2027-01-01	-
+2816138	Galactia wrightii	A.Gray	Fabaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 163159 Galactia wrightii; queued, added 2027-01-01	2984115
+417697	Glyceria acutiflora	Torr.	Poaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 163333 Glyceria acutiflora; queued, added 2027-01-01	2705501
+100353	Houstonia humifusa	(Engelm. ex A.Gray) A.Gray	Rubiaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 163839 Houstonia humifusa; queued, added 2027-01-01	5338816
+2856518	Hydrolea uniflora	Raf.	Hydroleaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 163876 Hydrolea uniflora; queued, added 2027-01-01	2928291
+353543	Lobelia rogersii	Bowden	Campanulaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 1680488 Lobelia rogersii; queued, added 2027-01-01	5408065
+2343874	Lomatium howellii	(S.Watson) Jeps.	Apiaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 77812 Lomatium howellii; queued, added 2027-01-01	3034361
+2357677	Mertensia ovata	Rydb.	Boraginaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 622754 Mertensia ovata; queued, added 2027-01-01	5662264
+2507023	Micranthes fragosa	(Suksd. ex Small) Small	Saxifragaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 78025 Micranthes fragosa; queued, added 2027-01-01	5567691
+463609	Muhlenbergia tricholepis	(Torr.) P.M.Peterson	Poaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 889456 Muhlenbergia tricholepis; queued, added 2027-01-01	7418976
+308232	Najas canadensis	Michx.	Hydrocharitaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 1303961 Najas canadensis; queued, added 2027-01-01	5329317
+2381418	Navarretia rosulata	Brand	Polemoniaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 78191 Navarretia rosulata; queued, added 2027-01-01	2927676
+3119409	Picradeniopsis oppositifolia	(Nutt.) Rydb.	Asteraceae	open 24 of 2026-09-27, counts of 2026-11-22, as 166864 Picradeniopsis oppositifolia; queued, added 2027-01-01	7875400
+3102669	Rayjacksonia annua	(Rydb.) R.L.Hartm. & M.A.Lane	Asteraceae	open 24 of 2026-09-27, counts of 2026-11-22, as 362134 Rayjacksonia annua; queued, added 2027-01-01	3106602
+261719	Rhynchospora divergens	Chapm. ex M.A.Curtis	Cyperaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 167862 Rhynchospora divergens; queued, added 2027-01-01	2721690
+261988	Rhynchospora macrostachya	Torr. ex A.Gray	Cyperaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 167881 Rhynchospora macrostachya; queued, added 2027-01-01	2720908
+3208358	Selaginella ludoviciana	A.Braun	Selaginellaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 168765 Selaginella ludoviciana; queued, added 2027-01-01	2688216
+2436009	Tauschia texana	A.Gray	Apiaceae	open 24 of 2026-09-27, counts of 2026-11-22, as 169561 Tauschia texana; queued, added 2027-01-01	5371828
+3108080	Artemisia glomerata	Ledeb.	Asteraceae	open 23 of 2026-09-27, counts of 2026-11-22, as 158705 Artemisia glomerata; queued, added 2027-01-01	8137462
+3142228	Botrychium ascendens	W.H.Wagner	Ophioglossaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 75844 Botrychium ascendens; queued, added 2027-01-01	2650158
+364016	Campanula aurita	Greene	Campanulaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 159755 Campanula aurita; queued, added 2027-01-01	5411133
+225908	Carex decomposita	Muhl.	Cyperaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 159931 Carex decomposita; queued, added 2027-01-01	2726186
+228308	Carex louisianica	L.H.Bailey	Cyperaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 141174 Carex louisianica; queued, added 2027-01-01	2728112
+229100	Carex nova	L.H.Bailey	Cyperaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 160040 Carex nova; queued, added 2027-01-01	2725651
+230488	Carex rotundata	Wahlenb.	Cyperaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 160089 Carex rotundata; queued, added 2027-01-01	2725656
+2731089	Collinsia childii	Parry ex A.Gray	Plantaginaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 76407 Collinsia childii; queued, added 2027-01-01	5414958
+3057135	Crepis modocensis	Greene	Asteraceae	open 23 of 2026-09-27, counts of 2026-11-22, as 76475 Crepis modocensis; queued, added 2027-01-01	5403634
+2761978	Desmanthus reticulatus	Benth.	Fabaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 161712 Desmanthus reticulatus; queued, added 2027-01-01	5360110
+2762735	Desmodium rosei	B.G.Schub.	Fabaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 161750 Desmodium rosei; queued, added 2027-01-01	2967745
+3001249	Diplacus ovatus	(A.Gray) G.L.Nesom	Phrymaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 533376 Diplacus ovatus; queued, added 2027-01-01	7365920
+2778537	Drymaria glandulosa	C.Presl	Caryophyllaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 162101 Drymaria glandulosa; queued, added 2027-01-01	5384503
+3105314	Erigeron compactus	S.F.Blake	Asteraceae	open 23 of 2026-09-27, counts of 2026-11-22, as 76911 Erigeron compactus; queued, added 2027-01-01	3147048
+3105644	Erigeron inornatus	A.Gray	Asteraceae	open 23 of 2026-09-27, counts of 2026-11-22, as 76922 Erigeron inornatus; queued, added 2027-01-01	3146901
+244197	Eriocaulon ravenelii	Chapm.	Eriocaulaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 162563 Eriocaulon ravenelii; queued, added 2027-01-01	2690811
+2796007	Eriogonum gilmanii	S.Stokes	Polygonaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 76991 Eriogonum gilmanii; queued, added 2027-01-01	2889683
+2796110	Eriogonum intrafractum	Coville & C.V.Morton	Polygonaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 77000 Eriogonum intrafractum; queued, added 2027-01-01	2889636
+3000989	Erythranthe androsacea	(Curran ex Greene) N.S.Fraga	Phrymaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 771845 Erythranthe androsacea; queued, added 2027-01-01	8101165
+79846	Euphorbia geyeri	Engelm. & A.Gray	Euphorbiaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 273727 Euphorbia geyeri; queued, added 2027-01-01	3067486
+81345	Euphorbia parryi	Engelm.	Euphorbiaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 148411 Euphorbia parryi; queued, added 2027-01-01	3069336
+370299	Githopsis pulchella	Vatke	Campanulaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 60069 Githopsis pulchella; queued, added 2027-01-01	3165038
+515326	Hypericum denticulatum	Walter	Hypericaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 163961 Hypericum denticulatum; queued, added 2027-01-01	3189539
+515358	Hypericum dolabriforme	Vent.	Hypericaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 163963 Hypericum dolabriforme; queued, added 2027-01-01	3189516
+515563	Hypericum graveolens	Buckley	Hypericaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 163970 Hypericum graveolens; queued, added 2027-01-01	3189490
+2339088	Lechea san-sabeana	(Buckley) Hodgdon	Cistaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 164466 Lechea san-sabeana; queued, added 2027-01-01	5331134
+2495039	Leptosiphon bolanderi	(A.Gray) J.M.Porter & L.A.Johnson	Polemoniaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 77682 Leptosiphon bolanderi; queued, added 2027-01-01	5659421
+2495060	Leptosiphon lemmonii	(A.Gray) J.M.Porter & L.A.Johnson	Polemoniaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 77692 Leptosiphon lemmonii; queued, added 2027-01-01	5659359
+118194	Malaxis corymbosa	(S.Watson) Kuntze	Orchidaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 165092 Malaxis corymbosa; queued, added 2027-01-01	-
+2368584	Marina calycosa	(A.Gray) Barneby	Fabaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 165155 Marina calycosa; queued, added 2027-01-01	2945663
+2375328	Mentzelia veatchiana	Kellogg	Loasaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 78015 Mentzelia veatchiana; queued, added 2027-01-01	5331420
+2508938	Montia howellii	S.Watson	Montiaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 78121 Montia howellii; queued, added 2027-01-01	5384301
+2398921	Oenothera coryi	W.L.Wagner	Onagraceae	open 23 of 2026-09-27, counts of 2026-11-22, as 165791 Oenothera coryi; queued, added 2027-01-01	3188918
+2395407	Orobanche pinorum	Geyer ex Hook.	Orobanchaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 802557 Aphyllon pinorum; queued, added 2027-01-01	-
+2530582	Phacelia inyoensis	(J.F.Macbr.) J.T.Howell	Boraginaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 78494 Phacelia inyoensis; queued, added 2027-01-01	2928231
+2914489	Polygonum basiramia	(Small) T.M.Schust. & Reveal	Polygonaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 167215 Polygonella basiramia; queued, added 2027-01-01	-
+2955600	Potentilla hispidula	(Rydb.) Jeps.	Rosaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 77439 Horkelia hispidula; queued, added 2027-01-01	5368253
+2957357	Potentilla sericoleuca	(Rydb.) J.T.Howell	Rosaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 77536 Ivesia sericoleuca; queued, added 2027-01-01	5369114
+2957375	Potentilla shockleyi	(S.Watson) Jeps.	Rosaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 77537 Ivesia shockleyi; queued, added 2027-01-01	5368402
+3115826	Psathyrotes pilifera	A.Gray	Asteraceae	open 23 of 2026-09-27, counts of 2026-11-22, as 167474 Psathyrotes pilifera; queued, added 2027-01-01	3100728
+262006	Rhynchospora megaplumosa	E.L.Bridges & Orzell	Cyperaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 167882 Rhynchospora megaplumosa; queued, added 2027-01-01	2721005
+265315	Scleria distans	Poir.	Cyperaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 290517 Scleria distans; queued, added 2027-01-01	2712325
+2475127	Streptanthus amplexicaulis	(S.Watson) Jeps.	Brassicaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 76159 Caulanthus amplexicaulis; queued, added 2027-01-01	3042039
+2445239	Tephrosia florida	(F.Dietr.) C.E.Wood	Fabaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 169591 Tephrosia florida; queued, added 2027-01-01	5342168
+527048	Tridentopsis buckleyana	(L.H.Dewey) P.M.Peterson & Romasch.	Poaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 169947 Tridens buckleyanus; queued, added 2027-01-01	11080859
+2440005	Trifolium pinetorum	Greene	Fabaceae	open 23 of 2026-09-27, counts of 2026-11-22, as 169972 Trifolium pinetorum; queued, added 2027-01-01	-
+3102541	Xylorhiza glabriuscula	Nutt.	Asteraceae	open 23 of 2026-09-27, counts of 2026-11-22, as 170349 Xylorhiza glabriuscula; queued, added 2027-01-01	5396061
+2625022	Agalinis aspera	(Douglas ex Benth.) Britton	Orobanchaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 158046 Agalinis aspera; queued, added 2027-01-01	8532866
+3108693	Artemisia scopulorum	A.Gray	Asteraceae	open 22 of 2026-09-27, counts of 2026-11-22, as 158722 Artemisia scopulorum; queued, added 2027-01-01	3121415
+2657980	Astragalus bodinii	E.Sheld.	Fabaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 158844 Astragalus bodinii; queued, added 2027-01-01	5346296
+2660530	Astragalus leibergii	M.E.Jones	Fabaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 158922 Astragalus leibergii; queued, added 2027-01-01	5344992
+539596	Bletia warnockii	(Ames & Correll) Sosa & M.W.Chase	Orchidaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 1269439 Bletia warnockii; queued, added 2027-01-01	12240943
+3142275	Botrychium robustum	(Rupr. ex Milde) Underw.	Ophioglossaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 701164 Sceptridium robustum; queued, added 2027-01-01	2650206
+224212	Carex abscondita	Mack.	Cyperaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 159856 Carex abscondita; queued, added 2027-01-01	2723821
+225034	Carex bonplandii	Kunth	Cyperaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 159894 Carex bonplandii; queued, added 2027-01-01	2726565
+228356	Carex luzulina	Olney	Cyperaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 76075 Carex luzulina; queued, added 2027-01-01	2725847
+228404	Carex macrochaeta	C.A.Mey.	Cyperaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 160007 Carex macrochaeta; queued, added 2027-01-01	2723223
+2727687	Cleomella hillmanii	A.Nelson	Cleomaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 76395 Cleomella hillmanii; queued, added 2027-01-01	3054244
+2750739	Cymopterus nivalis	S.Watson	Apiaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 161387 Cymopterus nivalis; queued, added 2027-01-01	-
+3001241	Diplacus pulchellus	(Drew ex Greene) G.L.Nesom	Phrymaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 705148 Diplacus pulchellus; queued, added 2027-01-01	7810005
+242832	Eleocharis robbinsii	Oakes	Cyperaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 162258 Eleocharis robbinsii; queued, added 2027-01-01	2717682
+2795763	Eriogonum coloradense	Small	Polygonaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 162593 Eriogonum coloradense; queued, added 2027-01-01	2889613
+2796083	Eriogonum hoffmannii	S.Stokes	Polygonaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 76997 Eriogonum hoffmannii; queued, added 2027-01-01	2889465
+2796330	Eriogonum nortonii	Greene	Polygonaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 58983 Eriogonum nortonii; queued, added 2027-01-01	2889456
+3000932	Erythranthe eastwoodiae	(Rydb.) G.L.Nesom & N.S.Fraga	Phrymaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 771870 Erythranthe eastwoodiae; queued, added 2027-01-01	7985876
+86635	Galium kamtschaticum	Steller ex Schult. & Schult.f.	Rubiaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 163179 Galium kamtschaticum; queued, added 2027-01-01	2914101
+417932	Glyceria septentrionalis	Hitchc.	Poaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 140117 Glyceria septentrionalis; queued, added 2027-01-01	2705482
+2866450	Ipomopsis gunnisonii	(Torr. & A.Gray) V.E.Grant	Polemoniaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 148974 Ipomopsis gunnisonii; queued, added 2027-01-01	2927966
+2495059	Leptosiphon filipes	(Benth.) J.M.Porter & L.A.Johnson	Polemoniaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 77686 Leptosiphon filipes; queued, added 2027-01-01	5659404
+2347536	Linum australe	A.Heller	Linaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 223850 Linum australe; queued, added 2027-01-01	2873928
+2343338	Lithospermum molle	(Michx.) Muhl.	Boraginaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 630980 Lithospermum molle; queued, added 2027-01-01	4061422
+2495090	Loeselia greggii	S.Watson	Polemoniaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 224090 Loeselia greggii; queued, added 2027-01-01	2927929
+2496615	Lycium shockleyi	A.Gray	Solanaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 164962 Lycium shockleyi; queued, added 2027-01-01	2928821
+432137	Paspalum praecox	Walter	Poaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 166192 Paspalum praecox; queued, added 2027-01-01	2705567
+2530094	Phacelia corymbosa	Jeps.	Boraginaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 71152 Phacelia corymbosa; queued, added 2027-01-01	2928059
+2530615	Phacelia leptosepala	Rydb.	Boraginaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 166590 Phacelia leptosepala; queued, added 2027-01-01	2928066
+2530486	Phacelia phacelioides	(Benth.) Brand	Boraginaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 51088 Phacelia phacelioides; queued, added 2027-01-01	2928245
+2537994	Phaseolus parvulus	Greene	Fabaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 166631 Phaseolus parvulus; queued, added 2027-01-01	5350501
+3154820	Polypodium saximontanum	Windham	Polypodiaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 167267 Polypodium saximontanum; queued, added 2027-01-01	5274969
+3093776	Psilocarphus oregonus	Nutt.	Asteraceae	open 22 of 2026-09-27, counts of 2026-11-22, as 60149 Psilocarphus oregonus; queued, added 2027-01-01	3130057
+472348	Schoenoplectiella smithii	(A.Gray) Hayas.	Cyperaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 567184 Schoenoplectiella smithii; queued, added 2027-01-01	8196059
+3082909	Senecio pudicus	Greene	Asteraceae	open 22 of 2026-09-27, counts of 2026-11-22, as 168827 Senecio pudicus; queued, added 2027-01-01	3108528
+324849	Sisyrinchium elmeri	Greene	Iridaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 62244 Sisyrinchium elmeri; queued, added 2027-01-01	5296244
+2440780	Trifolium brandegeei	S.Watson	Fabaceae	open 22 of 2026-09-27, counts of 2026-11-22, as 169956 Trifolium brandegeei; queued, added 2027-01-01	5611535
+3124255	Verbesina longifolia	A.Gray	Asteraceae	open 22 of 2026-09-27, counts of 2026-11-22, as 170165 Verbesina longifolia; queued, added 2027-01-01	3148019
+296400	Allium rhizomatum	Wooton & Standl.	Amaryllidaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 498921 Allium rhizomatum; queued, added 2027-01-01	2856991
+3108210	Artemisia kruhsiana	Besser	Asteraceae	open 21 of 2026-09-27, counts of 2026-11-22, as 158697 Artemisia alaskana; queued, added 2027-01-01	3121166
+2657190	Astragalus acutirostris	S.Watson	Fabaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 75613 Astragalus acutirostris; queued, added 2027-01-01	5345797
+2661225	Astragalus monoensis	Barneby	Fabaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 75663 Astragalus monoensis; queued, added 2027-01-01	5342654
+401332	Bromus latiglumis	(Shear) Hitchc.	Poaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 159464 Bromus latiglumis; queued, added 2027-01-01	2703771
+401662	Bromus porteri	(Coult.) Nash	Poaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 75907 Bromus porteri; queued, added 2027-01-01	2703743
+225468	Carex chalciolepis	Holm	Cyperaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 633083 Carex chalciolepis; queued, added 2027-01-01	2722224
+226310	Carex elliottii	Schwein. & Torr.	Cyperaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 159943 Carex elliottii; queued, added 2027-01-01	2725486
+227242	Carex haydeniana	Olney	Cyperaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 76046 Carex haydeniana; queued, added 2027-01-01	2728711
+228347	Carex lutea	LeBlond	Cyperaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 160004 Carex lutea; queued, added 2027-01-01	2726286
+2704954	Castilleja covilleana	Hend.	Orobanchaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 160185 Castilleja covilleana; queued, added 2027-01-01	3170662
+2705264	Castilleja praeterita	Heckard & Bacig.	Orobanchaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 76154 Castilleja praeterita; queued, added 2027-01-01	3170700
+2710587	Cerastium maximum	L.	Caryophyllaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 160339 Cerastium maximum; queued, added 2027-01-01	-
+3042713	Cirsium virginianum	Michx.	Asteraceae	open 21 of 2026-09-27, counts of 2026-11-22, as 160640 Cirsium virginianum; queued, added 2027-01-01	7896485
+2745761	Cryptantha torreyana	(A.Gray) Greene	Boraginaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 57697 Cryptantha torreyana; queued, added 2027-01-01	2926241
+2756046	Dalea brachystachya	A.Gray	Fabaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 161590 Dalea brachystachya; queued, added 2027-01-01	5353464
+2756159	Dalea filiformis	A.Gray	Fabaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 161600 Dalea filiformis; queued, added 2027-01-01	5353311
+474952	Dichanthelium neuranthum	(Griseb.) LeBlond	Poaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 735243 Dichanthelium neuranthum; queued, added 2027-01-01	7794556
+3001042	Diplacus leptaleus	(A.Gray) G.L.Nesom	Phrymaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 771828 Diplacus leptaleus; queued, added 2027-01-01	8350248
+3106073	Erigeron serpentinus	G.L.Nesom	Asteraceae	open 21 of 2026-09-27, counts of 2026-11-22, as 76941 Erigeron serpentinus; queued, added 2027-01-01	3147406
+2795998	Eriogonum fusiforme	Small	Polygonaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 322539 Eriogonum fusiforme; queued, added 2027-01-01	2889457
+2796238	Eriogonum mensicola	S.Stokes	Polygonaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 77006 Eriogonum mensicola; queued, added 2027-01-01	2889750
+2800424	Erysimum redowskii	Weinm.	Brassicaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 162717 Erysimum pallasii; queued, added 2027-01-01	3692294
+3000987	Erythranthe diffusa	(A.L.Grant) N.S.Fraga	Phrymaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 771867 Erythranthe diffusa; queued, added 2027-01-01	7793433
+3001033	Erythranthe glaucescens	(Greene) G.L.Nesom	Phrymaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 771875 Erythranthe glaucescens; queued, added 2027-01-01	8351438
+79367	Euphorbia discoidalis	Chapm.	Euphorbiaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 162819 Euphorbia discoidalis; queued, added 2027-01-01	3064970
+244841	Euphorbia rosescens	E.L.Bridges & Orzell	Euphorbiaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 162849 Euphorbia rosescens; queued, added 2027-01-01	3070461
+86695	Galium latifolium	Michx.	Rubiaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 116354 Galium latifolium; queued, added 2027-01-01	2913370
+314752	Juncus chlorocephalus	Engelm.	Juncaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 77558 Juncus chlorocephalus; queued, added 2027-01-01	2702074
+314821	Juncus cooperi	Engelm.	Juncaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 77560 Juncus cooperi; queued, added 2027-01-01	2701748
+2339092	Lechea sessiliflora	Raf.	Cistaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 131553 Lechea sessiliflora; queued, added 2027-01-01	5331136
+3316126	Lomatium semivaginatum	Botello & J.F.Sm.	Apiaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 1623973 Lomatium semivaginatum; queued, added 2027-01-01	-
+2348275	Lupinus neomexicanus	Greene	Fabaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 164914 Lupinus neomexicanus; queued, added 2027-01-01	2964629
+2375404	Mentzelia leucophylla	Brandegee	Loasaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 165315 Mentzelia leucophylla; queued, added 2027-01-01	5331506
+2381464	Navarretia prolifera	Greene	Polemoniaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 78189 Navarretia prolifera; queued, added 2027-01-01	2927681
+3142328	Ophioglossum crotalophoroides	Walter	Ophioglossaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 165859 Ophioglossum crotalophoroides; queued, added 2027-01-01	2650136
+2403292	Perideridia californica	(Torr.) A.Nelson & J.F.Macbr.	Apiaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 58794 Perideridia californica; queued, added 2027-01-01	3034548
+2530457	Phacelia peirsoniana	J.T.Howell	Boraginaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 78514 Phacelia peirsoniana; queued, added 2027-01-01	2928055
+157346	Platanthera purpurascens	(Rydb.) Sheviak & W.F.Jenn.	Orchidaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 501734 Platanthera purpurascens; queued, added 2027-01-01	2797840
+157403	Platanthera tipuloides	(L.f.) Lindl.	Orchidaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 140377 Platanthera tipuloides; queued, added 2027-01-01	2798184
+2955430	Potentilla jaegeri	(Munz & I.M.Johnst.) L.C.Wheeler	Rosaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 77526 Ivesia jaegeri; queued, added 2027-01-01	5367994
+2526316	Ranunculus pallasii	Schltdl.	Ranunculaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 167745 Ranunculus pallasii; queued, added 2027-01-01	-
+2427952	Rhynchosia edulis	Griseb.	Fabaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 167836 Rhynchosia edulis; queued, added 2027-01-01	5350706
+261903	Rhynchospora intermedia	(Chapm.) Britton	Cyperaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 167892 Rhynchospora pineticola; queued, added 2027-01-01	2720890
+2426771	Ribes erythrocarpum	Coville & Leiberg	Grossulariaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 167916 Ribes erythrocarpum; queued, added 2027-01-01	2986104
+3225468	Sedum paradisum	(Denton) Denton ex B.L.Wilson	Crassulaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 1143927 Sedum paradisum; queued, added 2027-01-01	10827283
+3141027	Selaginella standleyi	Maxon	Selaginellaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 1549832 Selaginella standleyi; queued, added 2027-01-01	-
+2602008	Sphaeralcea leptophylla	(A.Gray) Rydb.	Malvaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 148947 Sphaeralcea leptophylla; queued, added 2027-01-01	3152471
+2475072	Streptanthus polygaloides	A.Gray	Brassicaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 60459 Streptanthus polygaloides; queued, added 2027-01-01	3041601
+2439352	Trifolium dedeckerae	J.M.Gillett	Fabaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 169960 Trifolium dedeckerae; queued, added 2027-01-01	5359313
+2439273	Trifolium macraei	Hook. & Arn.	Fabaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 61020 Trifolium macraei; queued, added 2027-01-01	5359126
+3017081	Varronia podocephala	(Torr.) Borhidi ex G.Campos & F.Chiang	Boraginaceae	open 21 of 2026-09-27, counts of 2026-11-22, as 771371 Varronia podocephala; queued, added 2027-01-01	4059404
+295546	Allium fibrillum	M.E.Jones	Amaryllidaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 158177 Allium fibrillum; queued, added 2027-01-01	8035897
+2632862	Amaranthus greggii	S.Watson	Amaranthaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 158247 Amaranthus greggii; queued, added 2027-01-01	5384356
+3108561	Artemisia potentilloides	A.Gray	Asteraceae	open 20 of 2026-09-27, counts of 2026-11-22, as 867497 Artemisia potentilloides; queued, added 2027-01-01	3098257
+2657732	Astragalus austiniae	A.Gray ex W.H.Brewer & S.Watson	Fabaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 75623 Astragalus austiniae; queued, added 2027-01-01	7591647
+2661667	Astragalus osterhoutii	M.E.Jones	Fabaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 158960 Astragalus osterhoutii; queued, added 2027-01-01	5345753
+2662413	Astragalus remotus	(M.E.Jones) Barneby	Fabaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 158983 Astragalus remotus; queued, added 2027-01-01	5347090
+2678812	Boerhavia torreyana	(S.Watson) Standl.	Nyctaginaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 285759 Boerhavia torreyana; queued, added 2027-01-01	3086294
+3142258	Botrychium lunarioides	(Michx.) Sw.	Ophioglossaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 1455867 Holubiella lunarioides; queued, added 2027-01-01	8038569
+232207	Carex whitneyi	Olney	Cyperaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 76129 Carex whitneyi; queued, added 2027-01-01	2725671
+2705275	Castilleja pulchella	Rydb.	Orobanchaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 160216 Castilleja pulchella; queued, added 2027-01-01	3170679
+2705401	Castilleja wootonii	Standl.	Orobanchaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 160230 Castilleja wootonii; queued, added 2027-01-01	3170667
+3119334	Chaenactis nevadensis	A.Gray	Asteraceae	open 20 of 2026-09-27, counts of 2026-11-22, as 62683 Chaenactis nevadensis; queued, added 2027-01-01	3114823
+3119336	Chaenactis parishii	A.Gray	Asteraceae	open 20 of 2026-09-27, counts of 2026-11-22, as 76231 Chaenactis parishii; queued, added 2027-01-01	3114844
+2719611	Chorizanthe polygonoides	A.Gray	Polygonaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 58261 Chorizanthe polygonoides; queued, added 2027-01-01	2888905
+2737429	Cordylanthus parviflorus	(Ferris) Wiggins	Orobanchaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 76441 Cordylanthus parviflorus; queued, added 2027-01-01	5414582
+2762349	Desmodium grahamii	A.Gray	Fabaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 139180 Desmodium grahamii; queued, added 2027-01-01	2967209
+408443	Dichanthelium angustifolium	(Elliott) Gould	Poaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 543674 Dichanthelium angustifolium; queued, added 2027-01-01	2702637
+408454	Dichanthelium chamaelonche	(Trin.) Freckmann & Lelong	Poaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 956624 Dichanthelium chamaelonche; queued, added 2027-01-01	4135119
+408552	Dichanthelium praecocius	(Hitchc. & Chase) Mohlenbr.	Poaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 737263 Dichanthelium praecocius; queued, added 2027-01-01	4133771
+411548	Elymus scribneri	(Vasey) M.E.Jones	Poaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 76804 Elymus scribneri; queued, added 2027-01-01	5290257
+413786	Eriochloa acuminata	(J.Presl) Kunth	Poaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 76950 Eriochloa acuminata; queued, added 2027-01-01	2702518
+2795756	Eriogonum clavatum	Small	Polygonaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 71243 Eriogonum clavatum; queued, added 2027-01-01	4037707
+2795780	Eriogonum contiguum	(Reveal) Reveal	Polygonaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 76978 Eriogonum contiguum; queued, added 2027-01-01	2889566
+2795933	Eriogonum esmeraldense	S.Watson	Polygonaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 76988 Eriogonum esmeraldense; queued, added 2027-01-01	2889468
+2796533	Eriogonum robustum	Greene	Polygonaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 162649 Eriogonum robustum; queued, added 2027-01-01	2889671
+2799179	Eryngium castrense	Jeps.	Apiaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 77061 Eryngium castrense; queued, added 2027-01-01	3034413
+3000972	Erythranthe parishii	(Greene) G.L.Nesom & N.S.Fraga	Phrymaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 717398 Erythranthe parishii; queued, added 2027-01-01	8374105
+3001259	Erythranthe taylorii	G.L.Nesom	Phrymaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 706382 Erythranthe taylorii; queued, added 2027-01-01	8384239
+246405	Fuirena squarrosa	Michx.	Cyperaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 163120 Fuirena squarrosa; queued, added 2027-01-01	2719115
+2825724	Gilia minor	A.D.Grant & V.E.Grant	Polemoniaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 58245 Gilia minor; queued, added 2027-01-01	5341591
+2926858	Grindelia inornata	Greene	Asteraceae	open 20 of 2026-09-27, counts of 2026-11-22, as 163416 Grindelia inornata; queued, added 2027-01-01	-
+248990	Heteranthera rotundifolia	(Kunth) Griseb.	Pontederiaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 163711 Heteranthera rotundifolia; queued, added 2027-01-01	2766169
+3139176	Isoetes butleri	Engelm.	Isoetaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 164159 Isoetes butleri; queued, added 2027-01-01	2688265
+316082	Juncus validus	Coville	Juncaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 164291 Juncus validus; queued, added 2027-01-01	2701636
+2338246	Lepidium acutidens	(A.Gray) Howell	Brassicaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 77661 Lepidium acutidens; queued, added 2027-01-01	5376920
+2936849	Leptosiphon aureus	(Regel) E.Vilm.	Polemoniaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 58972 Leptosiphon acicularis; queued, added 2027-01-01	-
+2495137	Linanthus watsonii	(A.Gray) Wherry	Polemoniaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 569448 Linanthus watsonii; queued, added 2027-01-01	7786608
+2343853	Lomatium latilobum	(Rydb.) Mathias	Apiaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 164737 Lomatium latilobum; queued, added 2027-01-01	3034357
+2344050	Lomatium watsonii	(J.M.Coult. & Rose) J.M.Coult. & Rose	Apiaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 164757 Lomatium watsonii; queued, added 2027-01-01	3034291
+2346858	Lupinus plattensis	S.Watson	Fabaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 164920 Lupinus plattensis; queued, added 2027-01-01	2963835
+316406	Luzula hitchcockii	Hämet-Ahti	Juncaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 143686 Luzula hitchcockii; queued, added 2027-01-01	2700848
+2506999	Micranthes aprica	(Greene) Small	Saxifragaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 78021 Micranthes aprica; queued, added 2027-01-01	5567759
+458407	Muhlenbergia alopecuroides	(Griseb.) P.M.Peterson & Columbus	Poaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 78128 Muhlenbergia alopecuroides; queued, added 2027-01-01	4121066
+2537405	Petalonyx linearis	Greene	Loasaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 78458 Petalonyx linearis; queued, added 2027-01-01	2874841
+2530354	Phacelia mustelina	Coville	Boraginaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 78505 Phacelia mustelina; queued, added 2027-01-01	2928159
+2530437	Phacelia stellaris	Brand	Boraginaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 78526 Phacelia stellaris; queued, added 2027-01-01	2928267
+373795	Phyllanthus warnockii	G.L.Webster	Phyllanthaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 554548 Phyllanthus warnockii; queued, added 2027-01-01	5381975
+2570194	Plantago heterophylla	Nutt.	Plantaginaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 167005 Plantago heterophylla; queued, added 2027-01-01	3189760
+2956077	Potentilla muirii	(A.Gray) Greene	Rosaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 77530 Ivesia muirii; queued, added 2027-01-01	5365301
+2956442	Potentilla osterhoutii	(A.Nelson) J.T.Howell	Rosaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 77521 Ivesia arizonica; queued, added 2027-01-01	5370106
+261614	Rhynchospora cephalantha	A.Gray	Cyperaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 167850 Rhynchospora cephalantha; queued, added 2027-01-01	2720814
+3080225	Senecio aphanactis	Greene	Asteraceae	open 20 of 2026-09-27, counts of 2026-11-22, as 63375 Senecio aphanactis; queued, added 2027-01-01	3107731
+344808	Spiranthes sylvatica	P.M.Br.	Orchidaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 169274 Spiranthes sylvatica; queued, added 2027-01-01	2805525
+2470523	Zeltnera namatophila	(Reveal, C.R.Broome & Beatley) G.Mans.	Gentianaceae	open 20 of 2026-09-27, counts of 2026-11-22, as 1271193 Zeltnera namatophila; queued, added 2027-01-01	7364672
+2618104	Acleisanthes nevadensis	(Standl.) B.L.Turner	Nyctaginaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 75266 Acleisanthes nevadensis; queued, added 2027-01-01	3700219
+2625033	Agalinis decemloba	(Greene) Pennell	Orobanchaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 1131697 Agalinis decemloba; queued, added 2027-01-01	3171293
+3312100	Asarum finzelii	(B.R.Keener) Diamond	Aristolochiaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 1616285 Asarum finzelii; queued, added 2027-01-01	-
+2657457	Astragalus andersonii	A.Gray	Fabaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 75618 Astragalus andersonii; queued, added 2027-01-01	5343037
+2659140	Astragalus emoryanus	(Rydb.) Cory	Fabaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 158886 Astragalus emoryanus; queued, added 2027-01-01	5343995
+3121064	Balsamorhiza sericea	W.A.Weber	Asteraceae	open 19 of 2026-09-27, counts of 2026-11-22, as 75744 Balsamorhiza sericea; queued, added 2027-01-01	3137232
+399383	Bothriochloa springfieldii	(Gould) Parodi	Poaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 159324 Bothriochloa springfieldii; queued, added 2027-01-01	2704100
+3142238	Botrychium crenulatum	W.H.Wagner	Ophioglossaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 75845 Botrychium crenulatum; queued, added 2027-01-01	2650161
+228237	Carex loliacea	L.	Cyperaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 143521 Carex loliacea; queued, added 2027-01-01	2722973
+230955	Carex simulata	Mack.	Cyperaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 76109 Carex simulata; queued, added 2027-01-01	2727915
+2705175	Castilleja nervata	Eastw.	Orobanchaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 160206 Castilleja nervata + 276132 Castilleja cryptandra; queued, added 2027-01-01	3170697
+3119335	Chaenactis nevii	A.Gray	Asteraceae	open 19 of 2026-09-27, counts of 2026-11-22, as 160368 Chaenactis nevii; queued, added 2027-01-01	3114808
+2728947	Cnidium cnidiifolium	(Turcz.) Schischk.	Apiaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 160762 Cnidium cnidiifolium; queued, added 2027-01-01	3034722
+2737423	Cordylanthus nidularius	J.T.Howell	Orobanchaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 76440 Cordylanthus nidularius; queued, added 2027-01-01	5414590
+2747884	Cuphea aspera	Chapm.	Lythraceae	open 19 of 2026-09-27, counts of 2026-11-22, as 161254 Cuphea aspera; queued, added 2027-01-01	3188693
+2750674	Cymopterus cinerarius	A.Gray	Apiaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 76571 Cymopterus cinerarius; queued, added 2027-01-01	-
+236619	Cyperus filiculmis	Vahl	Cyperaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 143958 Cyperus filiculmis; queued, added 2027-01-01	2716352
+2756049	Dalea cahaba	J.R.Allison	Fabaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 161591 Dalea cahaba; queued, added 2027-01-01	5611121
+3126438	Deinandra lobbii	(Greene) Greene	Asteraceae	open 19 of 2026-09-27, counts of 2026-11-22, as 58813 Deinandra lobbii; queued, added 2027-01-01	3106627
+2760518	Delphinium umbraculorum	F.H.Lewis & Epling	Ranunculaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 76637 Delphinium umbraculorum; queued, added 2027-01-01	8360699
+2762829	Desmodium strictum	(Pursh) DC.	Fabaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 161755 Desmodium strictum; queued, added 2027-01-01	2967742
+2776278	Draba asprella	Greene	Brassicaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 162007 Draba asprella; queued, added 2027-01-01	3049466
+2795618	Eriogonum apiculatum	S.Watson	Polygonaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 76962 Eriogonum apiculatum; queued, added 2027-01-01	2889667
+2799367	Eryngium jepsonii	J.M.Coult. & Rose	Apiaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 77062 Eryngium jepsonii; queued, added 2027-01-01	-
+3092917	Gamochaeta argyrinea	G.L.Nesom	Asteraceae	open 19 of 2026-09-27, counts of 2026-11-22, as 200027 Gamochaeta argyrinea; queued, added 2027-01-01	3139648
+3100107	Grindelia fraxinipratensis	Reveal & Beatley	Asteraceae	open 19 of 2026-09-27, counts of 2026-11-22, as 63775 Grindelia fraxinipratensis; queued, added 2027-01-01	3146287
+2837401	Hackelia diffusa	(Douglas ex Lehm.) I.M.Johnst.	Boraginaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 163491 Hackelia diffusa; queued, added 2027-01-01	2925930
+3274368	Heterotheca hirsuta	(Greene) G.L.Nesom	Asteraceae	open 19 of 2026-09-27, counts of 2026-11-22, as 1351307 Heterotheca hirsuta; queued, added 2027-01-01	11133012
+3143300	Hymenophyllum wrightii	Bosch	Hymenophyllaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 163933 Hymenophyllum wrightii; queued, added 2027-01-01	2651317
+2864742	Indigofera sphaerocarpa	A.Gray	Fabaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 164062 Indigofera sphaerocarpa; queued, added 2027-01-01	2972014
+2345587	Lespedeza leptostachya	Engelm. ex A.Gray	Fabaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 164570 Lespedeza leptostachya; queued, added 2027-01-01	2955734
+2495083	Linanthus bigelovii	(A.Gray) Greene	Polemoniaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 58249 Linanthus bigelovii; queued, added 2027-01-01	2927891
+352504	Lobelia georgiana	McVaugh	Campanulaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 371811 Lobelia georgiana; queued, added 2027-01-01	5408226
+2343928	Lomatium austiniae	(J.M.Coult. & Rose) J.M.Coult. & Rose	Apiaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 164716 Lomatium austiniae; queued, added 2027-01-01	3034247
+2348317	Lupinus malacophyllus	Greene	Fabaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 164910 Lupinus malacophyllus; queued, added 2027-01-01	2964099
+2346932	Lupinus padre-crowleyi	C.P.Sm.	Fabaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 77883 Lupinus padre-crowleyi; queued, added 2027-01-01	2964572
+497117	Luzula macrantha	(S.Watson) Zika & B.L.Wilson	Juncaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 890625 Luzula macrantha; queued, added 2027-01-01	9139940
+3139601	Lycopodium magellanicum	(P.Beauv.) Sw.	Lycopodiaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 776842 Austrolycopodium magellanicum; queued, added 2027-01-01	-
+3079680	Packera eurycephala	(Torr. & A.Gray) W.A.Weber & Á.Löve	Asteraceae	open 19 of 2026-09-27, counts of 2026-11-22, as 78319 Packera eurycephala; queued, added 2027-01-01	3114049
+3079280	Packera indecora	(Greene) Á.Löve & D.Löve	Asteraceae	open 19 of 2026-09-27, counts of 2026-11-22, as 78322 Packera indecora; queued, added 2027-01-01	8325712
+2530111	Phacelia alba	Rydb.	Boraginaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 166552 Phacelia alba; queued, added 2027-01-01	2928148
+2530534	Phacelia eisenii	Brandegee	Boraginaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 78481 Phacelia eisenii; queued, added 2027-01-01	2928056
+2530555	Phacelia gilioides	Brand	Boraginaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 166575 Phacelia gilioides; queued, added 2027-01-01	2928177
+2956836	Potentilla pseudosericea	Rydb.	Rosaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 78737 Potentilla pseudosericea; queued, added 2027-01-01	5365851
+2421445	Ruellia corzoi	Tharp & F.A.Barkley	Acanthaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 168212 Ruellia corzoi; queued, added 2027-01-01	5415391
+3308736	Senega crenata	(C.W.James) J.F.B.Pastore & J.R.Abbott	Polygalaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 1569096 Senega crenata; queued, added 2027-01-01	-
+2601975	Sphaeralcea polychroma	La Duke	Malvaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 169184 Sphaeralcea polychroma; queued, added 2027-01-01	3152476
+3078720	Tetradymia nuttallii	Torr. & A.Gray	Asteraceae	open 19 of 2026-09-27, counts of 2026-11-22, as 169607 Tetradymia nuttallii; queued, added 2027-01-01	3119991
+447215	Tridens congestus	(L.H.Dewey) Nash	Poaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 169949 Tridens congestus; queued, added 2027-01-01	5289659
+3124085	Verbesina chapmanii	J.R.Coleman	Asteraceae	open 19 of 2026-09-27, counts of 2026-11-22, as 170163 Verbesina chapmanii; queued, added 2027-01-01	3147893
+2459998	Viola glaberrima	(Ging. ex Chapm.) House	Violaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 1470739 Viola glaberrima; queued, added 2027-01-01	8055626
+2460464	Viola lovelliana	Brainerd	Violaceae	open 19 of 2026-09-27, counts of 2026-11-22, as 170250 Viola lovelliana; queued, added 2027-01-01	5331318
+2632639	Amaranthus acanthochiton	J.D.Sauer	Amaranthaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 122561 Amaranthus acanthochiton; queued, added 2027-01-01	5384353
+2662690	Astragalus sclerocarpus	A.Gray	Fabaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 158994 Astragalus sclerocarpus; queued, added 2027-01-01	5346246
+20750	Bernardia obovata	L.M.Johnst.	Euphorbiaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 159217 Bernardia obovata; queued, added 2027-01-01	5378414
+2603790	Boechera arcuata	(Nutt.) Windham & Al-Shehbaz	Brassicaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 75777 Boechera arcuata; queued, added 2027-01-01	3043403
+2678612	Boerhavia coulteri	(Hook.f.) S.Watson	Nyctaginaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 75834 Boerhavia coulteri; queued, added 2027-01-01	3086278
+225633	Carex concinnoides	Mack.	Cyperaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 76026 Carex concinnoides; queued, added 2027-01-01	2722470
+225695	Carex cordillerana	Saarela & B.A.Ford	Cyperaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 159918 Carex cordillerana; queued, added 2027-01-01	2728033
+225866	Carex dasycarpa	Muhl.	Cyperaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 159929 Carex dasycarpa; queued, added 2027-01-01	2728264
+228822	Carex multicaulis	L.H.Bailey	Cyperaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 76080 Carex multicaulis; queued, added 2027-01-01	2729412
+231873	Carex vallicola	Dewey	Cyperaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 76125 Carex vallicola; queued, added 2027-01-01	2725243
+3119263	Chaenactis alpigena	Sharsm.	Asteraceae	open 18 of 2026-09-27, counts of 2026-11-22, as 76227 Chaenactis alpigena; queued, added 2027-01-01	3114829
+3119348	Chaenactis suffrutescens	A.Gray	Asteraceae	open 18 of 2026-09-27, counts of 2026-11-22, as 76233 Chaenactis suffrutescens; queued, added 2027-01-01	3114830
+2717099	Chenopodium atrovirens	Rydb.	Amaranthaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 76270 Chenopodium atrovirens; queued, added 2027-01-01	3083826
+3243413	Chorizanthe eastwoodiae	(Goodman) D.Gowen & L.A.Johnson	Polygonaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 1272864 Chorizanthe eastwoodiae; queued, added 2027-01-01	10814507
+3014308	Claytonia panamintensis	Stoughton	Montiaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 779846 Claytonia panamintensis; queued, added 2027-01-01	9556440
+2727679	Cleomella angustifolia	Torr.	Cleomaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 160711 Cleomella angustifolia; queued, added 2027-01-01	3054241
+3001822	Cleomella sparsifolia	(S.Watson) J.C.Hall & Roalson	Cleomaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 1551160 Cleomella sparsifolia; queued, added 2027-01-01	8126566
+2745729	Cryptantha scoparia	A.Nelson	Boraginaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 905548 Cryptantha scoparia; queued, added 2027-01-01	2926294
+2750706	Cymopterus hendersonii	(J.M.Coult. & Rose) Cronquist	Apiaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 741766 Cymopterus hendersonii; queued, added 2027-01-01	-
+503823	Cynanchum ligulatum	(Benth.) Woodson	Apocynaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 161394 Cynanchum ligulatum; queued, added 2027-01-01	3170366
+2756354	Dalea phleoides	(Torr. & A.Gray) Shinners	Fabaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 161614 Dalea phleoides; queued, added 2027-01-01	5353392
+2756374	Dalea polygonoides	A.Gray	Fabaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 161616 Dalea polygonoides; queued, added 2027-01-01	5353106
+2761907	Desmanthus acuminatus	Benth.	Fabaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 557153 Desmanthus acuminatus; queued, added 2027-01-01	5360083
+2762319	Desmodium floridanum	Chapm.	Fabaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 161733 Desmodium floridanum; queued, added 2027-01-01	2967630
+474951	Dichanthelium webberianum	(Nash) LeBlond	Poaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 1009955 Dichanthelium webberianum; queued, added 2027-01-01	8257707
+3001252	Diplacus cascadensis	G.L.Nesom	Phrymaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 771815 Diplacus cascadensis; queued, added 2027-01-01	8090519
+2776691	Draba helleriana	Greene	Brassicaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 162026 Draba helleriana; queued, added 2027-01-01	3049692
+2792487	Eriastrum abramsii	(Elmer) H.Mason	Polemoniaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 57203 Eriastrum abramsii; queued, added 2027-01-01	2927799
+3105664	Erigeron klamathensis	(G.L.Nesom) G.L.Nesom	Asteraceae	open 18 of 2026-09-27, counts of 2026-11-22, as 76924 Erigeron klamathensis; queued, added 2027-01-01	3146809
+534193	Eriocoma arida	(M.E.Jones) Romasch.	Poaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 1218707 Eriocoma arida; queued, added 2027-01-01	10479584
+2796814	Eriogonum vestitum	J.T.Howell	Polygonaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 77042 Eriogonum vestitum; queued, added 2027-01-01	2889543
+2796815	Eriogonum villiflorum	A.Gray	Polygonaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 162666 Eriogonum villiflorum; queued, added 2027-01-01	2889532
+3130561	Eupatorium resinosum	Torr. ex DC.	Asteraceae	open 18 of 2026-09-27, counts of 2026-11-22, as 162800 Eupatorium resinosum; queued, added 2027-01-01	5385285
+82565	Euphorbia trachysperma	Engelm.	Euphorbiaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 275409 Euphorbia trachysperma; queued, added 2027-01-01	3068308
+3093056	Gamochaeta stagnalis	(I.M.Johnst.) Anderb.	Asteraceae	open 18 of 2026-09-27, counts of 2026-11-22, as 77223 Gamochaeta stagnalis; queued, added 2027-01-01	3139714
+2852258	Hoffmannseggia repens	(Eastw.) Cockerell	Fabaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 139074 Hoffmannseggia repens; queued, added 2027-01-01	5347507
+278811	Hymenocallis franklinensis	Ger.L.Sm., L.C.Anderson & Flory	Amaryllidaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 708384 Hymenocallis franklinensis; queued, added 2027-01-01	2860175
+3139274	Isoetes orcuttii	A.A.Eaton	Isoetaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 60110 Isoetes orcuttii; queued, added 2027-01-01	2688254
+314545	Juncus brachycarpus	Engelm.	Juncaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 164255 Juncus brachycarpus; queued, added 2027-01-01	2701435
+2343964	Lomatium marginatum	(Benth.) J.M.Coult. & Rose	Apiaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 77815 Lomatium marginatum; queued, added 2027-01-01	3034311
+2344038	Lomatium observatorium	Constance & B.Ertter	Apiaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 61793 Lomatium observatorium; queued, added 2027-01-01	3034318
+2344024	Lomatium repostum	(Jeps.) Mathias	Apiaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 63994 Lomatium repostum; queued, added 2027-01-01	3034290
+2346637	Lupinus sierrae-blancae	Wooton & Standl.	Fabaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 164927 Lupinus sierrae-blancae; queued, added 2027-01-01	2963967
+118608	Malaxis spicata	Sw.	Orchidaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 165095 Malaxis spicata; queued, added 2027-01-01	2807873
+3125603	Melampodium strigosum	Stuessy	Asteraceae	open 18 of 2026-09-27, counts of 2026-11-22, as 165220 Melampodium strigosum; queued, added 2027-01-01	3138998
+2375360	Mentzelia hirsutissima	S.Watson	Loasaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 77998 Mentzelia hirsutissima; queued, added 2027-01-01	5331475
+2502135	Mirabilis comata	(Small) Standl.	Nyctaginaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 278259 Mirabilis comata; queued, added 2027-01-01	3086237
+2500726	Myrica inodora	W.Bartram	Myricaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 165526 Morella inodora; queued, added 2027-01-01	-
+2379374	Nama xylopoda	(Wooton & Standl.) C.L.Hitchc.	Boraginaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 770563 Nama xylopoda; queued, added 2027-01-01	5341677
+2388485	Oxytropis arctica	R.Br.	Fabaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 166011 Oxytropis arctica; queued, added 2027-01-01	5360834
+3079872	Packera serpenticola	Boufford, Kartesz, S.H.Shi & R.Zhou	Asteraceae	open 18 of 2026-09-27, counts of 2026-11-22, as 516216 Packera serpenticola; queued, added 2027-01-01	8887828
+3079840	Packera thurberi	(A.Gray) B.L.Turner	Asteraceae	open 18 of 2026-09-27, counts of 2026-11-22, as 941893 Packera thurberi; queued, added 2027-01-01	4248947
+2530356	Phacelia monoensis	Halse	Boraginaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 78504 Phacelia monoensis; queued, added 2027-01-01	2928203
+2530424	Phacelia racemosa	(Kellogg) A.Heller	Boraginaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 78522 Phacelia racemosa; queued, added 2027-01-01	8217292
+258978	Platanthera colemanii	(Rand.Morgan & Glic.) R.M.Bateman	Orchidaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 840645 Platanthera colemanii; queued, added 2027-01-01	2797027
+437679	Poa wheeleri	Vasey	Poaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 78658 Poa wheeleri; queued, added 2027-01-01	2704239
+2953738	Potentilla bimundorum	Soják	Rosaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 745708 Potentilla bimundorum; queued, added 2027-01-01	5367505
+2957119	Potentilla rivalis	Nutt.	Rosaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 78740 Potentilla rivalis; queued, added 2027-01-01	5367186
+261834	Rhynchospora glomerata	(L.) Vahl	Cyperaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 167870 Rhynchospora glomerata; queued, added 2027-01-01	2713065
+262058	Rhynchospora nivea	Boeckeler	Cyperaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 167887 Rhynchospora nivea; queued, added 2027-01-01	2721855
+2424455	Rumex transitorius	Rech.f.	Polygonaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 78910 Rumex transitorius; queued, added 2027-01-01	6391385
+2482112	Spergularia canadensis	(Pers.) G.Don	Caryophyllaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 79168 Spergularia canadensis; queued, added 2027-01-01	3085632
+194283	Spiranthes diluvialis	Sheviak	Orchidaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 131217 Spiranthes diluvialis; queued, added 2027-01-01	2805372
+444366	Sporobolus neglectus	Nash	Poaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 169298 Sporobolus neglectus; queued, added 2027-01-01	2704793
+2475077	Streptanthus hyacinthoides	Hook.	Brassicaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 169402 Streptanthus hyacinthoides; queued, added 2027-01-01	3041576
+207231	Tragia betonicifolia	Nutt.	Euphorbiaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 169885 Tragia betonicifolia; queued, added 2027-01-01	3061679
+518361	Utricularia geminiscapa	Benj.	Lentibulariaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 170085 Utricularia geminiscapa; queued, added 2027-01-01	3172423
+2460277	Viola edulis	Spach	Violaceae	open 18 of 2026-09-27, counts of 2026-11-22, as 1392235 Viola edulis; queued, added 2027-01-01	5663964
+2625101	Agalinis plukenetii	(Elliott) Raf.	Orobanchaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 158066 Agalinis plukenetii; queued, added 2027-01-01	3171280
+296232	Allium parishii	S.Watson	Amaryllidaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 75356 Allium parishii; queued, added 2027-01-01	2856919
+3311906	Anatherum cabanisii	(Hack.) Voronts. & E.A.Kellogg	Poaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 1617138 Anatherum cabanisii; queued, added 2027-01-01	-
+3313915	Anatherum dealbatum	(C.Mohr ex Hack.) Weakley & LeBlond	Poaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 1617145 Anatherum dealbatum; queued, added 2027-01-01	-
+394564	Aristida dichotoma	Michx.	Poaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 75560 Aristida dichotoma; queued, added 2027-01-01	2706270
+394826	Aristida longespica	Poir.	Poaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 154299 Aristida longespica; queued, added 2027-01-01	6431764
+2656137	Aspicarpa hirtella	Rich.	Malpighiaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 158772 Aspicarpa hirtella; queued, added 2027-01-01	5421439
+2661079	Astragalus michauxii	(Kuntze) F.J.Herm.	Fabaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 158935 Astragalus michauxii; queued, added 2027-01-01	5345882
+2662553	Astragalus sabulosus	M.E.Jones	Fabaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 158990 Astragalus sabulosus; queued, added 2027-01-01	5346660
+2663829	Astragalus wootonii	E.Sheld.	Fabaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 59628 Astragalus wootonii; queued, added 2027-01-01	5346882
+2674301	Berberis piperiana	(Abrams) McMinn	Berberidaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 924652 Berberis piperiana; queued, added 2027-01-01	-
+3142263	Botrychium montanum	W.H.Wagner	Ophioglossaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 75848 Botrychium montanum; queued, added 2027-01-01	2650213
+31595	Callitriche hermaphroditica	L.	Plantaginaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 159685 Callitriche hermaphroditica; queued, added 2027-01-01	5372488
+226275	Carex egglestonii	Mack.	Cyperaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 159941 Carex egglestonii; queued, added 2027-01-01	2725285
+226668	Carex foenea	Willd.	Cyperaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 204268 Carex foenea; queued, added 2027-01-01	2722999
+3041622	Cirsium clokeyi	S.F.Blake	Asteraceae	open 17 of 2026-09-27, counts of 2026-11-22, as 1487138 Cirsium clokeyi; queued, added 2027-01-01	-
+3042376	Cirsium coloradense	(Rydb.) Cockerell ex Daniels	Asteraceae	open 17 of 2026-09-27, counts of 2026-11-22, as 1592488 Cirsium coloradense; queued, added 2027-01-01	6064069
+2739088	Corydalis pauciflora	(Stephan) Pers.	Papaveraceae	open 17 of 2026-09-27, counts of 2026-11-22, as 160926 Corydalis pauciflora; queued, added 2027-01-01	5334205
+2744417	Crotalaria purshii	DC.	Fabaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 161147 Crotalaria purshii; queued, added 2027-01-01	2942349
+2745582	Cryptantha incana	Greene	Boraginaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 76513 Cryptantha incana; queued, added 2027-01-01	2926231
+242441	Eleocharis diandra	S.H.Wright	Cyperaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 162238 Eleocharis diandra; queued, added 2027-01-01	2717110
+2792488	Eriastrum brandegeeae	H.Mason	Polemoniaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 76875 Eriastrum tracyi; queued, added 2027-01-01	-
+3217421	Erigeron dolomiticola	(J.R.Allison) D.B.Poind., B.R.Keener & Noyes	Asteraceae	open 17 of 2026-09-27, counts of 2026-11-22, as 891405 Erigeron dolomiticola; queued, added 2027-01-01	9650470
+3000986	Erythranthe discolor	(A.L.Grant) N.S.Fraga	Phrymaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 771869 Erythranthe discolor; queued, added 2027-01-01	7479874
+80103	Euphorbia hexagona	Nutt. ex Spreng.	Euphorbiaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 162830 Euphorbia hexagona; queued, added 2027-01-01	3070525
+81436	Euphorbia pergamena	Small	Euphorbiaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 507675 Euphorbia pergamena; queued, added 2027-01-01	3065753
+3092914	Gamochaeta antillana	(Urb.) Anderb.	Asteraceae	open 17 of 2026-09-27, counts of 2026-11-22, as 707833 Gamochaeta antillana; queued, added 2027-01-01	3103180
+3124632	Heliopsis gracilis	Nutt.	Asteraceae	open 17 of 2026-09-27, counts of 2026-11-22, as 1042850 Heliopsis gracilis; queued, added 2027-01-01	5396492
+515571	Hypericum gymnanthum	Engelm. & A.Gray	Hypericaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 163971 Hypericum gymnanthum; queued, added 2027-01-01	3189475
+2866447	Ipomopsis globularis	(Brand) W.A.Weber	Polemoniaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 164108 Ipomopsis globularis; queued, added 2027-01-01	2927977
+2348344	Lupinus meionanthus	A.Gray	Fabaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 62692 Lupinus meionanthus; queued, added 2027-01-01	2964466
+425315	Muhlenbergia uniflora	(Muhl.) Fernald	Poaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 165581 Muhlenbergia uniflora; queued, added 2027-01-01	2703970
+2381462	Navarretia prostrata	(A.Gray) Greene	Polemoniaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 78190 Navarretia prostrata; queued, added 2027-01-01	2927693
+3016896	Navarretia torreyella	L.A.Johnson & D.Gowen	Polemoniaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 843643 Navarretia torreyella; queued, added 2027-01-01	9303268
+2381491	Navarretia viscidula	Benth.	Polemoniaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 78195 Navarretia viscidula; queued, added 2027-01-01	2927674
+2530482	Phacelia pringlei	A.Gray	Boraginaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 78517 Phacelia pringlei; queued, added 2027-01-01	2928200
+435675	Poa curtifolia	Scribn.	Poaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 167085 Poa curtifolia; queued, added 2027-01-01	2704316
+2575125	Polygonum glaucum	Nutt.	Polygonaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 167242 Polygonum glaucum; queued, added 2027-01-01	5334320
+2957592	Potentilla subvahliana	Jurtzev	Rosaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 167384 Potentilla subvahliana; queued, added 2027-01-01	5368521
+3093774	Psilocarphus elatior	A.Gray	Asteraceae	open 17 of 2026-09-27, counts of 2026-11-22, as 78770 Psilocarphus elatior; queued, added 2027-01-01	3130051
+2427920	Rhynchosia cinerea	Nash	Fabaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 167833 Rhynchosia cinerea; queued, added 2027-01-01	5350875
+261624	Rhynchospora chapmanii	M.A.Curtis	Cyperaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 167852 Rhynchospora chapmanii; queued, added 2027-01-01	2721080
+2426102	Ribes canthariforme	Wiggins	Grossulariaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 78853 Ribes canthariforme; queued, added 2027-01-01	2986144
+3225470	Sedum flavidum	(Denton) B.L.Wilson & Zika	Crassulaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 1143920 Sedum flavidum; queued, added 2027-01-01	10681310
+2489659	Sicyos laciniatus	L.	Cucurbitaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 168910 Sicyos laciniatus; queued, added 2027-01-01	2874656
+325144	Sisyrinchium halophilum	Greene	Iridaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 79127 Sisyrinchium halophilum; queued, added 2027-01-01	5296242
+197940	Stillingia paucidentata	S.Watson	Euphorbiaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 79220 Stillingia paucidentata; queued, added 2027-01-01	3055215
+198001	Stillingia treculiana	(Müll.Arg.) I.M.Johnst.	Euphorbiaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 169397 Stillingia treculiana; queued, added 2027-01-01	3055104
+3237373	Streptanthus anomalus	D.L.Smith, A.Arthur & R.E.Preston	Brassicaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 1087990 Streptanthus anomalus; queued, added 2027-01-01	10881138
+2475056	Streptanthus diversifolius	S.Watson	Brassicaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 70409 Streptanthus diversifolius; queued, added 2027-01-01	3041525
+2444943	Tephrosia potosina	Brandegee	Fabaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 169596 Tephrosia potosina; queued, added 2027-01-01	5341919
+207513	Tragia smallii	Shinners	Euphorbiaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 169893 Tragia smallii; queued, added 2027-01-01	3061566
+518340	Utricularia floridana	Nash	Lentibulariaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 170083 Utricularia floridana; queued, added 2027-01-01	3172405
+212567	Verbena perennis	Wooton	Verbenaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 170153 Verbena perennis; queued, added 2027-01-01	2925505
+3149394	Woodsia phillipsii	Windham	Aspleniaceae	open 17 of 2026-09-27, counts of 2026-11-22, as 170338 Woodsia phillipsii; queued, added 2027-01-01	-
+1486	Acanthomintha obovata	Jeps.	Lamiaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 58186 Acanthomintha obovata; queued, added 2027-01-01	2927087
+3311839	Anatherum longiberbe	(Hack.) Voronts. & E.A.Kellogg	Poaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 1617167 Anatherum longiberbe; queued, added 2027-01-01	-
+394513	Aristida condensata	Chapm.	Poaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 158656 Aristida condensata; queued, added 2027-01-01	2706289
+3108034	Artemisia furcata	M.Bieb.	Asteraceae	open 16 of 2026-09-27, counts of 2026-11-22, as 158703 Artemisia furcata; queued, added 2027-01-01	3120736
+2658094	Astragalus breweri	A.Gray	Fabaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 75628 Astragalus breweri; queued, added 2027-01-01	5345904
+2661702	Astragalus pachypus	Greene	Fabaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 75672 Astragalus pachypus; queued, added 2027-01-01	5345483
+2662699	Astragalus scopulorum	Porter	Fabaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 158995 Astragalus scopulorum; queued, added 2027-01-01	5346209
+2662934	Astragalus speirocarpus	A.Gray	Fabaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 159008 Astragalus speirocarpus; queued, added 2027-01-01	5343534
+2603810	Boechera howellii	(S.Watson) Windham & Al-Shehbaz	Brassicaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 75793 Boechera howellii; queued, added 2027-01-01	3043491
+2678754	Boerhavia purpurascens	A.Gray	Nyctaginaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 159299 Boerhavia purpurascens; queued, added 2027-01-01	3086286
+399529	Bouteloua simplex	Lag.	Poaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 159361 Bouteloua simplex; queued, added 2027-01-01	5289848
+2694207	Calyptridium parryi	A.Gray	Montiaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 75959 Calyptridium parryi; queued, added 2027-01-01	6388237
+227042	Carex gracilescens	Steud.	Cyperaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 159965 Carex gracilescens; queued, added 2027-01-01	-
+230836	Carex seorsa	Howe	Cyperaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 160101 Carex seorsa; queued, added 2027-01-01	2725502
+231532	Carex tetanica	Schkuhr	Cyperaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 129618 Carex tetanica; queued, added 2027-01-01	2724881
+231614	Carex torreyi	Tuck.	Cyperaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 160130 Carex torreyi; queued, added 2027-01-01	2729114
+2704970	Castilleja disticha	Eastw.	Orobanchaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 1044224 Castilleja disticha; queued, added 2027-01-01	3738107
+2719653	Chorizanthe uniaristata	Torr. & A.Gray	Polygonaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 58263 Chorizanthe uniaristata; queued, added 2027-01-01	2888897
+2725329	Claytonia washingtoniana	(Suksd.) Suksd.	Montiaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 76392 Claytonia washingtoniana; queued, added 2027-01-01	3084773
+2727690	Cleomella longipes	Torr.	Cleomaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 160712 Cleomella longipes; queued, added 2027-01-01	3054251
+2731155	Collinsia violacea	Nutt.	Plantaginaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 160783 Collinsia violacea; queued, added 2027-01-01	5414957
+2759508	Delphinium brachycentrum	Ledeb.	Ranunculaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 161658 Delphinium brachycentrum; queued, added 2027-01-01	3033802
+2796485	Eriogonum prattenianum	Durand	Polygonaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 77023 Eriogonum prattenianum; queued, added 2027-01-01	2889483
+79896	Euphorbia golondrina	L.C.Wheeler	Euphorbiaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 275382 Euphorbia golondrina; queued, added 2027-01-01	3065510
+2815876	Galactia erecta	(Walter) Vail	Fabaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 163147 Galactia erecta + 906762 Galactia brachypoda; queued, added 2027-01-01	2984185
+2821933	Gentianella auriculata	(Pall.) J.M.Gillett	Gentianaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 163238 Gentianella auriculata; queued, added 2027-01-01	3169850
+2825466	Gilia diegensis	(Munz) A.D.Grant & V.E.Grant	Polemoniaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 59665 Gilia diegensis; queued, added 2027-01-01	5341564
+370290	Githopsis diffusa	A.Gray	Campanulaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 60067 Githopsis diffusa; queued, added 2027-01-01	3165024
+96458	Hedeoma dentata	Torr.	Lamiaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 163536 Hedeoma dentata; queued, added 2027-01-01	2926719
+516484	Hypericum radfordiorum	Weakley ex J.R.Allison	Hypericaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 734920 Hypericum radfordiorum; queued, added 2027-01-01	8027354
+2506981	Micranthes spicata	(D.Don) Small	Saxifragaceae	open 16 of 2026-09-27, counts of 2026-11-22, as 357939 Micranthes spicata; queued, added 2027-01-01	5567579
+3079752	Packera millefolium	(Torr. & A.Gray) W.A.Weber & Á.Löve	Asteraceae	open 16 of 2026-09-27, counts of 2026-11-22, as 355626 Packera millefolium; queued, added 2027-01-01	-
+3118940	Pectis humifusa	Sw.	Asteraceae	open 16 of 2026-09-27, counts of 2026-11-22, as 166228 Pectis humifusa; queued, added 2027-01-01	5405494

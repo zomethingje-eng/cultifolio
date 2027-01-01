@@ -135,7 +135,7 @@ export const ROUNDS: readonly Round[] = [
     lines: [
       'CHELSA, the climate source, gives air too dry, too little cloud and too many days of snow, set beside weather stations. Pages now say by how much. The figures are not changed.',
       'On 1,149 pages, most of small islands, days and nights read like the air over open sea. The page says so.',
-      '119 plants read "CITES Appendix II" by a listing of other populations of their genus. The label comes off with the update of 1 January 2027.',
+      '121 plants read "CITES Appendix II" by a listing of other populations of their genus. The label comes off with the update of 1 January 2027.',
       'Flowering months open on the side of the equator the plant is native to. Plants of Lord Howe Island are no longer said to be of Norfolk Is. alone.',
       'An import knows a plant by its older name or the name it came under, and remembers the lines you left out.',
       'Back returns to "A climate like yours", My plants and a genus\'s list where you left them.',
