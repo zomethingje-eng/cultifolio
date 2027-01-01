@@ -45,10 +45,14 @@ written down and committed, no export states a licence for the derived figures a
 
 ## Deposited
 
+- 1 January 2027 (round 460): version 2027.01.1, https://doi.org/10.5281/zenodo.25869001, by the owner, as a new version of the same
+  record: `cultifolio-corpus-2027-01-01.zip` (834,595,249 bytes, md5 a5b8a9c3e7ed3b6bb64a9efadbef334c, 79,236 species, 60,224 with a
+  climate). No position of a plant the site rounds, for any of its reasons, is finer than a tenth of a degree
+  (`scripts/dev/r375-zip-check.py`, 13,565 plants read).
 - 24 December 2026 (round 386): version 2026.12.1, https://doi.org/10.5281/zenodo.25601710, by the owner, as a new version of the same
   record: `cultifolio-corpus-2026-12-24.zip` (822,642,469 bytes, md5 bc2edcd9234342d9427055be10e5001c, 73,372 species). It gives no
   position of a plant CITES lists, or whose listing is not decided, more finely than a tenth of a degree
-  (`scripts/dev/r375-zip-check.py`), and its LICENSE.md names every source. The first version's files are Restricted since 23 December.
+  (`scripts/dev/r375-zip-check.py`), and its LICENSE.md names every source. Its files are Restricted since 1 January 2027, the first version's since 23 December.
 - 7 December 2026 (round 238): version 2026.12, https://doi.org/10.5281/zenodo.24952177; every version,
   https://doi.org/10.5281/zenodo.24952176. The owner uploaded the bundle the export wrote that day,
   `cultifolio-corpus-2026-12-07.zip` (709,401,469 bytes, md5 fbe7b035cd24302bf6008a920a72063f, 63,372 species), as a

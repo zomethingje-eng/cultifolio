@@ -61,7 +61,12 @@ export const GBIF_DERIVED_DOI: string | null = '10.15468/dd.gv7t6w';
  * Read back signed out the same day (https://zenodo.org/api/records/25601710): the version, the date, the licence, open, one file of that
  * size and checksum; the DOI of every version leads to it.
  */
-export const DEPOSIT = { doi: '10.5281/zenodo.25601710', every: '10.5281/zenodo.24952176', version: '2026.12.1', built: '2026-12-24', species: 73372 } as const;
+/**
+ * Round 460: the owner's third version, 1 January 2027 (cultifolio-corpus-2027-01-01.zip, 834,595,249 bytes, md5
+ * a5b8a9c3e7ed3b6bb64a9efadbef334c; its pages built 22 December to 1 January). Read back signed out the same day
+ * (https://zenodo.org/api/records/25869001): the version, the date, the licence, open, one file of that size and checksum.
+ */
+export const DEPOSIT = { doi: '10.5281/zenodo.25869001', every: '10.5281/zenodo.24952176', version: '2027.01.1', built: '2027-01-01', species: 79236 } as const;
 
 export const GBIF_DERIVED = { citation: 'Derived dataset GBIF.org (30 December 2026) Filtered export of GBIF occurrence data', datasets: 23, records: 63, counted: '2026-12-30' } as const;
 

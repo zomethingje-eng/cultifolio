@@ -117,6 +117,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 460,
+    date: '2027-01-01',
+    reader: 'A new fixed copy of the whole reference can be downloaded from Zenodo and cited: 79,236 species.',
+    lines: [
+      'It replaces the copy of 24 December, whose files are now restricted. "About the data" gives its DOI, and the one that names every version.',
+      '"How it is made" gives one more reason a plant\'s points stay rounded: CITES lists its genus for other populations.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 458,
     date: '2027-01-01',
     reader: 'Growers\' reports and guides are one thing now: a guide, one grower\'s experience of growing a plant, with their tips.',
