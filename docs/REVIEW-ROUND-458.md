@@ -41,3 +41,5 @@ r455a 1 waits for the guides' answer before it reads Cultivation as empty: other
 - A trial of January with the browser in UTC, Chromium, 45 specs: every guide test passed. r432c 3 and ten tests of smoke-3 failed, all on the trial's own mix of clocks: the runner was still in December, so its year, its "21 days ago" and the year panel's month were not the browser's.
 
 The empty form on a phone measured 2,241 px before reply 155 and is held under 2,532 by r458b 2. The pictures Design and the reviewer saw are from before the two replies.
+
+GitHub's first check of b44695f4 failed in Firefox on two tests, r424b 3b and r458b 8, both by the tests' own doing; the causes and the mends are in docs/GATE-FAILURES.md. No page changed.

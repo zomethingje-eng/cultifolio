@@ -219,7 +219,10 @@ test('r424b 3b: My plants says a report is with the editor from the start; Growe
   await page.goto('/plants'); await ready(page); await opened(page);
   await expect(page.locator('#report-news')).toHaveText('Your guide to Aloe ferox is with the editor.');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  // Round 458: with no face served Firefox still loads a stand-in face after the first drawing (app.html), and on GitHub's Linux the
+  // page's words took a line more in it (775 -> 800). A face's again, so the page is in one face the system holds from the start.
   await page.addInitScript(() => {
+    const one = new CSSStyleSheet(); one.replaceSync('* { font-family: sans-serif !important; }'); document.adoptedStyleSheets = [one];
     const w = window as unknown as { __tops: number[] }; w.__tops = [];
     const look = () => { const e = document.querySelector('#how-h, #write-h'); if (e) { const t = Math.round(e.getBoundingClientRect().top + scrollY); if (w.__tops.at(-1) !== t) w.__tops.push(t); } requestAnimationFrame(look); };
     look();

@@ -25,6 +25,8 @@ import { useThis } from './helpers/growers-page';
 import { SAY_ONE } from '../../src/lib/growers/says';
 
 const DAY = 86_400_000;
+// Test 8 answers for the server: in Firefox the offline worker, once it holds the page, asks the server itself and the answer set here is never read.
+test.use({ serviceWorkers: 'block' });
 const WRITE = '/guides/write?species=copiapoa-cinerea';
 
 async function place(page: Page, sel: string) {
