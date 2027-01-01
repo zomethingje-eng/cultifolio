@@ -1,5 +1,5 @@
 """The finished export, read back: no species CITES lists, or whose listing is not decided, is placed more finely than a tenth of a degree
-in any file of it (round 375); nor, since round 438, one the site holds few wild places for, or one known to be taken from the wild. The listing and the fine positions are read from the stored pages, not from the zip, and by
+in any file of it (round 375); nor, since round 438, one the site holds few wild places for, or one known to be taken from the wild; nor, since round 459, one whose genus CITES lists for other populations and which is not cleared by name. The listing and the fine positions are read from the stored pages, not from the zip, and by
 this file's own reading, not the site's. Counts only: no position is printed.
 
   python -I scripts/dev/r375-zip-check.py <zip> <static/s/v3> [one species file in N, for a trial]
@@ -23,6 +23,7 @@ def why(d):
     """Why a page's places are rounded, by this file's own reading: the CITES line, few wild places (three climate cells or fewer, or the build's own mark), the hand list."""
     c = d.get('climate') or {}
     if listed(d): return 'listed by CITES'
+    if (d.get('cites') or {}).get('scoped'): return 'genus listed for other populations'
     if (c.get('status') == 'ok' and c.get('cells') is not None and c['cells'] <= 3) or (d.get('occurrences') or {}).get('fewPlaces') is True: return 'few places'
     return 'taken from the wild' if d.get('key') in TAKEN else None
 
