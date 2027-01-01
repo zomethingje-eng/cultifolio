@@ -1,0 +1,28 @@
+{
+  "id": "melon-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-cantaloupe-muskmelon-and-other-melons-home-garden",
+  "licence": null,
+  "covers": "cantaloupe, muskmelon and honeydew",
+  "crop": "melons",
+  "rank": "species",
+  "about": "Cucumis melo",
+  "on": [
+    "cucumis-melo"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least 6 hours",
+    "water": "Consistent; in dry weather, 1 to 2 inches every 7 to 10 days, halved near maturity",
+    "temperature": "Plant after frost, in soil warmed to 60 to 70 degrees F",
+    "mix": "Fertile, well-drained, pH 5.5-7.0",
+    "sowing": "In hills, 4 or 5 seeds 1 inch deep, mid-May in central Iowa; or indoors 3 to 4 weeks ahead",
+    "wrong": "Heavy rainfall or too much irrigation near harvest can crack fruit",
+    "tips": "Hills 1.5 to 2 feet apart, rows 5 to 6; 2 or 3 plants per hill"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "ceiba-speciosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=401",
+  "licence": null,
+  "rank": "species",
+  "about": "Ceiba speciosa",
+  "on": [
+    "ceiba-speciosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasionally to very little, in well-draining soil",
+    "temperature": "hardy to below 20 degrees F; loses foliage below 27",
+    "wrong": "large prickles on trunk and branches can be somewhat dangerous to passers-by"
+  }
+}

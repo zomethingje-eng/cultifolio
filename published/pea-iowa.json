@@ -1,0 +1,28 @@
+{
+  "id": "pea-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-peas-iowa",
+  "licence": null,
+  "covers": "garden, snow and snap peas",
+  "crop": "peas",
+  "rank": "species",
+  "about": "Lathyrus oleraceus",
+  "on": [
+    "lathyrus-oleraceus"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least six hours a day",
+    "water": "Consistently moist; in spring typically only when abnormally dry, without wetting the foliage",
+    "temperature": "Most growth between 55 and 65 degrees F, very little above 85; flowers sensitive to frost",
+    "mix": "Well drained; a range of soil types tolerated",
+    "feeding": "Rarely need additional fertilizer",
+    "sowing": "Early April in central Iowa; 1 to 1½ inches deep, 2 inches apart",
+    "wrong": "Hot temperatures halt flowering and pods; powdery mildew can be a problem"
+  }
+}

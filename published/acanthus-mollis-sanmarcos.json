@@ -1,0 +1,23 @@
+{
+  "id": "acanthus-mollis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=21",
+  "licence": null,
+  "rank": "species",
+  "about": "Acanthus mollis",
+  "on": [
+    "acanthus-mollis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun to light shade; seems best with full morning sun",
+    "water": "regularly to occasionally; will go summer dormant without irrigation",
+    "temperature": "root hardy to about 5 degrees F",
+    "wrong": "spreads by rhizomes; best contained by root barriers"
+  }
+}

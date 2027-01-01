@@ -1,0 +1,27 @@
+{
+  "id": "cymbopogon-citratus-prosea",
+  "author": "L.P.A. Oyen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=659",
+  "licence": null,
+  "note": "Volume 19, Essential-oil plants.",
+  "rank": "species",
+  "about": "Cymbopogon citratus",
+  "on": [
+    "cymbopogon-citratus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sunshine",
+    "water": "very high need, best with 2500-3000 mm of rain spread over the year; up to 5000 mm tolerated if well drained",
+    "temperature": "day average 23-30 degrees C; frost is normally fatal",
+    "mix": "good drainage most important; generally pH 5.5-7.5",
+    "sowing": "divided offshoots, cut back to 10-15 cm; planted 10-15 cm deep",
+    "wrong": "root rot in young plants on heavy soils, if deep or earthed up; leaf spot",
+    "tips": "spaced 50-90 cm x 50-60 cm; careful weeding, as weedy grasses may quickly invade"
+  }
+}

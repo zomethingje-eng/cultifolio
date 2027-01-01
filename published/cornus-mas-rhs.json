@@ -1,0 +1,23 @@
+{
+  "id": "cornus-mas-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/4399/cornus-mas/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Cornus mas",
+  "on": [
+    "cornus-mas"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sun or partial shade",
+    "temperature": "H6: hardy in all of UK and northern Europe",
+    "mix": "well-drained soil",
+    "sowing": "semi-hardwood or hardwood cuttings, or grafting"
+  }
+}

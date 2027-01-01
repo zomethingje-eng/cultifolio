@@ -1,0 +1,28 @@
+{
+  "id": "aster-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2013,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no36_asters.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "genus",
+  "about": "Aster",
+  "on": [
+    "aster-amellus",
+    "aster-tongolensis",
+    "aster-tataricus"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sun",
+    "water": "in the trial: overhead watering as needed, and mulch",
+    "winter": "A. amellus and A. tongolensis may be short-lived, especially without good winter drainage",
+    "temperature": "cool nights preferred by A. amellus and A. tongolensis",
+    "mix": "A. amellus and A. tongolensis: average to rich soils with excellent drainage; A. tataricus seems to suit a wide range of soils",
+    "feeding": "in the trial: no fertilizer"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "geranium-sanguineum-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/7926/geranium-sanguineum/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Geranium sanguineum",
+  "on": [
+    "geranium-sanguineum"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or partial shade",
+    "temperature": "H7: hardy in the severest European continental climates",
+    "mix": "any moderately fertile soil apart from waterlogged soils",
+    "sowing": "seed, basal cuttings or division"
+  }
+}

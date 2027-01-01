@@ -1,0 +1,23 @@
+{
+  "id": "lantana-montevidensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=924",
+  "licence": null,
+  "rank": "species",
+  "about": "Lantana montevidensis",
+  "on": [
+    "lantana-montevidensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "thrives in full sun or light shade",
+    "water": "low water needs; drought tolerant",
+    "temperature": "hardy to about 20 degrees F; can rebound from below ground after temperatures approaching 10"
+  }
+}

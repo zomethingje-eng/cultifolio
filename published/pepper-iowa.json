@@ -1,0 +1,29 @@
+{
+  "id": "pepper-iowa",
+  "author": "Aaron Steil, Cynthia Haynes and Ajay Nair",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-peppers-home-garden",
+  "licence": null,
+  "covers": "sweet, hot and ornamental peppers",
+  "rank": "genus",
+  "about": "Capsicum",
+  "on": [
+    "capsicum-annuum",
+    "capsicum-chinense",
+    "capsicum-frutescens"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least six hours each day",
+    "water": "An inch per week throughout the growing season; in dry periods, thoroughly once a week",
+    "temperature": "Warm-season; days of 70-85 degrees F are optimum for growth",
+    "mix": "Well-drained soils",
+    "sowing": "Indoors 6-8 weeks ahead; plants out mid-May in central Iowa, after frost danger",
+    "wrong": "Bell pepper flowers may drop at nights below 60 degrees F or days above 85; fluctuating moisture, blossom end rot",
+    "tips": "Commonly 18 inches apart, rows 24-30 inches; gloves when processing hot peppers, which can burn skin"
+  }
+}

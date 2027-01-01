@@ -1,0 +1,23 @@
+{
+  "id": "aloe-arborescens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=99",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe arborescens",
+  "on": [
+    "aloe-arborescens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "does great without supplementary irrigation in coastal California",
+    "temperature": "cold hardy to about 22 degrees F",
+    "wrong": "Hercinothrips dimidiatus, a thrips new to California in 2023; severe infestations defoliate, if not kill, large plants"
+  }
+}

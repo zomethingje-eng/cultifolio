@@ -1,0 +1,24 @@
+{
+  "id": "platycladus-orientalis-prosea",
+  "author": "S. Aggarwal",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1250",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Platycladus orientalis",
+  "on": [
+    "platycladus-orientalis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers full sun, tolerant of partial shade",
+    "mix": "succeeds on poor, excessively drained soils, even with a high pH; young plants adapt to most soil types",
+    "sowing": "easily raised from cuttings and seed; cultivars best from cuttings, the most difficult by side-veneer grafting",
+    "tips": "smaller cultivars succeed in rock and succulent gardens"
+  }
+}

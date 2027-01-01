@@ -1,0 +1,36 @@
+{
+  "id": "thalictrum-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2007,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no28_meadowrues.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "covers": "cultivated kinds, with T. minus as 'Adiantifolium'",
+  "rank": "genus",
+  "about": "Thalictrum",
+  "on": [
+    "thalictrum-kiusianum",
+    "thalictrum-pubescens",
+    "thalictrum-rochebruneanum",
+    "thalictrum-aquilegiifolium",
+    "thalictrum-ichangense",
+    "thalictrum-delavayi",
+    "thalictrum-flavum",
+    "thalictrum-lucidum",
+    "thalictrum-minus",
+    "thalictrum-actaeifolium"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "generally partial shade to full sun; T. aquilegiifolium: not full sun without consistent moisture",
+    "water": "in the trial: water as needed, and mulch",
+    "mix": "generally moist, organic soils",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "in the trial, 1998-2003: winter killed all T. delavayi and most T. actaeifolium; powdery mildew on T. aquilegiifolium, leaf miners on T. flavum",
+    "tips": "plants ragged after flowering can be pruned to the ground; keep early weeds off T. kiusianum and T. ichangense"
+  }
+}

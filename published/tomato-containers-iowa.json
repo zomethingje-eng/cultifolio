@@ -1,0 +1,26 @@
+{
+  "id": "tomato-containers-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-tomatoes-containers",
+  "licence": null,
+  "crop": "tomatoes in containers",
+  "rank": "species",
+  "about": "Solanum lycopersicum",
+  "on": [
+    "solanum-lycopersicum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sunlight, at least 6 hours direct per day",
+    "water": "Frequent, may be daily for some plants, until excess drains; never let the soil dry out completely",
+    "mix": "Soilless potting mix; at least a 2-gallon pot for cherry tomatoes, 4-gallon for standard",
+    "feeding": "Soluble fertilizer once every week or two; with a slow-release mix, may not be necessary until mid-summer",
+    "wrong": "Over-watering will slowly kill plants; inconsistent watering commonly brings blossom end rot",
+    "tips": "Large container with drainage holes, avoiding treated lumber; stake or cage standard-sized varieties"
+  }
+}

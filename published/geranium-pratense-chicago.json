@@ -1,0 +1,26 @@
+{
+  "id": "geranium-pratense-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2004,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no22_geraniums.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "species",
+  "about": "Geranium pratense",
+  "on": [
+    "geranium-pratense"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "most hardy geraniums full sun to light shade; in the trial: about 10 hours of full sun",
+    "water": "in the trial: water as needed, and mulch",
+    "mix": "moist, well-drained soils for most hardy geraniums",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "seeds prolifically, potentially weedy; in the trial: powdery mildew in 1998, 1999 and 2000",
+    "tips": "best cut back after flowering to stop it seeding; in the trial: healthier within two to three weeks of cutting"
+  }
+}

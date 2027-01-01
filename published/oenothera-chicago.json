@@ -1,0 +1,32 @@
+{
+  "id": "oenothera-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2005,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no26_sundropsprimroses.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "genus",
+  "about": "Oenothera",
+  "on": [
+    "oenothera-speciosa",
+    "oenothera-fruticosa",
+    "oenothera-macrocarpa",
+    "oenothera-pilosella",
+    "oenothera-acaulis",
+    "oenothera-versicolor"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun, but tolerates light shade",
+    "water": "adaptable to droughty conditions once established",
+    "winter": "in the trial, 2001-02: O. fruticosa ssp. glauca and O. pilosella lost plants, likely from waterlogged soil",
+    "mix": "most prefer fertile, well-drained soils; O. speciosa may become weedy in rich ones",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "root rot in wet soils; flea beetles, which took 75 to 100% of leaves in the trial in 1999",
+    "tips": "spread less vigorously in dry, infertile soils; O. speciosa may be too aggressive for borders, better as ground cover"
+  }
+}

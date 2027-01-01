@@ -1,0 +1,26 @@
+{
+  "id": "casuarina-equisetifolia-prosea",
+  "author": "S.J. Midgley & R. Sylvester",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2993",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Casuarina equisetifolia",
+  "on": [
+    "casuarina-equisetifolia"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "requires much light; seedlings do not grow in the shade of their own stands",
+    "water": "intolerant of prolonged waterlogging",
+    "mix": "tolerates saline, calcareous and slightly alkaline soils; very well adapted to low fertility",
+    "sowing": "mainly seed, without pretreatment, up within two weeks; cuttings of small branchlets, 10-15 cm long",
+    "wrong": "blister blight, which pruning may let in; rarely attacked except in unfavourable conditions",
+    "tips": "plant out at 25-30 cm tall; weeding is important for 2 years"
+  }
+}

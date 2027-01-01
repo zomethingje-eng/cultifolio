@@ -1,0 +1,21 @@
+{
+  "id": "agapanthus-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/agapanthus/growing-guide",
+  "licence": null,
+  "rank": "genus",
+  "about": "Agapanthus",
+  "on": [],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun; in shade won't flower as well",
+    "water": "once established, little; in very dry years, may benefit from some in late summer",
+    "winter": "evergreen and more tender varieties need winter protection",
+    "mix": "well-drained soil"
+  }
+}

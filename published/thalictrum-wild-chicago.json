@@ -1,0 +1,31 @@
+{
+  "id": "thalictrum-wild-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2007,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no28_meadowrues.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "covers": "species collected in the wild in Russia",
+  "rank": "genus",
+  "about": "Thalictrum",
+  "on": [
+    "thalictrum-simplex",
+    "thalictrum-baicalense",
+    "thalictrum-foetidum",
+    "thalictrum-tuberiferum",
+    "thalictrum-minus"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "in the trials, 1995-2003: full sun",
+    "water": "in the trials: water as needed, and mulch",
+    "mix": "in the trials: well-drained soil, pH 7.4",
+    "feeding": "in the trials: no fertilizer",
+    "wrong": "not recommended for gardens: weedy, plain or weak; in the trials: T. tuberiferum spread, reseeding readily, T. foetidum and T. minus died in winter"
+  }
+}

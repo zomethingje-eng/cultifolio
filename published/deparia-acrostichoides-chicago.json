@@ -1,0 +1,26 @@
+{
+  "id": "deparia-acrostichoides-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2015,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no39_ferns.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "species",
+  "about": "Deparia acrostichoides",
+  "on": [
+    "deparia-acrostichoides"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "in the trial: full shade",
+    "water": "in the trial: overhead watering as needed; no heat or drought stress seen",
+    "winter": "in the trial, 2008-14: no winter mulch, and winter-hardy",
+    "mix": "in the trial: well-drained clay-loam, pH 7.5",
+    "feeding": "in the trial: no fertilizer, composted mulch once each summer",
+    "wrong": "in the trial: struggled after planting, but robust by the second summer"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "fig-iowa",
+  "author": "Suzanne Slack and Abigail Knight",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2022,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-hardy-figs-iowa",
+  "licence": null,
+  "covers": "hardy figs",
+  "crop": "figs in pots",
+  "rank": "species",
+  "about": "Ficus carica",
+  "on": [
+    "ficus-carica"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least 8 hours daily",
+    "water": "When the top 1 to 2 inches of soil is dry; more in the hotter summer months",
+    "winter": "Indoors before the first hard freeze, cool but above freezing; water at least once a week",
+    "temperature": "15-20 degrees F is typically too cold for a potted fig",
+    "mix": "Well-drained, highly organic, pH 6.0-6.5; a quality soilless potting mix will work",
+    "feeding": "Complete liquid fertilizer as growth begins in spring, if needed",
+    "tips": "A drainage hole; in spring, reintroduce to the outdoors gradually"
+  }
+}

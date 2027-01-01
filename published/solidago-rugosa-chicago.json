@@ -1,0 +1,25 @@
+{
+  "id": "solidago-rugosa-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2000,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no15_goldenrods.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "species",
+  "about": "Solidago rugosa",
+  "on": [
+    "solidago-rugosa"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "most goldenrods need full sun; a good choice for the sunny border",
+    "water": "many goldenrods are drought-tolerant once established; in the trial: water as needed",
+    "mix": "average garden soils; goldenrods may become rampant in rich ones",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "spreads, with the potential to be invasive; in the trial, from 1993: moderate powdery mildew in most years, lower leaves withering early in summer"
+  }
+}

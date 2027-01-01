@@ -1,0 +1,27 @@
+{
+  "id": "styphnolobium-japonicum-prosea",
+  "author": "Tran Cong Khanh",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=459",
+  "licence": null,
+  "note": "Volume 12(1), Medicinal and poisonous plants 1.",
+  "rank": "species",
+  "about": "Styphnolobium japonicum",
+  "on": [
+    "styphnolobium-japonicum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the pods are poisonous",
+    "water": "well adapted to dry weather; tolerant of drought under temperate conditions",
+    "temperature": "in the tropics, only drier regions or higher altitudes; in temperate climates tolerates -25 degrees C, except when young",
+    "mix": "well-drained, sandy loam best; well adapted to a great variety of soils",
+    "flowering": "in Vietnam, May to August; from about 3-4 years old, sometimes only at about 30",
+    "sowing": "seed scarified, or treated with hot water and soaked; cultivars by grafting, layering, greenwood and root cuttings",
+    "wrong": "canker in seedlings; leafminers and aphids"
+  }
+}

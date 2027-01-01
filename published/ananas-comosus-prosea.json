@@ -1,0 +1,27 @@
+{
+  "id": "ananas-comosus-prosea",
+  "author": "Y.C. Wee & M.L. Charuphant Thongtham",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1470",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Ananas comosus",
+  "on": [
+    "ananas-comosus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "steady moisture to the shallow roots; very drought-resistant, but growth quickly stagnates when dry",
+    "temperature": "23-32 degrees C, can be grown where it drops to 10; does not tolerate frost",
+    "mix": "well-drained sandy loam, high in organic matter; pH 4.5-6.5",
+    "feeding": "nitrogen for vigorous growth, but not near flower induction, as it reduces flowering; potassium for fruit development",
+    "sowing": "crowns, slips or suckers; slips preferred",
+    "wrong": "root rot where waterlogged; mealybugs, spread by ants, cause wilt",
+    "tips": "30 cm apart, in double rows; raised beds and mulch help keep moisture moderate"
+  }
+}

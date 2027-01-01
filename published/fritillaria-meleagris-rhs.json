@@ -1,0 +1,24 @@
+{
+  "id": "fritillaria-meleagris-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/7403/fritillaria-meleagris/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Fritillaria meleagris",
+  "on": [
+    "fritillaria-meleagris"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "potentially harmful: ornamental bulbs, not to be eaten, also pets; wear gloves and other protective equipment when handling",
+    "temperature": "H5: hardy even in severe winters in most places throughout the UK; prefers cool, moist summers",
+    "mix": "most fertile, humus-rich, well-drained soils",
+    "sowing": "seed in autumn; needs exposure to winter cold for germination",
+    "tips": "plant at four times own depth"
+  }
+}

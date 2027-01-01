@@ -117,6 +117,19 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 465,
+    date: '2027-01-01',
+    reader: 'Another 152 published guides, from five more sources, many on vegetables, garden perennials and plants of the tropics.',
+    lines: [
+      'They come from the RHS, Iowa State University, San Marcos Growers, the Chicago Botanic Garden and the PROSEA handbook on useful plants of South-East Asia.',
+      "The Chicago guides come from the garden's own trials. They say what care the plants had and which were lost in winter.",
+      'A plant grown as several crops has a guide for each: cabbage, broccoli and kohlrabi are all Brassica oleracea.',
+      'Where a source calls a plant invasive in a named country or state, its card says so near the top.',
+      'Each guide to a genus was read again. Advice that fits only some of its species now says which.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 464,
     date: '2027-01-01',
     reader: 'Eighty-one more published guides, and a link from a species with none to the guides to its genus.',

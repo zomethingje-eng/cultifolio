@@ -1,0 +1,23 @@
+{
+  "id": "fritillaria-imperialis-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/crown-imperial/growing-guide",
+  "licence": null,
+  "rank": "species",
+  "about": "Fritillaria imperialis",
+  "on": [
+    "fritillaria-imperialis"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "warm, sunny position; left undisturbed for many years",
+    "mix": "deep, rich, well-drained loam, preferably alkaline",
+    "wrong": "shallow planting: poor flowering after the first year",
+    "tips": "plant bulbs at least 30cm deep, as early as possible in the autumn"
+  }
+}

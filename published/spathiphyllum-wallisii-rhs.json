@@ -1,0 +1,24 @@
+{
+  "id": "spathiphyllum-wallisii-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/17623/spathiphyllum-wallisii/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Spathiphyllum wallisii",
+  "on": [
+    "spathiphyllum-wallisii"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "harmful if eaten, skin/eye irritant, also to pets; wear gloves and other protective equipment when handling",
+    "light": "under glass, partial shade; in deep shade flowering may suffer",
+    "water": "water and mist freely during growth; high humidity",
+    "feeding": "balanced liquid fertiliser monthly",
+    "sowing": "division in winter or immediately after flowering"
+  }
+}

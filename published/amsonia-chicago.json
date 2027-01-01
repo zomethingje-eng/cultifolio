@@ -1,0 +1,30 @@
+{
+  "id": "amsonia-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2002,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no18_amsonia.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "genus",
+  "about": "Amsonia",
+  "on": [
+    "amsonia-tabernaemontana",
+    "amsonia-ciliata",
+    "amsonia-hubrichtii",
+    "amsonia-elliptica"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "partial shade to full sun; full sun gives more flowers and more compact plants",
+    "water": "water during dry periods, and mulch to conserve moisture",
+    "winter": "in the trial, 1994-99: no winter injury",
+    "mix": "moist soils; A. ciliata and A. hubrichtii tolerate drier sites",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "loose or open, especially in too much shade; in the trial, at pH 7.5: moderate to severe chlorosis on A. ciliata",
+    "tips": "loose plants can be cut back to 10 inches after flowering; no division for at least 10 years"
+  }
+}

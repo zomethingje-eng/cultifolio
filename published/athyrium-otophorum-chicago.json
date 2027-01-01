@@ -1,0 +1,27 @@
+{
+  "id": "athyrium-otophorum-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2015,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no39_ferns.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "species",
+  "about": "Athyrium otophorum",
+  "on": [
+    "athyrium-otophorum"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "partial to full shade for lady ferns; in the trial: mid-afternoon sun",
+    "water": "consistent moisture is essential for lady ferns",
+    "winter": "in the trial, 2004-09: winter hardiness likely one cause of weak growth (many references say Zone 6)",
+    "mix": "moist, well-drained soils",
+    "feeding": "in the trial: no fertilizer, composted mulch once each summer",
+    "wrong": "struggled throughout the trial, and late to emerge; one plant killed in 2007-08, all dead over the winter of 2009-10",
+    "tips": "would likely have done much better in a shady site with adequate soil moisture"
+  }
+}

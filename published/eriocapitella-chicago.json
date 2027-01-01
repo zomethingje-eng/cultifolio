@@ -1,0 +1,31 @@
+{
+  "id": "eriocapitella-chicago",
+  "author": "Mark R. Rudy",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2004,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no25_anemones.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "covers": "fall-blooming anemones, named there as Anemone",
+  "rank": "genus",
+  "about": "Eriocapitella",
+  "on": [
+    "eriocapitella-hupehensis",
+    "eriocapitella-japonica",
+    "eriocapitella-tomentosa",
+    "eriocapitella-vitifolia"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "light to medium shade; full sun where soils stay moist",
+    "water": "in the trial: watered as needed, and mulched",
+    "winter": "in the trial, 1998-2003: four hybrids and E. tomentosa 'Alba' lost all plants within two years",
+    "mix": "alkaline soils, moist but well-drained",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "too much shade can make plants leggy and flop; in soggy winter soil, often moisture, not cold, kills dormant roots and crowns",
+    "tips": "spread by rhizomes, and can out-compete smaller plants in close quarters; unwanted sprouts are easily removed"
+  }
+}

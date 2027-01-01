@@ -1,0 +1,26 @@
+{
+  "id": "kniphofia-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/kniphofia/growing-guide",
+  "licence": null,
+  "rank": "genus",
+  "about": "Kniphofia",
+  "on": [
+    "kniphofia-caulescens",
+    "kniphofia-northiae",
+    "kniphofia-rooperi",
+    "kniphofia-thomsonii"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sunny spot",
+    "water": "first year, occasional thorough watering; once settled in, prolonged dry spells only",
+    "winter": "a few more tender, including K. northiae and K. thomsonii 'Stern's Trip': very warm, sheltered spot and/or winter protection",
+    "mix": "free-draining soil, not wet or waterlogged"
+  }
+}

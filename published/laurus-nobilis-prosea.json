@@ -1,0 +1,26 @@
+{
+  "id": "laurus-nobilis-prosea",
+  "author": "I.B. Ipor & L.P.A. Oyen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=578",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Laurus nobilis",
+  "on": [
+    "laurus-nobilis"
+  ],
+  "for": "growing in the highlands of South-East Asia, the subtropics and warm temperate lands, on land unless a row says in a pot",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "high light; in a pot, at least 4 hours of direct sun a day",
+    "water": "waterlogging not tolerated; in a pot, soil slightly moist at all times",
+    "temperature": "yearly average 8-27 degrees C; light frost tolerated, but more severe frost may kill the top growth",
+    "mix": "well-drained, deep and fertile preferred; in a pot, equal parts of sand, loam and peat",
+    "sowing": "fresh seed, soaked 12-24 hours in warm water, up in 3-4 months; cuttings of mature shoots, 10-12 cm long",
+    "wrong": "root rot, which may be fatal; leaf spot"
+  }
+}

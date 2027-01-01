@@ -1,0 +1,23 @@
+{
+  "id": "dietes-grandiflora-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=513",
+  "licence": null,
+  "rank": "species",
+  "about": "Dietes grandiflora",
+  "on": [
+    "dietes-grandiflora"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "very drought tolerant in shade; in full sun, regular to occasional irrigation",
+    "temperature": "cold hardy to around 15 degrees F",
+    "wrong": "reseeds prolifically in areas with regular irrigation; best in drier situations",
+    "tips": "cut tattered older foliage away at the base"
+  }
+}

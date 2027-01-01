@@ -1,0 +1,23 @@
+{
+  "id": "magnolia-stellata-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/10721/magnolia-stellata/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Magnolia stellata",
+  "on": [
+    "magnolia-stellata"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or part shade; shelter from cold winds",
+    "temperature": "H6: hardy in all of UK and northern Europe",
+    "mix": "moist but well-drained neutral to acid soil; will grow in alkaline if moisture-retentive",
+    "wrong": "late frosts may damage buds"
+  }
+}

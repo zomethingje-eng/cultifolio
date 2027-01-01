@@ -1,0 +1,34 @@
+{
+  "id": "epimedium-chicago",
+  "author": "Mark R. Rudy",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2003,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no20_barrenworts.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "genus",
+  "about": "Epimedium",
+  "on": [
+    "epimedium-alpinum",
+    "epimedium-pubigerum",
+    "epimedium-diphyllum",
+    "epimedium-grandiflorum",
+    "epimedium-koreanum",
+    "epimedium-sempervirens",
+    "epimedium-pinnatum",
+    "epimedium-davidii",
+    "epimedium-sagittatum"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "can tolerate deep shade; in the trial: most in dappled shade",
+    "water": "can tolerate extreme drought; in the trial: sprinklers as needed, and mulch",
+    "mix": "neutral to slightly acidic soils preferred; alkaline clay can result in chlorosis, least on E. alpinum, E. diphyllum, E. pinnatum and E. sagittatum",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "frost in April and May can damage flowers and buds; in the trial, 1995-2001: heavy winter losses of E. diphyllum and E. pubigerum",
+    "tips": "competes successfully with tree roots; older plants better withstand winter injury"
+  }
+}

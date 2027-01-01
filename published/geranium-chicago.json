@@ -1,0 +1,40 @@
+{
+  "id": "geranium-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2004,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no22_geraniums.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "genus",
+  "about": "Geranium",
+  "on": [
+    "geranium-psilostemon",
+    "geranium-pratense",
+    "geranium-sanguineum",
+    "geranium-renardii",
+    "geranium-macrorrhizum",
+    "geranium-phaeum",
+    "geranium-endressii",
+    "geranium-gracile",
+    "geranium-ibericum",
+    "geranium-maculatum",
+    "geranium-palustre",
+    "geranium-platypetalum",
+    "geranium-nodosum",
+    "geranium-sylvaticum",
+    "geranium-wlassovianum",
+    "geranium-soboliferum"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "most full sun to light shade; many prefer morning sun, afternoon shade, especially in hot climates",
+    "winter": "in the trial, 1997-2002: generally hardy, 34 ailing kinds injured or killed; cold may have harmed G. gracile and G. soboliferum",
+    "mix": "moist, well-drained soils; G. macrorrhizum and G. phaeum also grow well in dry shade",
+    "wrong": "can suffer in humid heat or soggy soils; dense shade may bring fewer flowers, leggy plants",
+    "tips": "cut back hard after flowering, plants can rebloom; not needed on G. macrorrhizum, G. sanguineum or G. wlassovianum"
+  }
+}

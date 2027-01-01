@@ -1,0 +1,26 @@
+{
+  "id": "eucomis-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/eucomis/growing-guide",
+  "licence": null,
+  "rank": "genus",
+  "about": "Eucomis",
+  "on": [
+    "eucomis-autumnalis",
+    "eucomis-bicolor",
+    "eucomis-comosa",
+    "eucomis-pallidiflora"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun; avoid shady areas",
+    "water": "well watered, April to early October",
+    "winter": "frost-hardy ones outdoors in southern UK, dry mulch about 10cm thick; in other areas, containers moved to shelter",
+    "mix": "fertile, well-drained soil; bulbs 15cm deep in the garden"
+  }
+}

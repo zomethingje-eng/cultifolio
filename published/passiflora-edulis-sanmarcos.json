@@ -1,0 +1,21 @@
+{
+  "id": "passiflora-edulis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1200",
+  "licence": null,
+  "rank": "species",
+  "about": "Passiflora edulis",
+  "on": [
+    "passiflora-edulis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "regular irrigation",
+    "temperature": "fairly tender; best in near frost free locations"
+  }
+}

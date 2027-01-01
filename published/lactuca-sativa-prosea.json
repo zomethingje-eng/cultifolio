@@ -1,0 +1,26 @@
+{
+  "id": "lactuca-sativa-prosea",
+  "author": "G.J.H. Grubben & S. Sukprakarn",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1993,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2177",
+  "licence": null,
+  "note": "Volume 8, Vegetables.",
+  "rank": "species",
+  "about": "Lactuca sativa",
+  "on": [
+    "lactuca-sativa"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "very regular; very vulnerable to drought",
+    "temperature": "15-20 degrees C by day, cool nights; in the tropics, best in highlands or the coolest season",
+    "mix": "any soil with good structure, high fertility and water-holding; does not tolerate acid soils",
+    "sowing": "up within 4 days at 15-25 degrees C; dormant seed, wetted, 1-3 days in a refrigerator",
+    "wrong": "tip burn, from water shortage; bolting, strongly promoted by high temperatures",
+    "tips": "headed kinds 30-35 cm apart, leaf lettuce in drills 30 cm apart; several weedings in the first month"
+  }
+}

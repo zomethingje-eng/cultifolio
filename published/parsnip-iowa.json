@@ -1,0 +1,28 @@
+{
+  "id": "parsnip-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-carrots-and-parsnips",
+  "licence": null,
+  "crop": "parsnips",
+  "rank": "species",
+  "about": "Pastinaca sativa",
+  "on": [
+    "pastinaca-sativa"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Leaves or roots: some people develop a rash from contact, especially on bright sunny days; best to wear gloves, long sleeves and pants",
+    "light": "Full sun, at least six hours a day",
+    "water": "An inch a week, rain included; consistent moisture throughout",
+    "winter": "Cold-hardy; will tolerate staying in the ground over winter",
+    "mix": "Moist, well-drained, not compacted, ideally loamy and sandy; containers are not a good option",
+    "feeding": "A complete fertilizer, such as 10-10-10, before planting; no fresh manure",
+    "sowing": "Direct, early to mid-spring, ¼ to ½ inches deep; thin to 2 to 4 inches apart",
+    "wrong": "Stunted or forked roots in compacted or heavy soils; inconsistent moisture can split them"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "mangifera-indica-prosea",
+  "author": "Somchai Sukonthasing, Montri Wongrakpanich & E.W.M. Verheij",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1522",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Mangifera indica",
+  "on": [
+    "mangifera-indica"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "drought-tolerant; in the tropics, fruit needs a prominent dry season of more than 3 months",
+    "temperature": "optimum around 24-27 degrees C; tender parts are killed by frost",
+    "mix": "deep but rather poor soil preferred; pH 5.5-7",
+    "feeding": "shortly after harvest and just before bloom; much nitrogen favours growth over flowering",
+    "sowing": "budding or grafting; seeds lose viability within weeks",
+    "wrong": "anthracnose, ruinous if it flowers in wet conditions; hoppers can ruin even a heavy bloom",
+    "tips": "plant early in the rainy season, 8-12 m apart; some formative pruning when young"
+  }
+}

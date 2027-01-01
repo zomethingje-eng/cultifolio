@@ -1,0 +1,28 @@
+{
+  "id": "radish-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-radishes-iowa",
+  "licence": null,
+  "covers": "radish and daikon",
+  "crop": "radishes",
+  "rank": "species",
+  "about": "Raphanus raphanistrum",
+  "on": [
+    "raphanus-raphanistrum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least six hours a day",
+    "water": "An inch a week, rain included; consistent moisture",
+    "temperature": "Ideal days 70 to 75 degrees F, nights 55 to 60; avoid growing in summer",
+    "mix": "Moist, well-drained, not compacted, ideally loamy and sandy; no fresh manure",
+    "sowing": "Direct, ¼ to ½ [inch] deep; garden radishes early April to mid-May, again August to mid-September",
+    "wrong": "Excessive nitrogen or overcrowding may give all tops; inconsistent moisture can split roots",
+    "tips": "Thin to 2 inches apart; larger varieties, like daikon, to 4 to 6"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "citrus-aurantium-prosea",
+  "author": "L.P.A. Oyen & P.C.M. Jansen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=78",
+  "licence": null,
+  "note": "Volume 19, Essential-oil plants.",
+  "covers": "bitter orange, mainly the cultivars grown for their flowers",
+  "crop": "bitter orange",
+  "rank": "species",
+  "about": "Citrus × aurantium",
+  "on": [
+    "citrus-aurantium"
+  ],
+  "for": "growing in warm climates, much of it as done in France, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "growth and flowering best in sun",
+    "water": "irrigate where yearly rain is below 750 mm, above all in the first years after transplanting",
+    "temperature": "optimum yearly average 22-24 degrees C; a few days at -4 may kill young branches, severe frost is often fatal",
+    "mix": "in a favourable climate, almost any soil; not compacted, long wet, or excessive in clay or lime",
+    "sowing": "seed or grafting",
+    "wrong": "in France, sooty mould, often after aphids; scale insects",
+    "tips": "in France, 4-5 m apart; first-year pruning to keep foliage off the ground"
+  }
+}

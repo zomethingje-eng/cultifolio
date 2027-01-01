@@ -1,0 +1,30 @@
+{
+  "id": "athyrium-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2015,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no39_ferns.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "genus",
+  "about": "Athyrium",
+  "on": [
+    "athyrium-filix-femina",
+    "athyrium-otophorum",
+    "athyrium-vidalii",
+    "athyrium-niponicum"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "partial to full shade, but can tolerate some sunlight",
+    "water": "consistent moisture is essential; in the trial: plants wilted by drought rebounded after watering or rain",
+    "mix": "moist, well-drained soils",
+    "feeding": "in the trial: no fertilizer, composted mulch once each summer",
+    "sowing": "spores germinate readily in the garden",
+    "wrong": "in the trial, 2002-14: drought and afternoon sun wilted or scorched many, not A. vidalii in full shade; A. otophorum died out in winter",
+    "tips": "sheltered places, as stems break easily; heavy rain or watering can beat down fronds of A. niponicum"
+  }
+}

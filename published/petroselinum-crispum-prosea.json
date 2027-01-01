@@ -1,0 +1,27 @@
+{
+  "id": "petroselinum-crispum-prosea",
+  "author": "I.B. Ipor & L.P.A. Oyen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=588",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Petroselinum crispum",
+  "on": [
+    "petroselinum-crispum"
+  ],
+  "for": "growing in the highlands of tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the fruits (the seeds), in large quantities, may induce abortion and still cause casualties; some people get dermatitis from working regularly with the plant",
+    "water": "most important during germination and early growth; at least 500 mm of rain for a good crop",
+    "temperature": "best at 7-16 degrees C, tolerates 3 to over 24; in the tropics, generally above 600 m",
+    "mix": "well-drained fertile loam, high in organic matter; pH 4.9-8.2",
+    "sowing": "seed, very slow; soaking overnight in warm water helps",
+    "wrong": "septoria leaf spot, spread by seed or rain splash; carrot fly",
+    "tips": "thin to 10-15 cm apart, in rows 30-60 cm apart; mulch against soil splash"
+  }
+}

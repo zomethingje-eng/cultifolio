@@ -1,0 +1,23 @@
+{
+  "id": "ginkgo-biloba-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/7990/ginkgo-biloba/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Ginkgo biloba",
+  "on": [
+    "ginkgo-biloba"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "seeds harmful if eaten, seed TOXIC to pets; wear gloves and other protective equipment when handling",
+    "light": "full sun",
+    "mix": "well-drained soil",
+    "sowing": "seed or semi-hardwood cuttings"
+  }
+}

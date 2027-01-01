@@ -1,0 +1,26 @@
+{
+  "id": "basil-iowa",
+  "author": null,
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-basil-home-garden",
+  "licence": null,
+  "rank": "species",
+  "about": "Ocimum basilicum",
+  "on": [
+    "ocimum-basilicum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; indoors, a sunny window",
+    "water": "Regular in dry weather, for growth; relatively drought-tolerant once established",
+    "temperature": "Does not tolerate cold temperatures; readily damaged by frost",
+    "mix": "Moist, well-drained soils; well-suited to containers",
+    "feeding": "Avoid heavy nitrogen, which affects flavor",
+    "sowing": "Indoors 4 or 5 weeks before the last frost, at about 75 degrees F; outdoors when nights are consistently above 50",
+    "wrong": "Downy mildew in warm, wet weather; avoid overcrowding, overhead irrigation and watering at night"
+  }
+}

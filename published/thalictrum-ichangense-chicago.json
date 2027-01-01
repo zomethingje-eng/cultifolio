@@ -1,0 +1,26 @@
+{
+  "id": "thalictrum-ichangense-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2007,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no28_meadowrues.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "species",
+  "about": "Thalictrum ichangense",
+  "on": [
+    "thalictrum-ichangense"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "meadow rues generally partial shade to full sun; in the trial: about 10 hours of full sun",
+    "water": "in the trial: water as needed, and mulch",
+    "mix": "moist, organic soils",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "late to emerge, so early weeds often crowd shoots unless promptly removed; in the trial: serious winter damage 2000-01, deaths the next two winters",
+    "tips": "well-suited to rock gardens; may be overwhelmed by neighboring plants in a border"
+  }
+}

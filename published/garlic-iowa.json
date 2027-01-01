@@ -1,0 +1,26 @@
+{
+  "id": "garlic-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-garlic-home-garden",
+  "licence": null,
+  "rank": "species",
+  "about": "Allium sativum",
+  "on": [
+    "allium-sativum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "1 inch each week; stop in late July, before harvest",
+    "winter": "Mulch fall-planted garlic in November with 4 to 6 inches of straw",
+    "mix": "Well-drained, fertile, high in organic matter; heavy clay often produces misshapen bulbs",
+    "feeding": "Before planting; again 3 to 4 weeks after plants emerge in spring",
+    "sowing": "Large cloves, pointed side up, 1 to 1.5 inches deep; October to early November, or early spring",
+    "tips": "3 to 5 inches apart; on hardneck cultivars, removing the scape helps the bulb"
+  }
+}

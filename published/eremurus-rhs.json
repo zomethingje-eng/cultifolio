@@ -1,0 +1,25 @@
+{
+  "id": "eremurus-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/eremurus/growing-guide",
+  "licence": null,
+  "rank": "genus",
+  "about": "Eremurus",
+  "on": [
+    "eremurus-himalaicus",
+    "eremurus-robustus",
+    "eremurus-stenophyllus"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sunniest spot in the garden; not in frost pockets",
+    "water": "not drying out when in leaf; dry conditions when dormant in summer",
+    "mix": "free draining soil",
+    "wrong": "can be damaged by waterlogged soil; root system resents disturbance"
+  }
+}

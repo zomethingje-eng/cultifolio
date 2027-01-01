@@ -1,0 +1,37 @@
+{
+  "id": "symphyotrichum-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2013,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no36_asters.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "covers": "asters native to meadows, prairies, marshes and roadsides",
+  "rank": "genus",
+  "about": "Symphyotrichum",
+  "on": [
+    "symphyotrichum-novae-angliae",
+    "symphyotrichum-novi-belgii",
+    "symphyotrichum-lanceolatum",
+    "symphyotrichum-ericoides",
+    "symphyotrichum-laeve",
+    "symphyotrichum-lateriflorum",
+    "symphyotrichum-oblongifolium",
+    "symphyotrichum-oolentangiense",
+    "symphyotrichum-sericeum",
+    "symphyotrichum-turbinellum"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "steady moisture for S. novae-angliae, S. novi-belgii and S. lanceolatum; the others more tolerant of dry sites",
+    "winter": "in the trial, 2003-09: heavy winter losses of S. novi-belgii and its cultivars, often after severe rust",
+    "mix": "average to rich, evenly moist soils",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "powdery mildew and rusts, notably on S. novae-angliae and S. novi-belgii; less overhead watering can help",
+    "tips": "sheared to half height in early to mid-June, may not need staking; fast growers benefit from division every few years"
+  }
+}

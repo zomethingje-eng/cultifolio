@@ -1,0 +1,25 @@
+{
+  "id": "potato-iowa",
+  "author": "Aaron Steil and Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-potatoes-home-garden",
+  "licence": null,
+  "rank": "species",
+  "about": "Solanum tuberosum",
+  "on": [
+    "solanum-tuberosum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "At least six hours of direct sun each day",
+    "water": "1 inch per week, especially during tuber development; deeply once a week in dry weather",
+    "mix": "Loose, well-drained, fertile, slightly acid",
+    "sowing": "Certified seed pieces with 1 or 2 eyes; 4 inches deep, usually early to mid-April in central Iowa",
+    "wrong": "Hollow heart, growth cracks and knobs can come from alternating wet and dry periods during tuber development",
+    "tips": "About 1 foot apart; mound soil around the plants, against greening in sunlight"
+  }
+}

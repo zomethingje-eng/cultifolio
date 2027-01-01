@@ -1,0 +1,26 @@
+{
+  "id": "solidago-caesia-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2000,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no15_goldenrods.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "species",
+  "about": "Solidago caesia",
+  "on": [
+    "solidago-caesia"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "a woodland species, needing some shade; in the trial: partial shade most of the day",
+    "water": "many goldenrods are drought-tolerant once established; in the trial: water as needed",
+    "mix": "average garden soils; in the trial: well-drained clay-loam with organic matter",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "stems tend to be weak, often falling; in the trial, from 1993: some damage in the first winter",
+    "tips": "in the trial: no insects or diseases, and seedlings in later years"
+  }
+}

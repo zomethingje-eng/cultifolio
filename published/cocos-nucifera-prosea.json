@@ -1,0 +1,27 @@
+{
+  "id": "cocos-nucifera-prosea",
+  "author": "J.G. Ohler & S.S. Magat",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=829",
+  "licence": null,
+  "note": "Volume 14, Vegetable oils and fats.",
+  "rank": "species",
+  "about": "Cocos nucifera",
+  "on": [
+    "cocos-nucifera"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "above 2000 hours of sun a year",
+    "water": "can withstand drought for several months; in the Philippines, 125-195 mm of rain a month is ideal",
+    "temperature": "optimum yearly mean 27 degrees C; below 7 degrees C may seriously damage young palms",
+    "mix": "coarse sand to clay, drained and aerated; best at pH 5.5-7, tolerates salt",
+    "sowing": "seed-nuts, usually rested one month; planted out at 3-8 months old",
+    "wrong": "yellowing diseases, which can kill; bud rot, favoured by high humidity",
+    "tips": "8-10 m apart, dwarf cultivars 7.5 m; weed round young palms"
+  }
+}

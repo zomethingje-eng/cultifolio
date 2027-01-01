@@ -1,0 +1,27 @@
+{
+  "id": "kohlrabi-iowa",
+  "author": "Aaron Steil and Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-kohlrabi-home-garden",
+  "licence": null,
+  "crop": "kohlrabi",
+  "rank": "species",
+  "about": "Brassica oleracea",
+  "on": [
+    "brassica-oleracea"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "At least 6 hours of direct sun daily",
+    "water": "Weekly, if rain gives less than one inch",
+    "temperature": "Best between 60 and 70 degrees F; can withstand light frosts",
+    "mix": "Fertile, moist, well-drained; ideal pH between 6 and 7",
+    "sowing": "Best direct sown, early to mid-April in central Iowa; for fall, between mid-July and mid-August",
+    "wrong": "Cabbageworms eat large, irregular holes in the foliage",
+    "tips": "Rows 18 to 24 inches apart; thin to 6-8 inches within the row"
+  }
+}

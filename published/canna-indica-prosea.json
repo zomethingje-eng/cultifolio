@@ -1,0 +1,27 @@
+{
+  "id": "canna-indica-prosea",
+  "author": "H.C. Ong & J.S. Siemonsma",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3220",
+  "licence": null,
+  "note": "Volume 9, Plants yielding non-seed carbohydrates.",
+  "rank": "species",
+  "about": "Canna indica",
+  "on": [
+    "canna-indica"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "very tolerant of shade",
+    "water": "1000-1200 mm of rain a year, well spread; affected by drought, and not for waterlogged ground",
+    "winter": "where frost can be expected, lift rhizomes; overwinter at about 7 degrees C",
+    "temperature": "grows above 10 degrees C; tolerates light frost",
+    "mix": "deep sandy loam, rich in humus; tolerates pH 4.5-8.0",
+    "sowing": "young rhizome pieces with at least two healthy buds; about 15 cm deep, 50 cm apart, in the rainy season",
+    "tips": "grass mulch, though it may hide beetles; earthing up"
+  }
+}

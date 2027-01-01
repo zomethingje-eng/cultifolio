@@ -1,0 +1,26 @@
+{
+  "id": "salvia-officinalis-prosea",
+  "author": "U.A. Dasuki",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=593",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Salvia officinalis",
+  "on": [
+    "salvia-officinalis"
+  ],
+  "for": "growing in the highlands of tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sunny but protected locations",
+    "mix": "rich clay loam with good drainage",
+    "feeding": "stable manure or fertilizer before planting; a side-dressing 6-8 weeks after",
+    "sowing": "usually seed, up in about 4 weeks; cuttings normally root in 2-3 weeks at 18-20 degrees C",
+    "wrong": "largely free of diseases and pests; nematodes the major problem",
+    "tips": "35-60 cm apart, in rows 0.75-1 m apart; divide every two years, or plants become straggling"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "grevillea-robusta-prosea",
+  "author": "C.E. Harwood",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3015",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Grevillea robusta",
+  "on": [
+    "grevillea-robusta"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "flower buds, fruits and seeds are cyanogenic; the leaves may give sensitive persons dermatitis, and some fair-skinned people are allergic to the sawdust",
+    "water": "700-1700 mm of rain a year, dry season 0-6 months; waterlogging not tolerated",
+    "temperature": "yearly mean 14-23 degrees C, poor in the lowland tropics; in temperate areas, can survive moderate winter frosts",
+    "mix": "moderate to high fertility, pH 4.5-8; heavy clays not tolerated",
+    "flowering": "first at about 6 years; near the equator, sporadic or absent",
+    "sowing": "seed, on loamy soil under thin sand; cuttings of seedling shoots",
+    "wrong": "fungal diseases in very humid regions; not resistant to persistent strong winds",
+    "tips": "weed for the first 1-2 years; regrows well after pollarding"
+  }
+}

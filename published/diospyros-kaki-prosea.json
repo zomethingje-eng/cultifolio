@@ -1,0 +1,27 @@
+{
+  "id": "diospyros-kaki-prosea",
+  "author": "F.S.P. Ng",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1501",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Diospyros kaki",
+  "on": [
+    "diospyros-kaki"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "temperature": "warm temperate climates, and tropical highlands above 1000 m",
+    "mix": "well-drained, deep, not too heavy; pH 5.5-6.5",
+    "feeding": "mainly 1-2 months before harvest; excess nitrogen worsens early fruit drop",
+    "flowering": "in eastern Java, early in the rainy season; in the subtropics, spring",
+    "sowing": "root suckers several years old, or grafting; cuttings very difficult to root",
+    "wrong": "growth may stagnate for years if moved at the wrong time; wind damages young leaves",
+    "tips": "plant while leafless, keeping roots intact; thin to one or at most two fruits a shoot"
+  }
+}

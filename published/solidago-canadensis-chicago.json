@@ -1,0 +1,26 @@
+{
+  "id": "solidago-canadensis-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2000,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no15_goldenrods.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "species",
+  "about": "Solidago canadensis",
+  "on": [
+    "solidago-canadensis"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "most goldenrods need full sun; in the trial: about 10 hours of full sun",
+    "water": "many goldenrods are drought-tolerant once established; in the trial: water as needed, and mulch",
+    "mix": "average garden soils; goldenrods may become rampant in rich ones",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "a poor plant in cultivation, fast-spreading and weak-stemmed; in the trial, from 1993: severe powdery mildew, and rust, each year"
+  }
+}

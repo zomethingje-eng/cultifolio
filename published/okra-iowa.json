@@ -1,0 +1,27 @@
+{
+  "id": "okra-iowa",
+  "author": "Aaron Steil, Richard Jauron and Tigon Harmison",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-okra-home-garden",
+  "licence": null,
+  "crop": "okra",
+  "rank": "species",
+  "about": "Abelmoschus esculentus",
+  "on": [
+    "abelmoschus-esculentus"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "Can tolerate dry conditions; in prolonged dry periods, deep soaking every 7 to 10 days",
+    "mix": "Well-drained, fertile, pH 6.5 to 7.5; avoid wet, poorly drained sites",
+    "feeding": "Avoid heavy nitrogen, which may reduce crop yields",
+    "sowing": "Soak seeds several hours or overnight; outdoors 1 inch deep, about 2 weeks after the danger of frost",
+    "wrong": "Small spines on leaves and stems may give sensitive individuals a rash or itch; seedlings do not transplant well",
+    "tips": "Thin to 1 1/2 to 2 feet apart, rows 3 feet apart"
+  }
+}

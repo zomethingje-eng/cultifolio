@@ -1,0 +1,25 @@
+{
+  "id": "haemanthus-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/haemanthus-scadoxus/growing-guide",
+  "licence": null,
+  "rank": "genus",
+  "about": "Haemanthus",
+  "on": [
+    "haemanthus-albiflos",
+    "haemanthus-coccineus",
+    "haemanthus-pauculifolius"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "bright light; filter when buds appear",
+    "water": "evergreen species: keep moist when dormant; deciduous: withhold when leaves begin to yellow, resume when new leaves appear",
+    "temperature": "minimum 10°C; may die if frosted",
+    "mix": "loam-based compost, with coir or leaf mould, and grit"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "spathodea-campanulata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1515",
+  "licence": null,
+  "rank": "species",
+  "about": "Spathodea campanulata",
+  "on": [
+    "spathodea-campanulata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun, warm location",
+    "water": "occasionally; surprisingly tolerant of infrequent irrigation once established",
+    "temperature": "can freeze to hard wood much below freezing",
+    "wrong": "considered invasive in Hawaii, Fiji, Papua New Guinea, Sri Lanka and Queensland (Australia); not so in California"
+  }
+}

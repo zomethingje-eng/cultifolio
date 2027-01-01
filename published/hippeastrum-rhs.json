@@ -1,0 +1,23 @@
+{
+  "id": "hippeastrum-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/hippeastrum/growing-guide",
+  "licence": null,
+  "rank": "genus",
+  "about": "Hippeastrum",
+  "on": [
+    "hippeastrum-papilio"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "bright, filtered light",
+    "water": "after planting, sparingly until new leaves develop, then regularly; from late September, reduce",
+    "temperature": "21°C once planted; about 15 to 18°C when in flower",
+    "mix": "peat-free John Innes No.2 or multipurpose compost; two-thirds of bulb above the surface"
+  }
+}

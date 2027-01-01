@@ -1,0 +1,26 @@
+{
+  "id": "eggplant-iowa",
+  "author": "Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-eggplant-home-garden",
+  "licence": null,
+  "crop": "eggplant",
+  "rank": "species",
+  "about": "Solanum melongena",
+  "on": [
+    "solanum-melongena"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "mix": "Well-drained, fertile soils",
+    "feeding": "Without a soil test, 1 to 2 pounds of 10-10-10 per 100 square feet before planting; a dilute solution at transplanting",
+    "sowing": "Indoors 6 to 8 weeks ahead; plants out in mid-May in central Iowa, after the danger of frost",
+    "wrong": "Flea beetles eat small, round holes in the foliage",
+    "tips": "Plants 2 feet apart, rows 3 feet apart; last practical planting date June 20"
+  }
+}

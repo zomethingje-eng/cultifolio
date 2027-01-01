@@ -1,0 +1,27 @@
+{
+  "id": "brussels-sprouts-iowa",
+  "author": "Aaron Steil and Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-brussels-sprouts-home-garden",
+  "licence": null,
+  "crop": "Brussels sprouts",
+  "rank": "species",
+  "about": "Brassica oleracea",
+  "on": [
+    "brassica-oleracea"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "At least 6 hours of direct sun daily",
+    "water": "Weekly, if rain gives less than one inch",
+    "temperature": "Best between 60 and 70 degrees F; can withstand light frosts",
+    "mix": "Fertile, moist, well-drained; ideal pH between 6 and 7",
+    "sowing": "Indoors 4 to 5 weeks ahead; out early to mid-May in central Iowa",
+    "wrong": "Cabbageworms eat large, irregular holes in the foliage",
+    "tips": "18 to 24 inches apart; once lower sprouts are 1/2 to 3/4 inches, remove the top growing point, less than 60 days before harvest"
+  }
+}

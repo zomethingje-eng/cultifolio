@@ -1,0 +1,26 @@
+{
+  "id": "onion-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-onions",
+  "licence": null,
+  "rank": "species",
+  "about": "Allium cepa",
+  "on": [
+    "allium-cepa"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least six hours daily",
+    "water": "Once a week during dry weather",
+    "mix": "Well-drained, slightly acidic (pH 6-7), fertile",
+    "feeding": "All-purpose garden fertilizer before planting; more four to five weeks after",
+    "sowing": "Plants or sets 1 to 1½ inches deep, early April to early May; seed indoors eight to 10 weeks ahead",
+    "wrong": "Occasionally bolt under stress, such as cold temperatures; the bulb then deteriorates rapidly",
+    "tips": "4 to 6 inches apart for storage onions; long-day or intermediate-day cultivars for Iowa"
+  }
+}

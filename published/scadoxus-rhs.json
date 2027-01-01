@@ -1,0 +1,24 @@
+{
+  "id": "scadoxus-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/haemanthus-scadoxus/growing-guide",
+  "licence": null,
+  "note": "From a guide to Haemanthus, which says the two are grown alike.",
+  "rank": "genus",
+  "about": "Scadoxus",
+  "on": [
+    "scadoxus-multiflorus"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "bright light; filter when buds appear, to prolong flowering",
+    "temperature": "minimum 10°C",
+    "mix": "loam-based compost, with coir or leaf mould, and grit",
+    "feeding": "dilute, balanced liquid houseplant fertiliser monthly, April to September"
+  }
+}

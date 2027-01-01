@@ -1,0 +1,24 @@
+{
+  "id": "daphne-mezereum-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/5331/daphne-mezereum/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Daphne mezereum",
+  "on": [
+    "daphne-mezereum"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "TOXIC if eaten, skin irritant, TOXIC to pets; wear gloves and other protective equipment when handling",
+    "light": "sun or part shade",
+    "mix": "moderately fertile, humus-rich, well-drained but not dry soil",
+    "sowing": "seed as soon as ripe; softwood cuttings in early to midsummer",
+    "tips": "do not move once established"
+  }
+}

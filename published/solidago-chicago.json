@@ -1,0 +1,43 @@
+{
+  "id": "solidago-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2000,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no15_goldenrods.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "genus",
+  "about": "Solidago",
+  "on": [
+    "solidago-altissima",
+    "solidago-bicolor",
+    "solidago-caesia",
+    "solidago-canadensis",
+    "solidago-flexicaulis",
+    "solidago-gigantea",
+    "solidago-glomerata",
+    "solidago-macrophylla",
+    "solidago-mollis",
+    "solidago-ohioensis",
+    "solidago-patula",
+    "solidago-riddellii",
+    "solidago-rigida",
+    "solidago-roanensis",
+    "solidago-rugosa",
+    "solidago-sphacelata",
+    "solidago-squarrosa",
+    "solidago-virgaurea"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "most need full sun; woodland species need some shade",
+    "water": "many drought-tolerant once established; S. ohioensis and S. patula grew weakly in the trial's slightly droughty soil",
+    "mix": "average garden soils, adaptable to poorer; may become rampant in rich ones",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "rust and mildew on many; in the trial from 1993, heavy winter losses: S. bicolor, S. macrophylla, S. ohioensis, S. riddellii and S. roanensis",
+    "tips": "rhizomatous ones can overrun garden plants, may need dividing every three years; clump-forming ones not for many years"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "ficus-elastica-prosea",
+  "author": "Cheksum Tawan",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2000,
+  "url": "https://prosea.prota4u.org/view.aspx?id=94",
+  "licence": null,
+  "note": "Volume 18, Plants producing exudates.",
+  "rank": "species",
+  "about": "Ficus elastica",
+  "on": [
+    "ficus-elastica"
+  ],
+  "for": "growing in tropical South-East Asia, on land unless a row says in a pot",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full light for optimal development; seedlings under shade, gradually removed once established",
+    "water": "does not tolerate waterlogging",
+    "sowing": "seed, cuttings or air layering; layers can be cut from the mother plant after only 40 days",
+    "wrong": "on pot plants, anthracnose; wounds, or water lying long on the leaves, favour it",
+    "tips": "in Indonesia, about 10 m apart seemed favoured; planted cuttings need support at first"
+  }
+}

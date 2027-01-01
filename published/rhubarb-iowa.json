@@ -1,0 +1,28 @@
+{
+  "id": "rhubarb-iowa",
+  "author": "Richard Jauron and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-rhubarb-iowa",
+  "licence": null,
+  "crop": "rhubarb",
+  "rank": "species",
+  "about": "Rheum rhabarbarum",
+  "on": [
+    "rheum-rhabarbarum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Leaves and stalks contain small amounts of oxalic acid, toxic at high doses; more in the leaves, which it is advised not to consume",
+    "light": "At least 6 to 8 hours of direct sun daily",
+    "water": "Throughout the first growing season; in dry weather, a deep soaking every seven to ten days",
+    "mix": "Well-drained, fertile, high in organic matter",
+    "feeding": "One-half cup of all-purpose garden fertilizer per plant, in early spring before growth starts; manure only with caution",
+    "sowing": "Divide in early spring; at least two or three buds to each division",
+    "wrong": "Crowns often overcrowded after eight to ten years",
+    "tips": "Space plants 3 feet apart; remove flower stalks as soon as they appear"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "nelumbo-nucifera-prosea",
+  "author": "H.C. Ong",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3238",
+  "licence": null,
+  "note": "Volume 9, Plants yielding non-seed carbohydrates.",
+  "rank": "species",
+  "about": "Nelumbo nucifera",
+  "on": [
+    "nelumbo-nucifera"
+  ],
+  "for": "growing in ponds and lakes in tropical South-East Asia, not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "under about 1 m of water",
+    "temperature": "frost would kill the rhizomes; deep in mud under water, they are beyond its reach",
+    "feeding": "organic fertilizer stimulates growth",
+    "flowering": "longer from seed than from rhizome pieces; 5-6 years to full bloom",
+    "sowing": "rhizome pieces, buds just above the mud; long-kept seed needs scarifying, seedlings out at about 2 months",
+    "wrong": "leaf spot and rhizome rot; aphids and beetles can damage leaves",
+    "tips": "remove competing water weeds"
+  }
+}

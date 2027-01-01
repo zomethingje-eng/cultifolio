@@ -1,0 +1,27 @@
+{
+  "id": "artocarpus-heterophyllus-prosea",
+  "author": "E. Soepadmo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1476",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Artocarpus heterophyllus",
+  "on": [
+    "artocarpus-heterophyllus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "seedlings best at 50-70% of full light",
+    "water": "1500 mm of rain a year or more, dry season not too prominent; poor drought and flooding tolerance",
+    "temperature": "warm and humid, below 1000 m; poor cold tolerance",
+    "mix": "deep, well-drained sandy or clay loam best; pH 6.0-7.5",
+    "sowing": "normally fresh seed, flat or hilum down; potted by the 4-leaf stage",
+    "wrong": "disturbing seedlings' roots may be fatal; bacterial dieback, pink disease, borers",
+    "tips": "8-12 m apart, at the onset of the rains; extra watering may be needed in the first 2 years"
+  }
+}

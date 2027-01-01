@@ -1,0 +1,24 @@
+{
+  "id": "wisteria-sinensis-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/19126/wisteria-sinensis/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Wisteria sinensis",
+  "on": [
+    "wisteria-sinensis"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "harmful if eaten, also to pets; wear gloves and other protective equipment when handling",
+    "light": "full sun or partial shade; sheltered",
+    "temperature": "H6: hardy in all of UK and northern Europe",
+    "mix": "most soils that are moist but well-drained",
+    "tips": "prune twice a year"
+  }
+}

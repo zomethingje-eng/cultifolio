@@ -1,0 +1,29 @@
+{
+  "id": "melia-azedarach-prosea",
+  "author": "S. Ahmed & Salma Idris",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3028",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Melia azedarach",
+  "on": [
+    "melia-azedarach"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "fruits highly toxic to warm-blooded animals, and can cause death in children; toxic components in the seed oil; wood dust sometimes induces dermatitis",
+    "water": "planted in Africa as a drought-tolerant tree; tolerates seasonal waterlogging",
+    "temperature": "young trees sensitive to frost; old ones tolerate up to -15 degrees C",
+    "mix": "well-drained, deep, sandy loam best; tolerates shallow, saline and strongly alkaline soils, not very acid ones",
+    "flowering": "March to May in the northern hemisphere; some forms throughout the summer",
+    "sowing": "usually seed, soaked 1-2 days, within two weeks of harvest; in a sunny place, lightly covered",
+    "wrong": "in humid Florida, self-sowing and considered a weed; strong winds may break off limbs",
+    "tips": "resprouts after cutting"
+  }
+}

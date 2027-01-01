@@ -1,0 +1,27 @@
+{
+  "id": "persea-americana-prosea",
+  "author": "A.W. Whiley",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1532",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Persea americana",
+  "on": [
+    "persea-americana"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "year-round soil moisture for high yield; waterlogging for more than 24 hours can kill",
+    "temperature": "West Indian race may be damaged below 1-2 degrees C; Mexican and Guatemalan can withstand -4 degrees C for short periods",
+    "mix": "well-drained and aerated; pH 5.0-5.8",
+    "feeding": "young trees regularly; excessive nitrogen favours growth over fruit in bearing trees",
+    "sowing": "budding or grafting; seed sown within 7 days",
+    "wrong": "root rot, which can end in death; wind damage in exposed sites",
+    "tips": "10 cm of fibrous mulch round young trees; 6-12 m apart"
+  }
+}

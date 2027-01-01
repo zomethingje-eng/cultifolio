@@ -1,0 +1,27 @@
+{
+  "id": "catharanthus-roseus-prosea",
+  "author": "H. Sutarno & Rudjiman",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=83",
+  "licence": null,
+  "note": "Volume 12(1), Medicinal and poisonous plants 1.",
+  "rank": "species",
+  "about": "Catharanthus roseus",
+  "on": [
+    "catharanthus-roseus"
+  ],
+  "for": "growing in tropical South-East Asia, on land unless a row says in a pot",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "contains alkaloids, some of them toxic",
+    "water": "can stand drought well; in India, the crop needs little irrigation",
+    "temperature": "does not stand severe heat well; optimum for germination about 25 degrees C",
+    "mix": "can grow and persist on poor soils; highly salt-tolerant",
+    "feeding": "responds well to nitrogen fertilizers",
+    "sowing": "usually by seed, which may stay dormant for several weeks; greenwood or semi-ripe cuttings, in a closed container with bottom heat",
+    "wrong": "a yellows disease, with stunted flowers and leaves; root and stem rot reported in container-grown plants"
+  }
+}

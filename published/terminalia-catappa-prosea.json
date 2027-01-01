@@ -1,0 +1,26 @@
+{
+  "id": "terminalia-catappa-prosea",
+  "author": "J.L.C.H. van Valkenburg & Eko B. Waluyo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1422",
+  "licence": null,
+  "note": "Volume 3, Dye and tannin-producing plants.",
+  "rank": "species",
+  "about": "Terminalia catappa",
+  "on": [
+    "terminalia-catappa"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers full sun or medium shade",
+    "temperature": "survives only in tropical and near-tropical regions, more or less humid; often grown up to 800 m",
+    "mix": "all soils with good drainage; tolerant of saline soils, not averse to ocean spray",
+    "sowing": "fresh entire fruits, of which about 25% germinate; planted out in the rainy season of the next year",
+    "wrong": "little troubled by diseases and pests; seedlings can be stripped by grasshoppers, beetles and thrips",
+    "tips": "weed for a few months after planting; all leaves fall at once, usually twice yearly"
+  }
+}

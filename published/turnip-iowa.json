@@ -1,0 +1,27 @@
+{
+  "id": "turnip-iowa",
+  "author": "Aaron Steil and Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-turnips-and-rutabagas-home-garden",
+  "licence": null,
+  "crop": "turnips",
+  "rank": "species",
+  "about": "Brassica rapa",
+  "on": [
+    "brassica-rapa"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least six hours a day",
+    "water": "1 to 1 1/2 inches per week, from rain or irrigation; not drought tolerant",
+    "temperature": "Best in cool spring and fall; roots grown in summer temperatures are of poor quality",
+    "mix": "Moist, well-drained, not compacted",
+    "feeding": "Without a soil test, all-purpose garden fertilizer before planting; no more needed",
+    "sowing": "1/4 to 1/2 inch deep, in mid to late April, again in August",
+    "tips": "Thin to 3 to 6 inches apart; light mulch after thinning"
+  }
+}

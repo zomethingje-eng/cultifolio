@@ -1,0 +1,23 @@
+{
+  "id": "stachys-byzantina-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1519",
+  "licence": null,
+  "rank": "species",
+  "about": "Stachys byzantina",
+  "on": [
+    "stachys-byzantina"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sun or part shade",
+    "water": "little to occasional irrigation",
+    "temperature": "hardy to USDA Zone 4 (-30 degrees F); dislikes humidity",
+    "mix": "tolerates most types of soils, but prefers well draining"
+  }
+}

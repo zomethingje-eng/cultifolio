@@ -1,0 +1,25 @@
+{
+  "id": "nandina-domestica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1075",
+  "licence": null,
+  "rank": "species",
+  "about": "Nandina domestica",
+  "on": [
+    "nandina-domestica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "May be poisonous; berries toxic to pets, and to birds that eat large quantities",
+    "light": "Sun or shade",
+    "water": "Tolerates fairly dry conditions; looks better when given water occasionally",
+    "temperature": "survives down to 10 degrees F",
+    "wrong": "declared an invasive weed in the southeastern US; reseeds in some climates"
+  }
+}

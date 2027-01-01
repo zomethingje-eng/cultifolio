@@ -1,0 +1,24 @@
+{
+  "id": "cyclamen-hederifolium-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/5145/cyclamen-hederifolium/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Cyclamen hederifolium",
+  "on": [
+    "cyclamen-hederifolium"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "potentially harmful: ornamental bulbs, not to be eaten, also pets; wear gloves and other protective equipment when handling",
+    "light": "partial shade; sheltered",
+    "water": "avoid excessive summer moisture",
+    "temperature": "H5: hardy even in severe winters in most places throughout the UK",
+    "mix": "moderately fertile, humus-rich, well-drained soil; plant 5cm deep"
+  }
+}

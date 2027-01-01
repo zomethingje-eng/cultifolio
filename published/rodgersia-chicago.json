@@ -1,0 +1,29 @@
+{
+  "id": "rodgersia-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2016,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no40_rodgersias_astilboides.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "genus",
+  "about": "Rodgersia",
+  "on": [
+    "rodgersia-aesculifolia",
+    "rodgersia-pinnata",
+    "rodgersia-podophylla",
+    "rodgersia-sambucifolia"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sun or shade, sheltered from drying winds",
+    "water": "consistent moisture; regular mulching helps to hold it and keep soils cool",
+    "mix": "consistently moist soils, but no standing water",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "tatty if dry, worse in heat and direct sun, which can scorch leaves; late frosts can damage new leaves, perhaps more on R. podophylla",
+    "tips": "remove damaged leaves, and deadhead as flowers turn brown; in the trial, 2004-14: full size often not until the fifth or sixth year"
+  }
+}

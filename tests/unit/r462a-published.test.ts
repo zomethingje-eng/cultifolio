@@ -101,6 +101,14 @@ describe('the cards', () => {
     expect(faults('a', g({ first: 'tips' }))).toEqual(['a: first is a row it has not']);
     expect(rowFor('mammillaria-bertholdii')?.label).toBe('Water');
   });
+  it('2j. a card of a crop is headed by the plant\'s name, an RHS card has three rows, and "invasive" in a named place stands second (round 465)', () => {
+    const cards = files.map((f) => JSON.parse(readFileSync(`published/${f}`, 'utf8')) as PublishedGuide);
+    const crops = cards.filter((c) => c.crop), rhs = cards.filter((c) => c.source === 'Royal Horticultural Society');
+    expect(crops.length).toBeGreaterThan(20); expect(rhs.length).toBeGreaterThan(20); expect(rhs.length).toBeLessThanOrEqual(500); // the reviewer's limit
+    for (const c of crops) expect(c.about.toLowerCase().replace(/[^a-z]+/g, '-'), c.id).toBe(c.on[0]);
+    for (const c of rhs) { expect(rowsOf(c).length, c.id).toBeGreaterThanOrEqual(3); expect(rowsOf(c).filter((r) => r.k !== 'poison').length, c.id).toBeLessThanOrEqual(4); }
+    for (const c of cards) if (/(?:declared|considered) (?:an )?invasive|^invasive; |considered a weed/i.test(c.rows.wrong ?? '')) expect(c.first, c.id).toBe('wrong');
+  });
   it('2i. one crop of a species says which, between its source and its year (round 464)', () => {
     const b = g({ crop: 'broccoli' });
     expect(faults('a', b)).toEqual([]);

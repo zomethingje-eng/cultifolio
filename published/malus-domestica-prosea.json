@@ -1,0 +1,26 @@
+{
+  "id": "malus-domestica-prosea",
+  "author": "Surachmat Kusumo & E.W.M. Verheij",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1518",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Malus domestica",
+  "on": [
+    "malus-domestica"
+  ],
+  "for": "growing in the highlands of tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "in the tropics, sunshine for more than 50% of its possible duration",
+    "water": "in the tropics, ample watering, with mulch",
+    "temperature": "in the tropics, 16-27 degrees C, at 800-1200 m; at high latitudes, a winter cold enough to break dormancy",
+    "sowing": "budding, generally T-budding; most cultivars can hardly be raised on their own roots",
+    "wrong": "necrotic leaf spot in the rainy season; pink disease, a canker, in wet conditions",
+    "tips": "2.5-3 m apart; in the tropics, bend leading shoots horizontal and tip them, for more side shoots"
+  }
+}

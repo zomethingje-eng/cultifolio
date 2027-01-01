@@ -1,0 +1,25 @@
+{
+  "id": "popcorn-iowa",
+  "author": "Mark Widrlechner, Aaron Steil and Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-and-harvesting-popcorn-home-garden",
+  "licence": null,
+  "crop": "popcorn",
+  "rank": "species",
+  "about": "Zea mays",
+  "on": [
+    "zea-mays"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "About one inch a week; stop once ears have filled out and are fully mature",
+    "feeding": "High fertility requirements; soil test before planting",
+    "sowing": "Direct, about 1 to 2 inches deep, shallower for small kernels; in Iowa, typically the first half of May",
+    "wrong": "Drought or flooding can greatly reduce yields and quality",
+    "tips": "Several rows in a square or rectangle, 30 to 36 inches apart; about one plant per 10 to 12 inches"
+  }
+}

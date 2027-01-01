@@ -1,0 +1,23 @@
+{
+  "id": "jasminum-nudiflorum-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/9452/jasminum-nudiflorum/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Jasminum nudiflorum",
+  "on": [
+    "jasminum-nudiflorum"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sun or partial shade; sheltered position",
+    "temperature": "H5: hardy even in severe winters in most places throughout the UK",
+    "mix": "well-drained soil",
+    "sowing": "layering or semi-hardwood cuttings"
+  }
+}

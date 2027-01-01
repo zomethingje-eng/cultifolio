@@ -1,0 +1,26 @@
+{
+  "id": "tomato-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-tomatoes-home-garden",
+  "licence": null,
+  "rank": "species",
+  "about": "Solanum lycopersicum",
+  "on": [
+    "solanum-lycopersicum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "At least six hours of direct sun daily",
+    "water": "One inch per week, in the morning, directly to the soil; avoid overhead irrigation",
+    "mix": "Deep, loamy, well-drained, pH 6.0-6.8; can be grown in slightly alkaline soils",
+    "feeding": "Dilute solution three to four weeks after transplanting",
+    "sowing": "Indoors 5-6 weeks ahead; plants out after frost, typically early to mid-May in Iowa",
+    "wrong": "Uneven soil moisture can bring cracks and blossom end rot",
+    "tips": "Plant deeply, up to the first true leaves; indeterminate cultivars in cages, 2-3 feet apart"
+  }
+}

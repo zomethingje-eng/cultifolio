@@ -1,0 +1,21 @@
+{
+  "id": "lavandula-dentata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=940",
+  "licence": null,
+  "rank": "species",
+  "about": "Lavandula dentata",
+  "on": [
+    "lavandula-dentata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "low water needs in a well-drained soil",
+    "temperature": "hardy to about 20 degrees F"
+  }
+}

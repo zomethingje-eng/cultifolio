@@ -1,0 +1,27 @@
+{
+  "id": "sweet-corn-iowa",
+  "author": "Aaron Steil and Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-sweet-corn-home-garden",
+  "licence": null,
+  "crop": "sweet corn",
+  "rank": "species",
+  "about": "Zea mays",
+  "on": [
+    "zea-mays"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "About 1 inch per week, from rainfall or irrigation; during pollination if the soil is dry",
+    "mix": "Fertile, well-drained, pH between 6.0 and 6.5",
+    "feeding": "Before planting; more when 5 to 10 inches tall",
+    "sowing": "Standard types late April in central Iowa, supersweets mid-May; 1 inch deep in heavy soils",
+    "wrong": "Planted too early, risk of seed rot; hot, dry winds may give poorly filled ears",
+    "tips": "Blocks of four or more short rows, for pollination; seeds 8 to 12 inches apart"
+  }
+}

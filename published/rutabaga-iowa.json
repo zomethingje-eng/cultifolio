@@ -1,0 +1,27 @@
+{
+  "id": "rutabaga-iowa",
+  "author": "Aaron Steil and Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-turnips-and-rutabagas-home-garden",
+  "licence": null,
+  "crop": "rutabagas",
+  "rank": "species",
+  "about": "Brassica napus",
+  "on": [
+    "brassica-napus"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least six hours a day",
+    "water": "1 to 1 1/2 inches per week, from rain or irrigation; not drought tolerant",
+    "temperature": "Cool, long-season; best planted in summer for a fall crop",
+    "mix": "Moist, well-drained, not compacted",
+    "feeding": "Without a soil test, all-purpose garden fertilizer before planting; a small amount 3-4 weeks after",
+    "sowing": "1/4 to 1/2 inch deep, June 15 to July 15 in Iowa",
+    "tips": "Thin to 6 inches apart, rows 18 to 24 inches"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "carrot-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-carrots-and-parsnips",
+  "licence": null,
+  "crop": "carrots",
+  "rank": "species",
+  "about": "Daucus carota",
+  "on": [
+    "daucus-carota"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least six hours a day",
+    "water": "An inch a week, rain included; consistent moisture throughout",
+    "temperature": "Best in the cool temperatures of spring and fall",
+    "mix": "Moist, well-drained, not compacted; loamy, sandy soil is ideal",
+    "feeding": "Moderate, before planting and when tops are 6 to 8 inches tall; no fresh manure",
+    "sowing": "Direct, early April to August 1, ¼ to ½ inches deep; thin to 2 to 4 inches apart",
+    "wrong": "Drought stress makes roots small, tough and bitter; excessive nitrogen or overcrowding may give all tops"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "eurybia-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2013,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no36_asters.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "genus",
+  "about": "Eurybia",
+  "on": [
+    "eurybia-divaricata",
+    "eurybia-macrophylla"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "tolerate deep shade; best bloom in light to partial shade, with morning sun",
+    "water": "in the trial: overhead watering as needed, and mulch",
+    "winter": "in the trial, 2003-09: no winter mulch, and no winter injury to E. divaricata",
+    "mix": "moist, humus-rich soil, but tolerate dry conditions too",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "in the trial: severe rust on E. macrophylla",
+    "tips": "E. divaricata good as a ground cover, and planted in drifts"
+  }
+}

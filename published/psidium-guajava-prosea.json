@@ -1,0 +1,26 @@
+{
+  "id": "psidium-guajava-prosea",
+  "author": "Lita Soetopo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1538",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Psidium guajava",
+  "on": [
+    "psidium-guajava"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "more drought-resistant than most tropical fruit crops; for maximum crops, 1000-2000 mm of rain, spread over the year",
+    "temperature": "can stand 15-45 degrees C; in the subtropics, quiescent trees withstand light frosts",
+    "flowering": "on new side shoots, at any time of year; seedlings may flower within 2 years",
+    "sowing": "air layering or budding; seed germinates within 15-20 days",
+    "wrong": "fruit flies, kept off by bagging the fruit; fruit may split in a very wet period",
+    "tips": "4-6 m apart where pruned often; frequent light pruning promotes flowering shoots"
+  }
+}

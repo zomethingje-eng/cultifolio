@@ -1,0 +1,24 @@
+{
+  "id": "aucuba-japonica-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/148757/aucuba-japonica/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Aucuba japonica",
+  "on": [
+    "aucuba-japonica"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "potentially harmful: fruit is ornamental, not to be eaten, also pets; wear gloves and other protective equipment when handling",
+    "light": "full shade, partial shade or full sun",
+    "water": "tolerates dry soil",
+    "mix": "almost any soil except soil prone to waterlogging",
+    "sowing": "semi-ripe cuttings from late summer to autumn"
+  }
+}

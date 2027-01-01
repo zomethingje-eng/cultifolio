@@ -1,0 +1,26 @@
+{
+  "id": "helianthus-annuus-prosea",
+  "author": "H.A.M. van der Vossen & Soonthorn Duriyaprapan",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=833",
+  "licence": null,
+  "note": "Volume 14, Vegetable oils and fats.",
+  "rank": "species",
+  "about": "Helianthus annuus",
+  "on": [
+    "helianthus-annuus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "300-700 mm during the main growing period; unsuitable for humid climates",
+    "temperature": "optimum 23-27 degrees C; with 4-6 leaves, may withstand short periods of frost to -5 degrees C",
+    "mix": "sandy to clayey, if deep, free-draining and neither acid nor saline; pH 5.7-8.1",
+    "sowing": "direct, 3-8 cm deep; 20-30 cm apart, in rows 60-75 cm apart",
+    "wrong": "white rot, tall cultivars may fall in strong wind; weedy forms considered noxious weeds in some US states",
+    "tips": "not two crops running in the same ground; weed carefully, as roots are superficial"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "symphyotrichum-novae-angliae-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2013,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no36_asters.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "species",
+  "about": "Symphyotrichum novae-angliae",
+  "on": [
+    "symphyotrichum-novae-angliae"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "best with steady soil moisture",
+    "winter": "in the trial, 2003-09: no winter mulch, and no winter injury",
+    "mix": "average to rich, evenly moist soils",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "powdery mildew and rusts; in the trial: 26 to 50% mildew infection, no rust",
+    "tips": "divide in early spring or fall, once centers die out; sheared to half height in early to mid-June, may not need staking"
+  }
+}

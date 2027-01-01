@@ -1,0 +1,27 @@
+{
+  "id": "astilboides-tabularis-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2016,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no40_rodgersias_astilboides.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "species",
+  "about": "Astilboides tabularis",
+  "on": [
+    "astilboides-tabularis"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sun or shade, sheltered from drying winds",
+    "water": "consistent moisture; regular mulching helps to hold it and keep soils cool",
+    "winter": "in the trial, 2004-14: no winter mulch, no plants killed",
+    "mix": "consistently moist soils, but no standing water",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "in the trial: moderate to severe frost damage to new leaves in five springs, quickly regrown; leaf scorch in too much sun",
+    "tips": "remove damaged leaves; deadhead as flowers turn brown"
+  }
+}

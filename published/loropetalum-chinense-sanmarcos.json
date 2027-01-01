@@ -1,0 +1,23 @@
+{
+  "id": "loropetalum-chinense-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1017",
+  "licence": null,
+  "rank": "species",
+  "about": "Loropetalum chinense",
+  "on": [
+    "loropetalum-chinense"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Cool sun or part shade",
+    "water": "in our mediterranean climate [Santa Barbara], very little summer water; much lusher if irrigated occasionally",
+    "temperature": "hardy to about 15 degrees F",
+    "mix": "fairly well drained; more prone to root rots where soils don't drain"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "carica-papaya-prosea",
+  "author": "V.N. Villegas",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1484",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Carica papaya",
+  "on": [
+    "carica-papaya"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sunlight best; sheltered, as strong winds are detrimental",
+    "water": "weekly in the dry season; even short periods of flooding can kill",
+    "temperature": "21-33 degrees C; frost can kill the plant",
+    "mix": "light, well-drained, rich in organic matter; pH 6.0-6.5",
+    "sowing": "seed, 3-4 to a small container; planted out at about 2 months, without disturbing the roots",
+    "wrong": "damping-off, and ringspot virus spread by aphids; advisable not to replant on the same land",
+    "tips": "3-5 seedlings together, thinned at flowering to one female or hermaphrodite; mulch"
+  }
+}

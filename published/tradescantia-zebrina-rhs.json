@@ -1,0 +1,24 @@
+{
+  "id": "tradescantia-zebrina-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/79575/tradescantia-zebrina/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Tradescantia zebrina",
+  "on": [
+    "tradescantia-zebrina"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "skin allergen; wear gloves and other protective equipment when handling",
+    "light": "under glass, bright filtered light",
+    "water": "under glass, moderately when in active growth, sparingly in winter",
+    "mix": "under glass, peat-free, loam-based potting compost",
+    "sowing": "softwood cuttings in spring or summer, in cutting compost or water"
+  }
+}

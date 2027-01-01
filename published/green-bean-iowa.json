@@ -1,0 +1,27 @@
+{
+  "id": "green-bean-iowa",
+  "author": "Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-green-beans",
+  "licence": null,
+  "covers": "snap beans, bush and pole",
+  "crop": "green beans",
+  "rank": "species",
+  "about": "Phaseolus vulgaris",
+  "on": [
+    "phaseolus-vulgaris"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "1 inch a week, from rain or irrigation; especially during blossoming and pod development",
+    "temperature": "Warm-season; plant after the danger of frost has passed",
+    "feeding": "Light fertilizer prior to or at planting, such as 10-2-6",
+    "sowing": "1 to 1½ inches deep; usually safe from around May 10 in central Iowa",
+    "wrong": "Hot, dry conditions during blossoming may cause many flowers to drop without setting pods",
+    "tips": "Thin bush beans to 3 to 4 inches apart; pole beans to 4 to 6, with support"
+  }
+}

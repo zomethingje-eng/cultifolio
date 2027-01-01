@@ -1,0 +1,29 @@
+{
+  "id": "eutrochium-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 2014,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no37_joepyeweed.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "genus",
+  "about": "Eutrochium",
+  "on": [
+    "eutrochium-dubium",
+    "eutrochium-fistulosum",
+    "eutrochium-maculatum",
+    "eutrochium-purpureum"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or light shade",
+    "water": "E. maculatum and E. fistulosum may need additional water in the hottest periods of summer, to avoid wilting",
+    "mix": "moist, average-to-rich soil",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "powdery mildew, serious on E. purpureum in the trial in 2004; stems may bow after overhead watering or heavy rain",
+    "tips": "large plants can be cut back to about 2 feet in late spring or early summer; deadheading deters seedlings, which can be plentiful"
+  }
+}

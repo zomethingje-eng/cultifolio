@@ -1,0 +1,22 @@
+{
+  "id": "arbutus-unedo-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=159",
+  "licence": null,
+  "rank": "species",
+  "about": "Arbutus unedo",
+  "on": [
+    "arbutus-unedo"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun",
+    "water": "drought tolerant, but will take regular watering",
+    "mix": "can grow in any soil"
+  }
+}

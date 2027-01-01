@@ -1,0 +1,24 @@
+{
+  "id": "jatropha-integerrima-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=888",
+  "licence": null,
+  "rank": "species",
+  "about": "Jatropha integerrima",
+  "on": [
+    "jatropha-integerrima"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous; Jatropha contains compounds that are highly toxic",
+    "light": "best in full sun in frost-free locations; will grow in light shade",
+    "water": "regularly in late spring and summer",
+    "temperature": "stems hardy to 25 to 28 degrees F; can rebound from the base",
+    "mix": "well drained; tolerates a wide pH range"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "aeonium-arboreum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3197",
+  "licence": null,
+  "rank": "species",
+  "about": "Aeonium arboreum",
+  "on": [
+    "aeonium-arboreum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun near the coast, partial shade inland",
+    "water": "occasionally to infrequently; drought tolerant in coastal gardens",
+    "temperature": "hardy to short durations of 25 to 27 degrees F"
+  }
+}

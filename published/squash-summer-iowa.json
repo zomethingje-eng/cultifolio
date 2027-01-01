@@ -1,0 +1,27 @@
+{
+  "id": "squash-summer-iowa",
+  "author": "Richard Jauron and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-squash-iowa",
+  "licence": null,
+  "covers": "zucchini, crookneck, straightneck and scallop",
+  "crop": "summer squash",
+  "rank": "species",
+  "about": "Cucurbita pepo",
+  "on": [
+    "cucurbita-pepo"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "Once a week during dry weather; not overhead, which can promote powdery mildew in some varieties",
+    "mix": "Fertile, well-drained, with high levels of organic matter",
+    "sowing": "In hills, 4 to 5 seeds 1 inch deep, mid-May in central Iowa; last practical date July 20",
+    "wrong": "Blossom-end rot with uneven moisture and excessive nitrogen; small fruits shrivel if not pollinated properly",
+    "tips": "Hills and rows 3 to 4 feet apart; thin to 2 to 3 plants per hill"
+  }
+}

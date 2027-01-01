@@ -1,0 +1,26 @@
+{
+  "id": "sweet-potato-iowa",
+  "author": "Ajay Nair",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-sweet-potatoes-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Ipomoea batatas",
+  "on": [
+    "ipomoea-batatas"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least six to eight hours each day",
+    "water": "Even irrigation, root zone not constantly wet; better limited in the last four weeks before harvest",
+    "temperature": "Warm-season; needs a long, frost-free growing season",
+    "mix": "Well-drained, sandy or loamy; grows best at pH 6.0 to 7.0",
+    "sowing": "From slips; mid-to-late May or early June, once frost danger has passed",
+    "wrong": "Misshapen roots in heavy clay or rocky soils; poor drainage may bring root rot",
+    "tips": "12 inches between plants, rows 36-48 inches apart"
+  }
+}

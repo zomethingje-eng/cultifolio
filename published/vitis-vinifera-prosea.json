@@ -1,0 +1,27 @@
+{
+  "id": "vitis-vinifera-prosea",
+  "author": "Saichol Ketsa & E.W.M. Verheij",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1553",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Vitis vinifera",
+  "on": [
+    "vitis-vinifera"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "high light, but fruit shaded from sunscorch",
+    "water": "most important at flowering and fruit set; flooding can kill within 2 days",
+    "temperature": "optimum 25-30 degrees C; at high latitudes, spring frosts of -3 to -5 degrees C can destroy young shoots",
+    "mix": "almost any soil with a structure that favours extensive roots; pH 5-8, slightly below 7 best",
+    "sowing": "hardwood cuttings, taken at pruning, root easily; grafting or budding",
+    "wrong": "downy and powdery mildew, anthracnose, above all in humid conditions",
+    "tips": "in the tropics, overhead trellis; pruning begins each crop cycle"
+  }
+}

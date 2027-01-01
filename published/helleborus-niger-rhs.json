@@ -1,0 +1,24 @@
+{
+  "id": "helleborus-niger-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/8575/helleborus-niger/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Helleborus niger",
+  "on": [
+    "helleborus-niger"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "harmful if eaten, skin irritant, also to pets; wear gloves and other protective equipment when handling",
+    "light": "partial shade; shelter from strong, cold winds",
+    "temperature": "H7: hardy in the severest European continental climates",
+    "mix": "neutral to alkaline soils, moist, fertile and humus-rich",
+    "sowing": "seed as soon as ripe; division after flowering in early spring or late summer"
+  }
+}

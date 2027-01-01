@@ -1,0 +1,32 @@
+{
+  "id": "phlox-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 1999,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no13_phlox.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "genus",
+  "about": "Phlox",
+  "on": [
+    "phlox-paniculata",
+    "phlox-carolina",
+    "phlox-maculata",
+    "phlox-glaberrima",
+    "phlox-pilosa",
+    "phlox-pulchra"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "most grow well in full sun; low-growing, early-blooming species tend to prefer light shade",
+    "water": "less overhead watering, or none, can help keep mildew down",
+    "winter": "in the trial: winter injury to all P. paniculata, mostly minor, some deaths",
+    "mix": "with few exceptions, moist, well-drained soils",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "powdery mildew, serious on P. paniculata, P. carolina and P. maculata; in the trial, 1993-96: none on P. pilosa, P. glaberrima or P. pulchra",
+    "tips": "thin out stems for air movement; remove infected leaves and stems each autumn"
+  }
+}

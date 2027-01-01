@@ -1,0 +1,26 @@
+{
+  "id": "cucumber-iowa",
+  "author": "Richard Jauron and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-cucumbers-home-garden",
+  "licence": null,
+  "rank": "species",
+  "about": "Cucumis sativus",
+  "on": [
+    "cucumis-sativus"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "Once a week during dry weather",
+    "temperature": "Warm-season; plant after frost, once soil has warmed to 60 to 70 degrees F",
+    "mix": "Fertile, well-drained soils",
+    "sowing": "In hills, 4 to 5 seeds 1 inch deep, mid-May in central Iowa; last practical date July 10",
+    "wrong": "Bitterness, usually from hot, dry conditions; poorly-shaped fruit, usually from poor pollination",
+    "tips": "Hills 3 to 5 feet apart, 2 or 3 plants in each; trellis to save space"
+  }
+}

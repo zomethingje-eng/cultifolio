@@ -1,0 +1,23 @@
+{
+  "id": "tecomaria-capensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1536",
+  "licence": null,
+  "rank": "species",
+  "about": "Tecomaria capensis",
+  "on": [
+    "tecomaria-capensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sun or light shade",
+    "water": "needs little water",
+    "temperature": "cold hardy to 23 degrees F, although may lose leaves below 25",
+    "tips": "can be sheared as a screen or hedge"
+  }
+}

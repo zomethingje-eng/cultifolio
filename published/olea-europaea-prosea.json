@@ -1,0 +1,27 @@
+{
+  "id": "olea-europaea-prosea",
+  "author": "N. Moutier & H.A.M. van der Vossen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=834",
+  "licence": null,
+  "note": "Volume 14, Vegetable oils and fats.",
+  "rank": "species",
+  "about": "Olea europaea",
+  "on": [
+    "olea-europaea"
+  ],
+  "for": "growing in Mediterranean climates, not in the tropics, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "highly tolerant of long water stress; for good crops, irrigate where rain is low",
+    "winter": "most cultivars require 6-11 weeks below 9 degrees C to flower",
+    "temperature": "optimum 18-22 degrees C; in winter, tolerates -8 to -12 degrees C",
+    "mix": "light, well-drained, at least 1.5 m deep; very poor soils do, unless waterlogged, saline or above pH 8.5",
+    "sowing": "semi-hardwood cuttings, 10-12 cm long",
+    "wrong": "spring frost can damage young shoots and flowers; leaf spot, olive fly, black scale",
+    "tips": "prune to shape the crown and reduce biennial bearing"
+  }
+}

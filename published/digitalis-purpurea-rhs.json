@@ -1,0 +1,24 @@
+{
+  "id": "digitalis-purpurea-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/5862/digitalis-purpurea/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Digitalis purpurea",
+  "on": [
+    "digitalis-purpurea"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "TOXIC if eaten, TOXIC to pets; wear gloves and other protective equipment when handling",
+    "light": "partial shade, but will grow in full sun",
+    "water": "avoid very wet or very dry situations",
+    "mix": "almost any soil; prefers humus-rich",
+    "sowing": "seed sown in-situ in late spring"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "crocosmia-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/crocosmia/growing-guide",
+  "licence": null,
+  "rank": "genus",
+  "about": "Crocosmia",
+  "on": [
+    "crocosmia-crocosmiiflora",
+    "crocosmia-mathewsiana"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "warm, sunny spot; some will cope in light shade",
+    "water": "regularly until settled in; after that, if soil dries out in summer",
+    "mix": "fertile, moist but well-drained soil",
+    "wrong": "C. × crocosmiiflora: invasive; avoid planting if your garden adjoins countryside"
+  }
+}

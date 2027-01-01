@@ -1,0 +1,29 @@
+{
+  "id": "monarda-chicago",
+  "author": "Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 1998,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no12_monarda.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "genus",
+  "about": "Monarda",
+  "on": [
+    "monarda-didyma",
+    "monarda-fistulosa",
+    "monarda-punctata",
+    "monarda-russeliana"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "M. didyma and M. fistulosa: full sun or partial to light shade",
+    "water": "minimize overhead watering, and keep the soil from drying out, to reduce mildew",
+    "mix": "M. didyma: rich, moist soils; M. fistulosa: more tolerant of dry conditions",
+    "feeding": "in the trial: no fertilizer",
+    "wrong": "invasive, and prone to powdery mildew; in the trial, 1993-96: M. punctata died the first winter, M. russeliana after two seasons",
+    "tips": "cut to the ground after flowering; divide M. didyma and M. fistulosa after three or four years, replanting only vigorous outer shoots"
+  }
+}

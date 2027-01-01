@@ -66,7 +66,7 @@ export interface PublishedGuide {
   hemisphere: 'north' | 'south';
   /** The day the page was read, YYYY-MM-DD. */
   read: string;
-  /** The row that stands straight after "Poisonous": the source's own warning against growing or buying the plant (reply 161). */
+  /** The row that stands straight after "Poisonous": the source's own warning against growing or buying the plant (reply 161), or that it is invasive in a region it names (reply 162). */
   first?: RowKey;
   rows: Partial<Record<RowKey, string>>;
   /** An open-licence page's own words, shown under "Read the original". */

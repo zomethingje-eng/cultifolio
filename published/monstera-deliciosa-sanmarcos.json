@@ -1,0 +1,22 @@
+{
+  "id": "monstera-deliciosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4227",
+  "licence": null,
+  "rank": "species",
+  "about": "Monstera deliciosa",
+  "on": [
+    "monstera-deliciosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun to fairly deep shade",
+    "water": "regularly to occasionally; surprisingly drought tolerant in shady locations once established",
+    "temperature": "evergreen to 28-30 degrees F; will resprout from stems if foliage is damaged"
+  }
+}

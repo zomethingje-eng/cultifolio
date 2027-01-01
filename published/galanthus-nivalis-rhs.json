@@ -1,0 +1,23 @@
+{
+  "id": "galanthus-nivalis-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/7568/galanthus-nivalis/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Galanthus nivalis",
+  "on": [
+    "galanthus-nivalis"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "harmful if eaten, humans and pets (dogs, cats); wear gloves and other protective equipment when handling",
+    "light": "partial shade",
+    "mix": "humus-rich, moist but well-drained soil, not drying out in summer",
+    "sowing": "division when foliage dies back; from seed, may not come true"
+  }
+}

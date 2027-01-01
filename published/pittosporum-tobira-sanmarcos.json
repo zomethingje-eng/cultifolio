@@ -1,0 +1,24 @@
+{
+  "id": "pittosporum-tobira-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1288",
+  "licence": null,
+  "rank": "species",
+  "about": "Pittosporum tobira",
+  "on": [
+    "pittosporum-tobira"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun to shade",
+    "water": "relatively drought tolerant in coastal California once established; looks best with occasional deep watering",
+    "temperature": "hardy to at least 15 degrees F",
+    "mix": "tolerates alkaline soils"
+  }
+}

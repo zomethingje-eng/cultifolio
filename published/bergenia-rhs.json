@@ -1,0 +1,23 @@
+{
+  "id": "bergenia-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/bergenia/growing-guide",
+  "licence": null,
+  "rank": "genus",
+  "about": "Bergenia",
+  "on": [
+    "bergenia-crassifolia"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sun or partial shade; in deep shade flowering may be reduced",
+    "water": "once established, not much, unless a long dry spell in full sun",
+    "mix": "moist but well drained; will tolerate poor soil",
+    "sowing": "divide in autumn, or in spring after flowering"
+  }
+}
