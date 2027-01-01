@@ -1,0 +1,25 @@
+{
+  "id": "adenium-merkelbach-2009",
+  "author": "Joe Merkelbach",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2009,
+  "url": "https://hscactus.org/resources/plants-of-the-month/adenium-obesum-2009/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Adenium",
+  "on": [
+    "adenium-obesum"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "juice of A. obesum is milky and toxic",
+    "light": "can handle full sun readily",
+    "water": "can take lots of water while actively growing",
+    "temperature": "warm, above freezing all year, to thrive",
+    "sowing": "stem cutting or grafting with care",
+    "wrong": "can drop leaves if exposed to cold or extreme aridity; will recover if treated properly"
+  }
+}

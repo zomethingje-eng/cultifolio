@@ -1801,7 +1801,7 @@
        eighty-seven, stage 2; the sources agent's lines), each linking IUCN's or Species+'s page by the ids the page's own
        Wikidata item gives. -->
   <div class="srclines conserve" id="conservation"><RiskLine risk={d.risk} iucnId={wdValue('P627')} redList={data.redList ?? null} html={data.redListHtml} /><CitesLine cites={d.cites} speciesPlusId={wdValue('P2040')} /></div>
-  <p class="small muted derived">Every figure here is derived from public data by a stated rule and names its source. Nothing about this species is written for its page by a person or by AI, apart from the marked, credited quotations. <a class="help" href="/about/how#written">How&nbsp;→</a></p>
+  <p class="small muted derived">Every figure here is derived from public data by a stated rule and names its source. Nothing about this species is written for its page by a person or by AI, apart from the marked, credited quotations{data.published ? ' and the rows of published guides' : ''}. <a class="help" href="/about/how#written">How&nbsp;→</a></p>
   <!-- Round 117 (SPECIES 22): the record in a reader's three parts, over "Where this page came from". -->
   <RecordParts {d} />
   <!-- Round 117 (SPECIES 22): how to cite this page, with its build's day and its fingerprint, and its data's address. -->

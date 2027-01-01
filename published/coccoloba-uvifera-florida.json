@@ -1,0 +1,26 @@
+{
+  "id": "coccoloba-uvifera-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/seagrape/",
+  "licence": null,
+  "rank": "species",
+  "about": "Coccoloba uvifera",
+  "on": [
+    "coccoloba-uvifera"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Preferably full sun; also grows in partial shade",
+    "water": "Supplemental irrigation for young plants until established; very drought tolerant once established",
+    "temperature": "Sensitive to frost and freeze; will benefit from protection when temperatures drop",
+    "mix": "Sandy, well-drained soil; tolerates salty soils",
+    "sowing": "Can be propagated by seeds or cuttings",
+    "wrong": "Does not respond well to mechanical shearing; seagrape borer in twigs and small branches, damage usually minor",
+    "tips": "Hand-prune every couple of years; for fruit, may need a male and a female plant if none growing nearby"
+  }
+}

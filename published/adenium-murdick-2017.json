@@ -1,0 +1,27 @@
+{
+  "id": "adenium-murdick-2017",
+  "author": "Nikki Murdick",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2017,
+  "url": "https://hscactus.org/resources/plants-of-the-month/adenium-obesum-2017/",
+  "licence": null,
+  "rank": "species",
+  "about": "Adenium obesum",
+  "on": [
+    "adenium-obesum"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "parts are poisonous when ingested, take care near small children or animals; some people react to sap on skin, wash hands immediately after handling",
+    "light": "prefers direct sun",
+    "water": "may need daily watering during the hot summer",
+    "temperature": "prefers warm, above 50 degrees F, even at night and during the winter",
+    "mix": "well-drained, sandy or gravelly soil",
+    "sowing": "seeds germinate easily, but require regular watering; cuttings root easily in spring and summer, using clean shears",
+    "wrong": "can host spider mites and especially mealy bugs; can be prone to stem rot, less after first winter",
+    "tips": "rotate every two to three days; empty trays immediately after watering, as root rot can be a problem"
+  }
+}

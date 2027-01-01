@@ -1,0 +1,27 @@
+{
+  "id": "ariocarpus-mahon-2019",
+  "author": "Pat Mahon",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2019,
+  "url": "https://hscactus.org/resources/plants-of-the-month/ariocarpus-retusus/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Ariocarpus retusus",
+  "on": [
+    "ariocarpus-retusus"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "can take plenty of sun; from indoors or a greenhouse, slowly more and more light",
+    "water": "very lightly in spring and summer; in pots, around the root zone only",
+    "winter": "withhold water, unless tubercles are so shriveled they have lost dimension",
+    "temperature": "on the warmer side; unusually hardy to below freezing, for a short time",
+    "mix": "fast-draining, little to no organic matter; deep pot",
+    "feeding": "very weak, with calcium; perhaps only once or twice during the growing season",
+    "wrong": "overwatering can prove quickly fatal; look out for mealy bugs"
+  }
+}

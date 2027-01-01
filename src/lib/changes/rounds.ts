@@ -117,6 +117,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 463,
+    date: '2027-01-01',
+    reader: 'Thirty more published guides, from a Missouri society and the University of Florida, and plain words on what Claude does with them.',
+    lines: [
+      'Claude, an AI, finds and shortens the rows of a published guide, and a second pass, also by Claude, checks them against the page. The front page, About and How it works now say so.',
+      'Where a guide warns that a plant is poisonous, its card says so first. No warning does not mean a plant is safe.',
+      'A card says where its advice was written for, or where its source is. Cards are shorter: seven rows at most, unless the page is openly licensed.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 462,
     date: '2027-01-01',
     reader: 'Species pages begin to carry published guides: short growing facts from gardens, societies and growers, each named and linked.',

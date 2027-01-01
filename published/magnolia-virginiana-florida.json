@@ -1,0 +1,22 @@
+{
+  "id": "magnolia-virginiana-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/sweetbay-magnolia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Magnolia virginiana",
+  "on": [
+    "magnolia-virginiana"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun or partial shade",
+    "water": "At least twice weekly for the first few months",
+    "mix": "Preferably a rich, acidic soil"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "magnolia-grandiflora-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/southern-magnolia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Magnolia grandiflora",
+  "on": [
+    "magnolia-grandiflora"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sun or shade",
+    "water": "Thoroughly at planting, then regular applications to help it get established",
+    "mix": "Prefers moist, well-drained, acidic soils",
+    "feeding": "After the first four to six weeks, can have light but frequent applications during the first three growing seasons",
+    "flowering": "Spring and summer",
+    "wrong": "Leaf drop during the first season: transplant shock, fairly common; surface roots over time",
+    "tips": "Plant container-grown trees at any time, balled-and-burlapped August through October; mulch 3 to 4 inches, rootball uncovered"
+  }
+}

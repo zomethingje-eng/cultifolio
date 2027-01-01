@@ -6,10 +6,11 @@
  * it enters the dataset, the feed or a download. Pure.
  */
 
-/** A card's rows: a grower's card's, in its order and words (`guideRows`), with Sowing, Temperature for a page that gives summer's with
+/** A card's rows: first "Poisonous", in its source's words, a warning and never a treatment (round 463; the reviewer's reply 159); then a grower's card's, in its order and words (`guideRows`), with Propagation (seed, cuttings, offsets, division), Temperature for a page that gives summer's with
  * winter's, and "What can go wrong" where a grower's own card has "What went wrong" (replies 157 and 44: here it is a warning).
  * A cut may not drop "can", "may", "tolerates", a time limit, a season or a condition (reply 157). */
 export const ROWS = [
+  { k: 'poison', label: 'Poisonous' },
   { k: 'light', label: 'Light' },
   { k: 'water', label: 'Water' },
   { k: 'winter', label: 'Winter' },
@@ -17,7 +18,7 @@ export const ROWS = [
   { k: 'mix', label: 'Mix and pot' },
   { k: 'feeding', label: 'Feeding' },
   { k: 'flowering', label: 'Flowering' },
-  { k: 'sowing', label: 'Sowing' },
+  { k: 'sowing', label: 'Propagation' },
   { k: 'wrong', label: 'What can go wrong' },
   { k: 'tips', label: 'Tips' }
 ] as const;
@@ -56,6 +57,9 @@ export interface PublishedGuide {
   on: string[];
   /** Those of them whose species the guide never names. */
   unnamed?: string[];
+  /** Where its advice was written for, as its page or its site says; or, where neither says, where the source itself is. One of the two. */
+  for?: string;
+  from?: string;
   /** Whose seasons its rows are in. */
   hemisphere: 'north' | 'south';
   /** The day the page was read, YYYY-MM-DD. */
@@ -67,9 +71,10 @@ export interface PublishedGuide {
   oldProducts?: boolean;
 }
 
-const FIELDS = new Set(['id', 'author', 'source', 'at', 'year', 'url', 'licence', 'note', 'covers', 'rank', 'about', 'on', 'unnamed', 'hemisphere', 'read', 'rows', 'original', 'oldProducts']);
-/** A row is a few words, and a card never enough of them to stand in for its page. */
-export const ROW_WORDS = 24, CARD_WORDS = 110;
+const FIELDS = new Set(['id', 'author', 'source', 'at', 'year', 'url', 'licence', 'note', 'covers', 'rank', 'about', 'on', 'unnamed', 'for', 'from', 'hemisphere', 'read', 'rows', 'original', 'oldProducts']);
+/** A row is a few words, and a card never enough of them to stand in for its page. A page that is not openly licensed gives seven rows at most,
+ * about eighty words and two phrases to a row, "Poisonous" left out of all three (reply 159). */
+export const ROW_WORDS = 24, CARD_WORDS = 110, CLOSED = { rows: 7, words: 85, phrases: 2 } as const;
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 /** Names of products that kill, in a row's words: never shown (reply 156). "Fungicide" and the like are kinds, and no row needs them. */
 const PRODUCTS = /\b(?:fungicide|insecticide|pesticide|herbicide|miticide|captan|benlate|benomyl|chinosol|malathion|imidacloprid|neonicotinoid|provado|metaldehyde|dimethoate|nicotine|physan|thiram)s?\b/i;
@@ -89,6 +94,7 @@ export function faults(id: string, x: unknown): string[] {
   if (g.rank !== 'species' && g.rank !== 'genus') bad('rank is species or genus');
   if (!Array.isArray(g.on) || (!g.on.length && g.rank !== 'genus') || g.on.some((s) => !/^[a-z0-9-]+$/.test(s))) bad('on names no page');
   if (g.unnamed && (g.rank !== 'genus' || g.unnamed.some((s) => !g.on.includes(s)))) bad('unnamed is of pages a guide to a genus stands on');
+  if (!g.for?.trim() === !g.from?.trim()) bad('it says where it was written for, or where its source is: one of the two');
   if (g.hemisphere !== 'north' && g.hemisphere !== 'south') bad('hemisphere is north or south');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(g.read ?? '') || Number.isNaN(Date.parse(g.read))) bad('read is not a day');
   const rows = Object.entries(g.rows ?? {});
@@ -100,6 +106,12 @@ export function faults(id: string, x: unknown): string[] {
     else if (PRODUCTS.test(v)) bad(`${k} names a product that kills`);
   }
   const n = rows.reduce((a, [, v]) => a + words(String(v)), 0);
+  if (!g.licence) {
+    const own = rows.filter(([k]) => k !== 'poison'), m = own.reduce((a, [, v]) => a + words(String(v)), 0);
+    if (own.length > CLOSED.rows) bad(`${own.length} rows, ${CLOSED.rows} at most from a page with no open licence`);
+    if (m > CLOSED.words) bad(`its rows are ${m} words, ${CLOSED.words} at most from a page with no open licence`);
+    for (const [k, v] of own) if (String(v).split(';').length > CLOSED.phrases) bad(`${k} is more than ${CLOSED.phrases} phrases`);
+  }
   if (n > CARD_WORDS) bad(`its rows are ${n} words, ${CARD_WORDS} at most`);
   return out;
 }
@@ -126,6 +138,12 @@ export function aboutWords(g: PublishedGuide, on: On): [string, string] | null {
   const moved = g.about.toLowerCase() !== on.genus.toLowerCase(), unnamed = !!g.unnamed?.includes(on.slug);
   return ['Written about the genus ', `${moved ? ', where this plant was filed before' : unnamed ? '' : ', not this species alone'}.${unnamed ? ' It does not name this species.' : ''}`];
 }
+
+/** The name its page gives a plant that stands here under another: an older name, or one Kew files elsewhere (the reviewer's reply 158); null where they agree. */
+export const listedAs = (g: PublishedGuide): string | null => (g.rank === 'species' && !g.on.includes(g.about.toLowerCase().replace(/[^a-z]+/g, '-')) ? g.about : null);
+
+/** Where a card's advice belongs: "Written for Florida.", or "A source in St. Louis, Missouri." where its page does not say. */
+export const whereOf = (g: PublishedGuide): string => (g.for ? `Written for ${g.for}.` : `A source in ${g.from}.`);
 
 /** The section's closed line: "3 guides, the newest of 2017". */
 export function sectionLine(list: readonly PublishedGuide[]): string {

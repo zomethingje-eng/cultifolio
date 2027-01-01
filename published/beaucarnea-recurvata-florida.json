@@ -1,0 +1,26 @@
+{
+  "id": "beaucarnea-recurvata-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/ponytail-palm/",
+  "licence": null,
+  "rank": "species",
+  "about": "Beaucarnea recurvata",
+  "on": [
+    "beaucarnea-recurvata"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "In South Florida, full or part sun",
+    "water": "Quite drought tolerant; supplemental irrigation in the dry season gives darker green leaves, less tendency for leaf fall",
+    "temperature": "Hardy only in zones 10A to 11; in cooler parts of the state, a container houseplant",
+    "mix": "Well-drained soil",
+    "flowering": "Spring or summer, for several weeks; some plants two or even three times per year",
+    "wrong": "Rot of the caudex and branch tips has been reported",
+    "tips": "From indoors to outdoors slowly: gradual exposure to different temperature and sun"
+  }
+}

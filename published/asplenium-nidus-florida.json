@@ -1,0 +1,25 @@
+{
+  "id": "asplenium-nidus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/birds-nest-fern/",
+  "licence": null,
+  "rank": "species",
+  "about": "Asplenium nidus",
+  "on": [
+    "asplenium-nidus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Partial to full shade; indirect light as a houseplant",
+    "water": "Not drought-tolerant; don't let it dry out",
+    "temperature": "Zones 9 to 11; in zone 9, will need freeze protection",
+    "mix": "rich soil, on the ground moist and loose; can also grow on trees or rocks with very little media",
+    "wrong": "Sunnier locations: fronds turn yellow, growth stops; few pest problems, but can have foliar nematodes, scale, slugs and snails",
+    "tips": "if it has outgrown its pot, repot in spring when new growth begins; occasionally groom old brown or yellow fronds"
+  }
+}

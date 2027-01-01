@@ -15,14 +15,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { aboutWords, briefOf, faults, inOrder, rowsOf, sectionLine, ROWS, type PublishedGuide } from '$lib/published/guide';
 import { publishedHtml } from '$lib/published/html';
-import { publishedFor, publishedOfGenus } from '$lib/server/published';
+import { publishedFor, publishedOfGenus, rowFor } from '$lib/server/published';
 import { GROWERS_SITES } from '$lib/ui/ref/growers-sites';
 import { mount, stopMounting, type Mounted } from './helpers/mount';
 
 const SLOW = 60_000;
 const COLL = '/src/lib/db/collection.svelte.ts';
 afterAll(stopMounting, SLOW);
-const g = (o: Partial<PublishedGuide> = {}): PublishedGuide => ({ id: 'a', author: 'A. Writer', source: 'A Garden', at: 'A Garden', year: 2020, url: 'https://example.org/a', licence: null, rank: 'species', about: 'Aloe ferox', on: ['aloe-ferox'], hemisphere: 'north', read: '2027-01-01', rows: { mix: 'half pumice', water: 'weekly in growth' }, ...o });
+const g = (o: Partial<PublishedGuide> = {}): PublishedGuide => ({ id: 'a', author: 'A. Writer', source: 'A Garden', at: 'A Garden', year: 2020, url: 'https://example.org/a', licence: null, rank: 'species', about: 'Aloe ferox', on: ['aloe-ferox'], from: 'Leeds, England', hemisphere: 'north', read: '2027-01-01', rows: { mix: 'half pumice', water: 'weekly in growth' }, ...o });
 const files = readdirSync('published').filter((f) => f.endsWith('.json'));
 
 describe('the cards', () => {
@@ -58,11 +58,37 @@ describe('the cards', () => {
     expect(publishedOfGenus('Welwitschia')).toBeNull();
     expect(publishedFor('welwitschia-mirabilis', 'Welwitschia')?.n).toBe(2);
   });
+  it('2d. where its advice was written for, or where its source is, never neither nor both; and the name its page gives, where that is not ours (round 463)', () => {
+    const on = { genus: 'Aloe', slug: 'aloe-ferox' }, { from: _from, ...none } = g();
+    expect(faults('a', none).join()).toMatch(/where it was written for/);
+    expect(faults('a', g({ for: 'Florida' })).join()).toMatch(/one of the two/);
+    expect(publishedHtml([g()], on)).toContain('A source in Leeds, England. Northern hemisphere.');
+    const fl = publishedHtml([{ ...none, for: 'Florida', about: 'Aloe horrida' }], on);
+    expect(fl).toContain('Written for Florida. Northern hemisphere.');
+    expect(fl).toContain('Listed there as <i>Aloe horrida</i>.');
+    expect(publishedHtml([g()], on)).not.toContain('Listed there as');
+  });
+  it('2e. a page with no open licence gives seven rows at most, about eighty words, two phrases to a row; its warning stands first and outside all three (round 463)', () => {
+    const rows = { light: 'a', water: 'b', winter: 'c', temperature: 'd', mix: 'e', feeding: 'f', wrong: 'g' }, eight = { ...rows, tips: 'h' };
+    expect(faults('a', g({ rows }))).toEqual([]);
+    expect(faults('a', g({ rows: { ...rows, poison: 'the sap; the seeds; the leaves' } }))).toEqual([]);
+    expect(rowsOf(g({ rows: { ...rows, poison: 'the sap' } }))[0]).toMatchObject({ label: 'Poisonous', text: 'the sap' });
+    expect(faults('a', g({ rows: eight }))).toEqual(['a: 8 rows, 7 at most from a page with no open licence']);
+    expect(faults('a', g({ rows: eight, licence: 'CC BY 4.0' }))).toEqual([]);
+    expect(faults('a', g({ rows: { water: 'a; b; c' } }))).toEqual(['a: water is more than 2 phrases']);
+    const long = Array(22).fill('wet').join(' ');
+    expect(faults('a', g({ rows: { light: long, water: long, mix: long, tips: long } }))).toEqual(['a: its rows are 88 words, 85 at most from a page with no open licence']);
+  });
+  it('2f. a row for the front page\'s example: the first guide\'s first, never its warning, and none for a plant with no guide (round 463)', () => {
+    expect(rowFor('welwitschia-mirabilis')).toMatchObject({ label: 'Light', source: 'UC Davis Botanical Conservatory', year: '2025' });
+    expect(rowFor('adenium-obesum')?.label).toBe('Light');
+    expect(rowFor('no-such-plant')).toBeNull();
+  });
   it('3. in order', () => {
     const list = [g({ id: 'g1', rank: 'genus', year: 2024 }), g({ id: 'none', year: null }), g({ id: 'old', year: 2004 }), g({ id: 'new', year: 2019 }), g({ id: 'g2', rank: 'genus', year: 2025 })];
     expect(inOrder(list).map((x) => x.id)).toEqual(['new', 'old', 'none', 'g2', 'g1']);
-    expect(rowsOf(g({ rows: { sowing: 's', light: 'l', mix: 'm' } })).map((r) => r.label)).toEqual(['Light', 'Mix and pot', 'Sowing']);
-    expect(ROWS.map((r) => r.k)).toEqual(['light', 'water', 'winter', 'temperature', 'mix', 'feeding', 'flowering', 'sowing', 'wrong', 'tips']);
+    expect(rowsOf(g({ rows: { sowing: 's', light: 'l', mix: 'm' } })).map((r) => r.label)).toEqual(['Light', 'Mix and pot', 'Propagation']);
+    expect(ROWS.map((r) => r.k)).toEqual(['poison', 'light', 'water', 'winter', 'temperature', 'mix', 'feeding', 'flowering', 'sowing', 'wrong', 'tips']);
   });
   it('4. its marks and its line', () => {
     const on = { genus: 'Aloe', slug: 'aloe-ferox' }, genus = g({ rank: 'genus', about: 'Aloe' });
@@ -99,7 +125,7 @@ describe('drawn', () => {
       expect(await m.page.locator('.gmore > summary:visible').count()).toBe(5);
       const card = m.page.locator('.pcard').first();
       expect(await card.locator('.pfoot').textContent()).toBe('Read it at A Garden ›');
-      expect(await card.locator('.pday').textContent()).toBe('Northern hemisphere. Cut short from its own words. Read on 1 January 2027.');
+      expect(await card.locator('.pday').textContent()).toBe('A source in Leeds, England. Northern hemisphere. Cut short from its own words. Read on 1 January 2027.');
       expect(await m.page.locator('details.porig').count()).toBe(0);
     } finally { await m.close(); }
   }, SLOW);

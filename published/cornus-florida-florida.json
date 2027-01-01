@@ -1,0 +1,24 @@
+{
+  "id": "cornus-florida-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/flowering-dogwood/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cornus florida",
+  "on": [
+    "cornus-florida"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Best in part or filtered sun",
+    "water": "Not drought tolerant; should get plenty of water",
+    "mix": "Best in well drained, slightly acidic soils",
+    "flowering": "For a few weeks in the spring",
+    "tips": "If necessary, prune after it flowers, but before next year's buds form in July"
+  }
+}

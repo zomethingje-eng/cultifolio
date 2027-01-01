@@ -1,0 +1,25 @@
+{
+  "id": "uebelmannia-deem-2006",
+  "author": "Chris Deem",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2006,
+  "url": "https://hscactus.org/resources/plants-of-the-month/uebelmannia-pectinifera-2006/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Uebelmannia",
+  "on": [
+    "uebelmannia-pectinifera"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sunny in summer; bright light in winter",
+    "water": "occasional water in winter",
+    "winter": "warmth required",
+    "mix": "slightly acidic, very porous potting medium",
+    "wrong": "somewhat rot-prone; just as often die from root loss in winter",
+    "tips": "humid conditions in summer; often grafted"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "aesculus-pavia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/red-buckeye/",
+  "licence": null,
+  "rank": "species",
+  "about": "Aesculus pavia",
+  "on": [
+    "aesculus-pavia"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "all parts are poisonous to humans and toxic to pets if ingested",
+    "light": "Thrives in partial shade; shade-tolerant, but looks best in an open area",
+    "water": "not very drought tolerant; water during dry spells, and regularly during establishment",
+    "temperature": "USDA Hardiness Zones 6A through 9A",
+    "mix": "Well-drained to occasionally wet soil",
+    "flowering": "Spring; from seed, after three years of growth",
+    "sowing": "Easily started from seed",
+    "tips": "can be planted any time of the year, with regular irrigation during establishment"
+  }
+}

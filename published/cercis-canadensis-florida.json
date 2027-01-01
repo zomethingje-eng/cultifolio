@@ -1,0 +1,24 @@
+{
+  "id": "cercis-canadensis-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/redbud/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cercis canadensis",
+  "on": [
+    "cercis-canadensis"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun or partial shade; more shade the further south in the state",
+    "water": "most cultivars fairly drought tolerant once established, but prefer some light irrigation in dry, hot weather; water transplants until established",
+    "mix": "In general prefers light, rich, moist soil, but very adaptable; in Florida, sandy and alkaline soils too",
+    "wrong": "short-lived; canker girdles stems, and leafspot and verticillium wilt can be a problem",
+    "tips": "young trees do best transplanted in spring or fall; prune to shorten lateral branches, and remove V-shaped crotches"
+  }
+}

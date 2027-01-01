@@ -1,0 +1,23 @@
+{
+  "id": "betula-nigra-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/river-birch/",
+  "licence": null,
+  "rank": "species",
+  "about": "Betula nigra",
+  "on": [
+    "betula-nigra"
+  ],
+  "for": "North and Central Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Can thrive in full or part sun",
+    "water": "Moderately drought tolerant; prefers moist, even very wet areas",
+    "mix": "Can tolerate a variety of soils",
+    "tips": "Little or no pruning; variety 'Duraheat' for maximum success"
+  }
+}

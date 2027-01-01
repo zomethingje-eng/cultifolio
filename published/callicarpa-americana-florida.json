@@ -1,0 +1,26 @@
+{
+  "id": "callicarpa-americana-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/beautyberry/",
+  "licence": null,
+  "rank": "species",
+  "about": "Callicarpa americana",
+  "on": [
+    "callicarpa-americana"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Fruits best in full sun; can also grow in heavy or filtered shade",
+    "water": "Drought tolerant once established",
+    "temperature": "USDA Hardiness Zones 8a to 10b",
+    "mix": "Prefers well-drained, rich soil; will also grow in poor, sandy soil",
+    "flowering": "Spring to summer, then fruits by September",
+    "wrong": "Not salt tolerant; should not be grown in coastal areas",
+    "tips": "Can be planted any time of year; for best fruiting the following year, prune between late fall and late winter"
+  }
+}

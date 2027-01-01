@@ -1,0 +1,28 @@
+{
+  "id": "philodendron-hederaceum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/heartleaf-philodendron/",
+  "licence": null,
+  "covers": "var. oxycardium",
+  "rank": "species",
+  "about": "Philodendron hederaceum var. oxycardium",
+  "on": [
+    "philodendron-hederaceum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "toxic to pets; people can have mild allergic reactions to the sap, an itchy rash",
+    "light": "bright diffuse light, will tolerate diffused light to shade; avoid direct sunlight, which can burn the leaves",
+    "water": "When the top inch of soil is dry to the touch",
+    "temperature": "below 50 degrees F too cool; can be grown outside in USDA zones 10B through 11",
+    "mix": "Light weight, well-drained potting media",
+    "feeding": "Every 3-4 months",
+    "wrong": "Too much water or too little light can yellow leaves; too much fertilizer can brown and curl leaf tips",
+    "tips": "prefers high humidity, but can tolerate the low humidity of a typical household"
+  }
+}

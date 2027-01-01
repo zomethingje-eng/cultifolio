@@ -1,0 +1,25 @@
+{
+  "id": "jacaranda-mimosifolia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/jacaranda/",
+  "licence": null,
+  "rank": "species",
+  "about": "Jacaranda mimosifolia",
+  "on": [
+    "jacaranda-mimosifolia"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; young trees can tolerate light shade",
+    "water": "Only in drought conditions until established, then only in drought, if at all",
+    "temperature": "USDA Hardiness Zones 9B through 11",
+    "mix": "Sandy soil with good drainage",
+    "wrong": "prone to root rot in wet soils, and not salt tolerant; trees with poor structure have been known to split",
+    "tips": "Prune off branches competing with the leader every three years, to 15-20 years old"
+  }
+}

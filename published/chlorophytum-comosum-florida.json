@@ -1,0 +1,26 @@
+{
+  "id": "chlorophytum-comosum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/spider-plant/",
+  "licence": null,
+  "rank": "species",
+  "about": "Chlorophytum comosum",
+  "on": [
+    "chlorophytum-comosum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "indoors, bright to moderate indirect light year round; in the South Florida landscape, shady spots",
+    "water": "let the upper inch of soil dry out briefly between waterings; rainwater or distilled if your water is fluoridated",
+    "temperature": "Below 55 degrees F too cool, above 80 degrees too warm; protect from frost",
+    "mix": "Can tolerate a wide range of soil conditions",
+    "sowing": "Remove and pot the plantlets",
+    "wrong": "Predicted to become invasive in Florida; no longer recommended by UF/IFAS Extension",
+    "tips": "Repot once a year while young, then every other year once mature"
+  }
+}

@@ -3,6 +3,8 @@
  * 1. Welwitschia mirabilis: what the site is, said once over both kinds; the section under the growers' own, the newest guide
  *    open and the others closed blocks that open, its source and year at its head and its mix and water whole; each links its own page, and nothing else of it is drawn.
  * 2. In the HTML the server sends; a plant with none has no such section and no row of it in the page's index.
+ * 4. Round 463: the front page's four things a plant's page holds, the fourth a row from the day's plant's guide, and a card's
+ *    warning first. On 7a13e882 both FAILED, three boxes and no such row.
  * 3. The published dataset's files, the index and the feed hold none of it.
  */
 import { expect, test } from '@playwright/test';
@@ -43,4 +45,13 @@ test('r462b 3: in no file the site gives out', async ({ request }) => {
     const r = await request.get(at);
     if (r.ok()) expect(await r.text(), at).not.toMatch(/hscactus|conservatory\.ucdavis/);
   }
+});
+
+test('r462b 4: the front page shows a row from a guide, and a card its warning first @phone', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  const four = page.locator('.kinds .box');
+  await expect(four.locator('h3')).toHaveText(['A quotation', 'A figure with its source', 'A fixed sentence, filled in by rule', 'A row from a guide']);
+  await expect(page.locator('#front-guide-row')).toContainText("A published guide's rows are cut short from its own words.");
+  await expect(page.locator('#front-how-h + .lead1')).toContainText('It also finds and shortens the facts in published guides');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

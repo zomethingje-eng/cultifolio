@@ -13,6 +13,7 @@ import { examplePreview } from '$lib/ui/front-plants';
 import { DOORS, startersOn } from '$dossier/starters';
 import { sixPropsOf } from '$lib/ui/ref/six-props';
 import { exampleNames, fromDay } from '$dossier/todays-plant';
+import { rowFor } from '$lib/server/published';
 import { frontPicks, todayPoolOf, todaysPlant, utcDay } from '$lib/server/todays-plant';
 import { genusOf, slugify } from '$core/names';
 import { POWER_YEARS } from '$climate/power';
@@ -133,7 +134,7 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
     featured,
     doors,
     lead,
-    today,
+    today, guideRow: today ? rowFor(today.slug) : null,
     examples,
     nights: POWER_YEARS,
     sources: SOURCE_COUNT,

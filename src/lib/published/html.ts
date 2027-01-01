@@ -5,7 +5,7 @@
  * head every guide, open or closed; a closed one gives its mix and its water whole, each on its own line.
  */
 import { esc } from '$lib/ui/ref/server-markup';
-import { aboutWords, briefOf, OPEN_LICENCES, rowsOf, yearOf, type On, type PublishedGuide } from './guide';
+import { aboutWords, briefOf, listedAs, OPEN_LICENCES, rowsOf, whereOf, yearOf, type On, type PublishedGuide } from './guide';
 
 export const SHOWN = 4;
 /** A source's words, which may begin inside its sentence, begun with a capital. */
@@ -22,8 +22,8 @@ export function guideHtml(g: PublishedGuide, on: On, open: boolean): string {
     : '';
   const licence = g.licence ? `<a class="hit" href="${OPEN_LICENCES[g.licence]}" rel="license noopener">${esc(g.licence)}</a> · ` : '';
   return `<details class="gmore" data-guide="${esc(g.id)}"${open ? ' open' : ''}><summary><h3 class="glw"><b>${esc(g.source)}</b> · ${yearOf(g)}</h3><span class="glc">${about ? '<span class="glb">Written about the genus</span> ' : ''}${brief}${south ? ' <span class="glb">Southern hemisphere</span>' : ''}</span></summary>`
-    + `<div class="pcard">${g.author ? `<p class="pwho">${esc(g.author)}</p>` : ''}${g.note ? `<p class="pwho">${esc(g.note)}</p>` : ''}${about ? `<p class="pmark">${about[0]}<i>${esc(g.about)}</i>${esc(about[1])}</p>` : ''}${g.covers ? `<p class="pcov">Covers: ${esc(g.covers)}</p>` : ''}<dl class="prows">${rows}</dl>${original}`
-    + `<p class="pfoot"><a class="hit" href="${esc(g.url)}" rel="noopener">Read it at ${esc(g.at)} ›</a></p><p class="pday">${licence}${south ? 'Southern' : 'Northern'} hemisphere. Cut short from its own words. Read on ${day(g.read)}.</p></div></details>`;
+    + `<div class="pcard">${g.author ? `<p class="pwho">${esc(g.author)}</p>` : ''}${g.note ? `<p class="pwho">${esc(g.note)}</p>` : ''}${about ? `<p class="pmark">${about[0]}<i>${esc(g.about)}</i>${esc(about[1])}</p>` : ''}${listedAs(g) ? `<p class="pmark">Listed there as <i>${esc(g.about)}</i>.</p>` : ''}${g.covers ? `<p class="pcov">Covers: ${esc(g.covers)}</p>` : ''}<dl class="prows">${rows}</dl>${original}`
+    + `<p class="pfoot"><a class="hit" href="${esc(g.url)}" rel="noopener">Read it at ${esc(g.at)} ›</a></p><p class="pday">${licence}${esc(whereOf(g))} ${south ? 'Southern' : 'Northern'} hemisphere. Cut short from its own words. Read on ${day(g.read)}.</p></div></details>`;
 }
 
 /** The section under its heading; `guides` in order (`inOrder`). Empty where there is none. */
