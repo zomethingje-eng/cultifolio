@@ -15,7 +15,7 @@
  *    some of which died the heading says how many and the count of losses leaves them out; two counts that do not add up, and a
  *    genus beside a loss, are refused; "none logged in the other months".
  *
- * On 8e20cde1 (its growers' code put beside this file): all 9 FAILED (format 6, `winterWords`, 'gone' and `gotMonths` refused; the greenhouse's 5 °C, dry months and 14 h
+ * On 8e20cde1 (its growers' code put beside this file): all but 9 FAILED, and 9 cannot pass there, by reading (no `guideRows`) (format 6, `winterWords`, 'gone' and `gotMonths` refused; the greenhouse's 5 °C, dry months and 14 h
  * carried to a windowsill; "kept dry Dec Jan Feb" alone; "first flowered at 5 months" of a bought plant; no `guideRows`).
  */
 import { describe, it, expect } from 'vitest';
