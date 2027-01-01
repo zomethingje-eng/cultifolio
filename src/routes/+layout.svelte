@@ -208,7 +208,14 @@
    * floor that is not a heater's set-point), dated; red only at or below freezing.
    */
   const frostFloors = $derived(collection.ready ? collection.locations.map((l) => ({ l, c: collection.conditions(l.id) })).filter((x) => x.c.floorC != null && !x.c.floorHeld && x.c.indoor !== true && x.c.lat == null).map((x) => ({ name: x.l.name, floorC: x.c.floorC! })) : []);
-  const frostBar = $derived(frost.bar(frostFloors));
+  /**
+   * Round 458: not before the collection is read. Whether a plant may be outside is not known until then, and the bar was drawn
+   * all the same: where every plant is indoors, or there is none, it was taken away a third of a second later and the page
+   * jumped 45 px under the finger. A collection that cannot be opened, the example, and four seconds end the wait.
+   */
+  let frostWaited = $state(false);
+  onMount(() => { const t = setTimeout(() => (frostWaited = true), 4000); return () => clearTimeout(t); });
+  const frostBar = $derived(frost.outside === null && !frostWaited && !PAGE_IN_DEMO && !collection.failed ? null : frost.bar(frostFloors));
   /** Whether anything was typed, ticked or chosen on this page: a takeover then waits for the next navigation (round sixty-seven; triage-66 P2). */
   let typedHere = false;
   if (browser) {

@@ -124,7 +124,8 @@ export const ROUNDS: readonly Round[] = [
       'A guide says how it has gone, its light, water and winter, what went wrong, and tips. Words in any one of these are enough.',
       'Written from a plant in your collection, nothing goes in from its log until you press "Use this".',
       'A guide to a plant that died says so in its heading, and says what its grower would do differently.',
-      'All guides are at /guides. Links to the old addresses still work.'
+      'All guides are at /guides. Links to the old addresses still work.',
+      'The frost line under the top bar no longer appears for a moment and goes again when none of your plants is outdoors.'
     ],
     figures: 'No figure changed.'
   },
