@@ -184,6 +184,8 @@
  *                                                                # this round's shapes rule, and the review's five cases said one by one; exit 2 if any
  *   npx tsx scripts/build-dossiers.ts --fill inat-owner [--dry-run]  # round 399: an iNaturalist taxon two pages hold stays with the page whose name
  *                                                                # it is; the other loses the link and its photographs (offline; run --index after).
+ *   npx tsx scripts/build-dossiers.ts --fill inat-empty --bulk <dir> [--monthly] [--dry-run]  # round 461: the pages that show no photograph, looked for
+ *                                                                # again on iNaturalist; --monthly does nothing within 28 days of the last (run --index after).
  *   npx tsx scripts/build-dossiers.ts --fill summary-owners      # round eighty-seven: every summary that is another plant's article (the rule
  *                                                                # --check-summaries reads) taken off, its record saying whose; offline; then the index.
  *                                                                # Every build does it for the pages it wrote, and --fill summaries for every page
@@ -321,6 +323,7 @@ import { answerStore } from './api-answers-store';
 import { keptAnswers, answerLine, type AnswerStats } from '../src/lib/dossier/api-answers';
 import { mediaDay, type MediaDayCounts, type MediaDayPage } from '../src/lib/dossier/media-day';
 import { giveUp, ownerOf, taxonNameOf, type OwnerPage } from '../src/lib/dossier/inat-owner';
+import { fillInatEmpty, notDueTill } from '../src/lib/dossier/inat-empty-fill';
 import { genusAnswer, GENERA_PER_ASK, genusLeads, genusPassedBy, type GenusKnown } from '../src/lib/dossier/genus-fill';
 import { REDLIST_NOW, redListShardPath, type RedListNow, type RedListShard } from '../src/lib/dossier/redlist';
 import { isSeagrass, withoutSeaClimate } from '../src/lib/core/seagrass';
@@ -2103,6 +2106,34 @@ function summaryOwnersStep(keys?: Set<string>): number {
   console.log(`  ${n} summar${n === 1 ? 'y' : 'ies'} another plant's article, taken off (the rule --check-summaries reads)${n ? `:\n${lines.map((l) => `    ${l}`).join('\n')}` : ''}`);
   return n;
 }
+/**
+ * `--fill inat-empty --bulk <dir> [--monthly] [--dry-run]` (round 461): `inat-empty-fill.ts`. Asks iNaturalist's API, never the open data on
+ * this PC. `--monthly` (the daily plan's) does nothing within 28 days of the last lookup that every page answered, kept in
+ * `<bulk>/inat-empty.json`. Writes only the pages given a photograph, and no index.
+ */
+async function inatEmptyStep(): Promise<void> {
+  if (!bulkDir) { console.error('--fill inat-empty reads Kew\'s names below species: add --bulk <dir>'); process.exitCode = 2; return; }
+  const kept = `${bulkDir}/inat-empty.json`;
+  const last = (() => { try { return (JSON.parse(readFileSync(kept, 'utf8')) as { day?: string }).day; } catch { return undefined; } })();
+  const due = args.includes('--monthly') ? notDueTill(last, today()) : null;
+  if (due) { console.log(`  pages without a photograph were looked for on iNaturalist on ${last}; next on ${due}. Nothing asked.`); return; }
+  const store: DossierStore = dryRun ? { ...diskStore(), write: () => {} } : diskStore();
+  const given: string[] = [];
+  const noted: DossierStore = { ...store, write: (file, d) => { store.write(file, d); given.push(`${(d as Dossier).name.scientific} (${(d as Dossier).photos.filter((p) => p.src === 'inat' && !p.shared?.length).length})`); } };
+  const kew = await loadKewInfra(bulkDir);
+  const bf = inatBatched(upstreamApi());
+  let said = Date.now();
+  const c = await fillInatEmpty(noted, bf, {
+    held: indexHeld(),
+    progress: (c) => { if (c.requests && Date.now() - said > 30_000) { said = Date.now(); console.log(`  ${c.requests} requests, ${c.filled} pages given photographs so far`); } },
+    kewOf: kew ? (d) => kewReading(d as unknown as InatKewDossier, kew.kew, kew.day) : undefined,
+    ahead: async (ids) => { for (let i = 0; i < ids.length; i += CULTIVATED_BATCH) { const r = await bf.prefetch('cultivated', ids.slice(i, i + CULTIVATED_BATCH), 12); if (r) return r; } return undefined; }
+  });
+  console.log(`  ${c.empty} pages show no photograph: ${c.asked} looked for on iNaturalist in ${c.requests} requests, ${c.noTaxon} with no checked iNaturalist taxon not asked; ${c.held} may have one; ${c.filled} ${dryRun ? 'would be' : 'were'} given ${c.photos} photographs, ${c.elsewhere} only photographs another species' page holds, left there, ${c.none} none the rules take${c.failed ? `; ${c.failed} not answered (${c.lines.join('; ')}): asked again by the next run` : ''}.`);
+  if (given.length) console.log(`  look at them: ${given.sort().join(', ')}`);
+  if (c.failed) { unfinished(); return; }
+  if (!dryRun) writeAtomic(kept, JSON.stringify({ day: today(), asked: c.asked, filled: c.filled }));
+}
 /** `--fill inat-owner [--dry-run]` (round 399): `inat-owner.ts`. Reads every page, and writes only those that hold another page's taxon. */
 function inatOwnerStep(): void {
   const store = diskStore();
@@ -3499,6 +3530,7 @@ async function main() {
   if (fill === 'summary-owners') { summaryOwnersStep(); writeIndexFromDisk(); return; }
   // Round 399: one iNaturalist taxon is one page's; the other's hold on it is taken off, offline. No index: the plan's own follows.
   if (fill === 'inat-owner') { inatOwnerStep(); return; }
+  if (fill === 'inat-empty') return inatEmptyStep();
   if (fill === 'kew-why') return fillKewWhyStep();
   if (fill === 'area-names') return fillAreaNamesStep();
   if (fill === 'gbif-infra') return fillGbifInfraStep();
@@ -3515,7 +3547,7 @@ async function main() {
   if (fill === 'types') return fillTypesStep();
   if (fill === 'commons-record') return fillCommonsRecordStep();
   if (fill === 'notes-not-checked') return fillNotesNotCheckedStep();
-  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, notes-not-checked, area-names, commons-record, openalex, inat, inat-ids, inat-owner, inat-restore, inat-urls, wikidata, wikidata-names, older-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, names-rule, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
+  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, notes-not-checked, area-names, commons-record, openalex, inat, inat-ids, inat-owner, inat-empty, inat-restore, inat-urls, wikidata, wikidata-names, older-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, names-rule, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
   if (args.includes('--list-rebuild')) return listRebuild();
   if (args.includes('--list-extra-keys')) return listExtraKeysStep();
   // Round eighty (A): the default points from the dossiers on disk, and the pages that hold one, for --keys.

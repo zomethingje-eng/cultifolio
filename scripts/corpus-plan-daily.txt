@@ -26,6 +26,9 @@ daily dossier --fill inat
 daily dossier --fill gbif-open
 # Round 399: an iNaturalist taxon two pages hold stays with the page whose name it is (offline); and the article on each
 # genus the day's pages brought, read as the plant's (it was asked by hand until now, and 1,709 genera had not been).
+# Round 461: once in 28 days, every page that shows no photograph is looked for again on iNaturalist (about 150 requests, two
+# hundred taxa each); on the other days it asks nothing. The log names each page given one: look at them.
+daily dossier --fill inat-empty --monthly --bulk bulk
 dossier --fill inat-owner
 daily dossier --fill genus
 daily dossier --fill bhl

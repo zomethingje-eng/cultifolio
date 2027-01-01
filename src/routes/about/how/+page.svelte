@@ -330,6 +330,7 @@
     <li>A taxon newer than the export is asked of iNaturalist directly, for species the download gave few of.</li>
     <li>Then iNaturalist's cultivated set: observations marked captive or cultivated, which iNaturalist never makes research grade. Each is taken only when its identifications agree: two or more current ones, the community taxon the observation's own, and none disagreeing.</li>
     <li>Cultivated photographs are marked "cultivated" on the page and "in cultivation" in their credits.</li>
+    <li id="photos-again">Once a month, every page that shows no photograph is looked for again on iNaturalist, by the same rules: a photograph may have been added there, confirmed or given an open licence since the page was last read.</li>
     <li id="photos-unmarked">A photograph iNaturalist does not mark captive or cultivated is said to be "not marked cultivated (iNaturalist)", never "wild": a street tree or a garden escape far outside the plant's range carries the same mark. Whether each was taken inside the native range is not tested, since where each was taken is not kept.</li>
     <li id="photos-hand">A photograph on the hand list is not shown, or leads its page, as the list says; the list, each entry's reason and its day are on <a href="/about/corrections#hand-list">Corrections</a>.</li>
     <li>An observation of a taxon below the species that Kew's file places under another species is left out.</li>

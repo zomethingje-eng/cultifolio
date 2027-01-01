@@ -117,6 +117,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 461,
+    date: '2027-01-01',
+    reader: 'Once a month, species pages without a photograph are looked for again on iNaturalist.',
+    lines: [
+      'The first look found openly licensed photographs for 146 species. Their pages show them from the next daily update.',
+      'Some were added to iNaturalist after this site had last asked. Every one of these photographs was looked at: one, of a sign, is not shown, and on 17 pages a clearer one comes first.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 460,
     date: '2027-01-01',
     reader: 'A new fixed copy of the whole reference can be downloaded from Zenodo and cited: 79,236 species.',
