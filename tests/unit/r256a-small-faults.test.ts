@@ -45,7 +45,8 @@ describe('r256a: the small faults', () => {
     const src = readFileSync('src/lib/growers/ReportForm.svelte', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
     expect(src).not.toMatch(/to choose (above|below)/);
     expect(src).toContain('Still to choose: ');
-    expect(src).toContain('Open to reuse with credit.');
+    // Round 458: the licence named and linked; read in the file as it is, since the photograph's accept="image/*" opens what reads as a comment.
+    expect(readFileSync('src/lib/growers/ReportForm.svelte', 'utf8')).toContain('{footLine} Open to reuse with credit ({@render licence()}).');
   });
 
 });

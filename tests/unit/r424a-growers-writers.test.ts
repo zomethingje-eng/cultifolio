@@ -121,7 +121,7 @@ describe('a temperature as the grower gave it', () => {
   const temp = (c: number) => `${c.toFixed(1)} °C`;
   it('6 is 6, and 5.5 is 5.5', () => {
     expect([6, 5.5, -10, 0].map(plainDegrees(temp))).toEqual(['6 °C', '5.5 °C', '-10 °C', '0 °C']);
-    expect(factsLine(r({ cold: { cameThrough: { lowC: 6 }, floorC: 7.5 } }), temp)).toEqual(['winters down to 7.5 °C', 'came through 6 °C']);
+    expect(factsLine(r({ cold: { cameThrough: { lowC: 6 }, floorC: 7.5 } }), temp)).toEqual(['came through 6 °C', 'winters down to 7.5 °C']); // round 458: what came of the log or was lived through before what was set
   });
 });
 

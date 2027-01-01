@@ -74,7 +74,7 @@ test('r189b 2: a loss from memory, said as from memory; the terms linked; the fi
   await page.locator('#m-setting').selectOption('greenhouse');
   await page.locator('#r-now-lost').check();
   await expect(page.locator('label:has(#r-tips) > span')).toHaveText('What would you do differently?'); // round 458
-  await expect(page.getByRole('radiogroup', { name: 'What you think killed it' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'What you think killed it' })).toBeVisible();
   await page.getByRole('button', { name: 'Rot', exact: true }).click();
   await page.locator('#m-lost').fill('2026-02');
   await page.locator('#r-winter-words').fill('Down to 3 °C, dry in January.'); // round 458: the winter in words

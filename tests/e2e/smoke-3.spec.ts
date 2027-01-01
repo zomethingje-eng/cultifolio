@@ -1355,7 +1355,9 @@ test('round forty-nine: a letter near the end of the catalogue still lands with 
   // The fixture's catalogue is a few rows: the strip above them makes the page tall enough to place W without padding;
   // taken away here, the list is as short as the padding is for (round sixty-three, V4, when a phone's strip followed the
   // rows; the one strip is above the search since round seventy-six).
-  await page.addStyleTag({ content: 'section.featured { display: none !important; }' });
+  // Round 458: and the footer's links, which are a line longer since one of them says "Growers' guides" (40 px at 390): enough for W
+  // to stand in its place with no padding, which is what this asks of a list too short for it.
+  await page.addStyleTag({ content: 'section.featured, footer.credits .links1 { display: none !important; }' });
   await page.locator('.letters a', { hasText: 'W' }).click();
   // landed: the heading is at or below the pinned row's foot; polled, not after a fixed 300 ms (round sixty; the harness review, 14)
   await expect.poll(async () => { const b = (await page.locator('.stickyhead .toolrow').boundingBox())!; return (await page.locator('#l-W').boundingBox())!.y >= b.y + b.height; }).toBe(true);
