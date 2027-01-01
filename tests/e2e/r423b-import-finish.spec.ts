@@ -113,10 +113,12 @@ test('r423b 1: closed before the first plant, finished, and undone', async ({ pa
   await next.click('#imported-undo-btn');
   await next.click('#imported-undo-yes');
   await expect(next.locator('#imported-undone')).toContainText('2 plants removed and 2 spaces', { timeout: writeWait(10_000, 200) });
-  // An ordinary import after the Undo starts clean: the line left out is in. The other two wear the numbers of the plants
+  // An ordinary import after the Undo: the line left out is out again, said with its day, and a press takes it in (round 457). The other two wear the numbers of the plants
   // just removed, so the review leaves them out as it did before this round.
   await open(next, SHEET);
   await expect(next.locator('#imp-again')).toHaveCount(0);
+  await expect(next.locator('#imp-left')).toContainText('line 4, Copiapoa cinerea');
+  await next.click('#imp-left-in');
   await expect(next.getByRole('button', { name: 'Drop line 4' })).toBeVisible();
   await expect(next.locator('#imp-add')).toContainText('Add 1 plant');
 });

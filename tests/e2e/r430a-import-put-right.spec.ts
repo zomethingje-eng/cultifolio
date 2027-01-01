@@ -66,8 +66,10 @@ test('r430a 1: two like lines, the new plant alone or with the older one filled,
   const [old] = await records(page, 'accession');
   expect([old.locationId ?? null, old.notes]).toEqual([null, 'Control 27\nSpace in the sheet: Blue Bench']);
 
-  // The fill unticked: the space is made for the new plant, and the older one is as it was.
+  // The fill unticked: the space is made for the new plant, and the older one is as it was. The line left out is taken in (round 457).
   await open(page, SHEET);
+  await expect(page.locator('#imp-left')).toContainText('line 3, Aloe vera');
+  await page.click('#imp-left-in');
   const fill = page.locator('#imp-fill'), go = page.locator('#imp-add');
   await expect(fill).toContainText(`${old.acc}`);
   await expect(fill).toContainText('Aloe vera: space');

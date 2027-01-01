@@ -35,8 +35,8 @@ test('r176b 2: /about/corrections lists the hand list, each entry with its day a
   await expect(page.locator('#hand-rules-list li').nth(1)).toContainText('Every English name holding "Wandering Jew"');
   await expect(names.filter({ hasText: /Wandering/i })).toHaveCount(0);
   // Round 439: the first six lead photographs chosen by hand; round 447: the front page's own plant's; round 453: six
-  // that show a sawn stem, dried fruit or leaves, or a sign, left out.
+  // that show a sawn stem, dried fruit or leaves, or a sign, left out; round 457: a brome's and the persimmon's.
   await expect(page.locator('#hand-photos-none')).toHaveCount(0);
-  await expect(page.locator('#hand-photos-list li')).toHaveCount(13);
+  await expect(page.locator('#hand-photos-list li')).toHaveCount(15);
   await expect(page.locator('#hand-photos-list li').first()).toContainText('2026-12-29');
 });
