@@ -8,4 +8,4 @@ The owner published version 2027.01.1 on 1 January 2027 (https://doi.org/10.5281
 - The earlier versions' files are said as restricted. The owner restricted 2026.12.1 the same day; read signed out at 15:22 UTC, Zenodo lists no file for it, nor for 2026.12.
 - /about/how: "That last list is short" had come to follow round 459's reason and read as if it meant CITES. It names its list now: "The list of plants taken illegally from the wild is short" (the reviewer's words; r433c).
 
-tests/unit/r238a and r196a read the new version.
+tests/unit/r238a and r196a read the new version. r440a 2 waits for the closed sheet's last step, as r442c 5 does since round 458 (GATE-FAILURES).

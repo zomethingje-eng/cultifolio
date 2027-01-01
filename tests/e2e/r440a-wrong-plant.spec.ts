@@ -58,9 +58,16 @@ test('r440a 2: another photograph told of after the first is the one picked', as
     for (let i = 0; i < n; i++) await sheet(page).getByRole('button', { name: 'Next' }).click();
     const id = idOf(await sheet(page).locator('.pic img').getAttribute('src'));
     await sheet(page).locator('#photo-tell').click();
+    const toldAt = await page.evaluate(() => performance.now());
     await expect(sheet(page)).toHaveCount(0);
+    // As in r442c 5: the closed sheet steps back in the history and then to the form, whose title takes the focus last; a photograph
+    // opened before that step lands is closed by it (round 460, GitHub's WebKit, both tries).
+    await expect(page.locator('#problem-h')).toBeFocused();
     await expect.poll(async () => idOf(await page.locator('.whichph img.phthumb').getAttribute('src'))).toBe(id);
     seen.add(id);
+    // And the form's last look at where its title stands, 800 ms after, which moves the page.
+    await page.waitForFunction((t) => performance.now() > t + 1000, toldAt);
+    await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); scrollTo(0, 0); });
   }
   expect(seen.size).toBe(2);
 });
