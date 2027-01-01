@@ -54,7 +54,7 @@ test('r291c 1: a page that takes its facts: the row in "What it is" and the line
   expect(said).toEqual([]);
   // Drawn by the server: both are in the HTML as sent.
   const html = await (await request.get('/species/hesperocyparis-lusitanica')).text();
-  expect(html).toMatch(/<dt><a href="[^"]*"[^>]*>Seed dormancy<\/a><\/dt><dd>physiological \(PD\)<span/); // round 457: its word leads to the glossary
+  expect(html).toMatch(/<dt><a [^>]*href="\/glossary#term-seed-dormancy"[^>]*>Seed dormancy<\/a><\/dt><dd>physiological \(PD\)<span/); // round 457: its word leads to the glossary
   expect(html).toContain('id="ls-test-naturalised"');
   // Round 333: a card marked shown whose read is not served (the fixture's test-unread) is nowhere on a species page.
   expect(html).not.toContain('test-unread');
