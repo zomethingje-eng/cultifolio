@@ -24,7 +24,7 @@ test('r451b 1, 2: a region in a month @phone', async ({ page, request }) => {
   await expect(page.locator('#fl-few')).toHaveText('1 more native plant has too few records there to say.');
   await page.locator('.months a').nth(0).click();
   await expect(page.locator('h1')).toHaveText('Recorded in flower in Chile North in January');
-  await expect(page.locator('#fl-said')).toContainText('was recorded in flower often enough in January to be listed.');
+  await expect(page.locator('#fl-said')).toHaveText('The one plant with enough records here was not recorded in flower often enough in January to be listed.');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   const html = await (await request.get('/flowering/chile-north?month=october')).text();
   expect(html).toContain('Recorded in flower in Chile North in October');

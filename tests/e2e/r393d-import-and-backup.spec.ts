@@ -68,7 +68,9 @@ test('r393d 1 and 2: a sheet from Excel is read whole and said; corrected and ru
   await expect(page.locator('.rvrow[data-line="2"]')).toContainText('changed: left out');
   await expect(page.locator('.rvrow[data-line="2"] button', { hasText: 'Keep' })).toBeVisible();
   await expect(page.locator('#imp-keep-local')).toHaveCount(0);
-  await expect(page.locator('#imp-add')).toHaveText('Add 1 plant'); // the line dropped as the same is offered again: a new open of the file
+  await expect(page.locator('#imp-left')).toContainText('line 5,'); // the line dropped as the same stays out, with its day, and can be taken in (round 457)
+  await page.click('#imp-left-in');
+  await expect(page.locator('#imp-add')).toHaveText('Add 1 plant');
   await page.click('#imp-add-changed');
   await expect(page.locator('#imp-add')).toHaveText('Add 2 plants');
   await expect(page.locator('.rvrow[data-line="2"]')).toContainText('matched');

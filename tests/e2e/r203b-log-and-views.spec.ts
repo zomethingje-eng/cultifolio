@@ -64,6 +64,8 @@ test('r203b 1: a line corrected in place, its Undo, and a cancelled correction n
   await page.getByRole('button', { name: 'Cancel' }).click();
   await page.getByRole('button', { name: 'Record…' }).click();
   await expect(page.locator('#ev-note')).toHaveValue('');
+  await expect(page.locator('#ev-kinds input[value="water"]')).toBeEnabled();
+  await page.locator('#ev-more').click(); // round 457: six kinds at once, Treated behind "More…"
   await expect(page.locator('#ev-kinds input[value="treat"]')).toBeEnabled();
 });
 

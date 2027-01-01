@@ -46,6 +46,8 @@ test.describe('sections closed, as a first visit has them', () => {
   test('r455a 1: a chip and an address lead to the line that stands for an empty section', async ({ page }) => {
     for (const [path, id, line] of [[NO_CLIMATE, 's-cultivation', '#cultivation-quiet'], [QUIET, 's-growers', '#growers-quiet']]) {
       await page.goto(path); await ready(page);
+      // Round 457: in a run on one server r191b and r193b post reports to this page, and then its Cultivation is no empty section.
+      if (line === '#cultivation-quiet' && (await page.locator('#cultivation-growers').count())) continue;
       await expect(page.locator(line)).toBeVisible();
       const chip = page.locator(`nav.tabs a[href="#${id}"]`);
       await chip.focus();
