@@ -22,12 +22,22 @@ A plant with no photograph of its own can be given one from the device too, and 
 
 **Kept as they were.** The names in the code, the addresses of the server's own answers and what is stored. A guide is format 6; formats 1 to 5 still read and draw.
 
-**The old tests changed, and why.** For the word or the address alone: r139a, r140b, r141b, r143b, r161a, r162a, r163a, r191b, r193b, r198a, r206b, r271a, r273a, r273b, r318a, r318c, r331b, r358b, r365b, r379b, r396c, r422b, r424a, r424b, r436b, r442c, r84a's page. For the new order or because nothing goes in from the log unasked: r141a, r142b, r161b, r172a, r173a, r173b, r187a, r187b, r189a, r189b, r256b, r260b, r406a, r406b, r411a, r411b, r417a, r425a, r431a, r431b, r431c, r432a, r432c. Four say another thing on purpose:
+**The old tests changed, and why.** For the word or the address alone: r87l, r87s2, r106b, r190b, r198b, r331a, r417b, r139a, r140b, r141b, r143b, r161a, r162a, r163a, r191b, r193b, r198a, r206b, r271a, r273a, r273b, r318a, r318c, r331b, r358b, r365b, r379b, r396c, r422b, r424a, r424b, r436b, r442c, r84a's page. For the new order or because nothing goes in from the log unasked, or because "How is it now?" must be answered: r169c, r172b, r244b, r141a, r142b, r161b, r172a, r173a, r173b, r187a, r187b, r189a, r189b, r256b, r260b, r406a, r406b, r411a, r411b, r417a, r425a, r431a, r431b, r431c, r432a, r432c. Six say another thing on purpose:
 - r406b 1 held the form to two screens with its rows closed; it asks more now and is held to three.
 - r431c 3 let the years in one setting stand for a guide; a few words in any box are asked for now.
 - r411b 3 held the sentence that asked for what the habitat would not suggest; the form no longer asks it.
 - r260b read a picker of dry months; the winter is asked in words.
+- r141b 4 held each mix's bar to a name; a card has no bar now.
+- smoke-3's letter near the catalogue's end asks for a list too short for it. The footer's links are a line longer on a phone since "Growers' guides" (40 px at 390), so the test hides them.
+r455a 1 waits for the guides' answer before it reads Cultivation as empty: other tests post guides on that page, and it read the line in the moment before they came.
 
-**Tests.** r458a, unit, nine: the first eight FAILED on 8e20cde1's code, run against it; the ninth reads a function it does not have. r458b, browser, eight: its head says what failed before.
+**Tests.** r458a, unit, ten: the first eight FAILED on 8e20cde1's code, run against it; the other two read what it does not have. r458b, browser, twelve: its head says what failed before, by reading the code at 8e20cde1.
 
-Checked so far, 31 December 2026: each changed unit file run alone passes; the build passes with every page under its ceiling (made before the last wording changes). Not run yet, the PC being held for round 457: svelte-check, the whole unit suite on the final code, any browser test, the pictures, the empty form's measured height.
+**Checked, 1 January 2027 (UTC), on the PC.** The build is this code's. Every page is under its ceiling: the species page 287 kB of 290, /about/how 217 of 220, the front page 196 of 200. svelte-check: no errors. The whole unit suite, with round 457's last code merged: 12,632 passed, none failed.
+- Chromium, 218 specs (1,731 tests) on the code before the reviewer's reply 155: 22 failed. Twenty read the old words or order, r455a 1 and smoke-3's letter are said above, and each was put right.
+- Chromium again on the final code, 89 specs (805 tests): two failed, r189b 2 (the causes of a death are a group of buttons now) and smoke-3's letter. Both files passed after.
+- The changed specs with r62a-interface, r63v, r67h's budget and offline, r80u and r81u, strict: in Chromium and WebKit 1,025 passed and none failed; in Chromium and Firefox 903 passed and none failed.
+- The five browser specs round 457 mended for January, on this code in Chromium: 22 passed.
+- A trial of January with the browser in UTC, Chromium, 45 specs: every guide test passed. r432c 3 and ten tests of smoke-3 failed, all on the trial's own mix of clocks: the runner was still in December, so its year, its "21 days ago" and the year panel's month were not the browser's.
+
+The empty form on a phone measured 2,241 px before reply 155 and is held under 2,532 by r458b 2. The pictures Design and the reviewer saw are from before the two replies.
