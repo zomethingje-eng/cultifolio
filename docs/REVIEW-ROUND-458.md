@@ -43,3 +43,5 @@ r455a 1 waits for the guides' answer before it reads Cultivation as empty: other
 The empty form on a phone measured 2,241 px before reply 155 and is held under 2,532 by r458b 2. The pictures Design and the reviewer saw are from before the two replies.
 
 GitHub's first check of b44695f4 failed in Firefox on two tests, r424b 3b and r458b 8, both by the tests' own doing; the causes and the mends are in docs/GATE-FAILURES.md. No page changed.
+
+GitHub's second check, of 025c3eec, passed in every job but one: r430a 4 passed on its retry in phone WebKit, which the gate counts as a failure. Its cause was looked for and not found (docs/GATE-FAILURES.md); the test now says what it met.

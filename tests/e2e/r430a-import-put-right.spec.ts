@@ -40,8 +40,15 @@ const lines = async (page: Page) => (await records(page, 'event')).filter((e) =>
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 async function open(page: Page, text: string) {
+  // Round 458: on GitHub's phone WebKit the file box once never came (test 4, first try). What was pressed, in which load of the page, is
+  // said at once, so a press that was lost, a page that opened itself again and a slow machine are told apart.
+  await page.addInitScript(() => addEventListener('click', (e) => { const w = window as unknown as { __pressed?: string[] }; (w.__pressed ??= []).push((e.target as Element).id || (e.target as Element).tagName); }, true));
+  const from = Date.now();
   await page.goto('/plants/import'); await ready(page);
+  const came = Date.now() - from;
   await page.click('#imp-mode-csv');
+  await expect.poll(async () => (await page.locator('#imp-mode-csv').getAttribute('aria-pressed')) === 'true' ? 'pressed'
+    : `not pressed: the page came in ${came} ms, pressed in this load: ${JSON.stringify(await page.evaluate(() => (window as unknown as { __pressed?: string[] }).__pressed ?? []))}, again: ${await page.evaluate(() => sessionStorage.getItem('cultifolio.again'))}`, { timeout: 20_000 }).toBe('pressed');
   await page.locator('#imp-file').setInputFiles({ name: 'plants.csv', mimeType: 'text/csv', buffer: Buffer.from(text) });
   await page.click('#imp-check');
   await expect(page.locator('#imp-status')).not.toHaveText('', { timeout: 30_000 });
