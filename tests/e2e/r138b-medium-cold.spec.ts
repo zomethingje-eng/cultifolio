@@ -33,7 +33,7 @@ test('r138b 1: Add a plant with its medium; a mismatch is asked; the plant page 
   await expect(page.locator('#f-medium-ask')).toHaveCount(0);
   await page.locator('#f-medium-pot').fill('30 cm deep');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(page).toHaveURL(/\/plants\/2026-0001$/);
+  await expect(page).toHaveURL(new RegExp(`/plants/${new Date().getFullYear()}-0001$`)); // (round 457: the year was written here, and the test failed on 1 January 2027)
   await ready(page);
   await expect(page.locator('#medium-state')).toHaveText('all mineral · pumice · pot 30 cm deep');
   await expect(page.locator('#cold-state')).toHaveText('not recorded');

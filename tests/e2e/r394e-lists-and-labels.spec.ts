@@ -88,7 +88,7 @@ test('r394e 3: the Add form says where plants are kept, holds the grower\'s own 
   await page.locator('details.moredetails > summary').click();
   await page.getByLabel('Shelf mark').fill('C7');
   await page.locator('form').getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(page).toHaveURL(/\/plants\/2026-\d{4}$/);
+  await expect(page).toHaveURL(new RegExp(`/plants/${new Date().getFullYear()}-\\d{4}$`)); // (round 457: the year was written here, and the test failed on 1 January 2027)
   await expect(page.locator('main')).toContainText('C7');
 });
 
