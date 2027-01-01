@@ -43,8 +43,24 @@ async function read(request: APIRequestContext, slug: string) {
   const r = await request.get(`/species/${slug}`, { headers: { 'accept-language': 'en-GB', cookie: 'cultifolio.hemi=n' } });
   const html = await r.text();
   const key = /\/api\/dossier\/([a-z]\d+)/.exec(html)?.[1];
-  const d = key ? ((await (await request.get(`/api/dossier/${key}`)).json()) as { changed?: { h?: string } }) : null;
-  return { status: r.status(), html, h: d?.changed?.h ?? null };
+  const d = key ? ((await (await request.get(`/api/dossier/${key}`)).json()) as { changed?: { h?: string }; climate?: { months?: Month[] } }) : null;
+  return { status: r.status(), html, h: d?.changed?.h ?? null, months: d?.climate?.months ?? null };
+}
+type Month = Record<string, number>;
+/**
+ * Round 457: the page's read-out is this month's, and the snapshot was taken in December, so from 1 January a figure of December's
+ * read-out may be nowhere else on the page (Copiapoa humilis's 11.5 °C, its June night). For such a figure, this month's in its
+ * place: the same measure, as many months on, in the plant's own hemisphere or the other. The month is the server's: UTC's or this PC's.
+ */
+function monthsOn(months: Month[] | null, token: string, now: Set<string>): boolean {
+  const v = /^(-?\d+(?:\.\d+)?)°C$/.exec(token)?.[1];
+  if (v === undefined || months?.length !== 12) return false;
+  const t = new Date();
+  for (const m of new Set([t.getUTCMonth(), t.getMonth()])) {
+    const on = (m + 1) % 12; // months since December
+    if (on) for (const h of [11, 5]) for (const f of ['tmax', 'tmin', 'tmean']) if (String(months[h][f]) === v && now.has(`${months[(h + on) % 12][f]}°C`)) return true;
+  }
+  return false;
 }
 
 test('r156a: every figure, source and day of the pages as served at d4e6736 is still served', async ({ request }) => {
@@ -73,7 +89,7 @@ test('r156a: every figure, source and day of the pages as served at d4e6736 is s
     // server draws it in New York; GitHub's runners and Cloudflare's servers draw it in UTC, which is that day or the next
     // (refusia-testii, built at 02:27 UTC on 20 September, is 2026-09-19 in New York and 2026-09-20 in UTC).
     const nextDay = (d: string) => new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-    for (const t of s.tokens.map((x) => standsFor(p, x))) if (!now.has(t) && !withdrawn(p, t) && !(/^\d{4}-\d\d-\d\d$/.test(t) && now.has(nextDay(t)))) gone.push(`${p}: ${t}`);
+    for (const t of s.tokens.map((x) => standsFor(p, x))) if (!now.has(t) && !withdrawn(p, t) && !(/^\d{4}-\d\d-\d\d$/.test(t) && now.has(nextDay(t))) && !monthsOn(r.months, t, now)) gone.push(`${p}: ${t}`);
   }
   if (moved.length) test.info().annotations.push({ type: 'data changed since the snapshot', description: moved.join(', ') });
   expect(gone, 'figures, sources or days no longer served').toEqual([]);
