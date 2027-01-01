@@ -123,7 +123,7 @@ describe('4. the two texts', () => {
   const both = { words: 'Weekly in summer.', wrong: 'Two seedlings to rot.' };
   it('each under its question: how it has gone first, what went wrong its own row (round 458)', () => {
     expect(wordParts(r(both))).toEqual([{ ask: "What they do that the habitat's figures would not suggest", text: both.words }]);
-    expect(guideRows(r(both), t).filter((x) => x.text)).toEqual([{ k: 'wrong', label: 'What went wrong', text: both.wrong, facts: [], log: [] }]);
+    expect(guideRows(r(both), t).filter((x) => x.text)).toEqual([{ k: 'wrong', label: 'What went wrong', text: both.wrong, facts: [], log: [], set: [] }]);
     expect(leadWords(loss(both))).toBe(both.wrong); // a loss of an older format opens with what went wrong, where one line is all there is
   });
   it("an older report's one text answers no question it was not asked", () => {

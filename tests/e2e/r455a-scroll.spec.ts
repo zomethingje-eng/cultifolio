@@ -47,7 +47,11 @@ test.describe('sections closed, as a first visit has them', () => {
     for (const [path, id, line] of [[NO_CLIMATE, 's-cultivation', '#cultivation-quiet'], [QUIET, 's-growers', '#growers-quiet']]) {
       await page.goto(path); await ready(page);
       // Round 457: in a run on one server r191b and r193b post reports to this page, and then its Cultivation is no empty section.
-      if (line === '#cultivation-quiet' && (await page.locator('#cultivation-growers').count())) continue;
+      // Round 458: the guides come after the page, so the line can stand for a moment before the section takes its stead: both are waited for.
+      if (line === '#cultivation-quiet') {
+        await page.waitForLoadState('networkidle');
+        if (!(await page.locator(line).count())) { await expect(page.locator('.cfold:not(.quiet) #s-cultivation')).toBeAttached(); continue; }
+      }
       await expect(page.locator(line)).toBeVisible();
       const chip = page.locator(`nav.tabs a[href="#${id}"]`);
       await chip.focus();

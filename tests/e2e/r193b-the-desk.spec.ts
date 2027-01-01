@@ -110,6 +110,7 @@ test('r193b 3: a slip sent back is the author\'s to correct from My reports; pos
   await page.goto('/plants'); await ready(page);
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
   await page.goto('/guides/write?species=hesperocyparis-lusitanica'); await ready(page);
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.getByRole('radio', { name: 'Northern' }).click();
   await page.locator('#m-setting').selectOption('outdoors');
   await page.locator('#r-words').fill('Hardy here, with a slip in it.');

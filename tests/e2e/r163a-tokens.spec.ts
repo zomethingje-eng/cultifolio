@@ -81,7 +81,7 @@ test('r163a 2: the front page shows a live report as a card, with the count, a w
   // The front page may be held a minute in the Worker's cache: read again until it shows.
   await expect(async () => { await page.goto('/'); await ready(page); await expect(sec.locator('article.frontcard')).toBeVisible({ timeout: 2000 }); }).toPass({ timeout: 90_000, intervals: [5000] });
   expect(rid).toBeTruthy();
-  await expect(sec.locator('h2')).toHaveText('From growers');
+  await expect(sec.locator('h2')).toHaveText("Growers' guides");
   await expect(sec.locator('article.frontcard')).toHaveCount(1);
   await expect(sec.locator('h2 + p')).toHaveText(/^\d[\d,]* guides? so far\. A guide is one grower's experience of growing a plant, signed and dated, with their tips\. .* The site gives no care advice of its own\.$/); // round 360
   await expect(sec.getByRole('link', { name: "Read growers' guides" })).toHaveAttribute('href', '/guides');

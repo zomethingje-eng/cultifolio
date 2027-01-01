@@ -156,7 +156,8 @@ test('r141b 4: the section with its reports: ids once, controls and images named
     const bareImg = [...sec.querySelectorAll('img')].filter((e) => !e.hasAttribute('alt')).map((e) => e.outerHTML.slice(0, 80));
     const levels = [...document.querySelectorAll('main h1, main h2, main h3, main h4')].map((h) => Number(h.tagName.slice(1)));
     const skips = levels.map((l, i) => (i && l > levels[i - 1] + 1 ? `h${levels[i - 1]} to h${l}` : '')).filter(Boolean);
-    return { twice, unnamed, bareImg, skips, bars: [...sec.querySelectorAll('.mbar')].map((b) => b.getAttribute('aria-label')) };
+    return { twice, unnamed, bareImg, skips, bars: sec.querySelectorAll('.rcard .mbar').length };
   });
-  expect({ ...r, bars: r.bars.every((b) => /^\d+% mineral$/.test(b ?? '')) }).toEqual({ twice: [], unnamed: [], bareImg: [], skips: [], bars: true });
+  // Round 458 (Design's reply 42): the mix is in words on a card, and no bar stands beside them to be read.
+  expect(r).toEqual({ twice: [], unnamed: [], bareImg: [], skips: [], bars: 0 });
 });

@@ -50,6 +50,7 @@ test.describe('on a corpus read through its files', () => {
     await page.locator('#m-raised').selectOption('seed');
     await page.locator('#m-since').fill('2024-12');
     await page.locator('#r-words').fill('Two years on a sunny sill, deep pot, gritty mix.');
+    await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
     await page.getByRole('radio', { name: 'Northern' }).click();
     await page.locator('#r-preview').click();
     await page.locator('#g-name').fill('Files Writer');
@@ -73,6 +74,7 @@ test.describe('on a corpus read through its files', () => {
     await page.locator('.pchoice').first().click();
     await page.locator('#r-words').fill('Pumice, a deep pot, watered weekly in summer.');
     await page.locator('#r-setting').selectOption('windowsill'); // a plant with no space: the form asks (round 173)
+    await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
     await page.getByRole('radio', { name: 'Northern' }).click();
     await page.locator('#r-preview').click();
     await page.locator('#g-name').fill('Photo Writer');
@@ -123,6 +125,7 @@ test('r172b 4: after posting, a full load of the species page shows the author\'
   await page.locator('#m-raised').selectOption('seed');
   await page.locator('#m-since').fill('2023-12');
   await page.locator('#r-words').fill('Three years in a cold greenhouse, mineral mix, dry in winter.');
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.getByRole('radio', { name: 'Southern' }).click();
   await page.locator('#r-preview').click();
   await page.locator('#g-name').fill('Waiting Writer');

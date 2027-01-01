@@ -131,7 +131,7 @@ test('r161a 2: three live reports: the chip, Cultivation\'s pointer, and three t
   await expect(page.locator('#cultivation-growers')).toContainText(`${n} growers' guides on what they do`);
   const tiles = page.locator('#growers-tiles');
   await expect(tiles.locator('.hab')).toHaveText([/^Habitat: \d+\smm of rain a year; fog and dew are not measured$/, /^Habitat: record low 4\.0\s°C in \d+ years$/]);
-  await expect(page.locator('#growers-tally')).toHaveText(new RegExp(`^${n} growers' guides(, \\d+ of (a plant that died|plants that died|a batch with losses|batches with losses)( and \\d+ of (a batch|batches) with losses)?)?, from \\d+ growers$`)); // round 424: the one line of counts
+  await expect(page.locator('#growers-tally')).toHaveText(new RegExp(`^${n} growers' guides(, \\d+ of (a plant that died|plants that died|a batch that died|batches that died)( and \\d+ of (a batch|batches) that died)?)?, from \\d+ growers$`)); // round 424: the one line of counts
   await expect(page.locator('#growers-beside')).toHaveText(new RegExp(`^Counts of what growers posted, each shown only where two growers or more recorded it, set beside the habitat's figures\\. Neither changes the other\\. The habitat's figures: [^.]+ · read 20 September 2026\\.$`)); // round 311: the species page's own sources and the day read (the fixture's)
   await expect(page.locator('#s-growers')).not.toContainText(/\b(so|therefore|should|needs)\b/);
   // On a phone the three as on a wider screen (round 431: two and a link hid a loss the card near the top had shown).

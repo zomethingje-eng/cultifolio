@@ -42,7 +42,7 @@ test('r106b 1: the sections in the grower\'s order, and the section row in their
   await expect(page.locator('#s-summary')).toHaveText('What it is');
   await expect(page.locator('#s-habitat')).toHaveText('Where it grows wild');
   // Round 157: in the three acts; From growers carries the count of live reports where there are any (other tests post some).
-  await expect(page.locator('nav.tabs a')).toHaveText(['What it is', 'How cold', 'The year', 'Where it grows', 'Cultivation', /^From growers( \d+)?$/, 'Photographs', 'Related', 'Names', 'The record']);
+  await expect(page.locator('nav.tabs a')).toHaveText(['What it is', 'How cold', 'The year', 'Where it grows', 'Cultivation', /^Growers' guides( \d+)?$/, 'Photographs', 'Related', 'Names', 'The record']);
   // The glance cards and the year strip are gone; the four figures are "Habitat in short"'s, and "Figures" goes to the chart.
   await expect(page.locator('#s-glance, .glance, .gseason')).toHaveCount(0);
   await expect((await openSix(page, 'heat')).locator('a[href="#s-climate"]')).toHaveCount(1); // round 156: each card's working links to its section

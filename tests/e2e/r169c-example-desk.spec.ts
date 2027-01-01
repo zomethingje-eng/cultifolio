@@ -44,6 +44,7 @@ test('r169c 1: from the example collection no path reaches a post', async ({ pag
   const plant = page.url();
   await page.goto(`${plant}/report`); await ready(page);
   await page.locator('#r-words').fill('Words for a plant nobody grew.');
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.getByRole('radio', { name: 'Northern' }).click(); // the example has no site: the hemisphere is asked once
   await page.locator('#r-preview').click();
   if (await page.locator('#first-sheet').isVisible()) { await page.locator('#g-name').fill('Example Visitor'); await page.locator('#g-name-go').click(); }

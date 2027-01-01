@@ -54,7 +54,7 @@ export function glanceLine(c: { rid: string; report: unknown; grower: { name: st
   // The years held and the years in the place are two answers, never joined for the grower (round 406).
   const long = r.stoodMonths || lost ? null : r.subject === 'batch' ? heldWords(r) : m ? `held ${ageWords(m)}` : sinceWords(r);
   // Round 458: "it died after 2 years, of cold"; one they no longer have is said so.
-  const to = lost ? lostTo(r) : '', state = stateChip(r).replace(/^[IT]/, (x) => x.toLowerCase()).replace(/^Alive/, 'alive') + to;
+  const to = lost ? lostTo(r) : '', state = stateChip(r).replace(/^[A-Z]/, (x) => x.toLowerCase()) + to;
   const by = `${c.grower.name}${alone ? ", one grower's account" : ''}`;
   return { rid: c.rid, what: [by, `${r.stoodMonths ? `${ageWords(r.stoodMonths)} ` : ''}${place}, ${r.hemisphere}ern hemisphere`, long, state, basisChip(r).toLowerCase()].filter(Boolean).join(' · '), opening: openingLine(leadWords(r), 110) };
 }

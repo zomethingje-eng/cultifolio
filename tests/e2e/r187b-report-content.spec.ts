@@ -24,6 +24,7 @@ async function open(page: Page) {
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
 }
 async function toPreview(page: Page) {
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.getByRole('radio', { name: 'Northern' }).click().catch(() => { /* the hemisphere is known */ });
   await page.locator('#r-words').fill('Dry in winter.'); // round 431: a report says something
   await page.locator('#r-preview').click();

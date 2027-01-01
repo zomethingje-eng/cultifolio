@@ -35,6 +35,7 @@ test('r431c 1: the hemisphere, zone and class kept with the name are in the form
     await expect(page.locator('#r-hemi-from')).toHaveText('As you last chose on a guide; your settings say northern.');
     await expect(page.locator('#r-koppen')).toHaveValue('Cfa');
     if (!i) await page.locator('#m-setting').selectOption('greenhouse');
+    if (!i) await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
     await expect(page.locator('#r-usda')).toHaveValue('6b'); // asked outdoors and under glass (round 458)
     if (!i) await page.locator('#r-words').fill('Dry from October.');
     await page.locator('#r-preview').click();
@@ -73,6 +74,7 @@ test('r431c 3: a record with nothing typed is asked for a few words; years alone
   await inject(page, [...Object.entries({ acc: '2015-0431', taxonName: 'Copiapoa cinerea', status: 'growing', nameKind: 'species', acquired: '2015-09-10', sourceForm: 'plant' }).map(([f, v]) => ['accession', 'say1', f, v] as Row), ...line('say1a', '2026-12-02', 'water'), ...line('say1b', '2026-12-05', 'water')], day(), 'r431aaaaaaaaa004');
   await page.goto('/plants/say1/report'); await ready(page);
   await page.locator('#r-setting').selectOption('greenhouse');
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.locator('#r-hemi').getByRole('radio', { name: 'Northern' }).check();
   await page.locator('#r-preview').click();
   await expect(page.locator('#r-msg')).toHaveText(SAY_ONE);
@@ -87,5 +89,5 @@ test('r431c 3: a record with nothing typed is asked for a few words; years alone
   await page.locator('#g-name-go').click();
   const card = page.locator('#report-preview .rcard');
   await expect(card.locator('.rtitle')).toHaveText('Copiapoa cinerea, 11 years in a greenhouse'); // got as a plant, and no price: not said to be bought
-  await expect(card.locator('[data-row=water]')).toContainText('Two waterings recorded in December 2026 · from their log');
+  await expect(card.locator('[data-row=water]')).toContainText('Two waterings recorded in December 2026, from their log');
 });

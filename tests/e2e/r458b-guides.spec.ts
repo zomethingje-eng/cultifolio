@@ -6,12 +6,18 @@
  * it; a plant with no photograph of its own can be given one from the device; nothing of the log goes in until "Use this"
  * is pressed, and what goes in is said as the log's; a plant that died is asked "What would you do differently?" and its
  * card says so in the heading; "I no longer have it" is said as that; and a guide whose grower says how many others of the
- * genus they grow stands on the genus's page, marked with its species, and on no other species' page.
+ * genus they grow stands on the genus's page, marked with its species, and on no other species' page. The reviewer's reply
+ * 155 and Design's 42: nothing stands chosen under "How is it now?", and Preview stops there without it; what the log says
+ * of it is offered; of several plants, how many are alive is asked, and answers that contradict stop the Preview beside it;
+ * a plant that died is not asked of its genus; the licence is named and linked; and the card beside the form says "from
+ * your log" where the finished one says "their".
  *
  * On 8e20cde1: 1 to 3 and 6 to 8 FAILED (/guides/write is not a page there and /growers/reports does not redirect; the
  * form at its old address had neither "I no longer have it", "What would you do differently?" nor the genus's question),
+ * 9 to 12 FAILED ("How is it now?" was not asked),
  * 4 FAILED (a plant with no photograph had no way to choose one), 5 FAILED (the log's lines were in from the start).
  */
+import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
@@ -23,6 +29,7 @@ const WRITE = '/guides/write?species=copiapoa-cinerea';
 
 async function place(page: Page, sel: string) {
   await page.locator(sel).selectOption('windowsill');
+  await page.locator('#r-now-alive').check();
   await page.locator('#r-hemi').getByRole('radio', { name: 'Northern' }).check();
 }
 async function opened(page: Page) {
@@ -103,8 +110,7 @@ test('r458b 5: nothing of the log goes in until "Use this", and it is said as th
   await useThis(page, 'water');
   card = await preview(page, 'Log Asker');
   await expect(card.locator('[data-row=water]')).toContainText('“When the pot is light.”');
-  await expect(card.locator('[data-row=water]')).toContainText('3 waterings, all between May and July');
-  await expect(card.locator('[data-row=water]')).toContainText('· from their log');
+  await expect(card.locator('[data-row=water]')).toContainText('3 waterings, all between May and July, from their log');
   await expect(card.locator('.rwho')).toContainText('partly from their log');
 });
 
@@ -118,7 +124,7 @@ test('r458b 6: a plant that died is asked what its grower would do differently, 
   await page.locator('#r-tips').fill('Water less in winter.');
   const card = await preview(page, 'Lost One');
   await expect(card.locator('.rtitle')).toHaveText('Copiapoa cinerea, died after 2 years on a windowsill');
-  await expect(card.locator('[data-row=tips]')).toContainText('What would you do differently?');
+  await expect(card.locator('[data-row=tips]')).toContainText('What they would do differently');
 });
 
 test('r458b 7: a plant passed on is neither alive nor lost', async ({ page }) => {
@@ -146,4 +152,77 @@ test('r458b 8: how many others of the genus: said on the genus\'s page, marked w
   await expect(page.locator('#genus-also a')).toHaveAttribute('href', '/guides/rabcdefghjkmn');
   await page.goto('/species/copiapoa-humilis'); await ready(page);
   await expect(page.locator('main')).not.toContainText('The grower says they grow');
+});
+
+test('r458b 9: how it is now is not chosen beforehand, and it is needed; the licence is named and linked @phone', async ({ page }) => {
+  await page.goto(WRITE); await ready(page);
+  await expect(page.locator('#r-needed')).toContainText('Your own experience with this plant, in your own words. Needed: where it grows, how it is now, your hemisphere, and a few words in any one box.');
+  await expect(page.locator('#r-photo .ask')).toHaveText('A photograph you took');
+  await expect(page.locator('#r-now input:checked')).toHaveCount(0);
+  await expect(page.locator('form p.foot')).toContainText('how it is now');
+  await expect(page.locator('form p.foot a[rel~=license]')).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
+  await page.locator('#m-setting').selectOption('windowsill');
+  await page.locator('#r-hemi').getByRole('radio', { name: 'Northern' }).check();
+  await page.locator('#r-words').fill('Slow and steady.');
+  await page.locator('#r-preview').click();
+  await expect(page.locator('#r-msg')).toHaveText('Say how it is now.');
+  await expect(page.locator('#r-msg')).toBeInViewport();
+  await expect(page.locator('#r-now-alive')).toBeFocused();
+  await page.locator('#r-now-alive').check();
+  await expect(page.locator('#r-msg')).toHaveCount(0);
+  await expect(await preview(page, 'Said So')).toContainText('Alive when written');
+});
+
+test('r458b 10: of several plants, how many are alive; two answers that contradict stop the Preview there', async ({ page }) => {
+  await page.goto(WRITE); await ready(page);
+  await place(page, '#m-setting');
+  await expect(page.locator('#r-alive')).toHaveCount(0);
+  await page.locator('#r-stood').fill('9');
+  await page.locator('#r-plants').fill('5');
+  await page.locator('#r-words').fill('Two went in the wet winter.');
+  const alive = page.locator('#r-alive'), msg = page.locator('#r-msg');
+  for (const [n, now, says] of [['6', 'alive', /^That is more alive than the 5 plants/], ['0', 'alive', /^You chose "Still growing", and give none alive/], ['3', 'lost', /^You chose "They died", and give 3 alive/]] as const) {
+    await page.locator(`#r-now-${now}`).check();
+    await alive.fill(n);
+    await page.locator('#r-preview').click();
+    await expect(msg).toHaveText(says);
+    await expect(alive).toBeFocused();
+  }
+  await page.locator('#r-now-alive').check();
+  await expect(msg).toHaveCount(0);
+  const card = await preview(page, 'Three Left');
+  await expect(card.locator('.rtitle')).toHaveText('Copiapoa cinerea, 9 years on a windowsill, 2 of 5 plants died');
+  await expect(card.locator('.chip')).toHaveText('3 of 5 alive when written');
+});
+
+test('r458b 11: of a plant that died the genus is not asked, and a number typed before is not sent', async ({ page }) => {
+  await page.goto(WRITE); await ready(page);
+  await place(page, '#m-setting');
+  await page.locator('#r-words').fill('It rotted.');
+  await page.locator('#r-genus').fill('12');
+  await page.locator('#r-now-lost').check();
+  await expect(page.locator('#r-genus')).toHaveCount(0);
+  await expect(await preview(page, 'No Genus')).toBeVisible();
+  const [copy] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save a copy instead' }).click()]);
+  const kept = JSON.parse(readFileSync(await copy.path(), 'utf8'));
+  expect(kept).toMatchObject({ kind: 'loss', words: 'It rotted.' });
+  expect(kept.genusOthers).toBeUndefined();
+});
+
+test('r458b 12: beside the form the card speaks to its writer, "from your log"; the finished one says "their"', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await opened(page);
+  await inject(page, [...plant('yl1', '2023-0460'), ...line('yl1a', 'yl1', '2026-05-02', 'water'), ...line('yl1b', 'yl1', '2026-07-02', 'water')], Date.now() - DAY, 'r458bbbbbbbbb003');
+  await page.goto('/plants/yl1/report'); await ready(page);
+  const side = page.locator('#r-side .rcard');
+  await expect(side).not.toContainText('Alive when written'); // not chosen yet, so not said
+  await place(page, '#r-setting');
+  await page.locator('#r-water-words').fill('When the pot is light.');
+  await useThis(page, 'water');
+  await expect(side.locator('.rwho')).toContainText('partly from your log');
+  await expect(side.locator('[data-row=water]')).toContainText('from your log');
+  await expect(side).not.toContainText('their log');
+  const card = await preview(page, 'Your Log');
+  await expect(card.locator('.rwho')).toContainText('partly from their log');
+  await expect(card).not.toContainText('your log');
 });

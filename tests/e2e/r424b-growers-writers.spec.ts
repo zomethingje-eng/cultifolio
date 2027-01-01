@@ -157,6 +157,7 @@ test('r424b 3: a writer is told once that a report is up, and until it is put aw
   await page.goto(`/guides/write?species=${SLUG}`); await ready(page); await opened(page);
   await page.locator('#m-setting').selectOption('outdoors');
   await page.locator('#r-words').fill('Sample words for a test of the news.');
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.getByRole('radio', { name: 'Northern' }).click();
   await page.locator('#r-preview').click();
   await page.locator('#g-name').fill('Sample Grower News');
@@ -242,6 +243,7 @@ test('r424b 5: how it has gone is asked first of the boxes, and a night typed as
   await page.goto('/guides/write?species=copiapoa-cinerea'); await ready(page);
   await expect(page.locator('label[class*=words]').first()).toContainText('How has it gone?'); // round 458
   await page.locator('#m-setting').selectOption('greenhouse');
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.locator('#r-hemi').getByRole('radio', { name: 'Northern' }).check();
   await page.locator('#r-words').fill('Dry from October.');
   await page.locator('#r-figures > summary').click();
@@ -252,5 +254,5 @@ test('r424b 5: how it has gone is asked first of the boxes, and a night typed as
   await page.locator('#g-name-go').click();
   const card = page.locator('#report-preview .rcard');
   await expect(card.locator('.rwords')).toHaveText('“Dry from October.”');
-  await expect(card).toContainText(/came through 6\s°[CF]/);
+  await expect(card).toContainText(/came through 6\s°[CF]/i);
 });

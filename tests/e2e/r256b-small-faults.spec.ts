@@ -150,7 +150,7 @@ test('r256b 6: the report form: the foot as sentences; the hemisphere before the
   const foot = page.locator('form p.foot');
   if (!(await page.getByRole('radio', { name: 'Northern' }).isChecked()) && !(await page.getByRole('radio', { name: 'Southern' }).isChecked())) {
     const t = (await foot.innerText()).trim();
-    expect(t).toMatch(/^Still to choose: where it grows, your hemisphere\. Open to reuse with credit\.$/);
+    expect(t).toMatch(/^Still to choose: where it grows, how it is now, your hemisphere\. Open to reuse with credit \(CC BY 4\.0\)\.$/);
   }
   const order = await page.evaluate(() => {
     const all = [...document.querySelectorAll('#r-winter-words, #r-hemi, #m-cold')].map((e) => e.id);
@@ -161,10 +161,15 @@ test('r256b 6: the report form: the foot as sentences; the hemisphere before the
     await page.evaluate(() => scrollTo(0, 0));
     await page.locator('#m-setting').selectOption('windowsill'); // where it grows is asked first (round 458)
     await page.locator('#r-preview').click();
+    await expect(page.locator('#r-msg')).toHaveText('Say how it is now.');
+    await expect(page.locator('#r-now')).toBeInViewport();
+    await page.locator('#r-now-alive').check();
+    await page.locator('#r-preview').click();
     await expect(page.locator('#r-msg')).toHaveText('Say which hemisphere you grow in.');
     await expect(page.locator('#r-hemi')).toBeInViewport();
   }
   await page.getByRole('radio', { name: 'Northern' }).click();
   await page.locator('#m-setting').selectOption('windowsill');
-  await expect(foot).toContainText('On a windowsill, northern hemisphere, from memory.');
+  await page.locator('#r-now-alive').check();
+  await expect(foot).toContainText('Windowsill, northern hemisphere, from memory. Open to reuse with credit (CC BY 4.0).');
 });

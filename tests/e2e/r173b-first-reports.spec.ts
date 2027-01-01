@@ -35,6 +35,7 @@ async function jpeg(p: Page): Promise<Buffer> {
   return Buffer.from(b64, 'base64');
 }
 async function toPreview(page: Page, name: string) {
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.getByRole('radio', { name: 'Northern' }).click().catch(() => { /* the hemisphere is known from a space's position */ });
   await page.locator('#r-preview').click();
   // The name sheet opens where this device has no name yet, the preview where it has one: wait for whichever comes.
@@ -80,6 +81,7 @@ test('r173b 2: the setting is read along the space\'s path, and asked where the 
   await expect(page.locator('#r-setting option:checked')).toHaveText('Greenhouse');
   await page.goto('/plants/s2/report'); await ready(page);
   await expect(page.locator('#r-setting option:checked')).toHaveText('Choose…');
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.getByRole('radio', { name: 'Northern' }).click();
   await page.locator('#r-preview').click();
   await expect(page.locator('#r-msg')).toContainText('Say where it grows');
@@ -93,10 +95,12 @@ test('r173b 3: a batch with nothing up has no growing report', async ({ page }) 
   await open(page);
   await inject(page, [['sowing', 'z1', 'no', 'S2026-009'], ['sowing', 'z1', 'taxonName', 'Copiapoa cinerea'], ['sowing', 'z1', 'method', 'seed'], ['sowing', 'z1', 'sown', '2026-10-01'], ['sowing', 'z1', 'count', 40], ['sowing', 'z1', 'status', 'active']], Date.now() - 86_400_000, 'r173bbbbbbbbb003');
   await page.goto('/propagation/z1/report'); await ready(page);
-  await expect(page.locator('#r-nothing-up')).toContainText('Nothing in this batch is logged as up yet');
-  await expect(page.locator('[data-chip=count]')).toHaveCount(0);
+  await expect(page.locator('#r-nothing-up')).toHaveCount(0); // round 458: said once it is said to be growing, which nothing says beforehand
+  await expect(page.locator('button[data-chip=count]')).toHaveCount(0); // no count to put in; "how many" leads to where to log it
   await page.locator('#r-setting').selectOption('windowsill');
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.getByRole('radio', { name: 'Northern' }).click();
+  await expect(page.locator('#r-nothing-up')).toContainText('Nothing in this batch is logged as up yet');
   await page.locator('#r-preview').click();
   await expect(page.locator('#r-msg')).toContainText('Nothing in this batch is logged as up yet');
 });

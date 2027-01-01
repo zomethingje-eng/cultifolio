@@ -9,11 +9,12 @@
    * grower's words are text, never run and never made into a link.
    */
   import type { Report } from './report';
-  import { aboutFacts, cardTitle, factsSaid, FROM_LOG, logSaid, quoted, genusWords, guideRows, plantsWords, stateTag, basisChip, cutWords, wordParts, evidenceBeside, MON, wateringMonths, wateringsWords, wateringsSpan } from './card';
+  import { genusOf } from '$core/names';
+  import { aboutFacts, cardTitle, factsSaid, FROM_LOG, logSaid, quoted, guideRows, plantsWords, stateTag, basisChip, cutWords, wordParts, evidenceBeside, MON, wateringMonths, wateringsWords, wateringsSpan } from './card';
   import Helpful from './Helpful.svelte';
   import { utcDay } from './card';
 
-  let { report, grower, photo = null, posted, updated = null, rid, temp, full = false, why = null, own = null, headingLevel = 3, link = true, helpful = null, tally = null }: {
+  let { report, grower, photo = null, posted, updated = null, rid, temp, full = false, why = null, own = null, headingLevel = 3, link = true, writing = false, helpful = null, tally = null }: {
     report: Report & { writtenAs?: string };
     grower: { id: string; name: string; reports: number; recognised: string | null };
     photo?: string | null;
@@ -29,21 +30,23 @@
     headingLevel?: 2 | 3;
     /** False in the preview, before there is a guide's page to read. */
     link?: boolean;
+    /** Beside the form that fills it: the card speaks to its writer there, "from your log" (Design's reply 42). */
+    writing?: boolean;
     /** Round 149: the grower's Helpful marks in all, a plain count beside their name (shown above zero); never a title. */
     tally?: { total: number; readers: number } | null;
     /** The Helpful count, with the button; null where there is no guide to mark yet (the preview). */
     helpful?: number | null;
   } = $props();
 
+  const whose = (s: string) => (writing ? s.replace(/\btheir (own )?log\b/gi, (x) => x.replace(/their/i, 'your')) : s);
   const t = $derived(cardTitle(report));
   const about = $derived(aboutFacts(report));
   const cut = (x: string) => (full ? x : cutWords(x).text);
   const rows = $derived(guideRows(report, temp));
   const words = $derived(wordParts(report).map((p) => ({ ask: p.ask, text: cut(p.text) })));
-  const share = $derived(report.medium ? (report.medium.pct ?? { all: 100, most: 80, half: 50, some: 25, none: 0 }[report.medium.step] ?? 0) : null);
   const day = (iso: string) => utcDay(iso);
   // Round 187 (65.2): the zone or class is the grower's statement of their site, said as theirs.
-  const where = $derived([plantsWords(report), report.hemisphere ? `${report.hemisphere}ern hemisphere` : '', report.climate?.usda ? `their zone ${report.climate.usda}` : '', report.climate?.koppen ? `their climate ${report.climate.koppen} (Köppen)` : '', basisChip(report).toLowerCase()].filter(Boolean).join(' · '));
+  const where = $derived([plantsWords(report), report.hemisphere ? `${report.hemisphere}ern hemisphere` : '', report.climate?.usda ? `their zone ${report.climate.usda}` : '', report.climate?.koppen ? `their climate ${report.climate.koppen} (Köppen)` : '', whose(basisChip(report).toLowerCase())].filter(Boolean).join(' · '));
   /** Round 431: the months the log covers alone, each named by its three letters while there is room for them. */
   const wm = $derived(wateringMonths(report));
   const evidence = $derived(evidenceBeside(report));
@@ -57,17 +60,17 @@
     {#if own}<p class="ownnote small" role="status"><b>Only you can see this.</b> {own}</p>{/if}
     <div class="rtop">
       <span class="pill" class:a={report.kind !== 'loss'} class:b={report.kind === 'loss'}>Guide</span>
-      <span class="chip" class:lost={report.status.state === 'lost'}>{stateTag(report)}</span>
+      {#if stateTag(report)}<span class="chip" class:lost={report.status.state === 'lost'}>{stateTag(report)}</span>{/if}
     </div>
     <svelte:element this={`h${headingLevel}`} class="rtitle" id="report-{rid}-h"><i>{t.name}</i>{t.rest ? `, ${t.rest}` : ''}</svelte:element>
     {#if report.writtenAs}<p class="small muted">Written as <i>{report.writtenAs}</i>.</p>{/if}
     <p class="rwho small">{#if link}<a href="/growers/{grower.id}">{grower.name}</a>{:else}<b>{grower.name}</b>{/if} <span class="faint">{grower.reports} guide{grower.reports === 1 ? '' : 's'}</span>{#if tally && tally.total > 0}<span class="faint gtally">{' '}· marked helpful {tally.total.toLocaleString('en-GB')} time{tally.total === 1 ? '' : 's'}</span>{/if}{#if grower.recognised}{#if link}<a class="recog" href="/growers/{grower.id}#recognised" title="Marked by the editor on {grower.recognised}: a grower the editor knows. Not a count, and no judgment of what a guide says">Known to the editor</a>{:else}<span class="recog" title="Marked by the editor on {grower.recognised}: a grower the editor knows. Not a count, and no judgment of what a guide says">Known to the editor</span>{/if}{/if} · {where} · <span title="The day in UTC">{day(updated ?? posted)}</span>{#if updated && !full}{' '}(updated){/if}</p>
-    {#if report.genusOthers}<p class="small muted" id="report-{rid}-genus">{genusWords(report)}</p>{/if}
+    {#if report.genusOthers}<p class="small muted" id="report-{rid}-genus">Written about <i>{report.species.name}</i>. The grower says they grow {report.genusOthers.toLocaleString('en-GB')} other species of <i>{genusOf(report.species.name)}</i> the same way.</p>{/if}
     {#each words as w}{#if w.ask}<p class="small rask"><b>{w.ask}</b></p>{/if}<p class="rwords" class:full>{quoted(w.text)}</p>{/each}
     {#if rows.length}
       <dl class="rrows" id="report-{rid}-rows">
         {#each rows as x (x.k)}
-          <div data-row={x.k}><dt>{x.label}</dt><dd>{#if x.text}<p class="rtext">{quoted(cut(x.text))}</p>{/if}{#if x.facts.length}<p class="rgot">{#if x.k === 'mix' && share != null}<span class="mbar" role="img" aria-label="{share}% mineral"><i style="width: {share}%"></i></span> {/if}{factsSaid(x.facts)}</p>{/if}{#if x.log.length}<p class="rgot" data-from="log">{logSaid(x.log)}</p>{/if}</dd></div>
+          <div data-row={x.k}><dt>{x.label}</dt><dd>{#if x.text}<p class="rtext">{quoted(cut(x.text))}</p>{/if}{#if x.facts.length}<p class="rgot">{factsSaid(x.facts)}</p>{/if}{#if logSaid(x)}<p class="rgot" data-from={x.log.length ? 'log' : 'set'}>{whose(logSaid(x))}</p>{/if}</dd></div>
         {/each}
       </dl>
     {/if}
@@ -80,8 +83,8 @@
         <span class="faint">{report.waterings.byMonth.reduce((a, b) => a + b, 0).toLocaleString('en-GB')} in all, {span?.span}{span?.none}</span>
       </div>
     {/if}
-    {#if evidence}<p class="revid small" id="report-{rid}-evidence"><b>{FROM_LOG[0].toUpperCase()}{FROM_LOG.slice(1)}:</b> {evidence}</p>{/if}
-    {#if about.length}<p class="rfacts small">{factsSaid(about)}</p>{/if}
+    {#if evidence}<p class="revid small" id="report-{rid}-evidence"><b>{whose(factsSaid([FROM_LOG]))}:</b> {evidence}</p>{/if}
+    {#if about.length}<p class="rfacts small">{whose(factsSaid(about))}</p>{/if}
     {#if why}<p class="faint small rwhy">{why}</p>{/if}
     {#if helpful != null || (!full && link)}<p class="small rmore">{#if helpful != null}<Helpful {rid} count={helpful} growerId={grower.id} />{/if}{#if !full && link}<a href="/guides/{rid}" class="hit">Read the whole guide ›</a>{/if}</p>{/if}
   </div>
@@ -120,8 +123,6 @@
   .rtext { white-space: pre-wrap; overflow-wrap: anywhere; }
   .rgot { color: var(--ink2); overflow-wrap: anywhere; }
   @container (min-width: 460px) { .rrows > div { grid-template-columns: 8rem 1fr; } }
-  .mbar { display: inline-block; vertical-align: middle; margin-right: 4px; width: 72px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--warm) 38%, var(--sunk)); overflow: hidden; }
-  .mbar i { display: block; height: 100%; background: var(--ink3); }
   .rmore { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
   .rwords { white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid var(--rule); padding-left: 10px; }
   .ownnote { background: var(--warm-soft); color: var(--warm-ink); border-radius: var(--r-sm); padding: 8px 10px; }

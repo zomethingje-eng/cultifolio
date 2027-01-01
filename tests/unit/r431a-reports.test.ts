@@ -64,15 +64,15 @@ describe('r431a 2: the waterings of the months the log covers', () => {
   it('several, in the order they came, the rest said once; a month of the log with none is none', () => {
     const x = rec([ev('2026-10-02', 'repot'), ev('2026-11-03'), ev('2026-11-20'), ev('2026-12-10')]);
     expect(checkReport(x).ok).toBe(true);
-    expect(wateringsWords(x)).toBe('waterings by month, in a log from Oct 2026 to Dec 2026: Oct 0, Nov 2, Dec 1; no log for the other months');
+    expect(wateringsWords(x)).toBe('waterings by month, in a log from Oct 2026 to Dec 2026: Oct 0, Nov 2, Dec 1; none logged in the other months');
     const t = reportText({ ...x, words: 'Dry.' }, { name: 'A', posted: '2026-12-26T10:00:00Z', url: 'https://x/', temp });
-    expect(t).toContain('Oct 0, Nov 2, Dec 1; no log for the other months');
+    expect(t).toContain('Oct 0, Nov 2, Dec 1; none logged in the other months');
     expect(t).not.toContain('Jan 0');
     expect(wateringMonths(rec([ev('2025-11-03'), ev('2026-02-20')])).map((y) => y.m)).toEqual([10, 11, 0, 1]); // over a year's end
   });
-  it("with the log's counts left out its reach is not known, so the other months are not said to have no log", () => {
+  it("with the log's counts left out its reach is not known, so it is not named; the months are said as any other's (round 458)", () => {
     const { evidence: _e, ...x } = rec([ev('2026-11-03'), ev('2026-12-10')]);
-    expect(wateringsWords(x as Report)).toBe('waterings by month, Nov 2026 to Dec 2026: Nov 1, Dec 1; no log shown for the other months');
+    expect(wateringsWords(x as Report)).toBe('waterings by month, Nov 2026 to Dec 2026: Nov 1, Dec 1; none logged in the other months');
   });
   it('a whole year reads as it did', () => {
     expect(wateringsWords(rec([ev('2025-01-03'), ev('2026-12-10')]))).toBe('waterings by month, Jan 2025 to Dec 2026: Jan 1, Feb 0, Mar 0, Apr 0, May 0, Jun 0, Jul 0, Aug 0, Sep 0, Oct 0, Nov 0, Dec 1');

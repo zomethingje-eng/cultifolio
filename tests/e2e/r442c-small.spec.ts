@@ -79,6 +79,7 @@ test('r442c 3: a correction goes once the entry is put right', async ({ page }) 
   await inject(page, plant('m1', '2026-0443'), Date.now() - 60 * DAY, 'r442cccccccccc01');
   await page.goto('/plants/m1/report'); await ready(page);
   await page.locator('#r-setting').selectOption('greenhouse');
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.locator('#r-hemi input[value=north]').check();
   await page.locator('#r-preview').click();
   await expect(page.locator('#r-msg')).toContainText('Write in one of the boxes');

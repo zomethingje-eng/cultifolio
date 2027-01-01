@@ -30,7 +30,7 @@ test('r198b 1: More, the footer and the about pages\' row, one list @phone', asy
   expect((await page.locator('#menu details[open] > a').allInnerTexts()).map((s) => s.trim())).toEqual(['About Cultifolio', 'How it is made', 'The data', 'Privacy', 'All about pages', 'Glossary', 'Source']);
   await page.keyboard.press('Escape');
   const foot = (await page.locator('footer .links1 a').allInnerTexts()).map((s) => s.trim());
-  const want = ['Growers', 'Guides', ...ABOUT_PAGES.flatMap((a) => (a.id === 'changes' ? [a.label, 'Feed'] : [a.label])), 'Glossary', 'Compare species']; // round 271: the repository is the licence line's "Source code"
+  const want = ['Growers', "Growers' guides", ...ABOUT_PAGES.flatMap((a) => (a.id === 'changes' ? [a.label, 'Feed'] : [a.label])), 'Glossary', 'Compare species']; // round 271: the repository is the licence line's "Source code"
   expect(foot).toEqual(want);
   await expect(page.locator('#about-pages a')).toHaveText(ABOUT_PAGES.map((a) => a.label));
   await expect(page.locator('footer p.made')).toContainText(SITE_SHORT);

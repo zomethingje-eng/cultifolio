@@ -79,7 +79,7 @@ export interface Report {
   /** Round 411: from memory, and its month, pot and space are those of the plant's or batch's own entry in the app. */
   entry?: true;
   count?: { alive?: number; lost?: number; of?: number };
-  /** Round 458: how many plants it speaks of, as its grower says; a batch's are its `count`. */
+  /** Round 458: how many plants it speaks of, as its grower says; a batch's are its `count`. Of several plants some of which died, `count` says how many (the reviewer's reply 155). */
   plants?: number;
   /** Round 187: `lostMonth`, the month a loss happened, YYYY-MM. Round 458: 'gone', no longer theirs: neither alive nor lost. */
   status: { state: 'alive' | 'lost' | 'gone'; ageMonths?: number; lostMonth?: string };
@@ -206,6 +206,12 @@ export function checkReport(doc: unknown): { ok: true; report: Report } | { ok: 
   for (const k of FORMAT_5) if (k in d && (d.format as number) < 5) return bad(k, `${k} is format 5's`);
   for (const k of FORMAT_6) if (k in d && (d.format as number) < 6) return bad(k, `${k} is format 6's`);
   if ('plants' in d && !isInt(d.plants, 1, LIMITS.plants)) return bad('plants', 'how many plants is a whole number from 1');
+  // The reviewer's reply 155: of several plants, how many are alive; where all died it is a loss, and nothing is counted.
+  if ('count' in d && 'plants' in d) {
+    const n = d.count as { alive?: number; lost?: number; of?: number };
+    if ((d.status as { state: string }).state !== 'alive' || !n.alive || n.of !== d.plants || n.alive + (n.lost ?? 0) !== n.of) return bad('count', 'of several plants still growing, how many are alive and how many died, adding up to how many there are');
+  }
+  if ('genusOthers' in d && d.kind === 'loss') return bad('genusOthers', 'a plant that died is no way to grow the rest of its genus');
   if ('genusOthers' in d && !isInt(d.genusOthers, 1, 2000)) return bad('genusOthers', 'how many other species is a whole number from 1, or left out');
   if ('entry' in d && (d.entry !== true || d.basis !== 'memory')) return bad('entry', 'true, on a guide from memory, or left out');
   if ('asked' in d && (d.asked !== 'how' || !('words' in d))) return bad('asked', "'how', with the words it asked for, or left out");

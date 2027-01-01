@@ -68,6 +68,7 @@ test('r191b 1: /growers says how to write one; My reports with no key says why',
 test('r191b 2: a report from memory is listed on My reports and changed from there', chromiumOnly(POSTS_WHY), async ({ page }) => {
   await open(page);
   await page.goto('/guides/write?species=hesperocyparis-lusitanica'); await ready(page); // not Copiapoa, whose reports r161a clears
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.getByRole('radio', { name: 'Northern' }).click();
   await page.locator('#m-setting').selectOption('greenhouse');
   await page.locator('#r-words').fill('Grew it for six years in a cold house, from memory.');

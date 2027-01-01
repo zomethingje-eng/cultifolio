@@ -28,7 +28,8 @@
   import { onMount } from 'svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import { desk, deskPassphrase, keepDeskPassphrase } from '$lib/growers/client';
-  import { aboutFacts, cardTitle, factsSaid, genusWords, guideRows, logSaid, plantsWords, stateChip, wordParts, utcDay, basisChip, evidenceLine } from '$lib/growers/card';
+  import { genusOf } from '$core/names';
+  import { aboutFacts, cardTitle, factsSaid, guideRows, logSaid, plantsWords, stateChip, wordParts, utcDay, basisChip, evidenceLine } from '$lib/growers/card';
   import { TRUST_OFFER_AFTER } from '$lib/growers/limits';
   import { tick } from 'svelte';
   import { units } from '$lib/ui/units.svelte';
@@ -210,7 +211,7 @@
   {#snippet reading(r: Report)}
     {#if aboutFacts(r).length}<p class="small muted">{factsSaid(aboutFacts(r))}</p>{/if}
     {#each wordParts(r) as p}{#if p.ask}<p class="small muted">{p.ask}:</p>{/if}<p class="dwords">{p.text}</p>{/each}
-    {#each guideRows(r, t) as x (x.k)}<p class="small muted">{x.label}{x.facts.length ? `: ${factsSaid(x.facts)}` : ''}{x.log.length ? `: ${logSaid(x.log)}` : ''}</p>{#if x.text}<p class="dwords">{x.text}</p>{/if}{/each}
+    {#each guideRows(r, t) as x (x.k)}<p class="small muted">{x.label}{x.facts.length ? `: ${factsSaid(x.facts)}` : ''}{logSaid(x) ? `: ${logSaid(x)}` : ''}</p>{#if x.text}<p class="dwords">{x.text}</p>{/if}{/each}
   {/snippet}
 
   {#snippet card(row: Row, flagged: boolean, i: number)}
@@ -229,7 +230,7 @@
         {#if row.grower?.sameName}<p class="small bad">This name reads as another accepted grower's.</p>{/if}
         {#if row.grower?.guideName}<p class="small bad">This name reads as a guide's author.</p>{/if}
         {@render reading(r)}
-        {#if r.genusOthers}<p class="small muted">{genusWords(r)}</p>{/if}
+        {#if r.genusOthers}<p class="small muted">Written about <i>{r.species.name}</i>. The grower says they grow {r.genusOthers.toLocaleString('en-GB')} other species of <i>{genusOf(r.species.name)}</i> the same way.</p>{/if}
         {#if r.photo?.caption}<p class="small muted">Photograph: {r.photo.caption}</p>{/if}
         {#if row.was?.report}{@const w = row.was.report}
           <div class="dwas"><p class="small"><b>Before the change</b> of {row.updated ? utcDay(row.updated) : ''}, as posted on {utcDay(row.was.at)}:</p>

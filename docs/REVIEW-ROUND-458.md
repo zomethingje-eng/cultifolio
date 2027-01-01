@@ -1,16 +1,17 @@
 # Round 458
 
-**One thing, a guide.** The owner, 31 December 2026: a grower's report and a guide become one thing, a guide: one grower's experience of growing one species, signed and dated, with their tips. Built on round 456's code (02f96684), on Design's reply 41 and the reviewer's reply 153. A plant's own dated lines are its log.
+**One thing, a guide.** The owner, 31 December 2026: a grower's report and a guide become one thing, a guide: one grower's experience of growing one species, signed and dated, with their tips. Built on round 456's code (02f96684), on Design's replies 41 and 42 and the reviewer's replies 153 and 155. A plant's own dated lines are its log.
 
 **What changed.**
 1. The section, the lists and the menu say "Growers' guides". "Report" keeps its word only for a report of a problem, of a post that breaks the terms, and of a crash. Past rounds' entries in Changes are left as written.
 2. Addresses: /guides is the one list, the longer guides the editor adds with the ones growers post; /guides/<id> is one guide; /guides/write is the way in from memory. The three old addresses under /growers lead there for good (301), their query kept. A plant's and a batch's own form keep their private addresses.
-3. The form, in one order: where it grows; how long it has stood there and how many plants; how they are now (alive, died, "I no longer have it"); the hemisphere; how it has gone; light, water and winter as one block; mix and pot (closed); what went wrong; tips; a photograph; more (closed); how many others of the genus are grown the same way.
-4. From a plant with a log nothing goes in by itself. Each question the log can answer says what it holds, with "Use this". On a computer the grower's notes and the guide so far stand beside the form.
-5. The card: the plant and where, how it has gone, then a row each for light, water, winter, mix and pot, feeding, flowering, what went wrong and tips. An empty row is left out, and what came of the log says so.
-6. A plant that died: the heading says it first, a list says how many of its guides are of one, and the last box asks "What would you do differently?"
-7. The genus: a number, shown on the genus's page as written about its own species, and on no other species' page. No figure counts it.
-8. Dry months set in the app are said as planned: "Planned dry December to February; watered once in December."
+3. The form, in one order: where it grows; how long it has stood there and how many plants; how they are now (alive, died, "I no longer have it"), with nothing chosen beforehand and an answer needed; of more than one, how many are alive; the hemisphere; how it has gone; light, water and winter as one block; mix and pot (closed); what went wrong; tips; a photograph; more (closed); how many others of the genus are grown the same way.
+4. From a plant with a log nothing goes in by itself. Each question the log can answer says what it holds, with "Use this", and what it says of a plant that died is offered the same way. On a computer the grower's notes and the guide so far stand beside the form.
+5. The card: the plant and where, how it has gone, then a row each for light, water, winter, mix and pot, feeding, flowering, what went wrong and tips. An empty row is left out, and what came of the log says so. What the grower only set in the app, a space's light and its coldest setting and the dry months planned, is not said to be from the log. The mix is in words, with no bar beside them.
+6. A plant that died: the heading says it first, a list says how many of its guides are of one, and the last box asks "What would you do differently?" Only a guide where every plant died counts as one of a plant that died; where some did, its heading says "2 of 5 plants died".
+7. The genus: a number, not asked of a plant that died, shown on the genus's page as written about its own species, and on no other species' page. No figure counts it.
+8. The form opens with "Your own experience with this plant, in your own words.", and the licence is named and linked at its foot and in the preview.
+9. Dry months set in the app are said as planned: "Planned dry December to February; watered once in December."
 
 **Four faults, found while reading the old form, mended.**
 - A plant put in another setting by hand kept the first space's light, cold and dry months.

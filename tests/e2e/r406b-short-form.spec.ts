@@ -30,6 +30,7 @@ const fold = (page: Page) => page.locator('#r-figures');
 async function start(page: Page) {
   await page.goto(WRITE); await ready(page);
   await page.locator('#m-setting').selectOption('windowsill');
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.locator('#r-hemi').getByRole('radio', { name: 'Northern' }).check();
 }
 async function toCard(page: Page) {

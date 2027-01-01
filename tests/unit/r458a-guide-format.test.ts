@@ -11,6 +11,9 @@
  * 7. The card's rows stand in one order, an empty one left out; what came of the log is never set as the grower's words.
  * 8. The reviewer's reply 153: a loss is in the heading, counted over a list, and its last box asks what they would do
  *    differently; the genus is a number; a guide of both says "partly from their log".
+ * 9. The reviewer's reply 155: "from their log" stands by what the log holds and not by what the grower only set; of several plants
+ *    some of which died the heading says how many and the count of losses leaves them out; two counts that do not add up, and a
+ *    genus beside a loss, are refused; "none logged in the other months".
  *
  * On 8e20cde1 (its growers' code put beside this file): all 9 FAILED (format 6, `winterWords`, 'gone' and `gotMonths` refused; the greenhouse's 5 °C, dry months and 14 h
  * carried to a windowsill; "kept dry Dec Jan Feb" alone; "first flowered at 5 months" of a bought plant; no `guideRows`).
@@ -76,6 +79,9 @@ describe('r458a: a guide, format 6', () => {
     expect(bought.flowered).toMatchObject({ gotMonths: 5 });
     expect(bought.flowered!.ageMonths).toBeUndefined();
     expect(card.flowerFacts(bought)[0]).toBe('first flowered 5 months after they got it');
+    expect(card.flowerFacts(r({ flowered: { months: [5, 6], years: 1 } }))).toEqual(['flowered in May and June, in 1 year']);
+    expect(card.flowerFacts(r({ flowered: { months: [4, 5, 6], years: 2 } }))).toEqual(['flowered in April, May and June, in 2 years']);
+    expect(card.flowerFacts(r({ flowered: { months: [3] } }))).toEqual(['flowered in March']);
     const sown = rec({ sownOn: '2020-06-10' });
     expect(sown.flowered).toMatchObject({ ageMonths: 48 });
     expect(card.flowerFacts(sown)[0]).toBe('first flowered at 4 years');
@@ -108,7 +114,7 @@ describe('r458a: a guide, format 6', () => {
     const rows = card.guideRows(g, t);
     expect(rows.map((x) => x.label)).toEqual(['Light', 'Water', 'Winter', 'Mix and pot', 'Feeding', 'Flowering', 'What went wrong', 'Tips']);
     expect(rows[1]).toMatchObject({ text: 'Weekly.', log: ['11 waterings, all between April and September'] });
-    expect(card.logSaid(rows[1].log)).toBe('11 waterings, all between April and September · from their log');
+    expect(card.logSaid(rows[1])).toBe('11 waterings, all between April and September, from their log');
     expect(card.guideRows(r({ words: 'Slow.', waterWords: 'Weekly.' }), t).map((x) => x.label)).toEqual(['Water']);
     expect(card.wordParts(g)).toEqual([{ ask: null, text: 'Slow.' }]);
     expect(card.cardTitle(r({ stoodMonths: 108 }))).toEqual({ name: species.name, rest: '9 years on a windowsill' });
@@ -123,7 +129,7 @@ describe('r458a: a guide, format 6', () => {
     expect(rest(lost({ stoodMonths: 24 }, 36))).toBe('died after 3 years, 2 years on a windowsill');
     expect(rest(lost())).toBe('died, on a windowsill');
     expect(rest(r({ status: { state: 'gone' } }))).toBe('on a windowsill');
-    expect(card.guideRows(lost({ tips: 'Less water.' }), t).map((x) => x.label)).toEqual(['What would you do differently?']);
+    expect(card.guideRows(lost({ tips: 'Less water.' }), t).map((x) => x.label)).toEqual(['What they would do differently']);
     const said = (rs: Report[]) => card.guidesCounted(rs.length, card.lostAmong(rs));
     expect(said([r(), r(), r(), r(), r(), lost()])).toBe("6 growers' guides, 1 of a plant that died");
     expect(said([lost(), lost(), r({ status: { state: 'gone' } })])).toBe("3 growers' guides, 2 of plants that died");
@@ -135,6 +141,29 @@ describe('r458a: a guide, format 6', () => {
     expect(card.basisChip(r({ ...logged, waterWords: 'Weekly.' }))).toBe('Partly from their log');
     expect(card.basisChip(r({ waterWords: 'Weekly.' }))).toBe('From memory');
     expect(card.dryWords(r({ dryMonths: [12, 1, 2] }))).toBe('kept dry December to February');
+  });
+
+  it('9: what is only set is not said to be from the log; some dead is not a loss', () => {
+    const g = { ...rec({ setting: 'greenhouse' }), waterings: { byMonth: [0, 0, 0, 2, 2, 2, 1, 1, 1, 0, 0, 0], from: '2025-04', to: '2026-09' } } as Report;
+    const row = (k: string) => card.logSaid(card.guideRows(g, t).find((x) => x.k === k)!);
+    expect(row('water')).toBe('9 waterings, all between April and September, from their log · planned dry December to February');
+    expect(row('winter')).toBe('The space is set as no colder than 5 °C');
+    const night = card.guideRows({ ...g, cold: { floorC: 5, cameThrough: { lowC: 2 } } }, t).find((x) => x.k === 'winter')!;
+    expect(card.logSaid(night)).toBe('Came through 2 °C, from their log · the space is set as no colder than 5 °C');
+    expect(row('light')).not.toContain('log');
+    const part = card.wateringsWords(r({ basis: 'record', waterings: { byMonth: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1], from: '2026-11', to: '2026-12' } }));
+    expect(part).toContain('; none logged in the other months');
+    const some = r({ plants: 5, count: { alive: 3, lost: 2, of: 5 }, stoodMonths: 108, words: 'x' });
+    expect(checkReport(some).ok).toBe(true);
+    expect(card.shareTitle(some)).toBe('Copiapoa cinerea, 9 years on a windowsill, 2 of 5 plants died');
+    expect(card.stateChip(some)).toBe('3 of 5 alive when written');
+    expect(card.stateChip(r({ plants: 5, count: { alive: 5, of: 5 } }))).toBe('All 5 alive when written');
+    const dead = r({ kind: 'loss', status: { state: 'lost' }, plants: 5, words: 'x' });
+    expect(card.stateTag(dead)).toBe('They died');
+    const half = r({ kind: 'loss', subject: 'batch', status: { state: 'lost' }, count: { lost: 4, of: 10 } }), whole = { ...half, count: { lost: 10, of: 10 } };
+    expect(card.lostAmong([some, dead, half, whole])).toEqual({ plants: 1, batches: 1 });
+    for (const bad of [{ ...some, count: { alive: 3, lost: 1, of: 5 } }, { ...some, count: { alive: 6, of: 6 } }, { ...dead, count: { alive: 3, lost: 2, of: 5 } }]) expect(checkReport(bad)).toMatchObject({ ok: false, field: 'count' });
+    expect(checkReport({ ...dead, genusOthers: 4 })).toMatchObject({ ok: false, field: 'genusOthers' });
   });
 
   it('what is not put in from the log is not in the guide, and a guide of none of it is from memory', () => {

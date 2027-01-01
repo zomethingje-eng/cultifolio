@@ -56,7 +56,13 @@ test('r143b 2: after a death the offer is made once; Not now is remembered', asy
   expect(Math.abs(w!.width - n!.width)).toBeLessThan(2); // "Not now" as large as the offer
   await page.locator('#loss-write').click();
   await expect(page).toHaveURL(/\/plants\/x1\/report\?kind=loss/);
-  await expect(page.locator('#loss-recorded')).toContainText('Recorded: died 2026-11-20, rot.');
+  await expect(page.locator('#loss-recorded')).toContainText('In your log: died 2026-11-20, rot.');
+  // Round 458 (the reviewer's reply 155): what the log says of how it is now is offered, never filled in unasked.
+  for (const k of ['alive', 'lost', 'gone']) await expect(page.locator(`#r-now-${k}`)).not.toBeChecked();
+  await expect(page.locator('#r-now-log')).toContainText('Your log says it died on 2026-11-20.');
+  await page.locator('[data-chip=now]').click();
+  await expect(page.locator('#r-now-lost')).toBeChecked();
+  await expect(page.locator('#m-lost')).toHaveValue('2026-11');
   await expect(page.locator('#r-words-note')).toContainText('Your log says it died of rot.');
   await page.locator('[data-chip=died]').click(); // round 458: put in by the grower, not by itself
   await expect(page.getByRole('button', { name: 'Rot', exact: true })).toHaveAttribute('aria-pressed', 'true'); // the death line's cause, exactly a cause

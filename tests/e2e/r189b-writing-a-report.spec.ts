@@ -68,7 +68,7 @@ test('r189b 2: a loss from memory, said as from memory; the terms linked; the fi
   await page.goto('/guides/write?species=copiapoa-cinerea'); await ready(page);
   await expect(page.locator('#m-setting')).toHaveValue('');
   await page.locator('#r-preview').click();
-  await expect(page.locator('#r-msg')).toContainText(/hemisphere|Say where it grew/);
+  await expect(page.locator('#r-msg')).toContainText(/^Say where it grows/);
   await page.locator('#r-hemi').getByRole('radio', { name: 'Southern' }).check();
   await page.locator('#r-hemi').getByRole('radio', { name: 'Northern' }).check(); // a wrong tap undone
   await page.locator('#m-setting').selectOption('greenhouse');
@@ -113,6 +113,7 @@ test('r189b 3: a death recorded brings the loss offer into view, and its note in
   expect(box!.y - (notice!.y + notice!.height)).toBeLessThan(40);
   await expect(page.locator('#report-none')).toHaveCount(0); // not asked twice
   await page.locator('#loss-write').click();
+  await page.locator('[data-chip=now]').click(); // round 458: how it is now is offered from the log, not filled in
   await expect(page.locator('#r-words-note')).toContainText('Your log says it died of rot. “Soft at the base after a cold wet week.”');
   await expect(page.locator('#r-wrong')).toHaveValue(''); // round 458: nothing goes in from the log unasked for
   await page.locator('[data-chip=died]').click();

@@ -46,7 +46,7 @@ const FIXED = ['/about/corrections', '/about/data', '/about/formats', '/about/ho
   '/species/copiapoa-cinerea']; // round 388: its trail comes with the page's data; before, 1 to 3 FAILED on it (no trail at the first frame) and 4 at 1280 (the search field, 0.002)
 /** The held pages, and what their trail says at rest. */
 const HELD: Array<[string, RegExp]> = [
-  ['/plants/p1', /2026-0001 · Copiapoa cinerea/], ['/plants/p1/report', /Report/], ['/propagation/s1', /S2026-001 · Copiapoa cinerea/],
+  ['/plants/p1', /2026-0001 · Copiapoa cinerea/], ['/plants/p1/report', /Write a guide/], ['/propagation/s1', /S2026-001 · Copiapoa cinerea/],
   ['/places/ws', /Kitchen sill/], ['/plants/round?space=ws', /Kitchen sill.*Photo round/],
 ];
 

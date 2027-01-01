@@ -47,7 +47,7 @@ test('r417b 2: a plant\'s page, its editing form and its report', async ({ page 
   const at = new URL(page.url()).pathname;
   expect((await look(page)).long).toEqual([]);
   await page.goto(`${at}/report`); await ready(page);
-  await expect(page.getByText('Which hemisphere do you grow in?').first()).toBeVisible();
+  await expect(page.getByText('Which hemisphere?').first()).toBeVisible();
   expect((await look(page)).long).toEqual([]);
 });
 

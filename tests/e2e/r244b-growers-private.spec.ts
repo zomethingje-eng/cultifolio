@@ -36,6 +36,7 @@ async function postFromMemory(page: Page, words: string) {
   await page.goto('/guides/write?species=hesperocyparis-lusitanica'); await ready(page);
   await expect(page.locator('#r-draft-back')).toHaveCount(0);
   await expect(page.locator('#r-words')).toHaveValue('');
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.getByRole('radio', { name: 'Northern' }).click();
   await page.locator('#m-setting').selectOption('greenhouse');
   await page.locator('#r-words').fill(words);

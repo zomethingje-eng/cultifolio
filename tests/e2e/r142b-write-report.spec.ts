@@ -47,6 +47,7 @@ test('r142b 1: a report from a plant\'s record: chips, the first-time sheet, the
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: 'test-results/r142b-form.png', fullPage: true });
   await page.setViewportSize({ width: 1280, height: 720 });
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.getByRole('radio', { name: 'Northern' }).click(); // no site set: the hemisphere is asked once
   await page.locator('#r-preview').click();
   // The first time: the name signed with, once.
@@ -87,6 +88,7 @@ test('r142b 2: a report from memory: the chips by hand, and nothing written to a
   await page.locator('#m-raised').selectOption('seed');
   await page.locator('#m-since').fill('2024-12');
   await page.locator('#r-words').fill('Grew it two years on a sunny sill, deep pot, gritty mix.');
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.getByRole('radio', { name: 'Northern' }).click();
   await page.locator('#r-preview').click();
   await page.locator('#g-name').fill('Memory Writer');

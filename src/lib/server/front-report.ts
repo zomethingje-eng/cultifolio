@@ -71,7 +71,7 @@ export function frontCard(c: Card, temp: (c: number) => string): FrontCard {
     // As the cards say it (ReportCard's line of where): the zone or class is the grower's statement of their site.
     where: [plantsWords(r), `${r.hemisphere}ern hemisphere`, r.climate?.usda ? `their zone ${r.climate.usda}` : '', r.climate?.koppen ? `their climate ${r.climate.koppen} (Köppen)` : '', basisChip(r).toLowerCase()].filter(Boolean).join(' · '),
     evidence: evidenceBeside(r),
-    rows: guideRows(r, temp).map((x) => ({ label: x.label, lines: [x.text ? quoted(cutWords(x.text).text) : '', x.facts.length ? factsSaid(x.facts) : '', x.log.length ? logSaid(x.log) : ''].filter(Boolean) })),
+    rows: guideRows(r, temp).map((x) => ({ label: x.label, lines: [x.text ? quoted(cutWords(x.text).text) : '', x.facts.length ? factsSaid(x.facts) : '', logSaid(x)].filter(Boolean) })),
     about: aboutFacts(r).length ? factsSaid(aboutFacts(r)) : null,
     words: wordParts(r)[0] ? quoted(cutWords(wordParts(r)[0].text).text) : null
   };

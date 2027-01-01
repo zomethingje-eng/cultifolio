@@ -37,6 +37,7 @@ test('r411b 1 and 2: from memory, the seasons, the water and the light, and a pr
   await expect(page.locator('main')).toContainText('For a plant you keep no log of here; the guide says it is from memory.');
   await page.locator('#m-setting').selectOption('seasons');
   await page.locator('#r-stood').fill('14');
+  await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
   await page.locator('#r-hemi').getByRole('radio', { name: 'Northern' }).check();
   await page.locator('#r-water-words').fill('Weekly in summer, never in winter.');
   await page.locator('#r-light-words').fill('A south window, then full sun.');
@@ -51,7 +52,8 @@ test('r411b 1 and 2: from memory, the seasons, the water and the light, and a pr
   await expect(page.locator('#r-dated b')).toHaveText(new RegExp(utcDay().split(' ')[2]));
   expect(await card.textContent(), 'the card and the list give one date').toContain((await page.locator('#r-dated b').textContent())!);
   await expect(page.locator('#r-dated')).toContainText('the day in UTC, as every guide is');
-  await expect(page.locator('#r-licence')).toHaveText('Free to reuse with credit (CC BY 4.0)');
+  await expect(page.locator('#r-licence')).toHaveText('Open to reuse with credit (CC BY 4.0)');
+  await expect(page.locator('#r-licence a')).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/'); // round 458: named and linked
   await expect(page.locator('#report-preview')).toContainText('One person reads first guides, by hand, and there is no set time.');
   await page.locator('#r-name-change').click();
   await page.locator('#g-name').fill('Porch Light');
@@ -79,6 +81,7 @@ test('r411b 4: "from their log" only where the log has lines on two days and som
   const start = async (id: string) => {
     await page.goto(`/plants/${id}/report`); await ready(page);
     await page.locator('#r-setting').selectOption('greenhouse');
+    await page.locator('#r-now-alive').check(); // round 458: nothing stands chosen
     await page.locator('#r-hemi').getByRole('radio', { name: 'Northern' }).check();
     await page.locator('#r-words').fill('Dry from October.');
     await openFold(page);
@@ -96,7 +99,7 @@ test('r411b 4: "from their log" only where the log has lines on two days and som
   await page.locator('#r-preview').click();
   card = page.locator('#report-preview .rcard');
   await expect(card.locator('.rwho')).toContainText('from their log');
-  await expect(card.locator('[data-row=water]')).toContainText('2 waterings, all between May and June · from their log');
+  await expect(card.locator('[data-row=water]')).toContainText('2 waterings, all between May and June, from their log');
   await expect(card).toContainText('From their log: 2 waterings · 1 repot · log from May 2026 to Jun 2026');
 });
 

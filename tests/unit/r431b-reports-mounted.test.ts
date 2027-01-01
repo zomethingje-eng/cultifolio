@@ -52,6 +52,7 @@ describe('r431b: the form from memory, drawn before the collection opens', () =>
       expect(await p.locator('#r-hemi-from').textContent()).toBe('As you last chose on a guide; your settings say northern.');
       await p.locator('#m-setting').selectOption('greenhouse'); // round 458: the zone is asked outdoors and under glass
       expect([await p.locator('#r-usda').inputValue(), await p.locator('#r-koppen').inputValue()]).toEqual(['6b', 'Cfa']);
+      await p.locator('#r-now-alive').check(); // round 458: nothing stands chosen
       await p.locator('#r-words').fill('Dry from October.');
       await p.locator('#r-preview').click();
       await p.locator('#report-preview').waitFor();
@@ -86,14 +87,14 @@ describe('r431b: the card\'s waterings', () => {
     const m = await mount('src/lib/growers/ReportCard.svelte', cardProps({ waterings: { byMonth: byMonth({ 10: 2, 11: 1 }), from: '2026-11', to: '2026-12' }, evidence: { lines: 4, first: '2026-10', last: '2026-12', waterings: 3 } }), { viewport: phone });
     try {
       expect(await m.page.locator('.wbars .wb').allTextContents()).toEqual(['Oct', 'Nov', 'Dec']);
-      expect((await m.page.locator('.rwater').textContent())!.replace(/\s+/g, ' ')).toContain('3 in all, in a log from Oct 2026 to Dec 2026; no log for the other months');
-      expect(await m.page.locator('.wbars').getAttribute('aria-label')).toBe('waterings by month, in a log from Oct 2026 to Dec 2026: Oct 0, Nov 2, Dec 1; no log for the other months');
+      expect((await m.page.locator('.rwater').textContent())!.replace(/\s+/g, ' ')).toContain('3 in all, in a log from Oct 2026 to Dec 2026; none logged in the other months');
+      expect(await m.page.locator('.wbars').getAttribute('aria-label')).toBe('waterings by month, in a log from Oct 2026 to Dec 2026: Oct 0, Nov 2, Dec 1; none logged in the other months');
       expect(await m.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     } finally { await m.close(); }
     const one = await mount('src/lib/growers/ReportCard.svelte', cardProps({ waterings: { byMonth: byMonth({ 11: 1 }), from: '2026-12', to: '2026-12' }, evidence: { lines: 2, first: '2026-12', last: '2026-12', waterings: 1 } }), { viewport: phone });
     try {
       expect(await one.page.locator('.wbars').count()).toBe(0);
-      expect((await one.page.locator('[data-row=water] dd').textContent())!.replace(/\s+/g, ' ').trim()).toBe('One watering recorded in December 2026 · from their log'); // round 458: in its row
+      expect((await one.page.locator('[data-row=water] dd').textContent())!.replace(/\s+/g, ' ').trim()).toBe('One watering recorded in December 2026, from their log'); // round 458: in its row
     } finally { await one.close(); }
   }, SLOW);
 });

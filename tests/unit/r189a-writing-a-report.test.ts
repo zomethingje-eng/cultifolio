@@ -37,7 +37,7 @@ describe('1. a loss from memory', () => {
     expect(line).toContain('winters down to 3 °C');
     expect(line).toContain('came through -2 °C');
     expect(line).toContain('kept dry December to February');
-    expect(line).toContain('flowered in Mar Apr');
+    expect(line).toContain('flowered in March and April');
     expect(line).not.toContain('has flowered');
     expect(line).toContain('died in Feb 2026');
   });
