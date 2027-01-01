@@ -64,10 +64,11 @@ test('r63u U4: a grower\'s pages say what they show (chips, Today, the labels, t
   const sheet = page.getByRole('region', { name: 'Label sheets as they will print' });
   await expect(sheet.locator('.qr svg').first()).toBeAttached();
   await expect(sheet.getByRole('img')).toHaveCount(0);
-  await expect(sheet).toContainText('2026-0001');
+  const Y = new Date().getFullYear(); // (round 457: the year was written here, and the test failed on 1 January 2027)
+  await expect(sheet).toContainText(`${Y}-0001`);
 
   // The plant page: "More", not "More, down-pointing triangle"; a watering is said in the live region already there.
-  await page.goto('/plants/2026-0001'); await ready(page);
+  await page.goto(`/plants/${Y}-0001`); await ready(page);
   const live = page.locator('.toastregion [role="status"][aria-live="polite"]');
   await expect(live).toBeAttached();
   await expect(live).toHaveText('');
