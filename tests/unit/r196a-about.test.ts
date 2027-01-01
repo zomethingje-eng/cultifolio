@@ -64,6 +64,7 @@ describe('r196a 2: what this is not, what it will not do, who pays, if it closes
   it('not care advice; the counts from the reference; what is not measured; how to report an error', () => {
     const not = section(src, 'not');
     expect(not).toContain('The habitat figures are not care advice.');
+    expect(not).toContain('Published guides are short facts from gardens, societies and growers, each named and linked.'); // round 462
     expect(not).toContain('<Coverage as="sentence" />');
     expect(not).toMatch(/Not measured: the soil/);
     expect(not).toContain('"Report a problem with this page"');
@@ -125,7 +126,7 @@ describe('r196a 4: the Questions page', () => {
     const FILE: Record<string, string> = { '/about': ABOUT, '/about/how': HOW, '/about/posting': POSTING, '/about/corrections': 'src/routes/about/corrections/+page.svelte', '/about/privacy': 'src/routes/about/privacy/+page.svelte' }; // round 260: Privacy's own page
     for (const q of QUESTIONS) {
       expect(q.q, q.id).toMatch(/\?$/);
-      expect(q.a.length === 2 || (q.id === 'zone' && q.a.length === 4), q.id).toBe(true); // round 395: the zone's measured error, on mountains and coasts, and the few-records rule
+      expect(q.a.length === 2 || (q.id === 'zone' && q.a.length === 4) || (q.id === 'care' && q.a.length === 3), q.id).toBe(true); // round 395: the zone's measured error, on mountains and coasts, and the few-records rule; round 462: care's published guides
       for (const s of q.a) expect(s, q.id).toMatch(/^[A-Z"].*[.]$/);
       const [path, part] = q.href.split('#');
       expect(FILE[path], q.href).toBeDefined();

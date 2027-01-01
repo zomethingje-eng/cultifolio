@@ -260,7 +260,7 @@ test.describe('r265b on a phone', () => {
 
 // Round 270 (UX-5 4.3): from 900 px Cultivation, From growers, Photographs, Related, Names & registers and Literature are
 // rows that open in place (r270b); the other sections are open, as at every width from 701 px. 701 to 899 px: all open.
-const ROWS = new Set(['s-cultivation', 's-growers', 's-photos', 's-related', 's-registers', 's-research']);
+const ROWS = new Set(['s-cultivation', 's-growers', 's-published', 's-photos', 's-related', 's-registers', 's-research']);
 test.describe('r265b between a phone and a desktop', () => {
   test.use({ viewport: { width: 800, height: 900 } });
   test('r265b 1, 2 (800 px): every section open, no line, a heading click does not close it, nothing changes', async ({ page }) => {

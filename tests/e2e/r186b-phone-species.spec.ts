@@ -89,7 +89,7 @@ test('r186b 4: at 390 px a detail page shows the site\'s mark beside Back, and o
   await expect(page.locator('#stance')).toBeHidden();
   const line = page.locator('details[data-fold="s-cultivation"] .what2');
   await expect(line).toBeVisible();
-  await expect(line).toContainText('It gives no care advice of its own.');
+  await expect(line).toContainText('Any growing advice here comes from growers and named sources, never generated.');
 });
 
 test('r186b 5: at 820 × 1180 the name and the six cards are on the first screen', async ({ page }) => {

@@ -1,0 +1,134 @@
+/**
+ * Published guides (round 462; the reviewer's reply 156, the owner's yes of 1 January 2027): growing advice by a garden, a
+ * society or an experienced grower, each a card that names and links its page. A card is a file of the repo,
+ * `published/<id>.json`, added by hand once the owner has passed the source and the card. Its rows are the source's own
+ * figures and short phrases, cut down and not reworded; the sentence each came from is kept outside the repo. Nothing of
+ * it enters the dataset, the feed or a download. Pure.
+ */
+
+/** A card's rows: a grower's card's, in its order and words (`guideRows`), with Sowing, Temperature for a page that gives summer's with
+ * winter's, and "What can go wrong" where a grower's own card has "What went wrong" (replies 157 and 44: here it is a warning).
+ * A cut may not drop "can", "may", "tolerates", a time limit, a season or a condition (reply 157). */
+export const ROWS = [
+  { k: 'light', label: 'Light' },
+  { k: 'water', label: 'Water' },
+  { k: 'winter', label: 'Winter' },
+  { k: 'temperature', label: 'Temperature' },
+  { k: 'mix', label: 'Mix and pot' },
+  { k: 'feeding', label: 'Feeding' },
+  { k: 'flowering', label: 'Flowering' },
+  { k: 'sowing', label: 'Sowing' },
+  { k: 'wrong', label: 'What can go wrong' },
+  { k: 'tips', label: 'Tips' }
+] as const;
+export type RowKey = (typeof ROWS)[number]['k'];
+
+/** The licences whose text may be shown in full, each with its address. */
+export const OPEN_LICENCES: Readonly<Record<string, string>> = {
+  'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
+  'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+  'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+  'Public domain': 'https://creativecommons.org/publicdomain/mark/1.0/'
+};
+
+export interface PublishedGuide {
+  id: string;
+  /** Null where the page names nobody and the garden itself speaks. */
+  author: string | null;
+  /** The garden or society, as it names itself. */
+  source: string;
+  /** The same in few words, for "Read it at …". */
+  at: string;
+  /** The year it was written or last revised, as its page says; null where it says none. */
+  year: number | null;
+  url: string;
+  /** One of OPEN_LICENCES; null for every other page. */
+  licence: string | null;
+  /** A line of ours under the author's name, where a reader should know it. */
+  note?: string;
+  /** What it covers, where its page says so. */
+  covers?: string;
+  /** Written about one species, or about a genus. */
+  rank: 'species' | 'genus';
+  /** That species' or genus's name, as the page writes it. */
+  about: string;
+  /** The species' pages it stands on, by slug; none for a guide that stands on its genus's page alone. */
+  on: string[];
+  /** Those of them whose species the guide never names. */
+  unnamed?: string[];
+  /** Whose seasons its rows are in. */
+  hemisphere: 'north' | 'south';
+  /** The day the page was read, YYYY-MM-DD. */
+  read: string;
+  rows: Partial<Record<RowKey, string>>;
+  /** An open-licence page's own words, shown under "Read the original". */
+  original?: string;
+  /** The original names products that may no longer be allowed. */
+  oldProducts?: boolean;
+}
+
+const FIELDS = new Set(['id', 'author', 'source', 'at', 'year', 'url', 'licence', 'note', 'covers', 'rank', 'about', 'on', 'unnamed', 'hemisphere', 'read', 'rows', 'original', 'oldProducts']);
+/** A row is a few words, and a card never enough of them to stand in for its page. */
+export const ROW_WORDS = 24, CARD_WORDS = 110;
+const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
+/** Names of products that kill, in a row's words: never shown (reply 156). "Fungicide" and the like are kinds, and no row needs them. */
+const PRODUCTS = /\b(?:fungicide|insecticide|pesticide|herbicide|miticide|captan|benlate|benomyl|chinosol|malathion|imidacloprid|neonicotinoid|provado|metaldehyde|dimethoate|nicotine|physan|thiram)s?\b/i;
+
+/** What is wrong with a card's file, one line each; none where it holds. */
+export function faults(id: string, x: unknown): string[] {
+  const g = x as PublishedGuide, out: string[] = [], bad = (why: string) => out.push(`${id}: ${why}`);
+  if (!g || typeof g !== 'object') return [`${id}: not a card`];
+  for (const k of Object.keys(g)) if (!FIELDS.has(k)) bad(`${k} is not a field a card holds`);
+  if (g.id !== id) bad('its id is not its file\'s name');
+  if (g.author !== null && !g.author?.trim()) bad('author is a name, or null where the page gives none');
+  for (const k of ['source', 'at', 'about'] as const) if (typeof g[k] !== 'string' || !g[k].trim()) bad(`${k} is missing`);
+  if (g.year !== null && !(Number.isInteger(g.year) && g.year > 1800 && g.year < 2200)) bad('year is a year, or null where the page gives none');
+  if (!/^https:\/\//.test(g.url ?? '')) bad('url is not an https address');
+  if (g.licence !== null && !Object.hasOwn(OPEN_LICENCES, g.licence)) bad('licence is an open one the site shows, or null');
+  if (g.original && !g.licence) bad('a page with no open licence is never shown in full');
+  if (g.rank !== 'species' && g.rank !== 'genus') bad('rank is species or genus');
+  if (!Array.isArray(g.on) || (!g.on.length && g.rank !== 'genus') || g.on.some((s) => !/^[a-z0-9-]+$/.test(s))) bad('on names no page');
+  if (g.unnamed && (g.rank !== 'genus' || g.unnamed.some((s) => !g.on.includes(s)))) bad('unnamed is of pages a guide to a genus stands on');
+  if (g.hemisphere !== 'north' && g.hemisphere !== 'south') bad('hemisphere is north or south');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(g.read ?? '') || Number.isNaN(Date.parse(g.read))) bad('read is not a day');
+  const rows = Object.entries(g.rows ?? {});
+  if (!rows.length) bad('no row');
+  for (const [k, v] of rows) {
+    if (!ROWS.some((r) => r.k === k)) bad(`${k} is not a row`);
+    else if (typeof v !== 'string' || !v.trim()) bad(`${k} is empty`);
+    else if (words(v) > ROW_WORDS) bad(`${k} is ${words(v)} words, ${ROW_WORDS} at most`);
+    else if (PRODUCTS.test(v)) bad(`${k} names a product that kills`);
+  }
+  const n = rows.reduce((a, [, v]) => a + words(String(v)), 0);
+  if (n > CARD_WORDS) bad(`its rows are ${n} words, ${CARD_WORDS} at most`);
+  return out;
+}
+
+/** The order of a section: guides to the species, then to the genus; the newest first in each, one with no year last. */
+export const inOrder = (list: readonly PublishedGuide[]): PublishedGuide[] =>
+  [...list].sort((a, b) => (a.rank === b.rank ? 0 : a.rank === 'species' ? -1 : 1) || (b.year ?? 0) - (a.year ?? 0) || (a.id < b.id ? -1 : 1));
+
+export const rowsOf = (g: PublishedGuide): Array<{ k: RowKey; label: string; text: string }> => ROWS.flatMap((r) => (g.rows[r.k] ? [{ ...r, text: g.rows[r.k]! }] : []));
+export const yearOf = (g: PublishedGuide): string => (g.year == null ? 'No date given' : String(g.year));
+/** What a closed guide says under its head, each on a line of its own and never cut: its mix, then its water, where it gives one. */
+export interface Brief { label: string; text: string }
+export const briefOf = (g: PublishedGuide): Brief[] => [{ label: 'Mix', text: g.rows.mix ?? '' }, { label: 'Water', text: g.rows.water ?? '' }].filter((x) => x.text);
+
+/** The page a guide is drawn on: its genus, and its species' slug; null on a genus's own page. */
+export interface On { genus: string; slug: string | null }
+/**
+ * The sentence over a genus guide's rows, in two parts round the genus's name (Design's reply 43); none of a guide to the
+ * species, nor on the genus's own page, whose heading says it. A plant since moved to another genus says so, and a guide
+ * that never names the species says that.
+ */
+export function aboutWords(g: PublishedGuide, on: On): [string, string] | null {
+  if (g.rank !== 'genus' || on.slug === null) return null;
+  const moved = g.about.toLowerCase() !== on.genus.toLowerCase(), unnamed = !!g.unnamed?.includes(on.slug);
+  return ['Written about the genus ', `${moved ? ', where this plant was filed before' : unnamed ? '' : ', not this species alone'}.${unnamed ? ' It does not name this species.' : ''}`];
+}
+
+/** The section's closed line: "3 guides, the newest of 2017". */
+export function sectionLine(list: readonly PublishedGuide[]): string {
+  const y = Math.max(0, ...list.map((g) => g.year ?? 0));
+  return `${list.length} guide${list.length === 1 ? '' : 's'}${y ? (list.length === 1 ? `, of ${y}` : `, the newest of ${y}`) : ''}`;
+}

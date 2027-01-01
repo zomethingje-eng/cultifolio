@@ -38,6 +38,8 @@ export const DISCLOSURES: Disclosure[] = [
   ...Array.from({ length: 52 }, (_, n) => ({ file: 'src/routes/about/how/+page.svelte', cls: 'full in-full', at: 'how', sel: `details.full.in-full >> nth=${n}` })),
   ...Array.from({ length: 13 }, (_, n) => ({ file: 'src/routes/about/formats/+page.svelte', cls: 'full in-full', at: 'formats', sel: `details.full.in-full >> nth=${n}` })),
   // Round 210 (80): the rule-read cards fold under one line below Growing it's panels; a card is pressed with that fold open.
+  // Round 462: the growers' guides, each after the one open a closed line. The published guides' are the server's HTML (published/html.ts), pressed by r462a 5 and 7 and r462b 1.
+  { file: 'src/lib/growers/FromGrowers.svelte', cls: 'gmore', at: 'species', sel: '.growers details.gmore', unreached: 'drawn once two guides are live; pressed by r462a 6 and r141b 3' },
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'byrule', at: 'species', sel: 'details#year-by-rule' },
   // Round 415: "Native where you live"'s list of countries, and a country Kew counts by several regions inside it.
   { file: 'src/lib/browse/WhereLive.svelte', cls: 'wherelist', at: 'regions', sel: 'details.wherelist' },

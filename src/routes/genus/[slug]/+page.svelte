@@ -10,6 +10,7 @@
   import { RANGE_SOURCE } from '$lib/browse/sources';
   import Lens from '$lib/browse/Lens.svelte';
   import GenusReports from '$lib/growers/GenusReports.svelte';
+  import PublishedGuides from '$lib/published/PublishedGuides.svelte';
   import { LensState } from '$lib/browse/lens-state.svelte';
   import { focusNext } from '$lib/ui/focus';
   let { data } = $props();
@@ -99,6 +100,7 @@
      above them it pushed the results down as it came, by its own height, wherever a genus had reports (r204b 1); after
      the regions and the lens too, so it moves neither. -->
 <GenusReports genus={data.genus} guide={data.guide} />
+{#if data.published}<section id="s-published" aria-labelledby="published-h"><h2 class="sec" id="published-h">Published guides to <i>{data.genus}</i></h2><PublishedGuides html={data.published.html} /></section>{/if}
 
 {#if data.every}
   <section class="every" id="every-species">

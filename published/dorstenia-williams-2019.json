@@ -1,0 +1,22 @@
+{
+  "id": "dorstenia-williams-2019",
+  "author": "Bob Williams",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2019,
+  "url": "https://hscactus.org/resources/plants-of-the-month/dorstenia-2019/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Dorstenia",
+  "on": [
+    "dorstenia-gigas"
+  ],
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "can take full sun",
+    "water": "a fair amount in the growing season, drying slightly between waterings, never completely",
+    "winter": "a warmer room, a small amount of water; some stress below 50 degrees [F]",
+    "mix": "a porous soil"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "welwitschia-ucdavis-2025",
+  "author": null,
+  "source": "UC Davis Botanical Conservatory",
+  "at": "UC Davis",
+  "year": 2025,
+  "url": "https://conservatory.ucdavis.edu/collections/notable/welwitschia",
+  "licence": null,
+  "covers": "mostly seedlings under a year old",
+  "rank": "species",
+  "about": "Welwitschia mirabilis",
+  "on": [
+    "welwitschia-mirabilis"
+  ],
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "no direct summer sunlight; it can cause enough stress to kill the plant",
+    "water": "abundant water year-round for seedlings under a year; daily in pumice",
+    "temperature": "70s to 80s °F in winter, 80s to 90s in summer",
+    "mix": "quarter-inch pumice, or quarter and eighth-inch at 4:1; pots at least 6 inches tall, 10 to 14 ideal",
+    "feeding": "daily, during watering",
+    "sowing": "30-minute soak in distilled water; lying flat an inch below the surface; no heat mats",
+    "wrong": "removal from humidity domes can cause severe stress, often rapid decline and death",
+    "tips": "can be transplanted provided the taproot remains intact"
+  }
+}

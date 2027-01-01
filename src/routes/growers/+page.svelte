@@ -102,7 +102,7 @@
 {/snippet}
 
 {#if reading}
-  <PageHead title="Growers" sub="How others grow it: guides by people who grow these plants, signed and dated, with their tips. The site gives no care advice of its own." />
+  <PageHead title="Growers" sub="How others grow it: guides by people who grow these plants, signed and dated, with their tips. Any growing advice here comes from growers and named sources, never generated." />
 {:else}
   <PageHead title="Growers" sub="Guides by people who grow these plants, signed and dated, with their tips." />
 {/if}

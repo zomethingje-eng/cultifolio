@@ -123,15 +123,17 @@ describe('r431b: Growers with a report up', () => {
 });
 
 describe('r431b: From growers', () => {
-  it('5. opens with the card\'s three among its reports, the loss with them, on a phone', async () => {
+  it('5. opens newest first with one open, and the loss a closed line that says so, on a phone (round 462)', async () => {
     const c = (rid: string, o: Record<string, unknown>, posted: string) => ({ rid, posted, updated: null, photo: null, helpful: 0, grower: { id: `g${rid}`, name: `Grower ${rid}`, reports: 1, recognised: null }, report: report(o) });
     const cards = [c('a', { stoodMonths: 90 }, '2026-12-01T10:00:00Z'), c('b', { stoodMonths: 80 }, '2026-12-02T10:00:00Z'), c('c', { stoodMonths: 70 }, '2026-12-03T10:00:00Z'), c('lost', { kind: 'loss', status: { state: 'lost' } }, '2026-11-01T10:00:00Z')];
     const m = await mount('src/lib/growers/FromGrowers.svelte', { cards, guide: null, speciesKey: 'k1', speciesName: 'Aloe ferox', slug: 'aloe-ferox' }, { viewport: phone, setup: now });
-    const seen = () => m.page.locator('.rc .rcard').evaluateAll((es) => es.filter((e) => (e as HTMLElement).offsetHeight).map((e) => e.id.replace('report-', '')));
+    const seen = () => m.page.locator('.rc .rcard').filter({ visible: true }).evaluateAll((es) => es.map((e) => e.id.replace('report-', '')));
     try {
-      expect(await seen()).toEqual(['a', 'b', 'c', 'lost']);
-      await m.page.getByRole('button', { name: 'Newest' }).click();
-      await expect.poll(seen).toEqual(['c', 'b', 'a']); // an order the reader picks is that order
+      expect(await seen()).toEqual(['c']);
+      expect(await m.page.locator('details.gmore summary .glw b').allTextContents()).toEqual(['Grower b', 'Grower a', 'Grower lost']);
+      expect(await m.page.locator('details.gmore summary').last().textContent()).toContain('The plant died');
+      await m.page.getByRole('button', { name: 'From logs first' }).click();
+      await expect.poll(seen).toEqual(['a']); // an order the reader picks is that order
     } finally { await m.close(); }
   }, SLOW);
 });

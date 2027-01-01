@@ -50,7 +50,7 @@ describe('r270a 2: the six rows, and only they', () => {
   const page = readFileSync('src/routes/species/[slug]/+page.svelte', 'utf8');
   const rows = [...page.matchAll(/<Fold row id="([^"]+)"/g)].map((m) => m[1]);
   it('Cultivation, From growers, Photographs, Related, Names & registers and Literature', () =>
-    expect(rows).toEqual(['s-cultivation', 's-growers', 's-photos', 's-related', 's-registers', 's-research']));
+    expect(rows).toEqual(['s-cultivation', 's-growers', 's-published', 's-photos', 's-related', 's-registers', 's-research']));
   // That What it is, the year, how cold it gets and where it grows wild stay open is held on the page itself, by r270b 2
   // (a source-text check of it here would raise r85q's ceiling, which only falls).
 });

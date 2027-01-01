@@ -135,6 +135,11 @@ test('r141b 3: three or more: the tiles say what they count; a withdrawn address
   await expect(page.locator('#growers-card .gthree li .gwho')).toHaveText([/^Sample Grower (One|Two) · /, /^Sample Grower (One|Two) · /, /^Sample Grower Three · /]);
   expect(await page.locator('#growers-tiles').evaluate((t) => [...document.querySelectorAll('.growers .rc')].every((c) => !!(c.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)))).toBe(true);
   await expect(tiles).toContainText('1 from memory'); // the loss, from memory, counted apart under the tiles that hold it
+  // Round 462: the newest is the guide of a plant that died, so it is a closed line that says so and the next one stands open.
+  const line = page.locator('.growers details.gmore', { has: page.locator(`#report-${loss.rid}`) });
+  await expect(line.locator('summary')).toContainText('The plant died');
+  await line.locator('summary').click();
+  await expect(page.locator(`#report-${loss.rid}`)).toBeVisible();
   await expect(page.locator(`#report-${loss.rid}`)).toContainText('Welwitschia mirabilis, died after 1 year, on a windowsill') // round 458: a loss is in the heading;
   await page.locator('#growers-tiles').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'test-results/r141b-state3.png', fullPage: false });

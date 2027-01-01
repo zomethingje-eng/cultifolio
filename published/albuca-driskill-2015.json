@@ -1,0 +1,20 @@
+{
+  "id": "albuca-driskill-2015",
+  "author": "Eric Driskill",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2015,
+  "url": "https://hscactus.org/resources/plants-of-the-month/albuca-2015/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Albuca",
+  "on": [
+    "albuca-spiralis"
+  ],
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "the brightest light you have, for tighter spirals",
+    "mix": "a well-drained soil mix"
+  }
+}

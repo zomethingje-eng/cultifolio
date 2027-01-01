@@ -13,7 +13,7 @@ import { keyAt, type BrowseTable } from './table';
 const HELD: ReadonlySet<string> = new Set(listed.keys);
 export const HOUSEPLANTS_PATH = '/houseplants';
 /** Said over the list: whose word it is, and what it is not. */
-export const HOUSEPLANTS_SOURCE = `Wikipedia's summary of each calls it a houseplant or an indoor plant (summaries read ${dayWords(listed.from)} to ${dayWords(listed.to)}). Other plants are grown indoors too, and nothing here says how to grow one.`;
+export const HOUSEPLANTS_SOURCE = `Wikipedia's summary of each calls it a houseplant or an indoor plant (summaries read ${dayWords(listed.from)} to ${dayWords(listed.to)}). Other plants are grown indoors too, and this list does not say how to grow one.`;
 
 /** The listed species a table holds, by their row. */
 export function houseplantRows(t: BrowseTable): number[] {

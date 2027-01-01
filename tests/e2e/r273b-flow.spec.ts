@@ -42,7 +42,7 @@ async function postLive(request: APIRequestContext, words: string) {
 test('r273b 1: Growers reads first once a report is live @phone', chromiumOnly(POSTS_WHY), async ({ page, request }) => {
   const rid = await postLive(request, `Kept dry from October, ${id30(6)}.\nA second line not shown in the row.`);
   await page.goto('/growers'); await ready(page);
-  await expect(page.locator('main')).toContainText('How others grow it: guides by people who grow these plants, signed and dated, with their tips. The site gives no care advice of its own.');
+  await expect(page.locator('main')).toContainText('How others grow it: guides by people who grow these plants, signed and dated, with their tips. Any growing advice here comes from growers and named sources, never generated.');
   await expect(page.locator('#latest-h')).toHaveText('Latest guides');
   await expect(page.locator('#growers-latest a[href="/guides"]')).toHaveText(/^All \d+ ›$/);
   // The newest three are shown. Specs beside this one post reports too (r191b, r193b, r197b; and this one repeated), so

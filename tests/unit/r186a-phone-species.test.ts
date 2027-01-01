@@ -76,7 +76,7 @@ describe('r186a 3: under the six cards, the site in one line; the soil in its pa
     // Rounds 186 to 357 drew a line under the six on every visit (#site-line); round 358's stance says it once, until "Got it".
     expect(h).not.toContain('id="site-line"');
     const page = readFileSync('src/routes/species/[slug]/+page.svelte', 'utf8');
-    expect(page).toContain('Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own.');
+    expect(page).toContain('Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. Any growing advice here comes from growers and named sources, never generated.');
     // Rule 5: /about says it is free and that the plants stay on the device unless sync is turned on.
     const about = text(readFileSync('src/routes/about/+page.svelte', 'utf8'));
     expect(about).toContain('It is free.');

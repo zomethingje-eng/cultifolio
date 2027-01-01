@@ -60,7 +60,7 @@
 
 <section class="sec say" aria-labelledby="front-say-h">
   <h2 id="front-say-h">Information to help you grow a plant well. Not instructions.</h2>
-  <p class="lead1">General advice does not know your window, your pot or your winter. So Cultifolio gives you the evidence instead: where the plant grows wild, what the weather does there month by month, and what other growers did. What you do with it is yours to decide.</p>
+  <p class="lead1">General advice does not know your window, your pot or your winter. So Cultifolio shows you the plant's habitat, and what named growers have done. What you do with it is yours to decide.</p>
 </section>
 
 <Doors {today} total={data.total} withClimate={data.withClimate} nights={nights.n} regions={data.groups?.regions ?? null} families={data.groups?.families ?? null} groups={data.doors} pair={data.pair} example={data.examplePlants} />
@@ -70,7 +70,7 @@
 <section class="sec box growers" id="front-growers" aria-labelledby="front-growers-h">
   <div>
     <h2 id="front-growers-h">Growers' guides</h2>
-    <p>{#if reports === 0}<b>Guides are just opening. None published yet.</b>{' '}{:else if reports}<b>{n(reports)} guide{reports === 1 ? '' : 's'}</b> so far.{' '}{/if}A guide is one grower's experience of growing a plant, signed and dated, with their tips. A plant that died counts as much as one that did not. The site gives no care advice of its own.</p>
+    <p>{#if reports === 0}<b>Guides are just opening. None published yet.</b>{' '}{:else if reports}<b>{n(reports)} guide{reports === 1 ? '' : 's'}</b> so far.{' '}{/if}A guide is one grower's experience of growing a plant, signed and dated, with their tips. A plant that died counts as much as one that did not. Any growing advice here comes from growers and named sources, never generated.</p>
     {#if card}
       <!-- The card's lines are worked out on the server by the growers' cards' rules (`frontCard`): no card code here. -->
       <article class="frontcard" class:loss={card.loss} id="report-{card.rid}" aria-labelledby="report-{card.rid}-h">

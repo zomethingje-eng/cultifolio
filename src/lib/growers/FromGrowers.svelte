@@ -11,8 +11,9 @@
   import ReportCard from './ReportCard.svelte';
   import { counts, SHOW_FROM } from './counts';
   import { nearness } from './near';
-  import { cardThree, growerTurns, orderReports, sortItems, type SortBy } from './sort';
-  import { settingWords, ageWords, plainDegrees, guidesCounted, lostAmong } from './card';
+  import { growerTurns, orderReports, sortItems, type SortBy } from './sort';
+  import { settingWords, ageWords, plainDegrees, guidesCounted, lostAmong, guideRows, quoted, logSaid } from './card';
+  import GuideLine from '$lib/published/GuideLine.svelte';
   import type { Report } from './report';
   import { collection } from '$lib/db/open';
   import { lossAnswered } from './loss-answered';
@@ -47,8 +48,10 @@
   } = $props();
 
   type Order = 'record' | 'newest' | 'oldest' | 'helpful' | 'losses' | 'nearest';
-  // Round 411: from records first, then the longest held, then the newest, until the reader's conditions are read.
-  let order = $state<Order>('record');
+  // Newest first until the reader's conditions are read on the device (round 462; the reviewer's reply 157), then nearest them (below).
+  let order = $state<Order>('newest');
+  const SHOWN = 4;
+  let all = $state(false);
   const n = (x: number, one: string) => `${x} ${one}${x === 1 ? '' : 's'}`;
   let asking = $state(false);
   let mounted = $state(false);
@@ -97,11 +100,15 @@
   });
   /** Round 424: the whole list opens in the order it was pressed in; losses and nearest are this section's alone, so from records first. */
   const allHref = $derived.by(() => { const by: SortBy = order === 'losses' || order === 'nearest' ? 'record' : order; return `/guides?species=${speciesKey}${by === 'newest' ? '' : `&sort=${by}`}`; });
-  /** Round 431: in the two orders the site itself chooses, the reports the card near the top gave a line to are here too, after the first three. */
-  const shown = $derived.by(() => { const three = ordered.slice(0, 3); return order === 'record' || order === 'nearest' ? [...three, ...cardThree(list).filter((c) => !three.includes(c))] : three; });
+  const shown = $derived(all ? ordered : ordered.slice(0, SHOWN));
+  /** The one drawn open: the first, or, where that plant died, the first after it that did not. */
+  const openOne = $derived(order === 'losses' ? shown[0] : (shown.find((c) => (c.report as Report).kind !== 'loss') ?? shown[0]));
+  /** A closed line's mix and water, the grower's words in quotation marks. */
+  const briefs = (r: Report) => guideRows(r, temp).filter((x) => x.k === 'mix' || x.k === 'water').sort((a) => (a.k === 'mix' ? -1 : 1)).map((x) => ({ label: x.k === 'mix' ? 'Mix' : 'Water', text: x.facts.length ? x.facts.join(', ') : x.text ? quoted(x.text) : logSaid(x) }));
+  const yearOf = (c: C) => (c.updated ?? c.posted).slice(0, 4);
   const canNear = $derived(!!(mine.setting || mine.hemisphere || mine.usda));
   // Round 149 (the owner's decision): nearest the reader's conditions is this section's default once they are read on the
-  // device; until then, and for a reader with none, from records first (round 411). A reader's own choice is kept.
+  // device. A reader's own choice is kept.
   let picked = false;
   const pickOrder = (o: Order) => { picked = true; order = o; };
   $effect(() => { if (canNear && !picked) order = 'nearest'; });
@@ -158,7 +165,7 @@
   <div class="gtop">
     <!-- Round 161 (the look hand-off's 55 f): what the site can say truly. It writes none of the growers' words; it cannot know
          how a grower wrote them, and a card's title is put together by rule, so it does not say "nothing here is generated". -->
-    <p class="ghead">What people who grow it have written. Each guide is one grower's experience, signed and dated, with their tips. The site writes none of it, and nothing here changes the habitat's figures.</p>
+    <p class="ghead">Written by people who grow this plant.</p>
     {#if mounted}
       {#if minePlants.length === 1}<a class="btn pri" id="write-report" href="/plants/{encodeURIComponent(minePlants[0].id)}/report">Write a guide</a>
       {:else}<button class="btn pri" type="button" id="write-report" aria-expanded={asking} onclick={() => (asking = !asking)}>Write a guide</button>{/if}
@@ -207,9 +214,12 @@
       </div>
       {#each shown as c (c.rid)}
         {@const why = order === 'nearest' ? nearness(c.report as Report, mine).why.join(' · ') || 'nothing in common with your conditions' : null}
-        <div class="rc"><ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} {temp} {why} tally={tallies[c.grower.id] ?? null} /></div>
+        {#snippet card()}<div class="rc"><ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} {temp} {why} tally={tallies[c.grower.id] ?? null} /></div>{/snippet}
+        {#if c === openOne}{@render card()}
+        {:else}<details class="gmore"><summary><GuideLine who={c.grower.name} src={yearOf(c)} mark={(c.report as Report).kind === 'loss' ? 'The plant died' : null} brief={briefs(c.report as Report)} /></summary>{@render card()}</details>{/if}
       {/each}
-      {#if list.length > shown.length || order === 'losses'}<p class="small"><a href={allHref} id="growers-all" class="hit">All {list.length} guides ›</a></p>{/if}
+      {#if ordered.length > shown.length}<button type="button" class="btn" id="growers-more" onclick={() => (all = true)}>Show all {ordered.length}</button>{/if}
+      {#if list.length > SHOWN || order === 'losses'}<p class="small"><a href={allHref} id="growers-all" class="hit">All {list.length} guides ›</a></p>{/if}
     {/if}
 
     {#if tally.growers >= SHOW_FROM}
@@ -268,6 +278,12 @@
   .gways { display: flex; flex-wrap: wrap; gap: 8px; }
   .gempty { border-radius: var(--r-card); padding: 14px 16px; background: var(--card-bg); box-shadow: var(--card-sh); }
   .gempty p { margin: 0 0 6px; }
+  .gmore { border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--card); margin: 0 0 10px; }
+  .gmore > summary { position: relative; display: flex; min-height: 44px; padding: 10px 44px 10px 16px; align-items: center; cursor: pointer; list-style: none; }
+  .gmore > summary::-webkit-details-marker { display: none; }
+  .gmore > summary::after { content: ''; position: absolute; right: 18px; top: 16px; width: 0.5rem; height: 0.5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: 0.6; }
+  .gmore[open] > summary::after { transform: rotate(-135deg); top: 20px; }
+  .gmore > .rc { padding: 0 10px; }
   .gcount { margin: 10px 0 12px; }
   .tiles { margin: 10px 0 16px; }
   .tileshead { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }

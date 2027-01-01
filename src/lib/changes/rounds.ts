@@ -117,6 +117,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 462,
+    date: '2027-01-01',
+    reader: 'Species pages begin to carry published guides: short growing facts from gardens, societies and growers, each named and linked.',
+    lines: [
+      'They stand under the growers\' own guides. The first are on six species and five genera, a trial before more are added.',
+      'Each row is cut short from the source\'s own words, and the card gives the day its page was read.',
+      'In the growers\' section one guide stands open and the others are closed, each with its mix and its water. Your own notes come after both kinds.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 461,
     date: '2027-01-01',
     reader: 'Once a month, species pages without a photograph are looked for again on iNaturalist.',

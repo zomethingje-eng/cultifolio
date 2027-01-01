@@ -1,0 +1,22 @@
+{
+  "id": "albuca-driskill-2003",
+  "author": "Eric Driskill",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2003,
+  "url": "https://hscactus.org/resources/plants-of-the-month/albuca-spiralis-2003/",
+  "licence": null,
+  "rank": "species",
+  "about": "Albuca spiralis",
+  "on": [
+    "albuca-spiralis"
+  ],
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "fairly bright light, for tighter spirals",
+    "water": "fairly dry in the dormant season",
+    "winter": "will not tolerate frost",
+    "sowing": "by seed, or offsets potted in the spring"
+  }
+}

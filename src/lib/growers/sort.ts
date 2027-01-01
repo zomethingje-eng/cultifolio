@@ -2,7 +2,7 @@
  * The orders a list of growers' reports or guides can be read in (round 149; the owner's decision of 30 November 2026):
  * Newest (the lists' default), Oldest, and Most helpful, a choice the reader makes and never a default, since a
  * count of presses snowballs on what was seen first and can be pushed by one person with several browsers. A tie in
- * Most helpful goes to the newer; a species page keeps its own default, the reports nearest the reader's conditions.
+ * Most helpful goes to the newer; a species page keeps its own default, the reports nearest the reader's conditions, and the newest first where the device holds none (round 462).
  *
  * Round 411: `record`, for growers' reports alone: those from a record first, then the longest held, then the newest. The
  * order a species page and the front page pick reports by, and a choice on /guides.

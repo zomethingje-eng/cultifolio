@@ -7,6 +7,7 @@
   import { tileLines } from '$lib/browse/row-words';
   import RelRead from '$lib/ui/ref/RelRead.svelte';
   import { leadQ80 } from '$dossier/img-wanted';
+  import PublishedGuides from '$lib/published/PublishedGuides.svelte';
   import FromGrowers from '$lib/growers/FromGrowers.svelte';
   import { settingWords, guidesCounted, lostAmong } from '$lib/growers/card';
   import { ownSynonyms, isAutonymName, namesAndParts, partShort, partsShown } from '$core/shown-names';
@@ -516,7 +517,7 @@
     // The stage-2 sections are each a <section> with its id, its heading inside it (round eighty-seven, stage 2).
     // Read again at each scroll (round 241, the owner's note of 8 December 2026): a section drawn after the page started,
     // From growers among them, was never in a list read once here, so the tab before it stayed marked through it.
-    const headsNow = () => [...document.querySelectorAll<HTMLElement>('h2.sec[id], #hard-t, #growers-quiet, #cultivation-quiet, section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hard-t', 'hardiness', 's-climate', 's-habitat', 's-ground', 's-photos', 's-photos-open', 's-research', 's-related', 's-growers', 'growers-quiet', 'cultivation-quiet', 's-registers', 's-facts'].includes(h.id));
+    const headsNow = () => [...document.querySelectorAll<HTMLElement>('h2.sec[id], #hard-t, #growers-quiet, #cultivation-quiet, section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hard-t', 'hardiness', 's-climate', 's-habitat', 's-ground', 's-photos', 's-photos-open', 's-research', 's-related', 's-growers', 's-published', 'growers-quiet', 'cultivation-quiet', 's-registers', 's-facts'].includes(h.id));
     const first = headsNow();
     if (!first.length) return;
     landed = location.hash.slice(1);
@@ -1074,7 +1075,7 @@
   {#snippet addOne()}<a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}><span class="addw"><span>{collection.ready && mine.length ? 'Add another' : 'Add to my plants'}</span></span></a>{/snippet}
   {#snippet sow(cls: string)}{@const to = `/propagation/new?${addQuery}${data.spore ? '&method=spore' : ''}`}<a class={cls} href={to} onclick={(e) => addLeavesExample(e, to)}>{data.spore ? 'Sow spores' : 'Sow seed'}</a><!-- leads out of the example first (round sixty-nine; triage-68 X7; S-C4) -->{/snippet}
   <!-- What the site is: at the top on a wide screen's first visit, at the head of Cultivation on a phone (round 450). -->
-  {#snippet whatItIs(id: string)}<p>Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own. What growers did belongs in {#if data.growers}<a href="#s-growers" id={id} onclick={(e) => goTab(e, 's-growers')}>their own guides</a>{:else}<a href="/growers">their own guides</a>{/if}, each signed.</p>{/snippet}
+  {#snippet whatItIs(id: string)}<p>Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. Any growing advice here comes from growers and named sources, never generated. What growers did belongs in {#if data.growers}<a href="#s-growers" id={id} onclick={(e) => goTab(e, 's-growers')}>their own guides</a>{:else}<a href="/growers">their own guides</a>{/if}, each signed.</p>{/snippet}
   {#snippet verbs(sowFirst: boolean)}
     <span class="acts2">
       {#if sowFirst}{@render sow('btn')}{/if}
@@ -1181,6 +1182,7 @@
     <a href="#s-habitat" class:on={active === 's-habitat'} onclick={(e) => goTab(e, 's-habitat')}><span class="ixn">{recordedOnly ? 'Where it is recorded' : 'Where it grows wild'}</span>{#if facts.wild}<span class="ixf">{facts.wild}</span>{/if}</a>{#if data.ground}<a href="#s-ground" class:on={active === 's-ground'} onclick={(e) => goTab(e, 's-ground')}><span class="ixn">What it grows on</span>{#if data.ground.index}<span class="ixf">{data.ground.index}</span>{/if}</a>{/if}
     <a href="#{ix.cult}" class:on={active === 's-cultivation'} onclick={(e) => goTab(e, ix.cult)}><span class="ixn">Cultivation</span>{#if facts.growing}<span class="ixf">{facts.growing}</span>{/if}</a>
     {#if data.growers}<a href="#{ix.grow}" class:on={active === 's-growers'} onclick={(e) => goTab(e, ix.grow)}><span class="ixn">Growers' guides</span>{#if data.growers.cards?.length}<span class="ixf">{data.growers.cards.length}</span>{/if}</a>{/if}
+    {#if data.published}<a href="#s-published" class:on={active === 's-published'} onclick={(e) => goTab(e, 's-published')}><span class="ixn">Published guides</span><span class="ixf">{data.published.n}</span></a>{/if}
     {#if photos.length}<a href="#s-photos" class:on={active === 's-photos' || active === 's-photos-open'} onclick={(e) => goTab(e, 's-photos')}><span class="ixn">{photos.length === 1 ? 'Photograph' : 'Photographs'}</span>{#if facts.photos}<span class="ixf">{facts.photos}</span>{/if}</a>{/if}
     {#if data.siblings.length || data.near.length || unchecked}<a href="#s-related" class:on={active === 's-related'} onclick={(e) => goTab(e, 's-related')}><span class="ixn">Related</span>{#if facts.related}<span class="ixf">{facts.related}</span>{/if}</a>{/if}
     <a href="#s-registers" class:on={active === 's-registers'} onclick={(e) => goTab(e, 's-registers')}><span class="ixn">Names &amp; registers</span>{#if facts.registers}<span class="ixf">{facts.registers}</span>{/if}</a>
@@ -1235,6 +1237,7 @@
     <span class="actsep" aria-hidden="true"></span>
     <a href="#s-cultivation" class:on={active === 's-cultivation'} onclick={(e) => goTab(e, 's-cultivation')}>Cultivation</a>
     {#if data.growers}<a href="#s-growers" class:on={active === 's-growers'} onclick={(e) => goTab(e, 's-growers')}>Growers' guides{#if data.growers.cards?.length}{' '}<span class="tabn">{data.growers.cards.length}</span>{/if}</a>{/if}
+    {#if data.published}<a href="#s-published" class:on={active === 's-published'} onclick={(e) => goTab(e, 's-published')}>Published guides <span class="tabn">{data.published.n}</span></a>{/if}
     <span class="actsep" aria-hidden="true"></span>
     {#if photos.length}<a href="#s-photos" class:on={active === 's-photos' || active === 's-photos-open'} onclick={(e) => goTab(e, 's-photos')}>{photos.length === 1 ? 'Photograph' : 'Photographs'}</a>{/if}
     {#if data.siblings.length || data.near.length || unchecked}<a href="#s-related" class:on={active === 's-related'} onclick={(e) => goTab(e, 's-related')}>Related</a>{/if}
@@ -1564,6 +1567,8 @@
   </div>
   </section>
   <section class="sband b-warm">
+  <!-- Round 462 (the reviewer's replies 156 and 157): said once, straight above the growers' guides and the published ones, which follow each other. -->
+  {#if data.growers || data.published}<p class="small muted" id="growing-from">Any growing advice here comes from growers and named sources, never generated.</p>{/if}
   {#if d.key && data.growers}
     <!-- Round 265 (UX-3's round 109, item 6): on a phone, a guide's card shows open under the row; reports alone are a row with
          their count and settings; neither is one quiet line in the section's place. Desktop is as it was. -->
@@ -1589,7 +1594,12 @@
       {/if}
     </div>
   {/if}
-  <!-- Round 161 (the look hand-off's 55 g): the reader's own notes, one dashed row at the foot of From growers, unlike a
+  {#if data.published}
+    <Fold row id="s-published" line={data.published.line}>{#snippet heading()}Published guides{/snippet}
+      <PublishedGuides html={data.published.html} />
+    </Fold>
+  {/if}
+  <!-- Round 161 (the look hand-off's 55 g): the reader's own notes, one dashed row under both kinds of guide, unlike a
        report's card on purpose: one is private, the other published. Kept on the device, in no count. -->
   <div class="mynotes" id="your-notes">
     {#if editingMy}
@@ -1931,6 +1941,7 @@
        shares the line it stays one line, as round 269 has it. */
     :global(html:not([data-grows-this])) .spcrumb:not(:has(#you-grow)) .trail { white-space: normal; line-height: 1.3; }
   }
+  #growing-from { margin: 0; }
   .cultgrow { margin: 12px 0 0; font-size: var(--fs-md); }
   .writesites { margin: 12px 0 0; color: var(--ink2); }
   /* The name card. */

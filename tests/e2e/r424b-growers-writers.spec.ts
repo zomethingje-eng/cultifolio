@@ -111,6 +111,9 @@ test('r424b 2: three growers before one grower\'s second, each named; the whole 
     await page.goto(`/species/${SLUG}`); await ready(page);
     await expect(page.locator('#growers-card .gthree li .gwho')).toHaveText([/^Sample Grower Ash · 75 years outdoors, /, /^Sample Grower Beech · /, /^Sample Grower Cedar · /], { timeout: 3000 });
   }).toPass({ timeout: 90_000, intervals: [1000, 5000] });
+  // Round 462: the section opens newest first; the order from logs first is a choice.
+  await expect(page.locator('#growers-all')).toHaveAttribute('href', /\?species=[^&]+$/);
+  await page.getByRole('group', { name: 'Order the guides' }).getByRole('button', { name: 'From logs first' }).click();
   const shown = () => page.locator('.growers .rc .rcard').evaluateAll((es) => es.map((e) => e.id.replace('report-', '')));
   expect((await shown()).slice(0, 3)).toEqual([rids[0], rids[3], rids[4]]);
   await expect(page.locator('#growers-all')).toHaveAttribute('href', /&sort=record$/);
@@ -137,8 +140,10 @@ test("r424b 2b (round 431): on a phone the card's lines are ways to their report
   }).toPass({ timeout: 90_000, intervals: [1000, 5000] });
   for (const h of await lines.evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  // In the section, drawn, though it is the oldest of what it opens with.
-  expect(await page.locator('.growers .rc .rcard').evaluateAll((es) => es.map((e) => [e.id.replace('report-', ''), (e as HTMLElement).checkVisibility({ contentVisibilityAuto: false })]))).toEqual([...grow, lost].map((r) => [r, true]));
+  // Round 462: in the section too, newest first, the loss a closed line that says so and the newest living plant's open.
+  const loss = page.locator('.growers details.gmore', { has: page.locator(`#report-${lost}`) });
+  await expect(loss.locator('summary')).toContainText('The plant died');
+  expect(await page.locator('.growers .rc .rcard').evaluateAll((es) => es.map((e) => [e.id.replace('report-', ''), !e.closest('details.gmore:not([open])')]))).toEqual([lost, ...grow.toReversed()].map((r) => [r, r === grow[2]]));
   await page.locator('#growers-card').screenshot({ path: 'test-results/r431-card.png' });
   await lines.last().click();
   await expect(page).toHaveURL(new RegExp(`/guides/${lost}$`));

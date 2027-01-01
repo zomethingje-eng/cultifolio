@@ -7,6 +7,7 @@ const openingLines = (body: string) => { const o = openingOf(body); return o ? f
 import { speciesCards, tallies, genusLive } from '$lib/server/growers-read';
 import { postingOpen } from '$lib/server/growers';
 import { guideForSpecies } from '$lib/server/guides';
+import { publishedFor } from '$lib/server/published';
 import { glanceLines } from '$lib/growers/latest-rows';
 import { error, redirect, isHttpError } from '@sveltejs/kit';
 import { getDossier, resolveSlug, corpusNow, getGenus, product, searchAnswer, kewHolders } from '$lib/server/dossiers';
@@ -407,6 +408,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   const outside = rangeNote(d), food = outside?.text ?? foodNote(d.climate.status === 'ok', lists) ?? grownNote(d.climate.status === 'ok', me?.grown, d.occurrences, dayWords(GROWN_DAY), d.climate.status === 'ok' ? d.climate.records : null); // round 444: the last, a plant far more often seen planted than wild
   const under = d.listed?.grin ? grinUnder(lists) : null; // round 446: the record's line names what GRIN records
   const places = saidPlaces(placesOf(positions, d), d.climate.status === 'ok' ? tooFewForZone(d.climate.records) : null, !!food);
+  const published = publishedFor(d.slug, genus);
   const growerCards = speciesRead?.cards ?? null;
   const g = guideForSpecies({ name: d.name.scientific, family: d.name.family ?? null });
   // Shown once posting is open (the editor's secret set), or where reports or a guide exist: before then the section would
@@ -468,6 +470,8 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     ...spots,
     regionSlugs,
     growers,
+    /** Round 462: the published guides of this plant, where there are any. */
+    ...(published ? { published } : {}),
     /** Round 276: the page's IUCN Red List entry (the category, the year, the link; never in the dossier or JSON-LD). */
     redList: rlv,
     redListHtml: redListHtml(rlv),

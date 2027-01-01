@@ -21,12 +21,12 @@ describe('r102b 1: the front page claims only what /about claims', () => {
   // Round 271 (UX-5 part 3): the front page rebuilt; each phrase its blocks say of the site, beside /about's words. The
   // licence is named in the footer on every page (the reviewer's reply 10, choice 2), not by the front page.
   // Round 360 (stage 2 of the first-visit rework): the words replaced by the reviewer's, each still beside /about's.
+  // Round 462 (the reviewer's reply 157): the second paragraph rewritten; "month by month" left it.
   const PHRASES = [
     'a figure with its source|A figure with its source',
     'wild records from GBIF|published records of the plant with a position, from GBIF',
     'kept only where they lie inside|Only those inside its native range, as Kew publishes it',
-    'month by month|what the weather does there month by month',
-    'not care advice|The site gives no care advice of its own',
+    'each named and linked|Any growing advice here comes from growers and named sources, never generated',
     'signed and dated|What growers write is their own, signed and dated',
     'unless you turn on sync|The list stays on your device unless you turn on sync',
     'no account|open source</a>. No account.',

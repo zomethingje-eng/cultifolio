@@ -104,7 +104,7 @@ test('r450a 3: a species page on a phone, the plant before the reader\'s own', a
   await expect(box.locator('.kind').first()).toBeHidden();
   // In Cultivation: what the site is, and Sow seed.
   await page.locator('details[data-fold="s-cultivation"] > summary').click();
-  await expect(page.locator('.what2')).toContainText('It gives no care advice of its own.');
+  await expect(page.locator('.what2')).toContainText('Any growing advice here comes from growers and named sources, never generated.');
   await expect(page.locator('#cult-sow').getByRole('link', { name: 'Sow seed' })).toBeVisible();
 });
 

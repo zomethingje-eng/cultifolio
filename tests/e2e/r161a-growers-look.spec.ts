@@ -86,7 +86,7 @@ test('r161a 1: no report: the head\'s words, no chip, and the notes row at the s
   await noReports(request, EMPTY.slug, EMPTY.name);
   await noReports(request, 'copiapoa-humilis', 'Copiapoa humilis');
   const html = await (await request.get(`/species/${EMPTY.slug}`)).text();
-  expect(html).toContain('The site writes none of it, and nothing here changes the habitat');
+  expect(html).toContain('Written by people who grow this plant.');
   expect(html).not.toContain('id="growers-chip"');
   await page.goto(`/species/${EMPTY.slug}`); await ready(page);
   await expect(page.locator('#growers-chip')).toHaveCount(0);
@@ -134,9 +134,10 @@ test('r161a 2: three live reports: the chip, Cultivation\'s pointer, and three t
   await expect(page.locator('#growers-tally')).toHaveText(new RegExp(`^${n} growers' guides(, \\d+ of (a plant that died|plants that died|a batch that died|batches that died)( and \\d+ of (a batch|batches) that died)?)?, from \\d+ growers$`)); // round 424: the one line of counts
   await expect(page.locator('#growers-beside')).toHaveText(new RegExp(`^Counts of what growers posted, each shown only where two growers or more recorded it, set beside the habitat's figures\\. Neither changes the other\\. The habitat's figures: [^.]+ · read 20 September 2026\\.$`)); // round 311: the species page's own sources and the day read (the fixture's)
   await expect(page.locator('#s-growers')).not.toContainText(/\b(so|therefore|should|needs)\b/);
-  // On a phone the three as on a wider screen (round 431: two and a link hid a loss the card near the top had shown).
+  // Round 462 (the reviewer's reply 156): the first open, each other one closed line, on a phone as on a wider screen.
   await page.setViewportSize({ width: 390, height: 900 });
-  await expect(page.locator('#s-growers ~ * .rc:visible, .growers .rc:visible')).toHaveCount(3);
+  await expect(page.locator('.growers .rc:visible')).toHaveCount(1);
+  await expect(page.locator('.growers details.gmore > summary')).toHaveCount(Math.min(n, 4) - 1);
 });
 
 test('r161a 3: a relative\'s reports are pointed to, never shown or counted here; the list holds them by genus', async ({ page, request }) => {

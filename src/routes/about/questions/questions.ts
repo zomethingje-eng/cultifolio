@@ -28,7 +28,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'care', q: 'Is this care advice?',
-    a: ['The habitat figures are not care advice.', 'They describe where a species is recorded growing wild, month by month; how a plant is kept at home is the grower\'s judgment, and each guide is one grower\'s experience.'],
+    a: ['The habitat figures are not care advice.', 'They describe where a species is recorded growing wild, month by month; how a plant is kept at home is the grower\'s judgment, and each guide is one grower\'s experience.', 'Published guides are short facts from gardens, societies and growers, each named and linked.'],
     href: '/about#not', more: 'What this is not', at: 'src/routes/about/+page.svelte'
   },
   {
