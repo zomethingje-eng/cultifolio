@@ -6,17 +6,32 @@
  * it writes the files of every test that did not pass first time to .wrangler/gate-last-failed.json, which the next
  * gate in this folder runs first.
  */
-import type { Reporter, TestCase, TestResult, FullConfig } from '@playwright/test/reporter';
+import type { Reporter, TestCase, TestResult, TestStep, FullConfig } from '@playwright/test/reporter';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, relative } from 'node:path';
 
 const ANSI = /\u001b\[[0-9;]*m/g;
+
+/**
+ * Round 458: where a failed try's time went, each step with when it began and how long it took. Twice on 1 January 2027 a WebKit test
+ * ended "waiting for" what a press opens, and the line could not say whether the press was lost or a page before it had taken the whole
+ * time; the recording that could is behind a sign-in. The steps of a third of a second or more, and the last four whatever they took.
+ */
+export function timesOf(result: Pick<TestResult, 'steps' | 'startTime' | 'duration'>): string[] {
+  const all: TestStep[] = [];
+  const walk = (ss: readonly TestStep[]) => { for (const s of ss) { if (s.category === 'pw:api' || s.category === 'expect') all.push(s); else walk(s.steps); } };
+  walk(result.steps);
+  const from = result.startTime.getTime(), sec = (ms: number) => (ms / 1000).toFixed(1);
+  return all.filter((s, i) => s.duration >= 300 || s.duration < 0 || i >= all.length - 4).slice(-40)
+    .map((s) => `${sec(s.startTime.getTime() - from)} s: ${s.duration < 0 ? 'not ended' : `${sec(s.duration)} s`}, ${s.title.replace(ANSI, '').replace(/\s+/g, ' ').slice(0, 110)}${s.location ? ` (line ${s.location.line})` : ''}`);
+}
 
 export default class NowReporter implements Reporter {
   private root = process.cwd();
   private out = 'test-results/failures-now.txt';
   private failedFiles = new Set<string>();
   private real = 0;
+  private tries = 0;
 
   onBegin(_config: FullConfig) {
     this.root = process.cwd(); // the repository: Playwright runs from it, and paths are said from it
@@ -37,6 +52,8 @@ export default class NowReporter implements Reporter {
     const error = (result.errors[0]?.message ?? result.error?.message ?? result.status).replace(ANSI, '').split('\n').filter((l) => l.trim()).slice(0, 8).map((l) => `    ${l}`).join('\n');
     const kind = last ? `A REAL FAILURE (${++this.real}): failed on ${result.retry ? 'its retry' : 'its only try'}` : `failed on try ${result.retry + 1}; its retry follows`;
     this.say(`FAILED NOW ${where} (${result.status}): ${kind}\n${error}`);
+    // The gate prints every test-results/notice-*.txt beside the run, where anyone can read it.
+    try { writeFileSync(`test-results/notice-steps-${++this.tries}.txt`, [`${where}, try ${result.retry + 1}, ${(result.duration / 1000).toFixed(1)} s in all`, ...timesOf(result)].join('\n').slice(0, 3800)); } catch { /* the error above stands */ }
   }
 
   onEnd() {

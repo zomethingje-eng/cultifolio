@@ -49,3 +49,5 @@ GitHub's second check, of 025c3eec, passed in every job but one: r430a 4 passed 
 GitHub's third check, of c2724ad6, passed in every job but one: r442c 5 passed on its retry in WebKit. Both causes were found and are in docs/GATE-FAILURES.md. Left for a later round: the form for a wrong plant brings itself back into sight 0.8 s after "Tell us", also when the reader has already scrolled away.
 
 With this round go the files of the daily run of 1 January 2027: 1,000 species added to the list (79,236 pages), 1,006 hybrids in Kew's file for the pages here, and the About pages' counts. That run's CITES step took the label from 121 plants, where /changes and round 457's record said 119; both are corrected. The 104 the reviewer cleared by name are shown exactly; the other 17 stay rounded.
+
+GitHub's fourth check, of 35211846, passed in every job but one: a test of Today passed on its retry in WebKit. Not made to happen on the PC; a failed try now says how long each of its steps took, so the next one tells a lost press from a slow page.
