@@ -77,7 +77,7 @@ describe('r187a: what a report carries', () => {
     expect(ticked.form).toEqual({ cultivar: 'Super Kabuto', field: 'SB 829' });
     expect(checkReport(ticked).ok).toBe(true);
     const f = factsLine(ticked, temp);
-    expect(f).toEqual(expect.arrayContaining(["'Super Kabuto'", 'field number SB 829', 'fed twice in the year before', 'flowered in Mar Apr, in 2 years', 'diameter 12 mm (Mar 2023) to 48 mm (Oct 2026)']));
+    expect(f).toEqual(expect.arrayContaining(["'Super Kabuto'", 'field number SB 829', 'fed twice in the year before this was written', 'flowered in Mar Apr, in 2 years', 'diameter 12 mm (Mar 2023) to 48 mm (Oct 2026)']));
     const lost = fromRecord({ ...base, kind: 'loss', lostOn: '2026-10-20' });
     expect(lost.status).toMatchObject({ state: 'lost', lostMonth: '2026-10' });
     expect(checkReport(lost).ok).toBe(true);

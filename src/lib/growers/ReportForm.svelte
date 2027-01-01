@@ -36,7 +36,7 @@
   import { fromRecord, settingAlong, batchAlive, FORM_OPT_IN, type Chip } from './from-record';
   import { factsOf, sinceDraft } from './since-draft';
   import { WATERS, SUNS, SUN_SETTINGS, type Water, type Sun } from './report';
-  import { ASK_LOSS, dryWords, flowerFacts, germinationWords, sizeWords, wateringsSaid } from './card';
+  import { ASK_LOSS, basisChip, dryWords, flowerFacts, germinationWords, sizeWords, wateringsSaid } from './card';
   import { SEEN, seenAs } from './news';
   import { BOXES, SAY_ONE, saysSomething } from './says';
   import { stoodQuestion } from './stood';
@@ -677,7 +677,7 @@
   /** Round 256 (the UX hand-off's 93.7): the form's foot as sentences; while something is still to choose it says so. */
   const footLine = $derived.by(() => {
     const todo = [(memory ? mSetting : settingNow) ? '' : 'where it grows', hemisphere ? '' : 'your hemisphere'].filter(Boolean);
-    const said = todo.length ? `Still to choose: ${todo.join(', ')}.` : `${settingLine[0].toUpperCase()}${settingLine.slice(1)}, ${report.basis === 'record' ? 'from your log' : 'from memory'}.`;
+    const said = todo.length ? `Still to choose: ${todo.join(', ')}.` : `${settingLine[0].toUpperCase()}${settingLine.slice(1)}, ${basisChip(report).toLowerCase().replace('their', 'your')}.`;
     return `${said} Open to reuse with credit.`;
   });
 </script>
@@ -722,13 +722,13 @@
 
     <div class="memgrid">
       {#if memory}
-        <label class="field"><span>Where {do_} {it} grow?</span><select id="m-setting" bind:value={mSetting}><option value="" disabled>Choose…</option>{#each SETTINGS as s (s.k)}<option value={s.k}>{cap(settingWords(s.k))}</option>{/each}</select></label>
+        <label class="field qf"><span>Where {do_} {it} grow?</span><select id="m-setting" bind:value={mSetting}><option value="" disabled>Choose…</option>{#each SETTINGS as s (s.k)}<option value={s.k}>{cap(settingWords(s.k))}</option>{/each}</select></label>
       {:else}
-        <label class="field"><span>Where {do_} {it} grow? {#if settingRead}<span class="faint">(from {plant ? "the plant's" : "the batch's"} space; change it if it is wrong)</span>{/if}</span>
+        <label class="field qf"><span>Where {do_} {it} grow? {#if settingRead}<span class="faint">(from {plant ? "the plant's" : "the batch's"} space; change it if it is wrong)</span>{/if}</span>
           <select id="r-setting" bind:value={settingChosen}>{#if settingRead}<option value="">{cap(settingWords(settingRead))}</option>{:else}<option value="" disabled>Choose…</option>{/if}{#each SETTINGS.filter((s) => s.k !== settingRead) as s (s.k)}<option value={s.k}>{cap(settingWords(s.k))}</option>{/each}</select></label>
       {/if}
-      <div class="field"><label class="lbl" for="r-stood">For how long? <span class="faint">(optional)</span></label><span class="howlong"><input id="r-stood" type="number" inputmode="decimal" min="0" max={stoodUnit === 'years' ? 100 : 1200} step="any" bind:value={stood} aria-describedby={stoodAsk ? 'r-stood-ask' : undefined} /><select id="r-stood-unit" aria-label="Years or months" bind:value={stoodUnit}><option value="years">years</option><option value="months">months</option></select></span></div>
-      <label class="field"><span>How many plants? <span class="faint">(optional)</span></span><input id="r-plants" type="number" inputmode="numeric" bind:value={plants} disabled={use.has('count') && !!report.count} /></label>
+      <div class="field qf"><label class="lbl" for="r-stood">For how long? <span class="faint">(optional)</span></label><span class="howlong"><input id="r-stood" type="number" inputmode="decimal" min="0" max={stoodUnit === 'years' ? 100 : 1200} step="any" bind:value={stood} aria-describedby={stoodAsk ? 'r-stood-ask' : undefined} /><select id="r-stood-unit" aria-label="Years or months" bind:value={stoodUnit}><option value="years">years</option><option value="months">months</option></select></span></div>
+      <label class="field qf"><span>How many plants? <span class="faint">(optional)</span></span><input id="r-plants" type="number" inputmode="numeric" bind:value={plants} disabled={use.has('count') && !!report.count} /></label>
     </div>
     {@render said('m-setting')}{@render said('r-setting')}{@render said('r-stood')}{@render said('r-plants')}
     {#if stoodAsk}<p class="bad small stoodask" role="alert" id="r-stood-ask">{stoodAsk}</p>{/if}
@@ -739,13 +739,13 @@
       <label><input type="radio" name="now" value="lost" id="r-now-lost" bind:group={now} /> {cap(it)} died</label>
       <label><input type="radio" name="now" value="gone" id="r-now-gone" bind:group={now} /> I no longer have {batch ? 'them' : 'it'}</label>
     </fieldset>
-    {#if now === 'lost'}<label class="field short"><span>The month {it} died <span class="faint">(optional)</span></span><input id="m-lost" type="month" max={today.slice(0, 7)} bind:value={mLost} /></label>{@render said('m-lost')}{/if}
+    {#if now === 'lost'}<label class="field qf short"><span>The month {it} died <span class="faint">(optional)</span></span><input id="m-lost" type="month" max={today.slice(0, 7)} bind:value={mLost} /></label>{@render said('m-lost')}{/if}
     {#if nothingUp}<p class="small" id="r-nothing-up">Nothing in this batch is logged as up yet, so there are no plants to speak of. <a href="/propagation/{encodeURIComponent(batch!.id)}">Log its germination</a>, or, if none came up, choose "They died".</p>{/if}
 
     <!-- Round 189 (65.23): the hemisphere stays a choice, kept with the name you sign with; a wrong tap can be undone. -->
     <div class="memgrid">
       <fieldset class="hemi" id="r-hemi"><legend class="ask">Which hemisphere?</legend><label><input type="radio" name="hemi" value="north" checked={hemisphere === 'north'} onchange={() => (hemiChosen = 'north')} /> Northern</label> <label><input type="radio" name="hemi" value="south" checked={hemisphere === 'south'} onchange={() => (hemiChosen = 'south')} /> Southern</label>{#if hemiFrom}<span class="faint small" id="r-hemi-from">{hemiFrom}</span>{/if}</fieldset>
-      {#if zoned}<label class="field"><span>Your zone <span class="faint">(USDA, optional)</span></span><select id="r-usda" bind:value={() => zoneUsda, (v) => (usdaChosen = v)}><option value="">Not said</option>{#each USDA as z (z)}<option value={z}>{z}</option>{/each}</select></label>{/if}
+      {#if zoned}<label class="field qf"><span>Your zone <span class="faint">(USDA, optional)</span></span><select id="r-usda" bind:value={() => zoneUsda, (v) => (usdaChosen = v)}><option value="">Not said</option>{#each USDA as z (z)}<option value={z}>{z}</option>{/each}</select></label>{/if}
     </div>
     {@render said('r-hemi')}
 
@@ -775,7 +775,7 @@
     </div>
 
     <details class="figures" id="r-mix" bind:open={mix}>
-      <summary>Mix and pot{#if mixSaid}: <span class="more">{mixSaid}</span>{:else} <span class="more">(optional)</span>{/if}</summary>
+      <summary>Mix and pot{#if mixSaid}: <span class="more">{mixSaid}</span>{:else}{' '}<span class="more">(optional)</span>{/if}</summary>
       <div class="figin">
         {#if mediumHeld && !mounted}{@const on = mediumLine(medium) === mediumLine(mediumHeld)}<p class="fromlog small" class:in={on}><span>Your log says: {mediumLine(mediumHeld)}.</span><button type="button" class="btn sm" data-chip="medium" aria-pressed={on} onclick={() => setMedium(on ? fromFlat(null) : mediumHeld!)}>{on ? 'Take it out' : 'Use this'}<span class="sr">: the mix and pot</span></button></p>{/if}
         <label class="check" id="r-mounted-l"><input id="r-mounted" type="checkbox" bind:checked={mounted} /> Mounted, or grown with no medium</label>
@@ -867,7 +867,7 @@
     </details>
 
     <div class="q">
-      <label class="field short"><span>Do you grow other species of <i>{genusOf(species.name)}</i> the same way? How many?</span><input id="r-genus" type="number" inputmode="numeric" min="0" max="2000" step="1" bind:value={genusOthers} aria-describedby="r-genus-eg" /></label>
+      <label class="field qf short"><span>Do you grow other species of <i>{genusOf(species.name)}</i> the same way? How many?</span><input id="r-genus" type="number" inputmode="numeric" min="0" max="2000" step="1" bind:value={genusOthers} aria-describedby="r-genus-eg" /></label>
       <p class="faint small eg" id="r-genus-eg">Leave it empty if you grow none. With a number, the guide is on the genus's page too, marked as written about this species.</p>{@render said('r-genus')}
     </div>
 
@@ -938,7 +938,10 @@
 {/if}
 
 <style>
-  .rform { display: grid; gap: 10px; max-width: 34rem; }
+  .rform { display: grid; gap: 16px; max-width: 34rem; }
+  /* The form's own gaps set its fields apart: the field's margin on top of them left a line's height empty under each box. */
+  .rform :global(.field) { margin: 0; }
+  .figin :global(#r-med .field) { margin: 10px 0 0; } /* the medium's own fields have no gap of the form's */
   .stoodask { grid-column: 1 / -1; margin: 0; }
   /* Round 172 (63.3): a message that stops the form reads as one, in the site's error colour (it was the body's ink). */
   #r-msg { color: var(--bad); font-weight: 600; }
@@ -951,7 +954,7 @@
   .rchip.out { background: none; border-color: var(--rule); color: var(--ink3); text-decoration: line-through; }
   .rchip.pick { border-color: var(--rule); background: var(--card); }
   .rchip.pick.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-  .memgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 8px 14px; }
+  .memgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 16px 14px; }
   /* Round 458: how long, its number and its unit together; the log's line at its question, its button beside it. */
   .howlong { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
   .q { display: grid; gap: 6px; }
@@ -969,14 +972,17 @@
   .notes li { white-space: pre-wrap; overflow-wrap: anywhere; }
   .block { display: grid; gap: 10px; border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 10px 12px 12px; }
   .block > .ask, .eg { margin: 0; }
-  .ask .faint, .words .faint { font-weight: 400; font-size: var(--fs-sm); }
+  .ask .faint, .words .faint, .qf .faint { font-weight: 400; font-size: var(--fs-sm); }
   .short { max-width: 16rem; }
+  .short.qf { max-width: none; }
+  .short.qf input { max-width: 16rem; }
   @media (min-width: 1100px) {
     .beside { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: 14px 32px; align-items: start; }
     .side { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; display: grid; gap: 14px; }
   }
-  .words textarea { width: 100%; resize: none; overflow: hidden; }
-  .field.words > span:first-child { color: var(--ink); font-weight: 600; font-size: var(--fs-base); letter-spacing: 0; text-transform: none; }
+  .words textarea { width: 100%; min-height: 48px; resize: none; overflow: hidden; }
+  /* Every question of the open form in one size; the fields inside the closed rows keep the site's small label. */
+  .field.words > span:first-child, .field.qf > span:first-child, .field.qf > .lbl { color: var(--ink); font-weight: 600; font-size: var(--fs-base); letter-spacing: 0; text-transform: none; }
   .left { margin: 0; }
   .left:empty { display: none; }
   .figures { border: 1px solid var(--rule); border-radius: var(--r-sm); background: var(--card); }
@@ -1000,7 +1006,7 @@
   .mchip[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .mphoto { width: 120px; height: 120px; object-fit: cover; border-radius: var(--r-sm); }
   .kept { background: var(--sunk); border-radius: var(--r-sm); padding: 8px 12px; margin: 0; }
-  .hemi { border: 0; padding: 0; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .hemi { border: 0; padding: 0; margin: 0; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
   .foot { border-top: 1px solid var(--rule); padding-top: 10px; margin: 6px 0 0; }
   .wide { width: 100%; justify-content: center; min-height: 46px; }
   .sheeth { margin: 4px 0; }

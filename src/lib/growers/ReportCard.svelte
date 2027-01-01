@@ -113,7 +113,7 @@
   /* Round 458 (Design's reply 41): each row's name small and grey, over its words on a phone, in a column of its own from
      460 px of the card's own width up; the words held to a line that can be followed. */
   .rbody { container-type: inline-size; }
-  .rrows { display: grid; margin: 2px 0; font-size: var(--fs-sm); }
+  .rrows { display: grid; margin: 2px 0; font-size: var(--fs-md); }
   .rrows > div { display: grid; gap: 1px 14px; padding: 7px 0; border-top: 1px solid var(--rule); }
   .rrows dt { font-size: var(--fs-xs); font-weight: 600; color: var(--mut); }
   .rrows dd { display: grid; gap: 2px; margin: 0; min-width: 0; max-width: 34rem; }

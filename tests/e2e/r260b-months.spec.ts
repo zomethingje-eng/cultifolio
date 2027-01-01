@@ -55,6 +55,6 @@ test('r260b-months 3: the pickers\' legends are set as the other field labels ar
   await page.goto('/guides/write?species=copiapoa-cinerea'); await ready(page);
   await page.locator('#r-figures > summary').click(); // round 406: the months are in the one fold
   const look = (sel: string) => page.locator(sel).first().evaluate((e) => { const s = getComputedStyle(e); return [s.textTransform, s.fontSize, s.fontWeight, s.letterSpacing, s.color].join(' '); });
-  const label = await look('label.field:has(#m-setting) > span');
+  const label = await look('label.field:has(#m-since) > span');
   for (const sel of PICKERS) expect(await look(`${sel} > legend`), sel).toBe(label);
 });

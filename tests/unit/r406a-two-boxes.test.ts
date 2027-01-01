@@ -82,7 +82,7 @@ describe('3. the years held', () => {
   });
   it('are a fact in their own words', () => {
     expect(heldWords(r())).toBe('held 11 years when written');
-    expect(heldWords(loss())).toBe('lost after 11 years');
+    expect(heldWords(loss())).toBe('died after 11 years');
     expect(heldWords(r({ subject: 'batch', raised: 'seed', status: { state: 'alive', ageMonths: 6 } }))).toBe('6 months after it was sown');
     expect(heldWords(r({ status: { state: 'alive', ageMonths: 0 } }))).toBe('held under a month when written');
     expect(heldWords(r({ status: { state: 'alive' } }))).toBeNull();

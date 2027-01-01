@@ -85,7 +85,7 @@ test('r189b 2: a loss from memory, said as from memory; the terms linked; the fi
   await expect(page.locator('#report-preview [data-row=winter]')).toContainText('“Down to 3 °C, dry in January.”');
   await expect(page.locator('#report-preview [data-row=flowering]')).toContainText('Flowered in Mar');
   await expect(page.locator('#report-preview .rtitle')).toHaveText('Copiapoa cinerea, died, in a greenhouse');
-  await expect(facts).toContainText('Lost in Feb 2026');
+  await expect(facts).toContainText('Died in Feb 2026');
   const terms = page.locator('#r-terms');
   await expect(terms).toHaveAttribute('href', '/about/posting');
   await expect(terms).toHaveAttribute('target', '_blank');

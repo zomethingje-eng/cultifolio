@@ -39,7 +39,7 @@ describe('1. a loss from memory', () => {
     expect(line).toContain('kept dry December to February');
     expect(line).toContain('flowered in Mar Apr');
     expect(line).not.toContain('has flowered');
-    expect(line).toContain('lost in Feb 2026');
+    expect(line).toContain('died in Feb 2026');
   });
   it('refuses the years flowered from memory, which are counted from a record', () => {
     const r = checkReport(memoryLoss({ flowered: { months: [3], years: 2 } } as Partial<Report>));

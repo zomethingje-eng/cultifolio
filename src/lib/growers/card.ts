@@ -115,7 +115,7 @@ export function heldWords(r: Report): string | null {
   const m = r.status.ageMonths, lost = r.status.state === 'lost';
   if (m == null) return null;
   const age = m ? ageWords(m) : 'under a month';
-  return r.subject === 'plant' ? (lost ? `lost after ${age}` : r.status.state === 'gone' ? `held ${age}` : `held ${age} when written`) : `${lost ? 'lost ' : ''}${age} after it was ${began(r)}`;
+  return r.subject === 'plant' ? (lost ? `died after ${age}` : r.status.state === 'gone' ? `held ${age}` : `held ${age} when written`) : `${lost ? 'lost ' : ''}${age} after it was ${began(r)}`;
 }
 /** Round 458: whose figures a row's are, the one spelling of it (the reviewer's to change): a row filled from the log ends with it. */
 export const FROM_LOG = 'from their log';
@@ -265,7 +265,7 @@ export function aboutFacts(r: Report): string[] {
   if (germ) out.push(germ);
   const size = sizeWords(r);
   if (size) out.push(size);
-  if (r.status.lostMonth) out.push(`lost in ${mon(r.status.lostMonth)}`);
+  if (r.status.lostMonth) out.push(`${r.subject === 'plant' ? 'died' : 'lost'} in ${mon(r.status.lostMonth)}`);
   return out;
 }
 
@@ -287,7 +287,7 @@ export function guideRows(r: Report, asGiven: (c: number) => string): GuideRow[]
     // Round 189 (65.4): from memory the floor is the grower's winter minimum, as they say it; from the record, the space's.
     { k: 'winter', label: 'Winter', text: r.winterWords ?? null, ...mine([], some([r.cold?.floorC != null && (r.basis === 'memory' && !r.entry ? `winters down to ${temp(r.cold.floorC)}` : `the space no colder than ${temp(r.cold.floorC)}`), c && `came through ${temp(c.lowC)}${c.roots ? `, roots ${c.roots}` : ''}${c.outcome ? `, ${c.outcome === 'diedback' ? 'died back' : c.outcome}` : ''}${c.cover ? `, covered by: ${c.cover}` : ''}`])) },
     { k: 'mix', label: 'Mix and pot', text: why ? `Why this mix: ${why}` : null, facts: some([mediumWords(r), r.mounted && 'mounted or no medium']), log: [] },
-    { k: 'feeding', label: 'Feeding', text: null, ...mine([], some([r.fed && `fed ${times(r.fed.lastYear)} in the year before`])) },
+    { k: 'feeding', label: 'Feeding', text: null, ...mine([], some([r.fed && `fed ${times(r.fed.lastYear)} in the year before this was written`])) },
     { k: 'flowering', label: 'Flowering', text: null, ...mine([], flowerFacts(r)) },
     { k: 'wrong', label: 'What went wrong', text: r.wrong ?? null, facts: some([cause && `what they think killed ${r.subject === 'batch' ? 'them' : 'it'}: ${cause}`]), log: [] },
     { k: 'tips', label: r.kind === 'loss' ? ASK_LOSS : 'Tips', text: r.tips ?? null, facts: [], log: [] }
