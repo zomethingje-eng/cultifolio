@@ -1,0 +1,24 @@
+{
+  "id": "strelitzia-nicolai-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1522",
+  "licence": null,
+  "rank": "species",
+  "about": "Strelitzia nicolai",
+  "on": [
+    "strelitzia-nicolai"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "regular to occasional; moderately drought tolerant",
+    "temperature": "hardy only to 28 degrees F; plant in warm locations or protect from frost",
+    "wrong": "withstands salty coastal winds, but they often tear the leaves"
+  }
+}

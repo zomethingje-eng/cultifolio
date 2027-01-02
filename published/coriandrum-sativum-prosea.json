@@ -1,0 +1,26 @@
+{
+  "id": "coriandrum-sativum-prosea",
+  "author": "A. Diederichsen & Rugayah",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=571",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Coriandrum sativum",
+  "on": [
+    "coriandrum-sativum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "sufficient when young; resistant to drought after stem elongation",
+    "temperature": "sensitive to low temperatures after stem elongation; some genotypes frost resistant when young",
+    "mix": "preferably at least a sandy loam; also loam and clay with good drainage",
+    "sowing": "seed, best at 17-20 degrees C (small fruits) or 22-27 (larger); heat treatment or sun breaks dormancy",
+    "wrong": "escapes from cultivation may become weeds; seed-borne bacterial diseases can cause considerable losses",
+    "tips": "in the lowland tropics, grown as a green herb; for fruits, at higher altitudes"
+  }
+}

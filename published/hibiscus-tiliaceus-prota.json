@@ -1,0 +1,25 @@
+{
+  "id": "hibiscus-tiliaceus-prota",
+  "author": "E.G. Achigan-Dako",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Hibiscus+tiliaceus+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Hibiscus tiliaceus",
+  "on": [
+    "hibiscus-tiliaceus"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "fairly tolerant to drought; cuttings, in dry conditions, watered once or twice a week",
+    "mix": "sandy, rich in organic matter and able to retain moisture preferred; pH 6-7 optimal, salt tolerated",
+    "flowering": "270-365 days from cuttings; in southern Africa, September to February",
+    "sowing": "usually stem and branch cuttings, 20-45 cm long, the lower part wounded; seed may also be used, scarified",
+    "wrong": "where it layers, can form dense thickets over large areas; difficult to eradicate once established",
+    "tips": "little care once established; coppices readily"
+  }
+}

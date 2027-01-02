@@ -1,0 +1,23 @@
+{
+  "id": "cyperus-papyrus-prota",
+  "author": "G. Vaughan",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cyperus+papyrus+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Cyperus papyrus",
+  "on": [
+    "cyperus-papyrus"
+  ],
+  "for": "growing in tropical Africa, in shallow water or saturated soil, not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "rhizome permanently submerged, though a saturated soil can also be enough",
+    "flowering": "in southern Africa, November to March",
+    "sowing": "most commonly rhizome pieces; can also be seed, which needs light to germinate",
+    "wrong": "harmed by flash flooding and very low dry-season water; sometimes considered a nuisance, its floating islands obstructing navigation and water flow"
+  }
+}

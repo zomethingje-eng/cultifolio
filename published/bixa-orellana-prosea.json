@@ -1,0 +1,28 @@
+{
+  "id": "bixa-orellana-prosea",
+  "author": "R. Rajendran",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1391",
+  "licence": null,
+  "note": "Volume 3, Dye and tannin-producing plants.",
+  "rank": "species",
+  "about": "Bixa orellana",
+  "on": [
+    "bixa-orellana"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "a very poisonous substance has been found in the seed's embryo",
+    "light": "a sunny location",
+    "water": "irrigation may be necessary where rainfall is not spread equally through the year",
+    "temperature": "warm, humid, frost-free climate",
+    "mix": "almost all types of soil; prefers neutral and slightly alkaline",
+    "sowing": "seed, 2-5 to a hole, usually as the rainy season begins; hardwood cuttings flower early and profusely",
+    "wrong": "sometimes powdery mildew; insect pests of minor importance",
+    "tips": "commercially, 2-3 m apart in rows 3-4 m apart; remove root suckers, prune the tips for branching"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "corymbia-ficifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=602",
+  "licence": null,
+  "rank": "species",
+  "about": "Corymbia ficifolia",
+  "on": [
+    "corymbia-ficifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "in well-drained soil, regular to get established, then infrequent",
+    "temperature": "hardy to about 25 degrees F",
+    "tips": "on young trees, cut off seed pods after flowering; their weight can bend and break branches"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "vicia-faba-prota",
+  "author": "M. Jarso & G. Keneni",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Vicia+faba+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Vicia faba",
+  "on": [
+    "vicia-faba"
+  ],
+  "for": "growing in the highlands of tropical Africa, the subtropics and temperate lands, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "in genetically predisposed persons, eating the seeds, particularly immature ones, and even inhaling the pollen, results in favism",
+    "water": "hardly tolerates waterlogging or drought; yearly rainfall of 700-1000 mm, most of it while growing",
+    "temperature": "a daily mean around 13 degrees C optimal; in the lowland tropics, usually no pods",
+    "mix": "well-drained, almost neutral, pH 6.5-7.5, with moderate fertility",
+    "feeding": "nitrogen may not be necessary where Rhizobium is present",
+    "sowing": "seed, 2-5 cm deep; in Ethiopia, rows 40 cm apart and plants 5 cm",
+    "wrong": "chocolate spot, ascochyta blight, rust, aphids; in Europe, the Middle East and northern Africa, parasitic bean broomrape",
+    "tips": "weed control needed 3-8 weeks after emergence"
+  }
+}

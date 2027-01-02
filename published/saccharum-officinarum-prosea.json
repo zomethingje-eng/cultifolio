@@ -1,0 +1,27 @@
+{
+  "id": "saccharum-officinarum-prosea",
+  "author": "T. Kuntohartono & J.P. Thijsse",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3241",
+  "licence": null,
+  "note": "Volume 9, Plants yielding non-seed carbohydrates.",
+  "rank": "species",
+  "about": "Saccharum officinarum",
+  "on": [
+    "saccharum-officinarum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sunlight",
+    "water": "1800-2500 mm of rain a year, or irrigation; a marked dry spell during maturation",
+    "temperature": "optimum 26-33 degrees C for germination, 30-33 for growth",
+    "mix": "deep, friable, well-drained, with good water-holding capacity; pH 5-8",
+    "feeding": "large quantities of nitrogen; at planting or a week later, and again 4-6 weeks later",
+    "sowing": "cuttings of mature stalks, usually 2-3 buds, laid horizontally, thinly covered; up within 1-3 weeks",
+    "wrong": "mosaic virus, ratoon stunting disease, yellow spot, rust; stem and top borers"
+  }
+}

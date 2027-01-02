@@ -1,0 +1,27 @@
+{
+  "id": "artocarpus-altilis-prosea",
+  "author": "R. Rajendran",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1475",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Artocarpus altilis",
+  "on": [
+    "artocarpus-altilis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "young trees grow better under shade; later, full sun is required",
+    "water": "2000-3000 mm of rain a year preferred; extra irrigation desirable for a year or two after planting",
+    "temperature": "20-40 degrees C and humid",
+    "mix": "deep, well-drained, moist, rich in humus; some cultivars cope well with shallow calcareous soils",
+    "sowing": "seedless kinds, commonly root cuttings, 20-25 cm long, in shade; seeded kinds, usually seed",
+    "wrong": "sheds its leaves when dry; in the Pacific, Pingelap disease, with no cure",
+    "tips": "6-12 m apart, at the onset of the rains"
+  }
+}

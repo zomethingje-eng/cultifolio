@@ -1,0 +1,27 @@
+{
+  "id": "dodonaea-viscosa-prosea",
+  "author": "P.C. van Welzen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1069",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Dodonaea viscosa",
+  "on": [
+    "dodonaea-viscosa"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "can be grown in full sun",
+    "water": "withstands drought, salt and wind",
+    "temperature": "planted in dry, frost-free regions of Australia and the United States",
+    "mix": "can be grown in light, well-drained soil",
+    "sowing": "seed, its impermeable coat delaying germination; stem cuttings 20-25 cm long, from 1-2-year-old shoots, under mist",
+    "wrong": "cutting back into old wood usually results in collapse; plants over 60 cm do not transplant well",
+    "tips": "prune ornamental shrubs for a balanced shape; as a hedge, responds well to light clipping"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "petrea-volubilis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1221",
+  "licence": null,
+  "rank": "species",
+  "about": "Petrea volubilis",
+  "on": [
+    "petrea-volubilis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun or light shade",
+    "water": "regular throughout the warmer months",
+    "temperature": "does best in near frost-free gardens; one plant dropped no leaves on three nights at 25 degrees F",
+    "mix": "well drained"
+  }
+}

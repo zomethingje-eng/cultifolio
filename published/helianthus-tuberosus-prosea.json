@@ -1,0 +1,27 @@
+{
+  "id": "helianthus-tuberosus-prosea",
+  "author": "G.J. Vervelde",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3231",
+  "licence": null,
+  "note": "Volume 9, Plants yielding non-seed carbohydrates.",
+  "rank": "species",
+  "about": "Helianthus tuberosus",
+  "on": [
+    "helianthus-tuberosus"
+  ],
+  "for": "growing in South-East Asia, drawn from lands between 30 and 50 degrees north, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "evenly distributed rain, up to 1250 mm; tolerant of drought, survives short flooding",
+    "temperature": "at least 125 frost-free days, preferably averaging 18-26 degrees C; tubers in the soil frost resistant",
+    "mix": "preferably not too heavy; well drained and friable",
+    "feeding": "responds favourably, but tolerates a suboptimal supply",
+    "sowing": "tubers of 50-60 g, after a very cool storage period to overcome dormancy",
+    "wrong": "Fusarium, Sclerotinia; more damage if left for years in the same field",
+    "tips": "in the tropics, preferably at 300-750 m; weed by hand early, then hoe lightly"
+  }
+}

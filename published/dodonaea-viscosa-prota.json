@@ -1,0 +1,24 @@
+{
+  "id": "dodonaea-viscosa-prota",
+  "author": "G. Pearman",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2002,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Dodonaea+viscosa+Jacq.",
+  "licence": null,
+  "rank": "species",
+  "about": "Dodonaea viscosa",
+  "on": [
+    "dodonaea-viscosa"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "tolerant of drought and salinity; rain must follow germination for seedlings to survive",
+    "flowering": "almost all year round, but most populations in spring and summer",
+    "sowing": "seed, scarified, nicked or in boiling water; stem cuttings have also been successful",
+    "wrong": "Dodonaea yellow disease, which kills severely infected plants; juvenile plants more susceptible to fire",
+    "tips": "little or no management once established; pruned for looks, but avoid cutting into old wood"
+  }
+}

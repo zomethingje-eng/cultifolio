@@ -1,0 +1,23 @@
+{
+  "id": "impatiens-sodenii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1707",
+  "licence": null,
+  "rank": "species",
+  "about": "Impatiens sodenii",
+  "on": [
+    "impatiens-sodenii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Light shade or morning sun; also full sun at the coast",
+    "water": "well-drained soil; regular in warmer gardens, occasional along coast",
+    "temperature": "hardy only to about 30 degrees F; often resprouts after frost",
+    "tips": "prune annually after frost danger; hard pruning discourages flowering"
+  }
+}

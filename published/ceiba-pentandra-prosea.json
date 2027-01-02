@@ -1,0 +1,28 @@
+{
+  "id": "ceiba-pentandra-prosea",
+  "author": "M. Sahid & A.C. Zeven",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=6529",
+  "licence": null,
+  "note": "Volume 17, Fibre plants.",
+  "rank": "species",
+  "about": "Ceiba pentandra",
+  "on": [
+    "ceiba-pentandra"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "seeds and their oil discouraged as food, as causing abnormal reactions in animals; long exposure to kapok dust may cause chronic bronchitis",
+    "light": "young plants can take full sunlight from 12-15 cm tall; with little sun they grow tall and thin",
+    "water": "about 1500 mm of rain a year, abundant in growth; drier for flowering and fruiting",
+    "temperature": "best below 500 m",
+    "mix": "good, deep, permeable soil, without waterlogging",
+    "sowing": "seed, up within 3 days; or cuttings of 2-3-year-old wood, 1.2-1.8 m long",
+    "wrong": "easily damaged by strong winds; stem borers, and parasites of the Loranthaceae",
+    "tips": "transplant at 8-10 months, 8-12 m apart in Java; keep weed-free, pruning not required"
+  }
+}

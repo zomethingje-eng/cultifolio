@@ -1,0 +1,27 @@
+{
+  "id": "glycine-max-prota",
+  "author": "K.E. Giller & K.E. Dashiell",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Glycine+max+(L.)+Merr.",
+  "licence": null,
+  "rank": "species",
+  "about": "Glycine max",
+  "on": [
+    "glycine-max"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "mature raw seeds contain toxic compounds",
+    "water": "at least 500 mm during the growing season; can tolerate brief waterlogging",
+    "temperature": "in general, around 30 degrees C optimal; below 20 can reduce flowering and pod-set",
+    "mix": "most soils, except very coarse sands; pH 5.5-7.5 optimal",
+    "feeding": "phosphorus often required for general growth",
+    "sowing": "seed, 2-5 cm deep, before the rainy season or in moist soil",
+    "wrong": "rust, widespread and devastating; cyst and root-knot nematodes, especially on sandy soils",
+    "tips": "usually weeded 1-3 times in the first 6-8 weeks; should not be grown continuously"
+  }
+}

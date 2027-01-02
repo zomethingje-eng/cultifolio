@@ -1,0 +1,22 @@
+{
+  "id": "livistona-chinensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1177",
+  "licence": null,
+  "rank": "species",
+  "about": "Livistona chinensis",
+  "on": [
+    "livistona-chinensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun or shade",
+    "water": "moderate; in full sun needs extra, otherwise leaves may turn yellow",
+    "temperature": "winter hardiness 25 to 30 degrees F"
+  }
+}

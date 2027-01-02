@@ -1,0 +1,27 @@
+{
+  "id": "annona-muricata-prosea",
+  "author": "Koesriharti",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1472",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Annona muricata",
+  "on": [
+    "annona-muricata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "does not tolerate waterlogging; can tolerate dry soil, but sheds too many leaves in prolonged drought",
+    "temperature": "warm and humid; cold spells set it back severely, light frosts kill it",
+    "mix": "most soils, with good drainage",
+    "feeding": "manure or fertilizer in small doses a few times each year",
+    "sowing": "commonly seed, up within 20-30 days; also budding and grafting",
+    "wrong": "anthracnose, the principal disease in a humid environment; brown stem rot may kill it",
+    "tips": "sheltered site where humidity tends to be low; mulch over shallow roots for the dry season"
+  }
+}

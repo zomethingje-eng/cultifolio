@@ -1,0 +1,23 @@
+{
+  "id": "thunbergia-alata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1547",
+  "licence": null,
+  "rank": "species",
+  "about": "Thunbergia alata",
+  "on": [
+    "thunbergia-alata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sun or part shade",
+    "water": "can be regular to only occasional",
+    "temperature": "killed much below 28 degrees F, and often treated there as an annual; evergreen where near frost-free",
+    "mix": "not fussy about soil types"
+  }
+}

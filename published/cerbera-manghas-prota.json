@@ -1,0 +1,23 @@
+{
+  "id": "cerbera-manghas-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cerbera+manghas+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Cerbera manghas",
+  "on": [
+    "cerbera-manghas"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the seeds are very poisonous",
+    "light": "preferably full light",
+    "mix": "fertile, moist but well-drained loam, with additional leaf mould",
+    "sowing": "seed, freed from the pulp of ripe fruits, or from fruits dried and then cracked"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "chilopsis-linearis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4713",
+  "licence": null,
+  "rank": "species",
+  "about": "Chilopsis linearis",
+  "on": [
+    "chilopsis-linearis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; long considered more suitable to a hotter inland garden",
+    "water": "infrequent once established; flowers longer with more regular occasional irrigation, particularly in warmer locations",
+    "temperature": "can tolerate down to at least 0 degrees F without damage",
+    "mix": "well drained"
+  }
+}

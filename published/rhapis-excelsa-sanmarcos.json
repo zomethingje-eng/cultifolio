@@ -1,0 +1,23 @@
+{
+  "id": "rhapis-excelsa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1184",
+  "licence": null,
+  "rank": "species",
+  "about": "Rhapis excelsa",
+  "on": [
+    "rhapis-excelsa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Best in light shade; tolerates some direct coastal sun",
+    "water": "regular to occasional; pretty tough once established, particularly in coastal gardens",
+    "temperature": "undamaged in the nursery's 1990 freeze, down to 18 degrees F",
+    "tips": "often used indoors: tolerates low light and low humidity"
+  }
+}

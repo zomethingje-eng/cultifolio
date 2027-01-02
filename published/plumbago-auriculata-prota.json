@@ -1,0 +1,27 @@
+{
+  "id": "plumbago-auriculata-prota",
+  "author": "A. de Ruijter",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Plumbago+auriculata+Lam.",
+  "licence": null,
+  "rank": "species",
+  "about": "Plumbago auriculata",
+  "on": [
+    "plumbago-auriculata"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in containers",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "all parts contain plumbagin, which blisters the skin; poisoning of poultry and sheep has been recorded",
+    "light": "sunny places preferred; bright sunlight with periodic heavy pruning induces prolific flowering",
+    "water": "drought resistant once established; best in regions with a pronounced dry season",
+    "winter": "in temperate regions, can be grown in containers and kept in a nursery",
+    "temperature": "can withstand some frost; usually recovers even if killed to the ground",
+    "mix": "fertile, well-drained, slightly acidic, sandy soil preferred; salt tolerant",
+    "flowering": "all year, except below 10 degrees C",
+    "sowing": "seed in a light soil, kept moist; division, rooted suckers or semi-ripe cuttings"
+  }
+}

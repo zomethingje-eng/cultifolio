@@ -1,0 +1,26 @@
+{
+  "id": "litchi-chinensis-prosea",
+  "author": "C.M. Menzel",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1515",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Litchi chinensis",
+  "on": [
+    "litchi-chinensis"
+  ],
+  "for": "growing in the warm subtropics and northern Thailand, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "withheld for 2-3 months before flower panicles emerge; no moisture stress for the rest of the cycle",
+    "temperature": "best with short, dry, cool, frost-free winters, daily maximum below 20-22 degrees C; long, hot, humid summers",
+    "feeding": "at panicle emergence and after fruit set",
+    "sowing": "mainly air layering; also grafting, budding and cuttings",
+    "wrong": "in most of South-East Asia, usually fails to flower; in southern Queensland, slow decline and sudden death, especially on poorly drained soils",
+    "tips": "wind protection is essential; prune to shape in the first few years"
+  }
+}

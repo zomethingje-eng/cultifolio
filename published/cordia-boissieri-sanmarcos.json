@@ -1,0 +1,24 @@
+{
+  "id": "cordia-boissieri-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3872",
+  "licence": null,
+  "rank": "species",
+  "about": "Cordia boissieri",
+  "on": [
+    "cordia-boissieri"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous; fruit considered slightly toxic to humans when fresh",
+    "light": "Full sun",
+    "water": "occasional to very little, in well-drained soil",
+    "temperature": "light tip damage in short spells down to the mid-20s degrees F; hard wood hardy to around 18",
+    "wrong": "a bit too messy for a patio or near a pool"
+  }
+}

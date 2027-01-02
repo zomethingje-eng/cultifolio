@@ -1,0 +1,27 @@
+{
+  "id": "oryza-sativa-prosea",
+  "author": "B.S. Vergara & S.K. De Datta",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=59",
+  "licence": null,
+  "note": "Volume 10, Cereals.",
+  "rank": "species",
+  "about": "Oryza sativa",
+  "on": [
+    "oryza-sativa"
+  ],
+  "for": "growing in tropical South-East Asia, in flooded fields or on dry land, not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "lowland, flooded 2.5-7.5 cm deep, gradually reduced from flowering; upland, at least 750 mm of rain over 3-4 months",
+    "temperature": "average 20-38 degrees C; nights below 15 at panicle initiation can cause sterility",
+    "mix": "best in fertile heavy soils; optimum pH 6.5-7.0 when flooded",
+    "feeding": "topdressing generally nitrogen, mostly before or at panicle initiation",
+    "sowing": "seed, soaked, germinates in 24-48 hours; transplant at 20-35 days",
+    "wrong": "blast, more severe when humid; bacterial leaf blight, tungro virus, brown planthopper",
+    "tips": "15-25 cm apart, about a third of the seedling above the water"
+  }
+}

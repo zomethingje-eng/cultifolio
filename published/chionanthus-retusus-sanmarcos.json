@@ -1,0 +1,23 @@
+{
+  "id": "chionanthus-retusus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=397",
+  "licence": null,
+  "rank": "species",
+  "about": "Chionanthus retusus",
+  "on": [
+    "chionanthus-retusus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun or partial shade",
+    "water": "regular, in fertile well-drained soil; seems to require more than the nursery's other mediterranean climate plants",
+    "temperature": "hardy to below 10 degrees F",
+    "wrong": "seems sensitive to oak root fungus in areas of old oak forest"
+  }
+}

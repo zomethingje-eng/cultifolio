@@ -1,0 +1,28 @@
+{
+  "id": "colocasia-esculenta-prosea",
+  "author": "J.E. Wilson & J.S. Siemonsma",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=51",
+  "licence": null,
+  "note": "Volume 9, Plants yielding non-seed carbohydrates.",
+  "rank": "species",
+  "about": "Colocasia esculenta",
+  "on": [
+    "colocasia-esculenta"
+  ],
+  "for": "growing in tropical South-East Asia, on dry land or in wet fields, not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "if eaten raw or undercooked, all parts are acrid and will irritate the mouth and throat",
+    "light": "shade tolerant",
+    "water": "rainfed, best with 2000 mm a year or more, evenly distributed; also grows well in wetland with flowing water",
+    "temperature": "25-30 degrees C and high humidity favour growth",
+    "mix": "various soils, but good yields require high fertility; in Malaysia, reported to tolerate pH 4.2-7.5",
+    "sowing": "suckers or head-sets usually preferred, from healthy plants",
+    "wrong": "leaf blight and corm rot, more severe when wet; hornworms can seriously defoliate",
+    "tips": "weeding most important in the first 3-5 months; wider spacing where fertility or rainfall is low"
+  }
+}

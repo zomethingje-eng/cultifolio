@@ -1,0 +1,25 @@
+{
+  "id": "ravenala-madagascariensis-prota",
+  "author": "G.H. Schmelzer",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2002,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Ravenala+madagascariensis+Sonn.",
+  "licence": null,
+  "rank": "species",
+  "about": "Ravenala madagascariensis",
+  "on": [
+    "ravenala-madagascariensis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "seedlings planted in full sunlight",
+    "temperature": "sheltered, warm and humid places near the coast preferred, up to 450 m",
+    "mix": "rich, deep, loamy soil for seedlings; organic matter at planting, to prevent drying of the roots",
+    "flowering": "up to 10 years before the first",
+    "sowing": "seed in moist, sandy soil at 20 degrees C; rooted suckers, separated as the rainy season begins",
+    "wrong": "in India, root-knot nematode"
+  }
+}

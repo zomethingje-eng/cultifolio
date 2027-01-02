@@ -1,0 +1,27 @@
+{
+  "id": "citrus-maxima-prosea",
+  "author": "Chawalit Niyomdham",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1491",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Citrus maxima",
+  "on": [
+    "citrus-maxima"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "from before flowering until after harvest, to supplement rain; young trees shaded and watered frequently until established",
+    "temperature": "lowland tropics",
+    "mix": "tolerates coarse sand to heavy clay; prefers deep, medium-textured, fertile soil",
+    "feeding": "manure every year or two; attention to magnesium and micro-nutrients",
+    "sowing": "commonly air layering; budding where certified virus-tested mother trees are available",
+    "wrong": "particularly susceptible to bacterial canker; root rot and gummosis appear to shorten many trees' lives",
+    "tips": "prune young trees to 3 main branches; mulch strongly recommended"
+  }
+}

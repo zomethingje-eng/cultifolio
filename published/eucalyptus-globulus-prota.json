@@ -1,0 +1,28 @@
+{
+  "id": "eucalyptus-globulus-prota",
+  "author": "G. Vaughan",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Eucalyptus+globulus+Labill.",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus globulus",
+  "on": [
+    "eucalyptus-globulus"
+  ],
+  "for": "growing in the highlands of tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "poisoning from the essential oil has been described in humans",
+    "light": "does not tolerate shade",
+    "water": "yearly rainfall of 500-2400 mm; at most 7 months dry",
+    "temperature": "in the tropics, grown at 2000-2800 m; seedlings sensitive to frost, trees increasingly tolerant with age",
+    "mix": "deep, well-drained sandy-clay best; highly calcareous or alkaline soils not tolerated",
+    "sowing": "seed; usually planted out at 3-6 months, early in the rainy season",
+    "wrong": "spreads fire readily, a grave potential danger to surrounding areas; can spread into non-forest or disturbed land, a potential threat to local ecosystems",
+    "tips": "weeding critical in the first years"
+  }
+}

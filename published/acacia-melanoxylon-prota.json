@@ -1,0 +1,28 @@
+{
+  "id": "acacia-melanoxylon-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Acacia+melanoxylon+R.Br.",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia melanoxylon",
+  "on": [
+    "acacia-melanoxylon"
+  ],
+  "for": "growing in the highlands of tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "in Australia, the wood is an important cause of allergic contact dermatitis",
+    "light": "seedlings do not tolerate shade",
+    "temperature": "tolerates frost moderately well, but planted seedlings are sensitive",
+    "mix": "deep, moist and fertile best; also sandy loams",
+    "feeding": "phosphorus at planting generally improves early growth",
+    "sowing": "scarified seed, 25 degrees C optimal; or hot water, 3 minutes at 90 degrees C",
+    "wrong": "has been considered one of the most important invasive plants in southern South Africa, seriously invading open and disturbed sites",
+    "tips": "close initial spacing, such as 2.5 m, and pruning for a good trunk"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "thymus-vulgaris-prosea",
+  "author": "S.H. Widodo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=599",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Thymus vulgaris",
+  "on": [
+    "thymus-vulgaris"
+  ],
+  "for": "growing in non-tropical lands and the highlands of South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "warm, sunny conditions preferred",
+    "water": "drought tolerant, but some water in dry periods is beneficial; let soil dry between irrigations",
+    "temperature": "grows at 4-28 degrees C, optimally 16; hardy to at least -15",
+    "mix": "moderately fertile, well-drained sand or sandy loam, preferably slightly alkaline",
+    "sowing": "seed, thinly covered, up in 2-3 weeks at 21 degrees C; also cuttings, layering or root division",
+    "wrong": "short-lived in heavy, wet soils; dodder sometimes overgrows it completely",
+    "tips": "prune stem tips regularly for bushy growth; mulch helps it overwinter"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "limonium-perezii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=997",
+  "licence": null,
+  "rank": "species",
+  "about": "Limonium perezii",
+  "on": [
+    "limonium-perezii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional in summer, in well-drained soil",
+    "temperature": "hardy to about 25 degrees F; tolerates salt spray and desert heat",
+    "wrong": "has been known to naturalize in wildland coastal riparian areas; use care not to plant beside them"
+  }
+}

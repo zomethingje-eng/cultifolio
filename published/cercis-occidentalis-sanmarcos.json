@@ -1,0 +1,23 @@
+{
+  "id": "cercis-occidentalis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=387",
+  "licence": null,
+  "rank": "species",
+  "about": "Cercis occidentalis",
+  "on": [
+    "cercis-occidentalis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sun or part shade; flowers best in full sun",
+    "water": "tolerates a wide moisture range, including no supplemental irrigation",
+    "temperature": "flowers best where it drops to 28 degrees F or less; hardy to USDA zone 5a",
+    "mix": "variable soils, even clay, that drain"
+  }
+}

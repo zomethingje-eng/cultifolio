@@ -1,0 +1,23 @@
+{
+  "id": "chamaerops-humilis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1172",
+  "licence": null,
+  "rank": "species",
+  "about": "Chamaerops humilis",
+  "on": [
+    "chamaerops-humilis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "evenly moist",
+    "temperature": "takes cold down to about 15 degrees F",
+    "mix": "tolerates many soil types if drainage is good"
+  }
+}

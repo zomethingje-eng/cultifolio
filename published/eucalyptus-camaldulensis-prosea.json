@@ -1,0 +1,27 @@
+{
+  "id": "eucalyptus-camaldulensis-prosea",
+  "author": "J.C. Doran & W. Wongkaew",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3010",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Eucalyptus camaldulensis",
+  "on": [
+    "eucalyptus-camaldulensis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "seedlings shaded for the first week after transplanting, then fully exposed",
+    "water": "planted trees can survive on 150 mm a year; in arid regions, dependent on a high water table or seasonal flooding",
+    "temperature": "in general, tolerates up to 20 frosts a year, not below -10 degrees C",
+    "mix": "not adapted to calcareous soils, except a few populations",
+    "sowing": "usually seed, under shade, very sparingly covered; also juvenile cuttings",
+    "wrong": "excessive watering and shade of seedlings often cause damping-off",
+    "tips": "weed up to 3 times a year until the canopy closes"
+  }
+}

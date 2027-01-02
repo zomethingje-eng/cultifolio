@@ -1,0 +1,27 @@
+{
+  "id": "ceiba-pentandra-prota",
+  "author": "C.S. Duvall",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Ceiba+pentandra+(L.)+Gaertn.",
+  "licence": null,
+  "rank": "species",
+  "about": "Ceiba pentandra",
+  "on": [
+    "ceiba-pentandra"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "kapok fibre irritating to eyes, nose and throat",
+    "light": "light-demanding; seedlings and saplings grow poorly in shade",
+    "water": "abundant rain while growing, a drier period for flowering; not more than 4 months dry",
+    "temperature": "thrives below 500 m",
+    "mix": "for best results, deep, permeable soils without waterlogging",
+    "sowing": "usually fresh seed, lightly scored and soaked for 24 hours; can also be grown from cuttings",
+    "wrong": "easily damaged by strong winds, does not survive fire; spreading roots make it less suitable as a wayside tree",
+    "tips": "pruning not required; soil occasionally weeded and loosened"
+  }
+}

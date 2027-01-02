@@ -1,0 +1,26 @@
+{
+  "id": "cassia-fistula-prota",
+  "author": "C.H. Bosch",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cassia+fistula+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Cassia fistula",
+  "on": [
+    "cassia-fistula"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "tolerates some shading; seed sown in full light",
+    "water": "fairly drought resistant; grown where yearly rainfall is 500-2700 mm",
+    "temperature": "grown where the yearly average is 18-29 degrees C; vulnerable to frost",
+    "mix": "seems to favour calcareous and red, volcanic soils",
+    "flowering": "generally 8-10 years from sowing; can be sooner from cuttings or layers",
+    "sowing": "seed, better with the hard coat scarified, and adequate water; can also be cuttings and layering",
+    "wrong": "does not compete well with weeds; produces root suckers freely"
+  }
+}

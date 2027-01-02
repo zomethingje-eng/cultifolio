@@ -1,0 +1,25 @@
+{
+  "id": "triticum-aestivum-prota",
+  "author": "G. Belay",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Triticum+aestivum+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Triticum aestivum",
+  "on": [
+    "triticum-aestivum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "at least 250 mm during the growing season; sensitive to early waterlogging",
+    "temperature": "10-24 degrees C optimal; in the tropics, best at 1200-3000 m or in the cooler months",
+    "mix": "well aerated, well drained and deep, pH 5.5-7.5; sensitive to salinity",
+    "sowing": "seed, 2-5 cm deep, deeper in dry conditions; emergence poor beyond 10-12 cm",
+    "wrong": "stripe rust and Septoria blotches, in the highlands; at 40 degrees C the heat kills the crop",
+    "tips": "rows 10-25 cm apart; best rotated with non-grass crops, particularly pulses"
+  }
+}

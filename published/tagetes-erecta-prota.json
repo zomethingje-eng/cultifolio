@@ -1,0 +1,26 @@
+{
+  "id": "tagetes-erecta-prota",
+  "author": "M.P. Setshogo",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Tagetes+erecta+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Tagetes erecta",
+  "on": [
+    "tagetes-erecta"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun; for commercial growth, preferably 6 hours a day",
+    "water": "regularly, but too much may cause the plant to rot",
+    "mix": "well-drained loamy and clay soils of varying pH",
+    "feeding": "phosphorus promotes flowering; excessive nitrogen or shade, leafy plants with few flower heads",
+    "flowering": "starts about 3 months after planting, for several months",
+    "sowing": "seed, up within two weeks; in the field, about 20 cm x 90 cm",
+    "wrong": "Botrytis blight, especially in wet weather; red spider mite, slugs, root-knot nematodes"
+  }
+}

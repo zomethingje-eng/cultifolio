@@ -1,0 +1,26 @@
+{
+  "id": "tamarindus-indica-prosea",
+  "author": "R.E. Coronel",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1550",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Tamarindus indica",
+  "on": [
+    "tamarindus-indica"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "resistant to drought; in the wet tropics, above 4000 mm of rain, it does not flower",
+    "temperature": "young trees killed by the slightest frost; older ones seem more cold-resistant than mango",
+    "mix": "grows well over a wide range, sandy to clay",
+    "sowing": "seed, up within 2 weeks, but not true to type; budding, grafting or marcotting",
+    "wrong": "wet conditions late in fruit development are detrimental; fruit borers may do serious damage in some seasons",
+    "tips": "budded or grafted trees 8-10 m apart, at the onset of the rainy season"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "theobroma-cacao-prosea",
+  "author": "M. Wessel & H. Toxopeus",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2000,
+  "url": "https://prosea.prota4u.org/view.aspx?id=617",
+  "licence": null,
+  "note": "Volume 16, Stimulants.",
+  "rank": "species",
+  "about": "Theobroma cacao",
+  "on": [
+    "theobroma-cacao"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "young trees need shade, less once the canopy has closed; unshaded only in most favourable conditions",
+    "water": "1500-2500 mm of rain a year optimal; no more than three consecutive months under 100 mm",
+    "temperature": "optimal mean maximum 30-32 degrees C, mean minimum 18-21; not below 10",
+    "mix": "well-drained, fertile, at least 1.5 m deep",
+    "sowing": "fresh seed, flat, about 1 cm deep; seedlings out at 4-6 months",
+    "wrong": "pod-borer, black pod; vascular streak dieback, particularly severe where rainfall is high",
+    "tips": "seedling trees need no pruning for 2-3 years"
+  }
+}

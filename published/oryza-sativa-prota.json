@@ -1,0 +1,25 @@
+{
+  "id": "oryza-sativa-prota",
+  "author": "H.C.C. Meertens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Oryza+sativa+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Oryza sativa",
+  "on": [
+    "oryza-sativa"
+  ],
+  "for": "growing in tropical Africa, in flooded fields or on dry land, not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "upland rice, at least 750 mm of rain over 3-4 months; lowland rice, a static 2.5-7.5 cm of water best",
+    "temperature": "nights below 15 degrees C can cause sterile spikelets",
+    "mix": "fertile, heavy soils best; flooded, pH 6.5-7.0 optimal",
+    "sowing": "seed, sown direct, or raised in a nursery bed and transplanted after 20-35 days",
+    "wrong": "blast, often related to drought stress; birds eat broadcast seed and grain",
+    "tips": "irrigated rice, normally 20 cm x 20 cm; water gradually reduced from flowering until harvest"
+  }
+}

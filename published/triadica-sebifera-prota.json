@@ -1,0 +1,28 @@
+{
+  "id": "triadica-sebifera-prota",
+  "author": "P.C.M. Jansen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Triadica+sebifera+(L.)+Small",
+  "licence": null,
+  "rank": "species",
+  "about": "Triadica sebifera",
+  "on": [
+    "triadica-sebifera"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "stillingia oil, from the seed kernel, is poisonous; the milky sap of the bark may act as a skin irritant",
+    "light": "shade tolerant",
+    "water": "yearly rainfall of 1500-3000 mm optimal; survives salt-water flooding",
+    "temperature": "15-30 degrees C optimal; can withstand a few degrees of frost",
+    "mix": "tolerates a wide range of soils, pH 5-8",
+    "flowering": "starts 3-4 years after planting",
+    "sowing": "most commonly seed, usually in early spring or late autumn; cuttings, layering, top-grafting and root suckers also possible",
+    "wrong": "considered a noxious invasive weed in the south-eastern United States; declared a noxious weed in Florida and Louisiana"
+  }
+}

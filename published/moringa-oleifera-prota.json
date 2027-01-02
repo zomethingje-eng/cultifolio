@@ -1,0 +1,26 @@
+{
+  "id": "moringa-oleifera-prota",
+  "author": "C.H. Bosch",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Moringa+oleifera+Lam.",
+  "licence": null,
+  "rank": "species",
+  "about": "Moringa oleifera",
+  "on": [
+    "moringa-oleifera"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "seedlings benefit from about 50% shade; half-shade if planted during the dry season",
+    "water": "drought tolerant; if planted during the dry season, regularly until established",
+    "temperature": "light frost tolerated",
+    "mix": "a wide range of soils, but fertile, well-drained ones most suitable",
+    "sowing": "in Africa mostly seed, 2 cm deep, up in 7-14 days; branches 1-1.5 m long root readily",
+    "wrong": "root rot, related to poor drainage; caterpillars can defoliate it",
+    "tips": "pruning or lopping recommended to promote branching; manure essential for good yields"
+  }
+}

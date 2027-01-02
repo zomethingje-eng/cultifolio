@@ -1,0 +1,24 @@
+{
+  "id": "crinum-asiaticum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3412",
+  "licence": null,
+  "rank": "species",
+  "about": "Crinum asiaticum",
+  "on": [
+    "crinum-asiaticum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "All parts are considered poisonous to ingest",
+    "light": "Full to part day sun, or light shade",
+    "water": "tolerates only occasional to infrequent irrigation; grows faster with regular watering",
+    "temperature": "foliage can be damaged around 25 degrees F; bulb seems hardy to 20 or a little less",
+    "mix": "moderately well drained"
+  }
+}

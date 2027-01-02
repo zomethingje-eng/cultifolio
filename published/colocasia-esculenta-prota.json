@@ -1,0 +1,27 @@
+{
+  "id": "colocasia-esculenta-prota",
+  "author": "O. Safo Kantanka",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Colocasia+esculenta+(L.)+Schott",
+  "licence": null,
+  "rank": "species",
+  "about": "Colocasia esculenta",
+  "on": [
+    "colocasia-esculenta"
+  ],
+  "for": "growing in tropical Africa, in flooded fields or on dry land, not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "leaves and leaf stalks contain an irritant substance; uncooked leaves and corm cause itchiness in the mouth and throat",
+    "light": "rather tolerant to shade",
+    "water": "best where water is not limiting; adapted cultivars can be flooded, at most 5-8 cm, not stagnant",
+    "temperature": "most types respond well to fairly stable 21-27 degrees C",
+    "mix": "eddoe types, well-drained loam; dasheen types, heavy soil that holds moisture",
+    "feeding": "good fertility and adequate organic matter required; potash particularly important",
+    "sowing": "side suckers, corm pieces, setts, or cormels 5-7.5 cm deep; usually early in the rainy season",
+    "wrong": "taro blight, particularly in the Pacific; root-knot nematodes"
+  }
+}

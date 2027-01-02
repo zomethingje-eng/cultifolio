@@ -56,7 +56,7 @@ describe('the cards', () => {
     expect(publishedFor('crassothonna-clavifolia', 'Crassothonna')).toBeNull();
     expect(publishedOfGenus('Othonna')?.n).toBe(1);
     expect(publishedOfGenus('Welwitschia')).toBeNull();
-    expect(publishedFor('welwitschia-mirabilis', 'Welwitschia')?.n).toBe(2);
+    expect(publishedFor('welwitschia-mirabilis', 'Welwitschia')?.n).toBe(3);
   });
   it('2d. where its advice was written for, or where its source is, never neither nor both; and the name its page gives, where that is not ours (round 463)', () => {
     const on = { genus: 'Aloe', slug: 'aloe-ferox' }, { from: _from, ...none } = g();
@@ -107,7 +107,7 @@ describe('the cards', () => {
     expect(crops.length).toBeGreaterThan(20); expect(rhs.length).toBeGreaterThan(20); expect(rhs.length).toBeLessThanOrEqual(500); // the reviewer's limit
     for (const c of crops) expect(c.about.toLowerCase().replace(/[^a-z]+/g, '-'), c.id).toBe(c.on[0]);
     for (const c of rhs) { expect(rowsOf(c).length, c.id).toBeGreaterThanOrEqual(3); expect(rowsOf(c).filter((r) => r.k !== 'poison').length, c.id).toBeLessThanOrEqual(4); }
-    for (const c of cards) if (/(?:declared|considered) (?:an )?invasive|^invasive; |considered a weed/i.test(c.rows.wrong ?? '')) expect(c.first, c.id).toBe('wrong');
+    for (const c of cards) if (/(?:declared|considered) (?:an )?invasive|^invasive; |considered a weed|become (?:invasive|a weed in)/i.test(c.rows.wrong ?? '')) expect(c.first, c.id).toBe('wrong');
   });
   it('2i. one crop of a species says which, between its source and its year (round 464)', () => {
     const b = g({ crop: 'broccoli' });

@@ -1,0 +1,24 @@
+{
+  "id": "erythrina-crista-galli-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=589",
+  "licence": null,
+  "rank": "species",
+  "about": "Erythrina crista-galli",
+  "on": [
+    "erythrina-crista-galli"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "only occasional",
+    "temperature": "once established, tolerates 20 degrees F without significant dieback; root hardy down to 14",
+    "tips": "best pruned at least annually, to remove spent flower spikes and encourage repeat flowering"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "eucalyptus-camaldulensis-prota",
+  "author": "J.C. Doran & W. Wongkaew",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Eucalyptus+camaldulensis+Dehnh.",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus camaldulensis",
+  "on": [
+    "eucalyptus-camaldulensis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "shade for the first week after transplanting, then full exposure",
+    "water": "in Africa, best with 700-1200 mm of rain a year",
+    "temperature": "in general tolerates up to 20 frosts a year, but not below -10 degrees C",
+    "mix": "not adapted to calcareous soils, except for a few populations",
+    "sowing": "usually seed, under shade, covered very sparingly with sand; cuttings from juvenile shoots",
+    "wrong": "excessive watering and shade often cause damping-off; in parts of Africa, dry-season crown dieback from boron deficiency",
+    "tips": "frequent weeding until the canopy closes"
+  }
+}

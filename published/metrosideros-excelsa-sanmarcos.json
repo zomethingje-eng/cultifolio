@@ -1,0 +1,23 @@
+{
+  "id": "metrosideros-excelsa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1058",
+  "licence": null,
+  "rank": "species",
+  "about": "Metrosideros excelsa",
+  "on": [
+    "metrosideros-excelsa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "drought tolerant in coastal areas",
+    "temperature": "hardy to about 25 to 30 degrees F",
+    "tips": "does well in seaside conditions"
+  }
+}

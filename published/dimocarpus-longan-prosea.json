@@ -1,0 +1,27 @@
+{
+  "id": "dimocarpus-longan-prosea",
+  "author": "Wong Kai Choo & Saichol Ketsa",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1828",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "covers": "longan, not the 'mata kucing' of the humid lowlands",
+  "rank": "species",
+  "about": "Dimocarpus longan",
+  "on": [
+    "dimocarpus-longan"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "ample from flowering until shortly before harvest; rain once trees are quiescent may make flowering fail",
+    "temperature": "a short, cool winter, 2-3 months averaging 15-22 degrees C; from fruit set, nights not warmer than 20-25",
+    "mix": "rich sandy loam, oolitic limestone; deficient flowering on organic muck soils",
+    "sowing": "in Thailand, air layers, rooting in 2-2.5 months in the rainy season; in China, approach grafting",
+    "wrong": "witches' broom, no cure known; air-layered trees more susceptible to wind",
+    "tips": "soon after harvest, cut out some fruited twigs; mulching recommended"
+  }
+}

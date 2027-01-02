@@ -117,6 +117,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 466,
+    date: '2027-01-02',
+    reader: 'Another 83 published guides, many on trees, crops and garden plants of warm climates, and another on Welwitschia.',
+    lines: [
+      'The first 27 from PROTA, the handbook on useful plants of tropical Africa, taken from its edited articles only.',
+      'Another 30 from San Marcos Growers and 25 from PROSEA, the handbook of South-East Asia.',
+      "A paper in the Edinburgh garden's journal on raising Welwitschia from seed. It warms the soil from below, and the guide from UC Davis says no heat mats. Both are shown, each as its garden's own."
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 465,
     date: '2027-01-01',
     reader: 'Another 152 published guides, from five more sources, many on vegetables, garden perennials and plants of the tropics.',

@@ -1,0 +1,27 @@
+{
+  "id": "phormium-tenax-prosea",
+  "author": "S. Scheele",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=6552",
+  "licence": null,
+  "note": "Volume 17, Fibre plants.",
+  "rank": "species",
+  "about": "Phormium tenax",
+  "on": [
+    "phormium-tenax"
+  ],
+  "for": "growing in New Zealand and other temperate lands, on land and not in pots",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "temperature": "mature plants frost-hardy, but may not withstand prolonged freezing; not suited to tropical lowland",
+    "mix": "wide range of soils, thrives on rich, well-drained ones",
+    "flowering": "takes 6-8 years",
+    "sowing": "rhizome division; seed also possible, but seedlings do not come true",
+    "wrong": "has become a weed in parts of South Africa, Hawaii, St Helena and the Azores; yellow-leaf disease may kill it",
+    "tips": "weed control essential for the first 2 years; remove diseased leaves, ensure adequate air circulation"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "manilkara-zapota-prosea",
+  "author": "R.E. Coronel",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1525",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Manilkara zapota",
+  "on": [
+    "manilkara-zapota"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "very drought-resistant, but sheds flowers under moisture stress; water newly planted trees in dry periods",
+    "temperature": "warm, moist lowlands; mature trees not greatly damaged by a few degrees of frost",
+    "mix": "rich, well-drained sandy loam best; high tolerance of saline soils",
+    "feeding": "at the onset of the rainy season and well before its end",
+    "sowing": "grafting, best in the cooler, drier months; marcotting, best in the rainy season",
+    "wrong": "some insects may do serious damage, such as fruit flies, twig-borers",
+    "tips": "6-10 m apart; little pruning"
+  }
+}

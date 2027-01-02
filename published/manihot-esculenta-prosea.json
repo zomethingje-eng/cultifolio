@@ -1,0 +1,28 @@
+{
+  "id": "manihot-esculenta-prosea",
+  "author": "H.J. Veltkamp & G.H. de Bruijn",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3233",
+  "licence": null,
+  "note": "Volume 9, Plants yielding non-seed carbohydrates.",
+  "rank": "species",
+  "about": "Manihot esculenta",
+  "on": [
+    "manihot-esculenta"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "all parts contain glucosides that release toxic HCN; the roots can contain dangerous amounts, and accidents still occur, especially with children",
+    "light": "high light preferred",
+    "water": "once established, can resist severe drought; does not tolerate waterlogging",
+    "temperature": "optimum 20-30 degrees C; frost makes it die off at once",
+    "mix": "best on very fertile sandy loam, pH 5.5-7.5; not gravelly, stony, heavy clay or poorly drained",
+    "feeding": "responds well to farmyard manure; high nitrogen with low potassium in the soil raises the glucoside content",
+    "sowing": "woody stem cuttings, 20-30 cm long, not upside down; usually as the rainy season begins",
+    "wrong": "red spider mite, leaf spot; scale insects locally"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "gomphocarpus-physocarpus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4698",
+  "licence": null,
+  "rank": "species",
+  "about": "Gomphocarpus physocarpus",
+  "on": [
+    "gomphocarpus-physocarpus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "All parts exude a milky latex, poisonous if ingested; no part of the plant should be eaten",
+    "light": "Full sun",
+    "water": "regular to occasional",
+    "mix": "well drained",
+    "tips": "often treated as an annual, though a short-lived tender perennial; can be cut back in fall for new shoots in early spring"
+  }
+}

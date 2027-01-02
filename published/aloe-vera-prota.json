@@ -1,0 +1,26 @@
+{
+  "id": "aloe-vera-prota",
+  "author": "A.J. Afolayan & P.O. Adebola",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Aloe+vera+(L.)+Burm.f.",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe vera",
+  "on": [
+    "aloe-vera"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or light shade",
+    "water": "established plants survive drought quite well; dormant in subtropical winters, using very little moisture",
+    "temperature": "not very frost-hardy; survives -3 degrees C with only slight injury",
+    "mix": "well-drained, sandy or loamy; can grow in poor soil but thrives on rich",
+    "sowing": "usually suckers, which can be cut from the mother plant when 15-20 cm long",
+    "wrong": "water deficiency may lead to fewer suckers; leaf rot, occasionally, in Aruba",
+    "tips": "in large plantations, usually at least 50 cm apart; tolerant of salinity"
+  }
+}

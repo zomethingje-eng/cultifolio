@@ -1,0 +1,27 @@
+{
+  "id": "foeniculum-vulgare-prosea",
+  "author": "Purwaningsih, Harmida & M. Brink",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=576",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Foeniculum vulgare",
+  "on": [
+    "foeniculum-vulgare"
+  ],
+  "for": "growing in the highlands of tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers sunny locations",
+    "water": "moisture stress splits the basal stalk; usually irrigated in India",
+    "temperature": "fairly mild climates; long cold spells injure the tops",
+    "mix": "non-acid, well-drained loam, pH 6.3-8.3 tolerated; salt-sensitive",
+    "sowing": "normally seed, 1-3 cm deep, up in about 2-3 weeks; root or crown division also possible",
+    "wrong": "powdery mildew, the most important disease in India; aphids",
+    "tips": "thin to 15-50 cm apart at 8-10 cm tall; Florence fennel may be earthed up when the base swells"
+  }
+}

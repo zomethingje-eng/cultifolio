@@ -1,0 +1,28 @@
+{
+  "id": "celosia-argentea-prota",
+  "author": "O.A. Denton",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Celosia+argentea+L.",
+  "licence": null,
+  "covers": "celosia grown as a leaf vegetable",
+  "rank": "species",
+  "about": "Celosia argentea",
+  "on": [
+    "celosia-argentea"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "performs well under partial shade, especially in dry conditions",
+    "water": "in the dry season, 2 irrigations a week, depending on heat; severe drought promotes early flowering",
+    "temperature": "days 30-35, nights 23-28 degrees C; growth greatly retarded below 20",
+    "mix": "well-drained sandy loam best; also grows well on marshy soils",
+    "feeding": "organic manure increases growth and reduces root-knot nematodes",
+    "sowing": "seed, direct, or in nursery beds and transplanted after 2-3 weeks",
+    "wrong": "a widespread weed in tropical Africa, northern South Africa and the Indian Ocean islands; highly susceptible to root-knot nematodes"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "murraya-paniculata-prota",
+  "author": "E.N. Matu",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Murraya+paniculata+(L.)+Jack",
+  "licence": null,
+  "rank": "species",
+  "about": "Murraya paniculata",
+  "on": [
+    "murraya-paniculata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "high tolerance for shading",
+    "mix": "may grow in alkaline, acidic, clayey, sandy and loamy soils",
+    "flowering": "throughout the year",
+    "sowing": "mainly seed, sown immediately after harvesting, can be in the shade; can also be softwood cuttings",
+    "wrong": "vulnerable to nematodes, scales and whitefly; a host of the psyllid that carries citrus greening disease"
+  }
+}

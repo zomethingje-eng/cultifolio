@@ -1,0 +1,27 @@
+{
+  "id": "nymphaea-nouchali-prosea",
+  "author": "G.H. Schmelzer",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1206",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Nymphaea nouchali",
+  "on": [
+    "nymphaea-nouchali"
+  ],
+  "for": "growing in ponds in the tropics, not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the rhizomes are considered poisonous unless boiled",
+    "water": "for seed, about 2.5 cm of water; can be raised gradually when the first floating leaves appear",
+    "mix": "for seed, a finely graded propagating mix",
+    "flowering": "can flower throughout the year; flowers smaller and fewer when overcrowded",
+    "sowing": "seed, division, or pieces of rhizome with a sprouting eye",
+    "wrong": "leaf spot, affected leaves to be removed quickly; crown rot can be a serious problem",
+    "tips": "when dense, can be cleared out of ponds by hand"
+  }
+}

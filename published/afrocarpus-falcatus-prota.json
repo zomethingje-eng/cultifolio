@@ -1,0 +1,26 @@
+{
+  "id": "afrocarpus-falcatus-prota",
+  "author": "R. Aerts",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Afrocarpus+falcatus+(Thunb.)+C.N.Page",
+  "licence": null,
+  "rank": "species",
+  "about": "Afrocarpus falcatus",
+  "on": [
+    "afrocarpus-falcatus"
+  ],
+  "for": "growing in the highlands of tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "shade-tolerant",
+    "water": "susceptible to drought; yearly rainfall of 1200-1800 mm preferred",
+    "temperature": "yearly mean of 13-20 degrees C preferred; tolerates light frost, but young seedlings are susceptible",
+    "mix": "well-drained, deep, humus-rich and light-textured best, pH 5-7",
+    "sowing": "seed coat delays germination about a year, removing the fleshy part helps; can be sown in equal parts rotted compost and washed sand",
+    "wrong": "very sensitive to competition; plantations need protection against fire",
+    "tips": "take care not to damage the taproot when transplanting"
+  }
+}

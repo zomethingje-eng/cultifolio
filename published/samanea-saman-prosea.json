@@ -1,0 +1,27 @@
+{
+  "id": "samanea-saman-prosea",
+  "author": "R. Akkasaeng",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3039",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Samanea saman",
+  "on": [
+    "samanea-saman"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "requires high light",
+    "water": "withstands seasonal waterlogging, but only 2-4 dry months",
+    "temperature": "best where the coldest month's mean minimum is 18-22 degrees C and the hottest month's mean maximum 24-30",
+    "mix": "clayey or sandy; moderately acidic to alkaline, pH 5.5-8.5",
+    "sowing": "commonly seed, 3 minutes in hot water, then overnight in cool; also stem and root cuttings",
+    "wrong": "powdery mildew, very common in nurseries, may defoliate seedlings; leucaena psyllid, rarely serious, may kill in severe cases",
+    "tips": "plant out at 6-8 weeks, 15-25 cm tall"
+  }
+}

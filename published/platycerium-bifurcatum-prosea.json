@@ -1,0 +1,24 @@
+{
+  "id": "platycerium-bifurcatum-prosea",
+  "author": "Dedy Darnaedi & Titien Ngatinem Praptosuwiryo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3201",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Platycerium bifurcatum",
+  "on": [
+    "platycerium-bifurcatum"
+  ],
+  "for": "growing as an ornamental all over the world, on a tree, on wood or in a growing medium",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "very drought resistant; easily overwatered, and the roots then rot",
+    "mix": "a well-aerated growing medium; or on a tree trunk or piece of wood",
+    "sowing": "easily from spores; 'pups' of mature plants can be severed and planted apart",
+    "tips": "suitable for a wide range of conditions, including artificially heated rooms"
+  }
+}

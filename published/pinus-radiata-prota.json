@@ -1,0 +1,27 @@
+{
+  "id": "pinus-radiata-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Pinus+radiata+D.Don",
+  "licence": null,
+  "rank": "species",
+  "about": "Pinus radiata",
+  "on": [
+    "pinus-radiata"
+  ],
+  "for": "growing in the highlands of tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "light-demanding, but tolerates more shade than most other pines",
+    "water": "grown where yearly rainfall is 650-1600 mm; up to 6 months dry",
+    "temperature": "grown where the yearly mean is 8-18 degrees C; frost tolerance varies with provenance",
+    "mix": "deep, well-drained, neutral to acid best; more fertile than for other pines",
+    "sowing": "mainly seed, without pre-treatment; soil added from near established trees, for mycorrhizae",
+    "wrong": "may become invasive; needle blight, which kills the whole tree, ended its plantations in many parts of Africa",
+    "tips": "commonly 1.5-3 m apart; usually pruned and thinned"
+  }
+}

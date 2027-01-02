@@ -1,0 +1,23 @@
+{
+  "id": "vitex-agnus-castus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2355",
+  "licence": null,
+  "rank": "species",
+  "about": "Vitex agnus-castus",
+  "on": [
+    "vitex-agnus-castus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; warm location",
+    "water": "only occasional to infrequent; tolerant of drought and most any soil",
+    "temperature": "hardy to 0 degrees F; can be a shrubby perennial where it freezes to the ground annually",
+    "tips": "can be pruned in fall or early spring"
+  }
+}

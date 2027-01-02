@@ -1,0 +1,27 @@
+{
+  "id": "welwitschia-ursem-2004",
+  "author": "Bob Ursem",
+  "source": "Sibbaldia, Royal Botanic Garden Edinburgh",
+  "at": "Sibbaldia",
+  "year": 2004,
+  "url": "https://journals.rbge.org.uk/rbgesib/article/view/158",
+  "licence": "CC BY 4.0",
+  "note": "No. 2, pages 47 to 50.",
+  "covers": "raising plants from seed in a greenhouse",
+  "rank": "species",
+  "about": "Welwitschia mirabilis",
+  "on": [
+    "welwitschia-mirabilis"
+  ],
+  "from": "Amsterdam, the Netherlands",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "humid or well watered until sprouting; after a few weeks, slightly over once a week",
+    "mix": "well-drained, potassium-free, nutrient-rich river sand, 10-15% loam; tall clay pots or, better, a drainpipe in a pot",
+    "feeding": "nitrate-rich, potassium-free, once settled in a new pot",
+    "sowing": "seed first treated against fungus, see the paper; spring or early summer, soaked 2-3 hours in rainwater, on their sides, barely covered, warmed below",
+    "wrong": "black fungus, common on wild-collected seed, kills seedlings",
+    "tips": "transplant without touching the taproot, in its old pot, bottom broken off"
+  }
+}

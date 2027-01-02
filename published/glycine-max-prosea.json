@@ -1,0 +1,27 @@
+{
+  "id": "glycine-max-prosea",
+  "author": "S. Shanmugasundaram & Sumarno",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1989,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3308",
+  "licence": null,
+  "note": "Volume 1, Pulses.",
+  "rank": "species",
+  "about": "Glycine max",
+  "on": [
+    "glycine-max"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "irrigation at flowering and seed filling essential for optimum yield; can tolerate short periods of waterlogging",
+    "temperature": "below 21 or above 32 degrees C can reduce flowering and pod set",
+    "mix": "sensitive to low pH; lime acid soils to pH 6.0 or 6.5",
+    "feeding": "Rhizobium fixes about half its nitrogen; rest from soil or applied",
+    "sowing": "two to three seeds to a hole, up in 5-15 days",
+    "wrong": "rust, beanflies, pod borers; seed weathering in the rainy season",
+    "tips": "in tilled soil, rows 40-50 cm apart, 10 cm within; weeding essential"
+  }
+}

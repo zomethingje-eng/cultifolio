@@ -1,0 +1,26 @@
+{
+  "id": "bischofia-javanica-prota",
+  "author": "L.P.A. Oyen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Bischofia+javanica+Blume",
+  "licence": null,
+  "rank": "species",
+  "about": "Bischofia javanica",
+  "on": [
+    "bischofia-javanica"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "seed in shade or full sunlight, provided watering is adequate",
+    "water": "young plants need plenty; humid climate preferred, with a more or less distinct dry season",
+    "mix": "deep, loose soils with sufficient water content preferred",
+    "sowing": "seed, up in 1-3 weeks, wildlings or stem cuttings; stumps at least 2.5 cm thick",
+    "wrong": "has become a weed in Florida, difficult to eradicate as it resprouts, and naturalized locally in Kenya; in Java, borers heavily attack young trees",
+    "tips": "pruning wounds heal very well"
+  }
+}

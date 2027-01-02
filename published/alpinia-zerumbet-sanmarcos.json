@@ -1,0 +1,23 @@
+{
+  "id": "alpinia-zerumbet-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=120",
+  "licence": null,
+  "rank": "species",
+  "about": "Alpinia zerumbet",
+  "on": [
+    "alpinia-zerumbet"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Morning sun to light shade; tolerates full sun on the coast",
+    "water": "regular to frequent",
+    "temperature": "hardy to about 15 to 20 degrees F",
+    "tips": "plant protected from wind"
+  }
+}
