@@ -1,0 +1,26 @@
+{
+  "id": "erigeron-compositus-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2024,
+  "url": "https://westernforbs.org/species/cutleaf-daisy-erigeron-compositus/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Erigeron compositus",
+  "on": [
+    "erigeron-compositus"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "withstands hot sun and windy conditions",
+    "water": "seedlings in an outdoor nursery: kept slightly moist, then allowed to dry between waterings once established",
+    "temperature": "extremely cold tolerant, hardy to USDA zones 3 or 4",
+    "mix": "a variety of soils if drainage is good, at least 10 inches deep",
+    "sowing": "easy from seed, sown on the surface; cuttings root within 28 days in moist sand or vermiculite",
+    "tips": "ideal for rock gardens or exposed slopes; seedlings are easily transplanted"
+  }
+}

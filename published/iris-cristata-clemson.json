@@ -1,0 +1,23 @@
+{
+  "id": "iris-cristata-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 1999,
+  "url": "https://hgic.clemson.edu/factsheet/iris/",
+  "licence": null,
+  "rank": "species",
+  "about": "Iris cristata",
+  "on": [
+    "iris-cristata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Thrives in light shade",
+    "mix": "Prefers infertile, well-drained",
+    "sowing": "Divide when crowded, generally after three to five years",
+    "tips": "Plant the rhizome at ground level, not buried"
+  }
+}

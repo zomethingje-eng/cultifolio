@@ -1,0 +1,30 @@
+{
+  "id": "container-citrus-clemson",
+  "author": "Andrew Jeffers",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2022,
+  "url": "https://hgic.clemson.edu/factsheet/container-citrus-production/",
+  "licence": null,
+  "covers": "citrus grown in containers; sweet oranges and grapefruit are filed by Kew under Citrus × aurantium",
+  "rank": "genus",
+  "about": "Citrus",
+  "on": [
+    "citrus-aurantiifolia",
+    "citrus-limon",
+    "citrus-reticulata",
+    "citrus-aurantium"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun outdoors, or bright south-facing window; at least 8 hours",
+    "water": "Almost daily in hot, dry periods, the top 2 to 3 inches checked first",
+    "winter": "Below 25 degrees F, shelter; in long cold, a bright room at 55 to 65",
+    "mix": "4 parts aged pine bark, 1 part peat or coir; pH 5.5 to 6.5",
+    "feeding": "Slow-release, 2 to 3 times in the growing season",
+    "wrong": "In 2022, no sale in or shipping from Charleston, Beaufort or Colleton counties: Citrus Greening Quarantine",
+    "tips": "Repot every three to five years"
+  }
+}

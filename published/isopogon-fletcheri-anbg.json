@@ -1,0 +1,25 @@
+{
+  "id": "isopogon-fletcheri-anbg",
+  "author": "Peter Feilen",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2014,
+  "url": "https://www.anbg.gov.au/gnp/interns-2014/isopogon-fletcheri.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Isopogon fletcheri",
+  "on": [
+    "isopogon-fletcheri"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "moist but well-drained soil the key",
+    "mix": "large pots, free-draining; or a raised bed, sandstone or gravel-based",
+    "feeding": "low-phosphorus only, in active growth in spring and autumn",
+    "sowing": "seed, germination can be sporadic, usually 2-3 weeks, sometimes up to 8; semi-hardwood cuttings where seed not available",
+    "wrong": "sensitive to Phytophthora, a soil-borne fungus",
+    "tips": "reasonably hardy, given the right growing conditions"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "pyrus-pyrifolia-clemson",
+  "author": "David Parker and Greg Reighard",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/asian-pear/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Pyrus pyrifolia",
+  "on": [
+    "pyrus-pyrifolia"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "temperature": "As frost-free a site as possible, or protection from late spring frosts",
+    "mix": "Deep, well-drained, pH 5.9 to 6.5",
+    "feeding": "Yearly, half before growth begins, half after fruit set; likely none for a year or two after heavy pruning",
+    "wrong": "Fire blight, the most significant problem: choose resistant cultivars, avoid excess nitrogen; heavy crops can break limbs unless thinned",
+    "tips": "At least 10 to 15 feet apart, near another Asian pear cultivar that flowers with it and can pollinate it; prune in late winter"
+  }
+}

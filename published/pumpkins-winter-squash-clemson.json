@@ -1,0 +1,30 @@
+{
+  "id": "pumpkins-winter-squash-clemson",
+  "author": "Karen Russ, Anthony P. Keinath and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2023,
+  "url": "https://hgic.clemson.edu/factsheet/pumpkins-winter-squash/",
+  "licence": null,
+  "covers": "pumpkins and winter squash",
+  "part": true,
+  "rank": "genus",
+  "about": "Cucurbita",
+  "on": [
+    "cucurbita-maxima",
+    "cucurbita-moschata",
+    "cucurbita-pepo"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Uniform, 6 inches into soil, critical at fruit set and development; leaves and fruit kept dry",
+    "temperature": "After frost, soil above 60 degrees F at 4 inches",
+    "mix": "Well-drained, pH 6.2 to 6.5",
+    "feeding": "Side-dress at first bloom; too much nitrogen gives vines, not fruit",
+    "sowing": "Two to three seeds a hill, 1 inch deep, thinned to one",
+    "wrong": "Powdery mildew, especially planted late; not where cucumbers, melons or squash grew in the last three years",
+    "tips": "Plant pumpkins: Piedmont June 15 to July 15, coast June 1 to 30"
+  }
+}

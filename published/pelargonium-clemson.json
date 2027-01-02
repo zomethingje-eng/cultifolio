@@ -1,0 +1,32 @@
+{
+  "id": "pelargonium-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/geranium/",
+  "licence": null,
+  "covers": "annual geraniums, most of them garden hybrids",
+  "part": true,
+  "rank": "genus",
+  "about": "Pelargonium",
+  "on": [
+    "pelargonium-peltatum",
+    "pelargonium-graveolens",
+    "pelargonium-crispum",
+    "pelargonium-odoratissimum",
+    "pelargonium-tomentosum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "At least four hours of direct sun daily; P. peltatum prefers morning sun, with afternoon shade above 85 degrees F",
+    "water": "Regularly, drying out between waterings, off the leaves; P. peltatum moderately moist",
+    "winter": "Indoors: fall cuttings or potted plants in sun, or dormant plants hung cool, moist, frost-free",
+    "mix": "Well-drained",
+    "feeding": "Usually every four to six weeks in the growing season",
+    "wrong": "Over-watering causes corky spots on leaves; wilting, yellow leaves that drop",
+    "tips": "Plant out after frost; remove dead flowers, to prolong flowering, and pinch, for branching"
+  }
+}

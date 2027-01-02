@@ -1,0 +1,26 @@
+{
+  "id": "dionaea-muscipula-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": 2019,
+  "url": "https://www.carnivorousplants.org/grow/guides/Dionaea",
+  "licence": null,
+  "rank": "species",
+  "about": "Dionaea muscipula",
+  "on": [
+    "dionaea-muscipula"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun outside; indoors, more than a typical window sill gives",
+    "water": "Always sitting in pure water: distilled, reverse osmosis or clean rain, or tap under 90 ppm dissolved solids",
+    "winter": "Dormancy needed only outside where it freezes: cover plants, never let them dry",
+    "mix": "1:1 peat and sand; water level over 5 cm below the soil surface",
+    "feeding": "Must eat regularly: live insects or rehydrated dried blood worms in the traps; do not fertilize",
+    "wrong": "Traps fail to develop if soil gets too salty",
+    "tips": "Repot every year or so"
+  }
+}

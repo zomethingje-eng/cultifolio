@@ -1,0 +1,25 @@
+{
+  "id": "neltuma-juliflora-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Prosopis_juliflora_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Prosopis juliflora",
+  "on": [
+    "neltuma-juliflora"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "local herdsmen have attributed some livestock deaths to prolonged eating of this mesquite",
+    "water": "grows well in arid regions",
+    "mix": "tolerates sandy, rocky, poor and saline soils",
+    "sowing": "seed, with no treatment needed, raised as seedlings or sown at site; produces root suckers",
+    "wrong": "aggressive weed in and around most northern Kenyan towns and along main rivers: avoid irrigation schemes; thorns that pierce skin reported to cause infections",
+    "tips": "fairly fast growing; can be lopped, pollarded and coppiced"
+  }
+}

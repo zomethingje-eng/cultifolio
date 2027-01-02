@@ -1,0 +1,22 @@
+{
+  "id": "pinus-thunbergii-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/pine/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pinus thunbergii",
+  "on": [
+    "pinus-thunbergii"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun",
+    "mix": "Prefers acid; will grow in a wide variety of soils",
+    "tips": "Tolerates salt spray, for seashore plantings; transplants easily"
+  }
+}

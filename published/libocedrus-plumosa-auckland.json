@@ -1,0 +1,25 @@
+{
+  "id": "libocedrus-plumosa-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/libocedrus-plumosa/",
+  "licence": null,
+  "rank": "species",
+  "about": "Libocedrus plumosa",
+  "on": [
+    "libocedrus-plumosa"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun or partial shade is preferred",
+    "water": "Can tolerate considerable drought once established; if the root-ball dries out, water down the stem",
+    "mix": "Free-draining, moderately fertile, moist soil",
+    "feeding": "A light dressing of organic fertiliser annually",
+    "wrong": "Tall plants and those in windy positions may require staking until established",
+    "tips": "Plant after autumn rains, in large gardens or parks; little pruning is required"
+  }
+}

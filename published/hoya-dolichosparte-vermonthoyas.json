@@ -1,0 +1,23 @@
+{
+  "id": "hoya-dolichosparte-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/hoyas-c-d/hoya-dolichosparte/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya dolichosparte",
+  "on": [
+    "hoya-dolichosparte"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "winter": "Declines quickly in the house in a cold Northeast winter",
+    "temperature": "Definitely needs high humidity, and far more warmth than this grower could provide",
+    "mix": "Flowered after three years, in leca, by the semi-hydro method",
+    "wrong": "Very susceptible to root rot however grown, given up in 2015; not highly recommended unless you live somewhere very warm, humid or tropical"
+  }
+}

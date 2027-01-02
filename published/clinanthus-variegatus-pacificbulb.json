@@ -1,0 +1,23 @@
+{
+  "id": "clinanthus-variegatus-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Clinanthus",
+  "licence": null,
+  "rank": "species",
+  "about": "Clinanthus variegatus",
+  "on": [
+    "clinanthus-variegatus"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "part shade outdoors in California; flowers are paler in low light",
+    "water": "need not be cut in winter for bloom, but less below 13 °C (55 degrees F), to prevent fungal damage",
+    "winter": "outdoors all year only in frost-free parts of California, protected from excessive winter rain",
+    "temperature": "warmer than for C. incarnatus; grows and blooms well in the lowland tropics",
+    "mix": "well drained, with good organic matter"
+  }
+}

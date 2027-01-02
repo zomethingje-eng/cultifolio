@@ -1,0 +1,25 @@
+{
+  "id": "iberis-sempervirens-clemson",
+  "author": "Andrew \"Drew\" Jeffers",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2017,
+  "url": "https://hgic.clemson.edu/factsheet/iberis-candytuft/",
+  "licence": null,
+  "rank": "species",
+  "about": "Iberis sempervirens",
+  "on": [
+    "iberis-sempervirens"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, over 6 hours; will tolerate partial shade",
+    "water": "Moist to slightly dry, not excessive; drip, not sprinklers, reduces disease",
+    "temperature": "USDA zones 3 to 9",
+    "mix": "Enrich poor soils with organic matter, to enhance drainage",
+    "feeding": "Moderate: slow-release in early to mid-March, again in September",
+    "tips": "Best planted in early fall, 12 to 18 inches apart; trim lightly as flowers fade, to encourage re-bloom"
+  }
+}

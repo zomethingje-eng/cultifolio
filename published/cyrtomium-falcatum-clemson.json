@@ -1,0 +1,25 @@
+{
+  "id": "cyrtomium-falcatum-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/indoor-ferns/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "species",
+  "about": "Cyrtomium falcatum",
+  "on": [
+    "cyrtomium-falcatum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers a north window; tolerates low light",
+    "water": "Tolerates dry air, but do not let it dry out completely",
+    "temperature": "68 to 72 degrees F by day, 50 to 55 by night; can tolerate 35",
+    "mix": "Porous, organic potting medium that drains quickly",
+    "tips": "Can also be grown outside on the coast"
+  }
+}

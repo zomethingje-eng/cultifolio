@@ -1,0 +1,31 @@
+{
+  "id": "syngonium-clemson",
+  "author": "Jackie Jordan",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/arrowhead-vine-syngonium-spp-indoor-care-growing-tips-plant-guide/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "genus",
+  "about": "Syngonium",
+  "on": [
+    "syngonium-chiapense",
+    "syngonium-erythrophyllum",
+    "syngonium-macrophyllum",
+    "syngonium-podophyllum",
+    "syngonium-wendlandii"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Not pet safe",
+    "light": "Medium to bright, never direct sun; tolerates low light, but variegated leaves may turn green",
+    "water": "Let the mix dry out slightly between waterings",
+    "temperature": "Prefers 65 to 75 degrees F, humidity 50 percent or more; tolerates lower humidity",
+    "mix": "Equal parts peat moss or coir, vermiculite and perlite",
+    "feeding": "Reduced rate, monthly, spring and summer; not often in low light, or to keep it juvenile",
+    "tips": "When mature, can be trained up a trellis, moss pole or bamboo stake"
+  }
+}

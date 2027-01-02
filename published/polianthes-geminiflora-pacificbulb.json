@@ -1,0 +1,23 @@
+{
+  "id": "polianthes-geminiflora-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Polianthes",
+  "licence": null,
+  "rank": "species",
+  "about": "Polianthes geminiflora",
+  "on": [
+    "polianthes-geminiflora"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "almost full sun, mid-May to mid-October in the northern hemisphere",
+    "water": "mid-May to mid-October (northern hemisphere); then perhaps once a month, only enough that the soil never dries out completely",
+    "winter": "survived down to about 6 degrees F (-14 °C) in a North Carolina garden",
+    "wrong": "some growers caution against too much winter water, though it can apparently tolerate some; grew but did not bloom in Honolulu",
+    "tips": "increases vegetatively"
+  }
+}

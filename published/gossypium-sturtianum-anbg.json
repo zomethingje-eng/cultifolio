@@ -1,0 +1,27 @@
+{
+  "id": "gossypium-sturtianum-anbg",
+  "author": "Erin Kimball",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2002,
+  "url": "https://www.anbg.gov.au/gnp/interns-2002/gossypium-sturtianum.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Gossypium sturtianum",
+  "on": [
+    "gossypium-sturtianum"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the genus: toxic gossypol in dark glands in most parts; this species differs: terpenoid glands in its foliage, seed glands non-functional before germination",
+    "light": "sunny position",
+    "water": "minimal irrigation; highly tolerant to drought",
+    "winter": "var. sturtianum frost-sensitive, var. nandewarense more resistant to light frosts; in colder regions, north side of a building [Australia]",
+    "mix": "excellent drainage important, as roots waterlog easily; lime tolerant",
+    "feeding": "responds well to slow-release fertiliser, low in phosphorus",
+    "sowing": "cuttings from a free-flowering plant; or seed in autumn or early spring, 16 hours in water first may help",
+    "wrong": "quite sensitive to fungal infection, so plant with free air circulation; aphids on the foliage may need some control"
+  }
+}

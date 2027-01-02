@@ -1,0 +1,24 @@
+{
+  "id": "abies-concolor-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/concolor-fir-abies-concolor/",
+  "licence": null,
+  "rank": "species",
+  "about": "Abies concolor",
+  "on": [
+    "abies-concolor"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Prefers full sun; tolerant of some shade",
+    "water": "Drought-resistant; avoid wet spots, such as near over-irrigated lawns",
+    "winter": "Hardy in zones 3a to 7b; may need some protection on very windy, exposed sites",
+    "mix": "Deeper, well-drained; avoid heavy clay",
+    "tips": "No pruning needed to keep its shape; 30 to 70 feet tall at maturity in typical home landscapes"
+  }
+}

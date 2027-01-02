@@ -1,0 +1,25 @@
+{
+  "id": "quercus-virginiana-clemson",
+  "author": "Debbie Shaughnessy and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/live-oak/",
+  "licence": null,
+  "rank": "species",
+  "about": "Quercus virginiana",
+  "on": [
+    "quercus-virginiana"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun; tolerates more shade than other oaks",
+    "water": "Best with plenty of moisture; drought-resistant once established",
+    "temperature": "Full development only in USDA zones 8-10; unsuited to the mountains, and in the Piedmont select cold-tolerant cultivars or seed-grown trees of proven hardiness",
+    "mix": "Best in well-drained, sandy soils; tolerates drier, more compacted ones",
+    "wrong": "In time, roots will lift sidewalks or streets if planted too close",
+    "tips": "Train young trees to a central leader; prune in mid-to-late summer to avoid oak wilt"
+  }
+}

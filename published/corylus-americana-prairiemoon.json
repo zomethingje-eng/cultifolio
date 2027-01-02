@@ -1,0 +1,26 @@
+{
+  "id": "corylus-americana-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/corylus-americana-american-hazelnut",
+  "licence": null,
+  "rank": "species",
+  "about": "Corylus americana",
+  "on": [
+    "corylus-americana"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full or partial sun",
+    "water": "medium-wet to medium-dry soil",
+    "temperature": "USDA zones 4 to 9",
+    "mix": "loam, clay or sand",
+    "sowing": "seed best planted outdoors in the fall; artificial stratification may not work well",
+    "wrong": "spreads by an underground root system",
+    "tips": "a single tree can produce nuts, but high yields may need a small colony; 2 to 6 feet apart"
+  }
+}

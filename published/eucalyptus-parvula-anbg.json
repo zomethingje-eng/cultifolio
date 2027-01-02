@@ -1,0 +1,25 @@
+{
+  "id": "eucalyptus-parvula-anbg",
+  "author": "Nora Ollerenshaw",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1983,
+  "url": "https://www.anbg.gov.au/gnp/gnp12/eucalyptus-parvula.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus parvula",
+  "on": [
+    "eucalyptus-parvula"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "well in summer, to maintain optimum condition",
+    "winter": "excellent for cold damp positions",
+    "mix": "able to grow in waterlogged areas",
+    "sowing": "seed germinates in 5 to 10 days at 25 degrees C; pricked out early into large containers, planted out in spring when strong enough",
+    "wrong": "seems to have far fewer pests and diseases than many other eucalypts; some scale observed",
+    "tips": "ideal for small gardens; also in groups for wind protection, or hedge-type rows for privacy"
+  }
+}

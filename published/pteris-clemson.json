@@ -1,0 +1,28 @@
+{
+  "id": "pteris-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/indoor-ferns/",
+  "licence": null,
+  "covers": "P. cretica, P. ensiformis and P. multifida, grown indoors",
+  "part": true,
+  "rank": "genus",
+  "about": "Pteris",
+  "on": [
+    "pteris-cretica",
+    "pteris-ensiformis",
+    "pteris-multifida"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "North-facing window ideal",
+    "water": "Barely moist",
+    "temperature": "50 to 55 degrees F by night; P. ensiformis and P. multifida 68 to 72 by day",
+    "mix": "Porous, organic potting medium that drains quickly",
+    "tips": "Easy to grow"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "panicum-virgatum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/switch-grass-panicum-virgatum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Panicum virgatum",
+  "on": [
+    "panicum-virgatum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; will tolerate partial shade, may flop in too much",
+    "water": "Drought tolerant once established",
+    "winter": "Hardy in zones 3a to 9b; clumps can be left standing, then cut back in early spring",
+    "mix": "Best in moist soil, adapts to a wide range; rarely needs fertilizer",
+    "sowing": "Seed once soil is warm in spring, about three years to mature; cultivars only by division, preferably spring",
+    "wrong": "May flop in fertile soils and require staking; self-sowing usually minimal, can be prolific under ideal conditions",
+    "tips": "Best divided every three years"
+  }
+}

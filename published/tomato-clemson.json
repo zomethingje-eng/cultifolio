@@ -1,0 +1,25 @@
+{
+  "id": "tomato-clemson",
+  "author": "Marjan Kluepfel and Robert J. Dufault",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2022,
+  "url": "https://hgic.clemson.edu/factsheet/tomato/",
+  "licence": null,
+  "rank": "species",
+  "about": "Solanum lycopersicum",
+  "on": [
+    "solanum-lycopersicum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "temperature": "Best at 70 to 80 degrees F by day, 60 to 70 at night",
+    "mix": "Well-drained, pH 6.0 to 6.5; at least three years without tomatoes, peppers, eggplant or potatoes",
+    "feeding": "Side-dress three to four weeks after planting; in sandier soil, perhaps two doses",
+    "sowing": "Indoors six to eight weeks before last frost, in plenty of light; harden off a week",
+    "wrong": "Fusarium wilt can destroy an entire crop: choose resistant cultivars",
+    "tips": "24 inches apart, set deep; prune to one or two main stems, three or four if caged"
+  }
+}

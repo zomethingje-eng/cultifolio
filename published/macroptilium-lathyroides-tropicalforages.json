@@ -1,0 +1,26 @@
+{
+  "id": "macroptilium-lathyroides-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/macroptilium_lathyroides.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Macroptilium lathyroides",
+  "on": [
+    "macroptilium-lathyroides"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "suspected of poisoning horses, although other evidence suggests the contrary",
+    "light": "light to moderate shade tolerated; seedlings may suffer from shading",
+    "water": "moderately drought tolerant; grows on seasonally flooded soils, but not in permanent water",
+    "temperature": "can survive light frost; killed by heavy frost",
+    "mix": "deep sands to heavy clays, well to poorly drained; best on fertile alluvial soils or heavy clays",
+    "sowing": "sow in spring or summer when moisture is adequate, 1-1.5 cm deep; small lots can be scarified by hand",
+    "wrong": "an environmental weed in Queensland and the Northern Territory; late-sown seedlings severely attacked by bean fly"
+  }
+}

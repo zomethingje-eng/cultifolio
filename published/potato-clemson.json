@@ -1,0 +1,26 @@
+{
+  "id": "potato-clemson",
+  "author": "Robert F. Polomski, David Bradshaw and Debbie Shaughnessy",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2021,
+  "url": "https://hgic.clemson.edu/factsheet/potato/",
+  "licence": null,
+  "rank": "species",
+  "about": "Solanum tuberosum",
+  "on": [
+    "solanum-tuberosum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Green portions on the potatoes are poisonous",
+    "water": "Critical when blossoms are forming, if the soil is very dry",
+    "temperature": "Prefers a cool spring; resists light frost, but hard frosts may set back growth",
+    "mix": "pH 5.8 to 6.5; 5.0 to 5.3 where scab is a problem",
+    "sowing": "Certified 1- to 2-inch pieces with a good eye, 3 to 5 inches deep",
+    "wrong": "Hollow heart from alternate wet and dry; wilt too close to a black walnut",
+    "tips": "Coast February 1 to March 31, Piedmont March 15 to April 30; hill soil over tubers, against greening"
+  }
+}

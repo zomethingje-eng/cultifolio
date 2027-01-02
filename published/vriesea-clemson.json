@@ -1,0 +1,31 @@
+{
+  "id": "vriesea-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/bromeliads/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "genus",
+  "about": "Vriesea",
+  "on": [
+    "vriesea-flammea",
+    "vriesea-carinata",
+    "vriesea-bleheri",
+    "vriesea-guttata",
+    "vriesea-saundersii",
+    "vriesea-fenestralis"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Moderate; more for banded or silvery leaves, more shade for soft green ones",
+    "water": "Relatively dry, as roots are shallow; soft green-leaved kinds prefer more moisture",
+    "temperature": "Stable and warm; air constantly moist",
+    "mix": "Porous, letting water drain off quickly; never soggy",
+    "feeding": "May be fed through the leaves, with very dilute liquid",
+    "tips": "V. flammea is recommended for beginners"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "episcia-clemson",
+  "author": "Jackie Jordan",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/flame-violets-episcia-spp-indoor-care-growing-tips-plant-guide/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "grown indoors",
+  "rank": "genus",
+  "about": "Episcia",
+  "on": [
+    "episcia-cupreata",
+    "episcia-reptans",
+    "episcia-lilacina"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright, indirect, within 3 to 4 feet of an east or west window; no direct afternoon sun",
+    "water": "Slightly moist, never soggy or dried out; tepid, as cold water can blotch leaves",
+    "temperature": "65 to 80 degrees F, no drafts; humidity above 50 percent",
+    "mix": "Well-drained: equal parts peat moss or coir, fine vermiculite, perlite",
+    "feeding": "Every 4 to 6 weeks, spring through fall, half or quarter strength; none in winter",
+    "wrong": "Brown leaf edges in dry air or dry soil; root and crown rot in soggy mix"
+  }
+}

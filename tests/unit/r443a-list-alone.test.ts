@@ -4,7 +4,7 @@
  *
  * 1. The search gives no species for those words where only fewer letters or a similar spelling would answer; a species with the words
  *    themselves in a name is still given, and other words are read as before.
- * 2. The results page then has the list alone: no species section, and no line that nothing matches.
+ * 2. The results page then says that nothing has the name.
  *
  * On 7c465cb3: both FAILED (Houstonia and Artemisia given; the section stood under the list).
  */
@@ -43,11 +43,7 @@ it('1: no species by fewer letters or a similar spelling; one with the word in a
   expect((await ask('indoor')).hits.map((h) => h.name)).toEqual(['Buddleja indica']);
   expect((await ask('houstona')).hits.map((h) => h.name)).toContain('Houstonia caerulea');
 });
-it('2: the page has the list alone', () => {
-  const row = { kind: 'group', label: 'Houseplants', sub: 'called so by Wikipedia · 136 species', href: '/houseplants', n: 136 };
-  const page = (browse: object[]) => render(Results as never, { props: { data: { q: 'houseplants', at: 0, page: 30, state: 'answered', browse, answer: { hits: [], total: 0 }, units: 'metric' } } as never });
-  const at = page([row]);
-  expect(at.body).toContain('href="/houseplants"'); expect(at.body).not.toContain('search-species-h'); expect(at.body).not.toContain('No name in the reference');
-  expect(at.head).not.toContain('no species');
-  expect(page([]).body).toContain('search-none');
+it('2: the page says nothing has the name (round 469: the list that answered was taken out, at the owner\'s word)', () => {
+  const at = render(Results as never, { props: { data: { q: 'houseplants', at: 0, page: 30, state: 'answered', browse: [], answer: { hits: [], total: 0 }, units: 'metric' } } as never });
+  expect(at.body).toContain('search-none'); expect(at.body).not.toContain('href="/houseplants"');
 });

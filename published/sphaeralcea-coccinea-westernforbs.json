@@ -1,0 +1,27 @@
+{
+  "id": "sphaeralcea-coccinea-westernforbs",
+  "author": "Corey Gucker",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2019,
+  "url": "https://westernforbs.org/species/scarlet-globemallow-sphaeralcea-coccinea/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Sphaeralcea coccinea",
+  "on": [
+    "sphaeralcea-coccinea"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the hairs on the plant, fruits and seeds are irritating; protect skin, eyes and airways",
+    "water": "listed as a water-wise plant for Intermountain landscapes",
+    "temperature": "recommended for USDA zones 6 to 8",
+    "mix": "in a greenhouse: 4 parts sand, 2 peat moss, 1 vermiculite; best growth at pH 5.5 to 7.2",
+    "feeding": "seed fields: low to moderate; in the wild it often declined with fertilizer",
+    "sowing": "seed needs scarifying; in restoration, sow in fall, 0.25 inch deep or less",
+    "wrong": "In Colorado it aggressively invaded open, disturbed ground, though not established plants; in Utah, rust devastated first-year seed stands"
+  }
+}

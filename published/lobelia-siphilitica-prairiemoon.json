@@ -1,0 +1,26 @@
+{
+  "id": "lobelia-siphilitica-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/lobelia-siphilitica-great-blue-lobelia",
+  "licence": null,
+  "rank": "species",
+  "about": "Lobelia siphilitica",
+  "on": [
+    "lobelia-siphilitica"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full to partial sun; benefits from partial shade in quick-draining sites",
+    "water": "prefers consistent soil moisture, especially in the hotter climates of its range",
+    "temperature": "USDA zones 3 to 9",
+    "mix": "loamy, clay or sandy soils",
+    "sowing": "surface-sow after 60 days of cold, moist stratification; divide in spring",
+    "wrong": "short-lived: the parent tends to phase out after a handful of years, usually replaced by self-sown seedlings",
+    "tips": "12 to 18 inches apart"
+  }
+}

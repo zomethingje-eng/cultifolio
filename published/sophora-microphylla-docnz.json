@@ -1,0 +1,23 @@
+{
+  "id": "sophora-microphylla-docnz",
+  "author": null,
+  "source": "Department of Conservation (NZ)",
+  "at": "the Department of Conservation",
+  "year": null,
+  "url": "https://www.doc.govt.nz/get-involved/conservation-activities/collect-seeds-and-propagate-native-trees-and-shrubs/",
+  "licence": "CC BY 4.0",
+  "rank": "species",
+  "about": "Sophora microphylla",
+  "on": [
+    "sophora-microphylla"
+  ],
+  "for": "New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Many parts of this tree are poisonous, its seeds too; take care when handling (the department's sheet on Sophora microphylla)",
+    "sowing": "Pierce seed with a needle, or soak until swollen; sow on firm mix, cover lightly, may germinate within seven to fourteen days",
+    "tips": "If you collect seed, take it from trees known to be wild, not planted ones or their offspring; the species varies around the country"
+  },
+  "covers": "growing from seed"
+}

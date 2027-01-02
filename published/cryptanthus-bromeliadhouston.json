@@ -1,0 +1,36 @@
+{
+  "id": "cryptanthus-bromeliadhouston",
+  "author": "David Whipkey",
+  "source": "Bromeliad Society/Houston",
+  "at": "the Bromeliad Society/Houston",
+  "year": null,
+  "url": "https://bromeliadsocietyhouston.org/common-genera/cryptanthus/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Cryptanthus",
+  "on": [
+    "cryptanthus-acaulis",
+    "cryptanthus-bivittatus",
+    "cryptanthus-beuckeri",
+    "cryptanthus-zonatus",
+    "cryptanthus-marginatus",
+    "cryptanthus-lacerdae",
+    "cryptanthus-bahianus",
+    "cryptanthus-coriaceus",
+    "cryptanthus-maritimus",
+    "forzzaea-warasii",
+    "hoplocryptanthus-glaziovii"
+  ],
+  "for": "the Houston area, Texas",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Most, low to moderate sun; C. beuckeri dies in intense light, C. bahianus and C. warasii enjoy almost full sun",
+    "water": "Evenly moist: soggy plants rot, dry ones shrivel",
+    "temperature": "Some tolerate 34 degrees F briefly, with damage",
+    "mix": "Peat-based African violet mix with water-retaining polymer, well drained; shallow plastic pots",
+    "feeding": "Established plants, quarter strength at every watering in bright light; less if cool or dim",
+    "sowing": "Pups at one-third to half the parent's size, if a gentle tug frees them",
+    "wrong": "Mealybugs can be a problem indoors"
+  }
+}

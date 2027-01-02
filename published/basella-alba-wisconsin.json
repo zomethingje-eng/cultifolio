@@ -1,0 +1,26 @@
+{
+  "id": "basella-alba-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/malabar-spinach-basella-alba/",
+  "licence": null,
+  "rank": "species",
+  "about": "Basella alba",
+  "on": [
+    "basella-alba"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "Consistent through the season; tends to flower if soil gets too dry, and leaves turn bitter",
+    "winter": "Hardy only to zone 10a, grown as an annual",
+    "temperature": "Very frost sensitive; will not do much while nights are consistently below 60 degrees F",
+    "mix": "Best fertile, moist, well-drained",
+    "sowing": "Indoors 6 to 8 weeks before last frost, scarified or soaked overnight; or tip cuttings in water",
+    "tips": "Out a few weeks after all danger of frost, at least a foot apart; as a vegetable, best on a sturdy trellis"
+  }
+}

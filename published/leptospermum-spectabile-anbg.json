@@ -1,0 +1,27 @@
+{
+  "id": "leptospermum-spectabile-anbg",
+  "author": "Mason Campbell",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2005,
+  "url": "https://www.anbg.gov.au/gnp/interns-2005/leptospermum-spectabile.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Leptospermum spectabile",
+  "on": [
+    "leptospermum-spectabile"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sunny position for maximum success; will grow in most light levels",
+    "water": "responds well to a \"normal\" rainfall regime",
+    "winter": "high frost tolerance, down to -9 degrees C, given sun, drainage and normal rainfall",
+    "mix": "well-drained for maximum success; will grow in most soil types",
+    "sowing": "generally easy from both seed and cuttings",
+    "wrong": "many Leptospermum species are susceptible to insect pests; for this one still somewhat unknown in 2005",
+    "tips": "tip or heavier pruning after flowering has improved vigour in Leptospermum species, and avoids a woody look"
+  }
+}

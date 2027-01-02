@@ -1,0 +1,27 @@
+{
+  "id": "digitalis-grandiflora-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/yellow-foxglove-digitalis-grandiflora/",
+  "licence": null,
+  "rank": "species",
+  "about": "Digitalis grandiflora",
+  "on": [
+    "digitalis-grandiflora"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Highly toxic, as are all digitalis species and hybrids; should never be eaten",
+    "light": "Full sun or partial shade",
+    "water": "Relatively drought tolerant once established",
+    "winter": "Hardy in zones 3a-8b; tends to be evergreen, do not cut back leaves in fall",
+    "mix": "Prefers moist, well-drained, fertile; adapts to most, except very wet or very dry",
+    "sowing": "Seed uncovered, indoors in early spring, or outdoors in fall; divide in spring or fall",
+    "wrong": "Generally lives only 4 or 5 years; does not transplant easily when mature",
+    "tips": "Remove faded flower stalks to promote reblooming, leaving some to self-sow; space about 12 inches"
+  }
+}

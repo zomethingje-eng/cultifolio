@@ -1,0 +1,25 @@
+{
+  "id": "drosera-glanduligera-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/Dglanduligera",
+  "licence": null,
+  "rank": "species",
+  "about": "Drosera glanduligera",
+  "on": [
+    "drosera-glanduligera"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; shade during a warm spell helps keep it from blooming too early",
+    "temperature": "Cold nights until large enough to bloom; reported to start blooming when nights are above 8 degrees C",
+    "mix": "Standard peat and sand mix works well",
+    "feeding": "Regularly, if not catching enough: springtails when small, small flies when larger",
+    "sowing": "Nights of 1 to 8 degrees C, days can be 15 to 25; scarification helps",
+    "wrong": "Very short-lived winter-growing annual; hard to keep alive unless fed enough"
+  }
+}

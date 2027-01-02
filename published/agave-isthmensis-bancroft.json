@@ -1,0 +1,24 @@
+{
+  "id": "agave-isthmensis-bancroft",
+  "author": null,
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2023,
+  "url": "https://www.ruthbancroftgarden.org/plants/agave-potatorum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave isthmensis",
+  "on": [
+    "agave-isthmensis"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "likes plenty of sun; in too much shade, loses its compact form",
+    "water": "occasional, during its summer and fall growing season",
+    "temperature": "limited cold tolerance",
+    "mix": "good drainage is important",
+    "tips": "relatively easy to grow, in a pot or in the ground"
+  }
+}

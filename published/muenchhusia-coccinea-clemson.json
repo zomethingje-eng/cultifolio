@@ -1,0 +1,24 @@
+{
+  "id": "muenchhusia-coccinea-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/hibiscus/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hibiscus coccineus",
+  "on": [
+    "muenchhusia-coccinea"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun",
+    "water": "Will tolerate some flooding, and the somewhat drier conditions of a home garden",
+    "temperature": "USDA zones 6 to 9; dies back in winter, resprouts in spring",
+    "mix": "Moist soil",
+    "sowing": "Divide in spring; often self-seeds"
+  }
+}

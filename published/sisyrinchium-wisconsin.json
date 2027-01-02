@@ -1,0 +1,33 @@
+{
+  "id": "sisyrinchium-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/blue-eyed-grass-sisyrinchium/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Sisyrinchium",
+  "on": [
+    "sisyrinchium-angustifolium",
+    "sisyrinchium-atlanticum",
+    "sisyrinchium-californicum",
+    "sisyrinchium-albidum",
+    "sisyrinchium-campestre",
+    "sisyrinchium-idahoense",
+    "sisyrinchium-montanum",
+    "sisyrinchium-mucronatum",
+    "sisyrinchium-bellum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun; fewer flowers in partial shade",
+    "water": "Best in drier soils, but blooms best with good spring and early summer moisture",
+    "winter": "S. albidum, S. campestre and S. mucronatum hardy to zone 3a; S. angustifolium and S. idahoense to 4a",
+    "mix": "Well-drained; most tolerate poor soils, lanky in rich ones",
+    "sowing": "Species from seed, direct in fall, or moist and cold for 6 weeks; typically poor at room temperature",
+    "tips": "Divide every 2 to 3 years; shear after blooming to prevent self-seeding"
+  }
+}

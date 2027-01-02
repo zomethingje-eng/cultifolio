@@ -1,0 +1,30 @@
+{
+  "id": "pterostylis-oscov",
+  "author": "Frankie Fraser",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2006,
+  "url": "https://oscov.asn.au/articles/native-terrestrial-orchids-give-them-a-go-by-frankie-fraser/",
+  "licence": null,
+  "covers": "Australian native ground orchids; colony-forming greenhoods (Pterostylis) the easiest",
+  "part": true,
+  "rank": "genus",
+  "about": "Pterostylis",
+  "on": [
+    "pterostylis-curta",
+    "pterostylis-pedunculata",
+    "pterostylis-nutans",
+    "pterostylis-concinna"
+  ],
+  "from": "Victoria, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Very light until about the end of February [Australia], drying between; then more regular",
+    "mix": "2 parts coarse sand, 1 mountain soil, 1 untreated buzzer chips, 1 leaf mould",
+    "feeding": "Can cope with a very weak solution when leaves first appear",
+    "sowing": "Tubers potted December or January [Australia], eye up, about 30 mm deep",
+    "wrong": "Too much water rots tubers: dormant from about November [Australia], a little sprinkle every week or two",
+    "tips": "Never take from the wild; repot in half new, half old mix, to carry over its fungi"
+  }
+}

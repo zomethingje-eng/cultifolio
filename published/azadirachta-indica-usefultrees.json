@@ -1,0 +1,24 @@
+{
+  "id": "azadirachta-indica-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Azadirachta_indica_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Azadirachta indica",
+  "on": [
+    "azadirachta-indica"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "very drought resistant; does not stand waterlogging",
+    "temperature": "grown in Kenya at 0-1,500 m altitude",
+    "mix": "does well on poor soils",
+    "sowing": "fresh seed sown at site, or cuttings: cheaper and better than raising seedlings; complete drying kills the seed",
+    "wrong": "has turned into a weed in some areas",
+    "tips": "fast growing after the first year; thin out seedlings if too dense"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "quercus-bicolor-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/quercus-bicolor-swamp-white-oak",
+  "licence": null,
+  "rank": "species",
+  "about": "Quercus bicolor",
+  "on": [
+    "quercus-bicolor"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers full sun, but will tolerate a range of light conditions",
+    "water": "medium to medium-wet soil; handles temporary flooding",
+    "temperature": "USDA zones 3 to 8",
+    "mix": "adapts to most soils, clay and compacted soil too, but needs a more acidified soil to stay healthy",
+    "sowing": "plant fresh seed, or keep it moist and refrigerated until planting",
+    "tips": "20 to 30 feet apart; protect young trees from deer and small mammals with tubing or wire caging"
+  }
+}

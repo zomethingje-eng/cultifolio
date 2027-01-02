@@ -1,0 +1,24 @@
+{
+  "id": "stapelia-hirsuta-bancroft",
+  "author": "Brian Kemble",
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2025,
+  "url": "https://www.ruthbancroftgarden.org/plants/stapelia-hirsuta/",
+  "licence": null,
+  "rank": "species",
+  "about": "Stapelia hirsuta",
+  "on": [
+    "stapelia-hirsuta"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "plenty of sun, for compact growth and red or purple stem tinges",
+    "temperature": "keep from extended below-freezing temperatures in winter",
+    "mix": "a fast-draining soil mix",
+    "wrong": "seeds can come up by themselves some distance from the plant",
+    "tips": "does well potted, or planted out where winters are not too cold"
+  }
+}

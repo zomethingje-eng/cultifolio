@@ -1,0 +1,29 @@
+{
+  "id": "asparagus-densiflorus-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/asparagus-fern-asparagus-densiflorus/",
+  "licence": null,
+  "covers": "Asparagus aethiopicus and A. sprengeri too, which the page counts as the same species",
+  "rank": "species",
+  "about": "Asparagus densiflorus",
+  "on": [
+    "asparagus-densiflorus"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "Berries can cause dermatitis on contact with skin, gastrointestinal upset if ingested, and are toxic to cats and dogs",
+    "light": "Full sun or light shade; indoors direct or bright indirect, acclimated before full sun outside",
+    "water": "Best consistently moist, drier in winter; fairly drought tolerant once established",
+    "winter": "Hardy to zone 9a, roots often to zone 7 if protected; elsewhere an annual or houseplant",
+    "mix": "Best moist, rich in organic matter; frequent repotting, ideally early spring",
+    "feeding": "Monthly from spring, none in winter",
+    "sowing": "Division, best in spring; or seed, soaked overnight",
+    "wrong": "Considered an invasive weed in some warm locations, including Florida, Texas and Hawaii; stems have sharp, stiff spines"
+  }
+}

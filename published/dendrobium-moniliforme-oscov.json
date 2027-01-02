@@ -1,0 +1,26 @@
+{
+  "id": "dendrobium-moniliforme-oscov",
+  "author": "Brian Milligan",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2003,
+  "url": "https://oscov.asn.au/articles/some-less-common-species-for-the-shade-house-by-brian-milligan/",
+  "licence": null,
+  "rank": "species",
+  "about": "Dendrobium moniliforme",
+  "on": [
+    "dendrobium-moniliforme"
+  ],
+  "for": "a sheltered shade house in Melbourne, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full winter sunlight",
+    "water": "From spring to autumn",
+    "winter": "Kept quite dry and not fertilised",
+    "temperature": "Needs a cold winter for good flowering: not a heated glasshouse while dormant",
+    "mix": "Pine bark and river pebbles (4:1); a 100 mm plastic pot for a dwarf clone",
+    "sowing": "Some clones produce keikis readily",
+    "wrong": "The writer's two variegated forms grow and flower poorly"
+  }
+}

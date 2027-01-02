@@ -1,0 +1,25 @@
+{
+  "id": "arachis-hypogaea-clemson",
+  "author": "Robert F. Polomski, D.T. Gooden and David Bradshaw",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2023,
+  "url": "https://hgic.clemson.edu/factsheet/peanut/",
+  "licence": null,
+  "rank": "species",
+  "about": "Arachis hypogaea",
+  "on": [
+    "arachis-hypogaea"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "At planting, and most critically 60 to 110 days after; keep leaves dry",
+    "mix": "Deep, loose, pH 5.8 to 6.2",
+    "feeding": "Extremely sensitive to fertilizer burn: none with the seed or over the row",
+    "sowing": "Ideally the first week of May; 2 to 3 inches deep in sandy soil, 1½ to 2 in clay",
+    "wrong": "Too little calcium: unfilled pods, more risk of pod rot",
+    "tips": "Plant after corn, for less disease, not beans or peas; leave soil beneath the branches undisturbed once pegging begins"
+  }
+}

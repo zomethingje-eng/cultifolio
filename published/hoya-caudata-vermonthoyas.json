@@ -1,0 +1,25 @@
+{
+  "id": "hoya-caudata-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/hoyas-c-d/hoya-caudata/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya caudata",
+  "on": [
+    "hoya-caudata"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Flowered under artificial lighting, in a humid grow tent",
+    "water": "Mix lightly moist most of the time; overwatering stops it in its tracks",
+    "temperature": "Quite fussy: lots of warmth and humidity to thrive",
+    "flowering": "Blooms multiple times from the same peduncle",
+    "wrong": "Declined after about four years, and let go",
+    "tips": "A terrarium should also work well, the writer thinks"
+  }
+}

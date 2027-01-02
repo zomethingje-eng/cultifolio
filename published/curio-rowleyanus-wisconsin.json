@@ -1,0 +1,27 @@
+{
+  "id": "curio-rowleyanus-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/string-of-pearls-senecio-rowleyanus/",
+  "licence": null,
+  "rank": "species",
+  "about": "Curio rowleyanus",
+  "on": [
+    "curio-rowleyanus"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Leaves are slightly toxic; sap may cause skin irritation or rash in sensitive individuals",
+    "light": "Bright, commonly as a houseplant; acclimate gradually outdoors to prevent sunburn",
+    "water": "Let the medium dry out completely between; more in summer than in winter",
+    "winter": "Rest, cool at 55 to 60 degrees F; indoors before frost",
+    "mix": "Very well-draining, such as cactus mix; shallow clay pot",
+    "feeding": "Lightly in spring, or repot every year or two",
+    "sowing": "3 to 4 inch stem tip cuttings, in or on moist potting mix",
+    "wrong": "Root rot from overwatering, the most common cause of its demise"
+  }
+}

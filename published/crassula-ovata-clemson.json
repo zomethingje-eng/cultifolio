@@ -1,0 +1,27 @@
+{
+  "id": "crassula-ovata-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/jade-plant/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "species",
+  "about": "Crassula ovata",
+  "on": [
+    "crassula-ovata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "South-facing window; best with four or more hours of direct sun",
+    "water": "Moist but not wet in spring and summer growth; in winter, let dry between waterings",
+    "temperature": "Best at 65 to 75 degrees F by day, 50 to 55 at night",
+    "mix": "Very well-drained: cactus mix with some added organic matter will do",
+    "feeding": "Every three to four months; not for four months after repotting",
+    "wrong": "Too frequent watering can rot roots; drought can cause leaf drop, death",
+    "tips": "Can live years root-bound; repot, if necessary, as new growth starts"
+  }
+}

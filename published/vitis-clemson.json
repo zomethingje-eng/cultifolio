@@ -1,0 +1,29 @@
+{
+  "id": "vitis-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 1999,
+  "url": "https://hgic.clemson.edu/factsheet/bunch-grapes/",
+  "licence": null,
+  "covers": "bunch grapes: American, European and their hybrids",
+  "part": true,
+  "rank": "genus",
+  "about": "Vitis",
+  "on": [
+    "vitis-vinifera",
+    "vitis-labrusca"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun most or all of the day",
+    "water": "Well watered and mulched in the first season",
+    "temperature": "Mountains and Piedmont: elevated sites, against late spring frost; everywhere, avoid low, cold spots",
+    "mix": "Well-drained loam or clay loam, pH 5.8 to 6.5",
+    "feeding": "First two years, every six weeks, before growth starts to mid-July; bearing vines in March",
+    "wrong": "V. vinifera is not well suited to South Carolina; Pierce's disease kills susceptible kinds, sandhills and coastal plain",
+    "tips": "Trellis first, vines 8 feet apart; prune yearly while dormant"
+  }
+}

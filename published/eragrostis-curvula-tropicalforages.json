@@ -1,0 +1,25 @@
+{
+  "id": "eragrostis-curvula-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/eragrostis_curvula.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Eragrostis curvula",
+  "on": [
+    "eragrostis-curvula"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "very drought tolerant; does not tolerate flooding or poorly drained soils",
+    "temperature": "best growth at 17-32 °C; the most winter-hardy cultivars survive to between -15 and -20 °C",
+    "mix": "mostly well-drained, acid soils, sandy to loam; best at pH 4.5-7.0",
+    "feeding": "survives on poor soils, but needs extra nitrogen for high production",
+    "sowing": "a clean, fine seedbed; seed covered to less than 1 cm",
+    "wrong": "listed as a weed in New Zealand, Australia, Japan, Hawaii, parts of the United States, Chile, Colombia, Lebanon and South Africa"
+  }
+}

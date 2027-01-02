@@ -1,0 +1,23 @@
+{
+  "id": "hoya-buntokensis-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/hoya-species/hoya-sp-kalimantan-slm-01-aka-hoya-sp-buntok/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya buntokensis",
+  "on": [
+    "hoya-buntokensis"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Leaves turn dark red under high light",
+    "water": "In Pon, which holds little water: once a week, the pot submerged in fertilizer water; a guess that worked",
+    "mix": "Pon over leca, in a net pot inside a tight cache pot; lifting the net pot out spills the Pon",
+    "tips": "Kept in grow tents; not yet tried in ordinary house conditions"
+  }
+}

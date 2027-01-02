@@ -1,0 +1,27 @@
+{
+  "id": "banksia-aquilonia-anbg",
+  "author": "Zachariah Cotter",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2016,
+  "url": "https://www.anbg.gov.au/gnp/trainees-2016/banksia-aquilonia.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Banksia aquilonia",
+  "on": [
+    "banksia-aquilonia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "where the climate does not suit it, as in Canberra, additional in summer, depending on local rainfall",
+    "winter": "protection from frost in Canberra",
+    "temperature": "suits warm humid and cool temperate regions with moderate rainfall; not very well suited to arid areas",
+    "mix": "pH 5.5 to 6.5 ideal; in Canberra, well-drained and sheltered, especially while juvenile",
+    "feeding": "low phosphorus preferred",
+    "sowing": "semi-hardened cuttings, pencil thick, the easiest; seed possible, preferably from natural populations, to avoid hybrids",
+    "tips": "regular pruning keeps it bushy for screening"
+  }
+}

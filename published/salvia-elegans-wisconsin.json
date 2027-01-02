@@ -1,0 +1,26 @@
+{
+  "id": "salvia-elegans-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/pineapple-sage-salvia-elegans/",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia elegans",
+  "on": [
+    "salvia-elegans"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "Evenly moist all season to prevent leaf drop; will wilt if too dry",
+    "winter": "Hardy in zones 8a to 11b, commonly an annual in cooler climates; containers are easier to move inside",
+    "mix": "Moist, well-drained",
+    "sowing": "Seed; or soft tip cuttings without flowers, fall or spring, will root in water",
+    "wrong": "Often killed by frost before flowering in the Midwest; tall stems susceptible to wind damage",
+    "tips": "Can be pinched when young for denser growth; will not bloom where artificial light extends fall days"
+  }
+}

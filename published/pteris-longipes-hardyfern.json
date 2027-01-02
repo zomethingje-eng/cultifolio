@@ -1,0 +1,25 @@
+{
+  "id": "pteris-longipes-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/pteris-wallichiana/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pteris wallichiana",
+  "on": [
+    "pteris-longipes"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sun tolerant",
+    "water": "best continuously moist",
+    "winter": "dormant in northern regions; there, cut back old fronds in late autumn",
+    "temperature": "hardy in USDA zones 7b-10b; heat tolerant",
+    "mix": "grows best, and spreads faster, in rich organic soils; tolerates limy, acidic or neutral soils",
+    "tips": "protect from wind; grows larger in tropical or warmer locations"
+  }
+}

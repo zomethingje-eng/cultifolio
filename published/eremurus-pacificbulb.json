@@ -1,0 +1,30 @@
+{
+  "id": "eremurus-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Eremurus",
+  "licence": null,
+  "rank": "genus",
+  "about": "Eremurus",
+  "on": [
+    "eremurus-alberti",
+    "eremurus-himalaicus",
+    "eremurus-lactiflorus",
+    "eremurus-olgae",
+    "eremurus-robustus",
+    "eremurus-soogdianus",
+    "eremurus-stenophyllus",
+    "eremurus-tianschanicus"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sun",
+    "water": "E. himalaicus: where winters are wet before growth shows, very well drained soil or cover from the rain",
+    "winter": "do not flower well without cool to cold winters; E. himalaicus seems the likeliest to succeed in mild ones",
+    "mix": "good drainage critical; fertile soil, the rootstock planted shallowly",
+    "tips": "rootstock and young shoots need protecting; tall species may need staking in windy climates"
+  }
+}

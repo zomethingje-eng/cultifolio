@@ -1,0 +1,24 @@
+{
+  "id": "hesperocyparis-arizonica-usefultrees",
+  "author": "Samuel Simute, C.L. Phiri & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 1998,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Cupressus_arizonica_ZAM.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Cupressus arizonica",
+  "on": [
+    "hesperocyparis-arizonica"
+  ],
+  "for": "growing in Eastern Zambia, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "grows well with moderate rainfall; drought resistant",
+    "temperature": "cold resistant; grows well at 1,000-2,800 m altitude",
+    "mix": "will tolerate slightly saline soil",
+    "sowing": "seed, with no treatment needed, up in 13-30 days; stores up to 6 months",
+    "wrong": "plant with caution: severe aphid attack in the dry season; susceptible to termites, and catches fire easily, even when green"
+  }
+}

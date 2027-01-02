@@ -1,0 +1,36 @@
+{
+  "id": "juniperus-groundcovers-clemson",
+  "author": "Dave Coyle, Pan Tankersly and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/growing-and-using-juniper-juniperus-spp-groundcovers-and-small-shrubs-2/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "groundcovers and small shrubs",
+  "part": true,
+  "rank": "genus",
+  "about": "Juniperus",
+  "on": [
+    "juniperus-horizontalis",
+    "juniperus-procumbens",
+    "juniperus-rigida",
+    "juniperus-chinensis",
+    "juniperus-davurica",
+    "juniperus-squamata",
+    "juniperus-pfitzeriana",
+    "juniperus-virginiana",
+    "juniperus-sabina"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "Regularly until established, then minimal",
+    "temperature": "Most species suit USDA zones 3 to 9, depending on cultivar",
+    "mix": "Well-drained; J. chinensis tolerates most conditions except poor drainage, which J. rigida var. conferta does not survive",
+    "wrong": "Crowding prolongs wet foliage, which can contribute to fungal infections; J. squamata 'Blue Star' tends to be short-lived in the Southeast",
+    "tips": "Space for the full spread, to reduce pruning; J. chinensis, J. rigida var. conferta and J. davurica tolerate salt"
+  }
+}

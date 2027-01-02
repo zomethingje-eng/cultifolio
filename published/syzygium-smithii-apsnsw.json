@@ -1,0 +1,25 @@
+{
+  "id": "syzygium-smithii-apsnsw",
+  "author": "Dan Clarke",
+  "source": "Australian Plants Society NSW",
+  "at": "the Australian Plants Society NSW",
+  "year": 2021,
+  "url": "https://resources.austplants.com.au/plant/acmena-smithii/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Acmena smithii",
+  "on": [
+    "syzygium-smithii"
+  ],
+  "for": "New South Wales, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "drought tolerant once established",
+    "mix": "well-drained soil with some enrichment",
+    "sowing": "seed or soft-wood cuttings",
+    "wrong": "can get leggy if not pruned",
+    "tips": "prune for shape and denser foliage; needs room for a tree of 15 to 20 m over time"
+  }
+}

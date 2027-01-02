@@ -1,0 +1,26 @@
+{
+  "id": "nothofagus-cunninghamii-anbg",
+  "author": "Alex Santiago",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2018,
+  "url": "https://www.anbg.gov.au/gnp/trainees-2018/nothofagus-cunninghamii.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Nothofagus cunninghamii",
+  "on": [
+    "nothofagus-cunninghamii"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "best in semi-shade; grows from full shade to full sun, where it may be stunted",
+    "water": "regular; mulch keeps the soil from drying out",
+    "winter": "frost tolerant to around -7 °C",
+    "mix": "well-draining soil",
+    "sowing": "seed, collected late December to February [Australia], best refrigerated 2 months though not essential, about 6 to 8 weeks to germinate",
+    "wrong": "cuttings possible, but taking them raises the risk of infection by myrtle wilt, so seed is recommended"
+  }
+}

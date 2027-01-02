@@ -1,0 +1,26 @@
+{
+  "id": "dichanthium-sericeum-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/dichanthium_sericeum.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Dichanthium sericeum",
+  "on": [
+    "dichanthium-sericeum"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "intolerant of shade",
+    "water": "reasonable drought tolerance; tolerates saturated clays",
+    "temperature": "grows in summer, and reasonably in spring and autumn if moist; frost tolerance claimed as moderate to poor",
+    "mix": "best on fertile, heavy black clays, neutral to alkaline",
+    "feeding": "generally low needs; some nitrogen could help when renovating run-down cropping land",
+    "sowing": "establishes very readily from seed, though not all of it at once",
+    "wrong": "in the Invasive Plants Atlas of the United States, though generally little threat; grazing animals can uproot plants in dry conditions"
+  }
+}

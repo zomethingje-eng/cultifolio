@@ -1,0 +1,23 @@
+{
+  "id": "piper-excelsum-docnz",
+  "author": null,
+  "source": "Department of Conservation (NZ)",
+  "at": "the Department of Conservation",
+  "year": null,
+  "url": "https://www.doc.govt.nz/get-involved/conservation-activities/collect-seeds-and-propagate-native-trees-and-shrubs/",
+  "licence": "CC BY 4.0",
+  "rank": "species",
+  "about": "Piper excelsum",
+  "on": [
+    "piper-excelsum"
+  ],
+  "for": "New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "sowing": "mash fruit and wash off the pulp; sow immediately or dry and store, germinates readily in summer temperatures",
+    "wrong": "intolerant of even light frosts; easily damaged by wind",
+    "tips": "ideal understory plant: the shade it makes suppresses most weeds"
+  },
+  "covers": "growing from seed"
+}

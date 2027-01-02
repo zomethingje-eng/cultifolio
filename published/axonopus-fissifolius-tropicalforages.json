@@ -1,0 +1,26 @@
+{
+  "id": "axonopus-fissifolius-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/axonopus_fissifolius.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Axonopus fissifolius",
+  "on": [
+    "axonopus-fissifolius"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "moderately shade-tolerant",
+    "water": "low drought tolerance; prefers moist soils, but not prolonged flooding or swamp",
+    "temperature": "some frost tolerance",
+    "mix": "best on light-textured, moist soils of pH 5-6; also clays, mucks and peats",
+    "feeding": "adapted to low fertility, but will respond to feeding, particularly nitrogen",
+    "sowing": "seed broadcast or sown shallowly into a well-prepared seedbed, then rolled",
+    "wrong": "can become a troublesome weed in the wet tropics"
+  }
+}

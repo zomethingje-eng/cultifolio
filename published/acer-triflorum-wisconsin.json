@@ -1,0 +1,26 @@
+{
+  "id": "acer-triflorum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": null,
+  "url": "https://hort.extension.wisc.edu/articles/three-flowered-maple/",
+  "licence": null,
+  "rank": "species",
+  "about": "Acer triflorum",
+  "on": [
+    "acer-triflorum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Partial shade; can be in full sun in the northern part of its range",
+    "water": "Somewhat drought tolerant once established",
+    "winter": "Hardy in zones 4a to 7b; may have slight dieback of new growth in unusually cold winters",
+    "mix": "Prefers acidic, well-drained, tolerates other types; not compacted or wet",
+    "sowing": "Difficult: low seed viability, a double dormancy; cuttings not easy to root",
+    "wrong": "Can be affected by Verticillium wilt",
+    "tips": "Transplant in spring or early fall, not in summer"
+  }
+}

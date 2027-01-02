@@ -1,0 +1,28 @@
+{
+  "id": "ficus-elastica-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/rubber-plant/",
+  "licence": null,
+  "covers": "grown as a houseplant",
+  "rank": "species",
+  "about": "Ficus elastica",
+  "on": [
+    "ficus-elastica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Sticky sap may irritate skin, or the stomach if eaten: keep pets and young children that tend to eat plants away",
+    "light": "Prefers bright, best with morning light from an east window; adaptable to low",
+    "water": "Thoroughly, then let dry slightly; empty the saucer",
+    "temperature": "Ideally 60 to 65 degrees F at night, 75 to 80 by day; not below 55, or cold drafts",
+    "mix": "Well-drained houseplant mix",
+    "feeding": "Every two weeks in spring and summer; less often in lower light",
+    "sowing": "Stem or tip cuttings, or air layering",
+    "tips": "Lanky: stake, or prune in spring"
+  }
+}

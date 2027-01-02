@@ -1,0 +1,26 @@
+{
+  "id": "blechnum-medium-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/doodia-media/",
+  "licence": null,
+  "rank": "species",
+  "about": "Doodia media",
+  "on": [
+    "blechnum-medium"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "part sun to light shade",
+    "water": "regular watering; keep moist during dry periods, but tolerates short dry spells once established",
+    "winter": "mulch heavily, and protect with fleece in cold snaps",
+    "temperature": "hardy in USDA zones 8a-10b",
+    "mix": "humus-rich soil with good drainage; can be slightly acidic to neutral",
+    "sowing": "best by dividing rhizomes, or from spores",
+    "tips": "wait until new growth emerges to cut out old fronds; for containers, ground cover and rock gardens"
+  }
+}

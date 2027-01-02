@@ -15,7 +15,6 @@ import { habitatColumns, nightsOf, facetsOf, prepared, runQuery, parseQuery, que
 import { regionOf, REGIONS, level3Of } from './tdwg';
 import { slugify, withoutSign } from '$core/names';
 import { builtWords } from './sources';
-import { houseplantRows, HOUSEPLANTS_PATH } from './houseplants';
 import { spanOf } from '$dossier/read-day';
 import { nameOrder } from './order';
 import mapPoints from './map-points.json';
@@ -352,9 +351,7 @@ export function entranceUrls(p: Prepared): string[] {
     ...genera.map((g) => `/genus/${slugify(g)}`),
     ...[...p.t.families].sort(nameOrder).map((f) => `/family/${slugify(f)}`),
     // Round 202 (77.2): the care groups' pages, where this build of the index holds the groups, each with a species.
-    ...groupPages(p).map((g) => g.href),
-    // Round 444: the houseplants' list, where this build holds one of them.
-    ...(houseplantRows(p.t).length ? [HOUSEPLANTS_PATH] : [])
+    ...groupPages(p).map((g) => g.href)
   ];
 }
 
@@ -389,7 +386,6 @@ export function entranceDays(p: Prepared): Array<number | null> {
     ...letters.slice(1).map(letterDay),
     ...gIdx.map((x) => n(w.newest.genus[x.i])),
     ...famIdx.map((k) => n(w.newest.family[k])),
-    ...groupPages(p).map((g) => n(g.day)),
-    ...((rows) => (rows.length ? [n(Math.max(...rows.map((i) => p.t.changed[i] ?? 0)))] : []))(houseplantRows(p.t))
+    ...groupPages(p).map((g) => n(g.day))
   ];
 }

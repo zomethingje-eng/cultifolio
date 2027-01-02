@@ -1,0 +1,25 @@
+{
+  "id": "festuca-glauca-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/blue-fescue-festuca-ovina-glauca/",
+  "licence": null,
+  "rank": "species",
+  "about": "Festuca glauca",
+  "on": [
+    "festuca-glauca"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; the blue develops less well in partial shade",
+    "winter": "Hardy in zones 4a to 8b; may turn brown in harsher winters",
+    "mix": "Well-drained; can be short-lived in wet soils and heavy clay",
+    "sowing": "Divide every 2 to 3 years, discarding the centers; seed-grown plants vary in color",
+    "wrong": "Easily self-sows and can become weedy; can be short-lived in high humidity and heat",
+    "tips": "Cut back carefully to 3 to 4 inches in early spring"
+  }
+}

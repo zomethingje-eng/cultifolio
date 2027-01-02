@@ -1,0 +1,25 @@
+{
+  "id": "hibbertia-pedunculata-anbg",
+  "author": "John Wrigley",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1981,
+  "url": "https://www.anbg.gov.au/gnp/gnp11/hibbertia-pedunculata.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Hibbertia pedunculata",
+  "on": [
+    "hibbertia-pedunculata"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "tolerates all but very wet conditions",
+    "winter": "no frost damage in the Canberra garden by 1981",
+    "mix": "thrives in the well-drained soils of a rockery",
+    "flowering": "late spring and summer, odd flowers throughout the year",
+    "sowing": "easy from cuttings as new growth begins to harden, late spring to autumn; layering may also be possible",
+    "tips": "as ground cover, planted at 50 cm centres, tends to suppress weeds"
+  }
+}

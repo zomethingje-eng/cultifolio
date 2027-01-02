@@ -1,0 +1,26 @@
+{
+  "id": "masdevallia-humidity-oscov",
+  "author": "Brendan Larkin",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2003,
+  "url": "https://oscov.asn.au/articles/how-i-grow-masdevallias-by-brendan-larkin/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Masdevallia",
+  "on": [
+    "masdevallia-veitchiana"
+  ],
+  "from": "Victoria, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Hung high, for light and humidity; plants with light green leaves flower twice as much as darker ones",
+    "water": "Weekly in September [Australia], daily by summer; roots kept too wet can rot",
+    "temperature": "Most prefer at least 10-12 degrees C; some, like M. veitchiana 'Sol', prefer growing outdoors",
+    "mix": "Chopped Sphagnum with small polystyrene chips",
+    "feeding": "Low: a quarter of the maker's strength",
+    "wrong": "Heat is a killer: extra humidity and plenty of moving air on hot summer days",
+    "tips": "Humidity is essential; best begun with M. veitchiana and its hybrids"
+  }
+}

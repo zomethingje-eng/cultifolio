@@ -1,0 +1,23 @@
+{
+  "id": "woodwardia-fimbriata-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/woodwardia-fimbriata/",
+  "licence": null,
+  "rank": "species",
+  "about": "Woodwardia fimbriata",
+  "on": [
+    "woodwardia-fimbriata"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "likes shade",
+    "water": "likes it moist",
+    "temperature": "hardy in USDA zones 8-10",
+    "mix": "acidic soils"
+  }
+}

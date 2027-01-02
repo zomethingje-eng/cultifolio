@@ -1,0 +1,25 @@
+{
+  "id": "acacia-vestita-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1975,
+  "url": "https://www.anbg.gov.au/gnp/gnp5/aca-vest.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia vestita",
+  "on": [
+    "acacia-vestita"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "open position",
+    "mix": "well-drained; may also tolerate heavier clay",
+    "feeding": "in Canberra, a light dressing of blood and bone in February and August",
+    "sowing": "seed, treated first: near-boiling water poured over, sandpaper, or scratched with a file",
+    "wrong": "no pests or diseases on record in 1975; seems fairly resistant to root-rot",
+    "tips": "regular pruning after flowering keeps it bushy; old wood can be cut out completely only if new shoots are present"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "coreopsis-lanceolata-regionalconservation",
+  "author": null,
+  "source": "The Institute for Regional Conservation",
+  "at": "Natives For Your Neighborhood",
+  "year": null,
+  "url": "https://www.regionalconservation.org/beta/nfyn/plantdetail.asp?tx=Corelanc",
+  "licence": null,
+  "rank": "species",
+  "about": "Coreopsis lanceolata",
+  "on": [
+    "coreopsis-lanceolata"
+  ],
+  "for": "central and northern Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "no supplemental water required once established; high drought tolerance",
+    "mix": "moist to dry, well-drained sandy soils; without humus",
+    "wrong": "salt wind may burn the leaves; does not tolerate long-term flooding by salt or brackish water"
+  }
+}

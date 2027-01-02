@@ -1,0 +1,25 @@
+{
+  "id": "blechnum-spicant-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/struthiopteris-spicant/",
+  "licence": null,
+  "rank": "species",
+  "about": "Struthiopteris spicant",
+  "on": [
+    "blechnum-spicant"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers shade; tolerates deep shade",
+    "water": "prefers it moist",
+    "temperature": "hardy in USDA zones 5-8",
+    "mix": "no lime in the soil: can not tolerate any",
+    "feeding": "avoid all purpose fertilizers",
+    "tips": "for ground cover"
+  }
+}

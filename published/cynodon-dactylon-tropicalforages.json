@@ -1,0 +1,26 @@
+{
+  "id": "cynodon-dactylon-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/cynodon_dactylon.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Cynodon dactylon",
+  "on": [
+    "cynodon-dactylon"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "some varieties can produce high levels of prussic acid, though poisoning of cattle is rare; frosted grass can cause photosensitization",
+    "light": "full sun; usually dies out under medium to dense shade",
+    "water": "very drought tolerant; tolerates at least several weeks of deep flooding",
+    "temperature": "generally best with daily means above 24 °C; tops usually killed at -2 to -3 °C, regrowing from rhizomes",
+    "mix": "best in fairly fertile, well-drained soil above pH 5.5",
+    "sowing": "seed on a fine, weed-free seedbed, rolled in; improved varieties usually from turfs or sprigs",
+    "wrong": "declared a weed in over 80 countries; difficult to eradicate, and can become serious in cultivated land"
+  }
+}

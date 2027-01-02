@@ -1,0 +1,26 @@
+{
+  "id": "streptocarpus-ionanthus-clemson",
+  "author": "Nancy Doubrava and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 1999,
+  "url": "https://hgic.clemson.edu/factsheet/african-violet/",
+  "licence": null,
+  "covers": "African violets, which the page calls Saintpaulia",
+  "rank": "species",
+  "about": "Streptocarpus ionanthus",
+  "on": [
+    "streptocarpus-ionanthus"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright, no direct afternoon sun, within 3 feet of a large window facing south, east or west",
+    "water": "From top or below, excess drained; warm, as cold water spots leaves",
+    "temperature": "65 to 70 degrees F at night, up to 80 to 85 by day",
+    "mix": "Well-drained, such as equal parts soil, peat and perlite",
+    "feeding": "Yellowing older leaves and slower growth usually show need; wet the soil first",
+    "wrong": "Overwatering: crown and root rot; too little light: few flowers"
+  }
+}

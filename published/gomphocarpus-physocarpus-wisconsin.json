@@ -1,0 +1,26 @@
+{
+  "id": "gomphocarpus-physocarpus-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/balloon-plant-gomphocarpus-physocarpus/",
+  "licence": null,
+  "rank": "species",
+  "about": "Gomphocarpus physocarpus",
+  "on": [
+    "gomphocarpus-physocarpus"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "All parts exude milky white latex, mildly poisonous if ingested",
+    "light": "Full sun; less likely to develop the distinctive fruits in partial shade",
+    "winter": "Tender perennial in zones 8a to 10b, grown as an annual in the Midwest",
+    "mix": "Well-drained but moderately moist",
+    "sowing": "Indoors 6 to 8 weeks before last frost, barely covered; or stem or leaf cuttings",
+    "wrong": "A weed in many areas with a mild climate; may be slow to develop and bloom in Wisconsin's short season",
+    "tips": "Could be overwintered indoors in bright light, but best replaced every year; needs a different plant's pollen to set seed"
+  }
+}

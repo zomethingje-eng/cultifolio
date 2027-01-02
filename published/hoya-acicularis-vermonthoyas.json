@@ -1,0 +1,25 @@
+{
+  "id": "hoya-acicularis-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2026,
+  "url": "https://vermonthoyas.com/hoya-species/hoya-acicularis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya acicularis",
+  "on": [
+    "hoya-acicularis"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "First bloomed under HPS and T5 lighting; lately holding its own on a windowsill",
+    "water": "Very sensitive to overwatering; best misted if in any doubt about watering",
+    "temperature": "Very sensitive to cold: above 60 degrees F at all times; plenty of humidity",
+    "flowering": "First after two years, in a warm, humid grow tent; now usually annually",
+    "sowing": "Hard to root: near 100% humidity, in good light, 2-3 months; probably succeeds eventually",
+    "tips": "Did well in a 2-inch pot when young; now on a trellis"
+  }
+}

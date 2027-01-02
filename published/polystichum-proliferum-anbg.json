@@ -1,0 +1,27 @@
+{
+  "id": "polystichum-proliferum-anbg",
+  "author": "Meredith Cosgrove",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2006,
+  "url": "https://www.anbg.gov.au/gnp/interns-2006/polystichum-proliferum.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Polystichum proliferum",
+  "on": [
+    "polystichum-proliferum"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "filtered shade ideal; will tolerate full sun for short periods",
+    "water": "favours cool, moist areas",
+    "winter": "frost hardy",
+    "mix": "a wide range of soils, preferably well-drained with plenty of organic matter",
+    "sowing": "bulbils on the frond tips, pinned to the ground, or cut off with some frond and rooted in moist sand; also spores",
+    "wrong": "suffers if leaf litter builds up in its crown",
+    "tips": "benefits from a mulch of organic matter"
+  }
+}

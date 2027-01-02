@@ -1,0 +1,27 @@
+{
+  "id": "prostanthera-aspalathoides-anbg",
+  "author": "Lawrence Mou",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2010,
+  "url": "https://www.anbg.gov.au/gnp/interns-2010/prostanthera-aspalathoides.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Prostanthera aspalathoides",
+  "on": [
+    "prostanthera-aspalathoides"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "tolerates full sun to partial shade",
+    "water": "drought resistant; does not survive well in humid conditions",
+    "temperature": "best in semi-arid and warm regions; can survive in cooler climates in a warm protected site",
+    "mix": "a range of soils, acidic to alkaline",
+    "sowing": "easy from cuttings, or grafted on Prostanthera lasianthos or P. nivea, not Westringia fruticosa; seed slow to germinate",
+    "wrong": "powdery mildew, mealy bug and scale, in less favourable conditions",
+    "tips": "annual tip pruning can keep it compact, deep pruning avoided; fertiliser once a year, high phosphorus tolerated"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "leptospermum-macrocarpum-anbg",
+  "author": "Stuart Donaldson",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1980,
+  "url": "https://www.anbg.gov.au/gnp/gnp10/letospermum-macrocarpum.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Leptospermum macrocarpum",
+  "on": [
+    "leptospermum-macrocarpum"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun or heavy shade",
+    "winter": "found to be frost hardy in the Canberra garden",
+    "mix": "best in a well-drained site; seems adaptable to poorly drained soil",
+    "sowing": "seed; for true-to-type plants, cuttings in late autumn would be best",
+    "wrong": "seems relatively free of pests and diseases, unlike many of its genus in home gardens",
+    "tips": "may be pruned after flowering; for shrub borders or rockeries"
+  }
+}

@@ -139,7 +139,7 @@
     e.preventDefault();
     if (finding) return;
     const words = townQ.trim();
-    if (words.length < PLACE_MIN) { msg = 'Type a town or a place first.'; return; }
+    if (words.length < PLACE_MIN) { msg = 'Type a town or a postal code first.'; return; }
     finding = true; msg = ''; places = null;
     try {
       const r = await fetch(`/api/place?q=${encodeURIComponent(words)}`);
@@ -173,8 +173,8 @@
     {#if kind === 'outdoors'}
       <p class="prow"><button type="button" class="btn primary big" id="where-locate" onclick={locate} disabled={locating}>{locating ? 'Locating…' : 'Use my location'}</button></p>
       <form class="town" onsubmit={find}>
-        <label class="cap" for="where-town-q">Or find a town</label>
-        <span class="trow"><span class="field"><input id="where-town-q" type="text" bind:value={townQ} maxlength={PLACE_MAX} autocomplete="address-level2" placeholder="A town or place" /></span><button class="btn big" type="submit" aria-disabled={finding}>{finding ? 'Finding…' : 'Find'}</button></span>
+        <label class="cap" for="where-town-q">Or find a town or postal code</label>
+        <span class="trow"><span class="field"><input id="where-town-q" type="text" bind:value={townQ} maxlength={PLACE_MAX} autocomplete="address-level2" placeholder="e.g. Kew or 94110" /></span><button class="btn big" type="submit" aria-disabled={finding}>{finding ? 'Finding…' : 'Find'}</button></span>
       </form>
       {#if places?.length}
         <ul class="rows" id="where-town-list">

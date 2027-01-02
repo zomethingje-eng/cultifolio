@@ -1,0 +1,23 @@
+{
+  "id": "iris-unguicularis-bancroft",
+  "author": "Brian Kemble",
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2023,
+  "url": "https://www.ruthbancroftgarden.org/plants/iris-unguicularis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Iris unguicularis",
+  "on": [
+    "iris-unguicularis"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sunny in cooler coastal gardens [California]; filtered or part-day sun in hotter inland ones",
+    "mix": "good drainage",
+    "wrong": "does not like root disturbance; breaking up a clump can mean years of little or no flower",
+    "tips": "transplanting is best in April, before its summer rest, or in September, as growth begins"
+  }
+}

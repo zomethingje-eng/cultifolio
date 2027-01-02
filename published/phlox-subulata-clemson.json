@@ -1,0 +1,25 @@
+{
+  "id": "phlox-subulata-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2009,
+  "url": "https://hgic.clemson.edu/factsheet/phlox/",
+  "licence": null,
+  "rank": "species",
+  "about": "Phlox subulata",
+  "on": [
+    "phlox-subulata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun; shade causes plants to thin out",
+    "water": "Withstands drought once established; will not tolerate excessive moisture",
+    "mix": "Well-drained; will tolerate poor soil",
+    "sowing": "Cuttings, or carefully separated rooted stems from the edges",
+    "wrong": "Buy nursery-propagated plants, never wild-collected: collecting can eradicate them in the wild; wild-collected ones often do not survive transplanting",
+    "tips": "Shear, or mow at a high setting, after bloom, to keep plants dense"
+  }
+}

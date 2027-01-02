@@ -1,0 +1,26 @@
+{
+  "id": "clianthus-puniceus-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/clianthus-puniceus/",
+  "licence": null,
+  "rank": "species",
+  "about": "Clianthus puniceus",
+  "on": [
+    "clianthus-puniceus"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun to partial shade",
+    "water": "Water well over the summer months",
+    "temperature": "Avoid planting in areas prone to frost",
+    "mix": "Well-drained soil; on clay soils, add extra topsoil and raise the bed",
+    "feeding": "In spring: a balanced fertiliser such as blood and bone",
+    "wrong": "Clianthus caterpillars can strip foliage overnight; slugs, snails and leaf miners may be troublesome",
+    "tips": "Prune after flowering for bushy growth; mulch annually"
+  }
+}

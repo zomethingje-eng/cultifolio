@@ -1,0 +1,23 @@
+{
+  "id": "arisarum-vulgare-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Arisarum",
+  "licence": null,
+  "covers": "the form called \"typicum\"",
+  "rank": "species",
+  "about": "Arisarum vulgare",
+  "on": [
+    "arisarum-vulgare"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "a shady spot, in the Los Angeles area",
+    "water": "grows in winter; needs a dry summer rest",
+    "mix": "in a pot, very reliable in the Los Angeles area; probably better in the open garden, out of the way of traffic",
+    "wrong": "one plant took ten years to flower"
+  }
+}

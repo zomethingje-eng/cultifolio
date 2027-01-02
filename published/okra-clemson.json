@@ -1,0 +1,28 @@
+{
+  "id": "okra-clemson",
+  "author": "Powell Smith, Robert F. Polomski and Debbie Shaughnessy",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/how-to-grow-okra-in-south-carolina-including-planting-dates-watering-fertilizing-ratooning-pest-management-and-harvesting-tips-for-healthy-pod-production/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "crop": "okra",
+  "rank": "species",
+  "about": "Abelmoschus esculentus",
+  "on": [
+    "abelmoschus-esculentus"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "Mornings, 6 inches into soil; critical during podding",
+    "temperature": "Best at 75 to 90 degrees F; sow in soil of at least 65",
+    "mix": "Well-drained, preferably sandy loam high in organic matter; pH 5.8 to 6.5",
+    "feeding": "Side-dress 3 to 4 and 6 to 8 weeks after planting; early excess nitrogen gives leaves, not pods",
+    "sowing": "¾ inch deep: Piedmont May 15 to July 15, coast May 1 to June 30",
+    "tips": "If production slows, mid-July to mid-August: cut to 6 to 12 inches, for a fall crop"
+  }
+}

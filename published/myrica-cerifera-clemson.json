@@ -1,0 +1,25 @@
+{
+  "id": "myrica-cerifera-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/waxmyrtle/",
+  "licence": null,
+  "rank": "species",
+  "about": "Morella cerifera",
+  "on": [
+    "myrica-cerifera"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Partial shade to full sun",
+    "water": "Tolerates drought",
+    "temperature": "USDA zones 7 to 10; cold can brown leaves, sometimes drop them, without injuring stems",
+    "mix": "Not particular; prefers good drainage and slightly acidic soils",
+    "wrong": "Leaves yellow between the veins in high pH soils",
+    "tips": "Only female plants bear berries; good for beaches, tolerating sand, sun and salt spray"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "polypodium-glycyrrhiza-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/polypodium-glycyrrhiza/",
+  "licence": null,
+  "rank": "species",
+  "about": "Polypodium glycyrrhiza",
+  "on": [
+    "polypodium-glycyrrhiza"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "tolerates deep shade",
+    "water": "drought tolerant; goes dormant in the summer",
+    "temperature": "hardy in USDA zones 5-8",
+    "tips": "can be persuaded to grow on logs, rocks or the ground; spreads sedately, for ground cover"
+  }
+}

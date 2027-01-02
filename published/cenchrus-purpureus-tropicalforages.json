@@ -1,0 +1,27 @@
+{
+  "id": "cenchrus-purpureus-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/cenchrus_purpureus__hybrids.htm",
+  "licence": null,
+  "covers": "the species, with its hybrids",
+  "rank": "species",
+  "about": "Cenchrus purpureus",
+  "on": [
+    "cenchrus-purpureus"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "can cause nitrate poisoning in cattle if it is their whole diet",
+    "water": "extremely drought tolerant, but needs good moisture for production; does not tolerate prolonged flooding",
+    "temperature": "best growth at 25-40 °C, little below about 15 °C; tops killed by frost, but regrow",
+    "mix": "best in deep, well-drained, friable loam with adequate fertility",
+    "sowing": "cane cuttings of at least 3 nodes, 2 of them buried; or rooted pieces of clump",
+    "wrong": "listed as invasive in the Pacific Islands and Florida; broken stem pieces can spread it",
+    "tips": "normally cut at 15-30 cm; regular cutting at or below 10 cm eventually kills it"
+  }
+}

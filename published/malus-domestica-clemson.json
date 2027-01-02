@@ -1,0 +1,25 @@
+{
+  "id": "malus-domestica-clemson",
+  "author": "Robert F. Polomski and Greg Reighard",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2000,
+  "url": "https://hgic.clemson.edu/factsheet/apple/",
+  "licence": null,
+  "rank": "species",
+  "about": "Malus domestica",
+  "on": [
+    "malus-domestica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sun most or all of the day, early morning above all",
+    "water": "Soak the soil thoroughly after planting; performs poorly on droughty soils",
+    "mix": "Deep, well-drained, sandy loam to sandy clay loam preferred; pH 5.8 to 6.5",
+    "feeding": "Generally yearly, never in the planting hole; none in a year of severe pruning",
+    "wrong": "Good production only west and north of South Carolina's Fall Line; late frost kills some Coastal Plain flowers most years",
+    "tips": "Most need a second variety blooming with them; graft union 2 inches above soil"
+  }
+}

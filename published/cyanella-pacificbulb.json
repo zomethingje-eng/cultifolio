@@ -1,0 +1,25 @@
+{
+  "id": "cyanella-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Cyanella",
+  "licence": null,
+  "rank": "genus",
+  "about": "Cyanella",
+  "on": [
+    "cyanella-alba",
+    "cyanella-hyacinthoides",
+    "cyanella-lutea",
+    "cyanella-orchidiformis"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "best in full sun",
+    "mix": "deep pots, in a coarse, well-drained medium",
+    "wrong": "C. lutea subsp. lutea: for one grower, often stayed underground all year, and in the end stopped coming up",
+    "tips": "C. orchidiformis thrives in one grower's open plunge bed"
+  }
+}

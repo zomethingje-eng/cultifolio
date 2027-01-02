@@ -1,0 +1,25 @@
+{
+  "id": "cardamine-concatenata-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/cutleaf-toothwort-cardamine-concatenata/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cardamine concatenata",
+  "on": [
+    "cardamine-concatenata"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Dappled sunlight, in areas that will be shaded in summer",
+    "winter": "Hardy in zones 3a to 8b",
+    "mix": "Moist, rich in organic matter, with decaying leaves",
+    "sowing": "Fresh seed only, can be sown outdoors after it ripens; or divide dormant rhizomes, carefully, as they break easily",
+    "wrong": "Foliage yellows and disappears by early summer",
+    "tips": "Seedlings take 3 to 4 years to flower"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "cordyline-obtecta-anbg",
+  "author": "Bok-mun Ho",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2006,
+  "url": "https://www.anbg.gov.au/gnp/interns-2006/cordyline-obtecta.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Cordyline obtecta",
+  "on": [
+    "cordyline-obtecta"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "warm, slightly shaded location",
+    "winter": "had grown outdoors in the Canberra garden for many years by 2006",
+    "mix": "no special soil requirements",
+    "sowing": "readily from seed, no special preparation or mix",
+    "wrong": "a damaged stem may fork or rot inside; may be afflicted by scale insects or fungi if stressed",
+    "tips": "mature plants can be readily transplanted, taking care not to wound bark or stem; no leaf pruning required"
+  }
+}

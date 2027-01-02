@@ -1,0 +1,25 @@
+{
+  "id": "nyssa-sylvatica-clemson",
+  "author": "Chase Smoak",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2018,
+  "url": "https://hgic.clemson.edu/factsheet/black-gum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Nyssa sylvatica",
+  "on": [
+    "nyssa-sylvatica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to part shade; more direct sun, better fall color",
+    "water": "Medium to wet; some drought tolerance",
+    "mix": "Acidic, well-drained; can grow in wet soils",
+    "feeding": "By soil test; with irrigation, can speed growth",
+    "wrong": "Tends not to do well in high pollution; fruit drop may be undesirable over paving",
+    "tips": "Several trees may be needed for fruit"
+  }
+}

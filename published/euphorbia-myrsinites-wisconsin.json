@@ -1,0 +1,28 @@
+{
+  "id": "euphorbia-myrsinites-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/euphorbia-myrsinites/",
+  "licence": null,
+  "rank": "species",
+  "about": "Euphorbia myrsinites",
+  "on": [
+    "euphorbia-myrsinites"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "Milky sap is poisonous if ingested; can cause skin irritation or severe dermatitis in susceptible individuals, keep it out of cuts and eyes",
+    "light": "Sunny; prefers hot, dry sites",
+    "water": "Drought tolerant; rots can occur in moist conditions",
+    "winter": "Hardy in zones 5a to 8b; leaves may die back in harsh winters",
+    "mix": "Does well in infertile, rocky soil",
+    "sowing": "Seed is much easier; also division in early spring, or basal cuttings",
+    "wrong": "Considered a noxious weed in several western states, should not be planted there; can be considered invasive in many areas, reseeds readily",
+    "tips": "Cut old stems as flowers start to fade, to prevent reseeding; wear gloves"
+  }
+}

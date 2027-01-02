@@ -1,0 +1,25 @@
+{
+  "id": "sarcococca-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2019,
+  "url": "https://hgic.clemson.edu/factsheet/four-fragrant-winter-blooming-woodland-shrubs/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Sarcococca",
+  "on": [
+    "sarcococca-hookeriana",
+    "sarcococca-confusa",
+    "sarcococca-ruscifolia"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full shade, though a woodland garden's edge will do",
+    "winter": "USDA zones 6 to 8 for S. hookeriana var. humilis, 6b to 8 for S. confusa, 7 to 9 for S. ruscifolia",
+    "mix": "Well-drained",
+    "wrong": "S. hookeriana var. humilis suckers into a slowly widening colony"
+  }
+}

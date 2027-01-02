@@ -1,0 +1,29 @@
+{
+  "id": "cymbopogon-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/lemongrass/",
+  "licence": null,
+  "covers": "lemongrass, C. citratus and C. flexuosus",
+  "part": true,
+  "rank": "genus",
+  "about": "Cymbopogon",
+  "on": [
+    "cymbopogon-flexuosus",
+    "cymbopogon-citratus"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, warm and humid",
+    "water": "A great deal; regularly if rainfall is sparse",
+    "winter": "Grow in containers or as an annual; frost kills or severely damages it, dig before freezing nights",
+    "mix": "Moist loam, preferably high in organic matter",
+    "sowing": "Division; seed on the surface, warm, typically germinates poorly",
+    "wrong": "Leaf edges rough enough to cut skin",
+    "tips": "Outside once frost danger is past, acclimated; slow until summer heat"
+  }
+}

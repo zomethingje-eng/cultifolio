@@ -1,0 +1,24 @@
+{
+  "id": "sinningia-insularis-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4insMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia insularis",
+  "on": [
+    "sinningia-insularis"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Tolerant of full sun in the grower's yard",
+    "water": "Tolerant of occasional drought",
+    "winter": "Tubers appear vulnerable to being cold while wet: two of three left out in pots rotted",
+    "temperature": "Survived 28 degrees F (-2 C) in the grower's yard when kept dry",
+    "flowering": "Summer; three years from seed to bloom, probably sooner for others"
+  }
+}

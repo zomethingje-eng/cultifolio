@@ -67,7 +67,7 @@ const ALLOWED: Array<[string, RegExp]> = [
   // round 382: the most recorded species, read from one in forty of GBIF's records: where the records stand
   ['geographic', /GBIF's own record number and not by place|the middle of the recorded places read|not of every place the plant grows/],
   // round 107: a town typed for the frost watch's site, found in OpenStreetMap
-  ['geographic', /[Aa] town or (a )?place|The place search|No place found|Places from OpenStreetMap|up to five places|The place you choose|The places it offers|a place name of 2/],
+  ['geographic', /[Aa] town or (a )?place|The place search|No place found|Places from OpenStreetMap|up to five places|The place you choose|The places it offers|A place you choose as your location|places\. Choose yours|a place name of 2/],
   // round eighty-four's /about/how (A, rewritten for a grower): where a record or a weather cell is
   ['geographic', /records it has no place for|names a place but states no accuracy|a restricted record's place|Each place is counted once|at how many places|at one place in the range|the same place well enough|a plant with a place|Family and places are matched/],
   ['geographic', /facts about places/],

@@ -1,0 +1,31 @@
+{
+  "id": "billbergia-bromeliadhouston",
+  "author": "David Whipkey",
+  "source": "Bromeliad Society/Houston",
+  "at": "the Bromeliad Society/Houston",
+  "year": null,
+  "url": "https://bromeliadsocietyhouston.org/common-genera/billbergia/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Billbergia",
+  "on": [
+    "billbergia-distachia",
+    "billbergia-nutans",
+    "billbergia-pyramidalis",
+    "billbergia-saundersii",
+    "billbergia-amoena",
+    "billbergia-brasiliensis"
+  ],
+  "for": "the Houston area, Texas",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "50-70% shade; more light with good air circulation and humidity",
+    "water": "When the mix is dry to the touch; fresh water always in the cup, flushed weekly",
+    "temperature": "Most tolerate 26 degrees F for short periods, subgenus Helicodea less",
+    "mix": "Well drained: half small bark chips, half peat-based soilless mix",
+    "feeding": "Optional: quarter strength, monthly in warm weather, for established plants in bright light",
+    "sowing": "Pups at about one-third to half mature size; root quickly in spring",
+    "wrong": "Overfed plants can be lanky; hard water leaves deposits that can possibly burn"
+  }
+}

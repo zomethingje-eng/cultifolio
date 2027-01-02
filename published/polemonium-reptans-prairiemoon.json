@@ -1,0 +1,25 @@
+{
+  "id": "polemonium-reptans-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/polemonium-reptans-jacobs-ladder",
+  "licence": null,
+  "rank": "species",
+  "about": "Polemonium reptans",
+  "on": [
+    "polemonium-reptans"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers partial to almost full shade; will grow in full sun with adequate moisture",
+    "water": "medium-wet to medium-dry soil",
+    "temperature": "USDA zones 3 to 8",
+    "mix": "loam",
+    "sowing": "sow after 60 days of cold, moist stratification",
+    "tips": "6 to 12 inches apart"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "kalanchoe-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/flapjacks-kalanchoe-spp/",
+  "licence": null,
+  "covers": "flapjacks, K. luciae and K. thyrsiflora",
+  "part": true,
+  "rank": "genus",
+  "about": "Kalanchoe",
+  "on": [
+    "kalanchoe-luciae",
+    "kalanchoe-thyrsiflora"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; spindly in too much shade, and K. luciae without its red edges",
+    "water": "When dry, not too often; sparingly once indoors for winter",
+    "winter": "Can survive to the mid-20s degrees F, leaves damaged at about 30; outside zones 9a to 10b, best indoors when frost threatens",
+    "mix": "Well-drained; bare soil or gravel mulch, not organic",
+    "feeding": "None indoors in winter until growth resumes in spring",
+    "sowing": "Usually offsets after flowering, or single leaves; also seed",
+    "wrong": "Dies after flowering, usually leaving some offsets"
+  }
+}

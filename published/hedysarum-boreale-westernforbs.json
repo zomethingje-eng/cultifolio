@@ -1,0 +1,26 @@
+{
+  "id": "hedysarum-boreale-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2025,
+  "url": "https://westernforbs.org/species/utah-sweetvetch-hedysarum-boreale/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Hedysarum boreale",
+  "on": [
+    "hedysarum-boreale"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "drought tolerant",
+    "temperature": "USDA zones 3 to 7",
+    "mix": "in one greenhouse: equal parts sand, peat and loam",
+    "sowing": "Seed fields: late fall, or scarified seed in spring, 0.13 to 0.75 inch deep, inoculated with a suitable Rhizobium just before sowing",
+    "wrong": "Seed fields: too much moisture can increase root disease, and may bring rust spots on the leaves",
+    "tips": "for meadows and perennial beds, where it self-sows; nursery plants may need acclimatizing before planting out"
+  }
+}

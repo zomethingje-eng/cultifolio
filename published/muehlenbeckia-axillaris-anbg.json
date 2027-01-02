@@ -1,0 +1,25 @@
+{
+  "id": "muehlenbeckia-axillaris-anbg",
+  "author": "Chris Flood",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2013,
+  "url": "https://www.anbg.gov.au/gnp/interns-2013/muehlenbeckia-axillaris.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Muehlenbeckia axillaris",
+  "on": [
+    "muehlenbeckia-axillaris"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers full sun",
+    "mix": "prefers well-drained, rocky soil",
+    "sowing": "often easier from cuttings, of growth at least a year old, in 5 parts perlite to 1 part coir; also seed",
+    "wrong": "can overwhelm smaller plants nearby; spreads by underground shoots, and can reach areas where it is unwanted",
+    "tips": "can cover bare ground, but much more suited to rockeries; can help control weeds"
+  }
+}

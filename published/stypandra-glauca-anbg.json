@@ -1,0 +1,26 @@
+{
+  "id": "stypandra-glauca-anbg",
+  "author": "Charlotte Hurry",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2007,
+  "url": "https://www.anbg.gov.au/gnp/interns-2007/stypandra-glauca.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Stypandra glauca",
+  "on": [
+    "stypandra-glauca"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full to part sun, not overshaded",
+    "water": "tolerates drought extremely well; tends to have fewer flowers when it persists, a little watering should bring them back",
+    "winter": "tolerates frost extremely well",
+    "mix": "good drainage; ideally sandy, granite, shale, limestone or clay soil",
+    "sowing": "large divisions, replanted in the cooler months; seed less reliable, best sown outdoors in autumn, can take months to sprout",
+    "wrong": "older growth blackens, so may not suit well-manicured gardens",
+    "tips": "remove old growth at the base once a year, and add fertiliser"
+  }
+}

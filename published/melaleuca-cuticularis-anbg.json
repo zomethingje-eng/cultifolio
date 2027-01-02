@@ -1,0 +1,26 @@
+{
+  "id": "melaleuca-cuticularis-anbg",
+  "author": "G. A. Butler",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1979,
+  "url": "https://www.anbg.gov.au/gnp/gnp9/melaleuca-cuticularis.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Melaleuca cuticularis",
+  "on": [
+    "melaleuca-cuticularis"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "seems to prefer full sunlight",
+    "water": "mainly prefers moist soils; for damper areas",
+    "winter": "frost hardy, though new growing tips have been slightly burnt",
+    "mix": "mainly prefers slightly heavy soils; fertilising is beneficial",
+    "sowing": "seeds germinate in seven to fourteen days; cuttings, November to February [Australia], about 80% strike",
+    "wrong": "needs protection from wind; webbing caterpillars and scale insects seen",
+    "tips": "judicious pruning to expose the papery bark; a tall, informal hedge or specimen plant"
+  }
+}

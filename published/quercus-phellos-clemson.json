@@ -1,0 +1,24 @@
+{
+  "id": "quercus-phellos-clemson",
+  "author": "Debbie Shaughnessy, Robert F. Polomski and Jhessye Moore-Thomas",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/oak/",
+  "licence": null,
+  "rank": "species",
+  "about": "Quercus phellos",
+  "on": [
+    "quercus-phellos"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in full sun",
+    "water": "Thrives in constantly wet to moist soil, yet tolerates drought",
+    "mix": "Acidic; does not tolerate high pH, where it can yellow",
+    "wrong": "In small urban spaces, can suffer root rot; also borers and trunk canker",
+    "tips": "Transplant while dormant, in late winter"
+  }
+}

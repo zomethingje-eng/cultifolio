@@ -1,0 +1,25 @@
+{
+  "id": "cyperus-lucidus-anbg",
+  "author": "Julia Rymer",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1981,
+  "url": "https://www.anbg.gov.au/gnp/gnp11/cyperus-lucidus.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Cyperus lucidus",
+  "on": [
+    "cyperus-lucidus"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun or partial shade",
+    "water": "roots in the water or close to it, as in a rockery with a water feature",
+    "winter": "frost hardy in Canberra",
+    "flowering": "about October to December [Australia]",
+    "sowing": "fresh seed germinates within about a month in a warm situation; or division of the rootstock",
+    "tips": "cut back in late autumn, new leaves and flowers develop in spring; an outgrown clump may be divided in autumn"
+  }
+}

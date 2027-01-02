@@ -1,0 +1,38 @@
+{
+  "id": "rhododendron-native-azaleas-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/native-azaleas-natural-color-in-the-shade-garden/",
+  "licence": null,
+  "covers": "native deciduous azaleas of the southeastern United States",
+  "part": true,
+  "rank": "genus",
+  "about": "Rhododendron",
+  "on": [
+    "rhododendron-alabamense",
+    "rhododendron-arborescens",
+    "rhododendron-atlanticum",
+    "rhododendron-austrinum",
+    "rhododendron-calendulaceum",
+    "rhododendron-canescens",
+    "rhododendron-eastmanii",
+    "rhododendron-flammeum",
+    "rhododendron-periclymenoides",
+    "rhododendron-prunifolium",
+    "rhododendron-vaseyi",
+    "rhododendron-viscosum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Morning sun, afternoon shade; kinds flowering in June or later may require more shade",
+    "water": "Weekly in the first growing season if rain falls short; R. viscosum tolerates damp or wet soil",
+    "mix": "Acid, pH 5.2 to 5.8, with composted pine bark; no lime unless a soil test directs it",
+    "feeding": "Lightly, spring and early summer, acid-forming; never high-nitrogen in late fall",
+    "sowing": "R. alabamense and R. prunifolium easy from cuttings; R. calendulaceum difficult",
+    "tips": "Autumn planting may succeed better; mulch 3 inches, off the stem"
+  }
+}

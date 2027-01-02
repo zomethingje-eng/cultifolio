@@ -1,0 +1,24 @@
+{
+  "id": "acer-negundo-regionalconservation",
+  "author": null,
+  "source": "The Institute for Regional Conservation",
+  "at": "Natives For Your Neighborhood",
+  "year": null,
+  "url": "https://www.regionalconservation.org/beta/nfyn/plantdetail.asp?tx=Acernegu",
+  "licence": null,
+  "rank": "species",
+  "about": "Acer negundo",
+  "on": [
+    "acer-negundo"
+  ],
+  "for": "central and northern Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "generally requires moist soils; tolerant of short periods of drought once established",
+    "mix": "sandy or limestone, humusy top layer, moist to seasonally wet, well-drained to poorly-drained; needs some organic content to thrive, can grow in poor soils",
+    "wrong": "wood is brittle; salt wind may burn the leaves",
+    "tips": "for moist, natural landscapes; does not tolerate flooding by salt or brackish water"
+  }
+}

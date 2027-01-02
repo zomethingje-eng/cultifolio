@@ -1,0 +1,25 @@
+{
+  "id": "prunus-yedoensis-clemson",
+  "author": "Debbie Shaughnessy and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2019,
+  "url": "https://hgic.clemson.edu/factsheet/ornamental-cherry-plum-apricot-almond/",
+  "licence": null,
+  "rank": "species",
+  "about": "Prunus × yedoensis",
+  "on": [
+    "prunus-yedoensis"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Requires full sun",
+    "water": "Keep roots moist: not tolerant of prolonged drought",
+    "temperature": "Tolerates heat and humidity; late frosts or very windy conditions can damage flowers",
+    "mix": "Moist, fast-draining, well-aerated, acidic",
+    "wrong": "Relatively short-lived, 15 to 20 years; mowers and string trimmers easily damage the thin bark",
+    "tips": "Pruning is seldom necessary; cut crossing branches immediately after flowering, to keep next year's flowers"
+  }
+}

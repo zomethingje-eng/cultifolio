@@ -1,0 +1,28 @@
+{
+  "id": "herbertia-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Herbertia",
+  "licence": null,
+  "covers": "with H. amatorum, which the page counts as H. pulchella",
+  "rank": "genus",
+  "about": "Herbertia",
+  "on": [
+    "herbertia-amatorum",
+    "herbertia-lahue",
+    "herbertia-pulchella"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun in the San Francisco Bay Area",
+    "water": "never fully dormant if kept moist in winter; H. lahue rests in summer, H. pulchella prefers not to dry out fully then",
+    "winter": "with protection, should be hardy to USDA zone 8; H. pulchella probably less",
+    "mix": "H. lahue: well drained, neutral to alkaline; H. pulchella: acid",
+    "feeding": "seedlings: dilute, in active growth",
+    "sowing": "easy: in spring, well drained and moist; H. lahue can flower in one year, H. pulchella in two",
+    "wrong": "seed exchanges often offer H. lahue as H. pulchella"
+  }
+}

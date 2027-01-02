@@ -1,0 +1,32 @@
+{
+  "id": "abutilon-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/flowering-maple-abutilon-spp/",
+  "licence": null,
+  "covers": "flowering maples, hybrids and species",
+  "part": true,
+  "rank": "genus",
+  "about": "Abutilon",
+  "on": [
+    "callianthe-megapotamica",
+    "callianthe-picta",
+    "callianthe-darwinii",
+    "callianthe-striata"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Leaves may cause mild dermatitis in susceptible individuals",
+    "light": "Full sun or partial shade; indoors bright and sunny",
+    "water": "Evenly moist in growth; less in winter, never completely dry",
+    "winter": "Annual or houseplant in cold climates, hardy only in zones 9a to 11b; indoors before first frost, 60s degrees F",
+    "mix": "Well-drained, best fertile; soilless in pots",
+    "feeding": "Containers monthly, late winter until fall",
+    "sowing": "Softwood cuttings any time of year; seed may take a full year to bloom",
+    "tips": "Pinch regularly, tends to become leggy; major pruning in early spring or late fall"
+  }
+}

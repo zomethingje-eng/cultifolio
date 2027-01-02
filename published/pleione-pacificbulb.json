@@ -1,0 +1,32 @@
+{
+  "id": "pleione-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Pleione",
+  "licence": null,
+  "rank": "genus",
+  "about": "Pleione",
+  "on": [
+    "pleione-chunii",
+    "pleione-coronaria",
+    "pleione-formosana",
+    "pleione-forrestii",
+    "pleione-hookeriana",
+    "pleione-limprichtii",
+    "pleione-maculata",
+    "pleione-pleionoides",
+    "pleione-praecox",
+    "pleione-yunnanensis"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "most flower in spring, after a dry dormancy; P. praecox, fall-flowering, not too dry in winter",
+    "winter": "spring-flowering species 5 °C or less; fall-flowering ones need it warmer, P. praecox 10 to 15 °C",
+    "mix": "P. formosana: pots preferred in most climates, as it can take some frost but not winter wet",
+    "sowing": "strong plants may make bulbils on the old pseudobulb, which can reach flowering size in 4 to 5 years",
+    "tips": "P. limprichtii is easy for beginners; P. forrestii more capricious"
+  }
+}

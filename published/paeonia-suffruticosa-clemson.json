@@ -1,0 +1,27 @@
+{
+  "id": "paeonia-suffruticosa-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/how-to-grow-peonies-in-south-carolina/",
+  "licence": null,
+  "covers": "tree peonies",
+  "rank": "species",
+  "about": "Paeonia × suffruticosa",
+  "on": [
+    "paeonia-suffruticosa"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Always dappled or afternoon shade, as direct sun damages the petals",
+    "water": "Deeply, every 10 to 14 days; very drought resistant once established",
+    "winter": "Mound extra soil around it for the first winter",
+    "mix": "Well-drained, loamy, pH 6.5 to 7.0",
+    "feeding": "Low-nitrogen, in spring; never touching stems",
+    "wrong": "Never cut it back: it will not grow back; needs more shelter from wind than herbaceous kinds",
+    "tips": "Plant in fall, graft union an inch below ground"
+  }
+}

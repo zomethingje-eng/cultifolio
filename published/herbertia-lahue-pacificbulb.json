@@ -1,0 +1,24 @@
+{
+  "id": "herbertia-lahue-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Herbertia",
+  "licence": null,
+  "rank": "species",
+  "about": "Herbertia lahue",
+  "on": [
+    "herbertia-lahue"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers full sun",
+    "mix": "well drained, neutral to alkaline",
+    "flowering": "into summer: each flower lasts a day, but new ones come over a long time",
+    "sowing": "can flower in just one year from seed",
+    "wrong": "seed exchanges often have it under a wrong name",
+    "tips": "dormant in summer"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "leucaena-diversifolia-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/leucaena_diversifolia.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Leucaena diversifolia",
+  "on": [
+    "leucaena-diversifolia"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "contains low concentrations of mimosine, a toxic amino acid",
+    "water": "not very drought tolerant; does not tolerate waterlogging",
+    "temperature": "frost-free climates; moderate frosts can kill seedlings and young plants",
+    "mix": "deep, well-drained soils with a pH above 5.0",
+    "feeding": "normally none; starter nitrogen and phosphorus may be used on depleted soils",
+    "sowing": "scarify seed, preferably with coarse sandpaper for small lots, not hot water; nursery seedlings planted out at 3-4 months",
+    "wrong": "slow to establish; significant potential to become a weed of disturbed areas, though no records were cited",
+    "tips": "a weed-free area of at least 2 m around establishing plants"
+  }
+}

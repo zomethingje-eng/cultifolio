@@ -1,0 +1,29 @@
+{
+  "id": "hedera-helix-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/growing-english-ivy-indoors/",
+  "licence": null,
+  "covers": "grown as a houseplant",
+  "rank": "species",
+  "about": "Hedera helix",
+  "on": [
+    "hedera-helix"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "Some people develop a skin rash from contact with the sap; if so, wear gloves when pruning",
+    "light": "Bright, not direct sun; tolerates less, but variegated forms may turn all green",
+    "water": "Thoroughly, then let dry to ½ inch deep; never standing in water",
+    "temperature": "50 to 70 degrees F by day, about 5 to 10 lower at night",
+    "mix": "Rich houseplant mix, with good drainage",
+    "feeding": "Monthly while actively growing, not in summer heat or when cool",
+    "sowing": "Stem or tip cuttings; most types root easily in water",
+    "wrong": "Invasive in South Carolina, and not to be planted outdoors there (Clemson's ivy page, 2024)"
+  }
+}

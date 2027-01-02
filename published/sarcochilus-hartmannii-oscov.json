@@ -1,0 +1,23 @@
+{
+  "id": "sarcochilus-hartmannii-oscov",
+  "author": "Brian Milligan",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2006,
+  "url": "https://oscov.asn.au/articles/species-for-the-shade-house-ii-six-small-by-brian-milligan/",
+  "licence": null,
+  "rank": "species",
+  "about": "Sarcochilus hartmannii",
+  "on": [
+    "sarcochilus-hartmannii"
+  ],
+  "for": "a sheltered shade house in Melbourne, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "More shade than most other orchids: a low wire-mesh bench",
+    "mix": "Pine bark and river pebbles, in a shallow pot",
+    "wrong": "Fungal spotting of flowers: good ventilation, and avoid wetting them when watering",
+    "tips": "Higher humidity than most other orchids, low down"
+  }
+}

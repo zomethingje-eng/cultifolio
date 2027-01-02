@@ -1,0 +1,39 @@
+{
+  "id": "maxillaria-oscov",
+  "author": "Vic Pearce",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2006,
+  "url": "https://oscov.asn.au/articles/maxillarias-who-needs-heat-by-vic-pearce/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Maxillaria",
+  "on": [
+    "maxillaria-paranaensis",
+    "maxillaria-luteoalba",
+    "maxillaria-meleagris",
+    "maxillaria-picta",
+    "maxillaria-sanderiana",
+    "maxillaria-striata",
+    "maxillaria-tenuifolia",
+    "maxillaria-longipetala",
+    "maxillaria-variabilis",
+    "maxillaria-lepidota",
+    "maxillaria-nigrescens",
+    "maxillaria-ochroleuca",
+    "maxillaria-porphyrostele",
+    "maxillaria-grandiflora"
+  ],
+  "for": "Victoria, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "All seem to prefer bright light, not full sun; high humidity and good air circulation",
+    "water": "Never bone dry, but good drainage is essential",
+    "temperature": "M. nigrescens needs no heat; many find M. porphyrostele flowers well without it in Melbourne",
+    "mix": "M. sanderiana is best in a basket or on a raft; M. striata likewise",
+    "feeding": "Weak liquid, regularly",
+    "wrong": "Most dislike being divided, and then refuse to bloom for a year or two",
+    "tips": "M. lepidota needs a cool, moist atmosphere; summer cooling may help M. sanderiana and M. grandiflora"
+  }
+}

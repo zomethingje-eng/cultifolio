@@ -1,0 +1,24 @@
+{
+  "id": "melaleuca-brachyandra-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1975,
+  "url": "https://www.anbg.gov.au/gnp/gnp5/cal-brac.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Callistemon brachyandrus",
+  "on": [
+    "melaleuca-brachyandra"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers full sun",
+    "water": "grows equally well on wet or dry soils; copes with poor drainage",
+    "sowing": "seed, from the oldest fruits, dried in a paper bag until they open; or tip cuttings of new growth",
+    "wrong": "by 1975 had proved generally resistant to scale insects, thrips and sawfly larvae",
+    "tips": "after flowering, remove dead flower spikes and shape, for a healthy bushy shrub"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "gaillardia-aristata-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2025,
+  "url": "https://westernforbs.org/species/blanketflower-gaillardia-aristata/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Gaillardia aristata",
+  "on": [
+    "gaillardia-aristata"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "skin rash or irritation has been reported after contact with the sap or foliage; skin protection can lessen it",
+    "light": "full sun to part shade",
+    "water": "drought tolerant; less so in garden hybrids",
+    "temperature": "suitable to USDA zones 2 or 3",
+    "mix": "almost any soil except heavy, wet ones",
+    "flowering": "can be expected to bloom in its first year",
+    "sowing": "no pretreatment or scarifying needed; seed fields: after the risk of frost, about 0.5 inch deep",
+    "wrong": "Its invasiveness in old fields of Hungary has been studied; reseeds well, and can become dominant in wildflower mixes"
+  }
+}

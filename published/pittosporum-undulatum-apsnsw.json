@@ -1,0 +1,26 @@
+{
+  "id": "pittosporum-undulatum-apsnsw",
+  "author": "Jeff Howes and Dan Clarke",
+  "source": "Australian Plants Society NSW",
+  "at": "the Australian Plants Society NSW",
+  "year": 2023,
+  "url": "https://resources.austplants.com.au/plant/pittosporum-undulatum/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Pittosporum undulatum",
+  "on": [
+    "pittosporum-undulatum"
+  ],
+  "for": "New South Wales, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "appreciates extra moisture; can withstand extended dry periods once established",
+    "mix": "most acidic soils",
+    "sowing": "seed germinates readily without treatment; cuttings also successful",
+    "wrong": "very invasive, a weed in Tasmania, South and Western Australia, Western Victoria, Cuba and bushland around Sydney; not recommended within several kilometres of bushland",
+    "tips": "if grown, ideally prune after flowering, removing all spent flowers; can be clipped into hedges"
+  }
+}

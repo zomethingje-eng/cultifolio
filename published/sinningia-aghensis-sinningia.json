@@ -1,0 +1,24 @@
+{
+  "id": "sinningia-aghensis-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4aghMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia aghensis",
+  "on": [
+    "sinningia-aghensis"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Appears to need a lot of light",
+    "water": "Can tolerate dry soil for a day or two (the site's page on drought)",
+    "winter": "Mature plants' stems fully deciduous; none left outdoors over winter came back in spring",
+    "temperature": "Not frost-tolerant, minimum guessed at around 40 degrees F (4 C); did better indoors under the grower's conditions",
+    "flowering": "Summer, though not every year; two years from seed to bloom"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "melaleuca-flammea-anbg",
+  "author": "Mark Williams",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2003,
+  "url": "https://www.anbg.gov.au/gnp/interns-2003/callistemon-acuminatus.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Callistemon acuminatus",
+  "on": [
+    "melaleuca-flammea"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun recommended; grows well with only partial or morning sun",
+    "water": "will withstand very dry conditions, but responds to ample moisture",
+    "winter": "frost hardy",
+    "feeding": "slow-release low-phosphorus fertiliser in autumn and spring",
+    "sowing": "seed in spring and summer, barely covered, moist until germination; cuttings of firm new growth, February or March [Australia], with rooting hormone",
+    "tips": "prune just behind spent flowers immediately after flowering, for dense growth and more flowers; responds well to fairly heavy mulching"
+  }
+}

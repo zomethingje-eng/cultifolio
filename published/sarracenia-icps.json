@@ -1,0 +1,33 @@
+{
+  "id": "sarracenia-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": 2019,
+  "url": "https://www.carnivorousplants.org/grow/guides/Sarracenia",
+  "licence": null,
+  "rank": "genus",
+  "about": "Sarracenia",
+  "on": [
+    "sarracenia-psittacina",
+    "sarracenia-rosea",
+    "sarracenia-minor",
+    "sarracenia-leucophylla",
+    "sarracenia-flava",
+    "sarracenia-oreophila",
+    "sarracenia-jonesii",
+    "sarracenia-purpurea",
+    "sarracenia-rubra"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; afternoon shade can help where very hot and dry",
+    "water": "Pots always in about 4 to 6 cm of low-mineral water; never dry",
+    "winter": "S. psittacina freeze sensitive; USDA zones: S. rosea, S. minor to 8, others 7, some S. leucophylla perhaps not, S. purpurea subsp. purpurea colder",
+    "mix": "1:1 peat and sand; S. psittacina likes pure peat, short pots",
+    "feeding": "Little benefit in soil for mature plants; S. purpurea benefits from some in pitchers",
+    "wrong": "Early and late freezes can be deadly; fertilizer can encourage rhizome rot"
+  }
+}

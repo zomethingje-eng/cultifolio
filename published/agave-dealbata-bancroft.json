@@ -1,0 +1,23 @@
+{
+  "id": "agave-dealbata-bancroft",
+  "author": "Brian Kemble",
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2020,
+  "url": "https://www.ruthbancroftgarden.org/plants/agave-dasylirioides/",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave dasylirioides",
+  "on": [
+    "agave-dealbata"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "does not mind California's winter rainfall, as long as it receives some summer irrigation",
+    "temperature": "can endure overnight lows at least down to 27 degrees F (-3 degrees C)",
+    "sowing": "single-headed, and flowering ends its life; start over again from seed",
+    "wrong": "leaf margins can slice skin; take care when transplanting or working around it"
+  }
+}

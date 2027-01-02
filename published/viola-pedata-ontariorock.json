@@ -1,0 +1,27 @@
+{
+  "id": "viola-pedata-ontariorock",
+  "author": "Anna Leggatt",
+  "source": "Ontario Rock Garden & Hardy Plant Society",
+  "at": "the Ontario Rock Garden & Hardy Plant Society",
+  "year": 2024,
+  "url": "https://onrockgarden.com/index.php/plant-of-the-month?view=article&id=481:viola-pedata&catid=22",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Viola pedata",
+  "on": [
+    "viola-pedata"
+  ],
+  "from": "Toronto, Ontario",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "Dry to medium moisture",
+    "temperature": "USDA zones 4-8",
+    "mix": "Well-drained, acidic soil; dislikes rich, organic soils",
+    "sowing": "Fresh seed is best, 6 weeks at 20 degrees C, 6 at 4, then slowly to 10; try root cuttings",
+    "wrong": "Poor drainage; the writer's own plants, without acid sand, did not last",
+    "tips": "Dislikes competition; keep other rock garden plants away"
+  }
+}

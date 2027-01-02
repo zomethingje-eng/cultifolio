@@ -1,0 +1,30 @@
+{
+  "id": "lycaste-summer-oscov",
+  "author": "Alan Hope",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2000,
+  "url": "https://oscov.asn.au/articles/four-summer-flowering-lycaste-species-by-alan-hope/",
+  "licence": null,
+  "covers": "Four summer-flowering species",
+  "part": true,
+  "rank": "genus",
+  "about": "Lycaste",
+  "on": [
+    "lycaste-aromatica",
+    "lycaste-cochleata",
+    "lycaste-deppei",
+    "lycaste-cruenta"
+  ],
+  "for": "Melbourne, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Cool and shady in summer, with plenty of air movement; the large, soft leaves can sunburn",
+    "water": "From new growth in mid to late spring until late autumn; little if any in winter",
+    "winter": "Best under a hard cover; L. aromatica watered again only when new growths are obvious",
+    "temperature": "Cope with Melbourne's weather in a shade house",
+    "feeding": "While growing, from mid to late spring until late autumn",
+    "wrong": "L. cruenta commonly loses buds; bulbs of L. aromatica, L. cochleata and L. cruenta carry two sharp spines"
+  }
+}

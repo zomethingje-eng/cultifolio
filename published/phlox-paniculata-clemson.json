@@ -1,0 +1,25 @@
+{
+  "id": "phlox-paniculata-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2009,
+  "url": "https://hgic.clemson.edu/factsheet/phlox/",
+  "licence": null,
+  "rank": "species",
+  "about": "Phlox paniculata",
+  "on": [
+    "phlox-paniculata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "At least 6 hours of sun for best flowering; some afternoon shade helps with summer heat",
+    "water": "At the base, never overhead",
+    "mix": "Fertile, moist, well-drained",
+    "sowing": "Division or root cuttings in fall; stem cuttings in early summer",
+    "wrong": "Buy nursery-propagated plants, never wild-collected: collecting can eradicate them in the wild; powdery mildew is a chronic problem: choose resistant cultivars",
+    "tips": "Thin to 4 to 5 strong stems in spring, against mildew; cut to 2 inches after the first fall frost"
+  }
+}

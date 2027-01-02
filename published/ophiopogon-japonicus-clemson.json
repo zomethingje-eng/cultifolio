@@ -1,0 +1,26 @@
+{
+  "id": "ophiopogon-japonicus-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2021,
+  "url": "https://hgic.clemson.edu/factsheet/mondo-grass/",
+  "licence": null,
+  "rank": "species",
+  "about": "Ophiopogon japonicus",
+  "on": [
+    "ophiopogon-japonicus"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Filtered sun to full shade; darker green in shade",
+    "water": "Prefers moist soil",
+    "mix": "Ordinary garden soil",
+    "feeding": "No heavy feeding needed",
+    "sowing": "Divide large clumps: eight to 10 leaves and as many roots as possible to each",
+    "wrong": "Anthracnose is the most common problem: remove infected leaves",
+    "tips": "Shear ragged leaves in early spring, before new growth"
+  }
+}

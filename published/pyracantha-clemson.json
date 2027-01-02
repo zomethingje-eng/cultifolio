@@ -1,0 +1,30 @@
+{
+  "id": "pyracantha-clemson",
+  "author": "Marjan Kluepfel",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/pyracantha-firethorn-care-guide-growing-pruning-and-landscape-uses/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "with Chinese firethorn (P. fortuneana, P. atalantioides), filed by Kew under P. crenulata",
+  "rank": "genus",
+  "about": "Pyracantha",
+  "on": [
+    "pyracantha-coccinea",
+    "pyracantha-koidzumii",
+    "pyracantha-crenulata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Possible allergic reactions to the spines: wear gloves when pruning",
+    "light": "Full sun to partial shade",
+    "water": "Heat- and drought-tolerant once established; mulch, to reduce stress from dry weather",
+    "temperature": "P. coccinea USDA zones 6 to 9, P. koidzumii 8 to 10",
+    "mix": "Well-drained",
+    "wrong": "Fire blight can kill it: choose resistant selections; too large and fast to plant around single-story buildings",
+    "tips": "Best planted in spring, then left alone: resents transplanting; prune late winter to early spring, keeping some flowers, for berries"
+  }
+}

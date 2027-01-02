@@ -1,0 +1,26 @@
+{
+  "id": "boronia-serrulata-anbg",
+  "author": "Stuart Donaldson",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1981,
+  "url": "https://www.anbg.gov.au/gnp/gnp11/boronia-serrulata.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Boronia serrulata",
+  "on": [
+    "boronia-serrulata"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "tolerates heavy shade to almost full sun",
+    "winter": "frost hardy",
+    "mix": "well-drained soil in a raised rockery, for optimum growth",
+    "feeding": "general fertiliser in late winter and late summer",
+    "sowing": "semi-hardwood cuttings in early summer; seed was not reliable in 1981",
+    "wrong": "plants were lost in the Canberra garden to poor drainage in heavy soils; root rot and leaf-eating caterpillars sometimes",
+    "tips": "preferably rocks around the root zone, for a cool root run"
+  }
+}

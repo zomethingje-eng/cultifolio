@@ -1,0 +1,29 @@
+{
+  "id": "phaedranassa-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Phaedranassa",
+  "licence": null,
+  "rank": "genus",
+  "about": "Phaedranassa",
+  "on": [
+    "phaedranassa-carmiolii",
+    "phaedranassa-cinerea",
+    "phaedranassa-dubia",
+    "phaedranassa-schizantha",
+    "phaedranassa-tunguraguae",
+    "phaedranassa-viridiflora"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "two months dry, then water, can bring P. dubia into bloom about eight weeks later; P. viridiflora never fully dry",
+    "winter": "not frost-hardy, best in a greenhouse in all but the mildest climates",
+    "mix": "high in organic material for one nursery, in pots of 1 to 5 gallons, bulb neck just showing",
+    "feeding": "regular",
+    "sowing": "fresh seed floated until up, or sown in a well-drained mix; in good conditions can bloom in the third season",
+    "wrong": "many in cultivation carry a mosaic virus; best grown from seed to avoid it"
+  }
+}

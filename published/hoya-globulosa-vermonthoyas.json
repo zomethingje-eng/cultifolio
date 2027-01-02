@@ -1,0 +1,25 @@
+{
+  "id": "hoya-globulosa-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/e-k/hoya-globulosa/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya globulosa",
+  "on": [
+    "hoya-globulosa"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Very dry in winter; OK to give more in summer",
+    "winter": "As dry as you dare, and very cool",
+    "temperature": "Tolerates warm, humid conditions in summer, when watered more",
+    "flowering": "First bloomed after time outdoors in summer; warmth and humidity then may help",
+    "wrong": "Unhappy plants yellow quickly, and those leaves soon fall; keeping them dark green proved difficult, and the plant was lost",
+    "tips": "Recommended for cooler areas"
+  }
+}

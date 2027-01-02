@@ -1,0 +1,25 @@
+{
+  "id": "corokia-cotoneaster-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/corokia-cotoneaster/",
+  "licence": null,
+  "rank": "species",
+  "about": "Corokia cotoneaster",
+  "on": [
+    "corokia-cotoneaster"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun to partial shade",
+    "water": "Young plants: thoroughly in dry periods, the first summer and autumn after planting",
+    "mix": "Moist, well-draining soil; on clay soils, add extra topsoil and raise the bed",
+    "feeding": "A light application of general-purpose fertiliser in spring",
+    "wrong": "Will not tolerate salt spray, though it can tolerate strong winds",
+    "tips": "Best planted from late spring to early summer; regular pruning after flowering helps keep it compact"
+  }
+}

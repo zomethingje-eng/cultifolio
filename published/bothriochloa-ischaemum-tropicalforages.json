@@ -1,0 +1,25 @@
+{
+  "id": "bothriochloa-ischaemum-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/bothriochloa_ischaemum.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Bothriochloa ischaemum",
+  "on": [
+    "bothriochloa-ischaemum"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "drought resistant; no tolerance of flooding",
+    "mix": "well-drained sandy soils, loams and clays, but not deep sands; prefers fine-textured, calcareous soils",
+    "feeding": "tolerates low fertility, but responds well to fertilizer; normally a light dressing at sowing",
+    "sowing": "keep seed 6-7 months after harvest; sow in early summer on a firm seedbed, lightly covered and rolled",
+    "wrong": "listed as weedy in many areas, with much written on its control in the USA; var. ischaemum can crowd out native grasses",
+    "tips": "tolerates heavy grazing, and can be grazed all winter"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "blechnum-novae-zelandiae-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/parablechnum-novae-zelandiae/",
+  "licence": null,
+  "rank": "species",
+  "about": "Parablechnum novae-zelandiae",
+  "on": [
+    "blechnum-novae-zelandiae"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "part shade, with morning sun or dappled shade",
+    "water": "in more exposed situations, plenty of moisture during the dry season",
+    "winter": "protect young plants from freezing",
+    "temperature": "hardy in USDA zones 7-9",
+    "tips": "give it space: fills in densely in moist conditions; cut back old fronds late winter to early spring, before new ones"
+  }
+}

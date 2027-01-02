@@ -1,0 +1,28 @@
+{
+  "id": "rhubarb-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/rhubarb-rheum-rhabarbarum/",
+  "licence": null,
+  "crop": "rhubarb",
+  "rank": "species",
+  "about": "Rheum rhabarbarum",
+  "on": [
+    "rheum-rhabarbarum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Leaves poisonous, a toxic amount of oxalic acid, ingestion sometimes causing death; after a hard late spring freeze it may have moved into stalks",
+    "light": "Full sun",
+    "water": "Adequate moisture after the harvest season; more on lighter soils",
+    "mix": "Likes fertile, well-drained, high in organic matter; raised beds help prevent crown rot",
+    "feeding": "Established: complete fertilizer in spring after growth starts; nitrogen in summer after harvest",
+    "sowing": "Divisions in spring, about 4 to 6 weeks before average last frost, at least one strong bud each",
+    "wrong": "Crown rot may affect old clumps, divide about every fourth or fifth year",
+    "tips": "About 3 feet apart, buds about 2 inches deep; remove flower stalks when they first appear"
+  }
+}

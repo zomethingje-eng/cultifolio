@@ -1,0 +1,24 @@
+{
+  "id": "melaleuca-spathulata-anbg",
+  "author": "Stuart Donaldson",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1982,
+  "url": "https://www.anbg.gov.au/gnp/gnp12/melaleuca-spathulata.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Melaleuca spathulata",
+  "on": [
+    "melaleuca-spathulata"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "grows best in a sunny position",
+    "winter": "no frost damage in the Canberra garden by 1982, on plants over ten years old",
+    "mix": "grows best well-drained; has also grown well in heavier soils in the Canberra garden",
+    "sowing": "seed in spring; cuttings in late summer to early autumn, when new growth has begun to harden",
+    "tips": "small fruits may be pruned off after flowering, for more flowers the following year; a useful tub specimen"
+  }
+}

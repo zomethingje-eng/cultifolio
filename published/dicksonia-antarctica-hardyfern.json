@@ -1,0 +1,26 @@
+{
+  "id": "dicksonia-antarctica-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/dicksonia-antarctica/",
+  "licence": null,
+  "rank": "species",
+  "about": "Dicksonia antarctica",
+  "on": [
+    "dicksonia-antarctica"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "part sun; can tolerate more sun in wetter soil",
+    "water": "resents drying out completely; avoid watering the crown in winter",
+    "winter": "below freezing: wrap the top of the trunk in several layers of fleece or burlap; add straw to protect the fern's top",
+    "temperature": "hardy in USDA zones 9-10, or 8 with winter protection",
+    "mix": "moist but well-drained, loose organic soil; great in containers",
+    "wrong": "strong prevailing winds damage fronds; plant in a protected area",
+    "tips": "trim only brown fronds, no closer than 6 inches to the trunk"
+  }
+}

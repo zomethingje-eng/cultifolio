@@ -1,0 +1,30 @@
+{
+  "id": "epipremnum-clemson",
+  "author": "Abigail Taylor and Cory Tanner",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/how-to-grow-pothos-indoors-epipremnum-spp-care-cultivars-and-common-problems/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "genus",
+  "about": "Epipremnum",
+  "on": [
+    "epipremnum-aureum",
+    "epipremnum-pinnatum",
+    "epipremnum-amplissimum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "All parts mildly toxic if ingested: keep out of the reach of children and pets",
+    "light": "Bright, indirect; tolerates lower, which may cost variegated kinds some color",
+    "water": "Thoroughly, then let the soil dry",
+    "temperature": "60 to 70 degrees F at night, 70 to 85 by day; away from vents",
+    "mix": "Airy, well-draining",
+    "feeding": "For yellow leaves from low fertility: every other month in spring and summer",
+    "sowing": "Stem cuttings with at least one node, in soil or water",
+    "tips": "A moss pole brings large leaves, and may be needed for holes in E. pinnatum's; most can be repotted every year or two"
+  }
+}

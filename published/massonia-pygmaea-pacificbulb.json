@@ -1,0 +1,21 @@
+{
+  "id": "massonia-pygmaea-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Massonia",
+  "licence": null,
+  "rank": "species",
+  "about": "Massonia pygmaea",
+  "on": [
+    "massonia-pygmaea"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun",
+    "water": "completely dry in summer dormancy",
+    "mix": "best in pots, in a sandy, free-draining mix"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "helleborus-orientalis-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/helleborus-orientalis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Helleborus orientalis",
+  "on": [
+    "helleborus-orientalis"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in semi-shade",
+    "water": "Water well until established, if planting in a drier period",
+    "mix": "Fertile, well-drained soil",
+    "feeding": "In spring, as new growth begins: a balanced fertiliser such as blood and bone",
+    "sowing": "Easily grown from seed; divide after flowering has finished",
+    "wrong": "Susceptible to aphids, rot and black leaf spot; planted too closely, growth is spindly and flowering poor",
+    "tips": "Plant after autumn rains, about 50 cm apart; remove old leaves in autumn"
+  }
+}

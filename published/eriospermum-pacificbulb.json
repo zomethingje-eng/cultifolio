@@ -1,0 +1,25 @@
+{
+  "id": "eriospermum-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Eriospermum",
+  "licence": null,
+  "rank": "genus",
+  "about": "Eriospermum",
+  "on": [
+    "eriospermum-capense",
+    "eriospermum-cooperi",
+    "eriospermum-ornithogaloides",
+    "eriospermum-paradoxum"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "depends on origin: E. cooperi is from summer rainfall; treat winter-rainfall species like other bulbs of winter-rainfall deserts",
+    "mix": "must be well drained",
+    "feeding": "sparing; seedlings light, monthly",
+    "sowing": "within a year or two; seedlings moist all through their first growing season, often flowering in 3 to 5 years"
+  }
+}

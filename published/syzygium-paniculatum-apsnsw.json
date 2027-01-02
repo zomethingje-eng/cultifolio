@@ -1,0 +1,26 @@
+{
+  "id": "syzygium-paniculatum-apsnsw",
+  "author": "Dan Clarke",
+  "source": "Australian Plants Society NSW",
+  "at": "the Australian Plants Society NSW",
+  "year": 2021,
+  "url": "https://resources.austplants.com.au/plant/syzygium-paniculatum/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Syzygium paniculatum",
+  "on": [
+    "syzygium-paniculatum"
+  ],
+  "for": "New South Wales, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun to part shade",
+    "water": "drought tolerant once established",
+    "mix": "well-drained soil with some enrichment",
+    "sowing": "seed or soft-wood cuttings",
+    "wrong": "has become weedy in some areas, and may establish in bushland where not local; psyllids can distort the leaves",
+    "tips": "prune for shape and denser foliage; needs some room, as planted trees can exceed 10 m by 5 m wide"
+  }
+}

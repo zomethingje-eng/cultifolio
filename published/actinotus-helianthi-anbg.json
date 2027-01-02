@@ -1,0 +1,26 @@
+{
+  "id": "actinotus-helianthi-anbg",
+  "author": "Sonia Purcell",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2002,
+  "url": "https://www.anbg.gov.au/gnp/interns-2002/actinotus-helianthi.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Actinotus helianthi",
+  "on": [
+    "actinotus-helianthi"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or part shade",
+    "water": "will not tolerate \"wet feet\"; a raised bed can help",
+    "winter": "tolerates mild frost once established",
+    "mix": "well-drained, moderately acid, pH 5-6",
+    "sowing": "best by fresh seed; firm cuttings have also succeeded",
+    "wrong": "shallow roots highly sensitive to damage, so mulch helps; may need protection from wind",
+    "tips": "plant in its final position, transplanting can be highly stressful; prune after flowering for bushiness and more flowers next year"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "pinus-strobus-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/pine/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pinus strobus",
+  "on": [
+    "pinus-strobus"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "mix": "Best in fertile, moist, well-drained; may yellow in high-pH soil",
+    "wrong": "Extremely intolerant of air pollutants and salts: not for cities or roadsides; blister rust and weevil very serious",
+    "tips": "Where it grows too fast to stay dense, prune one-half of the new growth tips in spring"
+  }
+}

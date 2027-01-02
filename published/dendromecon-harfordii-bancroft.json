@@ -1,0 +1,24 @@
+{
+  "id": "dendromecon-harfordii-bancroft",
+  "author": "Brian Kemble",
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2022,
+  "url": "https://www.ruthbancroftgarden.org/plants/dendromecon-harfordii/",
+  "licence": null,
+  "rank": "species",
+  "about": "Dendromecon harfordii",
+  "on": [
+    "dendromecon-harfordii"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sun",
+    "water": "some while young, to get it started; after the first few years very little, even in California's long dry summers",
+    "temperature": "can tolerate winter lows to at least 20 degrees F (-7 degrees C)",
+    "mix": "good drainage",
+    "tips": "not difficult to grow in a Mediterranean climate zone, such as California's"
+  }
+}

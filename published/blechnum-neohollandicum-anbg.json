@@ -1,0 +1,25 @@
+{
+  "id": "blechnum-neohollandicum-anbg",
+  "author": "Irwan Lovadi",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2006,
+  "url": "https://www.anbg.gov.au/gnp/interns-2006/doodia-aspera.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Doodia aspera",
+  "on": [
+    "blechnum-neohollandicum"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "best in shady conditions",
+    "water": "likes a good level of moisture; long periods of too much cause sweating problems",
+    "mix": "acidic, well-drained soil, high in organic matter",
+    "sowing": "simplest by division of offsets; spores on a sterilised medium, kept two to six weeks at 20 degrees C in indirect light",
+    "tips": "usually easy in gardens, containers and baskets; suitable as a ground cover"
+  }
+}

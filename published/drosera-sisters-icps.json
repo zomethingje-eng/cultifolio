@@ -1,0 +1,30 @@
+{
+  "id": "drosera-sisters-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/sisters",
+  "licence": null,
+  "covers": "Drosera adelae, D. prolifera and D. schizandra",
+  "part": true,
+  "rank": "genus",
+  "about": "Drosera",
+  "on": [
+    "drosera-adelae",
+    "drosera-prolifera",
+    "drosera-schizandra"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "D. schizandra: no direct sun",
+    "water": "D. prolifera and D. schizandra: pots sitting in water",
+    "temperature": "D. schizandra below 25 degrees C; D. prolifera likes warmth but does fine at cool house temperatures",
+    "mix": "D. prolifera long-fibered Sphagnum, D. schizandra live Sphagnum; D. adelae any mix",
+    "feeding": "Live small flies best; dried blood worms can burn leaves of D. prolifera and D. schizandra",
+    "sowing": "Easy from leaf cuttings, root cuttings and flower stalks",
+    "tips": "All need high humidity; D. adelae can become a weed in collections, sprouting in other pots"
+  }
+}

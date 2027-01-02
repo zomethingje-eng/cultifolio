@@ -1,0 +1,30 @@
+{
+  "id": "byblis-icps",
+  "author": "Brian Barnes",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/Byblis",
+  "licence": null,
+  "rank": "genus",
+  "about": "Byblis",
+  "on": [
+    "byblis-liniflora",
+    "byblis-filifolia",
+    "byblis-gigantea",
+    "byblis-aquatica",
+    "byblis-guehoi",
+    "byblis-rorida"
+  ],
+  "from": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "At least 8-10 hours of direct light, artificial or natural",
+    "water": "Preferably only pure reverse osmosis or distilled; B. liniflora wet at all times, other species drying slightly between waterings",
+    "temperature": "Best at 60 to 85 degrees F; can tolerate 38 to 100, not recommended",
+    "mix": "Half sand, half peat for most; B. liniflora 3/4 peat to 1/4 sand",
+    "sowing": "Seed on the surface after smoke or a 24-hour gibberellic acid soak; untreated, can take up to a year",
+    "tips": "Ideal humidity 50% to 80%"
+  }
+}

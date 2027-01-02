@@ -1,0 +1,25 @@
+{
+  "id": "davallia-trichomanoides-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/indoor-ferns/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "species",
+  "about": "Davallia trichomanoides",
+  "on": [
+    "davallia-trichomanoides"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "North-facing window",
+    "water": "Barely moist at all times",
+    "temperature": "65 to 85 degrees F by day, 50 to 65 by night",
+    "mix": "Porous, organic potting medium that drains quickly",
+    "tips": "Do not bury the creeping rhizomes; well suited to hanging baskets"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "eucalyptus-pauciflora-anbg",
+  "author": "Laura Maurice",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2003,
+  "url": "https://www.anbg.gov.au/gnp/interns-2003/eucalyptus-pauciflora.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus pauciflora",
+  "on": [
+    "eucalyptus-pauciflora"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "ingesting eucalyptus oil is highly poisonous",
+    "winter": "can withstand snow and ice; prospers in colder areas",
+    "mix": "prospers in well-drained soil",
+    "sowing": "easily from seed",
+    "wrong": "very slow growing; takes a while to establish, quicker after the first few years",
+    "tips": "one of the few eucalypts easily transplanted as large specimens; can be used for windbreaks and shade"
+  }
+}

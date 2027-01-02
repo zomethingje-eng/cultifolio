@@ -1,0 +1,30 @@
+{
+  "id": "vaccinium-clemson",
+  "author": "Robert F. Polomski and Greg Reighard",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2023,
+  "url": "https://hgic.clemson.edu/factsheet/blueberry/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "rabbiteye (V. virgatum) and southern highbush blueberries",
+  "part": true,
+  "rank": "genus",
+  "about": "Vaccinium",
+  "on": [
+    "vaccinium-virgatum",
+    "vaccinium-corymbosum",
+    "vaccinium-darrowii"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "On mounds or ridges, two to three times a week in summer and early fall dry spells",
+    "winter": "Needs enough hours below 45 degrees F to flower, varying by cultivar",
+    "mix": "Acid: pH 5.5 at most, above 5.0 on manganese-rich Piedmont soils; well-drained, loose, high in organic matter",
+    "feeding": "Easily damaged by excess; none immediately after planting",
+    "wrong": "V. virgatum needs at least two varieties for full fruit; birds often take the crop, so net",
+    "tips": "Remove all flower buds the first two years, for good root growth; mulch"
+  }
+}

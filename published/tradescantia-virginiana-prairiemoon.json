@@ -1,0 +1,25 @@
+{
+  "id": "tradescantia-virginiana-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/tradescantia-virginiana-virginia-spiderwort",
+  "licence": null,
+  "rank": "species",
+  "about": "Tradescantia virginiana",
+  "on": [
+    "tradescantia-virginiana"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers full to partial sun",
+    "water": "prefers medium-dry to dry soil",
+    "temperature": "USDA zones 3 to 9",
+    "mix": "best in fertile loamy soil, but tolerates some sandy and gravelly soil",
+    "sowing": "seed best planted outdoors in the fall; 120 days of cold, moist stratification is listed too, but may not work well",
+    "tips": "1 to 2 feet apart"
+  }
+}

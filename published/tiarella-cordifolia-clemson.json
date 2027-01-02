@@ -1,0 +1,29 @@
+{
+  "id": "tiarella-cordifolia-clemson",
+  "author": "Amy Dabbs and Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/foamflower/",
+  "licence": null,
+  "covers": "with T. wherryi and T. austrina, which the page counts as varieties of T. cordifolia",
+  "rank": "species",
+  "about": "Tiarella cordifolia",
+  "on": [
+    "tiarella-cordifolia",
+    "tiarella-wherryi",
+    "tiarella-austrina"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Moderate to full shade, with morning sun only",
+    "water": "Regularly in the growing season; once established, tolerates only brief drought",
+    "temperature": "Hardy in USDA zones 4 to 9",
+    "mix": "Moist, well-drained, high in organic matter, neutral to slightly acidic",
+    "feeding": "Seldom needed once established",
+    "sowing": "Divide clumps in late fall, or replant rooted runners, which T. wherryi lacks; seedlings may be slow-growing",
+    "wrong": "Root rot may become a problem in poorly drained clay; slugs and snails"
+  }
+}

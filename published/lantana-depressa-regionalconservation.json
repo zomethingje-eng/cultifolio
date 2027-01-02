@@ -1,0 +1,26 @@
+{
+  "id": "lantana-depressa-regionalconservation",
+  "author": null,
+  "source": "The Institute for Regional Conservation",
+  "at": "Natives For Your Neighborhood",
+  "year": null,
+  "url": "https://www.regionalconservation.org/beta/nfyn/plantdetail.asp?tx=Lantdepr",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Lantana depressa",
+  "on": [
+    "lantana-depressa"
+  ],
+  "for": "South Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "no supplemental water required once established; high drought tolerance",
+    "mix": "well-drained limestone soils, without humus; grows in nutrient poor soils",
+    "sowing": "Can be grown from seed; the seed may be genetically contaminated, by hybridization with the exotic Lantana camara",
+    "wrong": "salt wind may burn the leaves; does not tolerate flooding by salt or brackish water",
+    "tips": "groundcover in open, dry areas"
+  }
+}

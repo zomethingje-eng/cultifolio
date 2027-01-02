@@ -1,0 +1,25 @@
+{
+  "id": "spondias-dulcis-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Spondias_cytherea_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Spondias cytherea",
+  "on": [
+    "spondias-dulcis"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "demands light to produce well",
+    "water": "tolerates drought",
+    "temperature": "grown in Kenya's coastal areas, up to 600 m altitude; less hardy than mango",
+    "mix": "requires a free-draining soil",
+    "sowing": "cuttings and air layers root easily, and about 50 cm of mature stem can go straight in the field; fresh seed, grafting or budding",
+    "wrong": "brittle branches break easily, so sheltered places are best",
+    "tips": "plant 7-12 m apart; bears fruit within 4 years of planting"
+  }
+}

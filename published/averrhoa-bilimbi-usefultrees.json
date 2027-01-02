@@ -1,0 +1,22 @@
+{
+  "id": "averrhoa-bilimbi-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Averrhoa_bilimbi_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Averrhoa bilimbi",
+  "on": [
+    "averrhoa-bilimbi"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "prefers seasonal, humid climates that have a drier season, not actual drought; does not tolerate flooding",
+    "mix": "prefers acidic soils; tolerates rocky coral soils at the Kenya coast, but not salinity",
+    "sowing": "seed, with no treatment needed, sown as quickly as possible; air layering or grafting",
+    "tips": "plant 4-6 m apart; thin excess fruit in the early stages"
+  }
+}

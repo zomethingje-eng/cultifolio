@@ -1,0 +1,43 @@
+{
+  "id": "hippeastrum-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Hippeastrum",
+  "licence": null,
+  "rank": "genus",
+  "about": "Hippeastrum",
+  "on": [
+    "hippeastrum-aglaiae",
+    "hippeastrum-argentinum",
+    "hippeastrum-aulicum",
+    "hippeastrum-blossfeldiae",
+    "hippeastrum-calyptratum",
+    "hippeastrum-correiense",
+    "hippeastrum-cybister",
+    "hippeastrum-glaucescens",
+    "hippeastrum-intiflorum",
+    "hippeastrum-miniatum",
+    "hippeastrum-papilio",
+    "hippeastrum-petiolatum",
+    "hippeastrum-psittacinum",
+    "hippeastrum-puniceum",
+    "hippeastrum-reginae",
+    "hippeastrum-reticulatum",
+    "hippeastrum-santacatarina",
+    "hippeastrum-striatum",
+    "hippeastrum-vittatum",
+    "hippeastrum-yungacense"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "deciduous species dry in winter, evergreen species sparingly in the colder part of the year; all regularly from spring",
+    "winter": "some can come back after a light freeze",
+    "mix": "seedlings: 3 parts potting soil, 2 each of coarse sand, vermiculite and perlite",
+    "feeding": "tend to like it, especially in active growth",
+    "sowing": "as soon as possible, 0.5 to 1 cm deep and soaked from below, or floated; up in 2 to 4 weeks",
+    "wrong": "without a dry winter, deciduous species may not flower or may rot; red blotch, mosaic viruses"
+  }
+}

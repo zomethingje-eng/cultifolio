@@ -1,0 +1,31 @@
+{
+  "id": "drosera-indica-complex-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/Dindica",
+  "licence": null,
+  "covers": "the Drosera indica complex",
+  "part": true,
+  "rank": "genus",
+  "about": "Drosera",
+  "on": [
+    "drosera-indica",
+    "drosera-serpens",
+    "drosera-finlaysonii",
+    "drosera-hartmeyerorum"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Very warm and bright",
+    "water": "Depends on where the seed came from; D. finlaysoniana tends to prefer drier soil once a few cm tall",
+    "mix": "Mostly or even all sand; D. finlaysoniana does not do well in sopping wet peat mix",
+    "feeding": "Rehydrated dried blood worms, only on dewy leaves",
+    "sowing": "Seed on the surface, about 25 degrees C",
+    "wrong": "Annuals that tend to bloom themselves to death; D. finlaysoniana can die if too wet",
+    "tips": "Save enough seed each year to have the plants again"
+  }
+}

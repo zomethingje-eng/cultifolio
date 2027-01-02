@@ -1,0 +1,25 @@
+{
+  "id": "hoya-lithophytica-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/hoya-l-m/hoya-lithophytica/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya lithophytica",
+  "on": [
+    "hoya-lithophytica"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Natural sunlight helped turn it around",
+    "temperature": "Began to grow, slowly, in a warm grow tent",
+    "mix": "Potting mix with crushed seashells added",
+    "flowering": "Took three years of ups and downs",
+    "wrong": "Repeatedly lost to root rot, however carefully tended; given up in 2026",
+    "tips": "Hanging pot, as it only wants to grow straight down"
+  }
+}

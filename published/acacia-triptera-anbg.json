@@ -1,0 +1,25 @@
+{
+  "id": "acacia-triptera-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1973,
+  "url": "https://www.anbg.gov.au/gnp/gnp3/acacia-triptera.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia triptera",
+  "on": [
+    "acacia-triptera"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "dense and spreading in the open; likely upright and more open in shade",
+    "water": "essential until established; later, fairly dry to wet conditions tolerated in the Canberra garden",
+    "winter": "no frost damage recorded in Canberra; appears to need no protection",
+    "mix": "deep, light soil for a dense shrub; lighter growth in shallower soil",
+    "flowering": "in the Canberra garden, first at two years old; late October to mid-November",
+    "wrong": "may split at the centre with age, so some earlier trimming may be advisable; leaves end in a sharp spine"
+  }
+}

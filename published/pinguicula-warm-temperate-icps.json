@@ -1,0 +1,31 @@
+{
+  "id": "pinguicula-warm-temperate-icps",
+  "author": null,
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/WarmTempPinguicula",
+  "licence": null,
+  "covers": "warm temperate Pinguicula",
+  "part": true,
+  "rank": "genus",
+  "about": "Pinguicula",
+  "on": [
+    "pinguicula-lusitanica",
+    "pinguicula-pumila",
+    "pinguicula-lutea",
+    "pinguicula-planifolia",
+    "pinguicula-primuliflora",
+    "pinguicula-ionantha"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "winter": "Outside within their natural range, with protection in freezing weather; also do well in terrariums",
+    "mix": "Three parts peat, one part silica sand, one part perlite; may do as well or better in pure peat",
+    "sowing": "Seed above 15 degrees C, soil always damp; germinates in 2 to 4 weeks",
+    "wrong": "Short-lived, P. lusitanica an annual; the others tend to bloom themselves to death",
+    "tips": "Save seed: pollinate by hand, except P. lusitanica, which can become a weed in collections"
+  }
+}

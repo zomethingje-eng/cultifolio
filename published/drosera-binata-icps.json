@@ -1,0 +1,25 @@
+{
+  "id": "drosera-binata-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/Dbinata",
+  "licence": null,
+  "rank": "species",
+  "about": "Drosera binata",
+  "on": [
+    "drosera-binata"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "Pots in trays of water",
+    "winter": "Typical Tasmanian and New Zealand forms outside all year in USDA zones 9 and warmer; where soil could freeze, somewhere cool but protected",
+    "mix": "1:1 peat and sand; even better 1:2 in the top half of the pot",
+    "sowing": "Root or leaf cuttings, faster than seed; seed best at 20 to 25 degrees C",
+    "wrong": "All forms go dormant, dying back to the ground; most then appear dead",
+    "tips": "Better to grow the more temperate varieties outside"
+  }
+}

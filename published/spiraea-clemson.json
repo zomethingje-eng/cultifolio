@@ -1,0 +1,35 @@
+{
+  "id": "spiraea-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/spirea/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Spiraea",
+  "on": [
+    "spiraea-thunbergii",
+    "spiraea-trilobata",
+    "spiraea-cantoniensis",
+    "spiraea-prunifolia",
+    "spiraea-japonica",
+    "spiraea-media",
+    "spiraea-hypericifolia",
+    "spiraea-cana",
+    "spiraea-nipponica",
+    "spiraea-betulifolia"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun for best flowering; can tolerate partial shade",
+    "water": "Responds well to summer watering; drip irrigation is best",
+    "temperature": "S. thunbergii: USDA zones 4 to 8; S. cantoniensis and S. prunifolia: 5 to 8",
+    "mix": "Tolerant of many soils, except extremely wet",
+    "wrong": "S. japonica is considered invasive in the Southeast US: it and its cultivars are not recommended; bumalda spireas may be invasive too",
+    "tips": "Prune spring bloomers after flowering (S. betulifolia 'Tor' late winter), summer-blooming bumaldas in winter or early spring; transplant late fall, after leaf drop"
+  }
+}

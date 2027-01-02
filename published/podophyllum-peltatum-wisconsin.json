@@ -1,0 +1,24 @@
+{
+  "id": "podophyllum-peltatum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/mayapple-podophyllum-peltatum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Podophyllum peltatum",
+  "on": [
+    "podophyllum-peltatum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "All parts except the fruit are highly toxic if consumed; the seeds, and fruit not yet ripe, are not edible",
+    "light": "Partial or full shade",
+    "mix": "Prefers rich, moist, with abundant organic matter",
+    "sowing": "Divide when dormant, late summer, fall or very early spring; seed at once, 4-5 years to mature",
+    "wrong": "Goes dormant by mid-summer, leaving a large gap; does not like competition"
+  }
+}

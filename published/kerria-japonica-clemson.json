@@ -1,0 +1,26 @@
+{
+  "id": "kerria-japonica-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2021,
+  "url": "https://hgic.clemson.edu/factsheet/japanese-kerria/",
+  "licence": null,
+  "rank": "species",
+  "about": "Kerria japonica",
+  "on": [
+    "kerria-japonica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full to part shade; flowers best in partial shade",
+    "water": "Established plants are drought tolerant; use soaker hoses or drip, not wetting the foliage",
+    "mix": "Does not tolerate heavy, poorly drained soils: add compost",
+    "feeding": "Lightly in spring, slow-release",
+    "sowing": "Softwood cuttings between May and July; or dig suckers from around the shrub",
+    "wrong": "Twig and leaf blight may severely defoliate; prune out diseased stems in summer, discard fallen leaves in autumn",
+    "tips": "Prune soon after flowering; heavy pruning can rejuvenate old plants"
+  }
+}

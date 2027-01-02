@@ -1,0 +1,26 @@
+{
+  "id": "acacia-adunca-anbg",
+  "author": "R J Nipperess",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1979,
+  "url": "https://www.anbg.gov.au/gnp/gnp9/acacia-adunca.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia adunca",
+  "on": [
+    "acacia-adunca"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "ample, especially while young; signs in the Canberra garden that it will tolerate considerably less",
+    "mix": "good drainage",
+    "feeding": "nitrogen-based fertiliser while young, for quicker establishment",
+    "flowering": "in Canberra, end of July to early October",
+    "sowing": "seed in spring; boiling water poured over and left several hours, or scarified",
+    "tips": "regular pruning straight after flowering gives a large, spreading shrub; may also lengthen its life"
+  }
+}

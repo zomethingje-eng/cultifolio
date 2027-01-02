@@ -1,0 +1,24 @@
+{
+  "id": "leptosyne-gigantea-bancroft",
+  "author": "Brian Kemble",
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2024,
+  "url": "https://www.ruthbancroftgarden.org/plants/coreopsis-gigantea-leptosyne-gigantea/",
+  "licence": null,
+  "rank": "species",
+  "about": "Coreopsis gigantea",
+  "on": [
+    "leptosyne-gigantea"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "likes a sunny position",
+    "water": "no supplemental water needed in a winter-rainfall climate; avoid excessive moisture in summer",
+    "temperature": "not very much cold tolerance; brief dips to 25 degrees F (-4 degrees C) are not too much",
+    "mix": "good drainage is important",
+    "wrong": "inland, where winters are colder, can run the risk of freeze damage"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "neustanthus-phaseoloides-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/neustanthus_phaseoloides.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Neustanthus phaseoloides",
+  "on": [
+    "neustanthus-phaseoloides"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "moderately shade tolerant",
+    "water": "poor drought tolerance; survives 4-5 dry months, but with appreciable leaf loss",
+    "temperature": "best growth at 32 °C by day and 24 °C by night, minimum 12.5 °C; poor frost tolerance",
+    "mix": "well-drained, acid soils of medium to high fertility; not heavy clay",
+    "feeding": "requires phosphorus at establishment",
+    "sowing": "scarify seed for best germination, and sow 1-2 cm deep; can also be started from stolons",
+    "wrong": "considerable weed potential in the humid tropics, where it can climb and smother; slow for its first 6 months"
+  }
+}

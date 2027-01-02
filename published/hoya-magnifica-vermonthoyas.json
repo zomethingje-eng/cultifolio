@@ -1,0 +1,23 @@
+{
+  "id": "hoya-magnifica-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/hoya-l-m/hoya-magnifica/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya magnifica",
+  "on": [
+    "hoya-magnifica"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Plenty of moisture; do not let it dry out",
+    "flowering": "At about three years of age; can perhaps bloom in two",
+    "wrong": "Always a struggle: lost leaves all winter indoors, after thriving in an outdoor greenhouse in summer",
+    "tips": "Needs plenty of room, and does not want to be root-bound; can get quite large"
+  }
+}

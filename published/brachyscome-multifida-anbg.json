@@ -1,0 +1,26 @@
+{
+  "id": "brachyscome-multifida-anbg",
+  "author": "Alexandra Packer",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2002,
+  "url": "https://www.anbg.gov.au/gnp/interns-2002/brachyscome-multifida.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Brachyscome multifida",
+  "on": [
+    "brachyscome-multifida"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "best in full sun; can tolerate part shade",
+    "water": "not much extra; benefits from a light watering in drier months",
+    "winter": "can tolerate frosts, but leaves burn; regrows quickly, especially if unpruned in frosty months",
+    "mix": "heavy clays to light sandy loams",
+    "sowing": "layering most common; cuttings of firm new growth strike readily, seed germinates poorly",
+    "wrong": "powdery mildew can be a problem if leaves are consistently wet",
+    "tips": "remove spent flower heads to encourage more; prune late spring in cooler areas, later summer in more temperate areas"
+  }
+}

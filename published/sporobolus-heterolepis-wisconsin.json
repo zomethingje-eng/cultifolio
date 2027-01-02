@@ -1,0 +1,26 @@
+{
+  "id": "sporobolus-heterolepis-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/prairie-dropseed-sporobolus-heterolepis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Sporobolus heterolepis",
+  "on": [
+    "sporobolus-heterolepis"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "Tolerates drought and occasional periods of saturated soil",
+    "winter": "Hardiness zones 3 to 9",
+    "mix": "Most well-drained soils; prefers dry and rocky, does fine in heavy clay",
+    "sowing": "Seed indoors 10-12 weeks before last frost, about four years to bloom; or divide in spring",
+    "wrong": "Divisions can take a long time to establish; clumps are dense, difficult to divide",
+    "tips": "Remove old foliage in late winter or early spring"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "dierama-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Dierama",
+  "licence": null,
+  "rank": "genus",
+  "about": "Dierama",
+  "on": [
+    "dierama-dracomontanum",
+    "dierama-erectum",
+    "dierama-grandiflorum",
+    "dierama-luteoalbidum",
+    "dierama-pauciflorum",
+    "dierama-pendulum",
+    "dierama-pulcherrimum",
+    "dierama-reynoldsii",
+    "dierama-robustum",
+    "dierama-trichorhizum"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "seedlings don't like drying out in growth; an unidentified one in Northern California tolerates much winter rain, little in summer",
+    "mix": "in pots, some may bloom in 1 gallon (3 L), but most do much better in open ground, with room to spread",
+    "feeding": "seedlings: occasional, dilute",
+    "sowing": "generally in early spring, thinly covered in a well-drained mix; some high-altitude species may need cold first",
+    "wrong": "one clump stopped flowering, perhaps too shady or too crowded",
+    "tips": "seedlings need a deep pot for their thick roots"
+  }
+}

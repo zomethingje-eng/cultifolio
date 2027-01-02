@@ -1,0 +1,25 @@
+{
+  "id": "androcalva-fraseri-anbg",
+  "author": "Mark Lodder",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1980,
+  "url": "https://www.anbg.gov.au/gnp/gnp10/commersonia-fraseri.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Commersonia fraseri",
+  "on": [
+    "androcalva-fraseri"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "appeared more vigorous in a moist position in the Canberra garden",
+    "winter": "appeared frost tolerant in Canberra",
+    "flowering": "most in spring and summer in the Canberra garden",
+    "sowing": "cuttings taken in winter struck reasonably well in seven or eight weeks",
+    "wrong": "suckers freely; some minor damage by leaf-eating larvae",
+    "tips": "regular pruning advised for a more compact habit; 4-5 m high at 6 years in the Canberra garden"
+  }
+}

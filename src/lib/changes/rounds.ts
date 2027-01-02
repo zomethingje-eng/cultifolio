@@ -117,6 +117,20 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 469,
+    date: '2027-01-02',
+    reader: 'Another 1,557 published guides, from 23 new sources, and a line where a guide to a related plant warns of poison.',
+    lines: [
+      "The new guides are 259 from Clemson University, 255 from Australia's national botanic gardens, 213 from the University of Wisconsin, 117 from the Pacific Bulb Society, 115 from Ontario's rock gardeners, and 598 from 20 others.",
+      'Where no guide on a page warns of poison, and one to its genus or to another plant of it does, the page says so and links to it.',
+      'Some pages now list growing guides on other sites under "More growing guides elsewhere". They are links only.',
+      'A guide written for plants on land says "Soil" where others say "Mix and pot".',
+      'Every box that asks for a town takes a postal code. "Native where you live" takes a town or a postal code too, and a space of yours can be placed by one.',
+      '"Native plants in flower" is no longer in the menu; a region\'s page leads to it. The Houseplants page is taken down: it listed only the plants whose Wikipedia summary uses the word.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 468,
     date: '2027-01-02',
     reader: 'Another 1,735 published guides, from sources the site already uses, and a guide that warns of poison comes first.',

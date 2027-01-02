@@ -1,0 +1,26 @@
+{
+  "id": "eruca-sativa-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/arugula/",
+  "licence": null,
+  "rank": "species",
+  "about": "Eruca sativa",
+  "on": [
+    "eruca-sativa"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; light shade may help slow bolting in the hottest weeks",
+    "winter": "Can be grown in containers, on a bright windowsill",
+    "temperature": "Cool-season annual; tolerates frost, can go in several weeks before the last spring frost",
+    "mix": "Fertile, well-drained",
+    "sowing": "Shallowly, once soil can be worked, then every 2 to 3 weeks until fall",
+    "wrong": "Flea beetles, when numerous, can devour small plants; can be somewhat weedy, reseeding readily if allowed to mature",
+    "tips": "Thin to 3 to 6 inches apart, or leave denser for cut-and-come-again"
+  }
+}

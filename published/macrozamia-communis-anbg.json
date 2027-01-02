@@ -1,0 +1,27 @@
+{
+  "id": "macrozamia-communis-anbg",
+  "author": "Steven Varga",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2011,
+  "url": "https://www.anbg.gov.au/gnp/interns-2011/macrozamia-communis.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Macrozamia communis",
+  "on": [
+    "macrozamia-communis"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "does well under partial shade; adapts to full sun if watered adequately",
+    "water": "adequate all year in full sun",
+    "winter": "known to survive -8 degrees C; suited to temperate and subtropical regions",
+    "mix": "well-drained soils; with enough water and fertilizer, sizable in a relatively short time",
+    "sowing": "seed in shade, in a well-drained potting mix, regularly watered 6 to 24 months until germination",
+    "wrong": "mealybugs the only major insect pest; scale may occasionally infest the crown",
+    "tips": "for large pots or the ground; large specimens transplant readily"
+  }
+}

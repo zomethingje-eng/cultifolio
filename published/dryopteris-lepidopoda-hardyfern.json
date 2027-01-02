@@ -1,0 +1,23 @@
+{
+  "id": "dryopteris-lepidopoda-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/dryopteris-lepidopoda/",
+  "licence": null,
+  "rank": "species",
+  "about": "Dryopteris lepidopoda",
+  "on": [
+    "dryopteris-lepidopoda"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "morning sun to dappled shade",
+    "temperature": "hardy in USDA zones 5-9",
+    "mix": "average soil",
+    "tips": "suits containers; new fronds come up in succession for most of the summer"
+  }
+}

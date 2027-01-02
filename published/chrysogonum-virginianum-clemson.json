@@ -1,0 +1,26 @@
+{
+  "id": "chrysogonum-virginianum-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/green-gold/",
+  "licence": null,
+  "rank": "species",
+  "about": "Chrysogonum virginianum",
+  "on": [
+    "chrysogonum-virginianum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Partly shaded",
+    "water": "Extra in summer drought, or if exposed to afternoon sun",
+    "mix": "Well-drained, pH 6.0 to 6.5; amend heavy clay with leaf compost or composted pine bark",
+    "feeding": "Slow-release, organic, mixed in at planting",
+    "sowing": "Move rooted stolons or seedlings in fall, divide crowns in late spring; or seed at 70 to 75 degrees F",
+    "wrong": "Root rot may occur with poor drainage, or heavy mulch and excessive water",
+    "tips": "2 inches of mulch; 8 inches apart for slower spreaders, up to 18 for rapid ones"
+  }
+}

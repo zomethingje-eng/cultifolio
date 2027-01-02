@@ -1,0 +1,24 @@
+{
+  "id": "fritillaria-fritillariagroup",
+  "author": "Kath Dryden",
+  "source": "The Fritillaria Group",
+  "at": "the Fritillaria Group",
+  "year": 2000,
+  "url": "https://www.fritillaria.org.uk/cultivation-of-fritillaria.html",
+  "licence": null,
+  "rank": "genus",
+  "about": "Fritillaria",
+  "on": [
+    "fritillaria-camschatcensis"
+  ],
+  "from": "the United Kingdom",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "while dormant: a little for European and Mediterranean plants in very hot weather; those from Central Asia are left to dry",
+    "mix": "John Innes no. 3, quartzite grit, moss peat, coarse Perlite, 1:1:1:0.5; extra humus for woodland plants if desired",
+    "feeding": "one or two feeds of high-potash liquid as the leaves begin to yellow",
+    "sowing": "seed: thinly, under fine grit, in a shaded spot; potted on after two years, undisturbed",
+    "tips": "in pots: most seem to grow better fairly crowded, on sharp sand; F. camschatcensis in relatively wide pots"
+  }
+}

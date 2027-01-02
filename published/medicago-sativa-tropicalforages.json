@@ -1,0 +1,26 @@
+{
+  "id": "medicago-sativa-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/medicago_sativa.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Medicago sativa",
+  "on": [
+    "medicago-sativa"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "can cause bloat in grazing animals, hungry ones more at risk",
+    "light": "high light for maximum growth; young seedlings do not tolerate shading",
+    "water": "relatively drought tolerant; intolerant of even short flooding or waterlogging",
+    "temperature": "best growth at 15-25 °C by day; frost can damage winter active cultivars",
+    "mix": "deep, well-drained soil, neutral to slightly alkaline",
+    "feeding": "medium to high fertility; nodules should supply its nitrogen if inoculation is effective",
+    "sowing": "a fine, firm, weed-free seedbed; autumn and early winter best in the subtropics and upland tropics",
+    "wrong": "in warm climates, many pests and diseases, Phytophthora root rot among the most serious"
+  }
+}

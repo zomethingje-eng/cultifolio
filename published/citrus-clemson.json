@@ -1,0 +1,32 @@
+{
+  "id": "citrus-clemson",
+  "author": "Zack Snipes and Juan Carlos Melgar",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/in-ground-citrus-production/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "citrus in the ground on the coast; oranges, grapefruit and satsumas are filed by Kew under Citrus × aurantium",
+  "rank": "genus",
+  "about": "Citrus",
+  "on": [
+    "citrus-japonica",
+    "citrus-reticulata",
+    "citrus-cavaleriei",
+    "citrus-limon",
+    "citrus-aurantium"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "Several times a week while establishing; never completely dry",
+    "winter": "Mound soil over the graft union, November to March; blankets can save young trees, feeding after July risks winter damage",
+    "temperature": "At 16.5 degrees F in a trial, Meyer lemons and grapefruit died, satsumas and some mandarins lived; kumquats extremely cold-hardy",
+    "mix": "Well-drained, pH 6.0 to 6.5",
+    "wrong": "In 2024, not to be taken out of Charleston, Beaufort or Colleton counties: Citrus Greening Quarantine",
+    "tips": "South-facing walls may help; after a freeze, fell no tree before late summer"
+  }
+}

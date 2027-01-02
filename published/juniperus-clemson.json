@@ -1,0 +1,33 @@
+{
+  "id": "juniperus-clemson",
+  "author": "Marjan Kluepfel",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/juniper/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "large shrubs and trees",
+  "part": true,
+  "rank": "genus",
+  "about": "Juniperus",
+  "on": [
+    "juniperus-virginiana",
+    "juniperus-chinensis",
+    "juniperus-sabina",
+    "juniperus-scopulorum",
+    "juniperus-pfitzeriana"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "Regularly until established, then minimal",
+    "temperature": "Most species suit USDA zones 3 to 9, depending on cultivar",
+    "mix": "Well-drained; adapted to poor soils of the Southeast",
+    "feeding": "Minimal once established",
+    "wrong": "Crowding keeps foliage wet, which can contribute to fungal infections; J. scopulorum cultivars are intolerant of high humidity",
+    "tips": "Space for the full width, 6 to 20 feet, to reduce or avoid pruning"
+  }
+}

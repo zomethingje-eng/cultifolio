@@ -1,0 +1,28 @@
+{
+  "id": "euphorbia-pulcherrima-clemson",
+  "author": "Robert F. Polomski and Nancy Doubrava",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/poinsettia/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "species",
+  "about": "Euphorbia pulcherrima",
+  "on": [
+    "euphorbia-pulcherrima"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Not considered toxic, but eating foliage may upset the stomach; milky sap can irritate skin and eyes",
+    "light": "At least 6 hours of bright, indirect light daily; direct sun may fade bracts",
+    "water": "When the surface feels dry; never completely dry or in standing water",
+    "temperature": "In flower, at most 70 degrees F by day; below 50, leaves can drop",
+    "mix": "Repot early June, with much organic matter",
+    "feeding": "Every two to three weeks, spring to fall; never in bloom",
+    "flowering": "To rebloom, 8 to 10 weeks from early October: total darkness 14 hours nightly, bright sun by day",
+    "tips": "Cut back to about 8 inches when bracts fade"
+  }
+}

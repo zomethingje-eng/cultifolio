@@ -1,0 +1,37 @@
+{
+  "id": "drosera-subtropical-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/SubtropicalDrosera",
+  "licence": null,
+  "covers": "subtropical Drosera",
+  "part": true,
+  "rank": "genus",
+  "about": "Drosera",
+  "on": [
+    "drosera-aliciae",
+    "drosera-dielsiana",
+    "drosera-natalensis",
+    "drosera-latifolia",
+    "drosera-venusta",
+    "drosera-slackii",
+    "drosera-trinervia",
+    "drosera-madagascariensis",
+    "drosera-admirabilis",
+    "drosera-nidiformis"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "More than a window sill gives",
+    "temperature": "Generally 10 to 35 degrees C; D. venusta best cool, D. madagascariensis very warm",
+    "mix": "Most: pure Sphagnum moss, or peat and sand with 30% to 100% peat; no added fertilizer",
+    "feeding": "Once large enough, rehydrated dried blood worms on dewy leaves; no fertilizer of any kind in the soil",
+    "sowing": "Seed on the surface, 20 to 25 degrees C for most; stem, root or leaf cuttings are easy",
+    "wrong": "Fungus gnat larvae eat seedlings",
+    "tips": "Tend to prefer more humidity than houses have"
+  }
+}

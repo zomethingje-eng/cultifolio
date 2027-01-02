@@ -1,0 +1,29 @@
+{
+  "id": "rosa-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 1999,
+  "url": "https://hgic.clemson.edu/factsheet/growing-roses/",
+  "licence": null,
+  "covers": "garden roses, most of them hybrids",
+  "part": true,
+  "rank": "genus",
+  "about": "Rosa",
+  "on": [
+    "rosa-laevigata",
+    "rosa-rugosa"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Six to eight hours of direct sun at least, morning especially; albas take open shade, hybrid musks filtered",
+    "water": "Lots, deeply, off the leaves; less in cold weather, never completely dry",
+    "winter": "No fertilizer the six weeks before first frost; add mulch",
+    "mix": "Loose, well-drained, much organic matter",
+    "feeding": "At leaf-out and after each flush, half as much June to August",
+    "wrong": "Most susceptible to many pests, diseases; R. rugosa, disease-free, best in the state's cooler part",
+    "tips": "Bare-root late fall, late winter or early spring, graft union just above soil"
+  }
+}

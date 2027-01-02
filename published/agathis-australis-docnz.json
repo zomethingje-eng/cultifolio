@@ -1,0 +1,23 @@
+{
+  "id": "agathis-australis-docnz",
+  "author": null,
+  "source": "Department of Conservation (NZ)",
+  "at": "the Department of Conservation",
+  "year": null,
+  "url": "https://www.doc.govt.nz/get-involved/conservation-activities/collect-seeds-and-propagate-native-trees-and-shrubs/",
+  "licence": "CC BY 4.0",
+  "rank": "species",
+  "about": "Agathis australis",
+  "on": [
+    "agathis-australis"
+  ],
+  "for": "New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "even well established trees particularly vulnerable to drought",
+    "sowing": "press fresh seed into firm seed raising mix, cover lightly; usually germinates within a month",
+    "tips": "collect whole mature cones in autumn [New Zealand], and store until they open"
+  },
+  "covers": "growing from seed"
+}

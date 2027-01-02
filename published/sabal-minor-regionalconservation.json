@@ -1,0 +1,26 @@
+{
+  "id": "sabal-minor-regionalconservation",
+  "author": null,
+  "source": "The Institute for Regional Conservation",
+  "at": "Natives For Your Neighborhood",
+  "year": null,
+  "url": "https://www.regionalconservation.org/beta/nfyn/plantdetail.asp?tx=Sabamino",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Sabal minor",
+  "on": [
+    "sabal-minor"
+  ],
+  "for": "South Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Light shade to full sun",
+    "water": "moist to wet soils required; intolerant of long periods of drought",
+    "mix": "rich organic soils required for optimal growth",
+    "sowing": "Can be grown from seed, with the coating removed",
+    "wrong": "does not tolerate long-term flooding by salt or brackish water",
+    "tips": "growth very slow; an understory palm"
+  }
+}

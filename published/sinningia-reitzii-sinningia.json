@@ -1,0 +1,24 @@
+{
+  "id": "sinningia-reitzii-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4rtzMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia reitzii",
+  "on": [
+    "sinningia-reitzii"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Leaf backs turn dark red in low light; in brighter light they are green or tinged red",
+    "water": "Prefers moderate soil moisture (the site's page on drought)",
+    "winter": "Stems persist, even in winter",
+    "temperature": "Tubers survived 28 degrees F (-2 C) but not 26 degrees F (-3 C) in the grower's yard",
+    "flowering": "Late summer through late autumn"
+  }
+}

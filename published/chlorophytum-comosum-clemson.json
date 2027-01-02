@@ -1,0 +1,28 @@
+{
+  "id": "chlorophytum-comosum-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/spider-plant/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "grown indoors",
+  "rank": "species",
+  "about": "Chlorophytum comosum",
+  "on": [
+    "chlorophytum-comosum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright, indirect; can tolerate some direct sun, but midday light may scorch leaves",
+    "water": "Checked daily; dry out briefly between waterings",
+    "temperature": "Ideal: 65 to 75 degrees F by day, 50 to 55 at night; off drafty windows in winter",
+    "mix": "General-purpose potting soil",
+    "feeding": "During active growth; not for four to six months after repotting",
+    "sowing": "Plantlets at any time of year, detached once rooted",
+    "wrong": "Tips burn from too much fertilizer or salty water; low humidity or very dry soil may also brown them"
+  }
+}

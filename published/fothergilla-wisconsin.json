@@ -1,0 +1,27 @@
+{
+  "id": "fothergilla-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/fothergilla/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Fothergilla",
+  "on": [
+    "fothergilla-gardenii",
+    "fothergilla-latifolia"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to light shade; in hotter climates may do better with some later afternoon shade",
+    "water": "F. gardenii best in moist soil; F. latifolia more adaptable",
+    "winter": "Hardy typically from zone 4a or 5a, depending on the type",
+    "mix": "Fertile, well-drained, slightly acidic",
+    "feeding": "Acid fertilizer in spring for faster growth; none extra in fertile soils",
+    "sowing": "Softwood cuttings, late spring through mid-summer; seeds difficult to germinate",
+    "tips": "Light pruning only, immediately after flowering; F. gardenii spreads if suckers are not removed"
+  }
+}

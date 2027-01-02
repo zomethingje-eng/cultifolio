@@ -1,0 +1,26 @@
+{
+  "id": "hakea-propinqua-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1975,
+  "url": "https://www.anbg.gov.au/gnp/gnp5/hak-prop.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Hakea propinqua",
+  "on": [
+    "hakea-propinqua"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "tall coastal form quite dense in full sun, tends to be less dense and less rounded in shade",
+    "water": "will survive dry periods, though these are better avoided",
+    "mix": "most soil types",
+    "flowering": "winter into early spring, peak around July and August in Canberra",
+    "sowing": "seed",
+    "wrong": "long wetness on poorly drained soil in warmer weather may lead to attack by root fungi",
+    "tips": "tall coastal form an excellent background screen in an open, sunny position; almost 4 m high in the Canberra garden"
+  }
+}

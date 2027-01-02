@@ -1,0 +1,24 @@
+{
+  "id": "quercus-alba-clemson",
+  "author": "Debbie Shaughnessy, Robert F. Polomski and Jhessye Moore-Thomas",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/oak/",
+  "licence": null,
+  "rank": "species",
+  "about": "Quercus alba",
+  "on": [
+    "quercus-alba"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sun or partial shade",
+    "water": "Prefers moist; tolerates occasionally wet soil and moderate drought",
+    "mix": "Prefers acidic, well-drained, but adaptable; may yellow in high-pH soil",
+    "wrong": "Trunk flares at the base: not near driveways, sidewalks or patios; old trees are susceptible to construction disturbance",
+    "tips": "Transplant only when small, best in spring; prune in winter or early spring"
+  }
+}

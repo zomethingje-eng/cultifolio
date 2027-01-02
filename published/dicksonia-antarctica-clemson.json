@@ -1,0 +1,25 @@
+{
+  "id": "dicksonia-antarctica-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/indoor-ferns/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "species",
+  "about": "Dicksonia antarctica",
+  "on": [
+    "dicksonia-antarctica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Filtered, bright",
+    "water": "Constantly moist, with high humidity",
+    "temperature": "65 degrees F by day",
+    "mix": "Porous, organic potting medium that drains quickly",
+    "wrong": "Challenging to grow well"
+  }
+}

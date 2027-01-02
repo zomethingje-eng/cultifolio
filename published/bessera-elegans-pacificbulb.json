@@ -1,0 +1,21 @@
+{
+  "id": "bessera-elegans-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Bessera",
+  "licence": null,
+  "rank": "species",
+  "about": "Bessera elegans",
+  "on": [
+    "bessera-elegans"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "dry while dormant in winter, as cold and moisture together rot it",
+    "temperature": "needs warmth to start into growth, so is late in spring in cool climates",
+    "tips": "can be temperamental, but well worth it"
+  }
+}

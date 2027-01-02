@@ -1,0 +1,26 @@
+{
+  "id": "scaevola-aemula-anbg",
+  "author": "Ngaire Nunn",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2002,
+  "url": "https://www.anbg.gov.au/gnp/interns-2002/scaevola-aemula.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Scaevola aemula",
+  "on": [
+    "scaevola-aemula"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "good sunny position",
+    "winter": "frost sensitive; does not do well in colder areas",
+    "mix": "well-drained sandy soil",
+    "flowering": "spring to the end of summer, varying with the length and temperatures of the summer",
+    "sowing": "seed sown fresh, or semi-ripe cuttings in sand, kept warm",
+    "tips": "recommended for pots as well as garden beds, and for coastal gardens; lower forms have potential as ground cover"
+  }
+}

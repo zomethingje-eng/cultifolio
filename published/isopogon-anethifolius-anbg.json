@@ -1,0 +1,26 @@
+{
+  "id": "isopogon-anethifolius-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1978,
+  "url": "https://www.anbg.gov.au/gnp/gnp8/iso-anet.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Isopogon anethifolius",
+  "on": [
+    "isopogon-anethifolius"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "best in dappled sunlight during summer",
+    "water": "regular and deep, at well-spaced intervals, especially while becoming established",
+    "winter": "hardy in Canberra",
+    "mix": "soil which drains freely",
+    "feeding": "complete fertiliser each spring",
+    "sowing": "usually from seed",
+    "tips": "shoot tips may be pinched out in the early years, for a well-branched shrub; can be an effective screen"
+  }
+}

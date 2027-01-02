@@ -1,0 +1,26 @@
+{
+  "id": "desmodium-incanum-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/desmodium_incanum.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Desmodium incanum",
+  "on": [
+    "desmodium-incanum"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "moderate shade tolerance",
+    "water": "1,500-3,000 mm of rain a year, persisting at 1,000 mm; can tolerate short-term flooding",
+    "temperature": "best at 30 °C by day and 25 °C by night; survived -13 °C in a Louisiana winter",
+    "mix": "best in fertile, neutral to alkaline soils",
+    "feeding": "usually grown without fertilizer on moderately fertile soils; responds to phosphorus",
+    "sowing": "sow about 5 mm deep; scarifying may be necessary",
+    "wrong": "considered a weed in coffee plantations in South America; pod pieces stick to animal hair and clothing"
+  }
+}

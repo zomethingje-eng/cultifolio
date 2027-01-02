@@ -48,7 +48,7 @@ test('r415b 3: Enter: the one place, the rows of several, none', async ({ page }
   await page.goto('/region'); await ready(page);
   const q = page.locator('#where-q');
   await q.fill('zzzzz');
-  await expect(page.locator('#where .status')).toHaveText('No exact match yet. Press Go for names spelt nearly so, or try the country.');
+  await expect(page.locator('#where .status')).toHaveText('No state or country of that name. Press Go to look for a town.');
   await q.fill('Georgia');
   await expect(page.locator('#where-rows li')).toHaveCount(2);
   await q.press('Enter');

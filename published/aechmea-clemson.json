@@ -1,0 +1,28 @@
+{
+  "id": "aechmea-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/bromeliads/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "genus",
+  "about": "Aechmea",
+  "on": [
+    "aechmea-fasciata",
+    "aechmea-fendleri",
+    "aechmea-chantinii"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright",
+    "water": "Cup kept filled; potting mix dry between waterings",
+    "temperature": "Very warm; humid air, by frequent misting, as most houses are too dry",
+    "mix": "Porous, letting water drain off quickly; never soggy",
+    "feeding": "Lightly, in the summer months",
+    "tips": "Nearly all do well mounted, if started young"
+  }
+}

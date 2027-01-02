@@ -1,0 +1,25 @@
+{
+  "id": "phalaenopsis-oscov",
+  "author": "Bill Mather",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2000,
+  "url": "https://oscov.asn.au/articles/how-to-grow-phalaenopsis-orchids-indoors-by-bill-mather/",
+  "licence": null,
+  "covers": "Growing indoors",
+  "rank": "genus",
+  "about": "Phalaenopsis",
+  "on": [],
+  "from": "Victoria, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Half light, as behind a lace curtain; good air movement",
+    "water": "Daily, early, so leaves dry by nightfall; pots stand on, not in, a tray of wet gravel",
+    "temperature": "Ideally 18-28 degrees C; nights of 12 do no harm if days are warmer",
+    "mix": "Open pine bark, 10-18 mm; repot about every three years",
+    "feeding": "Low concentration, every week or two",
+    "flowering": "On a thriving plant, an old spike cut above a node flowers again about 90 days later",
+    "wrong": "Water left in the crown may rot it in cool conditions"
+  }
+}

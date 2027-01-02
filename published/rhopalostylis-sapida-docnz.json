@@ -1,0 +1,23 @@
+{
+  "id": "rhopalostylis-sapida-docnz",
+  "author": null,
+  "source": "Department of Conservation (NZ)",
+  "at": "the Department of Conservation",
+  "year": null,
+  "url": "https://www.doc.govt.nz/get-involved/conservation-activities/collect-seeds-and-propagate-native-trees-and-shrubs/",
+  "licence": "CC BY 4.0",
+  "rank": "species",
+  "about": "Rhopalostylis sapida",
+  "on": [
+    "rhopalostylis-sapida"
+  ],
+  "for": "New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers damp shady spots; will do well in exposed sites, particularly along the coast",
+    "sowing": "press whole fruit, red or dull buff, into seed raising mix, cover lightly, water well; keep in a warm shady position",
+    "tips": "prick out into individual containers as soon as germinated"
+  },
+  "covers": "growing from seed"
+}

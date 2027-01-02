@@ -1,0 +1,27 @@
+{
+  "id": "roridula-icps",
+  "author": "Matt Opel",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/Roridula",
+  "licence": null,
+  "rank": "genus",
+  "about": "Roridula",
+  "on": [
+    "roridula-dentata",
+    "roridula-gorgonias"
+  ],
+  "from": "Storrs, Connecticut",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun for at least half the day",
+    "water": "Evenly moist, never waterlogged, never in trays; pure, low-mineral water",
+    "mix": "Two parts sphagnum peat to one part perlite; relatively large containers",
+    "feeding": "Needs extra nutrition without its assassin bugs; very dilute fertilizer on the leaves, tested on a side branch first",
+    "sowing": "Early autumn, barely covered, smoke helping; sprouts in several weeks to several months",
+    "wrong": "Stagnant, saturated air or insufficient light is deadly; plants may suddenly die",
+    "tips": "Only for experienced growers, not for terrariums; ideally warm days, cool nights"
+  }
+}

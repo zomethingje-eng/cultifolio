@@ -1,0 +1,26 @@
+{
+  "id": "grevillea-rosmarinifolia-apsnsw",
+  "author": "Jeff Howes and Dan Clarke",
+  "source": "Australian Plants Society NSW",
+  "at": "the Australian Plants Society NSW",
+  "year": 2021,
+  "url": "https://resources.austplants.com.au/plant/grevillea-rosmarinifolia/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Grevillea rosmarinifolia",
+  "on": [
+    "grevillea-rosmarinifolia"
+  ],
+  "for": "New South Wales, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "full sun to partial shade",
+    "temperature": "hardy in temperate climates",
+    "mix": "well drained soils",
+    "wrong": "subsp. rosmarinifolia an environmental weed in South Australia, the ACT and parts of Victoria; plant with caution near native bushland",
+    "tips": "prune regularly, or it becomes leggy; replace leggy plants, with some soil improvement"
+  }
+}

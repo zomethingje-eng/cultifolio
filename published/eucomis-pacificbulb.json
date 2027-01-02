@@ -1,0 +1,32 @@
+{
+  "id": "eucomis-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Eucomis",
+  "licence": null,
+  "rank": "genus",
+  "about": "Eucomis",
+  "on": [
+    "eucomis-autumnalis",
+    "eucomis-bicolor",
+    "eucomis-comosa",
+    "eucomis-grimshawii",
+    "eucomis-humilis",
+    "eucomis-montana",
+    "eucomis-pallidiflora",
+    "eucomis-regia",
+    "eucomis-schijffii",
+    "eucomis-vandermerwei",
+    "eucomis-zambesiaca"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "best in shade",
+    "water": "regular in growth, above all for plants in sun, or their leaves go limp",
+    "winter": "have proved frost hardy, especially planted deep or under snow while dormant",
+    "sowing": "leaf cuttings, not misted, best early in the season"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "lantana-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2014,
+  "url": "https://hgic.clemson.edu/factsheet/lantana/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Lantana",
+  "on": [
+    "lantana-camara",
+    "lantana-montevidensis",
+    "lantana-trifolia"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "The fruit, borne by some cultivars, can be poisonous, especially if eaten in quantity",
+    "light": "Full sun; susceptible to powdery mildew in shade",
+    "water": "In bloom, weekly if under an inch of rain falls, not overhead; drought tolerant once established",
+    "winter": "Mostly annual in South Carolina; L. montevidensis is generally hardy on the coast",
+    "mix": "Tolerates all soil types, if well drained and slightly acid",
+    "feeding": "Light, in spring; excess may reduce flowering",
+    "wrong": "Root rot, if poorly drained or watered too often",
+    "tips": "Plant at least 2 weeks after frost danger; shear tips lightly in summer for repeat bloom, no hard pruning in fall"
+  }
+}

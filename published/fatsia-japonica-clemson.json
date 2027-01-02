@@ -1,0 +1,26 @@
+{
+  "id": "fatsia-japonica-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2021,
+  "url": "https://hgic.clemson.edu/factsheet/fatsia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Fatsia japonica",
+  "on": [
+    "fatsia-japonica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Shade or dappled shade; grows well in deep shade",
+    "water": "Prefers moist; will tolerate moderate drought",
+    "temperature": "All of South Carolina except mountain areas that occasionally drop below 10 degrees F",
+    "mix": "Well-drained, acidic, rich in organic matter; tolerates sandy or heavy clay",
+    "sowing": "Fresh seed, flesh removed, bottom heat 80 degrees F; cuttings mid to late summer",
+    "wrong": "Too much wind or full sun injures leaves; fall flowers draw stinging insects: may need siting away from anyone allergic",
+    "tips": "Late winter: cut back all stems several feet, for dense growth"
+  }
+}

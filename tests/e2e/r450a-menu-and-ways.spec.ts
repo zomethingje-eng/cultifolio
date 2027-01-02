@@ -64,7 +64,7 @@ for (const [w, h] of [[390, 844], [1280, 800]] as const)
     await expect(list.first()).toBeVisible();
     expect(await top(page, '#front-proof'), 'nothing under it moved').toBe(before);
     const hrefs = await list.evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-    for (const x of ['/browse', '/browse#map', '/houseplants', '/group', '/genus', '/family', '/region', '/views', '/compare', '/random']) expect(hrefs).toContain(x);
+    for (const x of ['/browse', '/browse#map', '/group', '/genus', '/family', '/region', '/views', '/compare', '/random']) expect(hrefs).toContain(x);
     // Each is on top where it is drawn, and a finger's height.
     for (const b of await list.evaluateAll((as) => as.map((a) => { a.scrollIntoView({ block: 'center' }); const r = a.getBoundingClientRect(); return { own: a.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2)), h: r.height }; }))) { expect(b.own).toBe(true); expect(b.h).toBeGreaterThanOrEqual(44); }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);

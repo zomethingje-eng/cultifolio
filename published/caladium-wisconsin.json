@@ -1,0 +1,27 @@
+{
+  "id": "caladium-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/caladiums/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Caladium",
+  "on": [
+    "caladium-bicolor"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "All parts are poisonous if enough is ingested; handling can cause skin irritation in sensitive individuals",
+    "light": "Older cultivars partial shade, newer sun-tolerant ones part to full sun, especially in cooler areas; houseplants bright, indirect",
+    "water": "Evenly moist, not wet, in growth; houseplants, none from dieback until regrowth",
+    "winter": "Summer bulb or houseplant; lift before soil drops below 55 degrees F, dry a week, store at 55-60",
+    "temperature": "Soil at least 70 degrees F; cold soil promotes rot",
+    "mix": "Fertile, well-drained; containers if soil is heavy",
+    "feeding": "Regularly in growth, low-nitrogen or balanced",
+    "sowing": "Divide in spring; in the Midwest, indoors 4 to 6 weeks before last frost"
+  }
+}

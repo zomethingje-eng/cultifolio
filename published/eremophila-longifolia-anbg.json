@@ -1,0 +1,27 @@
+{
+  "id": "eremophila-longifolia-anbg",
+  "author": "Alicia Brown",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2010,
+  "url": "https://www.anbg.gov.au/gnp/interns-2010/eremophila-longifolia.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Eremophila longifolia",
+  "on": [
+    "eremophila-longifolia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers an open sunny position with no shade",
+    "water": "none required once established; too much makes it susceptible to disease, root rot and frost damage",
+    "winter": "tolerates moderate frost",
+    "mix": "well-draining soil, not heavy clay",
+    "sowing": "best from root suckers, treated as cuttings; for an urban garden, best grafted onto Myoporum",
+    "wrong": "root suckers can form a thicket, or need removing; grafting eliminates them",
+    "tips": "in southern Australia, plant at the end of March with some low-phosphorus fertiliser; responds to heavy pruning"
+  }
+}

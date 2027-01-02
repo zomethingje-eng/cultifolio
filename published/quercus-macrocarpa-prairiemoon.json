@@ -1,0 +1,25 @@
+{
+  "id": "quercus-macrocarpa-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/quercus-macrocarpa-bur-oak",
+  "licence": null,
+  "rank": "species",
+  "about": "Quercus macrocarpa",
+  "on": [
+    "quercus-macrocarpa"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "thrives in full or partial sun",
+    "water": "medium to dry soil; young plants withstand flooding less well than mature trees",
+    "temperature": "USDA zones 3 to 8",
+    "mix": "tolerant of most soils, acidic and alkaline to some degree",
+    "sowing": "plant fresh seed, or keep it moist and refrigerated until planting",
+    "tips": "prune in the dormant season, to avoid introducing oak wilt; protect young trees from deer with tubing or caging"
+  }
+}

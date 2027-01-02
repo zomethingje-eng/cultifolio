@@ -1,0 +1,31 @@
+{
+  "id": "aeonium-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/aeonium/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Aeonium",
+  "on": [
+    "aeonium-arboreum",
+    "aeonium-tabuliforme",
+    "aeonium-smithii",
+    "aeonium-canariense",
+    "aeonium-decorum",
+    "aeonium-undulatum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Direct sun, acclimated gradually outdoors; A. tabuliforme needs protection from hot sun",
+    "water": "Deeply in the growing season, drying thoroughly between; in winter just enough to prevent shriveling",
+    "winter": "Indoors before nights fall below 40 degrees F; keep cool, 50 degrees F",
+    "mix": "Porous, very well-drained, such as cactus mix",
+    "sowing": "Cuttings spring through summer, hardened off three days or more; unbranched species, such as A. tabuliforme, only from seed",
+    "wrong": "Rosettes die after blooming; only branching species then continue to grow",
+    "tips": "Repot when pot bound, as new growth begins"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "helleborus-clemson",
+  "author": "Ginger Elizabeth Long",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/hellebore/",
+  "licence": null,
+  "covers": "with Lenten roses and other garden hybrids",
+  "rank": "genus",
+  "about": "Helleborus",
+  "on": [
+    "helleborus-niger",
+    "helleborus-foetidus",
+    "helleborus-argutifolius"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "All parts of the plants contain toxins",
+    "light": "Winter sun, summer shade, as under deciduous trees; H. argutifolius tolerates more sun",
+    "water": "Drought tolerant once established; water in long dry periods",
+    "mix": "Enriched with organic matter, never wet; clayey, loamy or sandy",
+    "feeding": "Seldom needed",
+    "sowing": "Fresh seed, uncovered, outdoors over winter; Lenten roses can be divided, H. foetidus and H. argutifolius should not",
+    "wrong": "Black spot is common: remove infected parts; black death is a deadly virus, found in upstate South Carolina",
+    "tips": "Remove old leaves as new ones emerge, on H. foetidus and H. argutifolius after flowering"
+  }
+}

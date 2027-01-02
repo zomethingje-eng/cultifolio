@@ -1,0 +1,26 @@
+{
+  "id": "taxodium-distichum-clemson",
+  "author": "Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/bald-cypress/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Taxodium distichum",
+  "on": [
+    "taxodium-distichum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Better growth in full sun",
+    "water": "Moist for better growth; tolerates poorly drained and dry soils",
+    "winter": "USDA zones 5 to 11; var. mexicanum best in 8b to 11",
+    "mix": "Grows better in moist, well-drained soil; tolerates compacted soil",
+    "wrong": "In wet or heavily irrigated ground, root 'knees' may hinder mowing; mites can trouble it in dry, unirrigated summers",
+    "tips": "At least 15 feet from pavement or buildings; prune only dead wood and unwanted lower branches"
+  }
+}

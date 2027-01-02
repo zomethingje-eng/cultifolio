@@ -1,0 +1,24 @@
+{
+  "id": "sinningia-richii-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4ricMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia richii",
+  "on": [
+    "sinningia-richii"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Does better if soil does not dry out; dry soil seems to promote mildew (the site's page on drought)",
+    "winter": "Dormant plants sprouted at once, months later, or never",
+    "temperature": "Not expected to be cold-tolerant",
+    "flowering": "Late summer, autumn",
+    "wrong": "Mildew, which killed or severely damaged plants; washing leaves with soap and warm water helped, but does not prevent its return"
+  }
+}

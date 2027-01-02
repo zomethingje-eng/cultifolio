@@ -1,0 +1,22 @@
+{
+  "id": "arisarum-proboscideum-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Arisarum",
+  "licence": null,
+  "rank": "species",
+  "about": "Arisarum proboscideum",
+  "on": [
+    "arisarum-proboscideum"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "grows well in semi-shade",
+    "mix": "humus-rich soil",
+    "flowering": "spring",
+    "tips": "grows in winter"
+  }
+}

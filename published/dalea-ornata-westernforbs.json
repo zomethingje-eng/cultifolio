@@ -1,0 +1,26 @@
+{
+  "id": "dalea-ornata-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2019,
+  "url": "https://westernforbs.org/species/blue-mountain-prairie-clover-dalea-ornata/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Dalea ornata",
+  "on": [
+    "dalea-ornata"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "requires little to no water",
+    "mix": "Rock or xeriscape gardens; in trials, fewer seedlings came up the more clay the soil held",
+    "feeding": "does well without fertilizer",
+    "sowing": "hard seed: only 11 to 22% germinates unless scarified, for example by rubbing between sandpaper",
+    "wrong": "In one Oregon study almost no seed sown in October came up; scarified seed sown in April did best",
+    "tips": "If it grows floppy after a few years, can be cut to the crown when the season ends; does not spread aggressively"
+  }
+}

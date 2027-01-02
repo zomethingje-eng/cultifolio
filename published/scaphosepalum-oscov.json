@@ -1,0 +1,27 @@
+{
+  "id": "scaphosepalum-oscov",
+  "author": "Rex Johnson",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2003,
+  "url": "https://oscov.asn.au/articles/five-favourite-cool-growing-species-by-rex-johnson/",
+  "licence": null,
+  "covers": "Scaphosepalum swertiifolium and S. gibberosum",
+  "part": true,
+  "rank": "genus",
+  "about": "Scaphosepalum",
+  "on": [
+    "scaphosepalum-swertiifolium",
+    "scaphosepalum-gibberosum"
+  ],
+  "for": "a glasshouse in Tasmania, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Moss kept nicely moist",
+    "temperature": "Usually a winter minimum of 8-10 degrees C",
+    "mix": "Sphagnum moss, in pots",
+    "flowering": "One flower after another on the same stem, over many months",
+    "wrong": "Moss can become too soggy; if completely dry, can be difficult to re-wet unless submerged and soaked"
+  }
+}

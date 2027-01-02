@@ -1,0 +1,28 @@
+{
+  "id": "tigridia-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Tigridia",
+  "licence": null,
+  "rank": "genus",
+  "about": "Tigridia",
+  "on": [
+    "tigridia-augusta",
+    "tigridia-chiapensis",
+    "tigridia-durangensis",
+    "tigridia-meleagris",
+    "tigridia-multiflora",
+    "tigridia-orthantha",
+    "tigridia-pavonia",
+    "tigridia-vanhouttei"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "many survive best if kept out of rain in winter; in growth from spring, generally dying back in autumn",
+    "sowing": "fairly easy from seed: usually up in 20 to 40 days indoors, flowers mostly in the third year",
+    "tips": "many are easy in pots"
+  }
+}

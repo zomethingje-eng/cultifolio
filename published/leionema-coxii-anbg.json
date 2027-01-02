@@ -1,0 +1,24 @@
+{
+  "id": "leionema-coxii-anbg",
+  "author": "Julia Rymer",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1983,
+  "url": "https://www.anbg.gov.au/gnp/gnp12/phebalium-coxii.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Leionema coxii",
+  "on": [
+    "leionema-coxii"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "some shade",
+    "mix": "good drainage; mulched, to ensure a cool root run",
+    "sowing": "semi-hardwood cuttings, best in December or January [Australia], usually strike within two or three months; seed unsatisfactory, with complex dormancy",
+    "wrong": "generally free from pests and diseases",
+    "tips": "once established, fast growing and hardy"
+  }
+}

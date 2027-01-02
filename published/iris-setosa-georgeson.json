@@ -1,0 +1,25 @@
+{
+  "id": "iris-setosa-georgeson",
+  "author": "Patricia S. Holloway",
+  "source": "Georgeson Botanical Garden",
+  "at": "Georgeson Botanical Garden",
+  "year": 2011,
+  "url": "https://www.uaf.edu/afes/places/gbg/research/files/pdfs/2011.-Holloway.-Note-36pdf-ocr.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Iris setosa",
+  "on": [
+    "iris-setosa"
+  ],
+  "from": "Fairbanks, Alaska",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "water well at sowing; never let chilled seed dry out",
+    "mix": "for chilled seed: a sterile, peat-based potting mix",
+    "flowering": "most seedlings bloom in 2 years",
+    "sowing": "bury seed in autumn, or after 5 months moist at 40 degrees F; autumn sowings may take until the second year",
+    "wrong": "seed frozen during its chill cannot break dormancy; seed left on the surface may not germinate for a few years",
+    "tips": "divide in spring or late summer, the only reliable way to keep a flower colour"
+  }
+}

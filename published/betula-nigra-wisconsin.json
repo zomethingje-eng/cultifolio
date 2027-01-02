@@ -1,0 +1,27 @@
+{
+  "id": "betula-nigra-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/river-birch-betula-nigra/",
+  "licence": null,
+  "rank": "species",
+  "about": "Betula nigra",
+  "on": [
+    "betula-nigra"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Male catkins produce abundant pollen, can be a significant cause of seasonal allergies in spring",
+    "light": "Full sun",
+    "water": "Uses a lot; leaves may fall through summer without sufficient water",
+    "winter": "Hardiness zones 4a to 9b",
+    "mix": "Good for low spots and wet soils; iron chlorosis may be a problem on alkaline soils",
+    "wrong": "Can be a bit weedy in the landscape; branches can be damaged in ice storms",
+    "tips": "Best pruned in late summer or fall, bleeds profusely in spring; for larger properties"
+  },
+  "harm": "other"
+}

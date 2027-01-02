@@ -1,0 +1,25 @@
+{
+  "id": "hesperocyparis-lusitanica-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Cupressus_lusitanica_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Cupressus lusitanica",
+  "on": [
+    "hesperocyparis-lusitanica"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "grows best with fair rainfall",
+    "temperature": "grows best above 1,500 m altitude",
+    "mix": "grows best with good soil; growth is moderate on poorer sites",
+    "sowing": "cones, taken as they start to brown, dried in the sun until open; seed sown in a seedbed, up in 10-20 days",
+    "wrong": "invasive in parts of Malawi; severely attacked by cypress aphid in Kenya, so planting not recommended until a solution is found (as of 2005)",
+    "tips": "prune and thin where good timber is the aim; does not coppice"
+  }
+}

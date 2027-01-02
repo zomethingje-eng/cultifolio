@@ -1,0 +1,23 @@
+{
+  "id": "asplenium-scolopendrium-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/asplenium-scolopendrium/",
+  "licence": null,
+  "rank": "species",
+  "about": "Asplenium scolopendrium",
+  "on": [
+    "asplenium-scolopendrium"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers part shade; tolerates deep shade, and sun",
+    "temperature": "hardy in USDA zones 4-9",
+    "mix": "very good drainage; limestone-loving, so work in concrete rubble, limestone chips or crushed blackboard chalk",
+    "tips": "suits containers"
+  }
+}

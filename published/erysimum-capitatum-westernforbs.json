@@ -1,0 +1,26 @@
+{
+  "id": "erysimum-capitatum-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2024,
+  "url": "https://westernforbs.org/species/sanddune-wallflower-erysimum-capitatum/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Erysimum capitatum",
+  "on": [
+    "erysimum-capitatum"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sunny spots; one seed seller says part shade or full sun",
+    "water": "drought tolerant",
+    "temperature": "USDA zones 3 to 9",
+    "mix": "well-drained soil",
+    "sowing": "easily grown from seed; can be sown outdoors from fall to early spring",
+    "tips": "removing the top of the first bolting stem stimulates more flowering"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "sinningia-warmingii-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4warMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia warmingii",
+  "on": [
+    "sinningia-warmingii"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Likes direct sunlight if given sufficient water",
+    "water": "Abundant is best; in pots, tends to wilt as soon as the soil dries out a little",
+    "winter": "Stems usually deciduous",
+    "temperature": "Survived 30 degrees F (-1 C) in the grower's yard",
+    "flowering": "Summer to autumn, the more water the more flowers; thirteen months from seed to bloom",
+    "wrong": "In pots, leaves burn when the weather is hot"
+  }
+}

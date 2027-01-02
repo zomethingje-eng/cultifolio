@@ -1,0 +1,22 @@
+{
+  "id": "quercus-acuta-clemson",
+  "author": "Debbie Shaughnessy, Robert F. Polomski and Jhessye Moore-Thomas",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/oak/",
+  "licence": null,
+  "rank": "species",
+  "about": "Quercus acuta",
+  "on": [
+    "quercus-acuta"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers sun to partial shade",
+    "winter": "Best adapted to the Coastal Plain; will survive in protected areas up through the Piedmont",
+    "mix": "Moist, rich, acidic, well-drained"
+  }
+}

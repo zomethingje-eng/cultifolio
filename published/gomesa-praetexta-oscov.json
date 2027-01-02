@@ -1,0 +1,24 @@
+{
+  "id": "gomesa-praetexta-oscov",
+  "author": "Brian Milligan",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2003,
+  "url": "https://oscov.asn.au/articles/some-less-common-species-for-the-shade-house-by-brian-milligan/",
+  "licence": null,
+  "rank": "species",
+  "about": "Oncidium enderianum",
+  "on": [
+    "gomesa-praetexta"
+  ],
+  "for": "a sheltered shade house in Melbourne, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Only in active growth, when roots have active tips; regular once new growth begins",
+    "winter": "No water after flowering until green root tips appear in spring; may be misted if bulbs or foliage begin to shrivel",
+    "mix": "Seems best in a hanging basket of coarse pine bark, so roots never stay wet for long",
+    "feeding": "Regular once new growth begins: helps good flowering",
+    "wrong": "Caterpillars can destroy a flower spike in a night; aphids usually come as buds develop, in early autumn"
+  }
+}

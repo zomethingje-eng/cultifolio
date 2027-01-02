@@ -1,0 +1,28 @@
+{
+  "id": "guzmania-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/bromeliads/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "genus",
+  "about": "Guzmania",
+  "on": [
+    "guzmania-lingulata",
+    "guzmania-zahnii"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Moderate",
+    "water": "Tank kept filled, soil dry between waterings; fresh water flushed through periodically",
+    "temperature": "Stable and warm; air constantly moist, with good movement",
+    "mix": "Porous, letting water drain off quickly; never soggy",
+    "feeding": "Half strength or less, in the summer months",
+    "wrong": "More sensitive than many bromeliads; root rot if soil is kept wet",
+    "tips": "In containers or on trees; G. lingulata and G. zahnii are easy to grow"
+  }
+}

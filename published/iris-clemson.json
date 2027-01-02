@@ -1,0 +1,33 @@
+{
+  "id": "iris-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 1999,
+  "url": "https://hgic.clemson.edu/factsheet/iris/",
+  "licence": null,
+  "covers": "with I. albicans, filed by Kew under I. florentina",
+  "rank": "genus",
+  "about": "Iris",
+  "on": [
+    "iris-cristata",
+    "iris-florentina",
+    "iris-germanica",
+    "iris-pallida",
+    "iris-ensata",
+    "iris-pseudacorus",
+    "iris-versicolor"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, at least 6 to 8 hours, for most; I. cristata light shade",
+    "water": "I. ensata needs moist summers; I. pseudacorus likes 3 to 6 inches' water",
+    "mix": "Very well-drained for most; bearded slightly alkaline, many beardless more acid",
+    "feeding": "Bearded kinds sparingly, beardless regularly, I. ensata heavily; none touching rhizomes",
+    "sowing": "Divide after three to five years, when crowded",
+    "wrong": "Poor flowering: excess shade or fertilizer, deep planting, crowding",
+    "tips": "Plant bearded six weeks after bloom through September, October near coast; rhizome barely covered, I. cristata at ground level"
+  }
+}

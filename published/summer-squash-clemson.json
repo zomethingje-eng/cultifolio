@@ -1,0 +1,28 @@
+{
+  "id": "summer-squash-clemson",
+  "author": "Robert F. Polomski, David Bradshaw and Debbie Shaughnessy",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2023,
+  "url": "https://hgic.clemson.edu/factsheet/summer-squash/",
+  "licence": null,
+  "covers": "yellow, zucchini and scallop squash",
+  "crop": "summer squash",
+  "rank": "species",
+  "about": "Cucurbita pepo",
+  "on": [
+    "cucurbita-pepo"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "Uniform, 6 inches into soil, critical at fruit set and development; in the morning",
+    "temperature": "Best at averages of 65 to 75 degrees F; plant after frost, soil at 60 degrees F",
+    "mix": "pH 6.0 to 6.5, with organic matter; mulch 2 to 3 inches",
+    "feeding": "Not too much nitrogen: excess vine, less fruit",
+    "sowing": "½ inch deep, 4 to 6 inches apart, thinned to 12 to 15; rows 3 feet apart",
+    "wrong": "Blossom-end rot, from lack of calcium; poor pollination, misshapen fruit or none"
+  }
+}

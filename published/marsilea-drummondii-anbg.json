@@ -1,0 +1,27 @@
+{
+  "id": "marsilea-drummondii-anbg",
+  "author": "Naomi Brydon",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2004,
+  "url": "https://www.anbg.gov.au/gnp/interns-2004/marsilea-drummondii.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Marsilea drummondii",
+  "on": [
+    "marsilea-drummondii"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "parts contain high levels of thiaminase, an enzyme that induces vitamin B1 deficiency in humans and livestock; preparation essential for safe consumption",
+    "light": "full sun to semi-shade",
+    "water": "an aquatic fern for the garden pond; prefers slow-moving or still water",
+    "winter": "withstands Canberra frosts",
+    "mix": "loam, in a pot, mulched with gravel so fewer nutrients leach into the pond",
+    "sowing": "division, slicing through the root ball with a knife or secateurs",
+    "wrong": "aphids, hosed off with a strong spray of water, to protect pond life",
+    "tips": "vigorous, but no competitor to water lilies and other water plants"
+  }
+}

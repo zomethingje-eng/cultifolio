@@ -1,0 +1,23 @@
+{
+  "id": "dryopteris-goldieana-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/dryopteris-goldiana/",
+  "licence": null,
+  "rank": "species",
+  "about": "Dryopteris goldiana",
+  "on": [
+    "dryopteris-goldieana"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers dappled shade",
+    "water": "prefers moist soils",
+    "temperature": "hardy in USDA zones 3-8",
+    "tips": "a slow colonizer"
+  }
+}

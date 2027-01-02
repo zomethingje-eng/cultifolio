@@ -1,0 +1,30 @@
+{
+  "id": "nepenthes-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/Nepenthes",
+  "licence": null,
+  "covers": "mostly raising lowland and hybrid Nepenthes from seed",
+  "rank": "genus",
+  "about": "Nepenthes",
+  "on": [
+    "nepenthes-ventricosa",
+    "nepenthes-rafflesiana",
+    "nepenthes-truncata",
+    "nepenthes-maxima"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Kinds with thick waxy leaves: a window with some direct sun",
+    "temperature": "For seed, about 26 to 32 degrees C",
+    "mix": "For seed: chopped live Sphagnum or coir, very damp but not wet",
+    "feeding": "When large enough, a piece of dried blood worm in one or two pitchers at first",
+    "sowing": "Sow immediately, on the surface, in a plastic bag; up in 4 weeks to almost a year",
+    "wrong": "Seed is vulnerable to freezing; mold can be a problem",
+    "tips": "Beginners: start with tissue culture plants or stem cuttings, not seed"
+  }
+}

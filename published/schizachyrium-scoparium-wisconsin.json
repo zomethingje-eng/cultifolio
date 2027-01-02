@@ -1,0 +1,26 @@
+{
+  "id": "schizachyrium-scoparium-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/little-bluestem-schizachyrium-scoparium/",
+  "licence": null,
+  "rank": "species",
+  "about": "Schizachyrium scoparium",
+  "on": [
+    "schizachyrium-scoparium"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "Drought-resistant once established; watering promotes flopping",
+    "winter": "Hardy throughout Wisconsin; grasses planted in fall may not establish well enough to survive",
+    "mix": "Grows well on poor, dry sites; not recommended for heavy clay, though it will grow",
+    "feeding": "Not heavily; avoid on richer soils",
+    "sowing": "Seed as early in spring as possible, no pretreatment; or divide in spring, not needed very often",
+    "tips": "Cut old leaves back to 2-4 inches in late winter or early spring"
+  }
+}

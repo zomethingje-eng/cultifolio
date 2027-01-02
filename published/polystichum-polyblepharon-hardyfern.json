@@ -1,0 +1,22 @@
+{
+  "id": "polystichum-polyblepharon-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/polystichum-polyblepharum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Polystichum polyblepharum",
+  "on": [
+    "polystichum-polyblepharon"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full to part shade",
+    "water": "consistently moist soil",
+    "temperature": "hardy in USDA zones 6-9"
+  }
+}

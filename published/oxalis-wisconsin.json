@@ -1,0 +1,31 @@
+{
+  "id": "oxalis-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": null,
+  "url": "https://hort.extension.wisc.edu/articles/shamrocks-oxalis-spp/",
+  "licence": null,
+  "covers": "\"shamrocks\" sold as houseplants",
+  "part": true,
+  "rank": "genus",
+  "about": "Oxalis",
+  "on": [
+    "oxalis-acetosella",
+    "oxalis-tetraphylla",
+    "oxalis-purpurea",
+    "oxalis-triangularis"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright, sunny window",
+    "water": "Barely moist, not wet; stop when leaves start to die back",
+    "winter": "Not hardy in our area [Wisconsin]; can go outside after frost danger, inside again in fall",
+    "temperature": "Cool, especially in bloom: at most 75 degrees F by day, 15-25 cooler at night",
+    "mix": "Well-drained, soilless; bulbs just under the surface",
+    "feeding": "Monthly, only in active growth",
+    "tips": "After decline, usually in summer: cool, dark rest of 2-3 months, purple-leaf types about one; divide the small bulbs while dormant"
+  }
+}

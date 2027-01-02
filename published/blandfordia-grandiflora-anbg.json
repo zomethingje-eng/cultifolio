@@ -1,0 +1,27 @@
+{
+  "id": "blandfordia-grandiflora-anbg",
+  "author": "Martina Taylor",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2015,
+  "url": "https://www.anbg.gov.au/gnp/interns-2015/blandfordia-grandiflora.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Blandfordia grandiflora",
+  "on": [
+    "blandfordia-grandiflora"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "light shade to full sun",
+    "water": "regular if dry, even once established",
+    "winter": "slightly frost tolerant",
+    "mix": "best in moist, sandy, free-draining soil; tends to do better with small amounts of fertiliser",
+    "sowing": "seed germinates in about 3 weeks, usually about three years to flower; divisions usually flower earlier",
+    "wrong": "can often be smothered by other plants in garden beds; root fungal diseases, though not common",
+    "tips": "usually establishes better in pots than in garden beds; can be planted densely in pots"
+  }
+}

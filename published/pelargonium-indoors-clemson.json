@@ -1,0 +1,28 @@
+{
+  "id": "pelargonium-indoors-clemson",
+  "author": "Nancy Doubrava and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 1999,
+  "url": "https://hgic.clemson.edu/factsheet/growing-geraniums-indoors/",
+  "licence": null,
+  "covers": "geraniums grown indoors, most of them garden hybrids",
+  "part": true,
+  "rank": "genus",
+  "about": "Pelargonium",
+  "on": [
+    "pelargonium-peltatum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright, to keep flowering: south or west windowsills, or a lamp 12 inches above, 16 hours daily",
+    "water": "Until some drains, once somewhat dry 4 to 6 inches deep",
+    "winter": "Before frost, pot, cut to 6 inches, in a sunny window; or fall cuttings",
+    "temperature": "Ideal: 65 to 70 degrees F by day, around 55 at night",
+    "mix": "Such as equal parts loam, peat and coarse sand or perlite",
+    "feeding": "Twice a month, March through October; less in low light",
+    "wrong": "Overwatering and high humidity may cause corky spots on leaves"
+  }
+}

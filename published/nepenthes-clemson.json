@@ -1,0 +1,35 @@
+{
+  "id": "nepenthes-clemson",
+  "author": "Jackie Jordan",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/tropical-pitcher-plants-nepenthes-spp-indoor-care-growing-tips-plant-guide/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "grown indoors",
+  "rank": "genus",
+  "about": "Nepenthes",
+  "on": [
+    "nepenthes-alata",
+    "nepenthes-maxima",
+    "nepenthes-ventricosa",
+    "nepenthes-veitchii",
+    "nepenthes-ampullaria",
+    "nepenthes-khasiana",
+    "nepenthes-rafflesiana",
+    "nepenthes-hookeriana"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Most like bright, diffused; can tolerate a few hours' direct early or late sun",
+    "water": "Never dry; rainwater or distilled when possible",
+    "temperature": "Lowland species 70 to 95 degrees F, highland 70 to 80, nights 50 to 60; N. alata 54 to 95, many hybrids more tolerant",
+    "mix": "60% sphagnum moss, 20% perlite, 20% orchid bark",
+    "feeding": "Insects, or diluted organic fertilizer twice monthly in growing season",
+    "wrong": "No pitchers: usually low light, low humidity",
+    "tips": "Humidity above 60%, N. veitchii lower; repot every 2 to 3 years, roots disturbed little"
+  }
+}

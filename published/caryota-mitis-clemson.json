@@ -1,0 +1,27 @@
+{
+  "id": "caryota-mitis-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/indoor-palms/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "species",
+  "about": "Caryota mitis",
+  "on": [
+    "caryota-mitis"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright, indirect sun",
+    "water": "Moist at all times, never standing in water",
+    "temperature": "At least 60 degrees F; ideally 75 to 85 by day, 65 to 70 at night",
+    "mix": "Porous, with plenty of organic matter",
+    "feeding": "Two to three times a year, spring and summer",
+    "wrong": "Prone to spider mites",
+    "tips": "May need repotting only every two to three years, in spring or early summer"
+  }
+}

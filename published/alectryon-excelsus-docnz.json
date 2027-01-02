@@ -1,0 +1,22 @@
+{
+  "id": "alectryon-excelsus-docnz",
+  "author": null,
+  "source": "Department of Conservation (NZ)",
+  "at": "the Department of Conservation",
+  "year": null,
+  "url": "https://www.doc.govt.nz/get-involved/conservation-activities/collect-seeds-and-propagate-native-trees-and-shrubs/",
+  "licence": "CC BY 4.0",
+  "rank": "species",
+  "about": "Alectryon excelsus",
+  "on": [
+    "alectryon-excelsus"
+  ],
+  "for": "New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "sowing": "soak capsules to free the black seed; sow as soon as collected, under about 5 mm of seed raising mix",
+    "wrong": "seedlings frost tender when young"
+  },
+  "covers": "growing from seed"
+}

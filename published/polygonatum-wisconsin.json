@@ -1,0 +1,32 @@
+{
+  "id": "polygonatum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/solomons-seal-polygonatum-spp/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Polygonatum",
+  "on": [
+    "polygonatum-biflorum",
+    "polygonatum-cryptanthum",
+    "polygonatum-falcatum",
+    "polygonatum-humile",
+    "polygonatum-latifolium",
+    "polygonatum-multiflorum",
+    "polygonatum-odoratum",
+    "polygonatum-pubescens"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Partial to full shade; morning or dappled sun, not afternoon",
+    "water": "Prefers moist, but very drought tolerant once established",
+    "winter": "P. biflorum and P. pubescens hardy to zone 3a; P. cryptanthum, P. humile and P. latifolium only to 5a",
+    "mix": "Organic, moist, well-drained; adapts even to dry shade near tree roots",
+    "sowing": "Easiest by division, spring or fall; seed slow, fall-sown outdoors usually up the second spring",
+    "tips": "Rhizomes horizontal, a few inches deep; leave fallen tree leaves as mulch"
+  }
+}

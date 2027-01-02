@@ -1,0 +1,22 @@
+{
+  "id": "pinus-glabra-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/pine/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pinus glabra",
+  "on": [
+    "pinus-glabra"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "mix": "Prefers fertile, moist, acid; will tolerate heavy clay",
+    "wrong": "Casts heavy shade: very difficult to grow grass beneath",
+    "tips": "Grows relatively fast, 50 to 90 feet tall, with very low branches"
+  }
+}

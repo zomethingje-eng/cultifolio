@@ -1,0 +1,26 @@
+{
+  "id": "scutellaria-incana-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/scutellaria-incana-hoary-skullcap",
+  "licence": null,
+  "rank": "species",
+  "about": "Scutellaria incana",
+  "on": [
+    "scutellaria-incana"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers partial sun",
+    "water": "prefers medium soil moisture; can withstand dry conditions well",
+    "temperature": "USDA zones 5 to 8",
+    "mix": "tolerates loam, clay-loam and rocky material",
+    "sowing": "sow after 60 days of cold, moist stratification",
+    "wrong": "spreads by seed and rhizomes; can form tightly packed colonies",
+    "tips": "1 to 2 feet apart"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "ocimum-basilicum-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2019,
+  "url": "https://hgic.clemson.edu/factsheet/basil/",
+  "licence": null,
+  "rank": "species",
+  "about": "Ocimum basilicum",
+  "on": [
+    "ocimum-basilicum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun; grows reasonably well with six hours a day",
+    "water": "Relatively constant moisture, at the base, without wetting leaves",
+    "temperature": "Plant out when days are consistently in the 70s and nights above 50 degrees F",
+    "mix": "Rich, well-drained, pH 6.0 to 6.5",
+    "sowing": "Indoors four to six weeks ahead, ¼ inch deep, at 70 degrees F",
+    "wrong": "Fusarium wilt and downy mildew: plant resistant cultivars, rotate the site; over-fertilizing reduces flavor",
+    "tips": "2 feet apart; pinch tips to encourage branching, flower buds for the most flavorful leaves"
+  }
+}

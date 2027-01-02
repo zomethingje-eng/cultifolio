@@ -1,0 +1,23 @@
+{
+  "id": "adiantum-venustum-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/adiantum-venustum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Adiantum venustum",
+  "on": [
+    "adiantum-venustum"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers part shade",
+    "water": "surprisingly drought tolerant once established",
+    "temperature": "hardy in USDA zones 5-9",
+    "tips": "for ground cover"
+  }
+}

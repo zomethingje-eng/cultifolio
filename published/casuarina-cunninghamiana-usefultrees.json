@@ -1,0 +1,24 @@
+{
+  "id": "casuarina-cunninghamiana-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Casuarina_cunninghamiana_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Casuarina cunninghamiana",
+  "on": [
+    "casuarina-cunninghamiana"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "casuarinas adapt to relatively dry conditions",
+    "temperature": "can grow in warm subhumid to warm semi-arid climates, 0-2,200 m altitude",
+    "mix": "requires well-drained soils",
+    "sowing": "seed, on the surface of a moist seedbed under polythene, up after a few days; nursery soil may need some from beneath mature trees",
+    "wrong": "few plants grow underneath it; termites may damage seedlings and young trees",
+    "tips": "fast growing, and may reach 60 cm in the first 4 months; coppices when young"
+  }
+}

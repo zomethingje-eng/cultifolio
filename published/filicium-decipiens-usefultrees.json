@@ -1,0 +1,21 @@
+{
+  "id": "filicium-decipiens-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Filicium_decipiens_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Filicium decipiens",
+  "on": [
+    "filicium-decipiens"
+  ],
+  "for": "growing in Kenya, on land unless a row says in a pot",
+  "read": "2027-01-02",
+  "rows": {
+    "mix": "plant seedlings at sites with fertile soil",
+    "sowing": "cleaned seed, not dried, in fertile soil in a large pot, watered and covered with grass; up in 2-3 weeks",
+    "tips": "prune lower branches for a good shape; slow growing at first, faster later"
+  }
+}

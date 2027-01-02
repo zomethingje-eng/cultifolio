@@ -1,0 +1,26 @@
+{
+  "id": "allium-sativum-wisconsin",
+  "author": "Susan Mahr and Lauren Mortenson",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2023,
+  "url": "https://hort.extension.wisc.edu/articles/garlic-allium-sativum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Allium sativum",
+  "on": [
+    "allium-sativum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Most often grown as an annual, full sun",
+    "water": "Sensitive to moisture stress, especially about end of May to mid July; stop when foliage begins to wither",
+    "winter": "Mulch with 3-4 inches clean straw after planting; remove after hard freezes",
+    "mix": "Well-drained, high in organic matter",
+    "feeding": "Nitrogen at planting, again at 4-6 inches tall",
+    "sowing": "Cloves pointed up, 2-3 inches deep, about 6 apart, usually within a week or two after first killing frost",
+    "wrong": "Poor competitor with weeds; most varieties planted in spring, unless chilled first, form poor bulbs"
+  }
+}

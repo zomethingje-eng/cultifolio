@@ -1,0 +1,25 @@
+{
+  "id": "alsophila-dealbata-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/cyathea-dealbata/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cyathea dealbata",
+  "on": [
+    "alsophila-dealbata"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers shelter; will tolerate full sun once established",
+    "water": "Prefers moist conditions, will tolerate dry ones once established; young plants: thoroughly in dry periods, the first summer and autumn after planting",
+    "mix": "Best in well-drained soil, with bark, compost or other organic material added",
+    "feeding": "An organic fertiliser every spring, such as blood and bone",
+    "wrong": "Fronds can become windburnt in exposed conditions",
+    "tips": "Apply mulch annually to help keep moisture; remove unsightly old fronds"
+  }
+}

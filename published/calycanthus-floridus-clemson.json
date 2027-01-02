@@ -1,0 +1,26 @@
+{
+  "id": "calycanthus-floridus-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/sweetshrub/",
+  "licence": null,
+  "rank": "species",
+  "about": "Calycanthus floridus",
+  "on": [
+    "calycanthus-floridus"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Seeds are poisonous, but only if eaten in large quantities",
+    "light": "Ideally dappled or part shade; shorter in full sun",
+    "temperature": "USDA zones 4 to 9",
+    "mix": "Moist, well-drained, loamy; can tolerate sandy soil and drought with extra care, not salt",
+    "sowing": "Rooted suckers, or cuttings in July, keep the parent plant's scent; seedlings may vary",
+    "wrong": "Root rots can occur in very poorly drained soil",
+    "tips": "Prune, if needed, immediately after flowering; cut emerging suckers to the ground to maintain the width wanted"
+  }
+}

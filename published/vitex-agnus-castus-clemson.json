@@ -1,0 +1,27 @@
+{
+  "id": "vitex-agnus-castus-clemson",
+  "author": "Barbara H. Smith",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2022,
+  "url": "https://hgic.clemson.edu/factsheet/chastetree/",
+  "licence": null,
+  "rank": "species",
+  "about": "Vitex agnus-castus",
+  "on": [
+    "vitex-agnus-castus"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "Prefers full sun",
+    "water": "Adequate, not wet, not overhead; tolerates drought once established",
+    "winter": "USDA zones 7 to 9; cold damage, or killed to the ground, in zone 6 and colder",
+    "mix": "Loose, well-drained",
+    "flowering": "June to September; removing old blooms brings a repeat in about six weeks",
+    "wrong": "Can become invasive in some areas, by reseeding; root rot and dieback in wet soil",
+    "tips": "Larger kinds may be trained into a small tree"
+  }
+}

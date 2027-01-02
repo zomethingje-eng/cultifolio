@@ -1,0 +1,25 @@
+{
+  "id": "alysicarpus-vaginalis-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/alysicarpus_vaginalis.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Alysicarpus vaginalis",
+  "on": [
+    "alysicarpus-vaginalis"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "grows well under moderate shade, and better under shrubs than in the open",
+    "water": "can stand up to 6 dry months, and short-term flooding; does not tolerate waterlogging",
+    "temperature": "leaves killed by light to moderate frosts; heavy ones kill plants, which can regrow from seed",
+    "mix": "coral sands to moderately acid clays; heavier soils reduce nematode damage",
+    "sowing": "ripen seed about 16 weeks after harvest; scarify it for immediate germination",
+    "wrong": "considered invasive on many Pacific Islands, a weed in Guam, Hawaii and Fiji; susceptible to root-knot nematodes"
+  }
+}

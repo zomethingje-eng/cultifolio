@@ -1,0 +1,23 @@
+{
+  "id": "polystichum-neolobatum-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/polystichum-neolobatum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Polystichum neolobatum",
+  "on": [
+    "polystichum-neolobatum"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers full to part shade; fronds scorch in direct sun",
+    "water": "very drought tolerant once established",
+    "temperature": "hardy in USDA zones 5-8",
+    "tips": "can be a specimen, but best in groups of 5 or more, planted fairly close together"
+  }
+}

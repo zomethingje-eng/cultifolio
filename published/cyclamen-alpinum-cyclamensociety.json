@@ -1,0 +1,23 @@
+{
+  "id": "cyclamen-alpinum-cyclamensociety",
+  "author": null,
+  "source": "Cyclamen Society",
+  "at": "the Cyclamen Society",
+  "year": null,
+  "url": "https://www.cyclamen.org/plant/cyclamen-for-the-garden-greenhouse-a-gardeners-guide/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cyclamen alpinum",
+  "on": [
+    "cyclamen-alpinum"
+  ],
+  "from": "the United Kingdom",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Cooler, shadier positions",
+    "temperature": "Hardy, but scarce, so usually grown in a cold greenhouse or cold frame",
+    "mix": "Humus-rich soil; good drainage is essential",
+    "tips": "White-flowered forms are best grown in a pot"
+  }
+}

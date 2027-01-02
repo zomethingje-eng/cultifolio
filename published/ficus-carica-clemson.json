@@ -1,0 +1,27 @@
+{
+  "id": "ficus-carica-clemson",
+  "author": "Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/figs-how-to-grow-and-care-for-figs-in-south-carolina/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Ficus carica",
+  "on": [
+    "ficus-carica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, at least 8 hours daily in the growing season",
+    "water": "Generally 1 inch a week in summer, rain counted; never saturated soil",
+    "winter": "Colder areas: the south side of a building, little or no fertilizer, as vigorous plants are easily killed",
+    "mix": "Well-drained, free of root-knot nematodes",
+    "sowing": "Suckers, mound layers, or 8- to 10-inch cuttings in early spring",
+    "wrong": "Young, vigorous plants often ripen no figs; California kinds need a wasp that cannot survive South Carolina",
+    "tips": "Plant while dormant; prune after the coldest weather, before spring growth"
+  }
+}

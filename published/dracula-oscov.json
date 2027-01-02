@@ -1,0 +1,34 @@
+{
+  "id": "dracula-oscov",
+  "author": "Bill and Jan Miles",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2004,
+  "url": "https://oscov.asn.au/articles/draculas-and-dracuvallias-by-bill-and-jan-miles/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Dracula",
+  "on": [
+    "dracula-bella",
+    "dracula-vampira",
+    "dracula-erythrochaete",
+    "dracula-cordobae",
+    "dracula-gigas",
+    "dracula-gorgona",
+    "dracula-simia",
+    "dracula-tubeana",
+    "dracula-mopsus"
+  ],
+  "from": "Victoria, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "30% shade in winter, 70% in summer",
+    "water": "Often in summer, by weather and mix; rainwater, as very salty water causes leaf-tip dieback",
+    "temperature": "Greenhouse, minimum 6-8 degrees C, maximum about 30",
+    "mix": "Fresh Sphagnum moss with 30% polystyrene foam; mesh pots or slatted baskets, mostly hung",
+    "feeding": "About a quarter strength: more kills live moss",
+    "wrong": "Flowers wither in dry air",
+    "tips": "Repot about yearly, preferably spring or autumn, not in the hottest months; divisions of at least a dozen leaves"
+  }
+}

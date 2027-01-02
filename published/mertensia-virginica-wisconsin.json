@@ -1,0 +1,26 @@
+{
+  "id": "mertensia-virginica-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/virginia-bluebells-mertensia-virginica/",
+  "licence": null,
+  "rank": "species",
+  "about": "Mertensia virginica",
+  "on": [
+    "mertensia-virginica"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Part to full shade",
+    "water": "Best with abundant moisture; will decline if the soil is too dry",
+    "winter": "Hardy in zones 3-9",
+    "mix": "Moist, rich",
+    "sowing": "Small seedlings can be transplanted, several years to bloom; readily self-seeds under ideal conditions",
+    "wrong": "Dies back by early summer; mark the place to avoid digging up dormant plants",
+    "tips": "Plant 10-18 inches apart, in fall or after the last spring frost; once established, generally do not disturb"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "ajuga-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/ajuga/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "genus",
+  "about": "Ajuga",
+  "on": [
+    "ajuga-reptans",
+    "ajuga-genevensis",
+    "ajuga-pyramidalis"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "Part shade; A. genevensis also full shade, and tolerates more sun",
+    "water": "Regularly until established, then as needed",
+    "winter": "USDA zones: A. reptans 4 to 10, A. genevensis 3 to 9, A. pyramidalis 5 to 9",
+    "mix": "Moist, well-drained; A. genevensis can grow in drier soil",
+    "sowing": "Divide every 2 to 3 years, against crown and root rot",
+    "wrong": "A. reptans is considered invasive in some parts of the country; never edging a lawn, as it runs in",
+    "tips": "Plant in spring or fall; trim off old flower spikes"
+  }
+}

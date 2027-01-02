@@ -1,0 +1,25 @@
+{
+  "id": "andropogon-gayanus-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/andropogon_gayanus.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Andropogon gayanus",
+  "on": [
+    "andropogon-gayanus"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "generally full sun; productive under light shade",
+    "water": "excellent drought tolerance, withstanding up to 9 dry months",
+    "temperature": "best in lowland tropics and warmer subtropics; leaves killed by frost",
+    "mix": "a wide range of soils, best on loams of moderate fertility; no tolerance of salinity",
+    "sowing": "seed, but not within 6 months of harvest because of dormancy; or young rooted tillers",
+    "wrong": "declared an environmental weed in monsoonal northern Australia, for its ability to spread and feed intensely hot fires"
+  }
+}

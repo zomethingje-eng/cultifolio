@@ -1,0 +1,36 @@
+{
+  "id": "phragmipedium-oscov",
+  "author": "Alan Hope and Brian Milligan",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2002,
+  "url": "https://oscov.asn.au/articles/the-genus-phragmipedium-by-alan-hope-and-brian-milligan/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "genus",
+  "about": "Phragmipedium",
+  "on": [
+    "phragmipedium-besseae",
+    "phragmipedium-schlimii",
+    "phragmipedium-lindleyanum",
+    "phragmipedium-caudatum",
+    "phragmipedium-lindenii",
+    "phragmipedium-warszewiczianum",
+    "phragmipedium-caricinum",
+    "phragmipedium-klotzschianum",
+    "phragmipedium-pearcei",
+    "phragmipedium-boissierianum",
+    "phragmipedium-longifolium"
+  ],
+  "from": "Victoria, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Good light for flowering, more than for paphiopedilums",
+    "water": "Frequent; more tolerant of wet than paphiopedilums, but a stagnant mix can kill",
+    "mix": "Moisture-retentive but draining, slightly acidic (pH 5-6), no lime; polystyrene chunks in the bottom of the pot",
+    "feeding": "Tolerate more than paphiopedilums",
+    "wrong": "Water in new growths: if rot sets in, they and their flowers are lost; rolled paper towel can absorb it",
+    "tips": "Repot in spring; hanging above the bench improves drainage, light and air movement"
+  }
+}

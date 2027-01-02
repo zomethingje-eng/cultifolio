@@ -1,0 +1,25 @@
+{
+  "id": "melaleuca-wilsonii-anbg",
+  "author": "Irene Beeton",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1971,
+  "url": "https://www.anbg.gov.au/gnp/gnp1/melaleuca-wilsonii.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Melaleuca wilsonii",
+  "on": [
+    "melaleuca-wilsonii"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "open or semi-shaded position",
+    "water": "during dry periods, to avoid bare wood; hardy to drought",
+    "winter": "hardy to frost",
+    "sowing": "easy from seed",
+    "wrong": "flowering often poor and short in a season of hot dry spells; generally free from diseases and pests",
+    "tips": "pruning only to control shape; 1.5 m high, can spread to 2.5 m"
+  }
+}

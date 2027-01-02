@@ -1,0 +1,27 @@
+{
+  "id": "atriplex-nummularia-anbg",
+  "author": "Catherine Viney",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2007,
+  "url": "https://www.anbg.gov.au/gnp/interns-2007/atriplex-nummularia.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Atriplex nummularia",
+  "on": [
+    "atriplex-nummularia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sunny for most of the day",
+    "water": "can tolerate severe droughts and periodic flooding",
+    "winter": "frost tolerant",
+    "mix": "tolerates most soils, and salt; best well drained",
+    "sowing": "fruits rubbed under running water, or soaked at least an hour, sown autumn, early winter or spring; or cuttings",
+    "wrong": "misted cuttings can develop leaf spot; red-legged earth mite in some areas, and sometimes saltbush scale",
+    "tips": "recovers well from hard pruning; can be pruned as a hedge"
+  }
+}

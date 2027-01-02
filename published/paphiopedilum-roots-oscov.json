@@ -1,0 +1,33 @@
+{
+  "id": "paphiopedilum-roots-oscov",
+  "author": "Robert Willmott",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2002,
+  "url": "https://oscov.asn.au/articles/paphiopedilums-different-but-not-so-difficult-by-robert-willmott/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Paphiopedilum",
+  "on": [
+    "paphiopedilum-insigne",
+    "paphiopedilum-spicerianum",
+    "paphiopedilum-hirsutissimum",
+    "paphiopedilum-venustum",
+    "paphiopedilum-charlesworthii",
+    "paphiopedilum-sukhakulii",
+    "paphiopedilum-philippinense",
+    "paphiopedilum-victoria-regina"
+  ],
+  "from": "Victoria, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "As long a day as possible, about 50% shade; too much shade shortens stems",
+    "water": "A thorough drenching weekly in mild times, oftener in very hot weather, less in winter",
+    "winter": "If grown cool, a little drier, in coarser bark",
+    "temperature": "Heated to at least 12 degrees C; P. insigne, spicerianum, hirsutissimum and venustum tolerate cymbidium conditions",
+    "mix": "Composted bark, 3-5 mm, with about 30% granulated polystyrene",
+    "feeding": "One-eighth strength, every second or third watering",
+    "tips": "P. philippinense and P. chamberlainianum prefer more warmth; P. charlesworthii and sukhakulii rarely excel cool"
+  }
+}

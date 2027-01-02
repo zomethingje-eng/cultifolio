@@ -1,0 +1,24 @@
+{
+  "id": "boophone-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Boophone",
+  "licence": null,
+  "rank": "genus",
+  "about": "Boophone",
+  "on": [
+    "boophone-disticha",
+    "boophone-haemanthoides"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the bulb's sap is extremely poisonous; the pollen is irritating",
+    "mix": "very well drained, in deep containers, where they stay for a long time",
+    "feeding": "some bone meal would help",
+    "sowing": "B. haemanthoides took one grower 14 years from seed to maturity",
+    "tips": "should not be hard, as long as the climate each species comes from is known"
+  }
+}

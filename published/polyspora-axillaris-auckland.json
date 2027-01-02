@@ -1,0 +1,25 @@
+{
+  "id": "polyspora-axillaris-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/gordonia-axillaris/",
+  "licence": null,
+  "rank": "species",
+  "about": "Gordonia axillaris",
+  "on": [
+    "polyspora-axillaris"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun to part shade",
+    "water": "Young plants: thoroughly in dry periods, the first summer and autumn after planting",
+    "mix": "Moist, well-draining soil; on clay soils, add extra topsoil and raise the bed",
+    "feeding": "A light application of general-purpose fertiliser in spring",
+    "wrong": "Tall plants and those in windy positions need staking until established",
+    "tips": "Plant after autumn rains; little or no pruning until large enough to need reducing"
+  }
+}

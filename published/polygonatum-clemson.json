@@ -1,0 +1,27 @@
+{
+  "id": "polygonatum-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2021,
+  "url": "https://hgic.clemson.edu/factsheet/solomons-seals/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Polygonatum",
+  "on": [
+    "polygonatum-biflorum",
+    "polygonatum-pubescens",
+    "polygonatum-odoratum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Shaded to partially shaded",
+    "water": "Not overhead: splashing may spread nematodes, wet leaves may increase disease",
+    "mix": "Well-drained, acidic, high in organic matter; add compost when planting",
+    "feeding": "Organic, in the planting holes, to boost root growth",
+    "sowing": "Seed cleaned of pulp, cold and moist for two months; then shaded and kept moist",
+    "wrong": "Foliar nematodes, seen as brown stripes: promptly remove and dispose of infested leaves"
+  }
+}

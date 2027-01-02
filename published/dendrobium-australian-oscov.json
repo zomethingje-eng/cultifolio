@@ -1,0 +1,34 @@
+{
+  "id": "dendrobium-australian-oscov",
+  "author": "Brian Milligan",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2002,
+  "url": "https://oscov.asn.au/articles/how-i-grow-australian-dendrobiums-and-dockrillias-by-brian-milligan/",
+  "licence": null,
+  "covers": "Australian dendrobiums and dockrillias",
+  "part": true,
+  "rank": "genus",
+  "about": "Dendrobium",
+  "on": [
+    "dendrobium-kingianum",
+    "dendrobium-falcorostrum",
+    "dendrobium-speciosum",
+    "dendrobium-tetragonum",
+    "dendrobium-teretifolium",
+    "dendrobium-schoeninum",
+    "dendrobium-mortii",
+    "dendrobium-striolatum"
+  ],
+  "for": "Melbourne, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Maximum light and ventilation; Dockrillia mortii cooler, shadier",
+    "water": "Every second day in summer, daily if very hot; weekly in winter",
+    "winter": "Virtually all prone to frost damage, D. kingianum seemingly more than many: solid roof or clear sheeting; D. falcorostrum enjoys winter cold",
+    "mix": "Pine bark and river stones (4:1), squat pots; dockrillias on mounts",
+    "feeding": "Weak liquid every week or two in summer; nitrogen-rich promotes keikis",
+    "wrong": "The writer hesitates to recommend D. speciosum to new growers: seedlings probably take ten years to bloom; D. tetragonum not easy"
+  }
+}

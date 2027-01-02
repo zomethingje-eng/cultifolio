@@ -1,0 +1,26 @@
+{
+  "id": "gelsemium-sempervirens-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2023,
+  "url": "https://hgic.clemson.edu/factsheet/carolina-jessamine/",
+  "licence": null,
+  "rank": "species",
+  "about": "Gelsemium sempervirens",
+  "on": [
+    "gelsemium-sempervirens"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "All parts are very poisonous; children can be poisoned by sucking nectar from the flowers; sap may irritate skin in sensitive individuals",
+    "light": "Full sun or partial shade; more flowers and denser leaves in full sun",
+    "water": "Moist soil is ideal; withstands periods of drought once established",
+    "temperature": "USDA zones 6 to 9",
+    "mix": "Rich, well-drained for best results",
+    "feeding": "Moderate, slow-release, while actively growing; excess can reduce flowering",
+    "tips": "Plant in cool fall weather, 4 to 8 feet apart for climbers; old, top-heavy vines can be cut to a few feet after flowering"
+  }
+}

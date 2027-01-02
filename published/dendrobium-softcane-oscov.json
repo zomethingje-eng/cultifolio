@@ -1,0 +1,30 @@
+{
+  "id": "dendrobium-softcane-oscov",
+  "author": "Michael Pender",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2003,
+  "url": "https://oscov.asn.au/articles/growing-soft-cane-dendrobiums-in-southern-victoria-by-michael-pender/",
+  "licence": null,
+  "covers": "Soft-cane (nobile-type) dendrobiums",
+  "part": true,
+  "rank": "genus",
+  "about": "Dendrobium",
+  "on": [
+    "dendrobium-nobile",
+    "dendrobium-heterocarpum",
+    "dendrobium-wardianum"
+  ],
+  "for": "southern Victoria, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sun all day, 30-50% shade cloth in summer; shady conditions give keikis, very few flowers",
+    "water": "Generous in summer; much less in winter, but enough to keep canes plump",
+    "winter": "Under cover once frost is likely; heat not essential",
+    "temperature": "A few cold autumn nights start the flower buds",
+    "mix": "Equal stone and pine bark or red gum chips, about 12 mm; squat pots",
+    "feeding": "Slow-release in early summer, soon after flowering",
+    "wrong": "Closely crowded plants generally flower only from exposed upper nodes"
+  }
+}

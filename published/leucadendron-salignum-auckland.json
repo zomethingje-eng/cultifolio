@@ -1,0 +1,26 @@
+{
+  "id": "leucadendron-salignum-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/leucadendron-salignum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Leucadendron salignum",
+  "on": [
+    "leucadendron-salignum"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sunny and open, away from root competition",
+    "water": "Good watering in winter, moderate in summer; will survive long droughts once established",
+    "temperature": "Young plants can be damaged by frost: cover on particularly cold nights the first winter",
+    "mix": "Good drainage, sandy and volcanic soils most suitable; will tolerate poor soils",
+    "feeding": "Never superphosphate, as it is sensitive to phosphate",
+    "wrong": "Humid conditions favour leaf spot; roots are easily damaged by cultivating nearby",
+    "tips": "Prune after flowering to keep compact; mulch with stones"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "brugmansia-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/angels-trumpet-brugmansia/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Brugmansia",
+  "on": [
+    "brugmansia-arborea",
+    "brugmansia-sanguinea",
+    "brugmansia-versicolor",
+    "brugmansia-candida",
+    "brugmansia-insignis",
+    "brugmansia-aurea",
+    "brugmansia-suaveolens"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "All parts are highly toxic; keep out of reach of children and pets",
+    "light": "Full sun in the upper Midwest; benefits from afternoon shade in hotter climates",
+    "water": "Frequent, may need 2 to 3 times daily on hot days; not standing in water",
+    "winter": "Inside before first frost: a sunny spot, or cool and dark, dormant, soil barely moist",
+    "mix": "Good drainage",
+    "feeding": "Very heavy feeder, as often as twice a week in the growing season; none if dormant",
+    "sowing": "Semi-hardwood cuttings, 6 to 8 inches, in water or damp sand",
+    "tips": "Out after all frost, gradually; can be pruned then, hard if necessary"
+  }
+}

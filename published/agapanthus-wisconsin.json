@@ -1,0 +1,32 @@
+{
+  "id": "agapanthus-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/agapanthus/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Agapanthus",
+  "on": [
+    "agapanthus-africanus",
+    "agapanthus-praecox",
+    "agapanthus-campanulatus",
+    "agapanthus-caulescens",
+    "agapanthus-coddii",
+    "agapanthus-inapertus"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Sap will cause severe pain in the mouth if ingested; can cause minor irritation or dermatitis in susceptible individuals",
+    "light": "Bright indoors, best bloom in full sun; acclimate gradually outdoors",
+    "water": "Well watered in growth; allow to dry out in winter",
+    "winter": "In before frost: evergreen types as houseplants; deciduous ones can be stored dry, cool and dark, above freezing",
+    "mix": "Well-drained; does not tolerate waterlogged soil",
+    "feeding": "Container plants lightly in the growing season; too much gives lanky growth",
+    "sowing": "Seed in spring, 3 to 5 years to flower; divide root-bound plants, best after flowering",
+    "tips": "Blooms best pot-bound; plant just deep enough to cover roots"
+  }
+}

@@ -1594,7 +1594,7 @@
       {/if}
     </div>
   {/if}
-  {#if data.published?.n}
+  {#if data.published?.line}
     <Fold row id="s-published" line={data.published.line}>{#snippet heading()}Published guides{/snippet}
       {@html data.published.html}
     </Fold>

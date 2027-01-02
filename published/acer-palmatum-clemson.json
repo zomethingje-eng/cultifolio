@@ -1,0 +1,24 @@
+{
+  "id": "acer-palmatum-clemson",
+  "author": "Debbie Shaughnessy and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2013,
+  "url": "https://hgic.clemson.edu/factsheet/maple/",
+  "licence": null,
+  "rank": "species",
+  "about": "Acer palmatum",
+  "on": [
+    "acer-palmatum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Dappled shade: direct sun may scorch leaves in summer heat; too much shade may turn purple leaves greener",
+    "water": "Irrigate in dry weather, as it is sensitive to drought; never let water stand around the roots",
+    "mix": "Evenly moist, slightly acidic, high in organic matter, well-drained",
+    "wrong": "Leaves emerge early and may be injured by late spring frosts: plant protected from them and high winds",
+    "tips": "3 to 4 inches of mulch beneath the canopy; once established, keep pruning to a minimum"
+  }
+}

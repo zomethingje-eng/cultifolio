@@ -1,0 +1,24 @@
+{
+  "id": "hoya-multiflora-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/hoya-l-m/hoya-multiflora/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya multiflora",
+  "on": [
+    "hoya-multiflora"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Filtered light",
+    "water": "Easily killed if kept too cold and overwatered",
+    "temperature": "Warm, with a little humidity",
+    "wrong": "Drips a great deal of nectar; all the blooms cut off from time to time to stop the mess",
+    "tips": "Becomes quite a shrub unless started over periodically"
+  }
+}

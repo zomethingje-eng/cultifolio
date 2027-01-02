@@ -1,0 +1,27 @@
+{
+  "id": "carpobrotus-glaucescens-anbg",
+  "author": "Peter van Eeten",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2005,
+  "url": "https://www.anbg.gov.au/gnp/interns-2005/carpobrotus-glaucescens.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Carpobrotus glaucescens",
+  "on": [
+    "carpobrotus-glaucescens"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "open, sunny position best; grows in full sun or partial shade",
+    "water": "can tolerate extended dry periods",
+    "mix": "most relatively well-drained positions",
+    "flowering": "October to January [Australia], can flower sporadically all year",
+    "sowing": "easiest by layering, stems about 30 cm, at least 5 cm left above the soil; also seed, cuttings or division",
+    "wrong": "may be attacked by scale insects in summer",
+    "tips": "very salt tolerant, withstands strong winds; over very large areas of dunes, best planted with other dune plants"
+  }
+}

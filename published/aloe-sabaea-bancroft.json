@@ -1,0 +1,24 @@
+{
+  "id": "aloe-sabaea-bancroft",
+  "author": "Brian Kemble",
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2026,
+  "url": "https://www.ruthbancroftgarden.org/plants/aloe-sabaea/",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe sabaea",
+  "on": [
+    "aloe-sabaea"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "poisonous sap",
+    "light": "a sunny position",
+    "temperature": "can endure overnight lows down to the upper 20's degrees F (about -3 degrees C), but not extended periods below freezing",
+    "mix": "excellent drainage",
+    "tips": "for areas with mild winters and a climate that is not too wet"
+  }
+}

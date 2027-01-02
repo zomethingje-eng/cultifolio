@@ -1,0 +1,27 @@
+{
+  "id": "themeda-triandra-anbg",
+  "author": "Jennifer Liles",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2004,
+  "url": "https://www.anbg.gov.au/gnp/interns-2004/themeda-triandra.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Themeda triandra",
+  "on": [
+    "themeda-triandra"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun to part shade",
+    "water": "little once established; water in well when planted out",
+    "mix": "sandy to clay soils",
+    "feeding": "slow release, in the hole with the seedling",
+    "sowing": "older clumps divided, or seed 15 mm deep; sown fresh, some success mid summer to autumn, but generally dormant up to 12 months",
+    "wrong": "does not transplant well; beware the sharp barb on seeds when harvesting and sowing many",
+    "tips": "can be cut back in early spring for neatness; best from seed or stock native to your local area"
+  }
+}

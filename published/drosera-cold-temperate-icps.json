@@ -1,0 +1,30 @@
+{
+  "id": "drosera-cold-temperate-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/ColdTemperateDrosera",
+  "licence": null,
+  "covers": "cold temperate Drosera",
+  "part": true,
+  "rank": "genus",
+  "about": "Drosera",
+  "on": [
+    "drosera-linearis",
+    "drosera-rotundifolia",
+    "drosera-anglica",
+    "drosera-intermedia"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "Always in water when growing; flood regularly in hot weather",
+    "winter": "Definite winter: D. rotundifolia and D. anglica dormant about six months, D. linearis nine; not Hawaiian D. anglica or tropical D. intermedia",
+    "mix": "50:50 peat and sand usually works; live Sphagnum can overgrow them",
+    "sowing": "Seed outside in fall; or damp 4 weeks (D. linearis perhaps 6 to 8) at 1 to 4 degrees C, not D. anglica",
+    "wrong": "D. linearis difficult where winters are milder than USDA zone 7",
+    "tips": "Choose plants from a climate zone like yours"
+  }
+}

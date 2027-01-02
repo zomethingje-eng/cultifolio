@@ -1,0 +1,23 @@
+{
+  "id": "veronica-stricta-docnz",
+  "author": null,
+  "source": "Department of Conservation (NZ)",
+  "at": "the Department of Conservation",
+  "year": null,
+  "url": "https://www.doc.govt.nz/get-involved/conservation-activities/collect-seeds-and-propagate-native-trees-and-shrubs/",
+  "licence": "CC BY 4.0",
+  "rank": "species",
+  "about": "Hebe stricta",
+  "on": [
+    "veronica-stricta"
+  ],
+  "for": "New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "open sunny location; generally intolerant of shade",
+    "sowing": "store unopened capsules warm and dry in a paper bag; sift the released seed onto firm mix, water well, shade until seedlings appear",
+    "wrong": "don't allow seedlings to dry out; watch carefully for fungal infections"
+  },
+  "covers": "growing from seed"
+}

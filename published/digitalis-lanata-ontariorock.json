@@ -1,0 +1,29 @@
+{
+  "id": "digitalis-lanata-ontariorock",
+  "author": "Anna Leggatt",
+  "source": "Ontario Rock Garden & Hardy Plant Society",
+  "at": "the Ontario Rock Garden & Hardy Plant Society",
+  "year": 2023,
+  "url": "https://onrockgarden.com/index.php/plant-of-the-month?view=article&id=455:digitalis-lanata&catid=22",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Digitalis lanata",
+  "on": [
+    "digitalis-lanata"
+  ],
+  "from": "Toronto, Ontario",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "All parts toxic",
+    "light": "Half shade to full sun",
+    "water": "Average; withstands drought when well established",
+    "temperature": "USDA zones 4-9",
+    "mix": "Most soils, preferring neutral to acid with plenty of organic material",
+    "flowering": "Cut the spent stem above any leaves for more flowers into August",
+    "sowing": "Will self-seed; indoors, sow at 20 degrees C in light, or root basal offshoots",
+    "wrong": "Invasive in some parts of the US; crown and root rot can occur if waterlogged"
+  }
+}

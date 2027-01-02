@@ -10,7 +10,7 @@ import { limited } from '$lib/server/sync';
 import { droppedLabel, nearAnswer, genusReading, genusOfReading, leftOut, shorterReadings, nearestGenus, nearlyNames, rankedWords, MISSPELT_GENUS } from '$core/search';
 import { lookupOf } from '$lib/server/lookup';
 import { placeSpelt as placeSpeltAs, sentenceOf } from '$lib/browse/suggest';
-import { listAlone } from '$lib/browse/houseplants';
+import { noSimilar } from '$lib/browse/not-a-name';
 import { genusOf } from '$core/names';
 
 /**
@@ -196,7 +196,7 @@ export const GET: RequestHandler = async ({ url, platform, fetch, getClientAddre
     if (own.length) a = { hits: own, corpus: g.corpus, relaxed: { query: genus }, ...(own.length === g.hits.length && g.total !== undefined ? { total: g.total } : {}), ...(own.length === g.hits.length && g.kept !== undefined ? { kept: g.kept } : {}) };
     else if (g.narrow) a = { hits: [], corpus: g.corpus, relaxed: { query: genus }, narrow: true };
   }
-  if (listAlone(q, !!a.relaxed || nearAnswer(q, a.hits))) a = { hits: [], corpus: a.corpus, total: 0 };
+  if (noSimilar(q, !!a.relaxed || nearAnswer(q, a.hits))) a = { hits: [], corpus: a.corpus, total: 0 };
   const { hits, corpus } = a;
   const narrow = a.narrow === true;
   // The words used, when the reading that answered dropped some of the query (an author, a quoted cultivar, "sp."):

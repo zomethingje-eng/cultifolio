@@ -1,0 +1,29 @@
+{
+  "id": "yucca-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2007,
+  "url": "https://hgic.clemson.edu/factsheet/yucca/",
+  "licence": null,
+  "covers": "southeastern kinds; Y. smalliana is Y. flaccida, and Y. recurvifolia is Y. gloriosa",
+  "part": true,
+  "rank": "genus",
+  "about": "Yucca",
+  "on": [
+    "yucca-aloifolia",
+    "yucca-filamentosa",
+    "yucca-flaccida",
+    "yucca-gloriosa"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sunny for Y. filamentosa",
+    "water": "Too much moisture may blacken leaf margins of Y. aloifolia and Y. filamentosa",
+    "mix": "Tolerates a wide range, if not too wet; well-drained for Y. filamentosa",
+    "wrong": "Y. aloifolia has sharp, dagger-like leaves: never near walkways or terraces; leaf spot in wet periods",
+    "tips": "Set out potted plants spring through fall; remove flower stalks after bloom"
+  }
+}

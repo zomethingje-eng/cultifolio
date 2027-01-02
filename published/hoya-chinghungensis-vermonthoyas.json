@@ -1,0 +1,23 @@
+{
+  "id": "hoya-chinghungensis-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/hoyas-c-d/hoya-chinghungensis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya chinghungensis",
+  "on": [
+    "hoya-chinghungensis"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Artificial light in a grow tent, or natural light in normal household conditions",
+    "water": "Never wants to dry out",
+    "wrong": "Seems very susceptible to spider mites, though controlled; grew really well for years, then a struggle, and given up in 2026",
+    "tips": "Care almost identical to Hoya bella"
+  }
+}

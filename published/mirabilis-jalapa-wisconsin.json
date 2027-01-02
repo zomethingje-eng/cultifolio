@@ -1,0 +1,27 @@
+{
+  "id": "mirabilis-jalapa-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/four-oclocks-mirabilis-jalapa/",
+  "licence": null,
+  "rank": "species",
+  "about": "Mirabilis jalapa",
+  "on": [
+    "mirabilis-jalapa"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Roots and seeds are poisonous if ingested; plants can cause contact dermatitis in susceptible individuals",
+    "light": "Full sun",
+    "water": "Moderate",
+    "winter": "Hardy to zone 9a, commonly an annual; tubers can be dug before first freeze, stored dry, cool, frost-free",
+    "mix": "Almost any, best humus-rich and well-drained",
+    "feeding": "Periodically",
+    "sowing": "1/4 inch deep after danger of frost, or indoors up to 8 weeks ahead; soaked overnight or nicked",
+    "wrong": "Weak, brittle stems flop if not supported; can self-seed under the right conditions"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "osmanthus-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2019,
+  "url": "https://hgic.clemson.edu/factsheet/tea-olive/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Osmanthus",
+  "on": [
+    "osmanthus-heterophyllus",
+    "osmanthus-fragrans",
+    "osmanthus-delavayi",
+    "cartrema-americanum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sun to medium shade for most; some variegated cultivars may discolor in full sun",
+    "water": "Moderately drought tolerant once established",
+    "temperature": "O. fragrans, upper Piedmont, mountains: cold can damage near 0 degrees F, or dropping rapidly to 20 in warm winters; f. aurantiacus hardier",
+    "mix": "Fertile, moist, well-drained, acidic; O. americanus tolerates extended flooding",
+    "wrong": "Not salt spray tolerant, except O. americanus; severely pruned plants may take several years to bloom again",
+    "tips": "Rarely needs pruning: most before spring growth, O. delavayi and O. americanus immediately after flowering"
+  }
+}

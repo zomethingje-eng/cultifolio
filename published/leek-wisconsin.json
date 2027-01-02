@@ -1,0 +1,27 @@
+{
+  "id": "leek-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/leeks/",
+  "licence": null,
+  "crop": "leeks",
+  "rank": "species",
+  "about": "Allium porrum",
+  "on": [
+    "allium-porrum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Usually grown as an annual, full sun",
+    "winter": "In southern Wisconsin some late-planted kinds may overwinter in mild winters or under mulch; even hardy kinds may not survive",
+    "mix": "Well-drained",
+    "feeding": "Midseason",
+    "sowing": "Indoors 1/4 inch deep, 4 to 10 weeks before average last frost; out from late April, will tolerate light frost",
+    "wrong": "Can inhibit beans and other legumes nearby; onion thrips mainly in hot, dry conditions",
+    "tips": "Holes about 6 inches deep, 6 to 9 inches apart; hill up soil to blanch stems"
+  }
+}

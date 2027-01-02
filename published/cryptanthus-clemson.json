@@ -1,0 +1,27 @@
+{
+  "id": "cryptanthus-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/bromeliads/",
+  "licence": null,
+  "covers": "grown indoors; C. fosterianus is C. zonatus",
+  "rank": "genus",
+  "about": "Cryptanthus",
+  "on": [
+    "cryptanthus-bromelioides",
+    "cryptanthus-zonatus"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright, diffused",
+    "water": "Mix slightly dry between waterings",
+    "temperature": "Prefers 60 to 85 degrees F; humid air, by frequent misting",
+    "mix": "Rich, organic; cannot be mounted",
+    "feeding": "Monthly, mid-spring through early fall",
+    "tips": "Compact size ideal for dish gardens"
+  }
+}

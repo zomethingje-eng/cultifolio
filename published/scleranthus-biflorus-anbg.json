@@ -1,0 +1,25 @@
+{
+  "id": "scleranthus-biflorus-anbg",
+  "author": "Barrie Hadlow",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1981,
+  "url": "https://www.anbg.gov.au/gnp/gnp11/scleranthus-biflorus.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Scleranthus biflorus",
+  "on": [
+    "scleranthus-biflorus"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun",
+    "water": "adequate moisture",
+    "mix": "soil type does not appear to be critical",
+    "sowing": "well-established plants easily divided; seed also possible, in time",
+    "wrong": "a fungus can leave dead areas in the mound, to be cleaned out; strong weeds such as sorrel and oxalis may grow through it",
+    "tips": "relatively slow, spreading to about 40 cm; for borders, ground cover or rockeries, singly or in groups"
+  }
+}

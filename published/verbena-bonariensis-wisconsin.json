@@ -1,0 +1,27 @@
+{
+  "id": "verbena-bonariensis-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/verbena-bonariensis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Verbena bonariensis",
+  "on": [
+    "verbena-bonariensis"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun",
+    "water": "Fairly drought tolerant; once established, only in periods of drought",
+    "winter": "Hardy in zones 7a to 11b; commonly an annual in cooler climates",
+    "mix": "Well-drained; acceptable in poor soil, thrives in fertile",
+    "sowing": "Seed indoors 8 to 12 weeks before last frost, thinly covered; needs darkness",
+    "wrong": "Considered a weed in many mild climates (California, Texas, Australia, southern Africa); not overly aggressive in Wisconsin",
+    "tips": "About 2 feet apart; pinch the first shoots for a more compact plant"
+  }
+}

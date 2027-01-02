@@ -1,0 +1,24 @@
+{
+  "id": "cercis-canadensis-clemson",
+  "author": "Robert F. Polomski and Debbie Shaughnessy",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/redbud/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cercis canadensis",
+  "on": [
+    "cercis-canadensis"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, with some shade preferred in summer heat; fairly dense shade gives fewer blooms",
+    "water": "Tolerates moderate dry spells; does better irrigated in summer ones",
+    "mix": "Moist, well-drained preferred, not permanently wet; tolerates acid or alkaline soils",
+    "wrong": "Very susceptible to Botryosphaeria canker, more so in drought or when wounded; often declines from disease after about 20 years",
+    "tips": "Transplant when very small; buy trees from local seed, as northern stock may not withstand South Carolina summer heat"
+  }
+}

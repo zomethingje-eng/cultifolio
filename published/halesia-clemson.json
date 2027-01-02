@@ -1,0 +1,29 @@
+{
+  "id": "halesia-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2013,
+  "url": "https://hgic.clemson.edu/factsheet/silverbells/",
+  "licence": null,
+  "covers": "H. tetraptera, filed by Kew as H. carolina, and H. diptera",
+  "part": true,
+  "rank": "genus",
+  "about": "Halesia",
+  "on": [
+    "halesia-carolina",
+    "halesia-diptera"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in part-shade",
+    "water": "Moderately drought tolerant once established",
+    "mix": "Rich, well-drained, abundant organic matter; leaves yellow if not adequately acidic",
+    "feeding": "In spring, azalea and camellia or acid-forming organic fertilizer",
+    "sowing": "October seed typically germinates the second spring; summer softwood cuttings root for H. tetraptera, not H. diptera",
+    "wrong": "May be prone to root rot if not in well-drained soil",
+    "tips": "Does not transplant well: containerized trees may do better than balled-and-burlapped"
+  }
+}

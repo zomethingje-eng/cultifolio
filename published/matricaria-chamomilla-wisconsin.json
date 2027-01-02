@@ -1,0 +1,26 @@
+{
+  "id": "matricaria-chamomilla-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/chamomile-matricaria-chamomilla/",
+  "licence": null,
+  "rank": "species",
+  "about": "Matricaria chamomilla",
+  "on": [
+    "matricaria-chamomilla"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; an annual",
+    "water": "As needed; upper soil moist but not wet",
+    "mix": "Well-drained; will grow well in poor soils",
+    "feeding": "Does not need much",
+    "sowing": "Surface sow in fall or shortly before last frost; or indoors 6 to 8 weeks before, seeds need light",
+    "wrong": "Chamomiles are often confused with Anthemis, some of which are poisonous; readily self-seeds unless all flower heads are removed",
+    "tips": "Transplant when small; larger plants do not transplant well"
+  }
+}

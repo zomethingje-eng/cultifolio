@@ -1,0 +1,24 @@
+{
+  "id": "illicium-floridanum-clemson",
+  "author": "Chase Smoak",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2022,
+  "url": "https://hgic.clemson.edu/factsheet/florida-anise/",
+  "licence": null,
+  "rank": "species",
+  "about": "Illicium floridanum",
+  "on": [
+    "illicium-floridanum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Shade; may scorch in full sun",
+    "water": "Ample moisture; not drought resistant, needs irrigation in prolonged drought",
+    "winter": "USDA zones 6 to 9",
+    "mix": "Rich, well-drained",
+    "feeding": "By soil test; with uniform moisture, can speed growth"
+  }
+}

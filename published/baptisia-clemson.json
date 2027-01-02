@@ -1,0 +1,32 @@
+{
+  "id": "baptisia-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2010,
+  "url": "https://hgic.clemson.edu/factsheet/baptisia-false-or-wild-indigo/",
+  "licence": null,
+  "covers": "with B. lactea and B. leucophaea, which the page files under B. alba and B. bracteata",
+  "rank": "genus",
+  "about": "Baptisia",
+  "on": [
+    "baptisia-alba",
+    "baptisia-australis",
+    "baptisia-bracteata",
+    "baptisia-sphaerocarpa",
+    "baptisia-tinctoria",
+    "baptisia-lactea",
+    "baptisia-leucophaea"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun preferred; light shade tolerated, but may grow leggy and bloom less",
+    "water": "Quite drought tolerant once established",
+    "mix": "Deep, rich, moist but well-drained for most; B. bracteata best in well-drained to dry",
+    "sowing": "Seed sown fresh, ¼ inch deep, is most reliable; most root easily from soft cuttings in spring",
+    "wrong": "Very difficult to transplant, with deep, brittle roots; seedlings may not bloom until year two or three",
+    "tips": "Allow space for full size, then leave in place; cut old foliage after frost, or in late winter"
+  }
+}

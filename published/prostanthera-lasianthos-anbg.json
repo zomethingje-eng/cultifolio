@@ -1,0 +1,26 @@
+{
+  "id": "prostanthera-lasianthos-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1973,
+  "url": "https://www.anbg.gov.au/gnp/gnp3/prostanthera-lasianthos.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Prostanthera lasianthos",
+  "on": [
+    "prostanthera-lasianthos"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sun or shade, out of constant wind",
+    "water": "will recover from neglect; old plants in the Gardens grew leafier once mulched and watered regularly",
+    "winter": "unaffected by frost in Canberra",
+    "mix": "light or stiff soil",
+    "sowing": "seeds or cuttings",
+    "wrong": "die-back from root rot the only disease noticed by 1973, with full recovery later",
+    "tips": "trim after flowering to any shape; excellent for hiding a fence or as a tall hedge"
+  }
+}

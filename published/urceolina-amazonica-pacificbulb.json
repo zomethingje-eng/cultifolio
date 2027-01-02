@@ -1,0 +1,24 @@
+{
+  "id": "urceolina-amazonica-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Urceolina",
+  "licence": null,
+  "rank": "species",
+  "about": "Urceolina amazonica",
+  "on": [
+    "urceolina-amazonica"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "filtered, in a slightly sunny window; too much direct light can scorch the leaves, for some growers",
+    "water": "a lot in active growth",
+    "mix": "rich in organic matter but well drained",
+    "feeding": "occasional, in active growth",
+    "flowering": "outside the tropics needs stress: leaves flopping slightly before watering, spring and fall, or 3 to 5 weeks at 70 degrees F after 80",
+    "tips": "can be a houseplant, even in fairly dry air"
+  }
+}

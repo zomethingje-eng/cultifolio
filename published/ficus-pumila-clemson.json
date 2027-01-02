@@ -1,0 +1,28 @@
+{
+  "id": "ficus-pumila-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2021,
+  "url": "https://hgic.clemson.edu/factsheet/climbing-fig/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Ficus pumila",
+  "on": [
+    "ficus-pumila"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Latex may cause dermatitis; gloves offer protection",
+    "light": "Full sun or shade",
+    "water": "Established vines: moderate drought tolerance",
+    "winter": "Shelter from direct winter sun and cold, drying winds; remove damaged stems only after new spring growth",
+    "temperature": "USDA zones 7b to 11; leaves may be injured or killed between 10 and 15 degrees F",
+    "sowing": "Juvenile growth roots easily, without rooting hormone",
+    "wrong": "Some surfaces, particularly wood and stucco, may be damaged when stems are detached",
+    "tips": "Prune periodically to keep in bounds; remove mature shoots to keep the small juvenile leaves"
+  }
+}

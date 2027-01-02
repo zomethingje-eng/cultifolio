@@ -1,0 +1,26 @@
+{
+  "id": "asplenium-platyneuron-clemson",
+  "author": "Rebecca Slater",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/hardy-ferns/",
+  "licence": null,
+  "rank": "species",
+  "about": "Asplenium platyneuron",
+  "on": [
+    "asplenium-platyneuron"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Some sun to light shade",
+    "water": "Does not like wet soils; about 1 inch a week in the growing season, rain counted",
+    "mix": "Well-drained, high in organic matter, pH 7 to 8",
+    "feeding": "Slow-release, in spring just after new growth starts; very sensitive to excess",
+    "sowing": "Rhizome division after first fall frost, or very early spring",
+    "wrong": "Can sometimes get scale insects",
+    "tips": "Mulch 2 to 3 inches, spring and fall"
+  }
+}

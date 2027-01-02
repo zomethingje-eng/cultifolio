@@ -1,0 +1,26 @@
+{
+  "id": "libertia-ixioides-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/libertia-ixioides/",
+  "licence": null,
+  "rank": "species",
+  "about": "Libertia ixioides",
+  "on": [
+    "libertia-ixioides"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun to partial shade",
+    "water": "Young plants: thoroughly in dry periods, the first summer and autumn after planting",
+    "mix": "Tolerant of all soil types except very wet areas",
+    "feeding": "A light application of general-purpose fertiliser in spring, except on very fertile soils",
+    "sowing": "Lift and divide with a garden fork; replant immediately and water in",
+    "wrong": "Planted too closely, growth is spindly and flowering poor",
+    "tips": "Plant about 50 cm apart; prune off old flowers to promote new growth"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "ricinus-communis-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/castor-bean-ricinus-communis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Ricinus communis",
+  "on": [
+    "ricinus-communis"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "All parts toxic, seeds extremely: ingestion can cause death, seeds or meal can affect livestock and poultry; always keep out of reach of children",
+    "light": "Full sun",
+    "water": "Plenty, with fertilizer, for the largest size; will tolerate drought once established",
+    "winter": "Warm season annual in cold climates; killed below 32 degrees F",
+    "mix": "Deep, rich",
+    "sowing": "1-1½ inches deep in late spring, or indoors 6-8 weeks before average last frost; nick, or soak overnight",
+    "wrong": "A weed in many places, including the southwestern U.S.; wind can shred leaves, protected spot if possible",
+    "tips": "About 4 feet apart; may need staking if top heavy"
+  }
+}

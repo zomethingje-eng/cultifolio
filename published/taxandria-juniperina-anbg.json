@@ -1,0 +1,26 @@
+{
+  "id": "taxandria-juniperina-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1973,
+  "url": "https://www.anbg.gov.au/gnp/gnp3/taxandria-juniperina.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Taxandria juniperina",
+  "on": [
+    "taxandria-juniperina"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "better in light shade; in hot sun, foliage easily dries out and falls",
+    "water": "withstands drought, but not at its best unless watered moderately",
+    "winter": "unaffected by Canberra's coldest winters",
+    "mix": "any soil, drainage as good as possible; mulch beneficial",
+    "sowing": "cuttings generally used, root easily",
+    "wrong": "slight scale in some years, with smut fungus after",
+    "tips": "light trimming for a compact column, possibly late August or early September in Canberra, or around February"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "baeckea-linifolia-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1973,
+  "url": "https://www.anbg.gov.au/gnp/gnp3/baeckea-linifolia.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Baeckea linifolia",
+  "on": [
+    "baeckea-linifolia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "light shade a definite advantage, keeping top growth from drying out",
+    "water": "in the Canberra garden survived drought, sparse and dull; recovered with regular watering",
+    "winter": "no protection needed in Canberra",
+    "mix": "most soils free from lime, with good drainage",
+    "sowing": "seed, from capsules brought indoors, or summer cuttings",
+    "wrong": "in the Canberra garden by 1973, some die-back in waterlogged ground, possibly root rot; needs shelter from drying winds",
+    "tips": "bushy at the base only if trimmed for that"
+  }
+}

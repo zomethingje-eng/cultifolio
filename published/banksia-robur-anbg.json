@@ -1,0 +1,26 @@
+{
+  "id": "banksia-robur-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1976,
+  "url": "https://www.anbg.gov.au/gnp/gnp6/bank-rob.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Banksia robur",
+  "on": [
+    "banksia-robur"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun required for good flowering",
+    "water": "ideal for a damp corner; tolerates a much drier site if adequate watering is available",
+    "winter": "proved hardy to frosts in the open in Canberra after the first year; may require covering the first winter if growth is soft",
+    "mix": "great variety of soils",
+    "sowing": "seed, germinates in three to five weeks; prick out at the cotyledon stage into well-drained potting mix",
+    "wrong": "seems generally resistant to root rot; occasional chewing insects",
+    "tips": "may be pruned after flowering for a tighter, more branched shape"
+  }
+}

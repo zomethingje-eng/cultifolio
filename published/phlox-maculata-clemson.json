@@ -1,0 +1,26 @@
+{
+  "id": "phlox-maculata-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2009,
+  "url": "https://hgic.clemson.edu/factsheet/phlox/",
+  "licence": null,
+  "rank": "species",
+  "about": "Phlox maculata",
+  "on": [
+    "phlox-maculata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to part shade",
+    "water": "Well during dry spells, at the base: intolerant of drought",
+    "temperature": "Best suited to the Piedmont and mountains",
+    "mix": "Moist but well-drained, rich in organic matter; mulch over the roots",
+    "sowing": "Division, usually at least every 3 years to prevent overcrowding",
+    "wrong": "Buy nursery-propagated plants, never wild-collected: collecting can eradicate them in the wild; can still get powdery mildew",
+    "tips": "Cut back by half after summer bloom, to encourage repeat fall blooming"
+  }
+}

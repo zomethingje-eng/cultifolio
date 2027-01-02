@@ -1,0 +1,29 @@
+{
+  "id": "lithotoma-anethifolia-anbg",
+  "author": "Alice Blackwood",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2008,
+  "url": "https://www.anbg.gov.au/gnp/interns-2008/isotoma-spp.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "Isotoma axillaris and I. anethifolia, which the page tells of together",
+  "rank": "species",
+  "about": "Isotoma anethifolia",
+  "on": [
+    "lithotoma-anethifolia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "milky sap can cause severe skin irritation, and temporary blindness if it meets the eyes; reported to be poisonous to livestock",
+    "light": "full sun; will tolerate dappled shade",
+    "water": "regular until established, then only about once a week, perhaps more in the heat",
+    "winter": "somewhat frost sensitive, apparently more so than Isotoma axillaris; can be treated as an annual in cold climates",
+    "mix": "well-drained, humus-enriched soil or rocky crevices",
+    "feeding": "not essential; liquid fertiliser can encourage more abundant flowering",
+    "sowing": "seed scattered directly in late winter, after the last frost danger; or firm cuttings, gloves recommended",
+    "tips": "cut back once foliage dies off after flowering; suits rockeries and containers"
+  }
+}

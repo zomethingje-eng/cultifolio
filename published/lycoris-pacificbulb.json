@@ -1,0 +1,37 @@
+{
+  "id": "lycoris-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Lycoris",
+  "licence": null,
+  "rank": "genus",
+  "about": "Lycoris",
+  "on": [
+    "lycoris-albiflora",
+    "lycoris-aurea",
+    "lycoris-caldwellii",
+    "lycoris-chejuensis",
+    "lycoris-chinensis",
+    "lycoris-houdyshelii",
+    "lycoris-incarnata",
+    "lycoris-longituba",
+    "lycoris-radiata",
+    "lycoris-sanguinea",
+    "lycoris-shaanxiensis",
+    "lycoris-sprengeri",
+    "lycoris-squamigera",
+    "lycoris-straminea",
+    "lycoris-traubii"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "to bloom well, most need a warm summer with some moisture; L. aurea, and reportedly L. incarnata, a hot, dry rest",
+    "winter": "L. caldwellii, chinensis, incarnata, longituba, sanguinea and sprengeri hardy to zone 5; L. straminea not quite hardy",
+    "mix": "most grow best in the ground; L. sprengeri in a pot needs 15 inches of depth",
+    "sowing": "seed as fresh as possible, pushed half-way into a moist mix; often as long as 5 years to bloom, so often divided",
+    "tips": "flowers come in summer and fall, before the leaves"
+  }
+}

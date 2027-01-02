@@ -14,7 +14,6 @@
   ],
   "for": "growing in tropical South-East Asia, on land and not in pots",
   "read": "2027-01-01",
-  "first": "wrong",
   "rows": {
     "poison": "its hairs, used to stuff pillows, easily break when dry; if they pass through the case, they can irritate skin and lungs",
     "light": "sun or shade; moderate shade in the Botanic Garden of Singapore",
@@ -23,5 +22,6 @@
     "sowing": "grows from spores",
     "wrong": "becoming rare through uncontrolled collection; on CITES Appendix II, so no export without a permit, except spores and in vitro cultures (written in 2003)",
     "tips": "hardy and easily grown"
-  }
+  },
+  "harm": "other"
 }

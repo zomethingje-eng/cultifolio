@@ -1,0 +1,26 @@
+{
+  "id": "iris-dichotoma-ontariorock",
+  "author": "Robert Pavlis",
+  "source": "Ontario Rock Garden & Hardy Plant Society",
+  "at": "the Ontario Rock Garden & Hardy Plant Society",
+  "year": 2012,
+  "url": "https://onrockgarden.com/index.php/plant-of-the-month?view=article&id=124:iris-dichotoma&catid=22",
+  "licence": null,
+  "rank": "species",
+  "about": "Iris dichotoma",
+  "on": [
+    "iris-dichotoma"
+  ],
+  "from": "Ontario",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "Prefers regular watering, but drought tolerant once established",
+    "temperature": "USDA zones 5-10",
+    "mix": "Normal, well draining, pH 6.5-7.5; tolerates a wide range",
+    "sowing": "Seed, soaked first, at 20 degrees C; can flower the first year",
+    "wrong": "Short lived; seeds rot if too wet",
+    "tips": "Expect some self-seeding"
+  }
+}

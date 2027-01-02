@@ -1,0 +1,23 @@
+{
+  "id": "passiflora-quadrangularis-usefultrees",
+  "author": "A.B. Katende, Ann Birnie & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 1995,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Passiflora_quadrangularis_UGA.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Passiflora quadrangularis",
+  "on": [
+    "passiflora-quadrangularis"
+  ],
+  "for": "growing in Uganda, on land unless a row says in a pot",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the root is poisonous",
+    "water": "grows best in a hot, moist climate",
+    "temperature": "does not do well at higher altitudes",
+    "sowing": "seed, in pots, sown as soon as collected; cuttings and layering",
+    "tips": "fast growing; train on overhead trellises, so that the fruit can hang down"
+  }
+}

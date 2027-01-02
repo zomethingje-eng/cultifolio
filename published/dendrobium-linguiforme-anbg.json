@@ -1,0 +1,27 @@
+{
+  "id": "dendrobium-linguiforme-anbg",
+  "author": "Richard Brackin",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2006,
+  "url": "https://www.anbg.gov.au/gnp/interns-2006/dockrillia-linguiformis.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Dockrillia linguiformis",
+  "on": [
+    "dendrobium-linguiforme"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "within its normal range, fairly open, good airflow",
+    "water": "light daily, spring and summer mornings, less when cooler; overwatering common mistake",
+    "winter": "some frost shelter where cooler, glasshouse may be necessary where colder; slightly drier can often improve flowering",
+    "mix": "firm cork slab, tree or rock; pots almost impossible",
+    "feeding": "shouldn't be necessary; small orchid food doses early spring to summer may help heavy flowering",
+    "sowing": "late winter cuttings with roots, at least four leaves, onto slab",
+    "tips": "protected by law, should not be collected from the wild (written in 2006)"
+  }
+}

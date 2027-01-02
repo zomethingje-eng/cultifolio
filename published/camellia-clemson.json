@@ -1,0 +1,32 @@
+{
+  "id": "camellia-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2018,
+  "url": "https://hgic.clemson.edu/factsheet/camellia/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Camellia",
+  "on": [
+    "camellia-japonica",
+    "camellia-sasanqua",
+    "camellia-hiemalis",
+    "camellia-sinensis",
+    "camellia-oleifera",
+    "camellia-reticulata",
+    "camellia-saluenensis"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sheltered from full sun and drying winds; older plants can thrive in full sun once leaves shade their roots",
+    "water": "Check frequently after planting; under-watering in summer can cause bud drop",
+    "temperature": "C. reticulata: mild frost will kill it",
+    "mix": "Well-drained, rich in organic material, slightly acid",
+    "feeding": "Light spring applications may be used; burned leaf edges usually indicate too much",
+    "wrong": "Dieback, root rot, flower blight and tea scale are serious in South Carolina",
+    "tips": "Plant shallowly, preferably October to November or March to mid-April; very little pruning"
+  }
+}

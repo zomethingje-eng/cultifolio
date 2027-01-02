@@ -1,0 +1,27 @@
+{
+  "id": "dampiera-purpurea-anbg",
+  "author": "Holly Price",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2014,
+  "url": "https://www.anbg.gov.au/gnp/interns-2014/dampiera-purpurea.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Dampiera purpurea",
+  "on": [
+    "dampiera-purpurea"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "spotted shade to full sun",
+    "water": "a small amount required when propagated; prefers low humidity",
+    "winter": "frost tolerant",
+    "mix": "free-draining; best in sandy soils, where it suckers freely",
+    "feeding": "none required once established",
+    "sowing": "cuttings, young suckering growth striking readily, or division; tricky from seed",
+    "tips": "no pruning required once established"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "acacia-lineata-anbg",
+  "author": "Francis Carter",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2010,
+  "url": "https://www.anbg.gov.au/gnp/interns-2010/acacia-lineata.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Acacia lineata",
+  "on": [
+    "acacia-lineata"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sunny or dappled shade",
+    "water": "performs very well in the Canberra garden with very little extra; would not like extended flooding or boggy sites",
+    "winter": "extremely frost hardy",
+    "mix": "well drained soil",
+    "flowering": "spring, between July and October [Australia]",
+    "sowing": "seed, soaked overnight after boiling water is poured over; sown in small containers in spring",
+    "tips": "pruned shortly after flowering, keeps its abundant bloom and tight, hedge-like growth"
+  }
+}

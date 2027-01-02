@@ -1,0 +1,24 @@
+{
+  "id": "enterolobium-cyclocarpum-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/enterolobium_cyclocarpum.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Enterolobium cyclocarpum",
+  "on": [
+    "enterolobium-cyclocarpum"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "intolerant of shade",
+    "water": "intolerant of waterlogging",
+    "temperature": "intolerant of frosts",
+    "mix": "best on medium-textured soils; tolerates pH as low as 5 if aluminium is not a problem",
+    "wrong": "slow to establish; in plantations, thorough weeding is essential in the early years",
+    "tips": "4 x 4 m apart for plantations, with thinnings; pruning can improve the length and form of the trunk"
+  }
+}

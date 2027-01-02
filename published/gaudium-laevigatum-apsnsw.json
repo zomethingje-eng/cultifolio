@@ -1,0 +1,26 @@
+{
+  "id": "gaudium-laevigatum-apsnsw",
+  "author": "Warren Sheather, Gloria Sheather, Jeff Howes and Dan Clarke",
+  "source": "Australian Plants Society NSW",
+  "at": "the Australian Plants Society NSW",
+  "year": 2020,
+  "url": "https://resources.austplants.com.au/plant/leptospermum-laevigatum/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Gaudium laevigatum",
+  "on": [
+    "gaudium-laevigatum"
+  ],
+  "for": "New South Wales, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "full sun to part-shade",
+    "mix": "best on a free-draining sandy soil",
+    "sowing": "seed and cuttings",
+    "wrong": "a weed in South Australia, Western Australia, South Africa and the United States; plant with caution outside its natural range",
+    "tips": "prune lightly to moderately, after flowering or fruiting; can tolerate salt spray"
+  }
+}

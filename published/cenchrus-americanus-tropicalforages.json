@@ -1,0 +1,26 @@
+{
+  "id": "cenchrus-americanus-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/cenchrus_americanus.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Cenchrus americanus",
+  "on": [
+    "cenchrus-americanus"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "may cause nitrate poisoning of livestock, mostly with high soil nitrogen and growth checked by drought or cold",
+    "light": "not shade tolerant",
+    "water": "perhaps the most drought tolerant of the grain species; very susceptible to waterlogging",
+    "temperature": "sow once soil reaches 18 °C and nights are above 10 °C",
+    "mix": "best on sandy or light loam soils; clays must be well-drained",
+    "feeding": "produces reasonably well on low fertility soils; go cautiously with nitrogen, because of nitrates",
+    "sowing": "sow to 3 cm deep in light soil, no more than 1 cm in heavier; seedlings up in about 5 days",
+    "wrong": "downy mildew and smut, among numerous diseases, insects and birds"
+  }
+}

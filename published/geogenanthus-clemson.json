@@ -1,0 +1,28 @@
+{
+  "id": "geogenanthus-clemson",
+  "author": "Jackie Jordan",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/how-to-grow-and-care-for-geo-plants-geogenanthus-spp/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "genus",
+  "about": "Geogenanthus",
+  "on": [
+    "geogenanthus-ciliatus",
+    "geogenanthus-poeppigii"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright indirect to low: a north or east window; south or west may need a sheer curtain",
+    "water": "Evenly moist, not soggy, weekly; top inch dry between waterings",
+    "temperature": "65 to 75 degrees F, never below 50; humidity ideally 50 to 80 percent",
+    "mix": "Rich, organic, soilless, well-drained: peat or coir, fine vermiculite, perlite, worm castings",
+    "feeding": "Half strength monthly, spring and summer; none in fall or winter",
+    "wrong": "Brown leaf edges: low humidity; brown spots: too much light",
+    "tips": "A wide pot or hanging basket"
+  }
+}

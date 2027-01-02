@@ -1,0 +1,26 @@
+{
+  "id": "syzygium-floribundum-apsnsw",
+  "author": "Dan Clarke",
+  "source": "Australian Plants Society NSW",
+  "at": "the Australian Plants Society NSW",
+  "year": 2021,
+  "url": "https://resources.austplants.com.au/plant/waterhousea-floribunda/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Waterhousea floribunda",
+  "on": [
+    "syzygium-floribundum"
+  ],
+  "for": "New South Wales, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun to part shade",
+    "water": "some supplementary water, especially in hot, dry conditions",
+    "mix": "an enriched soil, with good drainage",
+    "sowing": "seed, or soft-wood cuttings of the current season's growth",
+    "wrong": "can be attacked by psyllids; may be susceptible to myrtle rust",
+    "tips": "prune for shape, denser foliage and more flowers and fruit; can be a hedge if well maintained"
+  }
+}

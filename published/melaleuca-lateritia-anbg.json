@@ -1,0 +1,26 @@
+{
+  "id": "melaleuca-lateritia-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1978,
+  "url": "https://www.anbg.gov.au/gnp/gnp8/mel-late.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Melaleuca lateritia",
+  "on": [
+    "melaleuca-lateritia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun preferred",
+    "water": "ample moisture, with an effective mulch",
+    "winter": "early winter frost often destroys developing buds, but does not affect vigour",
+    "mix": "reasonably well-drained preferred; will survive and flower well in most situations",
+    "feeding": "regular general fertilizer",
+    "sowing": "seed, released quickly from older capsules in a paper bag somewhere warm; half-hardened cuttings, readily",
+    "tips": "regular tip pruning, for compactness; unpruned, may become untidy, with a woody base"
+  }
+}

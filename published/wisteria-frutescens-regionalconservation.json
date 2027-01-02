@@ -1,0 +1,25 @@
+{
+  "id": "wisteria-frutescens-regionalconservation",
+  "author": null,
+  "source": "The Institute for Regional Conservation",
+  "at": "Natives For Your Neighborhood",
+  "year": null,
+  "url": "https://www.regionalconservation.org/beta/nfyn/plantdetail.asp?tx=Wistfrut",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Wisteria frutescens",
+  "on": [
+    "wisteria-frutescens"
+  ],
+  "for": "central and northern Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Light shade to full sun",
+    "water": "moist to wet soils required; tolerant of short periods of drought once established",
+    "mix": "moist to wet, well-drained, sandy or limestone soils, humusy top layer; needs some organic content to thrive, can grow in nutrient poor soils",
+    "wrong": "salt wind may burn the leaves; does not tolerate long-term flooding by salt or brackish water",
+    "tips": "for a trellis or arbor; climbs by twining"
+  }
+}

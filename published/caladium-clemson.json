@@ -1,0 +1,26 @@
+{
+  "id": "caladium-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2022,
+  "url": "https://hgic.clemson.edu/factsheet/caladium/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Caladium",
+  "on": [
+    "caladium-bicolor"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Dappled or moderate shade, no hot afternoon sun; some newer cultivars tolerate a couple of hours of full sun",
+    "water": "Often and thoroughly: evenly moist, not saturated",
+    "winter": "An annual, or tubers dug in fall, dried, stored above 50 degrees F",
+    "temperature": "Plant once soil reaches 70 degrees F; cool soil means slow growth or rot",
+    "mix": "Warm, moist, well-drained",
+    "feeding": "In containers, liquid every two weeks; not too much phosphorus",
+    "tips": "Tubers 1½ to 2 inches deep, 8 to 14 apart; lifting out the large central bud gives more leaves"
+  }
+}

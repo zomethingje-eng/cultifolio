@@ -1,0 +1,28 @@
+{
+  "id": "schefflera-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/schefflera-2/",
+  "licence": null,
+  "covers": "grown indoors; S. actinophylla and S. arboricola are filed by Kew in Heptapleurum",
+  "rank": "genus",
+  "about": "Schefflera",
+  "on": [
+    "heptapleurum-actinophyllum",
+    "heptapleurum-arboricola"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Medium to bright; low light can cause yellow leaves and weak stems",
+    "water": "Thoroughly, then let dry to ½ inch deep; never left with water in the saucer",
+    "temperature": "65 to 75 degrees F by day, above 60 at night",
+    "mix": "General-purpose potting soil; repot crowded plants at any season",
+    "feeding": "Regularly, less often in reduced light",
+    "sowing": "Seed, cuttings or air layering",
+    "wrong": "Overwatering, low humidity or chilling can cause leaf drop; hot or cold drafts damage plants"
+  }
+}

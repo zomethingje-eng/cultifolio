@@ -1,0 +1,26 @@
+{
+  "id": "nerium-oleander-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2019,
+  "url": "https://hgic.clemson.edu/factsheet/oleander/",
+  "licence": null,
+  "rank": "species",
+  "about": "Nerium oleander",
+  "on": [
+    "nerium-oleander"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Extremely poisonous: small amounts of any part can kill a person or animal; sap may irritate skin, burning smoke can cause severe reactions",
+    "light": "Best in full sun; will tolerate partial shade, but may be lanky",
+    "water": "Very drought-tolerant once established; responds well to occasional deep watering",
+    "winter": "Most survive 15 to 20 degrees F, leaves damaged; tops killed back recover if roots were not damaged",
+    "mix": "Many soil types, with good drainage; not wet areas",
+    "wrong": "In the Midlands and Piedmont, winter cold damages or kills most cultivars; best on the coast",
+    "tips": "Prune in early spring, even quite hard; not too late in fall, before frost"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "hoya-greenii-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/e-k/hoya-greenii/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya greenii",
+  "on": [
+    "hoya-greenii"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Very strong LED lighting, credited for its many buds",
+    "water": "In a very light mix of bark and perlite: every two to three days, when the pot feels like a feather; misted daily",
+    "temperature": "At flowering: mid-70s degrees F by day, upper 50s to low 60s by night",
+    "mix": "Very lightweight: slivers of bark and small perlite",
+    "wrong": "Could not be kept healthy long term; lost by the end of 2017"
+  }
+}

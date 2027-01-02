@@ -1,0 +1,23 @@
+{
+  "id": "casimiroa-edulis-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Casimiroa_edulis_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Casimiroa edulis",
+  "on": [
+    "casimiroa-edulis"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "temperature": "grown in Kenya's warm areas, 0-2,400 m altitude",
+    "flowering": "bees increase fruit setting; grafted trees should fruit in 2 or 3 years",
+    "sowing": "seed, air-dried, sown preferably at once, within 2 months; seedlings can be budded or grafted",
+    "wrong": "vigorous roots: plant well away from buildings; crops may suffer, especially when soil moisture is limited",
+    "tips": "slow to establish, then fast; the most vigorous types may need light pruning in the first 2 years"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "banksia-ericifolia-anbg",
+  "author": "Kathleen Taylor",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2002,
+  "url": "https://www.anbg.gov.au/gnp/interns-2002/banksia-ericifolia.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Banksia ericifolia",
+  "on": [
+    "banksia-ericifolia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun or semi-shade",
+    "winter": "very hardy, tolerant of frosts",
+    "mix": "prefers well-drained soils, though may grow in wet areas; for reliable results, acid soil or iron chelate",
+    "feeding": "avoid fertilisers high in phosphorus",
+    "sowing": "seed, more successful than cuttings",
+    "wrong": "iron deficiency common in high pH soils or near concrete foundations; relatively resistant to Phytophthora root rot",
+    "tips": "once established, may be lightly pruned to stay bushy and dense; avoid heavy pruning, as it has no lignotubers"
+  }
+}

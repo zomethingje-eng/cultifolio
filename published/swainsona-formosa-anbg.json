@@ -1,0 +1,25 @@
+{
+  "id": "swainsona-formosa-anbg",
+  "author": "Chong Ren Ong",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2011,
+  "url": "https://www.anbg.gov.au/gnp/interns-2011/swainsona-formosa.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Swainsona formosa",
+  "on": [
+    "swainsona-formosa"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "bottom watering normally preferred; from the top, water gathers at the stem base, promoting root rot",
+    "mix": "open, free draining; 9 parts composted pine bark to 1 washed river sand ideal",
+    "feeding": "a very heavy feeder; regular controlled-release fertilizer",
+    "sowing": "most commonly seed, scarified before sowing; cuttings also possible, in 5 parts perlite to 1 part coir",
+    "wrong": "root rot caused by Fusarium, unless prevented",
+    "tips": "normally treated as an annual, erect shrubby forms suiting pots; grafted on Clianthus puniceus, expected to live up to 3 years longer"
+  }
+}

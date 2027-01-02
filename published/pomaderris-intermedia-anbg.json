@@ -1,0 +1,27 @@
+{
+  "id": "pomaderris-intermedia-anbg",
+  "author": "Lorraine Owens",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2005,
+  "url": "https://www.anbg.gov.au/gnp/interns-2005/pomaderris-intermedia.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Pomaderris intermedia",
+  "on": [
+    "pomaderris-intermedia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "semi-shade through to full sun",
+    "water": "tolerates extended dry periods once established",
+    "winter": "hardy against moderate to heavy frosts",
+    "mix": "prefers well-drained acidic soil",
+    "sowing": "fresh seed in boiling or hot water, left a few hours to soak; short firm young cuttings, dipped in hormone, strike quickly",
+    "wrong": "known to be susceptible to Phytophthora root rot; borers or chewing insects may be troublesome, not usually a major problem",
+    "tips": "light tip pruning after flowering, from an early age; slow-release fertiliser low in phosphorus helps foliage and flowers"
+  }
+}

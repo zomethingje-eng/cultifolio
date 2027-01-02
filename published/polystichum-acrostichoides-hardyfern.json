@@ -1,0 +1,26 @@
+{
+  "id": "polystichum-acrostichoides-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/polystichum-acrostichoides/",
+  "licence": null,
+  "rank": "species",
+  "about": "Polystichum acrostichoides",
+  "on": [
+    "polystichum-acrostichoides"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "tolerates deep shade",
+    "water": "water regularly, and more during dry hot spells",
+    "temperature": "hardy in USDA zones 3-9",
+    "mix": "thrives in well-drained soils",
+    "sowing": "best by spores, or division in the spring",
+    "wrong": "will grow on the west coast of North America, but less vigorously",
+    "tips": "trim back in late winter as needed; plant in mass for erosion control"
+  }
+}

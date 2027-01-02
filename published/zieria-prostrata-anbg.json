@@ -1,0 +1,27 @@
+{
+  "id": "zieria-prostrata-anbg",
+  "author": "Claudia Schipp",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2017,
+  "url": "https://www.anbg.gov.au/gnp/trainees-2017/zieria-prostrata.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Zieria prostrata",
+  "on": [
+    "zieria-prostrata"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "thrives in filtered light under trees; full sun also possible",
+    "water": "can withstand some dry spells",
+    "winter": "frost-hardy once established",
+    "mix": "a range of soil types, best well-draining; fertiliser not necessary, if desired slow release, low phosphorus",
+    "sowing": "cuttings of firm new wood, taken after summer's growth; soft growth wilts before rooting",
+    "wrong": "will not survive being walked across; best in a sheltered position, though it tolerates coastal salt spray",
+    "tips": "probably better planted after summer, to avoid transplant shock; may be pruned after flowering, as required"
+  }
+}

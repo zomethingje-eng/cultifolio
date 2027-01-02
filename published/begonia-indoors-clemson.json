@@ -1,0 +1,29 @@
+{
+  "id": "begonia-indoors-clemson",
+  "author": "Debbie Shaughnessy and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/growing-begonias-indoors/",
+  "licence": null,
+  "covers": "begonias grown indoors",
+  "rank": "genus",
+  "about": "Begonia",
+  "on": [
+    "begonia-coccinea",
+    "begonia-rex",
+    "begonia-aconitifolia"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Flowering kinds: bright, some direct sun, such as early morning; foliage kinds: bright, no direct sun",
+    "water": "Evenly moist, drying only slightly; less in winter",
+    "winter": "Tuberous kinds: stop watering after flowering, lift tubers, store in dry peat, cool and dry",
+    "temperature": "Foliage kinds: 66 to 73 degrees F, nights not below 55; humid air, but no misting",
+    "feeding": "In growth, balanced liquid, half strength, at alternate waterings",
+    "sowing": "Foliage kinds: divide at spring repotting, when pot-bound",
+    "tips": "Pinch tips for side growth, then stop, to allow flowers"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "kumara-plicatilis-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/aloe-plicatilis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe plicatilis",
+  "on": [
+    "kumara-plicatilis"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun; can tolerate partial shade",
+    "water": "In both summer and winter; where rain falls in summer, ample water in winter and spring",
+    "temperature": "Does not tolerate frost",
+    "mix": "Well-draining soil, pH 5.5-6.5; with very poor drainage, add coarse grit or pumice",
+    "feeding": "Avoid fertilisers, as it does not respond well to them",
+    "wrong": "Leaves occasionally attacked by aphids or scale",
+    "tips": "Mulch with crushed stone rather than bark; plant after autumn rains"
+  }
+}

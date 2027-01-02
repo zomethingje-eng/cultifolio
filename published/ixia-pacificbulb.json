@@ -1,0 +1,41 @@
+{
+  "id": "ixia-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Ixia",
+  "licence": null,
+  "rank": "genus",
+  "about": "Ixia",
+  "on": [
+    "ixia-abbreviata",
+    "ixia-calendulacea",
+    "ixia-campanulata",
+    "ixia-curta",
+    "ixia-dubia",
+    "ixia-flexuosa",
+    "ixia-maculata",
+    "ixia-marginifolia",
+    "ixia-micrandra",
+    "ixia-monadelpha",
+    "ixia-odorata",
+    "ixia-orientalis",
+    "ixia-paniculata",
+    "ixia-pumilio",
+    "ixia-rapunculoides",
+    "ixia-scillaris",
+    "ixia-stricta",
+    "ixia-versicolor",
+    "ixia-viridiflora"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "a sunny position; most open only on sunny days",
+    "water": "dried off after growth; corms can be stored completely dry through summer",
+    "mix": "a free-draining potting mix",
+    "sowing": "corms and seed in autumn, seed as early as possible; cormlets split off in summer dormancy",
+    "tips": "many can be easy in a Mediterranean-climate garden"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "nephrolepis-exaltata-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/indoor-ferns/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "species",
+  "about": "Nephrolepis exaltata",
+  "on": [
+    "nephrolepis-exaltata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright, indirect or filtered",
+    "water": "Barely moist at all times; needs high humidity to thrive",
+    "temperature": "68 to 72 degrees F by day, 50 to 55 by night",
+    "mix": "Porous, organic potting medium that drains quickly",
+    "wrong": "Watch for spider mites, scale insects and mealybugs"
+  }
+}

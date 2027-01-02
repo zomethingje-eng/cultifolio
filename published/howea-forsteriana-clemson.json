@@ -1,0 +1,26 @@
+{
+  "id": "howea-forsteriana-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/indoor-palms/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "species",
+  "about": "Howea forsteriana",
+  "on": [
+    "howea-forsteriana"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in bright light; will tolerate relatively low light and humidity",
+    "water": "Abundantly in summer; in winter only when the mix is dry",
+    "temperature": "Most palms prefer 60 degrees F at night, 70 to 80 by day",
+    "mix": "Porous, with plenty of organic matter",
+    "feeding": "Two to three times a year, spring and summer",
+    "tips": "Grows slowly in a tub for many years; may need repotting only every two to three years"
+  }
+}

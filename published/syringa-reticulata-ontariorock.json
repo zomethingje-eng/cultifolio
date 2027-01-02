@@ -1,0 +1,27 @@
+{
+  "id": "syringa-reticulata-ontariorock",
+  "author": "Robert Pavlis",
+  "source": "Ontario Rock Garden & Hardy Plant Society",
+  "at": "the Ontario Rock Garden & Hardy Plant Society",
+  "year": 2018,
+  "url": "https://onrockgarden.com/index.php/plant-of-the-month?view=article&id=27:syringa-pekinensis&catid=22",
+  "licence": null,
+  "covers": "the Peking lilac only, which Kew files as Syringa reticulata subsp. pekinensis",
+  "rank": "species",
+  "about": "Syringa pekinensis",
+  "on": [
+    "syringa-reticulata"
+  ],
+  "from": "Ontario",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "Medium moisture",
+    "temperature": "USDA zones 3-7",
+    "mix": "Average, tolerating clay",
+    "sowing": "Seed 3 months at 4 degrees C, then 3 at 20",
+    "wrong": "Few pests; makes suckers, like any lilac",
+    "tips": "To show the bark, prune to a few trunks, lower limbs removed; every 5 years or so, let new shoots replace old"
+  }
+}

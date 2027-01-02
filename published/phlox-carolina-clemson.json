@@ -1,0 +1,25 @@
+{
+  "id": "phlox-carolina-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2009,
+  "url": "https://hgic.clemson.edu/factsheet/phlox/",
+  "licence": null,
+  "rank": "species",
+  "about": "Phlox carolina",
+  "on": [
+    "phlox-carolina"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun or some shade",
+    "water": "At the base, never overhead, against powdery mildew",
+    "mix": "Prefers well-drained",
+    "sowing": "Division in fall, usually at least every 3 years to prevent overcrowding; or cuttings",
+    "wrong": "Buy nursery-propagated plants, never wild-collected: collecting can eradicate them in the wild; named cultivars may be less mildew resistant than the wild species",
+    "tips": "Cut back to 1 to 2 inches above ground after the first fall frost"
+  }
+}

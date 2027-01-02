@@ -1,0 +1,27 @@
+{
+  "id": "prunus-persica-clemson",
+  "author": "Nancy Doubrava, Robert F. Polomski and Greg Reighard",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2022,
+  "url": "https://hgic.clemson.edu/factsheet/peaches-nectarines/",
+  "licence": null,
+  "covers": "peaches and nectarines",
+  "rank": "species",
+  "about": "Prunus persica",
+  "on": [
+    "prunus-persica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sun most or all of the day, early morning sun particularly",
+    "temperature": "On the coast, low-chilling varieties",
+    "mix": "Prefers deep sandy loam to sandy clay loam, pH near 6.5; extremely sensitive to poor drainage",
+    "feeding": "None at planting; young trees none after August 1, as late feeding may bring cold damage",
+    "flowering": "Self-fruitful: one variety is enough",
+    "wrong": "Brown rot is the most damaging disease",
+    "tips": "Plant dormant, early December to mid-March; thin fruit to about 6 inches apart, about four weeks after full bloom"
+  }
+}

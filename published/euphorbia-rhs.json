@@ -1,0 +1,36 @@
+{
+  "id": "euphorbia-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/euphorbia/growing-guide",
+  "licence": null,
+  "covers": "garden euphorbias, not houseplants",
+  "part": true,
+  "rank": "genus",
+  "about": "Euphorbia",
+  "on": [
+    "euphorbia-amygdaloides",
+    "euphorbia-characias",
+    "euphorbia-cornigera",
+    "euphorbia-cyparissias",
+    "euphorbia-griffithii",
+    "euphorbia-marginata",
+    "euphorbia-mellifera",
+    "euphorbia-myrsinites",
+    "euphorbia-palustris",
+    "euphorbia-pseudosikkimensis",
+    "euphorbia-rigida"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "all parts may cause severe discomfort if ingested; sap may irritate skin or eyes, wear gloves and other protective equipment when handling, especially pruning",
+    "water": "water well in dry spells, the first two growing seasons in the ground",
+    "mix": "free-draining soil for blue and silvery-leaved kinds, which struggle through winter on moist soil",
+    "wrong": "some, such as E. cyparissias and E. amygdaloides var. robbiae, may become invasive"
+  }
+}

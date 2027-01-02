@@ -1,0 +1,23 @@
+{
+  "id": "hoya-engleriana-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/e-k/hoya-engleriana/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya engleriana",
+  "on": [
+    "hoya-engleriana"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Artificial light, in a high-humidity grow tent",
+    "water": "Never let dry out",
+    "mix": "Soil, over 3 inches of leca in the bottom of the pot; not all that happy in semi-hydro",
+    "wrong": "Leaves yellow and drop in bunches when unhappy; very difficult to cultivate, and lost around 2017"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "amorphophallus-paeoniifolius-anbg",
+  "author": "Tony Roberts",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2002,
+  "url": "https://www.anbg.gov.au/gnp/interns-2002/amorphophallus-paeoniifolius.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Amorphophallus paeoniifolius",
+  "on": [
+    "amorphophallus-paeoniifolius"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "ample in the growing season; can be reduced dramatically in dormancy",
+    "winter": "potted corms can be lifted and stored dry to prevent frost damage",
+    "mix": "in the tropics, rich, well-drained soil, sheltered and humid; in temperate areas, rich, well-drained mix in a pot twice the corm's diameter",
+    "feeding": "occasional high phosphorus fertiliser",
+    "sowing": "offsets of the corm, or fresh seed in a slightly acidic mix",
+    "wrong": "nematodes the main pest",
+    "tips": "corm well below the surface, for stability; no transplanting until the leaf has wilted and the new corm developed"
+  }
+}

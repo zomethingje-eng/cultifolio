@@ -1,0 +1,36 @@
+{
+  "id": "sophora-docnz",
+  "author": null,
+  "source": "Department of Conservation (NZ)",
+  "at": "the Department of Conservation",
+  "year": null,
+  "url": "https://www.doc.govt.nz/nature/native-plants/kowhai/grow-and-care-for-kowhai/",
+  "licence": "CC BY 4.0",
+  "covers": "the eight kōwhai of New Zealand",
+  "part": true,
+  "rank": "genus",
+  "about": "Sophora",
+  "on": [
+    "sophora-chathamica",
+    "sophora-fulvida",
+    "sophora-godleyi",
+    "sophora-longicarinata",
+    "sophora-prostrata",
+    "sophora-microphylla",
+    "sophora-molloyi",
+    "sophora-tetraptera"
+  ],
+  "for": "New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Sophora microphylla: many parts of the tree are poisonous, its seeds too; take care when handling (the department's sheet on Sophora microphylla)",
+    "light": "Sown seeds out of direct sunlight; seedlings in full sun",
+    "water": "Do not over-water seedlings; watering in the first summer after planting reduces losses",
+    "mix": "Potting mix, in pots with plenty of drainage holes",
+    "feeding": "Slow-release fertilizer each spring, in pots, years 2-3",
+    "sowing": "Scratch seed lightly on sandpaper, spring or summer [New Zealand], sow about 1 cm deep; germinates in 2-4 weeks, depending on soil temperature",
+    "wrong": "Protect seedlings from slugs, snails, rabbits and hares; weeds compete for water",
+    "tips": "Plant out after 2-3 years, on dry, sunnier sites"
+  }
+}

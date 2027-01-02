@@ -1,0 +1,24 @@
+{
+  "id": "lotus-pedunculatus-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/lotus_uliginosus.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Lotus uliginosus",
+  "on": [
+    "lotus-pedunculatus"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "grows well in full sun; moderate shade tolerance",
+    "water": "wet, poorly drained places, or over about 1,200 mm of rain a year; can withstand long surface flooding",
+    "temperature": "best growth at about 20-25 °C; foliage killed below about -5 °C, mostly recovering",
+    "mix": "many soils, sands and humic ones preferred; adapted to low pH and fertility",
+    "sowing": "sow no deeper than 1 cm, in spring where temperate, spring or autumn where subtropical; needs its own inoculant",
+    "wrong": "seedlings slow at first; competes poorly with weeds and aggressive grasses during establishment"
+  }
+}

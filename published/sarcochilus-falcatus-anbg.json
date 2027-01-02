@@ -1,0 +1,26 @@
+{
+  "id": "sarcochilus-falcatus-anbg",
+  "author": "Mathew Irwin",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2006,
+  "url": "https://www.anbg.gov.au/gnp/interns-2006/sarcochilus-falcatus.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Sarcochilus falcatus",
+  "on": [
+    "sarcochilus-falcatus"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "moderately heavy shade",
+    "water": "1-2 times a day in summer, every 7-10 days in winter; dry out between waterings, but not too much",
+    "temperature": "cool and humid, with abundant air movement",
+    "mix": "best mounted on an unweathered hardwood slab; tree fern, Casuarina or cork also possible",
+    "feeding": "half strength only, can be given in spring and early summer",
+    "wrong": "extremes of temperature, still air, too much light; scale on roots and leaf bases",
+    "tips": "can be held with fishing line until rooted; can be bought ready mounted from specialist nurseries"
+  }
+}

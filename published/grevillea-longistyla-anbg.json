@@ -1,0 +1,25 @@
+{
+  "id": "grevillea-longistyla-anbg",
+  "author": "E. Mullins",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1974,
+  "url": "https://www.anbg.gov.au/gnp/gnp9/grevillea-longistyla.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Grevillea longistyla",
+  "on": [
+    "grevillea-longistyla"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sunny, with some protection from prevailing winds",
+    "winter": "hardy to frost",
+    "mix": "well-drained position",
+    "feeding": "complete fertiliser in early spring beneficial",
+    "sowing": "semi-hardwood cuttings, October through to March [Australia]; seed slow and often unreliable",
+    "tips": "light pruning after flowering beneficial; a feature plant or for group planting"
+  }
+}

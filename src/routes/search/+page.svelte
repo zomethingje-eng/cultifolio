@@ -23,8 +23,8 @@
   const total = $derived(a?.total ?? (a ? data.at + hits.length : 0));
   /** A sentence that names a place (round 366): its places alone, and no species section, since no species answers it. */
   const sentence = $derived.by(() => { const s = placeSentence(data.q); return s && (s.strong || data.browse.some((r) => r.place)) ? s : null; });
-  /** The houseplants' list answers, and no species has the words in a name (round 443): the list alone, with no line that nothing matches. */
-  const listed = $derived(!hits.length && data.browse.some((r) => r.href === '/houseplants'));
+  /** A postal code (round 469): the two pages that take one alone, with no line that nothing matches. */
+  const listed = $derived(!hits.length && data.browse.some((r) => r.href.startsWith('/region?where=')));
   const title = $derived(sentence || listed ? `${data.q} · Search · Cultifolio` : !data.q ? 'Search · Cultifolio' : a ? `${data.q}: ${hits.length ? `${fmt(total)} species` : 'no species'} · Cultifolio` : `${data.q} · Search · Cultifolio`);
   const said = $derived(a ? (a.narrow ? narrowSentence(data.q) : searchedSentence(data.q, a as never, hits as never)) : null);
   const more = $derived(!!a && !a.narrow && data.at + hits.length < Math.min(total, a.kept ?? total));

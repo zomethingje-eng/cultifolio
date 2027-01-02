@@ -1,0 +1,26 @@
+{
+  "id": "astartea-fascicularis-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1972,
+  "url": "https://www.anbg.gov.au/gnp/gnp2/astartea-fascicularis.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Astartea fascicularis",
+  "on": [
+    "astartea-fascicularis"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "open or shaded",
+    "water": "withstands drought, though tends to grow stiff in harsh sites; softer, denser growth in a more sheltered site with good watering",
+    "winter": "withstands frost",
+    "mix": "lime-free soil",
+    "flowering": "profuse in spring and autumn; otherwise in response to rain or watering",
+    "sowing": "from cuttings",
+    "tips": "pruning at any time of year encourages dense growth; as an informal hedge, about 1 m apart"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "helenium-autumnale-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/helenium-helenium-autumnale/",
+  "licence": null,
+  "rank": "species",
+  "about": "Helenium autumnale",
+  "on": [
+    "helenium-autumnale"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Foliage is toxic if ingested in large quantities; can cause skin irritation in susceptible people",
+    "light": "Full sun",
+    "water": "Required in dry periods",
+    "mix": "Fertile, moist; many hybrids are more tolerant of relatively drier soil",
+    "feeding": "May benefit in early spring; too much reduces flowering",
+    "sowing": "Species from seed; hybrids by division or tip cuttings in early spring",
+    "wrong": "Taller types may need staking, and often have ragged foliage before bloom",
+    "tips": "Pinch in late spring for shorter plants, later bloom; divide every 3 to 5 years"
+  }
+}

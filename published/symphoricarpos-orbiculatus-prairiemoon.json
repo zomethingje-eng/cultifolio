@@ -1,0 +1,26 @@
+{
+  "id": "symphoricarpos-orbiculatus-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/symphoricarpos-orbiculatus-coralberry",
+  "licence": null,
+  "rank": "species",
+  "about": "Symphoricarpos orbiculatus",
+  "on": [
+    "symphoricarpos-orbiculatus"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "eating the berries is not recommended: saponin can be toxic in large amounts; the plants were used as a fish poison",
+    "light": "full or partial sun",
+    "water": "medium-wet to medium-dry soil",
+    "temperature": "USDA zones 4 to 8",
+    "sowing": "scarify, unless sown in fall or winter; needs cold, warm, then cold moist periods, 2 years or longer outdoors",
+    "wrong": "a dense, suckering shrub",
+    "tips": "cut to the ground in winter or spring for bushier growth; this can help control disease"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "cordyline-australis-docnz",
+  "author": null,
+  "source": "Department of Conservation (NZ)",
+  "at": "the Department of Conservation",
+  "year": null,
+  "url": "https://www.doc.govt.nz/get-involved/conservation-activities/collect-seeds-and-propagate-native-trees-and-shrubs/",
+  "licence": "CC BY 4.0",
+  "rank": "species",
+  "about": "Cordyline australis",
+  "on": [
+    "cordyline-australis"
+  ],
+  "for": "New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "tolerates very wet soil",
+    "sowing": "sow thinly on firm seed raising mix, cover lightly; seedlings begin in two to four months, depending on temperature",
+    "wrong": "seedlings can be vulnerable to grey mould if sown too thickly; fails to thrive once other trees shade it"
+  },
+  "covers": "growing from seed"
+}

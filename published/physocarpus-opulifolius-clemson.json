@@ -1,0 +1,27 @@
+{
+  "id": "physocarpus-opulifolius-clemson",
+  "author": "Sarah A. White and Amy Scaroni",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2016,
+  "url": "https://hgic.clemson.edu/factsheet/rain-garden-plantsphysocarpus-opulifolius-ninebark/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Physocarpus opulifolius",
+  "on": [
+    "physocarpus-opulifolius"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Decoctions of the bark can be toxic in excessive doses",
+    "light": "Best flower color in full sun; in zones 7b to 8 may do better with afternoon shade",
+    "water": "Drought tolerant",
+    "mix": "Grows well in clay or rocky soils",
+    "wrong": "Foliar diseases in susceptible cultivars: thin inner branches, for air",
+    "tips": "Overgrown: prune to the ground in late winter; not too often, as showy bark forms only on stems over ½ inch"
+  },
+  "harm": "other"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "drosera-tuberous-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": 2019,
+  "url": "https://www.carnivorousplants.org/grow/guides/tuberousDrosera",
+  "licence": null,
+  "covers": "tuberous Drosera",
+  "part": true,
+  "rank": "genus",
+  "about": "Drosera",
+  "on": [
+    "drosera-peltata",
+    "drosera-macrantha",
+    "drosera-stolonifera",
+    "drosera-menziesii",
+    "drosera-rupicola",
+    "drosera-whittakeri",
+    "drosera-auriculata",
+    "drosera-hookeri",
+    "drosera-bulbosa",
+    "drosera-gigantea",
+    "drosera-sulphurea"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Lots of light, on a natural light cycle",
+    "water": "Water trays while growing; let pots dry after die-back, never completely for D. gigantea and D. sulfurea",
+    "temperature": "Most can take light frost; above 25 degrees C can cause die-back and will kill seedlings",
+    "mix": "1:2 peat and sand, in very deep pots",
+    "feeding": "Most: half-strength fertilizer on the leaves every two to three weeks, not in the soil",
+    "sowing": "Winter growers: seed must be planted in summer or early fall",
+    "wrong": "Roots very long and fragile: transplant only as dormant tubers"
+  }
+}

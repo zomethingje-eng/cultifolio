@@ -1,0 +1,27 @@
+{
+  "id": "cleomella-serrulata-westernforbs",
+  "author": "Nancy Shaw and Corey Gucker",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2019,
+  "url": "https://westernforbs.org/species/rocky-mountain-beeplant-peritoma-serrulata/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Peritoma serrulata",
+  "on": [
+    "cleomella-serrulata"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full exposure to sun",
+    "water": "gardens: a moderate to low water user, suited to xeriscaping",
+    "mix": "medium-textured to sandy soils",
+    "feeding": "requires little fertilizer",
+    "sowing": "sow outdoors in fall, or give 2 to 6 weeks of cold stratification; seed fields: 0.1 to 0.5 inch deep",
+    "wrong": "flea beetles did extensive damage in some years in Oregon; may reseed into adjoining open ground",
+    "tips": "not highly competitive, so plant in open spots in the garden"
+  }
+}

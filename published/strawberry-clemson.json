@@ -1,0 +1,27 @@
+{
+  "id": "strawberry-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/growing-strawberries/",
+  "licence": null,
+  "crop": "strawberries",
+  "rank": "species",
+  "about": "Fragaria × ananassa",
+  "on": [
+    "fragaria-ananassa"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "1 to 1½ inches a week, rain counted, at planting, berry swelling, and late August to early October; preferably drip",
+    "mix": "Sandy loam, well-drained, pH 6.0 to 6.5",
+    "feeding": "Nitrogen about a month after planting, if new plants are pale; late winter from the second year",
+    "sowing": "Matted rows, early spring, 2 feet apart; annual hills, fall, 12 inches apart",
+    "wrong": "In the Sandhills and Coastal Plain, anthracnose usually destroys matted rows: there, only resistant plants",
+    "tips": "Matted rows: remove first flowers; straw mulch, 1 to 2 inches"
+  }
+}

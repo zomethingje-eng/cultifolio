@@ -1,0 +1,31 @@
+{
+  "id": "tropaeolum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/nasturtium-tropaeolum-majus/",
+  "licence": null,
+  "covers": "mainly garden nasturtiums, T. majus and T. minus",
+  "part": true,
+  "rank": "genus",
+  "about": "Tropaeolum",
+  "on": [
+    "tropaeolum-majus",
+    "tropaeolum-minus",
+    "tropaeolum-peregrinum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun; will not bloom well in partial shade",
+    "water": "Will tolerate drought, but regularly in the growing season for strong bloom",
+    "mix": "Well-drained; containers possible",
+    "feeding": "None, except on extremely poor soil: much feeding promotes leaves, reduces flowers",
+    "sowing": "After frost, ½ inch deep, 10 to 12 inches apart, or indoors 4 to 6 weeks before last frost",
+    "wrong": "Nasturtiums may be invasive in warm, mild climates; reseeding not a problem in cold ones",
+    "tips": "Grown as annuals in cold climates, T. peregrinum on a trellis; deadhead to prolong blooming"
+  }
+}

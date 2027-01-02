@@ -1,0 +1,25 @@
+{
+  "id": "neltuma-chilensis-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Prosopis_chilensis_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Prosopis chilensis",
+  "on": [
+    "neltuma-chilensis"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "tolerant of severe drought, and of some waterlogging",
+    "temperature": "tolerant of extreme temperatures; grown in Kenya at 0-1,500 m altitude",
+    "mix": "grows on light sandy soils",
+    "sowing": "seed soaked for a minute in boiled water off the fire, or 24 hours in cold, or nicked; may come up within 10-30 days",
+    "wrong": "invasive from South Africa and Namibia to Australia, mesquites in Kenya too; can be a weed in wetter areas: avoid cultivated areas",
+    "tips": "sensitive to weed competition while young; fairly fast growing, even in dry conditions"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "darwinia-citriodora-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1978,
+  "url": "https://www.anbg.gov.au/gnp/gnp8/darw-cit.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Darwinia citriodora",
+  "on": [
+    "darwinia-citriodora"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "warm, in semi-shade; too heavily shaded, growth may be elongated and sparse",
+    "water": "adequate summer water necessary",
+    "winter": "in Canberra, protection from frost advisable, especially while young",
+    "feeding": "general fertiliser in early spring, or well-rotted manure lightly worked in; mulch afterwards",
+    "flowering": "in Canberra, July to January or longer",
+    "sowing": "firm tip cuttings at any time, best at the end of summer or early autumn",
+    "tips": "normally no pruning, only occasional tipping of shoots after flowering"
+  }
+}

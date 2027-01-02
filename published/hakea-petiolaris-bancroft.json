@@ -1,0 +1,22 @@
+{
+  "id": "hakea-petiolaris-bancroft",
+  "author": "Brian Kemble",
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2022,
+  "url": "https://www.ruthbancroftgarden.org/plants/hakea-petiolaris/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hakea petiolaris",
+  "on": [
+    "hakea-petiolaris"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "plenty of sun; can be grown in partial shade as well",
+    "temperature": "can take 25 degrees F (-4 degrees C) without injury; tip damage possible below, but recovers even from 18 degrees F (-8 degrees C)",
+    "mix": "likes good drainage; not as averse to alkaline soil as many other Proteaceae"
+  }
+}

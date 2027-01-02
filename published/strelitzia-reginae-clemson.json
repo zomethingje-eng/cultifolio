@@ -1,0 +1,28 @@
+{
+  "id": "strelitzia-reginae-clemson",
+  "author": "Chuck Burgess",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2004,
+  "url": "https://hgic.clemson.edu/factsheet/bird-of-paradise/",
+  "licence": null,
+  "covers": "grown as a houseplant; with S. juncea, which the page counts as a variety of S. reginae",
+  "rank": "species",
+  "about": "Strelitzia reginae",
+  "on": [
+    "strelitzia-reginae",
+    "strelitzia-juncea"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun; will tolerate less, as in a south window",
+    "water": "Thoroughly, then dry slightly; less often in colder months",
+    "winter": "Indoors, when it begins to fall below 60 degrees F; may require daily misting",
+    "temperature": "65 to 70 degrees F by day, 50 to 55 at night",
+    "feeding": "Every 2 weeks in spring, weekly in summer, none fall or winter",
+    "sowing": "Divide in early spring, before growth; from seed, four to 10 years or more to flower",
+    "wrong": "Overfertilizing: little or no flowering; a slow-draining mix: root rot"
+  }
+}

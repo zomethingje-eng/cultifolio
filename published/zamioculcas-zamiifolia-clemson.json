@@ -1,0 +1,28 @@
+{
+  "id": "zamioculcas-zamiifolia-clemson",
+  "author": "Jackie Jordan",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/zz-plant-zamioculcas-zamiifolia-indoor-care-growing-tips-plant-guide/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "grown indoors",
+  "rank": "species",
+  "about": "Zamioculcas zamiifolia",
+  "on": [
+    "zamioculcas-zamiifolia"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Not pet safe",
+    "light": "Anywhere but full sun; can survive low light, but bright, indirect speeds its very slow growth",
+    "water": "1 to 2 times a month, only once the mix has completely dried",
+    "temperature": "Above 60 degrees F; sensitive to cold",
+    "mix": "50% peat- or coir-based potting soil, 25% perlite, 25% sand",
+    "feeding": "Only once or twice during the growing season, balanced",
+    "wrong": "Overwatering can lead to root rot; black spots on the stems are normal"
+  }
+}

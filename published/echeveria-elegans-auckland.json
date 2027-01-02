@@ -1,0 +1,26 @@
+{
+  "id": "echeveria-elegans-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/echeveria-elegans/",
+  "licence": null,
+  "rank": "species",
+  "about": "Echeveria elegans",
+  "on": [
+    "echeveria-elegans"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun to partial shade",
+    "water": "Moderately in growth (winter), sparingly when dormant (summer); never leave standing in water over a few hours",
+    "mix": "Sandy, well-drained soil; mulch with crushed stone, as bark holds too much water in winter",
+    "feeding": "Generally avoid fertilisers: they lead to poor foliage colour",
+    "sowing": "Tease away rooted rosettes; or push leaves, wound first, into free-draining potting mix",
+    "wrong": "If grown inside, mealybugs, aphids and vine weevils can be a problem",
+    "tips": "Best planted from late spring to early summer"
+  }
+}

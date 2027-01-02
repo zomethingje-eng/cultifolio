@@ -1,0 +1,27 @@
+{
+  "id": "vachellia-nilotica-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/vachellia_nilotica.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Vachellia nilotica",
+  "on": [
+    "vachellia-nilotica"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "pods eaten in excess may be lethal (the sheet does not say to which animals); also a source of vertebrate poisons",
+    "light": "full sun for young seedlings",
+    "water": "tolerates drought, waterlogging and seasonal flooding",
+    "temperature": "tolerates -1 to 50 °C when established; frost sensitive as a seedling",
+    "mix": "a wide range of soils, thriving in alluvial and heavy clay; pH 5.0-9.0",
+    "sowing": "scarify seed, such as by abrasion or hot water; sow in place or plant out nursery seedlings",
+    "wrong": "extreme caution urged before introducing it: a 'weed of national significance' in Australia, extremely invasive outside its native range; long thorns",
+    "tips": "weed young seedlings frequently, as they are susceptible to competition"
+  }
+}

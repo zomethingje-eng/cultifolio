@@ -1,0 +1,27 @@
+{
+  "id": "barkeria-oscov",
+  "author": "Brian Milligan",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2004,
+  "url": "https://oscov.asn.au/articles/species-for-march-and-april-by-brian-milligan/",
+  "licence": null,
+  "covers": "Barkeria scandens and B. skinneri",
+  "part": true,
+  "rank": "genus",
+  "about": "Barkeria",
+  "on": [
+    "barkeria-scandens",
+    "barkeria-skinneri"
+  ],
+  "for": "a heated glasshouse (minimum 12 degrees C) in Melbourne, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "winter": "A long rest; the writer, who gives heat, feels sure a shade house would do if kept dry",
+    "mix": "Mounted on cork or pieces of rough bark",
+    "feeding": "Mounts dipped in weak liquid fertiliser at least once every sunny day, from new growth (October [Australia]) until root tips seal in late autumn",
+    "wrong": "Difficult only for those who insist on growing them in pots",
+    "tips": "Flowers last several months in good condition if kept dry"
+  }
+}

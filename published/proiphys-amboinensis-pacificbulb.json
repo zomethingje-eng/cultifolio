@@ -1,0 +1,23 @@
+{
+  "id": "proiphys-amboinensis-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Proiphys",
+  "licence": null,
+  "rank": "species",
+  "about": "Proiphys amboinensis",
+  "on": [
+    "proiphys-amboinensis"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "shady to semi-sunny",
+    "water": "plenty in growth; withheld in winter, so that the leaves die back, probably needed for it to flower",
+    "mix": "does well in a 1 US gallon (about 3 L) pot; the bulb seems to like sitting a little above the soil",
+    "feeding": "occasional",
+    "tips": "makes offsets readily in a pot"
+  }
+}

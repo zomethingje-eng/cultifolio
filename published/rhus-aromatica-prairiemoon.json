@@ -1,0 +1,26 @@
+{
+  "id": "rhus-aromatica-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/rhus-aromatica-fragrant-sumac",
+  "licence": null,
+  "rank": "species",
+  "about": "Rhus aromatica",
+  "on": [
+    "rhus-aromatica"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers full or partial sun",
+    "water": "prefers dry conditions; medium-dry to dry soil",
+    "temperature": "USDA zones 3 to 9",
+    "mix": "sandy or rocky soil",
+    "sowing": "hot-water treatment, then fall planting outside or 60 days of moist cold; scarifying is also listed",
+    "wrong": "spreads by long rhizomes to form colonies",
+    "tips": "2 to 3 feet apart"
+  }
+}

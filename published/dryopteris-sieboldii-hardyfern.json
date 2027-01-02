@@ -1,0 +1,23 @@
+{
+  "id": "dryopteris-sieboldii-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/dryopteris-sieboldii/",
+  "licence": null,
+  "rank": "species",
+  "about": "Dryopteris sieboldii",
+  "on": [
+    "dryopteris-sieboldii"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "dappled woodland shade",
+    "water": "quite drought tolerant once established",
+    "temperature": "hardy in USDA zones 6-9; marked preference for heat",
+    "tips": "slow to spread; new fronds appear later in the season"
+  }
+}

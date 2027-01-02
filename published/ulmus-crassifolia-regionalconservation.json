@@ -1,0 +1,26 @@
+{
+  "id": "ulmus-crassifolia-regionalconservation",
+  "author": null,
+  "source": "The Institute for Regional Conservation",
+  "at": "Natives For Your Neighborhood",
+  "year": null,
+  "url": "https://www.regionalconservation.org/beta/nfyn/plantdetail.asp?tx=Ulmucras",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Ulmus crassifolia",
+  "on": [
+    "ulmus-crassifolia"
+  ],
+  "for": "central and northern Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "airborne pollen may be allergenic",
+    "light": "Full sun to light shade",
+    "water": "moist to wet soils required; intolerant of long periods of drought",
+    "mix": "calcareous sandy, limestone or organic soils, moderately well-drained to periodically inundated; needs some organic content to thrive, can grow in nutrient poor soils",
+    "wrong": "salt wind may burn the leaves; does not tolerate long-term flooding by salt or brackish water"
+  },
+  "harm": "other"
+}

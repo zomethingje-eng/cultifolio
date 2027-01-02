@@ -1,0 +1,32 @@
+{
+  "id": "plumeria-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": null,
+  "url": "https://hort.extension.wisc.edu/articles/plumeria/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Plumeria",
+  "on": [
+    "plumeria-alba",
+    "plumeria-obtusa",
+    "plumeria-pudica",
+    "plumeria-rubra",
+    "plumeria-filifolia",
+    "plumeria-stenopetala"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Milky sap can irritate the eyes and cause dermatitis in susceptible individuals",
+    "light": "Bright sun",
+    "water": "More light, more water; less often when cooler",
+    "winter": "In cold areas best in containers, brought indoors when autumn nights drop to the 40s degrees F",
+    "mix": "Well-drained; in containers coarse, such as cactus mix",
+    "feeding": "High phosphorus, frequently in the growing season, none otherwise",
+    "sowing": "Leafless stem tips, 12-18 inches, in spring, cut end dried first; one to three years to bloom",
+    "wrong": "Over-watering may bring root rot and death; very susceptible to spider mites"
+  }
+}

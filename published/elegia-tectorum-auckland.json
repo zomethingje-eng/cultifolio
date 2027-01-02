@@ -1,0 +1,24 @@
+{
+  "id": "elegia-tectorum-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/chondropetalum-tectorum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Elegia tectorum",
+  "on": [
+    "elegia-tectorum"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun preferred, although it will take some shade",
+    "water": "Moist conditions are preferable; can tolerate long periods of very dry conditions",
+    "mix": "On clay soils, planting is often improved by extra topsoil and raised beds",
+    "wrong": "Dislikes transplanting or dividing",
+    "tips": "Plant after autumn rains; mulch annually with an organic mulch"
+  }
+}

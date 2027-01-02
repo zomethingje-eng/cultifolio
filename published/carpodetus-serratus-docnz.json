@@ -1,0 +1,23 @@
+{
+  "id": "carpodetus-serratus-docnz",
+  "author": null,
+  "source": "Department of Conservation (NZ)",
+  "at": "the Department of Conservation",
+  "year": null,
+  "url": "https://www.doc.govt.nz/get-involved/conservation-activities/collect-seeds-and-propagate-native-trees-and-shrubs/",
+  "licence": "CC BY 4.0",
+  "rank": "species",
+  "about": "Carpodetus serratus",
+  "on": [
+    "carpodetus-serratus"
+  ],
+  "for": "New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "sowing": "wash the flesh off softened seed, sow on firm seed raising mix; seedlings appear in spring [New Zealand]",
+    "wrong": "does not cope well with branches under water for prolonged periods",
+    "tips": "fruit of different seasons overlaps: pick only ripe fruit"
+  },
+  "covers": "growing from seed"
+}

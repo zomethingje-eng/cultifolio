@@ -1,0 +1,26 @@
+{
+  "id": "polyscias-sambucifolia-anbg",
+  "author": "Barrie Hadlow",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1983,
+  "url": "https://www.anbg.gov.au/gnp/gnp12/polyscias-sambucifolius.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Polyscias sambucifolia",
+  "on": [
+    "polyscias-sambucifolia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "adequate water needed",
+    "winter": "some forms tolerate cold excellently",
+    "temperature": "well suited to cool, moist gardens",
+    "mix": "all but very sandy soils",
+    "sowing": "cuttings or seed; to keep a selected form, cuttings in summer to autumn",
+    "wrong": "the sub-alpine form tends to sucker, which could easily be controlled, or may be useful as a dense screen",
+    "tips": "the fine-leaved coastal form may do as an indoor plant"
+  }
+}

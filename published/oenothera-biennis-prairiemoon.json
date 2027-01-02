@@ -1,0 +1,26 @@
+{
+  "id": "oenothera-biennis-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/oenothera-biennis-common-evening-primrose",
+  "licence": null,
+  "rank": "species",
+  "about": "Oenothera biennis",
+  "on": [
+    "oenothera-biennis"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full or partial sun",
+    "water": "medium-wet to dry soil",
+    "temperature": "USDA zones 3 to 9",
+    "mix": "sand or gravel",
+    "flowering": "biennial: blooms in its second year, late into fall",
+    "sowing": "no pre-treatment; surface-sow in late fall or early spring, as it germinates best in cool soil",
+    "wrong": "will re-seed; labeled as a weed by some"
+  }
+}

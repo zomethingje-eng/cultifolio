@@ -1,0 +1,25 @@
+{
+  "id": "sabal-palmetto-regionalconservation",
+  "author": null,
+  "source": "The Institute for Regional Conservation",
+  "at": "Natives For Your Neighborhood",
+  "year": null,
+  "url": "https://www.regionalconservation.org/beta/nfyn/plantdetail.asp?tx=Sabapalm",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Sabal palmetto",
+  "on": [
+    "sabal-palmetto"
+  ],
+  "for": "South Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "no supplemental water required once established; high drought tolerance",
+    "mix": "sandy, limestone or organic soils, moist to seasonally wet or dry, moderately to well-drained; prefers organic content, still grows reasonably well in poor soils",
+    "sowing": "remove the seed coating, scatter on soil, barely cover, light shade to full sun; germinates in about 6 weeks",
+    "tips": "growth usually very slow; tolerates significant salt wind, but usually somewhat protected"
+  }
+}

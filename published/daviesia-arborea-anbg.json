@@ -1,0 +1,26 @@
+{
+  "id": "daviesia-arborea-anbg",
+  "author": "Sebastian Schrimpf",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2018,
+  "url": "https://www.anbg.gov.au/gnp/trainees-2018/daviesia-arborea.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Daviesia arborea",
+  "on": [
+    "daviesia-arborea"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "best in semi-shade, not full sun; winter morning sun can burn leaves, especially in areas prone to frosts",
+    "water": "best watered regularly, with mulch; can be susceptible to heat stress in harsh summers",
+    "mix": "well-drained soil",
+    "feeding": "low nutrients needed; native fertiliser can encourage more flowers",
+    "sowing": "seed scarified, soaked in hot water for 24 hours, or oven-dried at 80 to 120 degrees C for an hour",
+    "tips": "no pruning required"
+  }
+}

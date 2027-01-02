@@ -1,0 +1,25 @@
+{
+  "id": "melaleuca-pallida-anbg",
+  "author": "Effie Mullins",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1989,
+  "url": "https://www.anbg.gov.au/gnp/gnp14/callistemon-pallidus.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Callistemon pallidus",
+  "on": [
+    "melaleuca-pallida"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun or part shade",
+    "water": "will grow in moist situations",
+    "winter": "frost-hardy",
+    "feeding": "complete fertiliser in spring and autumn, with mulching",
+    "sowing": "seed, from old capsules dried somewhere warm; cuttings of hardened new growth, February or March [Australia], with rooting hormone",
+    "tips": "periodic pruning for a bushier habit; withstands moderate exposure to salt-laden winds"
+  }
+}

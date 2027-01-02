@@ -1,0 +1,25 @@
+{
+  "id": "aloe-arborescens-bancroft",
+  "author": null,
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2010,
+  "url": "https://www.ruthbancroftgarden.org/plants/aloe-arborescens/",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe arborescens",
+  "on": [
+    "aloe-arborescens"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "adapts well to our winter rainfall [Walnut Creek]; requires little irrigation in summer",
+    "winter": "frost protection advised for the flowers, which can be damaged at 27 or 28 degrees F (-2 to -3 degrees C)",
+    "temperature": "can endure the mid-twenties degrees F (about -4 degrees C), provided not sustained too long; below 20 degrees F (-7 degrees C) can kill",
+    "mix": "not fussy about soil type; good drainage recommended",
+    "sowing": "easily grown from cuttings, the usual method",
+    "wrong": "some leaf damage likely in the low twenties degrees F"
+  }
+}

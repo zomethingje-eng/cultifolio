@@ -1,0 +1,23 @@
+{
+  "id": "alphitonia-excelsa-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1976,
+  "url": "https://www.anbg.gov.au/gnp/gnp6/alph-exc.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Alphitonia excelsa",
+  "on": [
+    "alphitonia-excelsa"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "mix": "a well-drained position",
+    "sowing": "seed, germinates fairly easily; comparatively fast growing",
+    "wrong": "semi-deciduous, so may falsely look sick in winter; may not suit street planting in Canberra",
+    "tips": "can reach about 21 m in warm, moist conditions; can stay smaller in open situations in Canberra or similar climates"
+  }
+}

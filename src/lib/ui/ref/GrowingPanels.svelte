@@ -154,7 +154,7 @@
         <label>Longitude <input id="gp-lon" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. -0.12" bind:value={lonIn} /></label>
         <button type="button" class="btn" id="gp-set-site" onclick={setTyped}>Set</button>
       </div>
-      <p class="small muted">North and east are positive, south and west negative. {LOCATION_WHY} For this comparison, only the one-degree square around it is asked of this site. It is the location in <a href="/settings#site">Settings</a>.</p>
+      <p class="small muted">North and east are positive, south and west negative. {LOCATION_WHY} For this comparison, only the one-degree square around it is asked of this site. It is the location in <a href="/settings#site">Settings</a>, where you can type a town or a postal code.</p>
       {#if siteMsg}<p class="small" role="status">{siteMsg}</p>{/if}
     {:else}
       <p class="pwho">{siteStore.current.name ? `${siteStore.current.name} · ` : 'Your location · '}set on this device</p>

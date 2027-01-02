@@ -1,0 +1,32 @@
+{
+  "id": "lithops-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/living-stones-lithops/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Lithops",
+  "on": [
+    "lithops-karasmontana",
+    "lithops-herrei",
+    "lithops-aucampiae",
+    "lithops-optica",
+    "lithops-verruculosa",
+    "lithops-otzeniana",
+    "lithops-fulviceps"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "About 4 or 5 hours of direct sun early in the day, then partial shade; brighter light only gradually",
+    "water": "Late spring into summer, and late summer to early fall, drying out completely between; otherwise dry, may vary by species",
+    "temperature": "Houseplant, can tolerate intense heat with fresh air; never freezing",
+    "mix": "Well-drained cactus mix; pots 3 to 5 inches deep",
+    "feeding": "Sparingly, low nitrogen, high potassium",
+    "sowing": "Seed in summer under very thin sand; or divide multi-headed plants",
+    "wrong": "Over-watering the chief cause of early demise; elongated without enough sun"
+  }
+}

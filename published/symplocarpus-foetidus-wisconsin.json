@@ -1,0 +1,26 @@
+{
+  "id": "symplocarpus-foetidus-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/skunk-cabbage-symplocarpus-foetidus/",
+  "licence": null,
+  "rank": "species",
+  "about": "Symplocarpus foetidus",
+  "on": [
+    "symplocarpus-foetidus"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Foliage causes irritation of the mouth and throat if ingested",
+    "light": "Best in partial sun to light shade",
+    "water": "Consistently wet; tolerates shallow standing water for a short time, not the crown under water all year",
+    "mix": "Mucky",
+    "sowing": "Plant seed in fall, fresh and uncleaned, never allowed to dry out first",
+    "wrong": "Leaves begin to decline once the trees above have leafed out",
+    "tips": "Transplant young plants: old ones are extremely difficult to dig out"
+  }
+}

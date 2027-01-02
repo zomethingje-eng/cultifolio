@@ -1,0 +1,26 @@
+{
+  "id": "petunia-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2007,
+  "url": "https://hgic.clemson.edu/factsheet/petunia/",
+  "licence": null,
+  "covers": "garden petunias",
+  "part": true,
+  "rank": "genus",
+  "about": "Petunia",
+  "on": [],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun; spindly, few flowers, in shade",
+    "water": "At least 1 to 2 inches every 7 to 10 days once established; not light and frequent, nor on leaves",
+    "mix": "Best well-drained, light, medium fertility, pH 6.0 to 7.0",
+    "feeding": "Monthly, balanced",
+    "sowing": "8 to 10 weeks before planting out; needs light to germinate",
+    "wrong": "Grandiflora petunias generally do not thrive in South Carolina: flowers prone to rot in hot, humid summers",
+    "tips": "Out after frost, 12 to 18 inches apart for ground cover; leggy, cut shoots back about half"
+  }
+}

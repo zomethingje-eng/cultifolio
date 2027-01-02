@@ -1,0 +1,28 @@
+{
+  "id": "asclepias-curassavica-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/tropical-milkweed-asclepias-currasavica/",
+  "licence": null,
+  "rank": "species",
+  "about": "Asclepias curassavica",
+  "on": [
+    "asclepias-curassavica"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "All parts are poisonous if ingested; milky sap can be a skin irritant",
+    "light": "Full sun",
+    "water": "Somewhat drought tolerant, but best with consistent moisture",
+    "winter": "Often a frost-tender annual; do not overwinter potted plants indoors in cold climates, for monarchs' sake",
+    "mix": "Tolerant of different soils, dry to wet",
+    "sowing": "Indoors 8 to 10 weeks before last frost; transplants easily when young",
+    "wrong": "Avoid in zone 7a or warmer, problematic for monarchs, restricted in parts of California (2026); can be a weed in the tropics and subtropics",
+    "tips": "Acceptable to plant in Wisconsin; may reseed if developing pods are not removed"
+  }
+}

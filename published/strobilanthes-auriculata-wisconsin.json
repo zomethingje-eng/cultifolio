@@ -1,0 +1,27 @@
+{
+  "id": "strobilanthes-auriculata-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/persian-shield-strobilanthes-dyerianus/",
+  "licence": null,
+  "covers": "Persian shield, Kew's var. dyeriana",
+  "rank": "species",
+  "about": "Strobilanthes dyerianus",
+  "on": [
+    "strobilanthes-auriculata"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun in more northern areas; usually benefits from partial shade in southern states",
+    "water": "Keep moist",
+    "winter": "Typically an annual or houseplant in colder climates; can often be dug well before frost and kept indoors, moderate light",
+    "mix": "Rich in organic matter, good drainage",
+    "feeding": "Monthly",
+    "sowing": "Softwood tip cuttings in early spring or summer, in water or moist medium; also seed",
+    "wrong": "Languishes in cool weather; foliage color tends to decline with age, so start fresh or take cuttings annually"
+  }
+}

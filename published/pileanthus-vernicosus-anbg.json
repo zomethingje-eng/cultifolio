@@ -1,0 +1,26 @@
+{
+  "id": "pileanthus-vernicosus-anbg",
+  "author": "Gemma Bach",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2013,
+  "url": "https://www.anbg.gov.au/gnp/interns-2013/pileanthus-vernicosus.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Pileanthus vernicosus",
+  "on": [
+    "pileanthus-vernicosus"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers a well-lit sunny place; can handle minimal shade",
+    "water": "survives low water levels; take care not to over-water in winter, as powdery mildew can follow",
+    "winter": "survives frosts",
+    "mix": "needs well-drained soil, so pots are recommended",
+    "feeding": "native fertiliser can be used; less sensitive to phosphorus and nitrogen than other Australian natives",
+    "sowing": "cuttings of 50-100 mm in autumn or winter, ideally from plants 3-5 years old; seed soaked 24 hours first",
+    "tips": "repot every 1-2 years, or when leaves start to yellow; prune after flowering for new growth"
+  }
+}

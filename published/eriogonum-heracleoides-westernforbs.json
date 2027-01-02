@@ -1,0 +1,25 @@
+{
+  "id": "eriogonum-heracleoides-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2019,
+  "url": "https://westernforbs.org/species/parsnipflower-buckwheat-eriogonum-heracleoides/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Eriogonum heracleoides",
+  "on": [
+    "eriogonum-heracleoides"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "drought tolerant; seed fields: in dry years water from mid-spring to early summer, but too much can weaken stands",
+    "mix": "grows in poor and rocky soils; in restoration, well-drained, slightly basic to neutral",
+    "feeding": "seed fields: can be given once every 2 years; avoid overdoing it",
+    "sowing": "fall or early winter, no more than 3 to 5 mm deep; moist cold improves germination",
+    "tips": "transplants well; a good ground cover on harsh, dry sites"
+  }
+}

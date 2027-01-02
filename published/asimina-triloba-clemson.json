@@ -1,0 +1,28 @@
+{
+  "id": "asimina-triloba-clemson",
+  "author": "James H. Blake",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2022,
+  "url": "https://hgic.clemson.edu/factsheet/pawpaw/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Asimina triloba",
+  "on": [
+    "asimina-triloba"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Seeds and the green peel contain emetic alkaloids and should not be consumed",
+    "light": "Full sun for best fruit; shade trees under 3 feet the first year",
+    "water": "When needed, until trees begin to grow",
+    "temperature": "USDA zones 5 to 8; most varieties need winter chill, so best avoid the coast",
+    "mix": "Ideally well-drained, deep, fertile, pH 5.5 to 7.0",
+    "sowing": "Seed cold and moist 90 to 120 days, never dry; grafted trees may fruit sooner",
+    "wrong": "No fruit without pollen from an unrelated pawpaw; trees dug from the wild often fail",
+    "tips": "Remove root suckers, for earlier fruiting"
+  }
+}

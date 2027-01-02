@@ -1,0 +1,26 @@
+{
+  "id": "vitis-rotundifolia-clemson",
+  "author": "Robert F. Polomski, Nancy Doubrava, Greg Reighard and John R. Clark",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/muscadine-grape/",
+  "licence": null,
+  "rank": "species",
+  "about": "Muscadinia rotundifolia",
+  "on": [
+    "vitis-rotundifolia"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun for most of the day; shade for more than several hours reduces fruit",
+    "water": "Regularly in dry periods the first two years; quite drought-tolerant",
+    "temperature": "Best from the Piedmont to the coastal plain",
+    "mix": "Most soils with good drainage, pH 6.0 to 6.5",
+    "feeding": "Young vines are very sensitive to excessive nitrogen; relatively high need for magnesium",
+    "wrong": "Female cultivars do not fruit alone: interplant perfect-flowered ones",
+    "tips": "Allow each vine at least 20 by 6 feet, on a strong trellis; prune severely each dormant season"
+  }
+}

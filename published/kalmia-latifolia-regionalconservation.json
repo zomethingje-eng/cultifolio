@@ -1,0 +1,25 @@
+{
+  "id": "kalmia-latifolia-regionalconservation",
+  "author": null,
+  "source": "The Institute for Regional Conservation",
+  "at": "Natives For Your Neighborhood",
+  "year": null,
+  "url": "https://www.regionalconservation.org/beta/nfyn/plantdetail.asp?tx=Kalmlati",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Kalmia latifolia",
+  "on": [
+    "kalmia-latifolia"
+  ],
+  "for": "central and northern Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "foliage supposedly poisonous to livestock and humans",
+    "light": "Light shade",
+    "water": "generally requires moist soils; tolerant of short periods of drought once established",
+    "mix": "sandy or limestone soils without humus, seasonally wet to moist, well-drained to moderately well-drained; grows in nutrient poor soils",
+    "wrong": "salt wind may burn the leaves; does not tolerate flooding by salt or brackish water"
+  }
+}

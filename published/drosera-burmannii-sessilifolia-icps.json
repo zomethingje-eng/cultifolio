@@ -1,0 +1,29 @@
+{
+  "id": "drosera-burmannii-sessilifolia-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/Dburmannii_Dsessilifolia",
+  "licence": null,
+  "covers": "Drosera burmannii and D. sessilifolia",
+  "part": true,
+  "rank": "genus",
+  "about": "Drosera",
+  "on": [
+    "drosera-burmanni",
+    "drosera-sessilifolia"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Warm and bright",
+    "water": "Small pots in trays of water",
+    "temperature": "In terrariums, typical house temperatures; D. burmannii 'Pilliga Red' may not survive much below 16 degrees C",
+    "feeding": "Feed regularly, or plants may have difficulty recovering from blooming",
+    "sowing": "Seed at 20 to 25 degrees C, perhaps warmer for D. burmannii; generally not from cuttings",
+    "wrong": "Generally annuals in the wild, dying after seed; can be a weed if you aren't careful",
+    "tips": "Can be kept a number of years if flower stalks are removed when first noticed"
+  }
+}

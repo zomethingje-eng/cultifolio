@@ -1,0 +1,26 @@
+{
+  "id": "pittosporum-tobira-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/pittosporum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pittosporum tobira",
+  "on": [
+    "pittosporum-tobira"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sun to shade; variegated cultivars appreciate afternoon shade",
+    "water": "Drought tolerant once established, but healthiest with regular water",
+    "temperature": "USDA zones 8 to 11; may suffer cold damage in South Carolina's upper Piedmont and mountains",
+    "mix": "Acidic or alkaline; sandy, loamy or clayey, so long as well-drained",
+    "sowing": "Semi-hardwood cuttings, mid-July to September, in half peat, half perlite; high humidity",
+    "wrong": "Poor drainage or excess moisture can lead to rapid death from root rot",
+    "tips": "For flowers, prune only immediately after flowering; tolerates salt spray"
+  }
+}

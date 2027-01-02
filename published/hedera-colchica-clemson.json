@@ -1,0 +1,24 @@
+{
+  "id": "hedera-colchica-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/ivy/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hedera colchica",
+  "on": [
+    "hedera-colchica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Dappled sun to deep shade",
+    "temperature": "USDA zones 5 to 9",
+    "mix": "Prefers rich, neutral or alkaline, with good drainage; will tolerate occasional wet",
+    "wrong": "Mites, slugs and snails may cause damage",
+    "tips": "Can be trained to a trellis or arbor"
+  }
+}

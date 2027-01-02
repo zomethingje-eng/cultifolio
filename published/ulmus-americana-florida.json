@@ -22,5 +22,6 @@
     "temperature": "zones 8 to 10a",
     "wrong": "susceptible to breakage in storms, from narrow branch angles; copious seeds may be a problem on hard surfaces",
     "tips": "prune young trees to a single dominant leader; best only in the dormant season, to help avoid spreading disease"
-  }
+  },
+  "harm": "other"
 }

@@ -1,0 +1,21 @@
+{
+  "id": "ficus-thonningii-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Ficus_thonningii_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Ficus thonningii",
+  "on": [
+    "ficus-thonningii"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "sowing": "cuttings, normally large ones, fast growing and a better option than raising seedlings; seed should not be stored",
+    "wrong": "roots may crack foundations, so not planted near buildings; often starts on another tree, which it often strangles",
+    "tips": "protect from browsing when young; can be pollarded"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "citrullus-lanatus-clemson",
+  "author": "Gilbert Miller",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2023,
+  "url": "https://hgic.clemson.edu/factsheet/watermelons/",
+  "licence": null,
+  "rank": "species",
+  "about": "Citrullus lanatus",
+  "on": [
+    "citrullus-lanatus"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "A lot, no deeper than the top 12 inches; consistent from fruit set on",
+    "temperature": "Best at 70 to 85 degrees F; plant after the last frost, in soil at 60 to 65",
+    "feeding": "Before planting, before vines run, after bloom; too much nitrogen can reduce fruit",
+    "sowing": "About 1 inch deep, or transplants for an earlier crop",
+    "wrong": "Poor pollination misshapes fruit; interrupted water brings blossom end rot",
+    "tips": "Seedless kinds need a seeded variety within 10 feet; not after melons, cucumber or squash for at least three years"
+  }
+}

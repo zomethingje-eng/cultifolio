@@ -1,0 +1,26 @@
+{
+  "id": "agarista-populifolia-clemson",
+  "author": "Robert F. Polomski and Brooke H Feder",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/florida-leucothoe/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Agarista populifolia",
+  "on": [
+    "agarista-populifolia"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Leaves may be fatal when ingested",
+    "light": "Shade to partial shade, ideally morning sun and afternoon shade",
+    "water": "In full sun, extra watering may be necessary, to avoid drought stress",
+    "temperature": "USDA zones 7a to 9b",
+    "mix": "Moist, acidic, amended with organic matter",
+    "tips": "Remove wayward suckers, to curb its spread; periodically remove a few of the oldest stems, for young, flowering shoots"
+  }
+}

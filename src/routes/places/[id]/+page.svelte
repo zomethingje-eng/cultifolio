@@ -29,6 +29,7 @@
   import { monthRuns } from '$lib/ui/today-words';
   import { growsWhenDry, seasonOf } from '$core/season';
   import { alertsUnchecked as uncheckedOf, alertsWhy, alertsRead, NO_ALERTS_SERVICE } from '$lib/ui/alert-words';
+  import TownSearch from '$lib/ui/TownSearch.svelte';
   import SpaceTable from '$lib/ui/grow/SpaceTable.svelte'; // round 378: the space beside each plant's habitat
   import { addLeavesExample } from '$lib/ui/grow/example.svelte'; // the adds below lead out of the example first (round sixty-nine; triage-68 X7; R46-27)
   onMount(async () => {
@@ -487,6 +488,8 @@
       </fieldset>
       <div class="wide grp" id="e-grp-where"><h3>Where it is</h3><p class="small muted">Indoors leaves the space out of the frost watch. A position is sent with the frost watch's forecast, and with no location set Today offers it as your location.</p></div>
       <label><span>Indoors?</span><select id="e-indoor" bind:value={f.indoor}><option value="">Inherit{cond.indoorByKind && loc?.indoor == null ? ` (indoors: ${cond.from.indoor === loc?.name ? "by its kind" : `by ${cond.from.indoor}`})` : ""}</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <!-- Round 469 (the owner): a town or a postal code fills the two boxes under it. -->
+      <div class="wide"><TownSearch id="e-town" inForm onpick={(p) => { f.lat = String(p.lat); f.lon = String(p.lon); clearBad('lat', 'lon'); }}>{#snippet said()}{#if f.lat && f.lon}<p class="small muted">The position below is filled in. Save keeps it.</p>{/if}{/snippet}</TownSearch></div>
       <label><span>Latitude</span><input id="e-lat" type="text" inputmode="decimal" bind:value={f.lat} oninput={() => clearBad('lat', 'lon')} aria-invalid={!!bad.lat} aria-describedby={bad.lat ? 'e-lat-bad' : undefined} />{#if bad.lat}<span class="bad small" id="e-lat-bad">{bad.lat}</span>{/if}</label>
       <label><span>Longitude</span><input id="e-lon" type="text" inputmode="decimal" bind:value={f.lon} oninput={() => clearBad('lon', 'lat')} aria-invalid={!!bad.lon} aria-describedby={bad.lon ? 'e-lon-bad' : undefined} />{#if bad.lon}<span class="bad small" id="e-lon-bad">{bad.lon}</span>{/if}</label>
       <label><span>Altitude {altFt ? 'ft' : 'm'}</span><input id="e-alt" type="text" inputmode="decimal" bind:value={f.altM} oninput={() => clearBad('altM')} aria-invalid={!!bad.altM} aria-describedby={bad.altM ? 'e-alt-bad' : undefined} />{#if bad.altM}<span class="bad small" id="e-alt-bad">{bad.altM}</span>{/if}</label>

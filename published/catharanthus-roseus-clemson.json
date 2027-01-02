@@ -1,0 +1,27 @@
+{
+  "id": "catharanthus-roseus-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/annual-vinca/",
+  "licence": null,
+  "covers": "grown as a summer annual",
+  "rank": "species",
+  "about": "Catharanthus roseus",
+  "on": [
+    "catharanthus-roseus"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun",
+    "water": "Tolerates drought",
+    "temperature": "Plant out only once soil is above 60 degrees F, usually in May",
+    "mix": "Well-drained, organic, pH 5.5 to 6.0; will tolerate higher",
+    "sowing": "Takes a long time to flower from seed; will often self-sow the next year",
+    "wrong": "Planted too early, often fungus problems or root rot; improper pH may increase disease",
+    "tips": "No deadheading or pinching needed"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "nandina-domestica-clemson",
+  "author": "Marjan Kluepfel and Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2023,
+  "url": "https://hgic.clemson.edu/factsheet/nandina/",
+  "licence": null,
+  "rank": "species",
+  "about": "Nandina domestica",
+  "on": [
+    "nandina-domestica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "Berries contain cyanide, toxic to wildlife, and kill birds, notably cedar waxwings, which eat large quantities",
+    "light": "Tolerates full sun to deep shade; best fall and winter color in sun",
+    "water": "Drought-tolerant",
+    "wrong": "Considered invasive in the Southeast, listed a significant threat in South Carolina: the species and heavily fruiting cultivars not recommended; remove flowers or fruit",
+    "tips": "Use compact cultivars with little or no fruit; leggy: cut all stems back at varying heights, ideally before spring growth"
+  }
+}

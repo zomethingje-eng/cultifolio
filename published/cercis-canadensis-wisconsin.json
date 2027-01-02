@@ -1,0 +1,26 @@
+{
+  "id": "cercis-canadensis-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/eastern-redbud-cercis-canadensis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cercis canadensis",
+  "on": [
+    "cercis-canadensis"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to partial shade, best flowering in full sun",
+    "water": "Better with regular watering, can tolerate drought",
+    "winter": "Zones 4a to 9b, but hardiness varies considerably; in 5a or colder, best from local sources",
+    "mix": "Best moist, well-drained, deep; tolerant of clay",
+    "sowing": "Fresh seed direct in fall; dried seed scarified, then 5 to 8 weeks cold and moist",
+    "wrong": "Wood can be brittle, breaking in wind and heavy snow; tends to be short-lived, especially if stressed",
+    "tips": "Plant young, does not transplant well; prune when young for strong structure"
+  }
+}

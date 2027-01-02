@@ -1,0 +1,27 @@
+{
+  "id": "neoregelia-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/bromeliads/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "genus",
+  "about": "Neoregelia",
+  "on": [
+    "neoregelia-spectabilis",
+    "neoregelia-carolinae"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Strong",
+    "water": "On the dry side, with water kept in the cup",
+    "temperature": "Prefers 60 to 85 degrees F; humid air, by frequent misting",
+    "mix": "Porous, letting water drain off quickly; never soggy",
+    "wrong": "Frequent feeding or too little light turns leaves green",
+    "tips": "Best underpotted and underfed"
+  }
+}

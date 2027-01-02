@@ -1,0 +1,24 @@
+{
+  "id": "sedum-treleasei-bancroft",
+  "author": null,
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2006,
+  "url": "https://www.ruthbancroftgarden.org/plants/sedum-treleasei/",
+  "licence": null,
+  "rank": "species",
+  "about": "Sedum treleasei",
+  "on": [
+    "sedum-treleasei"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers a sunny position",
+    "temperature": "cold-hardy to at least the mid-twenties degrees F; not covered in winter at the Ruth Bancroft Garden",
+    "mix": "prefers good drainage",
+    "sowing": "from a leggy older plant, cut off and re-plant the upper stems, which root easily",
+    "wrong": "sometimes older plants may become too leggy or gather dead stems"
+  }
+}

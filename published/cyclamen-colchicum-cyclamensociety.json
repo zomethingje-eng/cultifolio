@@ -1,0 +1,23 @@
+{
+  "id": "cyclamen-colchicum-cyclamensociety",
+  "author": null,
+  "source": "Cyclamen Society",
+  "at": "the Cyclamen Society",
+  "year": null,
+  "url": "https://www.cyclamen.org/plant/cyclamen-for-the-garden-greenhouse-a-gardeners-guide/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cyclamen colchicum",
+  "on": [
+    "cyclamen-colchicum"
+  ],
+  "from": "the United Kingdom",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "A good deal of shade seems to be necessary",
+    "water": "A good deal of moisture seems to be necessary",
+    "temperature": "Hardy, but scarce, so usually grown in a cold greenhouse or cold frame",
+    "tips": "Evergreen, with no dormant period in summer"
+  }
+}

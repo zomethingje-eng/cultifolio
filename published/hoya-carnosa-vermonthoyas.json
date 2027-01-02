@@ -1,0 +1,22 @@
+{
+  "id": "hoya-carnosa-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/hoyas-c-d/hoya-carnosa/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya carnosa",
+  "on": [
+    "hoya-carnosa"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Best treated almost like a succulent, especially in winter",
+    "wrong": "Overwatering; flat mites, nearly invisible, believed to inhibit growth and damage leaves",
+    "tips": "Can stay in the same pot for years; takes a lot of neglect"
+  }
+}

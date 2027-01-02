@@ -1,0 +1,25 @@
+{
+  "id": "correa-bauerlenii-anbg",
+  "author": "Neil Fisher",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1980,
+  "url": "https://www.anbg.gov.au/gnp/gnp10/correa-baeuerlenii.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Correa baeuerlenii",
+  "on": [
+    "correa-bauerlenii"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "shady position; best under a tree canopy with mottled sunlight most of the day",
+    "winter": "hardest frosts in the Canberra garden only reddened some leaves",
+    "mix": "good drainage, mulched for a cool root run through summer",
+    "flowering": "mainly winter, intermittently all year",
+    "sowing": "tip cuttings, when new growth hardens in summer to autumn",
+    "wrong": "occasional light attack by a leaf-spot fungus"
+  }
+}

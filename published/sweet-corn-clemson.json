@@ -1,0 +1,27 @@
+{
+  "id": "sweet-corn-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2023,
+  "url": "https://hgic.clemson.edu/factsheet/sweet-corn/",
+  "licence": null,
+  "crop": "sweet corn",
+  "rank": "species",
+  "about": "Zea mays",
+  "on": [
+    "zea-mays"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun for optimum productivity",
+    "water": "At least 1 inch a week, rain included, critical at pollination and ear filling; in the morning",
+    "temperature": "Best at 60 to 80 degrees F; soil at least 50 degrees F for planting, 65 for extra-sweet kinds",
+    "mix": "Most soil types",
+    "sowing": "About 1 inch deep, 10 inches apart, rows 3 feet apart",
+    "wrong": "Heat or drought at tasseling gives few kernels",
+    "tips": "Plant blocks of several rows, not 1 or 2 long ones, for full ears; do not remove side shoots"
+  }
+}

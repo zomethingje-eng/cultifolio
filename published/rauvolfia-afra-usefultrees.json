@@ -1,0 +1,21 @@
+{
+  "id": "rauvolfia-afra-usefultrees",
+  "author": "A.B. Katende, Ann Birnie & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 1995,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Rauvolfia_caffra_UGA.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Rauvolfia caffra",
+  "on": [
+    "rauvolfia-afra"
+  ],
+  "for": "growing in Uganda, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "used in Uganda as a constituent of arrow poison",
+    "sowing": "easily grown from seedlings; seed needs no treatment, germinates fast, and keeps only about 1 month at room temperature",
+    "tips": "quite fast growing; can be pollarded"
+  }
+}

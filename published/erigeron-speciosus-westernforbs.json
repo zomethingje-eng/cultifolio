@@ -1,0 +1,27 @@
+{
+  "id": "erigeron-speciosus-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2018,
+  "url": "https://westernforbs.org/species/aspen-fleabane-erigeron-speciosus/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Erigeron speciosus",
+  "on": [
+    "erigeron-speciosus"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun and partial shade",
+    "water": "low to moderate needs",
+    "mix": "tolerates most soils",
+    "feeding": "field experiments suggest fertilizing would not benefit stands",
+    "sowing": "easy from seed or division; germinates without pretreatment, more evenly after 30 to 60 days of cold",
+    "wrong": "In Utah restoration, seed sown deeper than 0.5 inch gave little to no establishment",
+    "tips": "in restoration, can be broadcast if the seed is then covered"
+  }
+}

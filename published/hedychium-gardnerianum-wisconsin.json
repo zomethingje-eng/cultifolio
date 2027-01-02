@@ -1,0 +1,26 @@
+{
+  "id": "hedychium-gardnerianum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/kahili-ginger-hedychium-gardnerianum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hedychium gardnerianum",
+  "on": [
+    "hedychium-gardnerianum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun in the Midwest, tolerates partial shade; indoors in winter, bright, indirect",
+    "water": "Plentiful, with regular fertilizer in growth, less in winter; tolerates short drought, not standing water",
+    "winter": "Hardy only in zones 8a to 11b; indoors before first frost, or dormant, cool and frost-free",
+    "mix": "Fertile; large, sturdy containers, as rhizomes can break small ones",
+    "sowing": "Division in spring, cuts dried a day or two; or seed, soon after ripening",
+    "wrong": "Considered invasive in some parts of the world; can colonize large areas in mild climates"
+  }
+}

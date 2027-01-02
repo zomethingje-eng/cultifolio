@@ -1,0 +1,32 @@
+{
+  "id": "paeonia-wisconsin",
+  "author": "Lauren Mortensen",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": null,
+  "url": "https://hort.extension.wisc.edu/articles/peony/",
+  "licence": null,
+  "covers": "garden peonies: herbaceous, tree and Itoh",
+  "part": true,
+  "rank": "genus",
+  "about": "Paeonia",
+  "on": [
+    "paeonia-lactiflora",
+    "paeonia-suffruticosa",
+    "paeonia-officinalis",
+    "paeonia-brownii",
+    "paeonia-californica"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, 6 – 8 hours direct",
+    "water": "Young plants moderately, not overly wet; drought tolerance improves with age",
+    "winter": "Zones 3-8",
+    "mix": "Well-drained, neutral to slightly alkaline; poor drainage will cause root rot",
+    "feeding": "Not too much nitrogen, which encourages foliage at the expense of blooms",
+    "sowing": "Division in September – October, 3 – 5 buds to a section; smaller ones take longer",
+    "tips": "Buds 1-2 inches below the surface, deeper often fails to bloom well; most need 3 to 5 feet between plants"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "banksia-praemorsa-apsnsw",
+  "author": "Dan Clarke",
+  "source": "Australian Plants Society NSW",
+  "at": "the Australian Plants Society NSW",
+  "year": 2021,
+  "url": "https://resources.austplants.com.au/plant/banksia-praemorsa/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Banksia praemorsa",
+  "on": [
+    "banksia-praemorsa"
+  ],
+  "for": "New South Wales, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "a sunny spot or dappled sun",
+    "temperature": "has some frost tolerance",
+    "mix": "good drainage; very suitable for sandy and coastal gardens",
+    "feeding": "no high phosphorus fertiliser, to which this family is generally sensitive",
+    "sowing": "from seed, very reliable and not too difficult",
+    "wrong": "susceptible to Phytophthora and other root rots; may get sparse and leggy if not pruned",
+    "tips": "not too heavy a mulch, and no grass near the trunk; prune after flowering"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "melaleuca-groveana-anbg",
+  "author": "Regan East",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2009,
+  "url": "https://www.anbg.gov.au/gnp/interns-2009/melaleuca-groveana.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Melaleuca groveana",
+  "on": [
+    "melaleuca-groveana"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "needs a good water season to establish; then fairly drought tolerant, with a little irrigation",
+    "temperature": "after establishment, prefers higher altitude areas of low rainfall",
+    "sowing": "relatively easy from seed, preferably older, with a greater chance of being mature; from a cutting is quite unusual",
+    "tips": "occasional pruning required; a screening tree, on average 7 to 8 m tall in cultivation"
+  }
+}

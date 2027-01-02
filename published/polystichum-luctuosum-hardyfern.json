@@ -1,0 +1,23 @@
+{
+  "id": "polystichum-luctuosum-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/polystichum-tsus-simense/",
+  "licence": null,
+  "rank": "species",
+  "about": "Polystichum tsus-simense",
+  "on": [
+    "polystichum-luctuosum"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "likes shady sites",
+    "temperature": "hardy in USDA zones 6-9",
+    "mix": "most soils",
+    "tips": "for small spaces, and containers; an easy, reliable performer"
+  }
+}

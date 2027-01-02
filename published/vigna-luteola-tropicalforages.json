@@ -1,0 +1,26 @@
+{
+  "id": "vigna-luteola-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/vigna_luteola.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Vigna luteola",
+  "on": [
+    "vigna-luteola"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "good soil moisture; tolerates waterlogging and short-term flooding, but little drought",
+    "temperature": "best growth at 20-30 °C; the only cultivar, 'Dalrymple', is very susceptible to frost",
+    "mix": "light loams to heavy clays, very acid to strongly alkaline",
+    "feeding": "at least moderate soil phosphorus",
+    "sowing": "seed 2-3 cm deep, scarified if over half is hard; readily from cuttings",
+    "wrong": "a weed of rice in South America, and on South Africa's national weed list; prone to caterpillars and jassids",
+    "tips": "rather short lived; may persist 3 years or longer under lenient grazing"
+  }
+}

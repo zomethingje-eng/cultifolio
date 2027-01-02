@@ -1,0 +1,26 @@
+{
+  "id": "portulacaria-afra-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": null,
+  "url": "https://hort.extension.wisc.edu/articles/elephant-bush-portulacaria-afra/",
+  "licence": null,
+  "rank": "species",
+  "about": "Portulacaria afra",
+  "on": [
+    "portulacaria-afra"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright, indoors usually a south window; sunburn likely if moved outside abruptly",
+    "water": "Soil dry an inch deep between waterings; in winter usually none until lower leaves begin shriveling",
+    "winter": "Hardy in zones 9-11, a houseplant in the Midwest; indoors when nights drop below 40 degrees F",
+    "mix": "Very well-drained cactus mix; large drainage holes, unglazed pots best",
+    "feeding": "Containers monthly in the growing season",
+    "sowing": "Stem cuttings in spring or summer, dried a couple of days",
+    "wrong": "Root rot in consistently moist soil; top heavy, may need a stake"
+  }
+}

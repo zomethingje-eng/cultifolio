@@ -1,0 +1,27 @@
+{
+  "id": "ginkgo-biloba-clemson",
+  "author": "Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/ginkgo-maidenhair-tree-care-growing-guide/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Ginkgo biloba",
+  "on": [
+    "ginkgo-biloba"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Skin irritation from ginkgolic acid in the pulp of cones on female trees",
+    "light": "Full sun to partial shade",
+    "water": "Moderately drought and heat tolerant once established",
+    "temperature": "USDA zones 4 to 8b",
+    "mix": "A range of soils, preferably well-drained; avoid waterlogged sites",
+    "wrong": "Pulp from female trees smells foul: choose male cultivars, as seedlings take 20 to 30 years to reveal their sex",
+    "tips": "Prune young trees to a central leader; mature trees need little"
+  }
+}

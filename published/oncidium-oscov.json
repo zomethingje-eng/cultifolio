@@ -1,0 +1,34 @@
+{
+  "id": "oncidium-oscov",
+  "author": "Dieter Weise",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2000,
+  "url": "https://oscov.asn.au/articles/oncidiums-and-their-cultivation-by-dieter-weise/",
+  "licence": null,
+  "covers": "Hybrids of the varicosum and crispum types, bred from species Kew now files in Gomesa",
+  "part": true,
+  "rank": "genus",
+  "about": "Oncidium",
+  "on": [
+    "gomesa-varicosa",
+    "gomesa-imperatoris-maximiliani",
+    "gomesa-forbesii",
+    "gomesa-gardneri",
+    "gomesa-flexuosa",
+    "gomesa-marshalliana",
+    "gomesa-praetexta"
+  ],
+  "from": "Victoria, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "50% shade cloth, October to April [Australia]; plenty of fresh air",
+    "water": "Thorough from new growth in spring, pots less; every seven to ten days after flowering",
+    "winter": "Frost-free, under a solid roof; heating to at least 8 degrees C brings better flowering",
+    "mix": "Chunky bark in well-drained pots; the writer prefers mounts or baskets of tree fern",
+    "feeding": "Balanced, quarter strength, at alternate waterings",
+    "wrong": "In pots kept continually wet, roots can be lost: let bark dry a little",
+    "tips": "Repot as new growths root, usually in spring, and stake"
+  }
+}

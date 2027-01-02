@@ -1,0 +1,26 @@
+{
+  "id": "sambucus-racemosa-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/sambucus-racemosa-red-berried-elderberry",
+  "licence": null,
+  "rank": "species",
+  "about": "Sambucus racemosa",
+  "on": [
+    "sambucus-racemosa"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the berries contain cyanogenic glycosides: toxic when eaten raw",
+    "light": "partial sun to shade",
+    "water": "medium to medium-dry soil",
+    "temperature": "USDA zones 3 to 7",
+    "mix": "many soil types, but best in nutrient-rich soils",
+    "sowing": "keep seed refrigerated until planting; may be difficult or slow, and the nursery is not sure of the pre-treatment",
+    "tips": "best where it is allowed to spread, or pruned regularly to keep it from overtaking an area"
+  }
+}

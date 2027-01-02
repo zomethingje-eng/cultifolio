@@ -1,0 +1,24 @@
+{
+  "id": "solanum-betaceum-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Cyphomandra_betacea_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Cyphomandra betacea",
+  "on": [
+    "solanum-betaceum"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "requires good rainfall, 1,200-2,100 mm; does not tolerate waterlogging",
+    "temperature": "grown in Kenya at 1,000-1,800 m altitude; fruit slower to ripen higher up",
+    "mix": "does best on deep soils",
+    "sowing": "cuttings of 1-2-year-old wood, 45-100 cm long, can be stripped of leaves and planted straight in the field; or seed: freezing may improve germination",
+    "wrong": "shallow roots: avoid deep cultivation near the tree",
+    "tips": "mulch is beneficial; trees from cuttings may need their flowers removed in the first year, to promote growth"
+  }
+}

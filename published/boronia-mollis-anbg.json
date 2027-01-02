@@ -1,0 +1,26 @@
+{
+  "id": "boronia-mollis-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1976,
+  "url": "https://www.anbg.gov.au/gnp/gnp6/bor-moll.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Boronia mollis",
+  "on": [
+    "boronia-mollis"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "mottled shade in the Canberra garden in 1976; the form grown there can take more sun than most boronias",
+    "water": "regular in summer in the Canberra garden in 1976; avoid excessive watering",
+    "mix": "well-drained; in general a light, sandy loam best, with surface mulch for a cool root run",
+    "feeding": "complete fertiliser in the Canberra garden in 1976",
+    "sowing": "cuttings taken in summer",
+    "wrong": "subject to root rot; give some protection from drying summer winds",
+    "tips": "one large plant in the Canberra garden was staked against wind damage"
+  }
+}

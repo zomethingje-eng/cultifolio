@@ -1,0 +1,26 @@
+{
+  "id": "canavalia-brasiliensis-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/canavalia_brasiliensis.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Canavalia brasiliensis",
+  "on": [
+    "canavalia-brasiliensis"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the seeds contain canavanin, a toxic amino acid; the leafy growth reported toxic to ruminants in Brazil",
+    "light": "no shade tolerance known",
+    "water": "900-1,800 mm of rain a year; survives 5-6 dry months, and can stay green",
+    "mix": "a wide range of soils, very acid to alkaline; root growth best in well-drained ones",
+    "feeding": "adapted to low fertility, though superphosphate improves establishment and growth",
+    "sowing": "scarify seed, for example 30 minutes in water at 80 °C; sow 1-3 cm deep",
+    "wrong": "affected by soil compaction",
+    "tips": "plants 20 cm apart, in rows 40-50 cm apart, 1 m for seed; first cut possible 3-4 months after sowing"
+  }
+}

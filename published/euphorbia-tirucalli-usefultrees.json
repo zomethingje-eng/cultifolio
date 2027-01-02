@@ -1,0 +1,23 @@
+{
+  "id": "euphorbia-tirucalli-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Euphorbia_tirucalli_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Euphorbia tirucalli",
+  "on": [
+    "euphorbia-tirucalli"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "latex poisonous to humans, extremely irritating to the eyes, used as a fish poison: great care when pruning; smoke from burning irritates the eyes",
+    "water": "grown in Kenya in dry as well as humid areas",
+    "sowing": "usually cuttings about 1 m long, planted close together; may also grow from seed",
+    "wrong": "suppresses plants beneath it, so not to be planted in cropland; may become a weed if not well managed",
+    "tips": "slow at first, fast once established; as a hedge, trim and top-prune, and cut and replant after some years"
+  }
+}

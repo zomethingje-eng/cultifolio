@@ -1,0 +1,43 @@
+{
+  "id": "alstroemeria-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Alstroemeria",
+  "licence": null,
+  "rank": "genus",
+  "about": "Alstroemeria",
+  "on": [
+    "alstroemeria-aurea",
+    "alstroemeria-hookeri",
+    "alstroemeria-isabelleana",
+    "alstroemeria-kingii",
+    "alstroemeria-leporina",
+    "alstroemeria-ligtu",
+    "alstroemeria-magnifica",
+    "alstroemeria-pallida",
+    "alstroemeria-patagonica",
+    "alstroemeria-paupercula",
+    "alstroemeria-pelegrina",
+    "alstroemeria-philippii",
+    "alstroemeria-pseudospathulata",
+    "alstroemeria-psittacina",
+    "alstroemeria-pulchra",
+    "alstroemeria-pygmaea",
+    "alstroemeria-recumbens",
+    "alstroemeria-umbellata",
+    "alstroemeria-versicolor",
+    "alstroemeria-werdermannii"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "most summer-dormant, A. isabellana winter-dormant; in dry-summer climates pots probably best slightly moist (full dryness can kill many), but A. diluta dry",
+    "winter": "A. philippii extremely frost-tender; A. patagonica hardy to at least 20 degrees F",
+    "feeding": "light, slow-release, usually helps seedlings",
+    "sowing": "soak 24 hours, sow in fall about 1/4 inch deep, nights around 40-50 degrees F (4-10 °C); moist, up in 2 to 6 weeks",
+    "wrong": "A. aurea can become invasive in gardens it likes, in loose, sandy soil; A. psittacina can be weedy in some"
+  }
+}

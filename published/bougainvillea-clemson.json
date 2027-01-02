@@ -1,0 +1,28 @@
+{
+  "id": "bougainvillea-clemson",
+  "author": "Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/bougainvillea-2/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Bougainvillea",
+  "on": [
+    "bougainvillea-spectabilis",
+    "bougainvillea-glabra",
+    "bougainvillea-peruviana"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun outdoors, no shade; high light for earlier, fuller flowering",
+    "water": "Extremely drought-resistant; soil never constantly wet",
+    "winter": "Thrives in USDA zone 10, survives zone 9 if protected; in most of South Carolina, indoors, in containers, or an annual",
+    "mix": "Well-drained, pH just over 6.0",
+    "feeding": "Half the recommended rate, monthly, in early spring and midsummer",
+    "sowing": "Stem cuttings of the current year's growth in summer, in sand and peat",
+    "tips": "Prune hard after summer flowering, in late fall or very early spring; remove basal suckers, for top growth"
+  }
+}

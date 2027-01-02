@@ -1,0 +1,32 @@
+{
+  "id": "verbena-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/verbena/",
+  "licence": null,
+  "covers": "garden verbenas, trailing and moss verbena (Glandularia) included",
+  "part": true,
+  "rank": "genus",
+  "about": "Verbena",
+  "on": [
+    "verbena-bonariensis",
+    "verbena-hastata",
+    "verbena-rigida",
+    "glandularia-canadensis",
+    "glandularia-aristigera"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun throughout the day",
+    "water": "In bloom, weekly if under an inch of rain falls, not overhead; drought tolerant once established",
+    "winter": "Severe fall pruning can reduce cold hardiness; wait for new growth in spring",
+    "mix": "Must be well-drained; V. hastata tolerates moist soil better",
+    "feeding": "Light, in mid- to late spring and after trimming",
+    "wrong": "Crowding, shade or wet soil bring most problems; most are short-lived",
+    "tips": "If summer bloom slows, trim back by about one fourth; some species can re-seed, V. rigida spreads by rhizomes"
+  }
+}

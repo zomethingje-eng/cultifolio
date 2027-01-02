@@ -1,0 +1,35 @@
+{
+  "id": "actinidia-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/kiwifruit-actinidia-spp/",
+  "licence": null,
+  "covers": "kiwifruit, mainly the hardy A. arguta and A. kolomikta",
+  "part": true,
+  "rank": "genus",
+  "about": "Actinidia",
+  "on": [
+    "actinidia-arguta",
+    "actinidia-kolomikta",
+    "actinidia-chinensis",
+    "actinidia-rufa",
+    "actinidia-melanandra",
+    "actinidia-latifolia",
+    "actinidia-macrosperma",
+    "actinidia-eriantha"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sunny, sheltered from constant or gusty winds",
+    "water": "Constant moisture, but not soggy soil",
+    "winter": "Fully dormant A. arguta can withstand -25 degrees F, A. kolomikta -35 or -40; standard kiwifruit (A. deliciosa) not below 10",
+    "mix": "Well-drained, somewhat acid (pH 5 - 6.5)",
+    "feeding": "Heavy nitrogen feeders",
+    "wrong": "A. arguta: needs about 150 frost-free days; young shoots, buds and flowers can be damaged at 30 degrees F, sudden drops may split trunks",
+    "tips": "Needs permanent support; for fruit, male and female plants (not 'Issai') and winter pruning"
+  }
+}

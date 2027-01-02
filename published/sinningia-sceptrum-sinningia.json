@@ -1,0 +1,25 @@
+{
+  "id": "sinningia-sceptrum-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4sepMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia sceptrum",
+  "on": [
+    "sinningia-sceptrum"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers quite a bit of sunlight",
+    "water": "Needs a lot of water when in growth (the site's page on drought)",
+    "winter": "Stems deciduous; appears to go dormant every year, whatever the conditions",
+    "temperature": "Survived 30 degrees F (-1 C) in the grower's yard",
+    "flowering": "Late summer; two years from seed to bloom",
+    "tips": "Plant the tuber beneath the soil line"
+  }
+}

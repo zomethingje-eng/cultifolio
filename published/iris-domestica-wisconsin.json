@@ -1,0 +1,25 @@
+{
+  "id": "iris-domestica-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/blackberry-lily-belamcanda-chinensis-or-iris-domestica/",
+  "licence": null,
+  "rank": "species",
+  "about": "Iris domestica",
+  "on": [
+    "iris-domestica"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun or light shade",
+    "winter": "Survives and flowers reliably in zone 5a; no winter protection needed",
+    "mix": "Prefers well-drained, moderately fertile loam, does fine in sandy or clay soils",
+    "sowing": "Seed 1/4 inch deep after frost danger, or indoors 6-8 weeks earlier; division in spring or early autumn",
+    "wrong": "Tall flower stems sometimes flop, may benefit from staking; will self-sow",
+    "tips": "Deadhead to prolong blooming"
+  }
+}

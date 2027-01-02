@@ -1,0 +1,37 @@
+{
+  "id": "rhodophiala-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Rhodophiala",
+  "licence": null,
+  "rank": "genus",
+  "about": "Rhodophiala",
+  "on": [
+    "phycella-chilensis",
+    "rhodolirium-andicola",
+    "rhodolirium-montanum",
+    "zephyranthes-advena",
+    "zephyranthes-araucana",
+    "zephyranthes-bagnoldii",
+    "zephyranthes-bifida",
+    "zephyranthes-elwesii",
+    "zephyranthes-gilliesiana",
+    "zephyranthes-graciliflora",
+    "zephyranthes-montana",
+    "zephyranthes-phycelloides",
+    "zephyranthes-splendens"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Chilean autumn-to-spring growers dry in summer, R. bifida not thoroughly; Andean summer growers: very dry winters in the wild",
+    "winter": "Chilean ones better frost-free; Andean ones half hardy in places like England",
+    "temperature": "Andean ones: cool all year",
+    "mix": "deep pots, 1 part organic, 3 inorganic; desert species 1 to 9, in terracotta",
+    "feeding": "high phosphorus, low nitrogen, may be needed in lean mixes",
+    "sowing": "fresh, in growing season, 3-5 mm deep or floated; some high-altitude seed may need chilling",
+    "wrong": "some, like desert species, may rot in too much rain"
+  }
+}

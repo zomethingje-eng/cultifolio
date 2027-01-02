@@ -1,0 +1,22 @@
+{
+  "id": "vachellia-xanthophloea-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Acacia_xanthophloea_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia xanthophloea",
+  "on": [
+    "vachellia-xanthophloea"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "as an ornamental, can be grown in much drier soils than the lake and river sides where it often grows wild",
+    "sowing": "fresh seed needs no treatment; stored seed needs nicking, or 24 hours in cold water",
+    "wrong": "stored seed is very susceptible to insect damage",
+    "tips": "fast growing; tolerates pollarding, and can be lopped, pruned and thinned in pastures"
+  }
+}

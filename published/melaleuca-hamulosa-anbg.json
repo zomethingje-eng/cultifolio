@@ -1,0 +1,25 @@
+{
+  "id": "melaleuca-hamulosa-anbg",
+  "author": "Alu Kaiye",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2015,
+  "url": "https://www.anbg.gov.au/gnp/interns-2015/melaleuca-hamulosa.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Melaleuca hamulosa",
+  "on": [
+    "melaleuca-hamulosa"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun to part shade",
+    "water": "withstands both wet and long dry spells",
+    "sowing": "seed, sown thinly, germinates in about 14 days; semi-hardwood cuttings, December to March [Australia], root in 6 to 7 weeks",
+    "wrong": "fungal disease, the common problem with seed",
+    "tips": "light, regular pruning can manage shape and size; plants from cuttings usually flower fairly quickly"
+  }
+}

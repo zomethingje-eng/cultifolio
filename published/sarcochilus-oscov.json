@@ -1,0 +1,28 @@
+{
+  "id": "sarcochilus-oscov",
+  "author": "Rex Johnson",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2004,
+  "url": "https://oscov.asn.au/articles/two-easy-to-grow-sarcochilus-species-by-rex-johnson/",
+  "licence": null,
+  "covers": "Sarcochilus hartmannii and S. fitzgeraldii",
+  "part": true,
+  "rank": "genus",
+  "about": "Sarcochilus",
+  "on": [
+    "sarcochilus-hartmannii",
+    "sarcochilus-fitzgeraldii"
+  ],
+  "for": "southern Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Plenty, under light shade",
+    "water": "Once or twice a week in summer; only once a month in winter",
+    "temperature": "Cool- to cold-growing",
+    "mix": "5 parts medium pine bark, 3 quartz stone (5-12 mm), 2 sieved shredded bush litter; a little charcoal",
+    "feeding": "Liquid, occasional and weak",
+    "tips": "Air kept always humid: pots sit on wet carpet"
+  }
+}

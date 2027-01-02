@@ -1,0 +1,26 @@
+{
+  "id": "melinis-nerviglumis-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/ruby-grass-melinus-nerviglumis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Melinis nerviglumis",
+  "on": [
+    "melinis-nerviglumis"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun; best in hot conditions",
+    "water": "Considered drought tolerant, but better with consistent moisture",
+    "winter": "An annual in Wisconsin, hardy only in zones 9a to 10b; clumps can be potted before frost and kept indoors",
+    "mix": "Any well-drained soil",
+    "sowing": "Best started indoors, 6 to 8 weeks before the average last frost; or outdoors after it",
+    "wrong": "In mild climates may reseed to the point of being invasive"
+  }
+}

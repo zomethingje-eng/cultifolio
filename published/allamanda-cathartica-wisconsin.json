@@ -1,0 +1,27 @@
+{
+  "id": "allamanda-cathartica-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/golden-trumpet-allamanda-cathartica-golden-trumpet/",
+  "licence": null,
+  "rank": "species",
+  "about": "Allamanda cathartica",
+  "on": [
+    "allamanda-cathartica"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "All parts are mildly toxic if ingested; strong alkaloids in the milky sap can irritate the skin or eyes",
+    "light": "Full sun, greenhouse or summer annual; indoors, at least 4 hours of direct sun daily",
+    "water": "Deeply, drying slightly but not completely between; on the dry side for winter",
+    "temperature": "Nights 60 to 65 degrees F, days 70 or higher; tender, inside when nights reach 40",
+    "mix": "Fertile, well-drained",
+    "feeding": "Every 2 to 3 weeks in the growing season; none late September to April",
+    "sowing": "Half-hardened cuttings in late spring, bottom heat, high humidity",
+    "wrong": "Less successful as a houseplant: large, needing high light and humidity; root rot when overwatered"
+  }
+}

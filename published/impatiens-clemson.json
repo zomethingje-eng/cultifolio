@@ -1,0 +1,32 @@
+{
+  "id": "impatiens-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/impatiens/",
+  "licence": null,
+  "covers": "bedding impatiens",
+  "part": true,
+  "rank": "genus",
+  "about": "Impatiens",
+  "on": [
+    "impatiens-walleriana",
+    "impatiens-hawkeri",
+    "impatiens-balsamina",
+    "impatiens-pallida",
+    "impatiens-capensis"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "I. walleriana: filtered or partial shade, no hot afternoon sun; I. hawkeri: morning sun, afternoon shade",
+    "water": "Well watered, never soggy: wilted plants drop leaves and flowers; more often in containers",
+    "winter": "Bedding kinds are tender annuals throughout South Carolina",
+    "mix": "Rich, moist, mulched; in containers, soil-less with good drainage",
+    "feeding": "Monthly, water-soluble",
+    "sowing": "Seed indoors 6 to 10 weeks before planting out; I. hawkeri usually from cuttings",
+    "wrong": "Downy mildew: I. walleriana, I. balsamina, I. pallida and I. capensis are susceptible, I. hawkeri more tolerant; water below the leaves"
+  }
+}

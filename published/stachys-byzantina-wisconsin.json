@@ -1,0 +1,24 @@
+{
+  "id": "stachys-byzantina-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/stachys-byzantina-big-ears/",
+  "licence": null,
+  "rank": "species",
+  "about": "Stachys byzantina",
+  "on": [
+    "stachys-byzantina"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun, does well in light shade",
+    "water": "Drought tolerant once established",
+    "winter": "Hardy in zones 4a to 8b",
+    "mix": "Well-drained; adaptable to all types of soil, including heavy clay",
+    "wrong": "Root and crown rots if grown in wet soil"
+  }
+}

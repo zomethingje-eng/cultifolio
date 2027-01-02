@@ -1,0 +1,26 @@
+{
+  "id": "hoya-macgillivrayi-anbg",
+  "author": "Effie Mullins",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1986,
+  "url": "https://www.anbg.gov.au/gnp/gnp13/hoya-macgillivrayi.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya macgillivrayi",
+  "on": [
+    "hoya-macgillivrayi"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sheltered, semi-shaded, in warm humid areas; in colder climates, a glasshouse or container plant",
+    "water": "keep dry during winter",
+    "mix": "loose, friable, peaty, good drainage essential; in containers, peat and sand or sandy loam, a little lime",
+    "feeding": "slow-release fertiliser every nine months adequate; not overfed, for maximum flowering",
+    "sowing": "readily from cuttings at any time of year, at least three nodes; seed slow",
+    "wrong": "will not tolerate stagnant soil conditions",
+    "tips": "in containers, better root-bound, so not too large a pot; can be trained on a wall or frame"
+  }
+}

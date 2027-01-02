@@ -1,0 +1,23 @@
+{
+  "id": "eucalyptus-cunninghamii-anbg",
+  "author": "S Donaldson",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1979,
+  "url": "https://www.anbg.gov.au/gnp/gnp9/eucalyptus-cunninghamii.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus cunninghamii",
+  "on": [
+    "eucalyptus-cunninghamii"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "mix": "grows well in Sydney's sandy soil and coastal conditions, and in Canberra's clay soils",
+    "sowing": "seed in spring, in a sandy seedling mix",
+    "wrong": "some scale insects, leaf-cutting grubs and beetles; stands crowding by other trees, but not recommended for best display",
+    "tips": "may be cut to the ground, regrowing vigorously from the base; about 3 m high, 5 m wide at fifteen years in Canberra"
+  }
+}

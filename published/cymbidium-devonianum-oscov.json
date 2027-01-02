@@ -1,0 +1,25 @@
+{
+  "id": "cymbidium-devonianum-oscov",
+  "author": "Ron Schliefert",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2006,
+  "url": "https://oscov.asn.au/articles/cymbidium-devonianum-by-ron-schliefert/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cymbidium devonianum",
+  "on": [
+    "cymbidium-devonianum"
+  ],
+  "from": "Victoria, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Lower levels than other cymbidiums",
+    "water": "Frequent and heavy in summer; not too dry in winter, which may shorten flower spikes",
+    "temperature": "A cool grower",
+    "mix": "Planted higher in its pot than other cymbidiums: flower spikes frequently emerge sideways, or even downwards",
+    "feeding": "Minimal, to lessen leaf tip burn",
+    "wrong": "Leaf tip burn is common, particularly if the water contains any salt"
+  }
+}

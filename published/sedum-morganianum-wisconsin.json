@@ -1,0 +1,26 @@
+{
+  "id": "sedum-morganianum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/burros-tail-sedum-morganianum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Sedum morganianum",
+  "on": [
+    "sedum-morganianum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright light to full sun; leaves bleach if too intense",
+    "water": "Nearly dry between waterings; in winter just enough to prevent drying out completely",
+    "winter": "Houseplant in the Midwest, outside only above 40 degrees F; cooler winters may encourage flowering",
+    "mix": "Well-drained, such as cactus mix, no sand; does well potbound",
+    "feeding": "Lightly, once or twice in the growing season",
+    "sowing": "Stem cuttings, dried a day or two, or leaves; may take several months to root",
+    "wrong": "Root rot from overwatering is most common; leaves break off easily"
+  }
+}

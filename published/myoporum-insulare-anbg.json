@@ -1,0 +1,24 @@
+{
+  "id": "myoporum-insulare-anbg",
+  "author": "Michele Marron",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2010,
+  "url": "https://www.anbg.gov.au/gnp/interns-2010/myoporum-insulare.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Myoporum insulare",
+  "on": [
+    "myoporum-insulare"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "winter": "rather frost tolerant, but reported to yellow and lose most foliage after frost; pruned back, recovers quite quickly",
+    "mix": "easy in a wide range of soil types; can tolerate heavy soils",
+    "sowing": "seed, or cuttings of firm young growth, which can strike placed directly in the soil; seed unpredictable as to upright or prostrate form",
+    "tips": "responds well to regular pruning; a windbreak in coastal regions, a hedge if erect, ground cover if prostrate"
+  }
+}

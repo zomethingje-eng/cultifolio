@@ -1,0 +1,37 @@
+{
+  "id": "tropaeolum-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Tropaeolum",
+  "licence": null,
+  "covers": "the tuberous species",
+  "part": true,
+  "rank": "genus",
+  "about": "Tropaeolum",
+  "on": [
+    "tropaeolum-austropurpureum",
+    "tropaeolum-azureum",
+    "tropaeolum-brachyceras",
+    "tropaeolum-hookerianum",
+    "tropaeolum-leptophyllum",
+    "tropaeolum-polyphyllum",
+    "tropaeolum-rhomboideum",
+    "tropaeolum-sessilifolium",
+    "tropaeolum-speciosum",
+    "tropaeolum-tricolor",
+    "tropaeolum-tuberosum"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "winter growers: part to full sun",
+    "water": "winter growers: none once leaves yellow, then dry all summer; summer growers: plenty in growth, need not be dry in winter",
+    "winter": "T. azureum, T. hookerianum and T. austropurpureum not hardy",
+    "mix": "well drained, neutral to slightly acid; tubers at least 6 inches down, in a very deep pot",
+    "sowing": "coastal winter growers in fall, alpine species in spring; 1 to 2 cm deep, 0 to 4°C, unfrozen",
+    "wrong": "winter growers may stay dormant for a year or two",
+    "tips": "climbers need support"
+  }
+}

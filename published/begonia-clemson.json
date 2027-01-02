@@ -1,0 +1,29 @@
+{
+  "id": "begonia-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/begonia/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Begonia",
+  "on": [
+    "begonia-coccinea",
+    "begonia-boliviensis",
+    "begonia-grandis",
+    "begonia-rex"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Partial shade for most; bright light to flower well, but some burn if too intense",
+    "water": "Not with hot sun on the leaves; drip, or early morning, reduces disease",
+    "winter": "Most are tender in South Carolina; B. grandis is hardy to USDA zone 7",
+    "mix": "Moist, well-drained, plenty of organic matter",
+    "feeding": "Most are not heavy feeders",
+    "sowing": "B. rex: leaf or stem cuttings; B. grandis: tiny tubers from the leaf joints, late summer",
+    "wrong": "B. coccinea leaves lose their dots and eventually scorch in too much sun"
+  }
+}

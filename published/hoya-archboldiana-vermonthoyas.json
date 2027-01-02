@@ -1,0 +1,23 @@
+{
+  "id": "hoya-archboldiana-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2026,
+  "url": "https://vermonthoyas.com/hoya-species/hoya-archboldiana/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya archboldiana",
+  "on": [
+    "hoya-archboldiana"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bloomed under fluorescent lights, 12 hours a day",
+    "water": "Barely moist at all times",
+    "temperature": "Does not like cold; bloomed in a warm, humid grow tent",
+    "mix": "Loose soil mix"
+  }
+}

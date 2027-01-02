@@ -1,0 +1,24 @@
+{
+  "id": "sinningia-polyantha-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4poyMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia polyantha",
+  "on": [
+    "sinningia-polyantha"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sun-tolerant; without enough light it makes long stems rather than large leaves",
+    "water": "Can tolerate dry soil for several days (the site's page on drought)",
+    "winter": "Stems fully deciduous",
+    "temperature": "Survived 30 degrees F (-1 C) in the grower's yard",
+    "flowering": "Spring, summer; two years from seed to bloom"
+  }
+}

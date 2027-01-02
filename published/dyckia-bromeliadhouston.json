@@ -1,0 +1,31 @@
+{
+  "id": "dyckia-bromeliadhouston",
+  "author": "David Whipkey",
+  "source": "Bromeliad Society/Houston",
+  "at": "the Bromeliad Society/Houston",
+  "year": null,
+  "url": "https://bromeliadsocietyhouston.org/common-genera/dyckia/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Dyckia",
+  "on": [
+    "dyckia-brevifolia",
+    "dyckia-choristaminea",
+    "dyckia-fosteriana",
+    "dyckia-marnier-lapostollei",
+    "dyckia-platyphylla",
+    "dyckia-maritima"
+  ],
+  "for": "the Houston area, Texas",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun; 50% shade probably the least",
+    "water": "Frequent while growing, though drought is tolerated; drier in cold or low light",
+    "temperature": "In the ground with minimal protection, most species unharmed by freezing",
+    "mix": "Heavy, with water-retaining polymers and much organic matter; probably best in the ground",
+    "feeding": "Quarter strength or less at each watering, spring through fall; none in cold weather",
+    "sowing": "Pups with as much root as possible, in a fairly small pot; most root slowly",
+    "wrong": "Rot from overwatering in winter; most have sharp leaf spikes (leather gloves)"
+  }
+}

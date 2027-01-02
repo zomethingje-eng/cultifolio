@@ -1,0 +1,25 @@
+{
+  "id": "banksia-spinulosa-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": null,
+  "url": "https://www.anbg.gov.au/gnp/gnp7/banksia-spinulosa.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Banksia spinulosa",
+  "on": [
+    "banksia-spinulosa"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "compact in the open; dense shade or heavy plant competition can give open, spindly growth",
+    "winter": "unimpeded by Canberra's winter frosts; southern forms can be regarded as frost hardy",
+    "mix": "light to moderately heavy soils with good moisture and drainage",
+    "sowing": "seed all year round under glass, germinates in two to five weeks; cuttings in late spring to keep a colour form",
+    "wrong": "yellowing foliage and poor growth in soils high in lime",
+    "tips": "pruning mostly unnecessary unless in a confined position"
+  }
+}

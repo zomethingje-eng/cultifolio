@@ -1,0 +1,26 @@
+{
+  "id": "aesculus-pavia-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2014,
+  "url": "https://hgic.clemson.edu/factsheet/buckeyes-horsechestnuts/",
+  "licence": null,
+  "rank": "species",
+  "about": "Aesculus pavia",
+  "on": [
+    "aesculus-pavia"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Buckeyes are poisonous; the seeds are not edible and are quite poisonous",
+    "light": "Partial shade; typically best with morning and early afternoon sun, late afternoon shade",
+    "water": "Not extremely drought tolerant: irrigate weekly as needed in summer, unless the site is moist",
+    "mix": "Rich, moist, well-drained; many South Carolina soils may need lime",
+    "sowing": "Never let seeds dry: plant outdoors at once, or refrigerate 3 months in moist sphagnum, then plant in early spring",
+    "wrong": "Leaf scorch in full sun under drought; leaf blotch, worse in rainy springs and summers",
+    "tips": "Mulch to maintain soil moisture"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "viola-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/pansies-and-johnny-jump-ups/",
+  "licence": null,
+  "covers": "pansies (V. × wittrockiana) and Johnny-jump-ups",
+  "part": true,
+  "rank": "genus",
+  "about": "Viola",
+  "on": [
+    "viola-cornuta",
+    "viola-tricolor"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Pansies: morning sun",
+    "water": "Fall and winter, when under an inch of rain falls in a week; pansies never in late afternoon or evening",
+    "winter": "Cool-season annuals in South Carolina; pansies fade in hot summers",
+    "mix": "Pansies: rich, well-draining, organic, pH 5.4 to 5.8",
+    "feeding": "Pansies: slow-release at planting; high nitrogen can make them susceptible to rot",
+    "sowing": "Pansies: indoors in late summer, 6 to 8 weeks before transplanting; both kinds often self-sow",
+    "tips": "Small-flowered kinds 6 to 8 inches apart; V. cornuta and V. tricolor are more heat-resistant than pansies"
+  }
+}

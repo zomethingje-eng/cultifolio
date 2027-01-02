@@ -1,0 +1,23 @@
+{
+  "id": "sinningia-aggregata-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4aggMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia aggregata",
+  "on": [
+    "sinningia-aggregata"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Wilts if soil dries out (the site's page on drought)",
+    "winter": "Stems fully deciduous",
+    "temperature": "One plant was grown outdoors in San Jose, California, so will have met 32 degrees F (0 C)",
+    "flowering": "Summer"
+  }
+}

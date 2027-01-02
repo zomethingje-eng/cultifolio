@@ -1,0 +1,23 @@
+{
+  "id": "populus-deltoides-regionalconservation",
+  "author": null,
+  "source": "The Institute for Regional Conservation",
+  "at": "Natives For Your Neighborhood",
+  "year": null,
+  "url": "https://www.regionalconservation.org/beta/nfyn/plantdetail.asp?tx=Popudelt",
+  "licence": null,
+  "rank": "species",
+  "about": "Populus deltoides",
+  "on": [
+    "populus-deltoides"
+  ],
+  "for": "central and northern Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "moist to wet soils required; intolerant of long periods of drought",
+    "mix": "organic or sandy soils, often with acid pH, moderately well-drained to poorly-drained; rich organic soils required for optimal growth",
+    "wrong": "salt wind may burn the leaves; does not tolerate long-term flooding by salt or brackish water"
+  }
+}

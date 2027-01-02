@@ -1,0 +1,22 @@
+{
+  "id": "banksia-heliantha-bancroft",
+  "author": null,
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2023,
+  "url": "https://www.ruthbancroftgarden.org/plants/banksia-heliantha/",
+  "licence": null,
+  "rank": "species",
+  "about": "Banksia heliantha",
+  "on": [
+    "banksia-heliantha"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sun for at least part of the day",
+    "mix": "prefers non-alkaline, good-draining soils",
+    "wrong": "does not do well in places with humid summers"
+  }
+}

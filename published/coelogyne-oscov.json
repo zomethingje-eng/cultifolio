@@ -1,0 +1,36 @@
+{
+  "id": "coelogyne-oscov",
+  "author": "Brian Milligan",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2003,
+  "url": "https://oscov.asn.au/articles/coelogynes-for-the-shade-house-by-brian-milligan/",
+  "licence": null,
+  "covers": "Coelogynes from higher altitudes",
+  "part": true,
+  "rank": "genus",
+  "about": "Coelogyne",
+  "on": [
+    "coelogyne-cristata",
+    "coelogyne-mooreana",
+    "coelogyne-flaccida",
+    "coelogyne-ovalis",
+    "coelogyne-fimbriata",
+    "coelogyne-carinata",
+    "coelogyne-nitida",
+    "coelogyne-corymbosa",
+    "coelogyne-tomentosa"
+  ],
+  "for": "shade houses in Melbourne, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Usually every sunny day in summer; once every week or two in winter",
+    "winter": "Preferably a fibreglass roof, to control winter water",
+    "temperature": "C. flaccida marginal in Victorian shade houses; C. corymbosa more likely to suffer in summer heat",
+    "mix": "Pine bark with a little chopped Sphagnum; hang those with arching or hanging flower stems",
+    "feeding": "Frequent liquid fertiliser in growth",
+    "sowing": "Divisions with several roots each, in Sphagnum; in bark they may shrivel",
+    "wrong": "White flowers may brown if wetted; water in new growths can rot them"
+  }
+}

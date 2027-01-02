@@ -1,0 +1,23 @@
+{
+  "id": "crassula-rupestris-bancroft",
+  "author": null,
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2023,
+  "url": "https://www.ruthbancroftgarden.org/plants/crassula-rupestris/",
+  "licence": null,
+  "rank": "species",
+  "about": "Crassula rupestris",
+  "on": [
+    "crassula-rupestris"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "needs sufficient light; in sunny positions leaf pairs sit close together, with less direct sun farther apart",
+    "temperature": "can cope with brief dips below freezing in winter; avoid sustained freezes",
+    "mix": "good drainage; performs well in pots and dish gardens, or in the ground",
+    "tips": "does not require a dormant period"
+  }
+}

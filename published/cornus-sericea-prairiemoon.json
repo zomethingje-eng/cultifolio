@@ -1,0 +1,25 @@
+{
+  "id": "cornus-sericea-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/cornus-sericea-subsp-sericea-red-osier-dogwood",
+  "licence": null,
+  "rank": "species",
+  "about": "Cornus sericea",
+  "on": [
+    "cornus-sericea"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full or partial sun",
+    "water": "does well where routinely flooded or where moisture is retained; medium to wet soil",
+    "temperature": "USDA zones 3 to 7",
+    "mix": "loam, clay or sand",
+    "sowing": "seed best planted outdoors in the fall; artificial stratification may not work well",
+    "tips": "occasional pruning, late winter or early spring, can keep the height manageable; 2 to 5 feet apart"
+  }
+}

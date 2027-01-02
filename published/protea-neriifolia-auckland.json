@@ -1,0 +1,26 @@
+{
+  "id": "protea-neriifolia-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/protea-neriifolia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Protea neriifolia",
+  "on": [
+    "protea-neriifolia"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Open and sunny, with good air movement",
+    "water": "Good watering in winter, moderate in summer; do not overwater in summer",
+    "temperature": "Tolerates light frost once established; cover young plants on particularly cold nights the first winter",
+    "mix": "Fast-draining, moderately infertile loam; most proteas do better below pH 6",
+    "feeding": "Never superphosphate, as it is sensitive to phosphate",
+    "wrong": "A virulent root fungus, Phytophthora, can attack in the summer months",
+    "tips": "Prune after flowering; mulch with stones rather than a heavy mulch"
+  }
+}

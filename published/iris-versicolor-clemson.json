@@ -1,0 +1,28 @@
+{
+  "id": "iris-versicolor-clemson",
+  "author": "Sarah A. White and Terasa Lott",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2017,
+  "url": "https://hgic.clemson.edu/factsheet/rain-garden-plants-iris-versicolor-and-iris-virginica/",
+  "licence": null,
+  "covers": "grown in a rain garden",
+  "rank": "species",
+  "about": "Iris versicolor",
+  "on": [
+    "iris-versicolor"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Roots are toxic if not prepared properly, and can poison people or livestock; the rhizome can irritate skin: wear gloves when dividing",
+    "light": "Full sun to part shade",
+    "water": "Consistent, or in 2 to 4 inches of standing water; goes dormant early in prolonged drought",
+    "winter": "USDA zones 2 to 7",
+    "mix": "Prefers pH 6.5 to 7.0, rich in organic matter; tolerates flooded and clay soil",
+    "sowing": "Best divided in fall after flowering; early to mid-spring if necessary",
+    "wrong": "Snails may eat the leaves, muskrats the rhizomes",
+    "tips": "2 to 2½ feet apart, in swaths"
+  }
+}

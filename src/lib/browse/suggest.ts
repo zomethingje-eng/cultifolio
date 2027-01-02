@@ -13,7 +13,7 @@ import { ANY_PLANT, nearestGenus, singulars } from '$core/search';
 import { nameOrder } from './order';
 import { queryString, wholeCounts, countIn, facetsOf, EMPTY, GENUS_PAGE_MIN, type Prepared } from './engine';
 import { GROUPS, GROUP_SLUG, groupTitle, groupsTyped, LIFE_WORD } from './habitat-filters';
-import { houseplantRows, houseplantsTyped, HOUSEPLANTS_PATH } from './houseplants';
+import { postalCodeTyped, WHERE_ROW } from './not-a-name';
 import { regionOf, regionFold, level3Of } from './tdwg';
 import { placesNamed, placesOf, placeSpelt, placeCodes, type Place } from './place-names';
 import { placeSentence, type PlaceSentence } from './place-sentence';
@@ -192,9 +192,11 @@ function kindRows(p: Prepared, text: string): Suggestion[] {
     const n = k.groups.get(g) ?? 0;
     if (n) out.push({ kind: 'group', label: groupTitle(g), sub: `plant group · ${fmt(n)} species`, href: `/group/${GROUP_SLUG[g]}`, n });
   }
-  // Round 444: a word no source of the groups says, and Wikipedia does of these.
-  const house = houseplantsTyped(text) ? houseplantRows(p.t).length : 0;
-  if (house) out.push({ kind: 'group', label: 'Houseplants', sub: `called so by Wikipedia · ${fmt(house)} species`, href: HOUSEPLANTS_PATH, n: house });
+  // Round 469 (the owner typed a ZIP code first): a postal code is no plant's name: the two pages that take one.
+  if (postalCodeTyped(text)) {
+    const at = encodeURIComponent(text.trim());
+    out.push({ kind: 'group', label: 'Native where you live', sub: `look up “${text.trim()}” as a postal code`, href: `${WHERE_ROW}${at}#where`, n: 0 }, { kind: 'group', label: 'A climate like yours', sub: 'type it there', href: '/climate-like-yours', n: 0 });
+  }
   // Kew's word only as typed, whole: a description is Kew's, and the row says so.
   const word = text.toLowerCase().trim();
   const n = LIFE_WORD.test(word) ? k.life.get(word) ?? 0 : 0;

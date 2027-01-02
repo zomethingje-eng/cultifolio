@@ -1,0 +1,26 @@
+{
+  "id": "agave-victoriae-reginae-bancroft",
+  "author": null,
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2025,
+  "url": "https://www.ruthbancroftgarden.org/plants/agave-victoriae-reginae/",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave victoriae-reginae",
+  "on": [
+    "agave-victoriae-reginae"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun or half-day sun; with too much shade, may lose its compact form",
+    "water": "occasional during its growing season, between spring and fall",
+    "winter": "will tolerate wet spells in its resting period, provided that drainage is good",
+    "temperature": "survives winter lows down to about 10 degrees F (-12 degrees C)",
+    "mix": "good drainage",
+    "flowering": "often two decades or longer to flower; sooner with regular watering, especially if fertilized, than grown hard or in a small pot",
+    "wrong": "the rosette dies after flowering; offsets, when present, may continue"
+  }
+}

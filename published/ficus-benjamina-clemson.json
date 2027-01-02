@@ -1,0 +1,27 @@
+{
+  "id": "ficus-benjamina-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2016,
+  "url": "https://hgic.clemson.edu/factsheet/weeping-ficus/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "species",
+  "about": "Ficus benjamina",
+  "on": [
+    "ficus-benjamina"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright, indirect or curtain-filtered; some direct sun if humidity is high",
+    "water": "Evenly moist in active growth, drying slightly between waterings in winter; never left in a saucer of water",
+    "temperature": "Ideally 75 to 85 degrees F by day, 65 to 70 by night",
+    "mix": "General-purpose potting soil; repot in late winter or early spring",
+    "feeding": "Every month or two in the growing season",
+    "sowing": "Air layering at any season; cuttings best in summer",
+    "wrong": "Sheds leaves at almost any stress: over- or underwatering, drafts, low light, a move"
+  }
+}

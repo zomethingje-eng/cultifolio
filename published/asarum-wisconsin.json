@@ -1,0 +1,30 @@
+{
+  "id": "asarum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/wild-ginger-asarum-spp/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Asarum",
+  "on": [
+    "asarum-europaeum",
+    "asarum-canadense",
+    "asarum-arifolium",
+    "asarum-caudatum",
+    "asarum-splendens"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "A. europaeum and A. canadense contain aristolochic acid, known to be damaging to the kidneys and carcinogenic; consumption not currently recommended",
+    "light": "Most species tolerate fairly dense shade; in partial shade, leaves may burn in hot summers",
+    "water": "Prefers moist soil",
+    "winter": "A. canadense and A. europaeum hardy to zone 4a, A. caudatum and A. splendens 5a, A. arifolium 5b",
+    "mix": "Rich in organic matter, well-drained; will tolerate clay",
+    "sowing": "Best divided in early spring; seed outdoors, summer to early fall, for the next spring",
+    "tips": "12 to 24 inches apart as a groundcover"
+  }
+}

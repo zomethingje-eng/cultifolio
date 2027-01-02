@@ -1,0 +1,25 @@
+{
+  "id": "clethra-alnifolia-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2021,
+  "url": "https://hgic.clemson.edu/factsheet/summersweet-clethra/",
+  "licence": null,
+  "rank": "species",
+  "about": "Clethra alnifolia",
+  "on": [
+    "clethra-alnifolia"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to total shade; best in light, dappled shade, or morning sun, afternoon shade",
+    "water": "Tolerates short periods of drought once established",
+    "mix": "Acid, moist, well-drained; in heavy clay, a soil amendment, no more than 20% by volume",
+    "sowing": "Softwood cuttings in early summer; seed in fall or spring, no cold treatment needed",
+    "wrong": "Leaf spot may follow late-season rain: rake up fallen leaves",
+    "tips": "Flowers on new growth, so can be pruned in winter; suckers slowly into a small thicket"
+  }
+}

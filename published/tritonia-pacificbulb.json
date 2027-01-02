@@ -1,0 +1,32 @@
+{
+  "id": "tritonia-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Tritonia",
+  "licence": null,
+  "rank": "genus",
+  "about": "Tritonia",
+  "on": [
+    "tritonia-cooperi",
+    "tritonia-crocata",
+    "tritonia-deusta",
+    "tritonia-disticha",
+    "tritonia-gladiolaris",
+    "tritonia-karooica",
+    "tritonia-laxifolia",
+    "tritonia-parvula",
+    "tritonia-securigera",
+    "tritonia-squalida",
+    "tritonia-undulata"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "for one Northern California grower, many are unhappy in very wet winters; might be happier in drier climates or better sheltered from rain",
+    "mix": "where winters are wet, seem to do better in the ground than in pots",
+    "wrong": "late spring or early summer bloomers: late rain can ruin the flowers",
+    "tips": "leaves need cutting to the ground once they have died back"
+  }
+}

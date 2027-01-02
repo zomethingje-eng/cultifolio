@@ -1,0 +1,23 @@
+{
+  "id": "gymnanthemum-amygdalinum-usefultrees",
+  "author": "A.B. Katende, Ann Birnie & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 1995,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Vernonia_amygdalina_UGA.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Vernonia amygdalina",
+  "on": [
+    "gymnanthemum-amygdalinum"
+  ],
+  "for": "growing in Uganda, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "mix": "a useful tree for reclaiming degraded soils",
+    "sowing": "seed, collected in the morning and best sown at site as soon as possible; thin after germination",
+    "wrong": "in Uganda, invades cultivated areas",
+    "tips": "medium to fast growing; can be coppiced"
+  }
+}

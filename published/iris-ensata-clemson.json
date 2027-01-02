@@ -1,0 +1,25 @@
+{
+  "id": "iris-ensata-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 1999,
+  "url": "https://hgic.clemson.edu/factsheet/iris/",
+  "licence": null,
+  "rank": "species",
+  "about": "Iris ensata",
+  "on": [
+    "iris-ensata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Six hours of full sun",
+    "water": "Moist conditions in the summer months; will flourish in wet places, even shallow water",
+    "mix": "Slightly acid, lots of organic matter",
+    "feeding": "Heavy feeder; fertilize regularly",
+    "sowing": "Divide when crowded, generally after three to five years",
+    "tips": "Can be transplanted in summer and early fall"
+  }
+}

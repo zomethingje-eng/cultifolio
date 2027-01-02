@@ -1,0 +1,25 @@
+{
+  "id": "indigofera-spicata-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/indigofera_spicata.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Indigofera spicata",
+  "on": [
+    "indigofera-spicata"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "highly toxic to horses, cattle, sheep, goats, pigs, rabbits and chickens, and to dogs that eat their flesh",
+    "light": "full light apparently preferred; at least light shade tolerated",
+    "water": "drought tolerant",
+    "mix": "best on dark clay and clay loam soils of pH 5.0-7.7; tolerates low phosphorus",
+    "sowing": "scarify by abrasion, or hot water with care, as it can kill seed; no deeper than about 1 cm",
+    "wrong": "a common weed of turf in some regions; seeds prolifically and spreads readily",
+    "tips": "extremely tolerant of regular low cutting"
+  }
+}

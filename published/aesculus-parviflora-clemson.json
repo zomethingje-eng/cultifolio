@@ -1,0 +1,24 @@
+{
+  "id": "aesculus-parviflora-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2014,
+  "url": "https://hgic.clemson.edu/factsheet/buckeyes-horsechestnuts/",
+  "licence": null,
+  "rank": "species",
+  "about": "Aesculus parviflora",
+  "on": [
+    "aesculus-parviflora"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Buckeyes are poisonous; the seeds are not edible and are quite poisonous",
+    "light": "Best in part shade",
+    "mix": "Moist, but also well-drained",
+    "sowing": "Seed planted immediately when ripe; or dig and transplant sections of stolon with nodes",
+    "wrong": "Slowly widens by underground runners, eventually to as much as 8 to 15 feet"
+  }
+}

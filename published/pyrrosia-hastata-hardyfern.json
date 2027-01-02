@@ -1,0 +1,24 @@
+{
+  "id": "pyrrosia-hastata-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/pyrrosia-hastata/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pyrrosia hastata",
+  "on": [
+    "pyrrosia-hastata"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "drought tolerant",
+    "winter": "protection recommended in zone 8",
+    "temperature": "hardy in USDA zones 8-10",
+    "mix": "good drainage, in pots or in the garden",
+    "tips": "in warm climates, does well in rock gardens"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "vicia-villosa-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/vicia_villosa_subsp._varia.htm",
+  "licence": null,
+  "covers": "subsp. varia",
+  "rank": "species",
+  "about": "Vicia villosa subsp. varia",
+  "on": [
+    "vicia-villosa"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the seeds are toxic, with many reports of poisoning in cattle, pigs and poultry; grazing cattle have died, mostly during seed formation",
+    "water": "moderate drought tolerance; does not tolerate waterlogging",
+    "temperature": "can survive freezing conditions for days; in warmer climates, grows mostly in autumn, winter and spring",
+    "mix": "well-drained sands to heavy clays; best near neutral and at least moderately fertile",
+    "sowing": "sow in autumn in cooler climates, later in warmer; 1-3 cm deep, some seed needing scarifying",
+    "wrong": "can be a weed of disturbed sites and following grain crops; as green manure, plough in before seed matures",
+    "tips": "mow no lower than 12-15 cm, and not within two months of seed set"
+  }
+}

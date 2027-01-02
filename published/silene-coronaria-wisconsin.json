@@ -1,0 +1,25 @@
+{
+  "id": "silene-coronaria-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/rose-campion-lychnis-coronaria/",
+  "licence": null,
+  "rank": "species",
+  "about": "Silene coronaria",
+  "on": [
+    "silene-coronaria"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun or partial shade",
+    "winter": "Hardy in zones 4a to 8b; removing faded flowers may help overwintering",
+    "mix": "Prefers fairly dry, well-drained; will tolerate clay and moist soil",
+    "sowing": "Seed indoors 7 to 9 weeks before last spring frost; or basal cuttings in late spring",
+    "wrong": "Often short-lived; will readily self-seed",
+    "tips": "Deadhead regularly for continuous flowering; 12 to 15 inches apart, without mulch if self-seeding is wanted"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "magnolia-stellata-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/star-magnolia-magnolia-stellata/",
+  "licence": null,
+  "rank": "species",
+  "about": "Magnolia stellata",
+  "on": [
+    "magnolia-stellata"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "winter": "Variously listed as hardy from zone 4a or 5a to 9b",
+    "mix": "Best moist, organic, acidic; relatively adaptable",
+    "sowing": "Leafy softwood cuttings, early to mid-summer; or seed",
+    "wrong": "Flowers need shelter from frost and wind; soft-wooded, may be damaged by heavy snow and ice",
+    "tips": "If possible, a protected area, so buds do not open early and freeze; prune only after flowering"
+  }
+}

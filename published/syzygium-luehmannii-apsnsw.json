@@ -1,0 +1,25 @@
+{
+  "id": "syzygium-luehmannii-apsnsw",
+  "author": "Dan Clarke",
+  "source": "Australian Plants Society NSW",
+  "at": "the Australian Plants Society NSW",
+  "year": 2021,
+  "url": "https://resources.austplants.com.au/plant/syzygium-luehmannii/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Syzygium luehmannii",
+  "on": [
+    "syzygium-luehmannii"
+  ],
+  "for": "New South Wales, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "drought tolerant once established",
+    "mix": "well-drained soil with some enrichment",
+    "sowing": "seed or soft-wood cuttings",
+    "wrong": "can get leggy, with gaps in the foliage, if not pruned",
+    "tips": "needs room for a tree of 10 to 20 m over time; can be kept shorter by pruning, or hedged"
+  }
+}

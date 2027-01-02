@@ -1,0 +1,25 @@
+{
+  "id": "farfugium-japonicum-clemson",
+  "author": "Amy Dabbs",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2017,
+  "url": "https://hgic.clemson.edu/factsheet/leopard-plant/",
+  "licence": null,
+  "rank": "species",
+  "about": "Farfugium japonicum",
+  "on": [
+    "farfugium-japonicum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Partial sun to shade; leaves can wilt and burn in too much sun",
+    "water": "Consistent; will wilt if allowed to dry out",
+    "winter": "Generally hardy in zones 7 to 10",
+    "mix": "Prefers moist, rich; tolerant of a wide range",
+    "sowing": "Divide in spring; or seed in a cold frame or greenhouse, winter or early spring",
+    "wrong": "Occasional slugs and snails"
+  }
+}

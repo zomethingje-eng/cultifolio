@@ -1,0 +1,25 @@
+{
+  "id": "erioseira-verrucosa-anbg",
+  "author": "Effie Mullins",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1989,
+  "url": "https://www.anbg.gov.au/gnp/gnp14/philotheca-verrucosa.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Philotheca verrucosa",
+  "on": [
+    "erioseira-verrucosa"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sunny or semi-shaded",
+    "water": "reasonably drought tolerant; grows best in a dry position",
+    "winter": "frost hardy",
+    "mix": "grows best in well-drained soil",
+    "sowing": "half-hardened tip cuttings, March or April [Australia], better with the growing tip removed; rooting hormone may be advisable",
+    "wrong": "seeds proved difficult to germinate; strike rate of cuttings very variable"
+  }
+}

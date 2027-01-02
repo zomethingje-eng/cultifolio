@@ -1,0 +1,23 @@
+{
+  "id": "cyclamen-parviflorum-cyclamensociety",
+  "author": null,
+  "source": "Cyclamen Society",
+  "at": "the Cyclamen Society",
+  "year": null,
+  "url": "https://www.cyclamen.org/plant/cyclamen-for-the-garden-greenhouse-a-gardeners-guide/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cyclamen parviflorum",
+  "on": [
+    "cyclamen-parviflorum"
+  ],
+  "from": "the United Kingdom",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "While dormant, a north-facing cold frame is probably ideal",
+    "water": "Too much, especially in the warmer months, can be rapidly fatal",
+    "temperature": "Very hardy; one of the main problems is keeping it cool enough in summer",
+    "wrong": "Not a plant for beginners"
+  }
+}

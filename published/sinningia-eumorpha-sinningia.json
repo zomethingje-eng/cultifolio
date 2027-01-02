@@ -1,0 +1,24 @@
+{
+  "id": "sinningia-eumorpha-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4eumMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia eumorpha",
+  "on": [
+    "sinningia-eumorpha"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Wilts if soil dries out (the site's page on drought)",
+    "winter": "Stems fully deciduous; appears to go dormant every year, whatever the conditions",
+    "temperature": "Survived 28 degrees F (-2 C) in the grower's yard",
+    "flowering": "Summer; 19 months from seed to bloom, probably sooner for others",
+    "wrong": "Older varieties were hard to keep alive for more than a few years"
+  }
+}

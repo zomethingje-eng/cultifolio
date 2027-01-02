@@ -1,0 +1,26 @@
+{
+  "id": "polygonatum-biflorum-georgeson",
+  "author": "Patricia S. Holloway, Patricia J. Wagner, Grant E.M. Matheke and Jane Gibson",
+  "source": "Georgeson Botanical Garden",
+  "at": "Georgeson Botanical Garden",
+  "year": 1998,
+  "url": "https://www.uaf.edu/afes/places/gbg/research/files/pdfs/1998.-Holloway-Wagner-Matheke-Gibson-ocr.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Polygonatum biflorum",
+  "on": [
+    "polygonatum-biflorum"
+  ],
+  "from": "Fairbanks, Alaska",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun or shade",
+    "winter": "watched five years between 1989 and 1998, unprotected: average winter injury 1.4 (0 none, 4 killed)",
+    "mix": "in the trial: silt loam, with supplemental irrigation",
+    "flowering": "June",
+    "sowing": "division or seed",
+    "tips": "grows well in mass plantings"
+  },
+  "covers": "a trial of perennials in Fairbanks"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "hosta-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2019,
+  "url": "https://hgic.clemson.edu/factsheet/hosta/",
+  "licence": null,
+  "covers": "with H. fortunei, filed by Kew under H. sieboldiana",
+  "rank": "genus",
+  "about": "Hosta",
+  "on": [
+    "hosta-plantaginea",
+    "hosta-sieboldiana"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Part shade or shade; H. plantaginea is the most sun-tolerant species",
+    "water": "In the growing season, an inch or more a week if rain fails; more in heat or sun",
+    "mix": "Well-drained, plenty of organic matter",
+    "feeding": "Slow-release, early spring, after first growth",
+    "sowing": "Divide in early fall, or spring before leaves unfold; best undisturbed for several years",
+    "wrong": "Slugs, most commonly; viruses can pass in sap when dividing, and have no cure",
+    "tips": "1 to 3 feet apart; clear dead leaves in fall, to help control slugs and disease"
+  }
+}

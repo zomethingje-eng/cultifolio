@@ -1,0 +1,27 @@
+{
+  "id": "melaleuca-gibbosa-anbg",
+  "author": "Maree Elliott",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2010,
+  "url": "https://www.anbg.gov.au/gnp/interns-2010/melaleuca-gibbosa.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Melaleuca gibbosa",
+  "on": [
+    "melaleuca-gibbosa"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun to part shade",
+    "water": "excellent for moist soils; drought hardy, and tolerates waterlogging",
+    "winter": "frost resistant",
+    "mix": "easily grown in most soils, in temperate areas with moderate to high rainfall",
+    "feeding": "little or none needed",
+    "sowing": "seed from capsules 1 to 2 years old, untreated, germinates in about 14 days; semi-hardwood cuttings, December to March [Australia], with rooting hormone",
+    "tips": "light, regular pruning can manage shape and size; a screen, or in containers"
+  }
+}

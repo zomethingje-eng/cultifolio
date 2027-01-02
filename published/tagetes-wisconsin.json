@@ -1,0 +1,28 @@
+{
+  "id": "tagetes-wisconsin",
+  "author": "Lauren Mortensen",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": null,
+  "url": "https://hort.extension.wisc.edu/articles/marigolds/",
+  "licence": null,
+  "covers": "French, African and signet marigolds",
+  "part": true,
+  "rank": "genus",
+  "about": "Tagetes",
+  "on": [
+    "tagetes-erecta",
+    "tagetes-tenuifolia"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, 6 – 8 hours direct",
+    "water": "Moderate; evenly moist, not waterlogged",
+    "mix": "Well-drained, pH 6-7",
+    "feeding": "Low feeders, no heavy fertilization",
+    "sowing": "Annuals: direct once soil is above 65 degrees F, or indoors about 8 weeks before planting out after frost",
+    "tips": "Pinch tips for bushier growth; deadhead for new blooms and less disease"
+  }
+}

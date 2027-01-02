@@ -1,0 +1,24 @@
+{
+  "id": "amaryllis-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Amaryllis",
+  "licence": null,
+  "rank": "genus",
+  "about": "Amaryllis",
+  "on": [
+    "amaryllis-belladonna",
+    "amaryllis-paradisicola"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "A. belladonna: much more likely to bloom in sun than in shade",
+    "water": "inland in California, very occasional summer water may help, too much rots them; elsewhere in the US, kept out of summer rain",
+    "winter": "hardy to light frost; hard or long freezes may damage leaves and stop the next year's flowers",
+    "mix": "bulb tops at ground level, pots large; A. belladonna blooms better in the ground",
+    "tips": "best moved just after the fall bloom, roots saved; at other times, often no flowers for a few years"
+  }
+}

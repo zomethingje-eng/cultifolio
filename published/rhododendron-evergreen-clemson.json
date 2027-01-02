@@ -1,0 +1,32 @@
+{
+  "id": "rhododendron-evergreen-clemson",
+  "author": "Robert F. Polomski, Richard E. Bir and Jeff Beasley",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/how-to-grow-rhododendrons-in-south-carolina/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "southern native evergreen rhododendrons and hybrids, not azaleas; R. carolinianum and R. chapmanii are R. minus",
+  "part": true,
+  "rank": "genus",
+  "about": "Rhododendron",
+  "on": [
+    "rhododendron-minus",
+    "rhododendron-catawbiense",
+    "rhododendron-fortunei",
+    "rhododendron-maximum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Dappled shade, out of wind; some tolerate a few hours of morning sun",
+    "water": "In dry spells, 8 to 12 inches into soil; regularly the first several years",
+    "temperature": "R. chapmanii suits coastal areas; other species, mainly mountains and Piedmont",
+    "mix": "Well-drained, high in organic matter, pH 4.5 to 6.0",
+    "feeding": "None at planting, very little once established; if any, after flowering, not in drought",
+    "wrong": "Waterlogged soil: decline and root rot",
+    "tips": "Best planted in fall; mulch 2 to 3 inches, off the stem, and prune to shape after flowering"
+  }
+}

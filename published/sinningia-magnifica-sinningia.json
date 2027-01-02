@@ -1,0 +1,25 @@
+{
+  "id": "sinningia-magnifica-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4magMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia magnifica",
+  "on": [
+    "sinningia-magnifica"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Not particularly drought tolerant in cultivation (the site's page on drought)",
+    "winter": "Appears to go dormant every year, whatever the conditions; blooming late, it keeps its leaves through much of the winter",
+    "temperature": "Survived 30 degrees F (-1 C) in the grower's yard; around 26, unsheltered plants died (the site's page on cold)",
+    "flowering": "Autumn; 30 months from seed to bloom",
+    "wrong": "Not recommended by the grower, mainly because it blooms so late in the year",
+    "tips": "Might be suitable for a large greenhouse"
+  }
+}

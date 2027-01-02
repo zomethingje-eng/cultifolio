@@ -1,0 +1,29 @@
+{
+  "id": "actaea-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/baneberry-actaea-spp/",
+  "licence": null,
+  "covers": "baneberries, A. rubra and A. pachypoda",
+  "part": true,
+  "rank": "genus",
+  "about": "Actaea",
+  "on": [
+    "actaea-rubra",
+    "actaea-pachypoda"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "The entire plant is toxic, roots and berries most; eating berries can lead to cardiac arrest if enough are consumed",
+    "light": "Partial to full shade; flowers better with more light",
+    "water": "Moist",
+    "winter": "A. rubra hardy in zones 3a to 7b, A. pachypoda 3a to 8b",
+    "mix": "Fertile, lots of organic matter",
+    "sowing": "Division in early spring, or seed outdoors in fall; may take 2 or more years to germinate",
+    "tips": "Leave fallen leaves as mulch; can be cut to the ground in late fall, not necessary"
+  }
+}

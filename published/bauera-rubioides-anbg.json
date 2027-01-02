@@ -1,0 +1,26 @@
+{
+  "id": "bauera-rubioides-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1973,
+  "url": "https://www.anbg.gov.au/gnp/gnp3/bauera-rubioides.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Bauera rubioides",
+  "on": [
+    "bauera-rubioides"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "shade or afternoon shade; full sun with moderate watering if mulched 5 cm deep",
+    "water": "good watering for vigorous growth; in hot, dry conditions sparse, and may die",
+    "winter": "no protection necessary in Canberra",
+    "mix": "lime-free light soils; add coarse sand or old compost to heavy or compacted soil",
+    "sowing": "easily raised from seed or cuttings",
+    "wrong": "generally regarded as root-rot resistant, though hit in one wet year in Canberra; if isolated, needs shelter from strong winds",
+    "tips": "can be trimmed as an informal hedge; bushy without trimming if watered"
+  }
+}

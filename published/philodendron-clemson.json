@@ -1,0 +1,33 @@
+{
+  "id": "philodendron-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2016,
+  "url": "https://hgic.clemson.edu/factsheet/philodendron-pothos-monstera/",
+  "licence": null,
+  "covers": "grown indoors; P. scandens is filed by Kew under P. hederaceum",
+  "rank": "genus",
+  "about": "Philodendron",
+  "on": [
+    "philodendron-hederaceum",
+    "philodendron-bipinnatifidum",
+    "philodendron-panduriforme",
+    "philodendron-imbe",
+    "philodendron-erubescens",
+    "philodendron-melanochrysum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "All parts are toxic if eaten; keep away from pets or young children that may eat plants",
+    "light": "Indirect or curtain-filtered for most; P. scandens tolerates very low light, P. bipinnatifidum is best in medium to bright",
+    "water": "Evenly moist, not soggy; high humidity ideal, low home levels tolerated",
+    "temperature": "Ideally 75 to 85 degrees F by day, 65 to 70 by night",
+    "mix": "General-purpose potting soil; repot crowded plants at any season",
+    "feeding": "Regularly, dilute; too much can brown and curl leaf tips",
+    "sowing": "Stem cuttings or air layering, any season",
+    "wrong": "Too little light or overwatering can yellow lower leaves"
+  }
+}

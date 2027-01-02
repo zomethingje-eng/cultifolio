@@ -1,0 +1,25 @@
+{
+  "id": "melaleuca-viminalis-anbg",
+  "author": "Ron Jackson",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1982,
+  "url": "https://www.anbg.gov.au/gnp/gnp12/callistemon-viminalis.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Callistemon viminalis",
+  "on": [
+    "melaleuca-viminalis"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full or partial sun, for best results",
+    "winter": "susceptible to frost damage while small, when protection is necessary",
+    "mix": "moist, well-drained soil for best results; will grow in heavy waterlogged soils",
+    "sowing": "seed, from dry mature capsules; semi-hardened cuttings strike easily, and are necessary to keep a particular form",
+    "wrong": "may suffer scale insects, thrips and occasionally sawfly larvae; on the coast, not exposed to severe salt spray",
+    "tips": "prune after flowering to remove most spent flowers, for an attractive habit"
+  }
+}

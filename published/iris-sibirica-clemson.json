@@ -1,0 +1,26 @@
+{
+  "id": "iris-sibirica-clemson",
+  "author": "Sarah A. White and Amy Dabbs",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/rain-garden-plants-iris-sibirica/",
+  "licence": null,
+  "rank": "species",
+  "about": "Iris sibirica",
+  "on": [
+    "iris-sibirica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Humans and livestock should not consume it: rhizomes and rootstocks contain a poisonous compound",
+    "light": "Full sun; afternoon shade gives relief in the summer heat of the Southeast",
+    "water": "Will tolerate drought; thrives with consistent moisture, particularly spring and summer",
+    "temperature": "Flowers most after a cold winter; in zone 8b and warmer may flower less",
+    "mix": "Wide range, prefers pH 5.5 to 6.5; compost helps heavy or sandy soil",
+    "sowing": "Divide in fall, for flowers the following spring",
+    "tips": "Mulch 1 to 1½ inches; 1 to 1½ feet apart"
+  }
+}

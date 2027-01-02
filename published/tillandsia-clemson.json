@@ -1,0 +1,25 @@
+{
+  "id": "tillandsia-clemson",
+  "author": "Barbara H. Smith",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2021,
+  "url": "https://hgic.clemson.edu/factsheet/air-plants/",
+  "licence": null,
+  "covers": "air plants grown indoors",
+  "rank": "genus",
+  "about": "Tillandsia",
+  "on": [],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright, filtered, usually an eastern, southern or western window; no direct sun",
+    "water": "Weekly: mist well or submerge 20 to 30 minutes; drain upside down",
+    "mix": "Can grow without soil: on bark, shells or rocks, nothing that holds water",
+    "feeding": "Not necessary, but more vigorous with it: monthly, bromeliad fertilizer at one-fourth rate",
+    "flowering": "The plant dies after flowering; pups develop from its base",
+    "wrong": "Too little water: leaves curl or roll, color dulls, tips turn brown",
+    "tips": "Buy only nursery-propagated plants, as many wild populations are endangered; good air circulation"
+  }
+}

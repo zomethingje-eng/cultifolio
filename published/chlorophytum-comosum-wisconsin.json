@@ -1,0 +1,26 @@
+{
+  "id": "chlorophytum-comosum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/spider-plant-chlorophytum-comosum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Chlorophytum comosum",
+  "on": [
+    "chlorophytum-comosum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Medium to bright; outdoors can sunburn in full sun",
+    "water": "Dry slightly between thorough waterings",
+    "temperature": "Houseplant, cool to average, will tolerate warmer; or an outdoor annual in cool climates, after last frost",
+    "mix": "General-purpose or soilless; best slightly pot bound, but needs frequent repotting",
+    "feeding": "Every 3-4 months usually sufficient; too much may brown tips",
+    "sowing": "Plantlets, rooted while attached or potted up; larger plants can be divided",
+    "wrong": "Dry air, dry soil, salts or chemicals in tap water may brown tips; overwatering can lead to root rot"
+  }
+}

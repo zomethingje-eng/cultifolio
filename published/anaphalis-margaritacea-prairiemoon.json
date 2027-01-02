@@ -1,0 +1,26 @@
+{
+  "id": "anaphalis-margaritacea-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/anaphalis-margaritacea-pearly-everlasting",
+  "licence": null,
+  "rank": "species",
+  "about": "Anaphalis margaritacea",
+  "on": [
+    "anaphalis-margaritacea"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers full sun; moderate shade is tolerated",
+    "water": "drought tolerant; prefers dry soil, but medium moisture is tolerated",
+    "temperature": "USDA zones 2 to 7",
+    "mix": "dry, even rocky or poor soil",
+    "sowing": "sow after 30 days of cold, moist stratification",
+    "wrong": "butterfly larvae web and eat the plant, which generally recovers and flowers later in summer",
+    "tips": "1 to 3 feet apart"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "dracaena-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 1999,
+  "url": "https://hgic.clemson.edu/factsheet/dracaena/",
+  "licence": null,
+  "covers": "grown indoors; D. marginata, D. deremensis and D. godseffiana are filed by Kew under D. reflexa, D. fragrans and D. surculosa",
+  "rank": "genus",
+  "about": "Dracaena",
+  "on": [
+    "dracaena-fragrans",
+    "dracaena-reflexa",
+    "dracaena-surculosa"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright, indirect for most; many tolerate lower light",
+    "water": "Thoroughly, once the surface is dry to the touch; not cold water",
+    "temperature": "60 to 70 degrees F by day, ideally about 10 cooler at night",
+    "mix": "Standard houseplant mix, pH 6.0 to 6.5, not high in perlite",
+    "feeding": "Monthly in spring and summer, without superphosphate: very sensitive to fluoride",
+    "sowing": "Tip or stem cuttings, air layering, or basal shoots in spring or late summer",
+    "wrong": "Dry tips usually mean low humidity; sudden leaf loss can follow temperature changes, drafts or overwatering"
+  }
+}

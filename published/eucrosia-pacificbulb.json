@@ -1,0 +1,28 @@
+{
+  "id": "eucrosia-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Eucrosia",
+  "licence": null,
+  "rank": "genus",
+  "about": "Eucrosia",
+  "on": [
+    "eucrosia-aurantiaca",
+    "eucrosia-bicolor",
+    "eucrosia-eucrosioides",
+    "eucrosia-mirabilis",
+    "eucrosia-stricklandii"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "bright",
+    "water": "E. bicolor and E. mirabilis: plenty in summer growth, none once the leaves start to yellow or die down, then dry through winter",
+    "winter": "E. stricklandii: a cool, dry rest",
+    "temperature": "must stay above 50 degrees F",
+    "mix": "well drained",
+    "sowing": "many offsets; also from seed, though E. bicolor in cultivation has set none when pollinated"
+  }
+}

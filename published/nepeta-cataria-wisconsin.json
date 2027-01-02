@@ -1,0 +1,26 @@
+{
+  "id": "nepeta-cataria-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/catnip-nepeta-cataria/",
+  "licence": null,
+  "rank": "species",
+  "about": "Nepeta cataria",
+  "on": [
+    "nepeta-cataria"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in full sun; survives in partial shade",
+    "water": "Fairly drought tolerant once established",
+    "winter": "Hardy in zones 3a to 9b; dies back to the ground",
+    "mix": "Average, well-drained; thrives in poor soils",
+    "sowing": "Seed indoors a few weeks before last frost, or division",
+    "wrong": "Reseeds readily, may become a nuisance in some areas; roaming cats could damage it",
+    "tips": "Pinch in spring for denser growth; cutting to the ground after flowering reduces reseeding"
+  }
+}

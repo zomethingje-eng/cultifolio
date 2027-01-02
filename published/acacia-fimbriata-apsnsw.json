@@ -1,0 +1,26 @@
+{
+  "id": "acacia-fimbriata-apsnsw",
+  "author": "Warren Sheather, Gloria Sheather, Jeff Howes and Dan Clarke",
+  "source": "Australian Plants Society NSW",
+  "at": "the Australian Plants Society NSW",
+  "year": 2020,
+  "url": "https://resources.austplants.com.au/plant/acacia-fimbriata-2/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Acacia fimbriata",
+  "on": [
+    "acacia-fimbriata"
+  ],
+  "for": "New South Wales, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "little water once established",
+    "temperature": "will tolerate frosts to -7 C",
+    "sowing": "the normal form from seed and cuttings; dwarf forms only from cuttings",
+    "wrong": "a weed in Victoria; tends to spread into bushland where it doesn't belong, such as Sydney sandstone ridgetops",
+    "tips": "prune annually to keep it bushy and flowering profusely; can be used as a hedge"
+  }
+}

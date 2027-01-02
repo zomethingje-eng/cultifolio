@@ -1,0 +1,24 @@
+{
+  "id": "fuchsia-excorticata-docnz",
+  "author": null,
+  "source": "Department of Conservation (NZ)",
+  "at": "the Department of Conservation",
+  "year": null,
+  "url": "https://www.doc.govt.nz/get-involved/conservation-activities/collect-seeds-and-propagate-native-trees-and-shrubs/",
+  "licence": "CC BY 4.0",
+  "rank": "species",
+  "about": "Fuchsia excorticata",
+  "on": [
+    "fuchsia-excorticata"
+  ],
+  "for": "New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "tolerant of shade; grows in full sun with sufficient shelter and water",
+    "temperature": "tolerates heavy frost",
+    "sowing": "wash softened fruit, mix the tiny seeds with sifted mix or sand, sow, water well; shade until seedlings appear, about eight weeks",
+    "wrong": "does not cope well with flooding"
+  },
+  "covers": "growing from seed"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "sphaeralcea-parvifolia-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2018,
+  "url": "https://westernforbs.org/species/small-leaf-globemallow-sphaeralcea-parvifolia/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Sphaeralcea parvifolia",
+  "on": [
+    "sphaeralcea-parvifolia"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "in a native garden in Boise: four times a month in the first year, then once a month",
+    "mix": "in restoration: medium to coarse soils",
+    "sowing": "scarifying is generally necessary for fast germination; in fields, sow untreated seed in fall",
+    "wrong": "April sowing gave poor stands, even with chilled seed",
+    "tips": "plants cut back after flowering were compact, and bloomed prolifically"
+  }
+}

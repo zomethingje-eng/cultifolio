@@ -1,0 +1,28 @@
+{
+  "id": "rhapis-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/indoor-palms/",
+  "licence": null,
+  "covers": "lady palms, grown indoors",
+  "rank": "genus",
+  "about": "Rhapis",
+  "on": [
+    "rhapis-excelsa",
+    "rhapis-subtilis"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Most grow best in bright, indirect light; large R. excelsa adapts best to low light",
+    "water": "Somewhat dry between thorough waterings; R. subtilis constantly moist",
+    "temperature": "R. subtilis prefers 60 to 80 degrees F, and requires high humidity",
+    "mix": "Rich houseplant mix, such as for African violets",
+    "feeding": "Very little; drench heavily and repeatedly twice a year, to leach salts",
+    "sowing": "Divide in spring or early summer, or air-layer; R. subtilis is almost impossible to divide",
+    "wrong": "Scale insects, hidden in leaf bases; spider mites on R. subtilis"
+  }
+}

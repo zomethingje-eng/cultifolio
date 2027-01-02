@@ -1,0 +1,22 @@
+{
+  "id": "daphne-odora-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2019,
+  "url": "https://hgic.clemson.edu/factsheet/four-fragrant-winter-blooming-woodland-shrubs/",
+  "licence": null,
+  "rank": "species",
+  "about": "Daphne odora",
+  "on": [
+    "daphne-odora"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in partial shade",
+    "mix": "Well-drained",
+    "wrong": "Does not transplant well"
+  }
+}

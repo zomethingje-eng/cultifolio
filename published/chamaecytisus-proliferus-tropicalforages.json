@@ -1,0 +1,27 @@
+{
+  "id": "chamaecytisus-proliferus-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/cytisus_proliferus_var._palmensis.htm",
+  "licence": null,
+  "covers": "var. palmensis, tagasaste",
+  "rank": "species",
+  "about": "Cytisus proliferus var. palmensis",
+  "on": [
+    "chamaecytisus-proliferus"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "tagasaste staggers seen in cattle and goats browsing it, cause unknown; death is rare",
+    "water": "extremely drought tolerant; very sensitive to poor drainage, and cannot tolerate waterlogging",
+    "temperature": "mature plants seen to withstand -9 °C, even -15 °C; seedlings may be killed below 0 °C",
+    "mix": "light, well-drained, sandy soils on slopes; better at pH 5-7",
+    "sowing": "drop seed in boiling water, off the heat, and soak while it cools; sow 1-2.5 cm deep",
+    "wrong": "invasive in a wide range of landscapes, naturalized almost everywhere planted; collar and root diseases in hot, wet summers",
+    "tips": "protect young plants from livestock until established, perhaps 2-3 years"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "acacia-aneura-anbg",
+  "author": "Kylie Singh",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2010,
+  "url": "https://www.anbg.gov.au/gnp/interns-2010/acacia-aneura.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia aneura",
+  "on": [
+    "acacia-aneura"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun to some light shade",
+    "water": "extra generally not necessary, but can significantly improve growth; waterlogged soil may damage it",
+    "winter": "frost tolerant, judged from the light morning frosts of its wild home",
+    "mix": "best in sands or sandy loams; not recommended for heavy clay",
+    "feeding": "fertiliser unnecessary",
+    "sowing": "fresh seed, scarified and pre-soaked, at 21 to 26 degrees C; should germinate in under a month",
+    "tips": "not in turf or over thirsty plants; for a hedge or screen, little or no pruning keeps it shrub-like"
+  }
+}

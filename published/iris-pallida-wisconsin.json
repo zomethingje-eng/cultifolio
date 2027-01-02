@@ -1,0 +1,26 @@
+{
+  "id": "iris-pallida-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/iris-pallida/",
+  "licence": null,
+  "rank": "species",
+  "about": "Iris pallida",
+  "on": [
+    "iris-pallida"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; tolerates more shade than many bearded irises",
+    "water": "Somewhat drought tolerant once established; keep new divisions well watered",
+    "winter": "Hardy in zones 4a to 9b",
+    "mix": "Well-drained, sandy preferred, tolerates heavier clay; rhizome partly above the soil",
+    "sowing": "Divide as necessary every 3 to 4 years after flowering, or at almost any time",
+    "wrong": "Tall stems may need staking in windy, exposed areas",
+    "tips": "Remove old foliage in early spring, before new leaves"
+  }
+}

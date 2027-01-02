@@ -1,0 +1,25 @@
+{
+  "id": "micromyrtus-ciliata-anbg",
+  "author": "Irene Beeton",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1971,
+  "url": "https://www.anbg.gov.au/gnp/gnp1/micromyrtus-ciliata.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Micromyrtus ciliata",
+  "on": [
+    "micromyrtus-ciliata"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "dense, stiff growth in a sunny position",
+    "water": "adequate for the first years after planting; once established and bushy, stands drought well",
+    "mix": "light soil free from lime, when planting out",
+    "sowing": "half-ripened stem-tip cuttings; good seed is difficult to obtain",
+    "wrong": "if branches die out in drought, regenerates well after watering",
+    "tips": "pruning optional; an excellent weed-suppressing ground cover, may spread over 3 m with age"
+  }
+}

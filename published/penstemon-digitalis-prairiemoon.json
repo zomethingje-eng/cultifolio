@@ -1,0 +1,25 @@
+{
+  "id": "penstemon-digitalis-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/penstemon-digitalis-foxglove-beardtongue",
+  "licence": null,
+  "rank": "species",
+  "about": "Penstemon digitalis",
+  "on": [
+    "penstemon-digitalis"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun to part shade",
+    "water": "prefers medium to medium-dry soil",
+    "temperature": "USDA zones 4 to 8",
+    "mix": "loam, clay or sand",
+    "sowing": "very easy from seed; sow after 30 days of cold, moist stratification",
+    "tips": "12 to 18 inches apart"
+  }
+}

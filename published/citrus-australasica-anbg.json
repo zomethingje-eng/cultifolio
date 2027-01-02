@@ -1,0 +1,27 @@
+{
+  "id": "citrus-australasica-anbg",
+  "author": "Stephanie Creer",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2013,
+  "url": "https://www.anbg.gov.au/gnp/interns-2013/citrus-australasica.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Citrus australasica",
+  "on": [
+    "citrus-australasica"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "in cooler climates, a semi-shaded, north-facing site [Australia]",
+    "water": "in temperate areas, adequate irrigation; soil kept moist during summer",
+    "winter": "able to withstand light frost",
+    "mix": "in temperate areas, deep, rich, slightly acidic loam, high in organic matter",
+    "sowing": "freshest seed, may take up to 15 years to mature; cuttings slow, low success rate, grafted plants faster",
+    "wrong": "flowers and fruits significantly less south of Sydney; aphids, caterpillars, grasshoppers, melanose, wind and sun damage",
+    "tips": "light yearly pruning after fruiting, in autumn; no fertiliser required for maintenance"
+  }
+}

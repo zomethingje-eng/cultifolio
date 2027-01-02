@@ -1,0 +1,24 @@
+{
+  "id": "penstemon-speciosus-westernforbs",
+  "author": "Nancy Shaw and Corey Gucker",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2018,
+  "url": "https://westernforbs.org/species/royal-penstemon-penstemon-speciosus/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Penstemon speciosus",
+  "on": [
+    "penstemon-speciosus"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "drought tolerant",
+    "mix": "garden beds may need sand or gravel added, for better drainage",
+    "sowing": "seed needs prechilling; one recommendation is 8 to 12 weeks",
+    "tips": "treat as a biennial when a specimen plant; cut most flower stalks straight after bloom, leaving a few for natural reseeding"
+  }
+}

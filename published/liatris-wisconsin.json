@@ -1,0 +1,28 @@
+{
+  "id": "liatris-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/liatris/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Liatris",
+  "on": [
+    "liatris-aspera",
+    "liatris-pycnostachya",
+    "liatris-spicata"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun best; will tolerate some shade",
+    "water": "Regularly the first growing season; fairly drought tolerant once established",
+    "winter": "L. aspera, L. pycnostachya and L. spicata all hardy to zone 3; good drainage helps in wet winters",
+    "mix": "Well-drained; tolerates poor soil",
+    "feeding": "Before new growth begins in spring",
+    "sowing": "Seed in early spring, better after 4 to 6 weeks cold and moist; divide as leaves emerge",
+    "wrong": "Rots if too moist; some types flop in too rich a soil"
+  }
+}

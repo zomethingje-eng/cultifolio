@@ -1,0 +1,26 @@
+{
+  "id": "melaleuca-phoenicea-anbg",
+  "author": "E Mullins",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1979,
+  "url": "https://www.anbg.gov.au/gnp/gnp9/callistemon-phoeniceus.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Callistemon phoeniceus",
+  "on": [
+    "melaleuca-phoenicea"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "open, sunny position preferable",
+    "winter": "not affected by frost in Canberra",
+    "mix": "any soil, provided ample moisture is available; tolerant of moist conditions",
+    "feeding": "complete fertiliser in early spring, to encourage new growth",
+    "flowering": "in Canberra, November and December; again in late summer if conditions are favourable",
+    "sowing": "seed or tip cuttings of new season's growth",
+    "tips": "light pruning, particularly in the early stages, to shape and remove spent flower heads"
+  }
+}

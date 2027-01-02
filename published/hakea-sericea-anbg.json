@@ -1,0 +1,27 @@
+{
+  "id": "hakea-sericea-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1974,
+  "url": "https://www.anbg.gov.au/gnp/gnp3/hakea-sericea.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Hakea sericea",
+  "on": [
+    "hakea-sericea"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "good drought resistance",
+    "winter": "exceptionally healthy in Canberra's cold winter climate",
+    "mix": "light, watered soil: at least 5 m tall in seven years; heavy soil: smaller but still healthy",
+    "flowering": "May to October around Canberra, best in July and August",
+    "sowing": "best from seed, which germinates readily",
+    "wrong": "invasive in some regions outside its natural range, problem weed in South Africa and New Zealand; not recommended close to natural bush",
+    "tips": "sharp leaves, so plant where not brushed against, unless as a barrier; can turn top-heavy, especially in light soils"
+  }
+}

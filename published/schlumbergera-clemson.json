@@ -1,0 +1,27 @@
+{
+  "id": "schlumbergera-clemson",
+  "author": "Nancy Doubrava and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2018,
+  "url": "https://hgic.clemson.edu/factsheet/thanksgiving-christmas-cacti/",
+  "licence": null,
+  "covers": "holiday cacti grown indoors: S. truncata and the Christmas cactus, S. × buckleyi",
+  "rank": "genus",
+  "about": "Schlumbergera",
+  "on": [
+    "schlumbergera-truncata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Light shade; full sun helps fall, winter, can pale in summer",
+    "water": "When dry to the touch, never waterlogged; evenly moist once buds set",
+    "temperature": "Ideally 70 to 80 degrees F spring and summer; not outside below 50",
+    "mix": "Well-drained, airy, say 60 to 80% potting soil, rest perlite",
+    "feeding": "Monthly, half-strength, from new growth; stop late summer, for buds",
+    "flowering": "At least 14 hours' unbroken darkness nightly, from mid-September, at least 6 weeks; or 50 to 59 degrees F nights",
+    "sowing": "3- to 5-segment cuttings, May or June, callused first"
+  }
+}

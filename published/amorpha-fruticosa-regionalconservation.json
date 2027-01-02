@@ -1,0 +1,26 @@
+{
+  "id": "amorpha-fruticosa-regionalconservation",
+  "author": null,
+  "source": "The Institute for Regional Conservation",
+  "at": "Natives For Your Neighborhood",
+  "year": null,
+  "url": "https://www.regionalconservation.org/beta/nfyn/plantdetail.asp?tx=Amorfrut",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Amorpha fruticosa",
+  "on": [
+    "amorpha-fruticosa"
+  ],
+  "for": "South Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "generally requires moist soils; tolerant of short periods of drought once established",
+    "mix": "moist, well-drained sandy soils, humusy top layer; needs some organic content to thrive, can grow in nutrient poor soils",
+    "sowing": "Can be grown from seed sown as soon as ripe, air layers, suckers; greenwood cuttings best early summer, hardwood in the fall",
+    "wrong": "does not tolerate long-term flooding by salt or brackish water",
+    "tips": "accent or specimen shrub in moist locations; rarely attacked by insects or disease"
+  }
+}

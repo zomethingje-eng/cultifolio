@@ -1,0 +1,23 @@
+{
+  "id": "agave-pintilla-bancroft",
+  "author": "Brian Kemble",
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2023,
+  "url": "https://www.ruthbancroftgarden.org/plants/agave-pintilla/",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave pintilla",
+  "on": [
+    "agave-pintilla"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun or partial shade",
+    "water": "let the soil dry out between waterings",
+    "temperature": "can endure overnight lows to at least 20 degrees F (-7 degrees C)",
+    "mix": "requires good drainage"
+  }
+}

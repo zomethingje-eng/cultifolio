@@ -1,0 +1,31 @@
+{
+  "id": "rudbeckia-clemson",
+  "author": "Andrew \"Drew\" Jeffers",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2017,
+  "url": "https://hgic.clemson.edu/factsheet/rudbeckia/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Rudbeckia",
+  "on": [
+    "rudbeckia-hirta",
+    "rudbeckia-fulgida",
+    "rudbeckia-grandiflora",
+    "rudbeckia-triloba",
+    "rudbeckia-laciniata",
+    "rudbeckia-maxima"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, over 6 hours; will tolerate partial shade",
+    "water": "Drought tolerant once established; drip reduces the risk of disease",
+    "mix": "Evenly moist, well-drained; can adapt to average soil",
+    "feeding": "Moderate: slow-release in early to mid-April, again in September",
+    "sowing": "Best by division, every 3 to 4 years, early spring or fall; spring-sown seed needs 3 months of cold",
+    "wrong": "Excess moisture on leaves encourages leaf spots, mildews and rusts",
+    "tips": "Perennial kinds best planted in early fall, R. hirta treated as an annual; deadhead to encourage re-blooming"
+  }
+}

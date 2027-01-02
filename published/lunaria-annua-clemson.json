@@ -1,0 +1,25 @@
+{
+  "id": "lunaria-annua-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2014,
+  "url": "https://hgic.clemson.edu/factsheet/money-plant/",
+  "licence": null,
+  "rank": "species",
+  "about": "Lunaria annua",
+  "on": [
+    "lunaria-annua"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers dappled sun or partial shade",
+    "mix": "Best in fertile, well-drained woodland soil",
+    "feeding": "In spring, after new growth begins; slow-release or organic",
+    "sowing": "Self-seeds; for flowers every year, also save some seed and sow it in late summer of the next year",
+    "wrong": "Flowers in its second spring, then dies; too much matted mulch may prevent germination",
+    "tips": "To spread it, scatter dried flower stalks over new ground"
+  }
+}

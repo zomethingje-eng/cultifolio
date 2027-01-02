@@ -1,0 +1,26 @@
+{
+  "id": "betula-nigra-clemson",
+  "author": "Debbie Shaughnessy",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/river-birch/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Betula nigra",
+  "on": [
+    "betula-nigra"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to moderate shade",
+    "water": "Prefers moist; tolerates fairly dry soil once established",
+    "winter": "USDA zones 4 to 9",
+    "mix": "Fertile, well-drained, acidic; leaves may yellow at pH 6.5 or higher",
+    "wrong": "Tends to shed leaves and twigs in dry spells, late summer and early fall",
+    "tips": "Mulch 2 to 3 inches; to avoid bleeding sap, prune from full leaf to mid-summer, or in early fall after leaf drop"
+  }
+}

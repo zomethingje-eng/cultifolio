@@ -1,0 +1,27 @@
+{
+  "id": "chard-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": null,
+  "url": "https://hort.extension.wisc.edu/articles/swiss-chard/",
+  "licence": null,
+  "crop": "Swiss chard",
+  "rank": "species",
+  "about": "Beta vulgaris",
+  "on": [
+    "beta-vulgaris"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Grown as an annual, best in full sun; tolerates partial shade",
+    "water": "Will tolerate some drying, produces best when evenly moist",
+    "temperature": "Quite cold tolerant, grows on through frosts to the mid-20s degrees [F]",
+    "mix": "Likes fertile, well-worked, high organic content, good drainage",
+    "feeding": "Average",
+    "sowing": "An inch deep, 4-6 inches apart, about a month before average last frost through midsummer; or started indoors",
+    "tips": "Thin to about a foot apart, though crowded plants just make smaller leaves; remove any that bolt"
+  }
+}

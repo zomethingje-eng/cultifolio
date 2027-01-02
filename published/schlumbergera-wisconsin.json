@@ -1,0 +1,28 @@
+{
+  "id": "schlumbergera-wisconsin",
+  "author": "Dan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/holiday-cactus/",
+  "licence": null,
+  "covers": "holiday cacti, S. truncata and its hybrids",
+  "part": true,
+  "rank": "genus",
+  "about": "Schlumbergera",
+  "on": [
+    "schlumbergera-truncata"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Houseplant: bright, indirect; no prolonged strong direct sun",
+    "water": "Frequent if very well drained; heavier mix should dry somewhat between waterings",
+    "temperature": "Days 75 to 80 degrees F, minimum 55 to 60",
+    "mix": "Organic-rich, slightly acidic, well drained; repot at least every 4 to 5 years",
+    "flowering": "Natural Wisconsin day length, nights of 55 to 60 degrees F; if warmer, 10 hours of light a day for about 4 weeks",
+    "sowing": "Cuttings, 1 to 3 joints, dried 2 to 3 days",
+    "wrong": "Buds may abort if light or temperature changes radically"
+  }
+}

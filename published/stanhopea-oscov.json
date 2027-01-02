@@ -1,0 +1,34 @@
+{
+  "id": "stanhopea-oscov",
+  "author": "Paul Carver",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2008,
+  "url": "https://oscov.asn.au/articles/the-genus-stanhopea-by-paul-carver/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Stanhopea",
+  "on": [
+    "stanhopea-oculata",
+    "stanhopea-tigrina",
+    "stanhopea-wardii",
+    "stanhopea-costaricensis",
+    "stanhopea-ecornuta",
+    "stanhopea-warszewicziana",
+    "stanhopea-guttulata",
+    "stanhopea-insignis",
+    "stanhopea-lietzei",
+    "stanhopea-graveolens",
+    "stanhopea-hernandezii"
+  ],
+  "for": "Melbourne, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Low to moderate; good light for the Brazilian S. guttulata, S. insignis and S. lietzii",
+    "water": "Andean species moist all year; S. oculata, S. tigrina, S. wardii and the Brazilian species prefer it dry",
+    "temperature": "S. graveolens, hernandezii, oculata, tigrina and wardii suit bush houses; 12 degrees C minimum seems to suit those needing warmth",
+    "mix": "S. costaricensis, ecornuta and warscewicziana prefer Sphagnum; seedling bark and perlite, 3:1, for species needing less moisture",
+    "tips": "High humidity all year; slotted plastic pots are easier than baskets"
+  }
+}

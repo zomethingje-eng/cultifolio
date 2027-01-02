@@ -1,0 +1,26 @@
+{
+  "id": "cleome-houtteana-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/spider-flower-cleome-hassleriana/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cleome houtteana",
+  "on": [
+    "cleome-houtteana"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; a tender annual",
+    "water": "Tolerates dry conditions, better with watering; overwatering causes leggy growth",
+    "mix": "Moist, well-drained",
+    "feeding": "Overfertilizing causes leggy growth",
+    "sowing": "Seed indoors 6 to 8 weeks before last frost, or direct after frost in warmed soil",
+    "wrong": "Often self-seeds readily; removing seedpods can help limit it",
+    "tips": "At least a foot apart, pinched when young; gloves may help, as plants are somewhat spiny and sticky"
+  }
+}

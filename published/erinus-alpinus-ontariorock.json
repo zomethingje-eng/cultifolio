@@ -1,0 +1,26 @@
+{
+  "id": "erinus-alpinus-ontariorock",
+  "author": "Robert Pavlis",
+  "source": "Ontario Rock Garden & Hardy Plant Society",
+  "at": "the Ontario Rock Garden & Hardy Plant Society",
+  "year": 2016,
+  "url": "https://onrockgarden.com/index.php/plant-of-the-month?view=article&id=109:erinus-alpinus&catid=22",
+  "licence": null,
+  "rank": "species",
+  "about": "Erinus alpinus",
+  "on": [
+    "erinus-alpinus"
+  ],
+  "from": "Ontario",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to part shade, with some shade in hot climates",
+    "water": "Prefers some regular moisture",
+    "temperature": "USDA zones 4-7",
+    "mix": "Well drained, scree",
+    "sowing": "Seed on the surface at 20 degrees C; cuttings root easily",
+    "wrong": "Short lived, though 5 years under ideal conditions",
+    "tips": "For a rock garden, trough or cracks in a brick wall; self-seeds readily"
+  }
+}

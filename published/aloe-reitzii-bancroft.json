@@ -1,0 +1,23 @@
+{
+  "id": "aloe-reitzii-bancroft",
+  "author": null,
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2023,
+  "url": "https://www.ruthbancroftgarden.org/plants/aloe-reitzii/",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe reitzii",
+  "on": [
+    "aloe-reitzii"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "a sunny position",
+    "water": "in a winter-rainfall climate such as California's, must be given some water during the summer",
+    "temperature": "can endure down to the low 20's degrees F (-6 degrees C) overnight, not sustained freezes",
+    "mix": "good drainage; will tolerate California's wet winters as long as drainage is sufficiently sharp"
+  }
+}

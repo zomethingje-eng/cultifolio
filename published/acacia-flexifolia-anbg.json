@@ -1,0 +1,26 @@
+{
+  "id": "acacia-flexifolia-anbg",
+  "author": "Geoff Butler",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": null,
+  "url": "https://www.anbg.gov.au/gnp/gnp12/acacia-flexifolia.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia flexifolia",
+  "on": [
+    "acacia-flexifolia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best with plenty of light; flowers in semi-shade too, but grows sparse with age",
+    "water": "drought hardy",
+    "winter": "frost hardy",
+    "mix": "best in freely drained soil; has also grown in heavy, moist soil in the Canberra garden",
+    "flowering": "winter, from May [Australia]; can extend to October",
+    "sowing": "generally scarified seed; cuttings possible",
+    "tips": "tolerates pruning each year after flowering, which helps keep it compact; useful as informal low hedging"
+  }
+}

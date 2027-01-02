@@ -1,0 +1,23 @@
+{
+  "id": "agave-colorata-bancroft",
+  "author": null,
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2005,
+  "url": "https://www.ruthbancroftgarden.org/plants/agave-colorata/",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave colorata",
+  "on": [
+    "agave-colorata"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "a sunny spot",
+    "temperature": "at the Ruth Bancroft Garden, survived a severe cold spell, with temperatures as low as 19 degrees F (-8 degrees C)",
+    "mix": "excellent drainage",
+    "sowing": "typically makes a modest number of offsets at the base, so easy to propagate"
+  }
+}

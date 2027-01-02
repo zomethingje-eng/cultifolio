@@ -1,0 +1,24 @@
+{
+  "id": "phalaenopsis-clemson",
+  "author": "Nancy Doubrava, Robert F. Polomski and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 1999,
+  "url": "https://hgic.clemson.edu/factsheet/orchids/",
+  "licence": null,
+  "covers": "moth orchids, grown in the home",
+  "rank": "genus",
+  "about": "Phalaenopsis",
+  "on": [],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "A bright window, little or no direct sun; or artificial light alone, 12 to 16 hours a day",
+    "water": "Thoroughly, then not until nearly dry throughout; never completely dry, nor left wet on leaves or in leaf axils",
+    "temperature": "At least 65 degrees F at night, best 10 to 15 degrees warmer by day",
+    "mix": "Very airy, fast-draining orchid mix or bark; never soil",
+    "feeding": "Orchid fertilizer monthly; less after flowering, until new leaves start",
+    "tips": "Most orchids: 40 to 60 percent humidity all year, moving air"
+  }
+}

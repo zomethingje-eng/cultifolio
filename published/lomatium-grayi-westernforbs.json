@@ -1,0 +1,26 @@
+{
+  "id": "lomatium-grayi-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2020,
+  "url": "https://westernforbs.org/species/grays-biscuitroot-lomatium-grayi/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Lomatium grayi",
+  "on": [
+    "lomatium-grayi"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "drought tolerant; seed fields, Oregon: larger plants, and in most years more seed, with irrigation",
+    "mix": "greenhouse seedlings: 55% peat and 45% pumice, pH near 7",
+    "flowering": "Seed fields: most plants bore seed by their second or third year",
+    "sowing": "Seed needs a cold period to germinate; seed fields: an October sowing, 0.5 inch deep, gave excellent stands",
+    "wrong": "seed chilled for 5 weeks, then sown in March, gave an uneven stand",
+    "tips": "seedlings grow slowly"
+  }
+}

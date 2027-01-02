@@ -1,0 +1,26 @@
+{
+  "id": "banksia-serrata-apsnsw",
+  "author": "Dan Clarke",
+  "source": "Australian Plants Society NSW",
+  "at": "the Australian Plants Society NSW",
+  "year": 2021,
+  "url": "https://resources.austplants.com.au/plant/banksia-serrata/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Banksia serrata",
+  "on": [
+    "banksia-serrata"
+  ],
+  "for": "New South Wales, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "a sunny spot",
+    "mix": "sandy, free draining soil; a slight slope works really well",
+    "feeding": "no high phosphorus fertiliser, to which this family is generally sensitive",
+    "sowing": "from seed, very reliable and not too difficult",
+    "wrong": "susceptible to Phytophthora and other root rots",
+    "tips": "not too heavy a mulch, and no grass near the trunk; prune after flowering"
+  }
+}

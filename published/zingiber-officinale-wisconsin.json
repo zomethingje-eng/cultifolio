@@ -1,0 +1,25 @@
+{
+  "id": "zingiber-officinale-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/ginger-zingiber-officinale/",
+  "licence": null,
+  "rank": "species",
+  "about": "Zingiber officinale",
+  "on": [
+    "zingiber-officinale"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun in cool Wisconsin; may need partial shade farther south",
+    "water": "Evenly moist, not soggy; containers none when leafless and dormant",
+    "winter": "Hardy only in zones 8a to 12b; move inside when nights drop below 50 degrees F",
+    "temperature": "Grows only in soil over 68 degrees F, best around 77",
+    "mix": "Fertile; in the ground, add compost or rotted manure",
+    "sowing": "Rhizomes about an inch deep, buds up; water lightly until growth begins"
+  }
+}

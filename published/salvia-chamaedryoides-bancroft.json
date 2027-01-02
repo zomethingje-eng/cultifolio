@@ -1,0 +1,24 @@
+{
+  "id": "salvia-chamaedryoides-bancroft",
+  "author": "Brian Kemble",
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2022,
+  "url": "https://www.ruthbancroftgarden.org/plants/salvia-chamaedryoides/",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia chamaedryoides",
+  "on": [
+    "salvia-chamaedryoides"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "needs sun; will accept light shade, or full sun for part of the day, but not deeper shade",
+    "water": "drought-tolerant",
+    "temperature": "has survived temperatures as low as 10 degrees F (-12 degrees C), re-growing from the roots after frost took all the foliage",
+    "mix": "needs good drainage",
+    "wrong": "in winter cold spells, may drop some leaves and look sparser"
+  }
+}

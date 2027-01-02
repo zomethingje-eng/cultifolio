@@ -1,0 +1,26 @@
+{
+  "id": "pulsatilla-patens-georgeson",
+  "author": "Pat Holloway",
+  "source": "Georgeson Botanical Garden",
+  "at": "Georgeson Botanical Garden",
+  "year": 2014,
+  "url": "https://www.uaf.edu/afes/places/gbg/research/files/pdfs/2014.-Holloway-Note.54.pasqueflower-ocr.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Anemone (Pulsatilla) patens",
+  "on": [
+    "pulsatilla-patens"
+  ],
+  "from": "Fairbanks, Alaska",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sunny places; tolerates partial shade with full sun part of the day",
+    "water": "established plants are very drought tolerant",
+    "mix": "well-drained sandy or loam soil, pH about 6 to 6.5",
+    "flowering": "May; could bloom as early as the first season after transplanting",
+    "sowing": "outdoors, covered lightly; indoors, 1/4 inch deep and kept moist, up in 3 to 5 days at room temperature",
+    "wrong": "plants usually do not transplant well from the wild",
+    "tips": "divide in early spring, or take root cuttings in late summer"
+  }
+}

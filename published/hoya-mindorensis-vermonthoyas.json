@@ -1,0 +1,23 @@
+{
+  "id": "hoya-mindorensis-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/hoya-l-m/hoya-mindorensis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya mindorensis",
+  "on": [
+    "hoya-mindorensis"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright, with little direct sunshine",
+    "water": "Evenly moist, but very susceptible to overwatering: better too dry",
+    "temperature": "Believed best warm and humid, with a nightly drop of 10 degrees F",
+    "wrong": "A real challenge in Vermont: struggled in cool conditions, and given up in 2018"
+  }
+}

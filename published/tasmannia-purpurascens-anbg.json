@@ -1,0 +1,26 @@
+{
+  "id": "tasmannia-purpurascens-anbg",
+  "author": "Brian Casey",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1983,
+  "url": "https://www.anbg.gov.au/gnp/gnp12/tasmannia-purpurascens.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Tasmannia purpurascens",
+  "on": [
+    "tasmannia-purpurascens"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "favours the protection of trees; can grow in deep shade",
+    "water": "reasonably high moisture in summer and winter",
+    "mix": "best freely draining, moisture retentive; can grow in quite heavy soil",
+    "feeding": "responds to a light general fertiliser in spring and early autumn",
+    "sowing": "readily from cuttings in early autumn; seed has been difficult",
+    "wrong": "mealy bug may attack indoors or under glass; thrip seen to cause leaf loss outdoors",
+    "tips": "tip prune young plants, especially in deep shade, to keep bushy; ideal indoors, or potted in outdoor shade"
+  }
+}

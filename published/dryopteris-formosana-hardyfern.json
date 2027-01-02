@@ -1,0 +1,24 @@
+{
+  "id": "dryopteris-formosana-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/dryopteris-formosana/",
+  "licence": null,
+  "rank": "species",
+  "about": "Dryopteris formosana",
+  "on": [
+    "dryopteris-formosana"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "part shade to full shade",
+    "water": "drought tolerant",
+    "temperature": "hardy in USDA zones 6-9",
+    "mix": "average soil",
+    "tips": "trim old fronds late winter to early spring; new growth comes late in the season"
+  }
+}

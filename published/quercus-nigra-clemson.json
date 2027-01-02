@@ -1,0 +1,24 @@
+{
+  "id": "quercus-nigra-clemson",
+  "author": "Debbie Shaughnessy, Robert F. Polomski and Jhessye Moore-Thomas",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/oak/",
+  "licence": null,
+  "rank": "species",
+  "about": "Quercus nigra",
+  "on": [
+    "quercus-nigra"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sun or partial shade",
+    "water": "Adapted to wet, swampy places; tolerates most well-drained sites",
+    "mix": "Prefers slightly alkaline to acidic",
+    "wrong": "Weak-wooded, prone to wind, snow and ice damage; shallow roots compete with grass and plants beneath",
+    "tips": "Train to a central trunk, main branches 2 feet or more apart; prune regularly, to avoid large wounds"
+  }
+}

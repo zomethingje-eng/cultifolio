@@ -1,0 +1,26 @@
+{
+  "id": "mentha-diemenica-anbg",
+  "author": "John Wrigley",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1981,
+  "url": "https://www.anbg.gov.au/gnp/gnp11/mentha-diemenica.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Mentha diemenica",
+  "on": [
+    "mentha-diemenica"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "reasonably heavy shade or full sun",
+    "water": "grows well in a slightly damp site",
+    "winter": "frost hardy; may become dormant in cold, dry conditions",
+    "sowing": "cuttings at any time when growing vigorously; or division, new plants kept moist after transplanting",
+    "wrong": "may become invasive in a rockery in good conditions: contain in a rock pocket, or regularly remove suckers; susceptible to a rust fungus",
+    "tips": "desirable between drive strips or near stepping stones, fragrant when trodden on"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "drosera-regia-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": 2011,
+  "url": "https://www.carnivorousplants.org/grow/guides/Dregia",
+  "licence": null,
+  "rank": "species",
+  "about": "Drosera regia",
+  "on": [
+    "drosera-regia"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun outside or a very bright greenhouse; some heat protection in very hot weather",
+    "water": "Wet, pots in water trays; seems less tolerant of airless soil",
+    "winter": "Outdoors all year in USDA zone 9 and warmer; serious protection in zone 8 and colder",
+    "mix": "Loosely packed long-fibered Sphagnum, or peat with 50% sand or perlite; large, tall pots",
+    "feeding": "Appreciates fertilizer in the soil; unfed plants decline and eventually die",
+    "sowing": "Root cuttings, about 1 cm deep in long-fibered Sphagnum",
+    "wrong": "Fertilizer leaking into shared trays can harm other Drosera"
+  }
+}

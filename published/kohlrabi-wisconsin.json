@@ -1,0 +1,27 @@
+{
+  "id": "kohlrabi-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": null,
+  "url": "https://hort.extension.wisc.edu/articles/kohlrabi-brassica-olearcea-var-gongylodes/",
+  "licence": null,
+  "crop": "kohlrabi",
+  "rank": "species",
+  "about": "Brassica oleracea",
+  "on": [
+    "brassica-oleracea"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "Well-watered; abundant moisture prevents tough, woody stems",
+    "temperature": "Best in cool weather; cold-tolerant, survives long after frost",
+    "mix": "Moist, well-drained, rich in organic matter",
+    "feeding": "Before planting and again at midseason",
+    "sowing": "Early spring, ¼-½ inch deep, once soil is workable; every 2-3 weeks for a continuous supply, mid-summer for fall",
+    "tips": "Thin to 2-5 inches apart, more for huge varieties; cultivate carefully, roots are shallow"
+  }
+}

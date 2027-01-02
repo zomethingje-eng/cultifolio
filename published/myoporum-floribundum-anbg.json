@@ -1,0 +1,26 @@
+{
+  "id": "myoporum-floribundum-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1977,
+  "url": "https://www.anbg.gov.au/gnp/gnp7/myoporum-floribundum.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Myoporum floribundum",
+  "on": [
+    "myoporum-floribundum"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "semi-shade most satisfactory; in full sun, tends to bare lower branches",
+    "water": "adaptable to different levels of soil moisture",
+    "winter": "hardy to frost, some down to about -8 degrees C in the Canberra garden",
+    "mix": "a wide range of soil types; better with good drainage",
+    "sowing": "cuttings, 8 to 12 cm, soft tip or semi-hardwood, at any time, best in spring and summer; difficult from seed",
+    "wrong": "no serious pests noted in Canberra by 1977",
+    "tips": "some pruning can be carried out, only to correct straying or obstructing branches"
+  }
+}

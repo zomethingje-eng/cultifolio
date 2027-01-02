@@ -1,0 +1,31 @@
+{
+  "id": "colocasia-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/elephant-ears-colocasia-alocasia-and-xanthosoma/",
+  "licence": null,
+  "covers": "elephant ears: Colocasia, with Alocasia and Xanthosoma",
+  "part": true,
+  "rank": "genus",
+  "about": "Colocasia",
+  "on": [
+    "colocasia-esculenta",
+    "leucocasia-gigantea"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "Leaves and all other parts contain needle-like calcium oxalate crystals, a skin irritant; must be cooked before eating",
+    "light": "Many can be grown in partial shade; dark-leaved best in full sun",
+    "water": "Copious in growth, with fertilizer; most can be grown in shallow standing water",
+    "winter": "Most hardy only to zone 8a; can be annuals, or bulbs dug after frost and stored dry",
+    "temperature": "Warm, humid; falters when long below 50 degrees F",
+    "mix": "Fertile, moist; C. gigantea requires better drainage than C. esculenta",
+    "sowing": "Pot bulbs indoors in March; out when warm, usually late May or early June",
+    "wrong": "C. esculenta is considered invasive along the Gulf Coast"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "clivia-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/clivia/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Clivia",
+  "on": [
+    "clivia-nobilis",
+    "clivia-miniata",
+    "clivia-gardenii",
+    "clivia-robusta",
+    "clivia-caulescens",
+    "clivia-mirabilis"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Poisonous, though large quantities must be ingested to cause symptoms",
+    "light": "Bright but diffused; rarely flowers in low light",
+    "water": "Regularly in growth, dry to the touch between; overwatering likely leads to root rots",
+    "winter": "Houseplant, hardy only in zones 9a to 10b; in before freezing",
+    "mix": "Well-drained, organic matter-rich, soilless; best slightly root constricted",
+    "feeding": "Can be monthly at half strength in growth",
+    "flowering": "Fall rest: a month or more of nights below 50 degrees F, above freezing, then 6 to 8 weeks nearly dry",
+    "sowing": "Offsets with 3 or 4 leaves; fresh seed, three to five years to bloom"
+  }
+}

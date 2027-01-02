@@ -184,6 +184,8 @@ describe('the cards', () => {
     expect(said({ ...genus, about: 'Othonna', unnamed: ['aloe-ferox'] })).toBe('Written about the genus Othonna, where this plant was filed before. It does not name this species.');
     expect(faults('a', g({ unnamed: ['aloe-ferox'] }))).toEqual(['a: unnamed is of pages a guide to a genus stands on']);
     expect(briefOf(g())).toEqual([{ label: 'Mix', text: 'half pumice' }, { label: 'Water', text: 'weekly in growth' }]);
+    // Round 469 (reply 167): with neither, its first two rows, "Poisonous" being said already.
+    expect(briefOf(g({ rows: { poison: 'sap irritates', sowing: 'by seed', tips: 'stake it', light: 'full sun' } }))).toEqual([{ label: 'Light', text: 'full sun' }, { label: 'Propagation', text: 'by seed' }]);
     expect(sectionLine([g(), g({ year: 2017 })])).toBe('2 guides, the newest of 2020');
     expect(sectionLine([g()])).toBe('1 guide, of 2020');
     expect(sectionLine([g({ year: null })])).toBe('1 guide');

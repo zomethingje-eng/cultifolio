@@ -1,0 +1,23 @@
+{
+  "id": "polystichum-munitum-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/polystichum-munitum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Polystichum munitum",
+  "on": [
+    "polystichum-munitum"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "tolerates sun, and deep shade",
+    "water": "drought tolerant",
+    "temperature": "hardy in USDA zones 6-9",
+    "tips": "easy to grow; can be sheared periodically, before the croziers unfurl"
+  }
+}

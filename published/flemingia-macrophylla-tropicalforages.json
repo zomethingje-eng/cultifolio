@@ -1,0 +1,25 @@
+{
+  "id": "flemingia-macrophylla-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/flemingia_macrophylla.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Flemingia macrophylla",
+  "on": [
+    "flemingia-macrophylla"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "moderately shade tolerant",
+    "water": "at least about 1,100 mm of rain a year; tolerates up to 6 dry months, and occasional waterlogging",
+    "temperature": "best growth at 22-28 °C; minimal above 36 °C and below 12 °C",
+    "mix": "most soils, of very low to moderate fertility; pH 4-8",
+    "sowing": "for better germination, soak seed 2-3 minutes in boiled water, stirring, then 12 hours in cool water",
+    "wrong": "slow early growth; weed for 3-6 months after seedlings emerge",
+    "tips": "cut every 6-14 weeks, 35-100 cm above the ground"
+  }
+}

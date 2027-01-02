@@ -1,0 +1,27 @@
+{
+  "id": "grevillea-iaspicula-anbg",
+  "author": "Janis Drake",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2004,
+  "url": "https://www.anbg.gov.au/gnp/interns-2004/grevillea-iaspicula.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Grevillea iaspicula",
+  "on": [
+    "grevillea-iaspicula"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "shady to sunny areas",
+    "water": "likes dry areas",
+    "winter": "frost tolerant",
+    "mix": "can be grown in stony, heavy, well-draining soils; lime tolerant",
+    "feeding": "low-phosphorus fertiliser",
+    "sowing": "best from semi-hardwood cuttings, 8-10 cm, late winter, about eight weeks to root; also possible from seed",
+    "tips": "prune from a young age, to keep it bushy; also after flowering"
+  }
+}

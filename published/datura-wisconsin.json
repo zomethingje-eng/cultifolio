@@ -1,0 +1,29 @@
+{
+  "id": "datura-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/datura/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Datura",
+  "on": [
+    "datura-innoxia",
+    "datura-metel",
+    "datura-stramonium"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "All parts extremely toxic, serious illness or death possible from ingestion, also poisonous to cattle, horses, sheep; sap can irritate sensitive individuals' skin",
+    "light": "Full sun; leggier, with fewer flowers, in partial shade",
+    "water": "Drought tolerant once established, but prefers moist soil",
+    "mix": "Well-drained; almost any type",
+    "sowing": "Grown as annuals in the Midwest: outdoors after last frost, or indoors 6 to 8 weeks before",
+    "wrong": "Cultivation banned in some states and municipalities (2026); D. stramonium a common weed through much of the world, including the U.S. and southern Canada",
+    "tips": "Needs plenty of room; remove seed capsules before they mature, reseeding can be aggressive"
+  }
+}

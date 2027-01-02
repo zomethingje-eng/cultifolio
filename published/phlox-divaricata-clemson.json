@@ -1,0 +1,25 @@
+{
+  "id": "phlox-divaricata-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2009,
+  "url": "https://hgic.clemson.edu/factsheet/phlox/",
+  "licence": null,
+  "rank": "species",
+  "about": "Phlox divaricata",
+  "on": [
+    "phlox-divaricata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Part to full shade; morning sun encourages heavier bloom, excessive sun is not withstood",
+    "water": "Keep soil moist in summer: partly dormant if too dry",
+    "mix": "Moist, fertile, woodsy, plenty of organic matter",
+    "sowing": "Cuttings, or transplanted self-sown seedlings",
+    "wrong": "Buy nursery-propagated plants, never wild-collected: collecting can eradicate them in the wild; dry heat may lead to spider mites",
+    "tips": "Trim off old flowers after bloom, for best appearance"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "grevillea-jephcottii-anbg",
+  "author": "James Hitchcock",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2005,
+  "url": "https://www.anbg.gov.au/gnp/interns-2005/grevillea-jephcottii.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Grevillea jephcottii",
+  "on": [
+    "grevillea-jephcottii"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "particularly hardy against drought",
+    "winter": "relatively frost tolerant",
+    "mix": "likes well-drained areas",
+    "feeding": "low-phosphorus fertiliser, as high concentrations are not tolerated",
+    "sowing": "readily from cuttings, preferably young, firm growth; pre-treated seed germinates well, but garden plants hybridise readily",
+    "wrong": "risk of becoming an environmental weed, so check with local environmental authorities before planting; not suited to tubs",
+    "tips": "can grow in partial shade or full sun; once established, light tip pruning to keep it bushy"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "melaleuca-quadrifida-anbg",
+  "author": "Carol Booth",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2011,
+  "url": "https://www.anbg.gov.au/gnp/interns-2011/calothamnus-quadrifidus.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Calothamnus quadrifidus",
+  "on": [
+    "melaleuca-quadrifida"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun or part shade, favours warm, open spots",
+    "water": "copes with drying between watering or constantly moist, not constantly wet",
+    "winter": "young plants can be somewhat frost sensitive; established, perhaps minimal tip damage",
+    "mix": "neutral to mildly alkaline probably best; adapts to loam, even clay, drainage helps",
+    "feeding": "regular compost and/or occasional balanced fertiliser, not too much",
+    "sowing": "seed in autumn or early spring; late summer softwood or tip cuttings for particular forms",
+    "tips": "tolerates up to one third off, best after flowering; hard pruning may affect next season's flowers"
+  }
+}

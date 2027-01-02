@@ -1,0 +1,25 @@
+{
+  "id": "zephyranthes-candida-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Zephyranthes",
+  "licence": null,
+  "rank": "species",
+  "about": "Zephyranthes candida",
+  "on": [
+    "zephyranthes-candida"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "grew and multiplied in full Louisiana sun",
+    "water": "seems to like moist, almost wet soil best",
+    "winter": "in Louisiana: keeps its leaves and recovers after several days well below freezing",
+    "temperature": "a warm summer; slower where summers are cool, as in coastal California",
+    "mix": "can tolerate many kinds; seems to like rich soil best",
+    "sowing": "easy from seed, thinly covered in a well-drained mix, kept warm",
+    "wrong": "can catch Stagonospora curtisii in poor conditions"
+  }
+}

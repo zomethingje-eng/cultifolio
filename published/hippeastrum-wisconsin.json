@@ -1,0 +1,26 @@
+{
+  "id": "hippeastrum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/amaryllis-hippeastrum/",
+  "licence": null,
+  "covers": "potted amaryllis, mostly hybrids",
+  "part": true,
+  "rank": "genus",
+  "about": "Hippeastrum",
+  "on": [],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sunny spot; out of direct sun in bloom to prolong it",
+    "water": "Barely moist, not wet; regularly once leaves grow, none in dormancy",
+    "temperature": "65 to 70 degrees F; 60 to 65 in bloom",
+    "mix": "Well-drained, high in organic matter; pot about 1 inch wider than the bulb, its top half exposed",
+    "feeding": "Monthly once leaves start growing",
+    "flowering": "To rebloom: can summer outside after frost; then cool, dark and dry, ideally 45 to 55 degrees F",
+    "wrong": "Wet soil can rot the bulb; red blotch affects looks, rarely kills"
+  }
+}

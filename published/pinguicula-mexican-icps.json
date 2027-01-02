@@ -1,0 +1,34 @@
+{
+  "id": "pinguicula-mexican-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": 2022,
+  "url": "https://www.carnivorousplants.org/grow/guides/MexicanPinguicula",
+  "licence": null,
+  "covers": "Mexican Pinguicula",
+  "part": true,
+  "rank": "genus",
+  "about": "Pinguicula",
+  "on": [
+    "pinguicula-agnata",
+    "pinguicula-cyclosecta",
+    "pinguicula-gigantea",
+    "pinguicula-moctezumae",
+    "pinguicula-ehlersiae",
+    "pinguicula-moranensis",
+    "pinguicula-zecheri"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Bright sunny window or lights; seasonal day length, except P. gigantea",
+    "water": "Up to 2 cm in the tray while leaves are carnivorous",
+    "winter": "Kinds with succulent winter leaves: cooler, drier, trays dry about a week between waterings",
+    "mix": "One part each peat, coarse sand and perlite, plus dolomitic lime; most prefer alkaline",
+    "feeding": "Light; easily burns plants in trays",
+    "sowing": "Leaf pullings best; seed on the surface at 15 to 25 degrees C",
+    "wrong": "Not bog plants; never treat against fungus, not even with cinnamon: deadly, even in the soil"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "geum-triflorum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/prairie-smoke-geum-triflorum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Geum triflorum",
+  "on": [
+    "geum-triflorum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; flowers less in shade",
+    "water": "Moist in spring, tolerates drier in summer; moderately drought tolerant",
+    "winter": "Hardy in zones 3a to 7b; does not like to be wet",
+    "mix": "Prefers well-drained, high in organic matter; tolerates sand, loam and clay",
+    "sowing": "Seed in spring, 4-6 weeks of cold first if indoors; divide early spring, after flowering or fall",
+    "wrong": "Poor competitor, easily crowded out; leaves often look poor in summer heat",
+    "tips": "Large garden clumps can be divided every 3 to 4 years, for vigor"
+  }
+}

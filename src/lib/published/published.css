@@ -33,4 +33,12 @@
 .published.published .porig[open] > summary::after, .published.published .pall[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
 .published.published .ptext { white-space: pre-wrap; max-width: 40rem; }
 .published.published .pold { margin: 0 0 8px; color: var(--ink2); }
+.published.published .pwarn { max-width: 40rem; margin: 0 0 12px; }
+.published.published h2 ~ .pwarn { margin: 8px 0; }
+.published.published .pnone { margin-bottom: 16px; }
+.published.published .pelse { margin: 20px 0 12px; max-width: 40rem; }
+.published.published .peh { margin: 0; font: inherit; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.published.published .pelse ul { list-style: none; margin: 8px 0 0; padding: 0; border-bottom: 1px solid var(--rule); }
+.published.published .pelse li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.published.published .pelse li a { font-weight: 600; overflow-wrap: anywhere; }
 @container (min-width: 460px) { .published.published .prows > div { grid-template-columns: 8rem 1fr; } }

@@ -1,0 +1,26 @@
+{
+  "id": "acacia-beckleri-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1976,
+  "url": "https://www.anbg.gov.au/gnp/gnp6/aca-beck.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia beckleri",
+  "on": [
+    "acacia-beckleri"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "open, sunny position",
+    "water": "during dry periods, especially in the first year",
+    "mix": "well-drained soil",
+    "flowering": "in the Canberra garden, early May to late July",
+    "sowing": "pre-treated seed, sown in spring or early summer; ready to plant out in autumn",
+    "wrong": "overcrowding makes it leggy; acacia bug may cause some damage to the leaves",
+    "tips": "pruning usually unnecessary, only occasional removal of dead twigs"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "hippeastrum-clemson",
+  "author": "Nancy Doubrava and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/amaryllis/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Hippeastrum",
+  "on": [
+    "hippeastrum-cybister",
+    "hippeastrum-papilio"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "All parts are poisonous to humans and pets if ingested in large quantities; the bulb is the most toxic",
+    "light": "At least four hours of direct sun daily indoors; afternoon shade outdoors",
+    "water": "On potting, again after a week; then slightly moist, more in flower",
+    "winter": "Hardy outdoors through USDA zone 8; mulch in fall and winter",
+    "temperature": "Indoors, 70 to 75 degrees F until growth begins; 65 prolongs flowers",
+    "mix": "Well-drained; in pots, a third to half the bulb above the surface",
+    "feeding": "Indoors, twice a month; feeding a leafless bulb can kill roots",
+    "tips": "Keep growing after bloom; to reflower, stop water and fertilizer for 8 to 10 weeks"
+  }
+}

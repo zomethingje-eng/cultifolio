@@ -1,0 +1,30 @@
+{
+  "id": "fuchsia-clemson",
+  "author": "Robert F. Polomski and Janet McLeod Scott",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 1999,
+  "url": "https://hgic.clemson.edu/factsheet/fuchsia/",
+  "licence": null,
+  "covers": "potted garden fuchsias, most of them hybrids",
+  "part": true,
+  "rank": "genus",
+  "about": "Fuchsia",
+  "on": [
+    "fuchsia-fulgens",
+    "fuchsia-magellanica",
+    "fuchsia-triphylla"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Indoors, bright, indirect; outdoors, partial shade, no hot afternoon sun",
+    "water": "Growing season: when the surface feels dry; gradually less in fall",
+    "winter": "Indoors before frost, at 45 to 50 degrees F, almost dry",
+    "temperature": "Days 60 to 70 degrees F, nights 10 lower; no flowers above daily average 76, F. magellanica and F. triphylla hybrids more heat-tolerant",
+    "mix": "Repot in spring: equal parts peat moss, vermiculite, potting soil, coarse sand",
+    "feeding": "Growing season: every two to four weeks",
+    "sowing": "Softwood cuttings in spring; seed at 70 to 75 degrees F"
+  }
+}

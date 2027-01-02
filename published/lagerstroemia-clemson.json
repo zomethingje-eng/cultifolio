@@ -1,0 +1,28 @@
+{
+  "id": "lagerstroemia-clemson",
+  "author": "Debbie Shaughnessy and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2019,
+  "url": "https://hgic.clemson.edu/factsheet/crape-myrtle/",
+  "licence": null,
+  "covers": "L. indica, L. fauriei, filed by Kew under L. subcostata, and their hybrids",
+  "part": true,
+  "rank": "genus",
+  "about": "Lagerstroemia",
+  "on": [
+    "lagerstroemia-indica",
+    "lagerstroemia-subcostata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, good air circulation; shade means fewer flowers and more disease",
+    "water": "Tolerates drought, but needs irrigation until well established, approximately two years",
+    "mix": "Well-drained; will tolerate clay and slight acidity (5.0 to 6.5 pH)",
+    "feeding": "Light applications in spring and summer; heavy nitrogen causes fewer flowers, and growth that may suffer winter injury",
+    "wrong": "Powdery mildew is common, most of all in spring and fall: choose resistant varieties; thin bark is easily damaged",
+    "tips": "Choose a cultivar of the size wanted: severe pruning ruins the natural shape"
+  }
+}

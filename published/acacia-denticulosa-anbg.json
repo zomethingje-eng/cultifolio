@@ -1,0 +1,27 @@
+{
+  "id": "acacia-denticulosa-anbg",
+  "author": "Sarah Mannel",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2012,
+  "url": "https://www.anbg.gov.au/gnp/interns-2012/acacia-denticulosa.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Acacia denticulosa",
+  "on": [
+    "acacia-denticulosa"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "the sunniest spot; thrives in full sun",
+    "water": "drought tolerant",
+    "winter": "tolerates frosts down to -7 degrees C",
+    "mix": "sandy potting mix with excellent drainage, once germinated",
+    "sowing": "seed, not cuttings, soaked 48 hours; in coarse river sand or potting mix, moist but not wet, germinates in 5-15 days",
+    "wrong": "a humid climate may be the main limitation; Australia's northern coast not the most favourable",
+    "tips": "annual tip pruning makes it denser and bushier; expect it to last up to 10 years"
+  }
+}

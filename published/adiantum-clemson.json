@@ -1,0 +1,27 @@
+{
+  "id": "adiantum-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/indoor-ferns/",
+  "licence": null,
+  "covers": "A. tenerum and A. capillus-veneris, grown indoors",
+  "part": true,
+  "rank": "genus",
+  "about": "Adiantum",
+  "on": [
+    "adiantum-tenerum",
+    "adiantum-capillus-veneris"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "North window ideal",
+    "water": "Moist at all times; high humidity, about 50 percent",
+    "temperature": "60 to 70 degrees F by day, 50 to 60 by night",
+    "mix": "Porous, organic potting medium that drains quickly",
+    "wrong": "Difficult to grow in most homes; may brown at low humidity"
+  }
+}

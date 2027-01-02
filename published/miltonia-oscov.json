@@ -1,0 +1,34 @@
+{
+  "id": "miltonia-oscov",
+  "author": "Brian Milligan",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2003,
+  "url": "https://oscov.asn.au/articles/the-brazilian-miltonias-by-brian-milligan/",
+  "licence": null,
+  "covers": "The Brazilian miltonias and their hybrids",
+  "part": true,
+  "rank": "genus",
+  "about": "Miltonia",
+  "on": [
+    "miltonia-spectabilis",
+    "miltonia-moreliana",
+    "miltonia-regnellii",
+    "miltonia-flavescens",
+    "miltonia-clowesii",
+    "miltonia-candida",
+    "miltonia-bluntii"
+  ],
+  "for": "Melbourne, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Hybrids enjoy good light, beside cymbidiums",
+    "water": "Only on sunny mornings, so foliage dries by nightfall; hybrids drier after flowering",
+    "winter": "Kept dry in cold weather, as under a fibreglass roof",
+    "temperature": "Several grow without heat; M. clowesii does better with winter warmth, and M. candida prefers it",
+    "mix": "Hybrids: medium pine bark, a little chopped Sphagnum; M. spectabilis seems to flower more reliably in a pot than mounted",
+    "feeding": "Hybrids: regularly, spring to autumn",
+    "wrong": "M. flavescens grows in a Melbourne shade house, but refuses to flower"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "filipendula-rubra-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/filipendula-rubra-queen-of-the-prairie",
+  "licence": null,
+  "rank": "species",
+  "about": "Filipendula rubra",
+  "on": [
+    "filipendula-rubra"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun preferred; some shade is appreciated in particularly hot, dry climates",
+    "water": "consistently moist site; too little water, especially in direct sun, can damage the plant",
+    "temperature": "USDA zones 4 to 7",
+    "mix": "loam, clay or sand",
+    "sowing": "sow after 90 days of cold, moist stratification; may be difficult or slow to germinate",
+    "wrong": "weak stems may lean in less than sunny conditions",
+    "tips": "in drought, prune the stem back severely to encourage new growth; colonizes, so give it room"
+  }
+}

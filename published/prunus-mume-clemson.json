@@ -1,0 +1,23 @@
+{
+  "id": "prunus-mume-clemson",
+  "author": "Debbie Shaughnessy and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2019,
+  "url": "https://hgic.clemson.edu/factsheet/ornamental-cherry-plum-apricot-almond/",
+  "licence": null,
+  "rank": "species",
+  "about": "Prunus mume",
+  "on": [
+    "prunus-mume"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun",
+    "mix": "Fertile, well-drained, acid",
+    "flowering": "Christmas to March, on old wood",
+    "wrong": "Sudden freezes after warm weather can kill open flowers and expanded buds"
+  }
+}

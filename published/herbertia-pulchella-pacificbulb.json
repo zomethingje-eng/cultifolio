@@ -1,0 +1,25 @@
+{
+  "id": "herbertia-pulchella-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Herbertia",
+  "licence": null,
+  "rank": "species",
+  "about": "Herbertia pulchella",
+  "on": [
+    "herbertia-pulchella"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun",
+    "water": "grows in winter, but prefers not to dry out completely in summer; does very well for one grower with water all year",
+    "winter": "probably needs temperatures that are not very cold",
+    "mix": "acid soil",
+    "flowering": "spring",
+    "sowing": "can flower in two years from seed",
+    "wrong": "sets little seed, often needing hand pollination; exchange seed under this name is often H. lahue"
+  }
+}

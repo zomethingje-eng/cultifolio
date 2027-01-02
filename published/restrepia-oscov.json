@@ -1,0 +1,27 @@
+{
+  "id": "restrepia-oscov",
+  "author": "Brian Milligan",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2003,
+  "url": "https://oscov.asn.au/articles/growing-restrepias-by-brian-milligan/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Restrepia",
+  "on": [
+    "restrepia-antennifera",
+    "restrepia-trichoglossa"
+  ],
+  "for": "Melbourne, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Never totally dry",
+    "temperature": "Withstand 0-40 degrees C if the extremes are not prolonged",
+    "mix": "Well drained but holding some moisture: Sphagnum moss, alone or with polystyrene foam or perlite",
+    "feeding": "Occasional liquid, not strong enough to kill the moss",
+    "sowing": "Leaf with 25-50 mm of stem, pushed into Sphagnum until the blade touches; spring cuttings seem fastest",
+    "wrong": "Slugs and snails seem particularly drawn to the flowers",
+    "tips": "Repot every year or two, as moss seems to deteriorate; may be divided every few years"
+  }
+}

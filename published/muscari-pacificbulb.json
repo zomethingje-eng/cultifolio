@@ -1,0 +1,41 @@
+{
+  "id": "muscari-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Muscari",
+  "licence": null,
+  "rank": "genus",
+  "about": "Muscari",
+  "on": [
+    "muscari-armeniacum",
+    "muscari-aucheri",
+    "muscari-azureum",
+    "muscari-botryoides",
+    "muscari-bourgaei",
+    "muscari-commutatum",
+    "muscari-comosum",
+    "muscari-discolor",
+    "muscari-inconstrictum",
+    "muscari-latifolium",
+    "muscari-massayanum",
+    "muscari-neglectum",
+    "muscari-pallens",
+    "muscari-parviflorum",
+    "muscari-pseudomuscari",
+    "muscarimia-macrocarpa",
+    "muscarimia-muscari"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "sunny to semi-shady; the Leopoldia group, such as M. comosum, warm and sunny",
+    "winter": "will survive most cold winters",
+    "mix": "good drainage essential; neutral to alkaline preferred, slightly acid usually tolerated",
+    "sowing": "ripe seed watered, then dry all summer; or sown in fall, watered until winter rains",
+    "wrong": "fast multipliers can get too invasive, such as M. neglectum and cultivars of M. armeniacum; M. botryoides can become weedy in some places",
+    "tips": "planted twice the bulb's height deep; M. macrocarpum, M. muscarimi best in an alpine house or bulb frame"
+  }
+}

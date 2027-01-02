@@ -1,0 +1,24 @@
+{
+  "id": "pinguicula-alpina-icps",
+  "author": null,
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/alpinePingiucula",
+  "licence": null,
+  "rank": "species",
+  "about": "Pinguicula alpina",
+  "on": [
+    "pinguicula-alpina"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "winter": "Needs cold winter temperatures to survive",
+    "mix": "One part limestone gravel to one part peat; or one part peat, two parts perlite, one part vermiculite",
+    "sowing": "Seed needs -10 to 0 degrees C for 8 to 12 weeks, outside from early autumn or refrigerated; soil always very damp",
+    "wrong": "Roots very fragile: lost if too many break when separating plants",
+    "tips": "In spring, seed pots in a bright sunny place, against mold; separate crowded plants after their first winter"
+  }
+}

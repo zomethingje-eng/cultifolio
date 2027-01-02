@@ -1,0 +1,33 @@
+{
+  "id": "aglaonema-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/chinese-evergreen-aglaonema-care-cultivation-growing-guide/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "grown indoors; A. crispum is filed by Kew under A. robeleynii",
+  "rank": "genus",
+  "about": "Aglaonema",
+  "on": [
+    "aglaonema-commutatum",
+    "aglaonema-robeleynii",
+    "aglaonema-modestum",
+    "aglaonema-nitidum",
+    "aglaonema-pictum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Leaves can be toxic to pets, particularly dogs and cats: keep them away",
+    "light": "Low to moderate, no direct sun; A. pictum prefers partial or dappled light",
+    "water": "When the top 1 to 2 inches are dry; not too wet",
+    "temperature": "Prefers 68 to 80 degrees F; tolerates 55, sensitive to chilling below 50",
+    "mix": "Soilless, with extra humus and drainage holes",
+    "sowing": "Division, stem or tip cuttings, air-layering, or seed",
+    "wrong": "Excess fertilizer can burn leaf edges; root rot usually from slow-draining mix or overwatering",
+    "tips": "If the lower stem is bare, the top can be cut off and rooted"
+  }
+}

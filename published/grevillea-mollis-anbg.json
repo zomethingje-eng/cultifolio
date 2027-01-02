@@ -1,0 +1,27 @@
+{
+  "id": "grevillea-mollis-anbg",
+  "author": "Gillian Lee",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2006,
+  "url": "https://www.anbg.gov.au/gnp/interns-2006/grevillea-mollis.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Grevillea mollis",
+  "on": [
+    "grevillea-mollis"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "put forward as tolerating shade",
+    "water": "regular watering gave bushy plants in the Canberra garden; dripper recommended, so foliage is not regularly wet",
+    "winter": "put forward as tolerating frost and snow",
+    "mix": "well-drained, acidic, sandy soil recommended, judging by its natural habitat",
+    "sowing": "10 cm cuttings of firm new growth, on heat and regularly misted, 6 to 8 weeks to strike",
+    "wrong": "fungal spots on leaves if foliage is regularly wet",
+    "tips": "excess top growth can be pruned to keep it bushy"
+  }
+}

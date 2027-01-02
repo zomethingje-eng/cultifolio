@@ -1,0 +1,26 @@
+{
+  "id": "gloriosa-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Gloriosa",
+  "licence": null,
+  "rank": "genus",
+  "about": "Gloriosa",
+  "on": [
+    "gloriosa-modesta",
+    "gloriosa-superba"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "G. superba: can take full sun; part shade where hot and dry",
+    "water": "dried off in winter; they grow in summer",
+    "winter": "kept warm while dry; one frilly yellow and orange form of G. superba grows outdoors to USDA zone 8b",
+    "temperature": "warm in summer; can be grown in a greenhouse",
+    "mix": "for G. superba, drainage is very important",
+    "sowing": "G. modesta: fresh seed in early spring, kept warm, up in about 6 weeks",
+    "tips": "they twine and need support"
+  }
+}

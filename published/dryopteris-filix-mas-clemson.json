@@ -1,0 +1,25 @@
+{
+  "id": "dryopteris-filix-mas-clemson",
+  "author": "Rebecca Slater",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/hardy-ferns/",
+  "licence": null,
+  "rank": "species",
+  "about": "Dryopteris filix-mas",
+  "on": [
+    "dryopteris-filix-mas"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Light to full shade",
+    "water": "Constant moisture; about 1 inch a week in the growing season, rain counted",
+    "mix": "Well-drained, high in organic matter, pH 4 to 7",
+    "feeding": "Slow-release, in spring just after new growth starts; very sensitive to excess",
+    "sowing": "Clump division after first fall frost, or very early spring",
+    "tips": "Mulch 2 to 3 inches, spring and fall; grows anywhere in South Carolina but the coast"
+  }
+}

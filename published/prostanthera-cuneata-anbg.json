@@ -1,0 +1,27 @@
+{
+  "id": "prostanthera-cuneata-anbg",
+  "author": "Alice Rentsch",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2005,
+  "url": "https://www.anbg.gov.au/gnp/interns-2005/prostanthera-cuneata.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Prostanthera cuneata",
+  "on": [
+    "prostanthera-cuneata"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "prefers moist conditions and regular watering; leaves in sunlight should not get wet",
+    "winter": "frost and snow tolerant",
+    "mix": "well-drained",
+    "feeding": "withstands phosphorus better than many other Australian plants",
+    "sowing": "half-ripened tip cuttings, 5-15 cm, taken in shade and treated at once with mild hormone; seed needs no special treatment",
+    "wrong": "susceptible to root pathogens such as Phytophthora cinnamomi; may be short lived in cultivation",
+    "tips": "responds well to tip pruning; shrub form for a pot or path edge, prostrate form for ground cover"
+  }
+}

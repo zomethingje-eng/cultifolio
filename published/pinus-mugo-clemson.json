@@ -1,0 +1,23 @@
+{
+  "id": "pinus-mugo-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/pine/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pinus mugo",
+  "on": [
+    "pinus-mugo"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers partial shade to full sun",
+    "mix": "Moist, pH 4 to 6",
+    "wrong": "Scale, often very serious; also rust, wood rots, borers and sawflies",
+    "tips": "Easy to transplant; can be pruned annually, to thicken it and keep it dwarf"
+  }
+}

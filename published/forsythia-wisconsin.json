@@ -1,0 +1,30 @@
+{
+  "id": "forsythia-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/forsythia-forsythia-spp/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Forsythia",
+  "on": [
+    "forsythia-suspensa",
+    "forsythia-viridissima",
+    "forsythia-giraldiana",
+    "forsythia-ovata",
+    "forsythia-europaea"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun; in partial shade flowers less well, may be straggly",
+    "water": "Prefers moist conditions, cannot tolerate wet soils",
+    "winter": "Most species hardy to zone 5a; flower buds start to be killed at -5 degrees F, except bud-hardy cultivars",
+    "mix": "Almost any type, prefers clay to loam",
+    "sowing": "Cuttings after flowering, late spring to early summer; or layering",
+    "wrong": "Pruning later than soon after flowering removes the following year's flower buds",
+    "tips": "Once established, remove a fourth to a third of oldest stems every other year; give plenty of room"
+  }
+}

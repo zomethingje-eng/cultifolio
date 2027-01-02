@@ -1,0 +1,27 @@
+{
+  "id": "disa-uniflora-oscov",
+  "author": "Brian Milligan",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2000,
+  "url": "https://oscov.asn.au/articles/growing-disa-uniflora-and-its-hybrids-by-brian-milligan/",
+  "licence": null,
+  "covers": "Disa uniflora and its hybrids",
+  "rank": "species",
+  "about": "Disa uniflora",
+  "on": [
+    "disa-uniflora"
+  ],
+  "for": "Victoria, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Open shade house, 50% shade cloth October to May [Australia]",
+    "water": "Never dry: trays filled 25-50 mm, drained after a day or two; soft water, preferably rain, not chlorinated",
+    "temperature": "Easily withstands a typical Melbourne winter; resents stagnant air",
+    "mix": "Live Sphagnum moss; yearly repotting in fresh moss seems to lessen rot",
+    "feeding": "Not much: heavy fertilising is a main cause of death",
+    "sowing": "In autumn, cut the rhizome to the new plant and remove the old one",
+    "wrong": "Rot of crown or base; remove old black or brown leaves regularly"
+  }
+}

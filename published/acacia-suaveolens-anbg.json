@@ -1,0 +1,24 @@
+{
+  "id": "acacia-suaveolens-anbg",
+  "author": "Emrys Leitch",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2006,
+  "url": "https://www.anbg.gov.au/gnp/interns-2006/acacia-suaveolens.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Acacia suaveolens",
+  "on": [
+    "acacia-suaveolens"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "winter": "frost tolerant down to -7 degrees [C]",
+    "sowing": "seed soaked in boiling water for about an hour, or sanded; usually flowers 2 years after germination",
+    "wrong": "comparatively short-lived, rarely over 15 years",
+    "tips": "selective pruning can encourage more vigorous leaf growth"
+  }
+}

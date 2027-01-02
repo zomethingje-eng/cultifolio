@@ -1,0 +1,28 @@
+{
+  "id": "beet-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/chioggia-beets/",
+  "licence": null,
+  "covers": "'Chioggia' and other garden beets",
+  "crop": "beets",
+  "rank": "species",
+  "about": "Beta vulgaris",
+  "on": [
+    "beta-vulgaris"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Can tolerate some shade",
+    "water": "Adequate for young roots, which turn stringy and tough if dry",
+    "temperature": "Cool season; tolerates down to about 20 degrees F",
+    "mix": "Loose, well-worked, high in organic matter",
+    "sowing": "1/2 inch deep, about 4 weeks before last frost, then every 3 weeks for continuous small beets; mid summer for a fall harvest",
+    "wrong": "Does not transplant well, or compete well with weeds; roots are shallow, easily damaged",
+    "tips": "Thin to about 2 inches apart; keep the tops of the roots covered with soil"
+  }
+}

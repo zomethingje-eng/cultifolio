@@ -1,0 +1,21 @@
+{
+  "id": "crateva-adansonii-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Crateva_adansonii_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Crateva adansonii",
+  "on": [
+    "crateva-adansonii"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "needs much soil moisture",
+    "sowing": "fresh seed, with no treatment needed, not stored; or cuttings",
+    "tips": "can be lopped for fodder"
+  }
+}

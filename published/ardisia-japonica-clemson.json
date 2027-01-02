@@ -1,0 +1,26 @@
+{
+  "id": "ardisia-japonica-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/japanese-ardisia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Ardisia japonica",
+  "on": [
+    "ardisia-japonica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Partial to full shade; excess afternoon sun may burn leaves",
+    "water": "Not extremely drought tolerant; among tree roots, may need weekly water in summer drought",
+    "winter": "Unprotected foliage burns in the low 20s F; thick pine straw protects to the upper teens, removed once cold passes",
+    "temperature": "Best in USDA zones 8 and 9",
+    "mix": "Moist, well-drained, slightly acidic, pH 6.0 to 6.5",
+    "sowing": "Division, 4-inch tip cuttings between June and September, or seed after the last frost",
+    "tips": "No foot traffic; mulch lightly in early spring, before new leaves"
+  }
+}

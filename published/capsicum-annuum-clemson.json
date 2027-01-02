@@ -1,0 +1,27 @@
+{
+  "id": "capsicum-annuum-clemson",
+  "author": "Robert J. Dufault and Nancy Doubrava",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2023,
+  "url": "https://hgic.clemson.edu/factsheet/pepper/",
+  "licence": null,
+  "covers": "sweet and hot garden peppers",
+  "rank": "species",
+  "about": "Capsicum annuum",
+  "on": [
+    "capsicum-annuum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Uniform, at least 6 inches into soil; no drying out while fruit develops",
+    "temperature": "Best at 70 to 85 degrees F by day, 60 to 70 by night",
+    "mix": "Well-drained, loamy or sandy loam, pH 6.0 to 6.5",
+    "feeding": "Moderate; much foliage but few fruit: excess nitrogen",
+    "sowing": "Indoors six to eight weeks before last frost; set out in thoroughly warmed soil",
+    "wrong": "Blossom end rot if water is interrupted",
+    "tips": "12 inches apart, pimentos 18 to 24; not where pepper, tomato, eggplant or potato grew within three years"
+  }
+}

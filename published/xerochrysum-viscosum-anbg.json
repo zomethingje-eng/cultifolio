@@ -1,0 +1,27 @@
+{
+  "id": "xerochrysum-viscosum-anbg",
+  "author": "Jonathan Carr",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2010,
+  "url": "https://www.anbg.gov.au/gnp/interns-2010/xerochrysum-viscosum.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Xerochrysum viscosum",
+  "on": [
+    "xerochrysum-viscosum"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers full sun; short lived in shade",
+    "water": "will resist drought, and grow in humid conditions",
+    "winter": "will resist frost",
+    "mix": "most well-drained soils",
+    "sowing": "seed sown thinly in autumn germinates in 7-30 days, may need cool stratification; 75 mm cuttings in 3 parts coarse sand, 1 peat moss",
+    "wrong": "may be affected by aphids; slugs and snails take young seedlings",
+    "tips": "prune after flowering, late autumn or early winter, for new shoots and bushiness; group for a spread of colour"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "helianthus-petiolaris-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2026,
+  "url": "https://westernforbs.org/species/prairie-sunflower-helianthus-petiolaris/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Helianthus petiolaris",
+  "on": [
+    "helianthus-petiolaris"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "Drought tolerant",
+    "mix": "in revegetation: grows well in disturbed sites with coarse-textured soils",
+    "flowering": "Flowers 68 days after a late May sowing, in North Dakota plots",
+    "sowing": "In North Dakota plots: sown in late May, thinned to 8 inches apart at the four-leaf stage",
+    "wrong": "has spread as a weed beyond its native western range, in the US and Canada"
+  }
+}

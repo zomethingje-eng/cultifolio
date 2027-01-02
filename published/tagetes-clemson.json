@@ -1,0 +1,31 @@
+{
+  "id": "tagetes-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/how-to-grow-and-care-for-marigolds-in-south-carolina/",
+  "licence": null,
+  "covers": "mainly annual garden marigolds; the French, T. patula, is filed by Kew under T. erecta",
+  "part": true,
+  "rank": "genus",
+  "about": "Tagetes",
+  "on": [
+    "tagetes-erecta",
+    "tagetes-tenuifolia",
+    "tagetes-lemmonii",
+    "tagetes-filifolia"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, 6 or more hours daily",
+    "water": "Evenly moist until established; then about 1 inch a week, drying somewhat between",
+    "winter": "Bedding kinds are annuals; T. lemmonii is perennial, hardy in USDA zones 8 to 11",
+    "mix": "Well-drained, loamy, slightly acidic",
+    "sowing": "¼ inch deep in warm soil after frost; or indoors four to six weeks ahead, African kinds 8",
+    "wrong": "Tall African kinds may need staking",
+    "tips": "Remove old flowers, for continued bloom; French kinds 8 to 10 inches apart, African 12 to 16"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "gloriosa-superba-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/gloriosa-lily-gloriosa-superba/",
+  "licence": null,
+  "rank": "species",
+  "about": "Gloriosa superba",
+  "on": [
+    "gloriosa-superba"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "All parts poisonous, tubers especially: if enough is ingested, can be fatal to humans and animals",
+    "light": "Full sun; as a houseplant, a bright, sunny window",
+    "water": "Evenly moist when growing; houseplants allowed to dry out over winter",
+    "winter": "Perennial in zones 8a to 12b; elsewhere lift tubers before first frost, or keep in containers, indoors in winter",
+    "mix": "Rich, well-drained",
+    "feeding": "Dilute, monthly when in leaf",
+    "sowing": "Tubers horizontal, 2 to 4 inches deep, after last frost; divide no more than every three years",
+    "wrong": "Considered a noxious weed in Australia, some Pacific islands and some parts of the US; tubers are brittle"
+  }
+}

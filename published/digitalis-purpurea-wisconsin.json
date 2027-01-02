@@ -1,0 +1,27 @@
+{
+  "id": "digitalis-purpurea-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/common-foxglove-digitalis-purpurea/",
+  "licence": null,
+  "rank": "species",
+  "about": "Digitalis purpurea",
+  "on": [
+    "digitalis-purpurea"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "All parts are toxic if ingested; contact with the leaves can irritate sensitive skin",
+    "light": "Full sun to light shade",
+    "winter": "Biennial or short-lived perennial, hardy in zones 4a-9b",
+    "mix": "Prefers light, moist, high in organic matter; almost any soil not too dry or too wet",
+    "sowing": "Direct in late summer to bloom the following year, or indoors in late spring; do not cover, needs light",
+    "wrong": "Invasive in some places, including the US Pacific Northwest and New Zealand's Aoraki Mount Cook National Park; will readily self-seed in favorable conditions",
+    "tips": "About 18 inches apart; tall varieties may need staking"
+  }
+}

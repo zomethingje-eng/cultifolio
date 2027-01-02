@@ -1,0 +1,26 @@
+{
+  "id": "xanthostemon-verticillatus-anbg",
+  "author": "Iain Dawson",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1996,
+  "url": "https://www.anbg.gov.au/gnp/gnp-extras/xanthostemon-verticillatus.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Xanthostemon verticillatus",
+  "on": [
+    "xanthostemon-verticillatus"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full light; not tolerant of indoor light levels",
+    "water": "frequent",
+    "temperature": "keep warm: will not tolerate frost or chilling, nights above 12 degrees C if possible",
+    "mix": "light potting mix with slow release fertiliser",
+    "sowing": "cuttings, moderately easy with rooting hormone, 30-40% success",
+    "wrong": "only scale insects, whitefly and thrips as pests by 1996, all easily controlled",
+    "tips": "very slow growing in south-eastern Australia, so suits a patio container or conservatory; old flowers easily removed"
+  }
+}

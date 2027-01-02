@@ -1,0 +1,22 @@
+{
+  "id": "stenomesson-pearcei-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Stenomesson",
+  "licence": null,
+  "rank": "species",
+  "about": "Stenomesson pearcei",
+  "on": [
+    "stenomesson-pearcei"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "in the northern hemisphere none at all from mid-October until March, even if leaves are still green",
+    "winter": "one grower's cannot take even a light frost",
+    "temperature": "nights steadily below 13 °C (55 degrees F), at least in winter, apparently needed to bloom again in later years",
+    "wrong": "prone to root mealy bugs and flower thrips"
+  }
+}

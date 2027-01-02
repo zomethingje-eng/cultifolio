@@ -1,0 +1,25 @@
+{
+  "id": "allium-cernuum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/nodding-onion-allium-cernuum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Allium cernuum",
+  "on": [
+    "allium-cernuum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "winter": "Hardy in zones 4a to 8b",
+    "mix": "Prefers well-drained, will tolerate clay; thrives in hot sun and gravelly soil",
+    "sowing": "Seed in a cold frame, or indoors well before last frost; offset bulblets in early spring or fall",
+    "wrong": "Will self-seed: deadhead before seed sets to reduce unwanted spread",
+    "tips": "Divide every third year, or at 8 to 10 bulbs in the clump; other perennials hide the declining foliage"
+  }
+}

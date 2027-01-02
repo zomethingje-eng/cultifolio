@@ -1,0 +1,26 @@
+{
+  "id": "cornus-kousa-clemson",
+  "author": "Debbie Shaughnessy and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/dogwood/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cornus kousa",
+  "on": [
+    "cornus-kousa"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers afternoon shade in the South; fall color more intense with more sun",
+    "water": "Does not tolerate drought: irrigate deeply in hot, dry spells",
+    "temperature": "USDA zones 5 to 8; not along the coast from Charleston to Savannah",
+    "mix": "Moist, fertile, loamy, well-drained; may be more adaptable than C. florida",
+    "feeding": "Lightly in spring after frost; again 6 weeks later for extra flowers or faster growth of young trees",
+    "wrong": "Fruit could cause some litter problems",
+    "tips": "Needs an area large enough for good root expansion; mulch under the canopy"
+  }
+}

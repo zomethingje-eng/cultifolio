@@ -1,0 +1,26 @@
+{
+  "id": "micromyrtus-grandis-anbg",
+  "author": "Susan Jalaluddin",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2005,
+  "url": "https://www.anbg.gov.au/gnp/interns-2005/micromyrtus-grandis.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Micromyrtus grandis",
+  "on": [
+    "micromyrtus-grandis"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "found tolerant of sun in the Canberra garden",
+    "water": "found tolerant of drought and heavy rain in the Canberra garden",
+    "winter": "found tolerant of frost in the Canberra garden",
+    "mix": "found tolerant of a variety of soils",
+    "sowing": "easily from cuttings; seed not trialed by 2005",
+    "wrong": "no evidence of insect attack in the Canberra garden, 1998 to 2005",
+    "tips": "may be pruned for thicker growth and smaller size; one plant about 2 m in under seven years"
+  }
+}

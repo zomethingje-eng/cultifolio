@@ -1,0 +1,28 @@
+{
+  "id": "cyclamen-seed-cyclamensociety",
+  "author": null,
+  "source": "Cyclamen Society",
+  "at": "the Cyclamen Society",
+  "year": null,
+  "url": "https://www.cyclamen.org/cyclamen-society-seeds-distribution/propagation/",
+  "licence": null,
+  "covers": "growing from seed",
+  "rank": "genus",
+  "about": "Cyclamen",
+  "on": [
+    "cyclamen-colchicum",
+    "cyclamen-hederifolium",
+    "cyclamen-purpurascens"
+  ],
+  "from": "the United Kingdom",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "A shady cold greenhouse or cold frame",
+    "water": "Do not let the pots dry out at any time",
+    "mix": "Roughly two parts loam, one part grit and one part humus, such as peat or leaf mould; well drained",
+    "sowing": "Soak dry seed about 24 hours, sow a centimetre apart on the surface and top with grit",
+    "wrong": "C. purpurascens and C. colchicum often show nothing until the summer after sowing",
+    "tips": "Fresh seed is best sown in July and August, stored seed from late August through September"
+  }
+}

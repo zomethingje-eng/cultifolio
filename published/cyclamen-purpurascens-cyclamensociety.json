@@ -1,0 +1,24 @@
+{
+  "id": "cyclamen-purpurascens-cyclamensociety",
+  "author": null,
+  "source": "Cyclamen Society",
+  "at": "the Cyclamen Society",
+  "year": null,
+  "url": "https://www.cyclamen.org/plant/cyclamen-for-the-garden-greenhouse-a-gardeners-guide/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cyclamen purpurascens",
+  "on": [
+    "cyclamen-purpurascens"
+  ],
+  "from": "the United Kingdom",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Shade during the hottest part of the day",
+    "water": "Soil that does not dry out completely in summer",
+    "temperature": "Hardy to at least -10 degrees C, better where not also saturated with water",
+    "mix": "Good, humus-rich soil",
+    "tips": "Does well among rhododendrons or other small shrubs; evergreen"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "drosera-pygmy-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": 2020,
+  "url": "https://www.carnivorousplants.org/grow/guides/PygmyDrosera",
+  "licence": null,
+  "covers": "pygmy Drosera",
+  "part": true,
+  "rank": "genus",
+  "about": "Drosera",
+  "on": [
+    "drosera-roseana",
+    "drosera-pygmaea",
+    "drosera-meristocaulis",
+    "drosera-pulchella",
+    "drosera-scorpioides",
+    "drosera-omissa",
+    "drosera-patens",
+    "drosera-micra",
+    "drosera-echinoblastus",
+    "drosera-barbigera",
+    "drosera-allantostigma",
+    "drosera-leucostigma",
+    "drosera-nitidula"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Intense; a sunny window may not be enough",
+    "winter": "Outdoors all year in mild winter areas; elsewhere under cover, on a natural light cycle",
+    "mix": "One part peat to two parts sand, at least in the top 3 cm",
+    "feeding": "Once large enough, small insects or dipped dried blood worms, only on dewy leaves",
+    "sowing": "Gemmae on the surface, good for about a month (D. meristocaulis makes none); seed at 20 to 25 degrees C",
+    "wrong": "Moss overgrows them; high mortality if transplanted",
+    "tips": "Outdoors, may be best protected from rain"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "canna-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Canna",
+  "licence": null,
+  "rank": "genus",
+  "about": "Canna",
+  "on": [
+    "canna-flaccida",
+    "canna-glauca",
+    "canna-indica"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "best in damp soil; some can stand in a few inches of water all summer (C. flaccida and C. glauca are mostly aquatic)",
+    "winter": "mostly only reliably hardy in zone 7 and warmer, lightly mulched; colder, rhizomes dug after first frost, stored around 50 degrees F",
+    "mix": "rich, high in humus",
+    "feeding": "generally greedy feeders",
+    "sowing": "file through the seed coat, then can soak in warm water overnight; well-drained mix, indoors in winter where cold",
+    "wrong": "some kinds easily lost in winter storage; root mealy bugs, above all on seedlings"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "cenchrus-clandestinus-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/cenchrus_clandestinus.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Cenchrus clandestinus",
+  "on": [
+    "cenchrus-clandestinus"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "rare but serious kikuyu poisoning, mainly in cattle, also sheep and goats; too much nitrogen can bring nitrate poisoning, and oxalate harm horses",
+    "light": "tolerates moderate shade; grows poorly in heavy shade",
+    "water": "moderately drought tolerant; can tolerate some waterlogging",
+    "temperature": "best growth at 16-21 °C; leaves damaged at about -2 °C, but stands survive to -9 °C",
+    "mix": "high fertility loam or clay, at least moderately drained; tolerates pH down to 4.5",
+    "feeding": "particularly demanding for nitrogen and phosphorus",
+    "sowing": "pieces of stolon or rhizome, or seed once soil reaches 20 °C, kept moist for several days",
+    "wrong": "declared a Federal Noxious Weed in the USA; can spread into cultivated land and water channels"
+  }
+}

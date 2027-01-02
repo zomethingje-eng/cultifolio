@@ -1,0 +1,26 @@
+{
+  "id": "pseudo-fumaria-lutea-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/yellow-corydalis-corydalis-lutea/",
+  "licence": null,
+  "rank": "species",
+  "about": "Corydalis lutea",
+  "on": [
+    "pseudo-fumaria-lutea"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Toxic to horses, with sudden death if enough is ingested; should not be allowed to invade pastures",
+    "light": "Light shade to shade; tolerates heavy shade",
+    "water": "Good moisture in hot weather; will often die back in drought or very hot summers, regrowing in fall",
+    "winter": "Hardy in zones 5a-8b; does not tolerate wet soils in winter",
+    "mix": "Prefers well-drained, ordinary to rich; tolerates drier gravel, sandy loam to clay",
+    "sowing": "Move seedlings in early spring; sown indoors, needs 6 weeks warm, then 6-8 near freezing",
+    "wrong": "Tends to self-seed prolifically, can become somewhat weedy in some conditions; established plants resent being moved"
+  }
+}

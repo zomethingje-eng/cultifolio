@@ -1,0 +1,27 @@
+{
+  "id": "eucalyptus-gregsoniana-anbg",
+  "author": "Clem Daw",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2012,
+  "url": "https://www.anbg.gov.au/gnp/interns-2012/eucalyptus-gregsoniana.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Eucalyptus gregsoniana",
+  "on": [
+    "eucalyptus-gregsoniana"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "plenty of sunlight: the more, the better its health",
+    "water": "drought resistant, like most eucalypts; arid zones would not suit it",
+    "winter": "does extremely well in cold, frosty environments; prefers colder climates, not tropical",
+    "mix": "well-drained sandy soil; avoid muddy or clay substrates",
+    "sowing": "seed, ideally September to March [Australia]; water every day, twice a day throughout summer",
+    "wrong": "intolerant of waterlogged soils; does not generally shed limbs that could cause damage",
+    "tips": "can be cut back for a mallee habit, or kept to a single trunk by regular pruning"
+  }
+}

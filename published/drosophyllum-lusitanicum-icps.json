@@ -1,0 +1,26 @@
+{
+  "id": "drosophyllum-lusitanicum-icps",
+  "author": "Tom Cahill",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/Drosophyllum",
+  "licence": null,
+  "rank": "species",
+  "about": "Drosophyllum lusitanicum",
+  "on": [
+    "drosophyllum-lusitanicum"
+  ],
+  "from": "Davis, California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to mostly sunny, even in warm climates",
+    "water": "Every 2-3 days in warm climates, not on the foliage; never in a tray, never completely dry",
+    "winter": "Seems able to take light frosts",
+    "mix": "Very airy, fast draining: 25% each pumice, perlite, sand and peat; 10 to 12 inch pot",
+    "sowing": "Seed on the surface, outdoors in fall, moist but not waterlogged; can take months",
+    "wrong": "Root disturbance often kills it; prone to root rot",
+    "tips": "Start in a small peat pot and plant it whole"
+  }
+}

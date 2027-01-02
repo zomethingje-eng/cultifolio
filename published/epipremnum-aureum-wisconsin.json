@@ -1,0 +1,27 @@
+{
+  "id": "epipremnum-aureum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/pothos-epipremmum-aureum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Epipremnum aureum",
+  "on": [
+    "epipremnum-aureum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Toxic if ingested in large quantities; the sap may also be irritating to the skin",
+    "light": "Filtered; does not tolerate much direct sun, low light can lose variegation",
+    "water": "Only when the soil surface is dry",
+    "temperature": "Best 70 to 90 degrees F, high humidity, no drafts; houseplant or annual in the Midwest",
+    "mix": "Well aerated",
+    "feeding": "Every other month, not in winter",
+    "sowing": "Easy from cuttings, in water or vermiculite; roots within 3 to 4 weeks",
+    "wrong": "Root rot, most often from overwatering; leaf tips can blacken from too much or too little water"
+  }
+}

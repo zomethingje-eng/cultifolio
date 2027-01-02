@@ -1,0 +1,24 @@
+{
+  "id": "grevillea-banksii-apsnsw",
+  "author": "Jeff Howes and Dan Clarke",
+  "source": "Australian Plants Society NSW",
+  "at": "the Australian Plants Society NSW",
+  "year": 2021,
+  "url": "https://resources.austplants.com.au/plant/grevillea-banksii/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Grevillea banksii",
+  "on": [
+    "grevillea-banksii"
+  ],
+  "for": "New South Wales, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "alkaloids in the leaves cause dermatitis in some people; be cautious when pruning, and wear protective equipment",
+    "light": "full sun to part shade",
+    "mix": "can tolerate a variety of soils, so long as drainage is adequate",
+    "tips": "pruning encourages flowering; leggy plants can be cut back very hard after a few seasons"
+  }
+}

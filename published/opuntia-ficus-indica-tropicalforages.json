@@ -1,0 +1,26 @@
+{
+  "id": "opuntia-ficus-indica-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/opuntia_ficusindica.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Opuntia ficus-indica",
+  "on": [
+    "opuntia-ficus-indica"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "no shade tolerance",
+    "water": "250-800 mm of rain a year, with 5-8 dry months",
+    "temperature": "hot summers, cool winters and cold nights; survives below 0 °C only briefly",
+    "mix": "well-drained soils with less than 15-20% clay; no tolerance of salinity",
+    "sowing": "generally from pads, 1-2 m apart in rows 5-7 m apart when improving rangeland",
+    "wrong": "listed as a noxious weed in South Africa and most Australian states; cottony cochineal the most important insect pest",
+    "tips": "needs weeding at first, as young plants suffer from competition"
+  }
+}

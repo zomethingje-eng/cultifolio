@@ -1,0 +1,25 @@
+{
+  "id": "trichanthera-gigantea-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/trichanthera_gigantea.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Trichanthera gigantea",
+  "on": [
+    "trichanthera-gigantea"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "considerable shade tolerance",
+    "water": "1,500-3,000 mm of rain a year; drops its leaves in dry periods, regrowing rapidly after rain",
+    "temperature": "best at mean temperatures of about 30 °C; does not tolerate frost",
+    "mix": "fertile, well drained soils",
+    "feeding": "responds well to fertilizer",
+    "sowing": "stem cuttings 20 cm long with at least 2 leaf buds, from the base of young stems; plant out after about 50 days",
+    "tips": "plants 0.5-1 m apart; suggested cutting at 60 cm every 3 months, not grazing, as stems are fragile"
+  }
+}

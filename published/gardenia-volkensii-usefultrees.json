@@ -1,0 +1,21 @@
+{
+  "id": "gardenia-volkensii-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Gardenia_volkensii_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Gardenia volkensii",
+  "on": [
+    "gardenia-volkensii"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "does not withstand waterlogging",
+    "mix": "prefers well-drained soils",
+    "sowing": "raised as seedlings; seed can stay dormant for a long time"
+  }
+}

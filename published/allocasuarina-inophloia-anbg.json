@@ -1,0 +1,27 @@
+{
+  "id": "allocasuarina-inophloia-anbg",
+  "author": "Lucy Ahrendt",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2006,
+  "url": "https://www.anbg.gov.au/gnp/interns-2006/allocasuarina-inophloia.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Allocasuarina inophloia",
+  "on": [
+    "allocasuarina-inophloia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun and part shade tolerated",
+    "winter": "tolerates heavy frosts",
+    "temperature": "tolerates warm temperate to semi-arid conditions",
+    "mix": "can adapt to a range of soils, but needs good drainage in areas of high moisture",
+    "sowing": "seed the primary method",
+    "wrong": "limb drop could occur in older plants, as the wood has limited strength",
+    "tips": "tends to grow fast when young; fairly minimal maintenance"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "axonopus-compressus-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/axonopus_compressus.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Axonopus compressus",
+  "on": [
+    "axonopus-compressus"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "grows well in shade, even under dense trees",
+    "water": "not very drought tolerant; prefers moist soil, but not prolonged flooding",
+    "temperature": "appears best in the lowland tropics; tops burnt by frost, recovering in warm, moist weather",
+    "mix": "well to moderately drained sandy soils, also light clays and peats; best at pH 5.5-6",
+    "feeding": "low rates of nitrogen can lengthen its fairly short growing season",
+    "sowing": "usually vegetative; seed, when available, sown shallowly into a well-prepared seedbed, then rolled",
+    "wrong": "can become a troublesome weed in the wet tropics"
+  }
+}

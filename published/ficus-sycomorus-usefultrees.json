@@ -1,0 +1,22 @@
+{
+  "id": "ficus-sycomorus-usefultrees",
+  "author": "L.P. Mbuya, H.P. Msanga, C.K. Ruffo, Ann Birnie & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 1994,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Ficus_sycomorus_TZA.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Ficus sycomorus",
+  "on": [
+    "ficus-sycomorus"
+  ],
+  "for": "growing in Tanzania, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "temperature": "prefers 0-2,000 m altitude",
+    "mix": "prefers rich, well-drained soils",
+    "sowing": "cuttings strike readily; seed needs no treatment, but should not be stored",
+    "tips": "fairly fast growing; can be pruned or lopped, and managed to cast less shade where crops grow beneath"
+  }
+}

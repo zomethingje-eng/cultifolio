@@ -1,0 +1,28 @@
+{
+  "id": "buxus-clemson",
+  "author": "Marjan Kluepfel",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/boxwood/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Buxus",
+  "on": [
+    "buxus-microphylla",
+    "buxus-sempervirens",
+    "buxus-sinica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Part shade best; can tolerate morning sun with afternoon shade, B. sinica var. insularis most sun-tolerant",
+    "water": "Established: thoroughly, weekly, when rain is under an inch; well before extreme cold",
+    "temperature": "USDA zones: B. sempervirens 5 to 8, B. microphylla 6 to 9, B. sinica var. insularis 4 to 9",
+    "mix": "Ideally pH 6.8 to 7.5; well-drained, never staying wet",
+    "feeding": "Only on soil test, early spring",
+    "wrong": "Deep planting usually costs vigor, sometimes the plant; B. sempervirens least resists boxwood blight",
+    "tips": "Thin annually; shear early June, never late summer"
+  }
+}

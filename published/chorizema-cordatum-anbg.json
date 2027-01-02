@@ -1,0 +1,26 @@
+{
+  "id": "chorizema-cordatum-anbg",
+  "author": "Ron Jackson",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1981,
+  "url": "https://www.anbg.gov.au/gnp/gnp11/chorizema-cordatum.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Chorizema cordatum",
+  "on": [
+    "chorizema-cordatum"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "some shade; flower colours deeper in a shaded position",
+    "water": "surface rooted, so mulch and supplementary watering necessary in exposed situations",
+    "winter": "in Canberra, needs protection from severe frosts; some overhead tree shelter usually sufficient",
+    "mix": "best in well-drained, sandy soil; satisfactory on heavier clay too",
+    "sowing": "best from pretreated seed in spring or autumn, in frost-free areas; some success from semi-hardened cuttings",
+    "wrong": "serious defoliation by caterpillars on occasions",
+    "tips": "light tip pruning and old wood removed after flowering; can be trained or trailed over rocks"
+  }
+}

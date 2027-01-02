@@ -1,0 +1,25 @@
+{
+  "id": "prunus-serrulata-clemson",
+  "author": "Debbie Shaughnessy and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2019,
+  "url": "https://hgic.clemson.edu/factsheet/ornamental-cherry-plum-apricot-almond/",
+  "licence": null,
+  "rank": "species",
+  "about": "Prunus serrulata",
+  "on": [
+    "prunus-serrulata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Requires full sun",
+    "water": "Adequate irrigation in extended drought helps reduce disease and pests",
+    "mix": "Moist, fast-draining, well-aerated",
+    "feeding": "Regularly in spring, to keep trees healthy against disease and pests",
+    "wrong": "Short-lived, 15 to 20 years on average; mowers and string trimmers easily damage the thin bark",
+    "tips": "Pruning is seldom necessary; cut crossing branches immediately after flowering, to keep next year's flowers"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "hibiscus-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/hibiscus/",
+  "licence": null,
+  "covers": "perennial hibiscus",
+  "part": true,
+  "rank": "genus",
+  "about": "Hibiscus",
+  "on": [
+    "hibiscus-mutabilis",
+    "hibiscus-syriacus",
+    "muenchhusia-coccinea",
+    "muenchhusia-moscheutos",
+    "muenchhusia-grandiflora"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sunny; light shade is tolerated, with less vigor and flowering",
+    "water": "Plenty, for the most abundant bloom; H. coccineus will tolerate some flooding",
+    "winter": "Perennial kinds freeze to the ground in all but the warmest parts of South Carolina; H. syriacus is a hardy shrub",
+    "mix": "Well-drained, plenty of organic matter",
+    "sowing": "Cuttings, or division in spring; soaked seed, indoors 12 weeks before last frost",
+    "wrong": "Strong winds break tall stems; keep mulch off stems, against southern blight",
+    "tips": "Remove old flowers, or prune by one-third after a flush, for rebloom"
+  }
+}

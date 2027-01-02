@@ -149,7 +149,7 @@
   <section class="town ask" aria-label="Your town">
     <TownSearch onpick={pick} id="like-town" />
     {#if held}<p class="note"><button class="btn" type="button" id="like-held" onclick={() => void look(held!)}>Use {held.full}</button></p>{/if}
-    <p class="note">The town’s name goes to OpenStreetMap’s search. Its climate is worked out on your device, and is kept only with this tab’s history, so Back finds this page as you left it.</p>
+    <p class="note">What you type goes to OpenStreetMap’s search. Its climate is worked out on your device, and is kept only with this tab’s history, so Back finds this page as you left it.</p>
   </section>
 {/if}
 <p role="status" class="status" id="like-msg">{msg || (busy === 'both' ? 'Reading the lists…' : '')}</p>

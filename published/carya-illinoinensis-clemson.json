@@ -1,0 +1,25 @@
+{
+  "id": "carya-illinoinensis-clemson",
+  "author": "Robert F. Polomski and Debbie Shaughnessy",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2019,
+  "url": "https://hgic.clemson.edu/factsheet/pecan-planting-fertilization/",
+  "licence": null,
+  "rank": "species",
+  "about": "Carya illinoinensis",
+  "on": [
+    "carya-illinoinensis"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Young trees 10 to 15 gallons weekly, rain counted, two or three years; bearing trees weekly, especially in August and September drought",
+    "temperature": "Not recommended for the South Carolina mountains: late freezes reduce yields",
+    "mix": "Almost any soil, not poorly drained or stiff clay; pH 6.0 to 6.5",
+    "feeding": "None in the planting hole, or within 12 inches of the trunk",
+    "wrong": "Scab is the major disease: plant resistant varieties",
+    "tips": "At least 60 to 80 feet apart, two or more varieties for pollination; remove half the top at planting"
+  }
+}

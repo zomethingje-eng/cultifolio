@@ -1,0 +1,25 @@
+{
+  "id": "acacia-howittii-anbg",
+  "author": "Tony Wilkinson",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1980,
+  "url": "https://www.anbg.gov.au/gnp/gnp10/acacia-howittii.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia howittii",
+  "on": [
+    "acacia-howittii"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "winter": "no frost damage evident in Canberra, perhaps thanks to trees overhead; some protection recommended for small plants in new gardens",
+    "mix": "appears very hardy in a wide range of soils",
+    "sowing": "scarified seed, 1 cm deep, spring or early summer; germinates in 16-18 days in ideal conditions, up to a month direct in pots",
+    "wrong": "recorded as a weed of bushland in south-eastern Australia; consider its potential for invasiveness",
+    "tips": "responds well to hard pruning, for hedge or screen; avoid advanced plants in small containers, often reluctant to establish"
+  }
+}

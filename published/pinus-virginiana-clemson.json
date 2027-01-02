@@ -1,0 +1,23 @@
+{
+  "id": "pinus-virginiana-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/pine/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pinus virginiana",
+  "on": [
+    "pinus-virginiana"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun",
+    "mix": "Good in poor, dry, heavy clay that other pines refuse; valuable as cover on dry, barren soils",
+    "wrong": "Needles often turn yellowish in winter",
+    "tips": "Slow, under 12 inches a year; 15 to 40 feet tall, 10 to 30 wide"
+  }
+}

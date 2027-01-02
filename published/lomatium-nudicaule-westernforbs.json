@@ -1,0 +1,26 @@
+{
+  "id": "lomatium-nudicaule-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2021,
+  "url": "https://westernforbs.org/species/barestem-biscuitroot-lomatium-nudicaule/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Lomatium nudicaule",
+  "on": [
+    "lomatium-nudicaule"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Grows well in dry, open places; seed fields, Oregon: irrigation did not raise yield in 5 of 6 years",
+    "mix": "Nursery seedlings: a soilless, peat-based mix",
+    "flowering": "Seed fields: flowered and bore seed in the third year",
+    "sowing": "needs cold stratification, such as 6 weeks at 35 to 40 degrees F; seed fields: fall, and shallow",
+    "wrong": "sowing deeper than 0.5 inch cut emergence in Utah",
+    "tips": "nursery seedlings grow slowly, taking 5 months to establish"
+  }
+}

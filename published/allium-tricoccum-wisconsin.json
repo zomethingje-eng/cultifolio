@@ -1,0 +1,25 @@
+{
+  "id": "allium-tricoccum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": null,
+  "url": "https://hort.extension.wisc.edu/articles/ramps-allium-tricoccum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Allium tricoccum",
+  "on": [
+    "allium-tricoccum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to partial shade",
+    "water": "Damp soil throughout the year, not just in growth; tolerates medium wet to medium dry",
+    "mix": "Highly organic, with plenty of decomposed leaf litter",
+    "sowing": "Seed can take up to 18 months to germinate, plants may need 7 years to harvest size; large bulbs 2 to 3 years",
+    "wrong": "Leaves die back in early summer",
+    "tips": "Bulbs about 3 inches deep, early spring, or fall if kept moist until ground freezes; mulch 2 to 3 inches of leaves"
+  }
+}

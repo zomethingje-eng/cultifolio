@@ -1,0 +1,25 @@
+{
+  "id": "acer-saccharum-clemson",
+  "author": "Debbie Shaughnessy and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2013,
+  "url": "https://hgic.clemson.edu/factsheet/maple/",
+  "licence": null,
+  "rank": "species",
+  "about": "Acer saccharum",
+  "on": [
+    "acer-saccharum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sun or shade",
+    "water": "Irrigate in long, dry periods; somewhat drought tolerant in open areas where roots can expand",
+    "temperature": "Generally not suited to the Coastal Plains of South Carolina",
+    "mix": "Fertile, moist, slightly acidic, well-drained",
+    "wrong": "Excessive drought can cause leaf scorch; does not thrive in crowded or polluted areas",
+    "tips": "Turf will not grow under its dense canopy unless lower limbs are removed"
+  }
+}

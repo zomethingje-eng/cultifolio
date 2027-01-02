@@ -1,0 +1,24 @@
+{
+  "id": "sinningia-iarae-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4iarMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia iarae",
+  "on": [
+    "sinningia-iarae"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Dry soil for a day or three seems harmless, especially if the weather is not too hot (the site's page on drought)",
+    "winter": "Stems fully deciduous; appears to go dormant every year, whatever the conditions",
+    "temperature": "Survived 30 degrees F (-1 C) without leaf damage; killed by 25 degrees F (-3 C)",
+    "flowering": "Summer",
+    "wrong": "Has not been easy for the grower to keep alive"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "eucalyptus-langleyi-anbg",
+  "author": "Daniel Fisher",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2015,
+  "url": "https://www.anbg.gov.au/gnp/interns-2015/eucalyptus-langleyi.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus langleyi",
+  "on": [
+    "eucalyptus-langleyi"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers an exposed site in full sun; avoid heavy shade",
+    "mix": "avoid rich soils; fairly tolerant of a range of pH levels",
+    "feeding": "do not fertilise",
+    "sowing": "easily from seed, by direct sowing or in a pot",
+    "wrong": "pest and disease resistant; may occasionally get a few scale insects",
+    "tips": "can be coppiced every few years if mallee form is desired; old or damaged stems can be cut to the base"
+  }
+}

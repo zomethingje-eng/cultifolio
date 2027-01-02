@@ -1,0 +1,25 @@
+{
+  "id": "vicia-americana-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2022,
+  "url": "https://westernforbs.org/species/american-vetch-vicia-americana/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Vicia americana",
+  "on": [
+    "vicia-americana"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "tolerates sun and shade, often more abundant in full sun or partial shade",
+    "water": "drought tolerant",
+    "mix": "in revegetation: medium- to coarse-textured, neutral to somewhat acidic soils",
+    "sowing": "the hard seed coat needs scarifying; in restoration, 0.5 inch deep in moist, coarse soils, 1.5 inches in dry, fine ones",
+    "tips": "spreading, gangly growth, for wild-kept yards and slopes; also grows from rhizome cuttings"
+  }
+}

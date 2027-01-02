@@ -1,0 +1,26 @@
+{
+  "id": "paraserianthes-lophantha-anbg",
+  "author": "N Fisher",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1979,
+  "url": "https://www.anbg.gov.au/gnp/gnp9/paraserianthes-lophantha.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Paraserianthes lophantha",
+  "on": [
+    "paraserianthes-lophantha"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "full sun for most of the day; not nearly so good in heavy shade",
+    "winter": "at the Gardens, among eucalypts that may lessen frost, minor damage to new shoots on some; taller trees unharmed",
+    "mix": "at the Gardens, planted in rocky loam",
+    "flowering": "early June into September [Australia], from an early age",
+    "wrong": "recorded as a weed in New Zealand, so plant with caution; naturalised by 1979 in coastal South Australia, Victoria, New South Wales and Tasmania",
+    "tips": "very fast growing, especially near the coast; good cover for other species"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "epacris-longiflora-anbg",
+  "author": "Edward Calaby",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2018,
+  "url": "https://www.anbg.gov.au/gnp/trainees-2018/epacris-longiflora.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Epacris longiflora",
+  "on": [
+    "epacris-longiflora"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "partial shade, protected from the full sun",
+    "water": "won't tolerate drying out; mulch around the base helps retain soil moisture",
+    "winter": "plant where protected from frost",
+    "mix": "does best in well-draining sandy soils",
+    "sowing": "mainly cuttings, where stripping leaves from the lower two-thirds, nodes left intact, can help; seed can be difficult to collect",
+    "wrong": "does not respond well to disturbance; high humidity and excess moisture can kill, and weeding around the base can protect",
+    "tips": "pruning makes it tidier and more erect; can be an attractive container plant"
+  }
+}

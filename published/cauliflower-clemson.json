@@ -1,0 +1,27 @@
+{
+  "id": "cauliflower-clemson",
+  "author": "Powell Smith and Nancy Doubrava",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2023,
+  "url": "https://hgic.clemson.edu/factsheet/cauliflower/",
+  "licence": null,
+  "crop": "cauliflower",
+  "rank": "species",
+  "about": "Brassica oleracea",
+  "on": [
+    "brassica-oleracea"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Uniform, mornings, at least 6 inches into soil; critical while establishing, maturing",
+    "temperature": "Prefers 60 to 65 degrees F; 10 or more continuous days at 35 to 50 can cause bolting",
+    "mix": "Rich, well-drained, moisture-holding, pH 5.8 to 6.5",
+    "feeding": "Heavy feeder: before planting, again in three to four weeks",
+    "sowing": "Transplants take six to eight weeks for spring, five to six for fall; 18 inches apart",
+    "wrong": "Extremely sensitive to heat and cold; never stress for water or fertilizer",
+    "tips": "Tie leaves over heads, to keep them white, unless self-blanching"
+  }
+}

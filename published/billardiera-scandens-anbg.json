@@ -1,0 +1,27 @@
+{
+  "id": "billardiera-scandens-anbg",
+  "author": "Leanne Brown",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2002,
+  "url": "https://www.anbg.gov.au/gnp/interns-2002/billardiera-scandens.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Billardiera scandens",
+  "on": [
+    "billardiera-scandens"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "a sunny position improves growth",
+    "water": "regular watering improves growth; not overhead, to discourage fungal problems",
+    "winter": "frost tolerant to -7 degrees C",
+    "mix": "most free-draining soils; benefits from mulching",
+    "feeding": "light blood and bone, or slow-release Australian native fertiliser",
+    "sowing": "more difficult than other Billardiera: summer-sown seed may take up to 12 weeks; firm tip cuttings may be taken in summer",
+    "tips": "regular pruning improves growth; suits a pot, hanging basket or rockery, or climbing over other plants"
+  }
+}

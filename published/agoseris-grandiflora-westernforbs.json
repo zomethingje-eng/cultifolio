@@ -1,0 +1,25 @@
+{
+  "id": "agoseris-grandiflora-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2023,
+  "url": "https://westernforbs.org/species/bigflower-agoseris-agoseris-grandiflora/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Agoseris grandiflora",
+  "on": [
+    "agoseris-grandiflora"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "mix": "In revegetation: tolerates a broad range of soil types, pH 5.8 to 7.3",
+    "flowering": "early summer",
+    "sowing": "needs no stratification; spring or fall, better in fall, 0.12 to 0.5 inch deep in a firm, weed-free bed",
+    "wrong": "Prone to leaf rust and powdery mildew, which can severely stunt it; in seed plots rarely lived more than 2 years",
+    "tips": "good for a wild-looking garden, not for formal landscaping; container plants ready after about 60 days"
+  }
+}

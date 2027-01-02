@@ -1,0 +1,22 @@
+{
+  "id": "pinus-taeda-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/pine/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pinus taeda",
+  "on": [
+    "pinus-taeda"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "mix": "Prefers acid; very adaptable to extremes of soil",
+    "wrong": "Susceptible to bark beetles, tip moth, fusiform rust and butt rot",
+    "tips": "Easily transplanted; a fast screen in its early years"
+  }
+}

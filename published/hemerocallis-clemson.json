@@ -1,0 +1,29 @@
+{
+  "id": "hemerocallis-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 1999,
+  "url": "https://hgic.clemson.edu/factsheet/daylily/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Hemerocallis",
+  "on": [
+    "hemerocallis-fulva",
+    "hemerocallis-lilioasphodelus",
+    "hemerocallis-citrina"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "Sun or light shade; strong afternoon sun may fade dark-colored cultivars",
+    "water": "Deep soak at least weekly until established; then drought-tolerant, but flowers better if watered in bud and bloom",
+    "mix": "Prefers well-drained, pH 6 to 6.5, plenty of organic matter",
+    "feeding": "Lightly, early spring and midsummer",
+    "sowing": "Divide, usually after flowering",
+    "wrong": "H. fulva can not be recommended for most gardens: able to spread far too rapidly, and naturalized throughout the South",
+    "tips": "Best planted early fall or early spring, crown no deeper than 1 inch, 18 to 24 apart"
+  }
+}

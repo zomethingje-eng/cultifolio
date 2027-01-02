@@ -1,0 +1,24 @@
+{
+  "id": "hoya-lyi-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/hoya-l-m/hoya-lyi/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya lyi",
+  "on": [
+    "hoya-lyi"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Grow tent, with a constant 14 hour day",
+    "water": "After the coconut husk chips get visibly dry, about every 4 days or so",
+    "temperature": "In winter, rarely over 74 degrees F by day, upper 50s by night: perhaps why it flowered so quickly",
+    "mix": "Nothing but coconut husk chips, in a 3 oz clear cup",
+    "wrong": "Seemed to thrive with minimal care, but lost to root rot in 2025"
+  }
+}

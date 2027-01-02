@@ -1,0 +1,25 @@
+{
+  "id": "hemionitis-bradburyi-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/cheilanthes-tomentosa/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cheilanthes tomentosa",
+  "on": [
+    "hemionitis-bradburyi"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "drought tolerant",
+    "winter": "provide shelter, to avoid wet feet",
+    "temperature": "hardy in USDA zones 6-8",
+    "mix": "gritty, fast-draining soil",
+    "tips": "ideal for a rock garden; also for containers"
+  }
+}

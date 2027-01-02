@@ -1,0 +1,26 @@
+{
+  "id": "veronica-diosmifolia-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/hebe-diosmifolia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hebe diosmifolia",
+  "on": [
+    "veronica-diosmifolia"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun to partial shade",
+    "water": "Water well until established, if planting in a drier period",
+    "temperature": "Will tolerate frost",
+    "mix": "Poor to moderately fertile, well-draining soil, preferably neutral to alkaline",
+    "feeding": "In spring: a balanced fertiliser such as blood and bone",
+    "wrong": "Planted too closely, growth is spindly and flowering poor",
+    "tips": "Prune off old flowers after flowering; can be pruned relatively hard, down to a third, if too large and leggy"
+  }
+}

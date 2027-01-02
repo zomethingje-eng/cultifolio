@@ -1,0 +1,27 @@
+{
+  "id": "dichelostemma-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Dichelostemma",
+  "licence": null,
+  "rank": "genus",
+  "about": "Dichelostemma",
+  "on": [
+    "dichelostemma-congestum",
+    "dichelostemma-ida-maia",
+    "dichelostemma-multiflorum",
+    "dichelostemma-venustum",
+    "dichelostemma-volubile"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "D. multiflorum: full to mostly full sun",
+    "water": "winter growers, dormant in summer; D. ida-maia and D. volubile then kept dry",
+    "feeding": "sparse, for seedlings",
+    "sowing": "in fall, may come up only after a few cold spells, D. ida-maia reputed the hardest; most species also by offsets",
+    "tips": "seedlings need plenty of free root room"
+  }
+}

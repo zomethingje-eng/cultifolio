@@ -1,0 +1,26 @@
+{
+  "id": "dryopteris-cycadina-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/dryopteris-cycadina/",
+  "licence": null,
+  "rank": "species",
+  "about": "Dryopteris cycadina",
+  "on": [
+    "dryopteris-cycadina"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "part sun to deep shade",
+    "water": "moist to regular watering",
+    "winter": "though evergreen, fronds collapse to the ground in early winter",
+    "temperature": "hardy in USDA zones 5a-8b",
+    "mix": "humus-rich soil with good drainage",
+    "sowing": "divide in spring, or grow from spores",
+    "tips": "protect from the wind; trim back fronds in late winter to early spring"
+  }
+}

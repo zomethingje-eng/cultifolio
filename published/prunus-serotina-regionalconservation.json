@@ -1,0 +1,24 @@
+{
+  "id": "prunus-serotina-regionalconservation",
+  "author": null,
+  "source": "The Institute for Regional Conservation",
+  "at": "Natives For Your Neighborhood",
+  "year": null,
+  "url": "https://www.regionalconservation.org/beta/nfyn/plantdetail.asp?tx=Prunsero",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Prunus serotina",
+  "on": [
+    "prunus-serotina"
+  ],
+  "for": "central and northern Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Light shade to full sun",
+    "water": "moist to wet soils required; tolerant of short periods of drought once established",
+    "mix": "sandy, calcareous or organic soils, moderately well-drained to poorly-drained; needs some organic content to thrive, can grow in nutrient poor soils",
+    "wrong": "susceptible to disfiguring by tent caterpillars in the spring; does not tolerate long-term flooding by salt or brackish water"
+  }
+}

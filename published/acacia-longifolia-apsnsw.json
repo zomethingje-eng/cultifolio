@@ -1,0 +1,28 @@
+{
+  "id": "acacia-longifolia-apsnsw",
+  "author": "Warren Sheather, Gloria Sheather and Dan Clarke",
+  "source": "Australian Plants Society NSW",
+  "at": "the Australian Plants Society NSW",
+  "year": 2017,
+  "url": "https://resources.austplants.com.au/plant/acacia-longifolia/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Acacia longifolia",
+  "on": [
+    "acacia-longifolia"
+  ],
+  "for": "New South Wales, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "best in full sun; tolerates shade, but with less dense foliage",
+    "water": "tolerates some periods of drought",
+    "temperature": "tolerates some frost, salt and wind",
+    "mix": "prefers well drained soils; performs well on sandy ones",
+    "sowing": "treat seed with boiling water before sowing",
+    "wrong": "a serious weed in Western Australia, and a major weed in some other areas",
+    "tips": "a light prune after flowering helps keep it bushy; useful life of about 10 years"
+  }
+}

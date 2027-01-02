@@ -1,0 +1,24 @@
+{
+  "id": "polypodium-scouleri-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/polypodium-scouleri/",
+  "licence": null,
+  "rank": "species",
+  "about": "Polypodium scouleri",
+  "on": [
+    "polypodium-scouleri"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "likes deep shade",
+    "water": "likes moist soils",
+    "temperature": "hardy in USDA zones 8-9",
+    "mix": "acid soils",
+    "tips": "a sedate little ground cover"
+  }
+}

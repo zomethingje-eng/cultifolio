@@ -1,0 +1,25 @@
+{
+  "id": "agastache-urticifolia-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2020,
+  "url": "https://westernforbs.org/species/nettleleaf-giant-hyssop-agastache-urticifolia/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Agastache urticifolia",
+  "on": [
+    "agastache-urticifolia"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "moderate needs, only moderately drought tolerant",
+    "mix": "well-drained; tolerates rocky soils low in organic matter",
+    "sowing": "No pretreatment; germinates best in light and in warm, not hot, conditions, at most 1/8 inch deep",
+    "wrong": "Rodents eat the seed, so new plots may need protection; in northern Utah trials 0 to 56% of plants survived a second year",
+    "tips": "Greenhouse seedlings started in winter or early spring are typically ready to plant out the following fall or winter"
+  }
+}

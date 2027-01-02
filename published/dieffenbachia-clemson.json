@@ -1,0 +1,28 @@
+{
+  "id": "dieffenbachia-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/dieffenbachia/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "genus",
+  "about": "Dieffenbachia",
+  "on": [
+    "dieffenbachia-seguine"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Can be toxic if eaten, painful to the eyes, sap may give some people a rash; not recommended if children or pets are present",
+    "light": "Bright, filtered from spring to fall, even direct sun in winter; tolerates low, with less growth",
+    "water": "Thoroughly, then dry to one inch deep",
+    "temperature": "Ideally 60 to 75 degrees F; protect from cold and major changes",
+    "mix": "Most well-drained container mixes",
+    "feeding": "March through September, liquid at half strength every two to four weeks, or time-release",
+    "sowing": "Cane or tip cuttings, or air layering, spring or early summer",
+    "tips": "Long and bare: cut back to about 6 inches, and it regrows"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "calotis-scabiosifolia-anbg",
+  "author": "Daniel Warner",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2008,
+  "url": "https://www.anbg.gov.au/gnp/interns-2008/calotis-scabiosifolia.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Calotis scabiosifolia",
+  "on": [
+    "calotis-scabiosifolia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers full sun, can be grown in partial shade",
+    "water": "little once well established, which takes 1-3 months; regularly for continued flowering, especially in summer heat or outside clay soils",
+    "winter": "frost tolerant",
+    "mix": "heavy clay to sandy loam, top soil at least 25 cm deep",
+    "feeding": "likes almost any NPK or micro-nutrient fertiliser; no need for low phosphorus",
+    "sowing": "seed, soaked in lukewarm water first; ideally at 20-25 degrees C",
+    "wrong": "heavy mulching may stunt growth, so only light mulch; weed grass can grow up through the tuft"
+  }
+}

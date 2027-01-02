@@ -1,0 +1,30 @@
+{
+  "id": "colchicum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/autumn-crocus-colchicum-spp/",
+  "licence": null,
+  "covers": "autumn-flowering colchicums grown in gardens",
+  "part": true,
+  "rank": "genus",
+  "about": "Colchicum",
+  "on": [
+    "colchicum-autumnale",
+    "colchicum-speciosum",
+    "colchicum-cilicicum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Quite toxic when ingested; eating any part of C. autumnale or C. speciosum can be fatal, never use in place of saffron",
+    "light": "Best in full sun when in leaf; suits ground under deciduous trees",
+    "water": "Soil that doesn't dry out in summer; C. autumnale is drought tolerant",
+    "winter": "C. autumnale hardy in zones 5a to 9b, perhaps colder with protection",
+    "mix": "Well-drained",
+    "sowing": "Divide in summer, after leaves die back and before flowers appear",
+    "tips": "Plant in mid to late summer, 3 to 6 inches deep, about 6 inches apart; leave foliage until it dries"
+  }
+}

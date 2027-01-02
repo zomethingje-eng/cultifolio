@@ -1,0 +1,25 @@
+{
+  "id": "platanus-occidentalis-clemson",
+  "author": "Debbie Shaughnessy and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2022,
+  "url": "https://hgic.clemson.edu/factsheet/sycamore/",
+  "licence": null,
+  "rank": "species",
+  "about": "Platanus occidentalis",
+  "on": [
+    "platanus-occidentalis"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun or light shade",
+    "water": "Tolerates moderate drought",
+    "temperature": "USDA zones 4 to 9",
+    "mix": "Prefers deep, moist, rich soils; will grow in marginal soil, even low in oxygen and high in pH",
+    "wrong": "Too big for most home properties; leaf and twig litter and aggressive roots, so not near lawns, pavement or buildings",
+    "tips": "Prune healthy wood in winter; remove an occasional double leader to keep a single trunk"
+  }
+}

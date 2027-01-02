@@ -1,0 +1,26 @@
+{
+  "id": "grevillea-baueri-anbg",
+  "author": "Irene Beeton",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1971,
+  "url": "https://www.anbg.gov.au/gnp/gnp1/grevillea-baueri.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Grevillea baueri",
+  "on": [
+    "grevillea-baueri"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "adequate watering desirable; bushy plants hardy to drought, those with well-spaced branches open to drying out",
+    "winter": "all forms hardy to cold",
+    "mix": "lime-free soil, preferably lighter",
+    "flowering": "one form from April well into November [Australia]; another from towards the end of winter",
+    "sowing": "easy from cuttings, especially towards the end of winter; short, half-ripe tips, gentle heat",
+    "wrong": "too dry, open-branched plants may dwindle to bare wood, then unlikely to regrow; sometimes aphids",
+    "tips": "pruning generally not necessary"
+  }
+}

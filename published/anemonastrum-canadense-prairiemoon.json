@@ -1,0 +1,26 @@
+{
+  "id": "anemonastrum-canadense-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/anemone-canadensis-canada-anemone",
+  "licence": null,
+  "rank": "species",
+  "about": "Anemone canadensis",
+  "on": [
+    "anemonastrum-canadense"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "irritant compounds make it toxic to animals such as deer and rabbits",
+    "light": "partial to full sun",
+    "water": "prefers moderate to moist soils",
+    "temperature": "USDA zones 3 to 8",
+    "sowing": "seed needs cold, warm, then cold moist periods: outdoors, allow 2 years or longer; may be difficult or slow",
+    "wrong": "spreads by thick rhizomes; colonies are tricky to contain",
+    "tips": "dividing in fall can increase the number of blooms"
+  }
+}

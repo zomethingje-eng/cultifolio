@@ -1,0 +1,26 @@
+{
+  "id": "pistacia-chinensis-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/pistacia-chinensis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pistacia chinensis",
+  "on": [
+    "pistacia-chinensis"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun",
+    "water": "Will tolerate drought; young plants may need thorough watering in dry periods, the first two or three years",
+    "temperature": "Will tolerate heat and cold temperatures",
+    "mix": "Prefers well-draining soil; will tolerate sandy soils",
+    "feeding": "A general purpose fertiliser in early spring, as new growth begins",
+    "wrong": "Susceptible to verticillium wilt; tall plants and those in windy positions need staking until established",
+    "tips": "Prune properly in the early years for a symmetrical tree; plant after autumn rains"
+  }
+}

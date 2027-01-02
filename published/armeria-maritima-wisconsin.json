@@ -1,0 +1,26 @@
+{
+  "id": "armeria-maritima-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/sea-thrift-armeria-maritima/",
+  "licence": null,
+  "rank": "species",
+  "about": "Armeria maritima",
+  "on": [
+    "armeria-maritima"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "Drought tolerant",
+    "winter": "Hardy in zones 4a to 8b; evergreen, do not cut to the ground in fall",
+    "mix": "Lean, very well-drained",
+    "sowing": "Seed in spring or fall, lightly covered; division in spring or basal cuttings in summer",
+    "wrong": "Frequently rots in heavy clay, in soils too fertile, or after a prolonged wet, cool fall",
+    "tips": "Deadhead entire stems for sporadic flowers through summer; keep clear of taller, spreading plants"
+  }
+}

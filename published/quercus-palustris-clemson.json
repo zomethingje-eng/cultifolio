@@ -1,0 +1,23 @@
+{
+  "id": "quercus-palustris-clemson",
+  "author": "Debbie Shaughnessy, Robert F. Polomski and Jhessye Moore-Thomas",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/oak/",
+  "licence": null,
+  "rank": "species",
+  "about": "Quercus palustris",
+  "on": [
+    "quercus-palustris"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sun or partial shade",
+    "mix": "Acid, moist, rich, well-drained; does not tolerate high pH",
+    "wrong": "Yellowing above pH 7.0, perhaps only several years after planting; thin bark, easily damaged",
+    "tips": "Easy to transplant; prune drooping branches in winter or early spring, for clearance"
+  }
+}

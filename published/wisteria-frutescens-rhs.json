@@ -1,0 +1,24 @@
+{
+  "id": "wisteria-frutescens-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/94290/wisteria-frutescens/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Wisteria frutescens",
+  "on": [
+    "wisteria-frutescens"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "harmful if eaten, also to pets; wear gloves and other protective equipment when handling",
+    "light": "full sun or partial shade; a sheltered place",
+    "mix": "most soils that are moist but well-drained",
+    "wrong": "trained into a small tree's canopy, it may damage the tree over time",
+    "tips": "pruning twice a year for best results"
+  }
+}

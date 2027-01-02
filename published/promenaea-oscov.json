@@ -1,0 +1,26 @@
+{
+  "id": "promenaea-oscov",
+  "author": "Rex Johnson",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2006,
+  "url": "https://oscov.asn.au/articles/how-i-grow-promenaeas-by-rex-johnson/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Promenaea",
+  "on": [
+    "promenaea-stapelioides"
+  ],
+  "from": "Victoria, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Partial shade",
+    "water": "Rather dry during winter",
+    "temperature": "Intermediate",
+    "mix": "Small composted pine bark, 5-8 mm, with a little shredded Sphagnum moss",
+    "feeding": "Organic only, for the sake of the moss, and only in warm weather during growth",
+    "flowering": "Grown well, even plants of two or three bulbs will flower; kept cool, flowers last three or four weeks",
+    "wrong": "Kept wet in winter, they tend to lose their roots, then fail to re-establish in warmer weather"
+  }
+}

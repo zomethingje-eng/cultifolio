@@ -1,0 +1,24 @@
+{
+  "id": "terminalia-mantaly-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Terminalia_mantaly_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Terminalia mantaly",
+  "on": [
+    "terminalia-mantaly"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "drought resistant once established",
+    "temperature": "in Kenya, grows from the coast to the highlands, 0-2,000 m altitude",
+    "mix": "prefers fertile soils; fast growing in better ones",
+    "flowering": "rarely flowers at high altitudes",
+    "sowing": "seed, soaked in cold water for 24 hours, or nipped carefully at the far end, without damaging the seed itself",
+    "tips": "prune branches when necessary"
+  }
+}

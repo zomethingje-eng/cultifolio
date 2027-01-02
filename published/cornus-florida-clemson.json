@@ -1,0 +1,25 @@
+{
+  "id": "cornus-florida-clemson",
+  "author": "Debbie Shaughnessy and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/dogwood/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cornus florida",
+  "on": [
+    "cornus-florida"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers partial shade, especially in hot afternoons; will tolerate full sun",
+    "water": "Deep irrigation in dry periods, 1 to 2 inches a week; essential in the first few years",
+    "mix": "Moist, fertile, sandy or loamy, slightly acidic; must be well-drained",
+    "feeding": "Lightly in spring after frost; 6 weeks later for extra flowers or faster growth of young trees, not in summer drought",
+    "wrong": "Prone to root rot in poorly drained sites; borers attack new, drought-stressed or trunk-damaged trees",
+    "tips": "Best planted in fall; prune little, after flowering in early summer"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "prunus-laurocerasus-clemson",
+  "author": "Marjan Kluepfel",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 1999,
+  "url": "https://hgic.clemson.edu/factsheet/laurel/",
+  "licence": null,
+  "rank": "species",
+  "about": "Prunus laurocerasus",
+  "on": [
+    "prunus-laurocerasus"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Partial shade to full sun",
+    "mix": "Best in moist, well-drained soil with added organic matter",
+    "feeding": "Avoid excessive fertilization",
+    "wrong": "Root rot can be a problem in a wet location; mild, wet summers promote shot hole leaf spot, so avoid overhead watering",
+    "tips": "Tolerates salt spray and heavy shearing"
+  }
+}

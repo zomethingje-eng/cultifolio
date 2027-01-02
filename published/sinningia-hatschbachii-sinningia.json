@@ -1,0 +1,24 @@
+{
+  "id": "sinningia-hatschbachii-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4hatMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia hatschbachii",
+  "on": [
+    "sinningia-hatschbachii"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Does not wilt when soil dries out (the site's page on drought); flower buds dry up if it gets too dry",
+    "winter": "Stems deciduous; appears to go dormant every year, whatever the conditions",
+    "temperature": "Leaves not harmed by 32 degrees F (0 C), but killed by 30 degrees F (-1 C) in the grower's yard",
+    "flowering": "Autumn, winter",
+    "wrong": "Outdoors, cold weather may destroy the buds before they open"
+  }
+}

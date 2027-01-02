@@ -1,0 +1,22 @@
+{
+  "id": "hoya-insularis-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/hoyas-i-k/hoya-insularis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya insularis",
+  "on": [
+    "hoya-insularis"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "In leca: only when completely dry, flushed with fresh water, then about 1/4 inch of nutrient water",
+    "mix": "Really took off after a change to coconut husk chips",
+    "wrong": "Very sensitive to overwatering: failing within 2-3 days of one watering mistake, in soil"
+  }
+}

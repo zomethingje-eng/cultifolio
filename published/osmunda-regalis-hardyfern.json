@@ -1,0 +1,24 @@
+{
+  "id": "osmunda-regalis-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/osmunda-regalis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Osmunda regalis",
+  "on": [
+    "osmunda-regalis"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sun tolerant",
+    "water": "moisture a must; well suited to a boggy site",
+    "temperature": "hardy in USDA zones 2-10",
+    "mix": "tolerates most soils, especially favoring acidic ones",
+    "tips": "a focal point; suits containers"
+  }
+}

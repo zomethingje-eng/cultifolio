@@ -1,0 +1,23 @@
+{
+  "id": "proiphys-cunninghamii-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Proiphys",
+  "licence": null,
+  "rank": "species",
+  "about": "Proiphys cunninghamii",
+  "on": [
+    "proiphys-cunninghamii"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "shade",
+    "water": "none for a while once growth is completed, so that the bulbs rest and ripen",
+    "winter": "a frost-free place",
+    "mix": "humus-rich soil required",
+    "flowering": "summer"
+  }
+}

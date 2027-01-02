@@ -1,0 +1,25 @@
+{
+  "id": "cascabela-thevetia-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Thevetia_peruviana_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Thevetia peruviana",
+  "on": [
+    "cascabela-thevetia"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "all parts are poisonous, and the plant very poisonous: take care with children",
+    "mix": "tolerates most soils but prefers sandy ones",
+    "flowering": "pruning about 1 month before the rains induces flowering",
+    "sowing": "seed, with no treatment needed, about 80% germinating; or cuttings",
+    "wrong": "has become a weed in Kenya's Tana River area",
+    "tips": "fast growing; trim if grown as a fence"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "curcuma-petiolata-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Curcuma",
+  "licence": null,
+  "rank": "species",
+  "about": "Curcuma petiolata",
+  "on": [
+    "curcuma-petiolata"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "bright shade or morning sun",
+    "water": "moist soil",
+    "winter": "while dormant, can survive cold of 0 degrees F (-17 °C)",
+    "temperature": "needs heat to grow well",
+    "wrong": "slow to break dormancy in spring"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "adiantum-poiretii-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/adiantum-thalictroides/",
+  "licence": null,
+  "rank": "species",
+  "about": "Adiantum thalictroides",
+  "on": [
+    "adiantum-poiretii"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "does best in light shade",
+    "water": "keep evenly moist",
+    "temperature": "hardy in USDA zones 7b-9",
+    "mix": "well-drained, humus-rich soil",
+    "sowing": "best by division and from spores",
+    "tips": "cut back fronds in mid winter, when dormant; suits containers"
+  }
+}

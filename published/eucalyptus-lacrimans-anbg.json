@@ -1,0 +1,27 @@
+{
+  "id": "eucalyptus-lacrimans-anbg",
+  "author": "Martine Goldner",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2006,
+  "url": "https://www.anbg.gov.au/gnp/interns-2006/eucalyptus-lacrimans.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Eucalyptus lacrimans",
+  "on": [
+    "eucalyptus-lacrimans"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun",
+    "water": "excellent for cold damp positions",
+    "winter": "can withstand snow and ice",
+    "mix": "deep wet clay soils; grows well in poor soils",
+    "sowing": "seed, cold-stratified 6 weeks, germinates in about 30 days at 25 degrees C; planted out at three to four months, spring or early autumn",
+    "wrong": "leaf-eating beetles and scale are the primary concerns",
+    "tips": "slow: about 5 years to reach 2 m; useful in groups for wind protection"
+  }
+}

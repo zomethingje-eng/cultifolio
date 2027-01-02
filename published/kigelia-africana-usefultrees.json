@@ -1,0 +1,22 @@
+{
+  "id": "kigelia-africana-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Kigelia_africana_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Kigelia africana",
+  "on": [
+    "kigelia-africana"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the unripe fruit is poisonous",
+    "mix": "does best in well-drained soils, especially loam and red clay, and on rocky ground",
+    "sowing": "seed slow and poor to germinate; ripe fruit halved lengthwise, cut side down on rich, moist soil, gives seedlings after a few weeks",
+    "tips": "slow growing; can be pruned or pollarded, and coppices readily"
+  }
+}

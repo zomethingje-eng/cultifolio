@@ -1,0 +1,26 @@
+{
+  "id": "banksia-blechnifolia-anbg",
+  "author": "Eric Kataoka",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2014,
+  "url": "https://www.anbg.gov.au/gnp/interns-2014/banksia-blechnifolia.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Banksia blechnifolia",
+  "on": [
+    "banksia-blechnifolia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun highly recommended for best flowering; some shade acceptable",
+    "water": "relatively drought tolerant; additional watering can promote growth in dry and hot seasons",
+    "mix": "ideally well-drained sandy soil, pH 5.5 to 7.0; tolerates some clay if drainage is always good",
+    "feeding": "slow-release in early spring, organic in summer, both low in phosphorus",
+    "sowing": "seed; flowers in 4 to 5 years",
+    "tips": "slow-growing; low maintenance"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "astrantia-major-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/astrantia-astrantia-major/",
+  "licence": null,
+  "rank": "species",
+  "about": "Astrantia major",
+  "on": [
+    "astrantia-major"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Part shade, ideally a few hours of morning sun; blooms less in full shade",
+    "water": "Continuously moist; irrigate if rain is insufficient",
+    "winter": "Hardy in zones 4a to 7b; containers left above ground need protection",
+    "temperature": "Best where nights consistently dip below 70 degrees F",
+    "mix": "Fertile, plenty of organic material; will tolerate some standing water",
+    "feeding": "Can be early spring and mid-summer; usually not necessary in fertile soils",
+    "sowing": "Divide in early spring or fall; sow fresh seed outdoors in early fall, for winter cold"
+  }
+}

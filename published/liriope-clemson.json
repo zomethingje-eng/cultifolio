@@ -1,0 +1,27 @@
+{
+  "id": "liriope-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2019,
+  "url": "https://hgic.clemson.edu/factsheet/liriope/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Liriope",
+  "on": [
+    "liriope-muscari",
+    "liriope-spicata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "Deep shade or full sun; flowers most freely in sun",
+    "water": "Can endure drought; weekly as needed in summer droughts keeps it healthy",
+    "mix": "Sand or clay, moist and well-drained; will not take wet feet",
+    "sowing": "Dig and separate, usually every three or four years, if more plants are wanted",
+    "wrong": "L. spicata can be invasive in the wrong location; burying the crown or poor drainage invites rot",
+    "tips": "Space about 1 foot apart; mow high in late winter before growth starts, without injuring the crown"
+  }
+}

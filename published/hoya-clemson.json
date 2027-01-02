@@ -1,0 +1,37 @@
+{
+  "id": "hoya-clemson",
+  "author": "Nicole Goodman",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/indoor-plants-waxflowers-hoya/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "grown indoors",
+  "rank": "genus",
+  "about": "Hoya",
+  "on": [
+    "hoya-carnosa",
+    "hoya-wayetii",
+    "hoya-kerrii",
+    "hoya-bella",
+    "hoya-imperialis",
+    "hoya-nummularioides",
+    "hoya-retusa",
+    "hoya-serpens",
+    "hoya-polyneura",
+    "hoya-lasiantha"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Near a west, east or south window, acclimated first if south; low light may inhibit flowers",
+    "water": "Only once completely dry: lift the pot and learn its weight",
+    "temperature": "Outdoors in shade above 60 degrees F; H. serpens tolerates 50",
+    "mix": "Equal parts potting soil, orchid bark and perlite; no pot too large for the roots",
+    "feeding": "For flowers, liquid, NPK 2:1:2 or 3:1:2, not slow-release",
+    "wrong": "Overwatering is the commonest trouble, often leading to root rot",
+    "tips": "A trellis to climb, or a hanging basket; prune regularly, to keep compact"
+  }
+}

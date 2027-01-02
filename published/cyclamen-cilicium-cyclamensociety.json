@@ -1,0 +1,23 @@
+{
+  "id": "cyclamen-cilicium-cyclamensociety",
+  "author": null,
+  "source": "Cyclamen Society",
+  "at": "the Cyclamen Society",
+  "year": null,
+  "url": "https://www.cyclamen.org/plant/cyclamen-for-the-garden-greenhouse-a-gardeners-guide/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cyclamen cilicium",
+  "on": [
+    "cyclamen-cilicium"
+  ],
+  "from": "the United Kingdom",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Flourishes in sunny positions",
+    "temperature": "Hardy to at least -10 degrees C, better where not also saturated with water",
+    "mix": "Well-drained positions",
+    "tips": "Can be interplanted with C. coum, for two seasons of flower"
+  }
+}

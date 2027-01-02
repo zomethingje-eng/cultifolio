@@ -1,0 +1,26 @@
+{
+  "id": "blechnum-chilense-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/parablechnum-cordatum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Parablechnum cordatum",
+  "on": [
+    "blechnum-chilense"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers part sun to light shade; in wetter locations, tolerates more sun",
+    "water": "moist to wet; not for exposed, very dry areas",
+    "winter": "protect from freezing in zone 7; heavy snow will break fronds",
+    "temperature": "hardy in USDA zones 7-9",
+    "mix": "humus-rich soil",
+    "feeding": "no fertilizer needed",
+    "tips": "when needed, trim fronds in early March in the Northern Hemisphere, September in the Southern"
+  }
+}

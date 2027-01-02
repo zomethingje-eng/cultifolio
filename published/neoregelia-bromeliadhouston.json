@@ -1,0 +1,39 @@
+{
+  "id": "neoregelia-bromeliadhouston",
+  "author": "David Whipkey",
+  "source": "Bromeliad Society/Houston",
+  "at": "the Bromeliad Society/Houston",
+  "year": null,
+  "url": "https://bromeliadsocietyhouston.org/common-genera/neoregelia/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Neoregelia",
+  "on": [
+    "neoregelia-ampullacea",
+    "neoregelia-carolinae",
+    "neoregelia-concentrica",
+    "neoregelia-cruenta",
+    "neoregelia-carcharodon",
+    "neoregelia-chlorosticta",
+    "neoregelia-johannis",
+    "neoregelia-kautskyi",
+    "neoregelia-pauciflora",
+    "neoregelia-spectabilis",
+    "neoregelia-tigrina",
+    "neoregelia-wilsoniana",
+    "hylaeaicum-eleutheropetalum",
+    "hylaeaicum-pendulum"
+  ],
+  "for": "the Houston area, Texas",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright to almost full sun, or 55-70% shade cloth in Houston; less if leaves bleach",
+    "water": "When the mix is dry to the touch; fresh water always in the cup, flushed weekly",
+    "temperature": "Most tolerate the 20s degrees F for short periods, perhaps with leaf damage",
+    "mix": "Light, well drained: half peat-based soilless mix, half bark nuggets; or mounted",
+    "feeding": "Very little, if any, for good leaf color",
+    "sowing": "Pups at about one-third to half mature size",
+    "wrong": "Hard water leaves deposits that can possibly burn; crowded plants can get scale"
+  }
+}

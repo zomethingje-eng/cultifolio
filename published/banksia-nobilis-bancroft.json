@@ -1,0 +1,22 @@
+{
+  "id": "banksia-nobilis-bancroft",
+  "author": "Brian Kemble",
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2026,
+  "url": "https://www.ruthbancroftgarden.org/plants/banksia-nobilis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Banksia nobilis",
+  "on": [
+    "banksia-nobilis"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "mix": "alkaline soils should be avoided or amended",
+    "feeding": "fertilizer sparingly; especially sensitive to high levels of phosphorus",
+    "wrong": "does not like humid conditions in summer; best suited to areas with a Mediterranean climate"
+  }
+}

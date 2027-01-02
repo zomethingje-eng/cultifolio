@@ -1,0 +1,25 @@
+{
+  "id": "phlox-stolonifera-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2009,
+  "url": "https://hgic.clemson.edu/factsheet/phlox/",
+  "licence": null,
+  "rank": "species",
+  "about": "Phlox stolonifera",
+  "on": [
+    "phlox-stolonifera"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Dappled shade, or morning sun and afternoon shade; will not tolerate full sun in the South",
+    "temperature": "Grows best in the mountains and Piedmont",
+    "mix": "Moist, cool, well-drained, high in organic matter",
+    "sowing": "Cuttings, or small plants from rooted runners",
+    "wrong": "Buy nursery-propagated plants, never wild-collected: collecting can eradicate them in the wild; wild-collected ones often do not survive transplanting",
+    "tips": "Trim back lightly after spring flowering, for best appearance"
+  }
+}

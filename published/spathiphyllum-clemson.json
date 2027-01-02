@@ -1,0 +1,26 @@
+{
+  "id": "spathiphyllum-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2022,
+  "url": "https://hgic.clemson.edu/factsheet/peace-lily/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "genus",
+  "about": "Spathiphyllum",
+  "on": [],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Contains calcium oxalate crystals that, if consumed, can cause toxicity in pets and children",
+    "light": "Best in bright, indirect; will tolerate low, not direct sun",
+    "water": "Moist, not soggy, drying slightly between waterings; never left in water",
+    "temperature": "68 to 85 degrees F by day, about 10 cooler at night; try to avoid below 60",
+    "mix": "Almost any well-drained potting mix",
+    "feeding": "Very little: quarter strength, every six to eight weeks in spring and summer",
+    "wrong": "Too large a pot may stay wet, leading to root rot; low light can mean no flowers",
+    "tips": "Likes to be slightly pot-bound; wipe leaves regularly with a damp cloth"
+  }
+}

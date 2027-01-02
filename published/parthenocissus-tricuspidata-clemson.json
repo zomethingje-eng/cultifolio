@@ -1,0 +1,24 @@
+{
+  "id": "parthenocissus-tricuspidata-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/ivy/",
+  "licence": null,
+  "rank": "species",
+  "about": "Parthenocissus tricuspidata",
+  "on": [
+    "parthenocissus-tricuspidata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sun and shade; does best on eastern or northern sides, except in the small zone 7 area of South Carolina",
+    "temperature": "USDA zones 4 to 9",
+    "mix": "Tolerates various soil types, and salt",
+    "wrong": "Adhesive disks may damage buildings, gutters and shutters; leaves of young plants may be mistaken for poison ivy",
+    "tips": "Regular trimming, to keep it in bounds"
+  }
+}

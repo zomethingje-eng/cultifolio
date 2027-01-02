@@ -1,0 +1,26 @@
+{
+  "id": "myoporum-bateae-anbg",
+  "author": "Michael Crisp",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1986,
+  "url": "https://www.anbg.gov.au/gnp/gnp13/myoporum-bateae.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Myoporum bateae",
+  "on": [
+    "myoporum-bateae"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "partial shade; straggling in nearly full sun, etiolated in heavy shade",
+    "water": "cool, moist position; abundant moisture in the Canberra garden",
+    "winter": "moderately frost tolerant, but cold below -5 degrees C will cut it back severely",
+    "mix": "a rich loam or clay should be suitable, provided it is free from lime",
+    "sowing": "cuttings, which strike readily within two months",
+    "wrong": "with age, can become open and straggling; no pests observed by 1986",
+    "tips": "may need pruning to thicken the foliage; 3 to 5 m high within six years in Canberra"
+  }
+}

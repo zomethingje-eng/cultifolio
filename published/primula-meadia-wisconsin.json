@@ -1,0 +1,25 @@
+{
+  "id": "primula-meadia-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/shooting-star-dodecatheon-meadia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Primula meadia",
+  "on": [
+    "primula-meadia"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Partial shade; can tolerate full sun in cooler zones, and full shade if moist in spring",
+    "water": "Moist but not wet in spring; summer drought, once dormant, does not affect it",
+    "mix": "Prefers humus-rich, rocky or sandy, well-drained; tolerates clay",
+    "sowing": "Divide in fall when dormant; can be difficult from seed, generally 3 to 4 years to flower",
+    "wrong": "Dies back in summer",
+    "tips": "Plant where taller plants will not overtake it early in the season"
+  }
+}

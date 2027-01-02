@@ -1,0 +1,26 @@
+{
+  "id": "salvia-coccinea-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/scarlet-sage-salvia-coccinea/",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia coccinea",
+  "on": [
+    "salvia-coccinea"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in full sun, will tolerate some shade",
+    "water": "Tolerates drought, will not flower well if not watered at all",
+    "winter": "Tender perennial, hardy to zone 8a, can be an annual in colder areas; not out until all frost danger has passed",
+    "mix": "Needs well-drained",
+    "sowing": "Seed indoors 6 to 8 weeks before average last frost; older plants can be divided in spring",
+    "wrong": "Very likely to develop powdery mildew: wider spacing and air circulation can reduce it",
+    "tips": "Space 12 to 18 inches apart; deadhead for repeat bloom"
+  }
+}

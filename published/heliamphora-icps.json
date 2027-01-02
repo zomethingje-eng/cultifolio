@@ -1,0 +1,30 @@
+{
+  "id": "heliamphora-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": 2013,
+  "url": "https://www.carnivorousplants.org/grow/guides/Heliamphora",
+  "licence": null,
+  "rank": "genus",
+  "about": "Heliamphora",
+  "on": [
+    "heliamphora-heterodoxa",
+    "heliamphora-nutans",
+    "heliamphora-minor",
+    "heliamphora-pulchella",
+    "heliamphora-ionasi"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Very bright; LEDs 15 hours a day, from the side as well as the top",
+    "water": "Pure, or tap water very low in dissolved minerals; never dry",
+    "temperature": "Large plants can die with prolonged temperatures above 26 degrees C; survive light frosts",
+    "mix": "Equal parts long-fibered Sphagnum, perlite and aquatic planting medium",
+    "feeding": "Best in adult pitchers, dilute, urea-free; too much in the soil easily kills",
+    "sowing": "Divide when cool, not in late spring or summer if above 26 degrees C",
+    "tips": "Indoors, needs an enclosure unless humidity is above 70%"
+  }
+}

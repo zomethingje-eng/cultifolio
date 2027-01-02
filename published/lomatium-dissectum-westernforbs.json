@@ -1,0 +1,26 @@
+{
+  "id": "lomatium-dissectum-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2020,
+  "url": "https://westernforbs.org/species/fernleaf-biscuitroot-lomatium-dissectum/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Lomatium dissectum",
+  "on": [
+    "lomatium-dissectum"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "mature stems and roots were considered poisonous by the Okanogan-Colville; the roots were used as a fish poison",
+    "light": "tolerates partial shade",
+    "water": "low water use, drought tolerant",
+    "mix": "in restoration: fine- to coarse-textured soils, from silt to clay, with at least 12 inches of annual precipitation",
+    "flowering": "2 years to transplant size, 2 or more to flower",
+    "sowing": "Needs long cold; outdoors in pots or the ground, late August or early September, though some seed may wait another season"
+  }
+}

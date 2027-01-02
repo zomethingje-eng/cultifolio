@@ -28,6 +28,7 @@ export type RowKey = (typeof ROWS)[number]['k'];
 export const OPEN_LICENCES: Readonly<Record<string, string>> = {
   'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
   'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+  'OGL v3.0': 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',
   'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
   'Public domain': 'https://creativecommons.org/publicdomain/mark/1.0/'
 };
@@ -79,6 +80,8 @@ export interface PublishedGuide {
   /** The row that stands straight after "Poisonous": the source's own warning against growing or buying the plant (reply 161), or that it is invasive in a region it names (reply 162). */
   first?: RowKey;
   rows: Partial<Record<RowKey, string>>;
+  /** Its "Poisonous" row is not of eating, sap or touch but of pollen, dust, a use as medicine or a wound: it stands on the card, and no other page is told of it (reply 166). */
+  harm?: 'other';
   /** An open-licence page's own words, shown under "Read the original". */
   original?: string;
   /** The original names products that may no longer be allowed. */
@@ -86,12 +89,14 @@ export interface PublishedGuide {
 }
 
 /** The handbooks that cover lands on both sides of the equator: their cards name no hemisphere. */
-const BOTH_SIDES = new Set(['PROSEA Handbook', 'PROTA Handbook']);
+const BOTH_SIDES = new Set(['PROSEA Handbook', 'PROTA Handbook', 'Tropical Forages', 'World Agroforestry']);
 /** Round 468: a wiki many growers write, north and south of the equator: only a page one placed grower wrote has a hemisphere. */
 const MANY_HANDS = new Set(['Pacific Bulb Society']);
-const FIELDS = new Set(['id', 'author', 'source', 'at', 'year', 'url', 'licence', 'note', 'covers', 'part', 'crop', 'rank', 'about', 'on', 'unnamed', 'for', 'from', 'hemisphere', 'read', 'first', 'rows', 'original', 'oldProducts']);
+const FIELDS = new Set(['id', 'author', 'source', 'at', 'year', 'url', 'licence', 'note', 'covers', 'part', 'crop', 'rank', 'about', 'on', 'unnamed', 'for', 'from', 'hemisphere', 'read', 'first', 'rows', 'harm', 'original', 'oldProducts']);
 /** Fewer rows than this are no guide, "Poisonous" counted (reply 165). */
 export const LEAST_ROWS = 3;
+/** Sources that write of raising a plant from seed and of nothing else: one row is a whole guide (the reviewer's source list of 2 January 2027). */
+export const SEED_ALONE = new Set(['Department of Conservation (NZ)']);
 /** A row is a few words, and a card never enough of them to stand in for its page. A page that is not openly licensed gives seven rows at most,
  * about eighty words and two phrases to a row, "Poisonous" left out of all three (reply 159). */
 export const ROW_WORDS = 24, CARD_WORDS = 110, CLOSED = { rows: 7, words: 85, phrases: 2 } as const;
@@ -122,9 +127,10 @@ export function faults(id: string, x: unknown): string[] {
   else if (g.hemisphere !== 'north' && g.hemisphere !== 'south') bad('hemisphere is north or south');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(g.read ?? '') || Number.isNaN(Date.parse(g.read))) bad('read is not a day');
   const rows = Object.entries(g.rows ?? {});
-  if (rows.length < LEAST_ROWS) bad(`${rows.length} rows, ${LEAST_ROWS} at least`);
+  if (SEED_ALONE.has(g.source) ? !g.rows?.sowing : rows.length < LEAST_ROWS) bad(SEED_ALONE.has(g.source) ? 'its source writes of raising plants from seed, and it has no such row' : `${rows.length} rows, ${LEAST_ROWS} at least`);
   if (g.part !== undefined && !(g.part === true && g.rank === 'genus' && g.covers)) bad('part is of a guide to a genus that says what it covers');
   if (g.first && !g.rows?.[g.first]) bad('first is a row it has not');
+  if (g.harm !== undefined && !(g.harm === 'other' && g.rows?.poison)) bad('harm is of a "Poisonous" row it has');
   for (const [k, v] of rows) {
     if (!ROWS.some((r) => r.k === k)) bad(`${k} is not a row`);
     else if (typeof v !== 'string' || !v.trim()) bad(`${k} is empty`);
@@ -142,18 +148,27 @@ export function faults(id: string, x: unknown): string[] {
   return out;
 }
 
+/** It warns of eating, sap or touch: what the line on another plant's page may say (`harm`). */
+export const warns = (g: PublishedGuide): boolean => !!g.rows.poison && !g.harm;
+
 /** The order of a section: a guide that warns of poison first; then guides to the species, then to the genus; the newest first in each, one with no year last. */
 export const inOrder = (list: readonly PublishedGuide[]): PublishedGuide[] =>
   [...list].sort((a, b) => Number(!!b.rows.poison) - Number(!!a.rows.poison) || (a.rank === b.rank ? 0 : a.rank === 'species' ? -1 : 1) || (b.year ?? 0) - (a.year ?? 0) || (a.id < b.id ? -1 : 1));
 
+/** Round 469 (Design's reply 47): "Soil", where the guide was written for plants on land and its row says nothing of a pot. */
+const mixWord = (g: PublishedGuide, word: string) => (/\bon land\b|\bnot in pots\b|^forestry\b/.test(g.for ?? '') && !/\bpots?\b|\bpotting\b/i.test(g.rows.mix ?? '') ? 'Soil' : word);
+
 export const rowsOf = (g: PublishedGuide): Array<{ k: RowKey; label: string; text: string }> => {
   const at = (k: RowKey) => (k === 'poison' ? 0 : k === g.first ? 1 : 2);
-  return ROWS.flatMap((r) => (g.rows[r.k] ? [{ ...r, text: g.rows[r.k]! }] : [])).sort((a, b) => at(a.k) - at(b.k));
+  return ROWS.flatMap((r) => (g.rows[r.k] ? [{ ...r, label: r.k === 'mix' ? mixWord(g, r.label) : r.label, text: g.rows[r.k]! }] : [])).sort((a, b) => at(a.k) - at(b.k));
 };
 export const yearOf = (g: PublishedGuide): string => (g.year == null ? 'No date given' : String(g.year));
-/** What a closed guide says under its head, each on a line of its own and never cut: its warning of poison (Design's reply 46), its mix, then its water, where it gives one. */
+/** What a closed guide says under its head, each on a line of its own and never cut: its warning of poison (Design's reply 46), its mix, then its water, where it gives one; and its first two rows where it gives neither (reply 167). */
 export interface Brief { label: string; text: string }
-export const briefOf = (g: PublishedGuide): Brief[] => [{ label: 'Mix', text: g.rows.mix ?? '' }, { label: 'Water', text: g.rows.water ?? '' }].filter((x) => x.text);
+export const briefOf = (g: PublishedGuide): Brief[] => {
+  const two = [{ label: mixWord(g, 'Mix'), text: g.rows.mix ?? '' }, { label: 'Water', text: g.rows.water ?? '' }].filter((x) => x.text);
+  return two.length ? two : rowsOf(g).filter((r) => r.k !== 'poison').slice(0, 2).map(({ label, text }) => ({ label, text }));
+};
 
 /** The page a guide is drawn on: its genus, and its species' slug; null on a genus's own page. */
 export interface On { genus: string; slug: string | null }

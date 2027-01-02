@@ -1,0 +1,23 @@
+{
+  "id": "sinningia-macrostachya-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4mstMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia macrostachya",
+  "on": [
+    "sinningia-macrostachya"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Rather drought tolerant (the site's page on drought)",
+    "winter": "Stem base perennial",
+    "temperature": "No leaf damage at 30 degrees F (-1 C); 26 degrees F killed leaves and stems, but the tuber eventually sprouted",
+    "flowering": "Late summer"
+  }
+}

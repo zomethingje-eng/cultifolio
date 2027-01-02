@@ -1,0 +1,24 @@
+{
+  "id": "eucryphia-moorei-anbg",
+  "author": "Effie Mullins",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1989,
+  "url": "https://www.anbg.gov.au/gnp/gnp14/eucryphia-moorei.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucryphia moorei",
+  "on": [
+    "eucryphia-moorei"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sheltered shaded position essential",
+    "water": "keep the soil moist during dry periods",
+    "mix": "well-composted soil essential",
+    "sowing": "best from seed, capsules kept in a paper bag somewhere warm until they split; pot on into a well-drained organic medium",
+    "tips": "suits small gardens, in a sheltered courtyard or secluded corner; grows to 6 to 15 m"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "chionanthus-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2010,
+  "url": "https://hgic.clemson.edu/factsheet/fringetree/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Chionanthus",
+  "on": [
+    "chionanthus-virginicus",
+    "chionanthus-retusus"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to partial shade; ideally sun most of the day, shade in hot afternoons",
+    "mix": "Will grow in most soils; prefers moist, deep, well-drained, acidic ones",
+    "sowing": "Usually seed, planted in fall, sprouting the second spring; C. virginicus has not been successful from cuttings",
+    "wrong": "Does not transplant well: choose a permanent location; root rot can occur with poor drainage",
+    "tips": "Rarely needs pruning; prune while young if a single stem is preferred"
+  }
+}

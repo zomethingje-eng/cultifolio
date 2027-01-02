@@ -1,0 +1,26 @@
+{
+  "id": "jacksonia-scoparia-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1972,
+  "url": "https://www.anbg.gov.au/gnp/gnp2/jacksonia-scoparia.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Jacksonia scoparia",
+  "on": [
+    "jacksonia-scoparia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "open, sunny position",
+    "water": "adequate watering, with good drainage, improves condition and flowering",
+    "mix": "lighter soils appear to be preferred",
+    "feeding": "blood and bone or a general fertiliser, twice a year",
+    "flowering": "opens about the third week of November [Australia]; lasts three weeks if moist and cool, less in drought and heat",
+    "sowing": "seed, soaked in hot water first; each plant in a separate pot, to spare the roots at transplanting",
+    "wrong": "slender young plants may need staking against breakage; root rot suspected in a path of water seepage"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "chamaedorea-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/indoor-palms/",
+  "licence": null,
+  "covers": "parlor palms, grown indoors; C. erumpens is C. seifrizii",
+  "rank": "genus",
+  "about": "Chamaedorea",
+  "on": [
+    "chamaedorea-cataractarum",
+    "chamaedorea-elegans",
+    "chamaedorea-seifrizii"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Tolerates lower light well; C. cataractarum will thrive in bright light",
+    "water": "Moist, never dried out or standing in water",
+    "temperature": "At least 60 degrees F in winter; prefers high to moderate humidity, but adaptable",
+    "mix": "Porous, with plenty of organic matter",
+    "feeding": "Two to three times a year, spring and summer",
+    "tips": "May need repotting only every two to three years, in spring or early summer"
+  }
+}

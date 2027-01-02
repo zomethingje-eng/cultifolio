@@ -1,0 +1,22 @@
+{
+  "id": "arum-creticum-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Arum",
+  "licence": null,
+  "rank": "species",
+  "about": "Arum creticum",
+  "on": [
+    "arum-creticum"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers sun",
+    "water": "one grower's: dry and dormant in summer, in a cool greenhouse, watered again in November (northern hemisphere)",
+    "winter": "one grower found them hardy to zone 6",
+    "mix": "prefers deep, somewhat alkaline soil"
+  }
+}

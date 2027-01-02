@@ -1,0 +1,41 @@
+{
+  "id": "sinningia-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/3hort.htm",
+  "licence": null,
+  "rank": "genus",
+  "about": "Sinningia",
+  "on": [
+    "sinningia-bulbosa",
+    "sinningia-bullata",
+    "sinningia-canescens",
+    "sinningia-carangolensis",
+    "sinningia-concinna",
+    "sinningia-gigantifolia",
+    "sinningia-harleyi",
+    "sinningia-helleri",
+    "sinningia-macrophylla",
+    "sinningia-muscicola",
+    "sinningia-nivalis",
+    "sinningia-pusilla",
+    "sinningia-rupicola",
+    "sinningia-striata",
+    "sinningia-tubiflora",
+    "sinningia-valsuganensis"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Mostly outdoors; S. muscicola indoors",
+    "winter": "Tubers usually dug up, kept dry in paper bags; wet has rotted some",
+    "mix": "Ordinary potting mix (peat for S. pusilla), pot roughly double the tuber",
+    "flowering": "S. bulbosa never bloomed for the grower; bullata, tubiflora not easily",
+    "sowing": "S. macrophylla, nivalis, rupicola, first lost from seed, are growing again",
+    "wrong": "S. canescens, carangolensis, helleri, valsuganensis flowered but could not be kept alive; nor could macrophylla, or seedlings of gigantifolia, harleyi, striata",
+    "tips": "Tall or full-sun plants: tuber under the soil line; others partly exposed"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "corylopsis-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2019,
+  "url": "https://hgic.clemson.edu/factsheet/four-fragrant-winter-blooming-woodland-shrubs/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Corylopsis",
+  "on": [
+    "corylopsis-spicata",
+    "corylopsis-pauciflora",
+    "corylopsis-glabrescens",
+    "corylopsis-sinensis"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Partial shade; best with afternoon shade",
+    "winter": "USDA zones 5 to 8; C. pauciflora and C. sinensis, 6 to 8",
+    "mix": "Well-drained, acidic, abundant organic matter; in clay, add compost or composted pine bark"
+  }
+}

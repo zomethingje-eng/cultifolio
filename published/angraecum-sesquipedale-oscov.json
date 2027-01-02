@@ -1,0 +1,26 @@
+{
+  "id": "angraecum-sesquipedale-oscov",
+  "author": "Hans Proebsting",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2006,
+  "url": "https://oscov.asn.au/articles/angraecum-sesquipedale-by-hans-proebsting/",
+  "licence": null,
+  "rank": "species",
+  "about": "Angraecum sesquipedale",
+  "on": [
+    "angraecum-sesquipedale"
+  ],
+  "from": "Victoria, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Some shade; never direct sunshine",
+    "water": "Medium kept moist: frequent in summer, less often in cooler weather",
+    "temperature": "Ideally 20-27 degrees C by day, 15-20 at night; cooler after flowering, but no rest period needed",
+    "mix": "Bark or Sphagnum moss, in baskets or pots",
+    "feeding": "Quarter-strength liquid, weekly in summer, less often at other times",
+    "wrong": "Salt build-up: use soft water, or leach regularly",
+    "tips": "Humidity of at least 60% is essential; disturb roots as little as possible when repotting"
+  }
+}

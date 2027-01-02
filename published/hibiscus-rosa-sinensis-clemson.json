@@ -1,0 +1,24 @@
+{
+  "id": "hibiscus-rosa-sinensis-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/hibiscus/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hibiscus rosa-sinensis",
+  "on": [
+    "hibiscus-rosa-sinensis"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun or light afternoon shade",
+    "water": "Freely during the growing season",
+    "winter": "Hardy only in coastal zone 9; bring indoors when nights fall into the lower 50s degrees F",
+    "mix": "Rich, well-drained, plenty of organic matter",
+    "tips": "Prune old wood by about one-third in spring, to keep mature plants vigorous; acclimate gradually when moving outside after frost"
+  }
+}

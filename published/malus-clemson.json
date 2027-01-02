@@ -1,0 +1,29 @@
+{
+  "id": "malus-clemson",
+  "author": "Debbie Shaughnessy and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2013,
+  "url": "https://hgic.clemson.edu/factsheet/crabapple/",
+  "licence": null,
+  "covers": "ornamental crabapples",
+  "part": true,
+  "rank": "genus",
+  "about": "Malus",
+  "on": [
+    "malus-floribunda",
+    "malus-hupehensis",
+    "malus-toringo"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun for best flowers and fruit",
+    "temperature": "All should suit South Carolina, except the coast from Charleston south",
+    "mix": "Moist, slightly acid (6.0 to 6.5 pH), well drained",
+    "feeding": "Medium fertility; too much may leave it more susceptible to fire blight",
+    "wrong": "May be susceptible to fire blight, rusts and scab; large-fruited types can leave rotting fruit on the ground",
+    "tips": "Choose a cultivar proven resistant in your area; prune in late winter or early spring before bud-break"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "lilium-longiflorum-clemson",
+  "author": "Robert F. Polomski and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2016,
+  "url": "https://hgic.clemson.edu/factsheet/easter-lily/",
+  "licence": null,
+  "rank": "species",
+  "about": "Lilium longiflorum",
+  "on": [
+    "lilium-longiflorum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Highly toxic to cats; all parts are poisonous, even the pollen",
+    "light": "Indoors, bright and indirect, no direct sun; outdoors, a sunny spot, roots shaded by mulch",
+    "water": "Indoors, when the surface feels dry; never standing in trapped water",
+    "winter": "Outdoors, a generous mulch, carefully removed in spring",
+    "temperature": "Indoors, ideally 60 to 65 degrees F by day, slightly cooler at night",
+    "mix": "Outdoors, well-drained, with organic matter, pH 6.5 to 7.0",
+    "feeding": "Outdoors, as new shoots emerge, then monthly until flowering",
+    "tips": "After bloom and the last frost, plant out 6 inches deep, 2-inch mulch included, 4 to 6 inches apart"
+  }
+}

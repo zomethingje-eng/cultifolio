@@ -1,0 +1,26 @@
+{
+  "id": "cucumis-melo-clemson",
+  "author": "Gilbert Miller",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2023,
+  "url": "https://hgic.clemson.edu/factsheet/cantaloupe-honeydew-melons/",
+  "licence": null,
+  "covers": "cantaloupe and honeydew melons",
+  "rank": "species",
+  "about": "Cucumis melo",
+  "on": [
+    "cucumis-melo"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "A lot, at least 6 inches into soil; too much in fruit development's last week reduces sweetness",
+    "temperature": "Best at 65 to 75 degrees F; plant after frost, soil at least 60 to 65",
+    "feeding": "Before planting, before vines run, again after bloom",
+    "sowing": "½ to ¾ inch deep, 18 to 24 inches apart, or transplants",
+    "wrong": "Excess nitrogen or close planting can mean little fruit; few bees, poorly formed fruit",
+    "tips": "Rows 6 to 8 feet apart; not after melons, cucumber or squash for at least three years"
+  }
+}

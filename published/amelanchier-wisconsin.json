@@ -1,0 +1,28 @@
+{
+  "id": "amelanchier-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": null,
+  "url": "https://hort.extension.wisc.edu/articles/serviceberry-amelanchier-spp/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Amelanchier",
+  "on": [
+    "amelanchier-alnifolia",
+    "amelanchier-arborea",
+    "amelanchier-canadensis",
+    "amelanchier-laevis",
+    "amelanchier-lamarckii"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to partial shade",
+    "winter": "A. alnifolia and A. canadensis hardy to zone 3; A. arborea and A. laevis to zone 4",
+    "mix": "Rich, moist, well-drained; A. arborea prefers acidic, and it and A. laevis do well in wet sites",
+    "wrong": "Prone to apple and pear pests and diseases, including fireblight; can host cedar rusts",
+    "tips": "Fruit 2 to 3 years after planting; A. laevis tends to sucker"
+  }
+}

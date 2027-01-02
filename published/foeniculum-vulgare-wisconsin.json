@@ -1,0 +1,29 @@
+{
+  "id": "foeniculum-vulgare-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/fennel-foeniculum-vulgare/",
+  "licence": null,
+  "covers": "common fennel and Florence fennel",
+  "rank": "species",
+  "about": "Foeniculum vulgare",
+  "on": [
+    "foeniculum-vulgare"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "Sap can irritate the skin of sensitive individuals, especially when exposed to sunlight",
+    "light": "Full sun",
+    "water": "Common fennel drought tolerant once established; keep Florence fennel evenly moist for bulbs",
+    "winter": "Hardy in zones 4a to 9b, Florence fennel only to 5a; often an annual in cooler climates",
+    "mix": "Well-drained, more fertile for Florence fennel",
+    "sowing": "About 1/4 inch deep after last frost; mid-summer for fall Florence fennel",
+    "wrong": "In mild climates readily reseeds, may become invasive: deadhead to prevent; root rot in very wet soils",
+    "tips": "Thin to 4 to 6 inches; in windy areas common fennel on fertile soil may need staking"
+  }
+}

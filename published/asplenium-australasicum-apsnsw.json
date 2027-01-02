@@ -1,0 +1,27 @@
+{
+  "id": "asplenium-australasicum-apsnsw",
+  "author": "Dan Clarke",
+  "source": "Australian Plants Society NSW",
+  "at": "the Australian Plants Society NSW",
+  "year": 2021,
+  "url": "https://resources.austplants.com.au/plant/asplenium-australasicum/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Asplenium australasicum",
+  "on": [
+    "asplenium-australasicum"
+  ],
+  "for": "New South Wales, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "dappled sun, out of hot western sun",
+    "water": "reliable moisture; can look after itself in a shady area with reliable rainfall",
+    "mix": "free drainage; in pots, or attached to trees and rocks",
+    "feeding": "some organic compost or fertiliser",
+    "sowing": "division or spores",
+    "wrong": "can suffer leaf burn if too dry or hot, or poorly drained; can establish in bushland where it does not belong",
+    "tips": "can be grown indoors in a container; watch for scale under the fronds, especially indoors"
+  }
+}

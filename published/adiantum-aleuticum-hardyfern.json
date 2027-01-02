@@ -1,0 +1,23 @@
+{
+  "id": "adiantum-aleuticum-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/adiantum-aleuticum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Adiantum aleuticum",
+  "on": [
+    "adiantum-aleuticum"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers light shade, tolerates deep shade; sun burns its thin tissue",
+    "water": "moist soil",
+    "temperature": "hardy in USDA zones 3-8",
+    "tips": "for woodland shade, or containers"
+  }
+}

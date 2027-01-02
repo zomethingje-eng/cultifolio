@@ -1,0 +1,26 @@
+{
+  "id": "hydrangea-macrophylla-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/hydrangea-care-in-south-carolina/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hydrangea macrophylla",
+  "on": [
+    "hydrangea-macrophylla"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Morning sun, afternoon shade; not hot, dry, exposed sites",
+    "water": "Deeply once a week, more when dry; often twice weekly in sandy soil in summer",
+    "mix": "Well-drained, rich in organic matter; pH 5.0 to 5.5 for blue flowers, 6.0 up for pink",
+    "feeding": "Lightly, in March, May and July",
+    "sowing": "Layering, or division of old clumps in early spring",
+    "wrong": "No bloom: most often winter injury; also too much shade or nitrogen",
+    "tips": "Prune after flowering, not after August 1, to keep next year's buds"
+  }
+}

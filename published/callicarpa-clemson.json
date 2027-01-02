@@ -1,0 +1,29 @@
+{
+  "id": "callicarpa-clemson",
+  "author": "James Hodges",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/beautyberry/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Callicarpa",
+  "on": [
+    "callicarpa-americana",
+    "callicarpa-japonica",
+    "callicarpa-dichotoma",
+    "callicarpa-bodinieri"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "Light to moderate shade; full sun for most flowers and berries when moisture is adequate",
+    "temperature": "C. americana: zones 7-11; the three Asian species, zones 5-8",
+    "mix": "Ideally fertile, loose, well drained; will tolerate most soils",
+    "sowing": "Can be grown from seed; cultivars generally from cuttings",
+    "wrong": "The Asian species, C. japonica, C. dichotoma and C. bodinieri, are listed as potentially invasive, but with few reports of it",
+    "tips": "Blooms on new growth: prune in late winter or early spring, by thinning or to near the ground"
+  }
+}

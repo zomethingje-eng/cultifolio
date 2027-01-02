@@ -1,0 +1,26 @@
+{
+  "id": "silphium-perfoliatum-clemson",
+  "author": "LayLa Burgess",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/cup-plant-silphium-perfoliatum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Silphium perfoliatum",
+  "on": [
+    "silphium-perfoliatum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers 6 to 8 hours of full sun",
+    "water": "Semi-tolerant of drought once established; young plants, drip when rain falls short, not overhead",
+    "winter": "USDA zones 3 to 9; roots live on underground",
+    "mix": "Prefers organically rich, moist; will grow in moist clay",
+    "sowing": "Seed in fall, or spring after 3 months kept dry in the refrigerator; slow to establish",
+    "wrong": "Will likely multiply and spread: remove flowers before they seed",
+    "tips": "3 feet apart; leave dead stems for insects until new growth begins"
+  }
+}

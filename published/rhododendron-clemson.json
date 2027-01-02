@@ -1,0 +1,26 @@
+{
+  "id": "rhododendron-clemson",
+  "author": "Debbie Shaughnessy, Robert F. Polomski and Donald L. Ham",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2019,
+  "url": "https://hgic.clemson.edu/factsheet/azalea-care/",
+  "licence": null,
+  "covers": "azaleas, not other rhododendrons",
+  "part": true,
+  "rank": "genus",
+  "about": "Rhododendron",
+  "on": [],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Filtered, partial shade; not long hot sun, drying winds or heavy shade",
+    "water": "In dry periods, when the top few inches feel dry, 6 to 8 inches into soil",
+    "winter": "Early morning sun after a hard freeze may split bark",
+    "mix": "Acid (4.5 to 6.0 pH), well-drained, organic; plant high on poorly drained sites",
+    "feeding": "Low needs; if any, lightly in spring and early summer, never late fall",
+    "wrong": "Waterlogged soil: decline and root rot",
+    "tips": "Mulch 2 to 3 inches, off the stem; prune just after spring flowering"
+  }
+}

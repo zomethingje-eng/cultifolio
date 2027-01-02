@@ -1,0 +1,25 @@
+{
+  "id": "veronica-formosa-anbg",
+  "author": "Tim Mulcahy",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1986,
+  "url": "https://www.anbg.gov.au/gnp/gnp13/veronica-formosa.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Veronica formosa",
+  "on": [
+    "veronica-formosa"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "flowers better in the sun; will tolerate shade",
+    "winter": "regarded as frost-hardy in its natural environment, where it can withstand frosts to -7 degrees C",
+    "mix": "most soils",
+    "sowing": "best from cuttings taken in late January [Australia], about six weeks to strike",
+    "wrong": "tends to become lanky, but responds well to pruning",
+    "tips": "cut back old stems in winter to make it more compact; ideal in a rockery, spreading over rocks"
+  }
+}

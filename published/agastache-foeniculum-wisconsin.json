@@ -1,0 +1,26 @@
+{
+  "id": "agastache-foeniculum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/anise-hyssop-agastache-foeniculum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Agastache foeniculum",
+  "on": [
+    "agastache-foeniculum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to partial shade",
+    "water": "Tolerates drought once established; also does well moist, with good drainage",
+    "winter": "Hardy in zones 3a to 8b",
+    "mix": "Wide range of soils with good drainage",
+    "sowing": "Seed barely covered, cold and moist stratification improves germination; or division in spring or fall",
+    "wrong": "May develop root rot in wet soils, powdery mildew and leaf spots in humid climates; self-sows readily",
+    "tips": "Deadhead for additional bloom; rarely needs staking"
+  }
+}

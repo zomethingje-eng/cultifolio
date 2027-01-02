@@ -1,0 +1,33 @@
+{
+  "id": "drosera-petiolaris-complex-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/Dpetiolaris",
+  "licence": null,
+  "covers": "the Drosera petiolaris complex, the woolly sundews",
+  "part": true,
+  "rank": "genus",
+  "about": "Drosera",
+  "on": [
+    "drosera-petiolaris",
+    "drosera-paradoxa",
+    "drosera-banksii",
+    "drosera-falconeri",
+    "drosera-kenneallyi",
+    "drosera-lanata",
+    "drosera-derbyensis"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "Small pots in trays of water; in winter can be lower or dry for a few days between waterings",
+    "temperature": "Low 30s degrees C in summer; do not particularly like below 18 at any time",
+    "mix": "Equal peat, sand and perlite; some use 100% peat",
+    "sowing": "Seed at 25 to 32 degrees C; leaf cuttings do not work, leaf pullings sometimes do",
+    "wrong": "Hard to keep warm in temperate regions; D. banksii, an annual, could die back before it flowers",
+    "tips": "D. paradoxa is easiest, tolerating lower temperatures"
+  }
+}

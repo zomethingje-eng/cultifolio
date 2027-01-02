@@ -1,0 +1,25 @@
+{
+  "id": "magnolia-denudata-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/magnolia-denudata/",
+  "licence": null,
+  "rank": "species",
+  "about": "Magnolia denudata",
+  "on": [
+    "magnolia-denudata"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sunny, with shelter from strong winds",
+    "water": "Young plants: thoroughly in dry periods, over the first two or three years",
+    "mix": "Free-draining, moisture retentive soil",
+    "feeding": "A general purpose fertiliser in early spring, as new growth begins",
+    "wrong": "Borer is very common; can get mildew in a shady moist position, and rot where wind breaks branches",
+    "tips": "Do not plant close to foundations; does not usually need pruning, but if it does, prune immediately after flowering"
+  }
+}

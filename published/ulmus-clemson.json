@@ -1,0 +1,27 @@
+{
+  "id": "ulmus-clemson",
+  "author": "Debbie Shaughnessy and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2014,
+  "url": "https://hgic.clemson.edu/factsheet/elm/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Ulmus",
+  "on": [
+    "ulmus-americana",
+    "ulmus-parvifolia",
+    "ulmus-minor"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun to part shade",
+    "water": "U. parvifolia is very drought and heat tolerant",
+    "mix": "Best in moist, well-drained, fertile soil; adapts to most soils, wet or dry, but U. parvifolia needs good drainage",
+    "wrong": "U. parvifolia has become somewhat invasive further north in the United States; most European and North American elms lack resistance to Dutch elm disease",
+    "tips": "Shallow roots can buckle sidewalks: install root barriers in tight areas; select trees with major branches spaced along one trunk"
+  }
+}

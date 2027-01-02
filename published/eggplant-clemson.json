@@ -1,0 +1,26 @@
+{
+  "id": "eggplant-clemson",
+  "author": "Nancy Doubrava and Gilbert Miller",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2023,
+  "url": "https://hgic.clemson.edu/factsheet/eggplant/",
+  "licence": null,
+  "crop": "eggplant",
+  "rank": "species",
+  "about": "Solanum melongena",
+  "on": [
+    "solanum-melongena"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Uniform, at least 6 inches into soil; critical during fruit set and development",
+    "temperature": "Best at 70 to 85 degrees F; slow in cool periods",
+    "mix": "pH 6.0 to 6.5",
+    "feeding": "Moderate; side-dress three to four weeks after planting, and again three to four weeks later",
+    "sowing": "6- to 8-week-old transplants after frost, in warm soil; not spindly or in bloom",
+    "tips": "Piedmont May 1 to June 30, coast April or August; 2 to 2½ feet apart, rows 3 to 4"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "leucojum-aestivum-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/leucojum-aestivum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Leucojum aestivum",
+  "on": [
+    "leucojum-aestivum"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun to partial shade",
+    "mix": "Moist but well-drained soil; will tolerate wetter clay soils",
+    "feeding": "In spring, as new growth begins: a balanced fertiliser such as blood and bone",
+    "sowing": "Divide clumps of bulbs when dormant in summer",
+    "wrong": "Bulbs planted too near the surface can be dug up by hungry birds or animals",
+    "tips": "Plant at around twice the depth of the bulb; tidy leaves away once died down in summer"
+  }
+}

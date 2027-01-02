@@ -1,0 +1,25 @@
+{
+  "id": "lecanopteris-pustulata-clemson",
+  "author": "Karen Russ and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2015,
+  "url": "https://hgic.clemson.edu/factsheet/indoor-ferns/",
+  "licence": null,
+  "covers": "grown indoors",
+  "rank": "species",
+  "about": "Microsorum diversifolium",
+  "on": [
+    "lecanopteris-pustulata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright, north-facing window",
+    "water": "Regular, even moisture all year, but not wet",
+    "temperature": "68 to 72 degrees [F] by day, 50 to 55 by night",
+    "mix": "Porous, organic potting medium that drains quickly",
+    "tips": "Easy in pots or hanging baskets"
+  }
+}

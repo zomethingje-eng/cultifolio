@@ -1,0 +1,27 @@
+{
+  "id": "cenchrus-alopecuroides-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/fountain-grass-pennisetum-alopecuroides/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cenchrus alopecuroides",
+  "on": [
+    "cenchrus-alopecuroides"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun; tolerates part shade but will not flower well",
+    "water": "Drought tolerant once established; leaf tips may brown if not watered in drought",
+    "winter": "Marginally hardy in zone 4 and northern zone 5; large parts of crowns die in some winters",
+    "mix": "Most soils, fairly dry preferred; crown above ground level",
+    "sowing": "Divide in spring, typically every three years; seed in early spring, barely covered",
+    "wrong": "Can become invasive in warmer areas, never in colder climates; many types self-seed readily",
+    "tips": "Trim to 3-6 inches before new shoots appear"
+  }
+}

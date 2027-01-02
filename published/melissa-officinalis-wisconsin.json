@@ -1,0 +1,25 @@
+{
+  "id": "melissa-officinalis-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/lemon-balm-melissa-officinalis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Melissa officinalis",
+  "on": [
+    "melissa-officinalis"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "winter": "Hardy in zones 3a to 9b; may be grown as an annual where it does not survive",
+    "mix": "Fertile, well-drained",
+    "sowing": "Seed indoors 4 to 6 weeks before last spring frost; also division in spring or early fall, or cuttings",
+    "wrong": "May reseed somewhat aggressively in some sites; generally declines after 3 to 4 seasons",
+    "tips": "Deadhead after flowering to prevent nuisance seedlings, cut back hard for fresh leaves; space 16 to 18 inches"
+  }
+}

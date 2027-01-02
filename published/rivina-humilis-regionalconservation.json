@@ -1,0 +1,25 @@
+{
+  "id": "rivina-humilis-regionalconservation",
+  "author": null,
+  "source": "The Institute for Regional Conservation",
+  "at": "Natives For Your Neighborhood",
+  "year": null,
+  "url": "https://www.regionalconservation.org/beta/nfyn/plantdetail.asp?tx=Rivihumi",
+  "licence": null,
+  "rank": "species",
+  "about": "Rivina humilis",
+  "on": [
+    "rivina-humilis"
+  ],
+  "for": "South Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Light shade",
+    "water": "generally requires moist soils; tolerant of short periods of drought once established",
+    "mix": "moist, well-drained sandy, limestone or organic soils, humusy top layer; needs some organic content to thrive, can grow in nutrient poor soils",
+    "sowing": "Can be grown from seed",
+    "wrong": "can become very aggressive in shady areas; recruits readily from seed in the garden",
+    "tips": "primarily recommended for natural landscapes and habitat restorations; does not tolerate long-term flooding by salt or brackish water"
+  }
+}

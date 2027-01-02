@@ -1,0 +1,29 @@
+{
+  "id": "eutrochium-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2017,
+  "url": "https://hgic.clemson.edu/factsheet/joe-pye-weed/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Eutrochium",
+  "on": [
+    "eutrochium-dubium",
+    "eutrochium-fistulosum",
+    "eutrochium-maculatum",
+    "eutrochium-purpureum",
+    "eutrochium-steelei"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Consistently moist the first year; can tolerate more drought later, but thrive in moist ditches",
+    "temperature": "Grow well in USDA zones 4 to 8",
+    "mix": "At least some organic matter",
+    "sowing": "Seed in fall, up in spring, flowers the second season; or divide in fall once dormant",
+    "wrong": "Powdery mildew, more on plain species than improved cultivars",
+    "tips": "Too tall: cut stems halfway by mid-June, for shorter, fuller plants with more flower heads"
+  }
+}

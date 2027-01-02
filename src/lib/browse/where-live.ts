@@ -6,6 +6,7 @@
  */
 import { regionFold, regionOf, level3Of, COUNTRIES, LEVEL3, type Country } from './tdwg';
 import { nameOrder } from './order';
+import { placeWords } from '$lib/weather/place';
 import { placesNamed, EVERYDAY, KEWS_NAME_FOR, type Place, type Typed } from './place-names';
 
 export interface LiveRow { label: string; said: string; n: number; href: string }
@@ -90,6 +91,21 @@ function regionRow(code: string, n: number, via?: string): LiveRow {
   const whole = r.level < 3 ? wholeOf(code) : undefined;
   const said = KEWS_NAME_FOR[code] ? `Kew's name for ${KEWS_NAME_FOR[code]}` : via && !EVERYDAY[regionFold(via)] && regionFold(via) !== regionFold(r.label) ? `the region that takes in ${via}` : whole ? wholeSaid(whole) : r.level < 3 ? 'a wider region' : at;
   return { label: r.label, said, n, href: `/region/${r.slug}` };
+}
+
+/** What a typed word that names no state or country is looked up as (round 469; the owner typed a ZIP code first): each place found, and Kew's region it is in. */
+export interface Found { place: string; region: string; n: number; href: string }
+/**
+ * The rows of the places found: the place first, since a reader looks for theirs (Design's reply 49), then Kew's region. `at` is the region the place's point falls in and
+ * every region of its square of a degree: where the place's name holds one of those ("Kansas City, Missouri"), that one is taken,
+ * since the points are two kilometres coarse. Two places of one name in one region are two rows; a place at sea has none.
+ */
+export function foundRows(places: ReadonlyArray<{ name: string; at: { code: string; near: readonly string[] } | null }>, count: (code: string) => number): Found[] {
+  return places.flatMap(({ name, at }) => {
+    if (!at) return [];
+    const parts = new Set(name.split(',').map(regionFold)), code = at.near.find((c) => parts.has(regionFold(regionOf(c)?.label ?? ''))) ?? at.code, r = regionOf(code);
+    return r ? [{ place: placeWords({ name }), region: r.label, n: count(code), href: `/region/${r.slug}` }] : [];
+  });
 }
 
 /** The regions with a word begun so: "carolina" is both, "york" New York. No typing error is read here; the server reads one. */

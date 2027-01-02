@@ -1,0 +1,24 @@
+{
+  "id": "hoya-pentaphlebia-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/hoyas-n-z/hoya-pentaphlebia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya pentaphlebia",
+  "on": [
+    "hoya-pentaphlebia"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Good filtered light",
+    "temperature": "Thrives in warmth and high humidity",
+    "mix": "Avoid a very dense soil mix: the one used here was not a good choice",
+    "flowering": "Can flower early from a cutting, given conditions it likes",
+    "wrong": "Extremely susceptible to root rot when too cold and too wet; might not suit northern growers with only a windowsill"
+  }
+}

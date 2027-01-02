@@ -1,0 +1,32 @@
+{
+  "id": "dendrobium-indian-oscov",
+  "author": "Brian Milligan",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2002,
+  "url": "https://oscov.asn.au/articles/will-it-grow-cold-by-brian-milligan/",
+  "licence": null,
+  "covers": "Indian dendrobiums grown without heat",
+  "part": true,
+  "rank": "genus",
+  "about": "Dendrobium",
+  "on": [
+    "dendrobium-nobile",
+    "dendrobium-chrysanthum",
+    "dendrobium-fimbriatum",
+    "dendrobium-aphyllum",
+    "dendrobium-gibsonii",
+    "dendrobium-densiflorum",
+    "dendrobium-thyrsiflorum",
+    "dendrobium-chrysotoxum",
+    "dendrobium-farmeri"
+  ],
+  "for": "Melbourne, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Grown cold, most are essentially dormant in winter: keep fairly dry then",
+    "temperature": "D. nobile, chrysanthum, fimbriatum, aphyllum and gibsonii without heat, with varying success; D. densiflorum and thyrsiflorum suit a shade house",
+    "wrong": "Winter wet can rot roots and start early growth in short warm breaks; without heat, D. chrysotoxum and D. farmeri are marginal"
+  }
+}

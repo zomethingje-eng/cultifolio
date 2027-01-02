@@ -1,0 +1,24 @@
+{
+  "id": "tithonia-diversifolia-usefultrees",
+  "author": "Patrick Maundu & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 2005,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Tithonia_diversifolia_KEN.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Tithonia diversifolia",
+  "on": [
+    "tithonia-diversifolia"
+  ],
+  "for": "growing in Kenya, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "after sowing at site, mulch to protect the soil and retain moisture",
+    "flowering": "throughout the year in Kenya",
+    "sowing": "seed in a furrow at site, covered lightly with sandy soil so it is not washed away; or 20-30 cm cuttings of mature wood",
+    "wrong": "invasive, hence a potential weed; in Kenya, has escaped from gardens",
+    "tips": "can be coppiced; rarely any need to raise seedlings in a nursery"
+  }
+}

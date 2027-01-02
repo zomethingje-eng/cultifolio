@@ -1,0 +1,25 @@
+{
+  "id": "podocarpus-elatus-apsnsw",
+  "author": "Jeff Howes and Dan Clarke",
+  "source": "Australian Plants Society NSW",
+  "at": "the Australian Plants Society NSW",
+  "year": 2023,
+  "url": "https://resources.austplants.com.au/plant/podocarpus-elatus/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Podocarpus elatus",
+  "on": [
+    "podocarpus-elatus"
+  ],
+  "for": "New South Wales, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun and part shade",
+    "temperature": "may suffer in heavy frost areas",
+    "mix": "best in a rich, moist, well-drained soil; tolerates a wide range",
+    "sowing": "seed, ripening March to July, or cuttings; male and female trees both needed for seed",
+    "tips": "needs some room to spread out; can be used as a hedge"
+  }
+}

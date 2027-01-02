@@ -1,0 +1,27 @@
+{
+  "id": "sanguinaria-canadensis-clemson",
+  "author": "Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2017,
+  "url": "https://hgic.clemson.edu/factsheet/bloodroot/",
+  "licence": null,
+  "rank": "species",
+  "about": "Sanguinaria canadensis",
+  "on": [
+    "sanguinaria-canadensis"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "The sap is caustic to the skin, and poisonous if ingested",
+    "light": "Shady to partly shaded; morning sun with afternoon shade preferred",
+    "water": "Weekly in dry periods, or as needed",
+    "temperature": "USDA zones 3 to 8",
+    "mix": "Well-drained, with compost, generally no more than 10 to 20%; may tolerate various soil types",
+    "sowing": "Seed as soon as mature, kept cool and moist; rhizome pieces, each with a bud, fall through early winter",
+    "wrong": "Pythium root rot possible in a poorly drained site",
+    "tips": "Never dig plants from public lands; fall planting may be more successful, for root growth before summer"
+  }
+}

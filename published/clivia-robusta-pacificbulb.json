@@ -1,0 +1,25 @@
+{
+  "id": "clivia-robusta-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Clivia",
+  "licence": null,
+  "rank": "species",
+  "about": "Clivia robusta",
+  "on": [
+    "clivia-robusta"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "light shade",
+    "water": "regular",
+    "winter": "may be able to survive a light freeze; can be grown indoors in a pot",
+    "temperature": "prefers cool nights",
+    "mix": "good drainage",
+    "feeding": "regular",
+    "sowing": "most growers sow on the surface of a loose, airy mix, damp but not wet, over 70 degrees F (21 °C)"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "hoya-inflata-vermonthoyas",
+  "author": "Doug Chamberlain",
+  "source": "Vermont Hoyas",
+  "at": "Vermont Hoyas",
+  "year": 2027,
+  "url": "https://vermonthoyas.com/hoyas-i-k/hoya-inflata/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya inflata",
+  "on": [
+    "hoya-inflata"
+  ],
+  "for": "growing indoors in Vermont",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Flowered under high pressure sodium and T-5 fluorescent lighting",
+    "water": "At first, in semi-hydroponics: daily, with a nutrient solution",
+    "temperature": "High-humidity grow tent",
+    "mix": "Started in stones made from recycled glass, a product since discontinued",
+    "flowering": "Less than nine months from a cutting",
+    "wrong": "Not easy, especially in a cool place; seems particularly susceptible to flat mites, which inhibit growth until dealt with"
+  }
+}

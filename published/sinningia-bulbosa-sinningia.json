@@ -1,0 +1,23 @@
+{
+  "id": "sinningia-bulbosa-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4bubMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia bulbosa",
+  "on": [
+    "sinningia-bulbosa"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Can tolerate dry soil for a day or two; more constant moisture may be better for blooming (the site's page on drought)",
+    "winter": "Stems not deciduous in the grower's yard",
+    "temperature": "Survived 30 degrees F (-1 C) without leaf damage in the grower's yard; around 26, unsheltered plants died (the site's page on cold)",
+    "wrong": "The grower's never bloomed in many years, sun or part shade, and died one by one; other people's do bloom"
+  }
+}

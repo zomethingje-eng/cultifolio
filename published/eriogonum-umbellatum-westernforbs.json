@@ -1,0 +1,25 @@
+{
+  "id": "eriogonum-umbellatum-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2019,
+  "url": "https://westernforbs.org/species/sulphur-flower-buckwheat-eriogonum-umbellatum/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Eriogonum umbellatum",
+  "on": [
+    "eriogonum-umbellatum"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Seed fields: minimal irrigation, several growers only until established; too much can bring root and crown rot",
+    "temperature": "landscape plants: hardy to USDA zones 3a to 4b, with at least 10 inches of annual precipitation",
+    "mix": "recommended for dry, cold, poor soil; seed fields: moderate texture, good drainage, slightly basic to neutral",
+    "sowing": "Some seed germinates untreated, and cold stratification can improve the rate; seed fields: shallow, in fall or winter, in a firm, weed-free bed",
+    "wrong": "Early March sowing gave only sparse stands in Ontario, Oregon"
+  }
+}

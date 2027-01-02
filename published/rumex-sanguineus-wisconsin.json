@@ -1,0 +1,27 @@
+{
+  "id": "rumex-sanguineus-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/bloody-dock-rumex-sanguineus/",
+  "licence": null,
+  "rank": "species",
+  "about": "Rumex sanguineus",
+  "on": [
+    "rumex-sanguineus"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Contains oxalic acid, should not be ingested in large quantities; contact with the foliage may irritate the skin of sensitive individuals",
+    "light": "Full sun to partial shade",
+    "water": "Can be grown at pond edges, in a bog or in a water garden",
+    "winter": "Hardy in zones 5a to 8b, especially under snow cover; can also be grown as an annual",
+    "mix": "Average to moist soil",
+    "feeding": "Annually in spring",
+    "sowing": "Seed or division in early spring",
+    "tips": "Flower spikes can be cut to prevent self-seeding; clear old foliage in spring before new leaves"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "vinca-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/how-to-grow-periwinkle-vinca-spp-in-south-carolina/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Vinca",
+  "on": [
+    "vinca-minor",
+    "vinca-major"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers shade, will grow well in full sun; richer green in partial shade, more flowers in sun",
+    "water": "Enough at planting, especially in summer; not overhead, against fungal disease",
+    "mix": "Moist, well-drained, rich in organic matter; tolerates a wide range",
+    "feeding": "Only when necessary, preferably in spring",
+    "sowing": "Tip cuttings of non-flowering stems in late spring, or division throughout the season",
+    "wrong": "V. major is the more aggressive, and spreads rapidly; susceptible to fungal dieback",
+    "tips": "Normally 12 to 18 inches apart; weed and mulch until filled in"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "cynara-cardunculus-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/cardoon-cynara-cardunculus/",
+  "licence": null,
+  "crop": "cardoon",
+  "rank": "species",
+  "about": "Cynara cardunculus",
+  "on": [
+    "cynara-cardunculus"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "Annual in cold climates, best in full sun",
+    "winter": "Hardy only in zones 7a to 10b; colder, may survive cut to about a foot and well covered",
+    "mix": "Well-drained",
+    "sowing": "Indoors 6 to 8 weeks before last frost; out after danger of frost",
+    "wrong": "Considered a weed in some mild climates, including Argentina, Chile, Australia and California, may become invasive; heavy spines, except spineless varieties",
+    "tips": "Plenty of room, protected from strong winds; containers must be very large"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "drosera-filiformis-tracyi-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": 2019,
+  "url": "https://www.carnivorousplants.org/grow/guides/Dfiliformis",
+  "licence": null,
+  "covers": "Drosera filiformis and D. tracyi",
+  "part": true,
+  "rank": "genus",
+  "about": "Drosera",
+  "on": [
+    "drosera-filiformis",
+    "drosera-tracyi"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "Pots always sitting in water",
+    "winter": "Atlantic coast D. filiformis requires a definite winter; D. tracyi and most var. floridana need protection colder than USDA zone 9",
+    "mix": "50:50 peat and sand usually works well; large, tall pots",
+    "feeding": "If catching few insects, rehydrated dried blood worms or dilute liquid fertilizer on the leaves",
+    "sowing": "Seed on the surface, outside in winter or after 4 weeks of damp cold; var. floridana needs no cold",
+    "wrong": "Can rot in winter if soil surface is too wet; protect from late spring frosts"
+  }
+}

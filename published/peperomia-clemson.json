@@ -1,0 +1,37 @@
+{
+  "id": "peperomia-clemson",
+  "author": "Ginger Elizabeth Long",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/peperomia-peperomia-spp-indoor-plant-care-and-growing-guide/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "grown indoors",
+  "rank": "genus",
+  "about": "Peperomia",
+  "on": [
+    "peperomia-argyraea",
+    "peperomia-caperata",
+    "peperomia-clusiifolia",
+    "peperomia-obtusifolia",
+    "peperomia-polybotrya",
+    "peperomia-prostrata",
+    "peperomia-quadrangularis",
+    "peperomia-rotundifolia",
+    "peperomia-serpens",
+    "peperomia-verticillata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Indirect, east or south window; direct sun may scorch leaves",
+    "water": "Let it dry out between waterings; overwatering brings leaf drop and root rot",
+    "temperature": "Can go outdoors in summer, shaded, once nights are consistently 60 degrees F or higher",
+    "mix": "Well-drained houseplant or cactus mix; no repotting needed every year",
+    "feeding": "Spring and summer only: weak liquid occasionally, or slow-release once a year",
+    "sowing": "Stem or leaf cuttings; some, such as P. obtusifolia, root easily in water",
+    "tips": "Prune above a leaf node, for a fuller plant"
+  }
+}

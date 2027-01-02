@@ -1,0 +1,25 @@
+{
+  "id": "cephalotus-follicularis-icps",
+  "author": "John Brittnacher and Tom Cahill",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": 2026,
+  "url": "https://www.carnivorousplants.org/grow/guides/Cephalotus",
+  "licence": null,
+  "rank": "species",
+  "about": "Cephalotus follicularis",
+  "on": [
+    "cephalotus-follicularis"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "A lot of light; south-facing windowsills best",
+    "water": "In 80% sand mix, always sitting in about a cm of water; flush occasionally to eliminate salts",
+    "mix": "About 20% peat or chopped Sphagnum to 80% sand, tall pots; wet but not soggy",
+    "feeding": "Dried blood worms in the pitchers; too much or too soon has killed young plants",
+    "sowing": "Crown divisions and stem cuttings easiest; seed germinates at about 15 degrees C in 6 to 10 weeks",
+    "wrong": "Highly susceptible to mildew; stems die back after flowering, then new ones emerge"
+  }
+}

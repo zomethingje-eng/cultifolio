@@ -1,0 +1,26 @@
+{
+  "id": "heteropogon-contortus-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/heteropogon_contortus.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Heteropogon contortus",
+  "on": [
+    "heteropogon-contortus"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "can tolerate light shade",
+    "water": "can tolerate a few days under water on well-drained soils, but not waterlogging",
+    "temperature": "moderately frost tolerant; largely dormant in cooler or drier months",
+    "mix": "well-drained soils, loamy sand to clay loam; not extremely infertile or highly saline",
+    "feeding": "high nitrogen levels can kill plants",
+    "sowing": "vegetative splits, or seed after dormancy of up to about 12 months, no deeper than about 1 cm",
+    "wrong": "a weed in the tropics and subtropics of the Americas, and east Asia; sharp, barbed seeds can penetrate skin, causing infections"
+  }
+}

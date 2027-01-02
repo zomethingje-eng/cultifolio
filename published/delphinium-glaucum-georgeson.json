@@ -1,0 +1,26 @@
+{
+  "id": "delphinium-glaucum-georgeson",
+  "author": "Patricia S. Holloway, Patricia J. Wagner, Grant E.M. Matheke and Jane Gibson",
+  "source": "Georgeson Botanical Garden",
+  "at": "Georgeson Botanical Garden",
+  "year": 1998,
+  "url": "https://www.uaf.edu/afes/places/gbg/research/files/pdfs/1998.-Holloway-Wagner-Matheke-Gibson-ocr.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Delphinium glaucum",
+  "on": [
+    "delphinium-glaucum"
+  ],
+  "from": "Fairbanks, Alaska",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "winter": "watched five years between 1989 and 1998, unprotected: average winter injury 2.5 (0 none, 4 killed)",
+    "mix": "in the trial: silt loam, with supplemental irrigation",
+    "flowering": "late June through August",
+    "sowing": "seed, after 90 days or more of cold stratification",
+    "wrong": "susceptible to aphid damage in some years",
+    "tips": "sometimes grown in wildflower meadows and mixed borders"
+  },
+  "covers": "a trial of perennials in Fairbanks"
+}

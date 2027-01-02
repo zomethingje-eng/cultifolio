@@ -1,0 +1,24 @@
+{
+  "id": "banksia-formosa-bancroft",
+  "author": null,
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2020,
+  "url": "https://www.ruthbancroftgarden.org/plants/banksia-formosa-syn-dryandra-formosa/",
+  "licence": null,
+  "rank": "species",
+  "about": "Banksia formosa",
+  "on": [
+    "banksia-formosa"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun or partial shade",
+    "temperature": "can handle cold snaps as low as 25 degrees F (-4 degrees C), perhaps a little lower",
+    "mix": "varying soils, with good drainage; the Ruth Bancroft Garden sprinkles granulated sulfur around it to compensate for more alkaline conditions",
+    "feeding": "not reputed especially finicky, but a good idea to avoid fertilizers with significant phosphorus",
+    "tips": "does best in Mediterranean climates which lack summer humidity; can be pruned back after flowering, for a bushier, more compact form"
+  }
+}

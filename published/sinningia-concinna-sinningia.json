@@ -1,0 +1,26 @@
+{
+  "id": "sinningia-concinna-sinningia",
+  "author": "Alan LaVergne",
+  "source": "Sinningia and Friends",
+  "at": "Sinningia and Friends",
+  "year": null,
+  "url": "https://www.burwur.net/sinns/4cinMain.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia concinna",
+  "on": [
+    "sinningia-concinna"
+  ],
+  "from": "the San Francisco Bay Area, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Natural light at a window, unenclosed, where humidity is always 50% or greater",
+    "winter": "Usually not dormant",
+    "temperature": "Probably intolerant of freezing temperatures",
+    "mix": "Standard bagged potting soil, with some perlite added",
+    "flowering": "Intermittent, best in the winter months",
+    "sowing": "Simplest by dividing a plant with multiple crowns; setting seed is not easy",
+    "wrong": "Finicky: requires at least 50% humidity"
+  }
+}

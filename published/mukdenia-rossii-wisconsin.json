@@ -1,0 +1,25 @@
+{
+  "id": "mukdenia-rossii-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": null,
+  "url": "https://hort.extension.wisc.edu/articles/mukdenia-mukdenia-rossii/",
+  "licence": null,
+  "rank": "species",
+  "about": "Mukdenia rossii",
+  "on": [
+    "mukdenia-rossii"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Afternoon shade; can tolerate full sun in cooler regions, especially where soil remains moist",
+    "winter": "Hardy in zones 4 to 8; containers need some protection in colder climates, such as an unheated garage",
+    "mix": "Moist, fertile, well-drained",
+    "sowing": "Divide in spring, best just before leaf buds expand; sow seed in fall",
+    "wrong": "Slugs can be a problem in moist conditions; fall color less intense in dense shade",
+    "tips": "Clean up old foliage in early spring, before growth"
+  }
+}

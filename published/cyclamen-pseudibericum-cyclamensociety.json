@@ -1,0 +1,23 @@
+{
+  "id": "cyclamen-pseudibericum-cyclamensociety",
+  "author": null,
+  "source": "Cyclamen Society",
+  "at": "the Cyclamen Society",
+  "year": null,
+  "url": "https://www.cyclamen.org/plant/cyclamen-for-the-garden-greenhouse-a-gardeners-guide/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cyclamen pseudibericum",
+  "on": [
+    "cyclamen-pseudibericum"
+  ],
+  "from": "the United Kingdom",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Shade in the hottest part of the day, though it tolerates more sun than C. purpurascens",
+    "water": "Soil that does not dry out completely in summer",
+    "temperature": "Hardy, but scarce, so usually grown in a cold greenhouse or cold frame",
+    "mix": "Good, humus-rich soil"
+  }
+}

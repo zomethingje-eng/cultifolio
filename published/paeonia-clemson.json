@@ -1,0 +1,28 @@
+{
+  "id": "paeonia-clemson",
+  "author": "Karen Russ and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/how-to-grow-peonies-in-south-carolina/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Paeonia",
+  "on": [
+    "paeonia-lactiflora",
+    "paeonia-suffruticosa",
+    "paeonia-tenuifolia"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Herbaceous kinds at least six hours' direct sun; tree peonies dappled or afternoon shade",
+    "water": "Deeply, every 10 to 14 days; very drought resistant once established",
+    "mix": "Well-drained, loamy, pH 6.5 to 7.0",
+    "feeding": "Low-nitrogen, in spring, when stems are two or three inches high",
+    "sowing": "Divide in late September or October, three to five eyes each",
+    "wrong": "Most failures to bloom: eyes over 1 inch deep; often poor in the lower South, short of winter chill",
+    "tips": "Plant in fall; after frost cut herbaceous kinds down, never tree peonies"
+  }
+}

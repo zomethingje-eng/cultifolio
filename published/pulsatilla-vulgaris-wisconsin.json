@@ -1,0 +1,27 @@
+{
+  "id": "pulsatilla-vulgaris-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/pasque-flower-pulsatilla-vulgaris/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pulsatilla vulgaris",
+  "on": [
+    "pulsatilla-vulgaris"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "All parts are toxic; sap can also cause skin inflammation and blistering",
+    "light": "Full sun",
+    "water": "Quite drought tolerant once established",
+    "winter": "Hardy in zones 4a to 8b",
+    "mix": "Well-drained",
+    "feeding": "Not heavily",
+    "sowing": "Sow ripe seed in the garden or small containers; also root cuttings or division",
+    "wrong": "Does not tolerate root disturbance well; before moving, cut off open flowers and large buds"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "dampiera-diversifolia-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1977,
+  "url": "https://www.anbg.gov.au/gnp/gnp7/dampiera-diversifolia.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Dampiera diversifolia",
+  "on": [
+    "dampiera-diversifolia"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "winter": "quite hardy in the Canberra district; by 1977 had resisted frosts for a number of years",
+    "mix": "prefers a well-drained site; suckers readily in good, friable soil",
+    "feeding": "general fertiliser in spring and autumn, against die-back in the centre",
+    "sowing": "normally cuttings, excellent results in late spring, summer and early autumn",
+    "wrong": "prefers some protection from wind and more vigorous plants",
+    "tips": "from cuttings, may need about twelve months to establish; then usually spreads quite rapidly"
+  }
+}

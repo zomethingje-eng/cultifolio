@@ -1,0 +1,25 @@
+{
+  "id": "dendrobium-clemson",
+  "author": "Nancy Doubrava, Robert F. Polomski and Al Pertuit",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 1999,
+  "url": "https://hgic.clemson.edu/factsheet/orchids/",
+  "licence": null,
+  "covers": "grown in the home; the many types differ slightly in their needs",
+  "rank": "genus",
+  "about": "Dendrobium",
+  "on": [],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright to some sun, no direct midday sun: a south window with a sheer curtain, or west",
+    "water": "In active growth, generally weekly, drying slightly between; less while resting after flowering",
+    "temperature": "At least 52 degrees F at night, best 10 to 15 degrees warmer by day",
+    "mix": "Very airy, fast-draining orchid mix or bark; never soil",
+    "feeding": "Orchid fertilizer monthly; less after flowering, until new leaves start",
+    "wrong": "Low light darkens leaves, and can stop flowering",
+    "tips": "Most orchids: 40 to 60 percent humidity all year, moving air"
+  }
+}

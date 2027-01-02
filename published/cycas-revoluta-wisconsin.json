@@ -1,0 +1,27 @@
+{
+  "id": "cycas-revoluta-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/cycads/",
+  "licence": null,
+  "covers": "cycads in general, with a paragraph on this one",
+  "rank": "species",
+  "about": "Cycas revoluta",
+  "on": [
+    "cycas-revoluta"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Indoors, prefers bright; will tolerate moderate",
+    "water": "Dry out between waterings, except when pushing new leaves",
+    "winter": "Survives to about 15 degrees F (zone 8); leaves may be damaged in the high teens",
+    "mix": "Cycads: good drainage, such as cactus mix; do not mind being root-bound",
+    "sowing": "Cycads: offsets once about 2 inches across, half the trunk buried; or very fresh seed, often slow",
+    "wrong": "Over-watering is one of the most common causes of cycad death; over-applied fertilizer can kill",
+    "tips": "Cycads are best repotted in spring or summer"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "roscoea-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Roscoea",
+  "licence": null,
+  "rank": "genus",
+  "about": "Roscoea",
+  "on": [
+    "roscoea-alpina",
+    "roscoea-auriculata",
+    "roscoea-capitata",
+    "roscoea-cautleyoides",
+    "roscoea-humeana",
+    "roscoea-purpurea",
+    "roscoea-scillifolia",
+    "roscoea-tibetica"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "partial to full shade in Tasmania",
+    "water": "in Tasmania, extra water in summer to grow well; tolerate moisture when dormant",
+    "temperature": "in Canberra, not difficult through summers in the 30s °C and winters to -9 °C (16 °F), with enough water and shelter from sun",
+    "mix": "in Tasmania, ground or pots alike; in Canberra one grower's do better in pots",
+    "sowing": "fresh if possible, usually easy; older seed as soon as possible, pots left outside in the cold all winter"
+  }
+}

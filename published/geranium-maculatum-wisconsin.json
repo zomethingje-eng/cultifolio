@@ -1,0 +1,25 @@
+{
+  "id": "geranium-maculatum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/wild-geranium-geranium-maculatum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Geranium maculatum",
+  "on": [
+    "geranium-maculatum"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun or light shade; more sun, more flowers",
+    "water": "Plenty for best growth; foliage may yellow or go summer dormant if soil dries out",
+    "mix": "Fertile, plenty of organic matter",
+    "sowing": "Divide in early spring or fall; seed must be cold stratified, easily by sowing outdoors in fall",
+    "wrong": "Aphids and slugs may infest, rust and leaf spot may occur; deer will eat the flowers",
+    "tips": "Can be lightly sheared back after flowering; deadheading not recommended, does not normally repeat bloom"
+  }
+}

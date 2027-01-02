@@ -1,0 +1,26 @@
+{
+  "id": "itea-virginica-clemson",
+  "author": "Karen Russ and Joey Williamson",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2023,
+  "url": "https://hgic.clemson.edu/factsheet/virginia-sweetspire/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Itea virginica",
+  "on": [
+    "itea-virginica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to part shade; best bloom with at least 6 hours of sun",
+    "water": "Takes periodic flooding; in full sun, may need infrequent watering in long dry spells",
+    "winter": "USDA zones 5 to 9",
+    "mix": "Prefers swampy, wet soils; will thrive in drier places",
+    "wrong": "Suckers can form thickets; leaf spot, less if foliage stays dry",
+    "tips": "Prune, if necessary, right after flowering; removing the oldest, thickest stems improves bloom"
+  }
+}

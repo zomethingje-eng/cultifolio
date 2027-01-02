@@ -1,0 +1,23 @@
+{
+  "id": "melaleuca-pityoides-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1976,
+  "url": "https://www.anbg.gov.au/gnp/gnp6/cal-pity.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Callistemon pityoides",
+  "on": [
+    "melaleuca-pityoides"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "particularly suited to wetter areas; will also grow successfully on drier sites",
+    "sowing": "seed, from capsules at least a year old, dried until they open; or tip cuttings of new growth",
+    "wrong": "thrips, tip moth and sawfly larvae, though relatively free from pests",
+    "tips": "in the Canberra garden by 1976, plants from high-altitude seed had reached 1 m in eight years; from lower altitudes, slightly over 3 m"
+  }
+}

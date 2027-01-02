@@ -1,0 +1,25 @@
+{
+  "id": "lupinus-nootkatensis-georgeson",
+  "author": "Pat Holloway",
+  "source": "Georgeson Botanical Garden",
+  "at": "Georgeson Botanical Garden",
+  "year": 2014,
+  "url": "https://www.uaf.edu/afes/places/gbg/research/files/pdfs/2014.-Holloway-Note.56.lupine-ocr.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Lupinus nootkatensis",
+  "on": [
+    "lupinus-nootkatensis"
+  ],
+  "from": "Fairbanks, Alaska",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun for the most vigorous growth; leggy in partial shade",
+    "mix": "silt loam or sandy, well-drained soil",
+    "flowering": "June, for about three weeks; usually from the second year after planting",
+    "sowing": "nick, file or sand the hard seed coat; untreated seed outdoors germinates in small numbers over several years",
+    "wrong": "a large share of seedlings can suddenly wilt and die of damping off",
+    "tips": "mature plants do not transplant well from the wild"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "gardenia-jasminoides-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/gardenia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Gardenia jasminoides",
+  "on": [
+    "gardenia-jasminoides"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Light to partial shade, preferably morning sun, afternoon shade",
+    "water": "Weekly in summer drought; drip prevents leaf spots",
+    "temperature": "Most older cultivars hardy to USDA zone 8; severe Upstate winters can kill it to the ground, often regrowing",
+    "mix": "Acid (pH below 6.0), moist, well-drained; add organic matter",
+    "feeding": "Lightly in spring after frost; 6 weeks later for extra flowers or faster growth of young shrubs, never in fall",
+    "wrong": "Buds may drop from low humidity, overwatering, under-watering, insufficient light or high temperatures",
+    "tips": "Plant in fall; prune after summer flowering"
+  }
+}

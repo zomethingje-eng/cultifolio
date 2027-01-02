@@ -1,0 +1,26 @@
+{
+  "id": "spinacia-oleracea-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/spinach-spinacia-oleracea/",
+  "licence": null,
+  "rank": "species",
+  "about": "Spinacia oleracea",
+  "on": [
+    "spinacia-oleracea"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Cold hardy annual; will tolerate partial shade",
+    "water": "Uniformly moist, without splashing the leaves; mulch can help",
+    "temperature": "Cool season, ideal 50 to 60 degrees F; late September sowings go dormant for winter, mulch helps in colder areas",
+    "mix": "Fertile, moist, well-drained, rich in organic matter",
+    "feeding": "Heavy feeder: before planting and at midseason",
+    "sowing": "1/2 inch deep, 1 to 4 inches apart, about 4 weeks before average last frost; mid-August for fall",
+    "wrong": "Bolts in warmth and long days, encouraged by dry, infertile soil; a weak competitor with weeds"
+  }
+}

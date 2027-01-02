@@ -1,0 +1,29 @@
+{
+  "id": "achillea-millefolium-clemson",
+  "author": "Sarah A. White and Terasa Lott",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2016,
+  "url": "https://hgic.clemson.edu/factsheet/rain-garden-plants-achillea-millefolium-yarrow/",
+  "licence": null,
+  "covers": "grown in a rain garden",
+  "rank": "species",
+  "about": "Achillea millefolium",
+  "on": [
+    "achillea-millefolium"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "Some people are allergic to the foliage or sap: wear gloves, long sleeves and pants to handle it",
+    "light": "Full sun; leggier in part shade",
+    "water": "Extremely drought resistant once established; flooding only short or intermittent",
+    "temperature": "Best in cooler climates; often melts out in hotter summers, USDA zones 7b to 9",
+    "mix": "Well-drained; lives longer and flowers more in dry, nutrient-poor soil",
+    "sowing": "Divide every two to three years",
+    "wrong": "Can be weedy, spreading beyond the garden: sterile cultivars limit the invasive potential; root rot where wet",
+    "tips": "12 to 18 inches apart; deadhead in mid-summer, for longer color in many cultivars"
+  }
+}

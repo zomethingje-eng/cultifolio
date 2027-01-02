@@ -1,0 +1,26 @@
+{
+  "id": "miscanthus-sinensis-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/miscanthus-sinensis/",
+  "licence": null,
+  "rank": "species",
+  "about": "Miscanthus sinensis",
+  "on": [
+    "miscanthus-sinensis"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun; can withstand part shade, not shade",
+    "water": "In dry summer periods, to prolong flowering; can tolerate drought once established",
+    "mix": "Rich, well-draining soil; can tolerate poor soil once established, but not very salty soil",
+    "feeding": "In spring, as new growth begins: a balanced fertiliser such as blood and bone",
+    "sowing": "Divide every two to three years, in autumn",
+    "wrong": "Gets quite tall, so some staking may be required",
+    "tips": "Plant 75 cm to 1 m apart; can be cut back in autumn or left for winter birds"
+  }
+}

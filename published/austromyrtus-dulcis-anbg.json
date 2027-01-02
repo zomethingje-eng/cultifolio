@@ -1,0 +1,26 @@
+{
+  "id": "austromyrtus-dulcis-anbg",
+  "author": "Ron Jackson",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1982,
+  "url": "https://www.anbg.gov.au/gnp/gnp12/austromyrtus-dulcis.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Austromyrtus dulcis",
+  "on": [
+    "austromyrtus-dulcis"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "dense, spreading shrub in full sun; a more open ground cover in shadier areas",
+    "water": "needs an assured moisture level",
+    "winter": "some overhead tree shelter in areas of severe frosts",
+    "mix": "excellent in sandy coastal situations, not directly exposed to salt winds",
+    "flowering": "in Canberra, summer to mid-autumn",
+    "sowing": "fresh cleaned seed germinates in 3-4 weeks, no scarifying necessary; cuttings also easy",
+    "tips": "pruning only necessary for a particular shape, such as a low hedge"
+  }
+}

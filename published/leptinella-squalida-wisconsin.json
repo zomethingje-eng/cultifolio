@@ -1,0 +1,26 @@
+{
+  "id": "leptinella-squalida-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/brass-buttons-leptinella-squalida/",
+  "licence": null,
+  "rank": "species",
+  "about": "Leptinella squalida",
+  "on": [
+    "leptinella-squalida"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun in cooler climates; part shade in hotter ones",
+    "water": "Regular, especially on light soils; not drought tolerant",
+    "winter": "Hardy in zones 5a to 10a; dies back when exposed, keeps its leaves under snow",
+    "mix": "Prefers acidic loam rich in organic matter, adapts to many others; not compacted soil",
+    "feeding": "Annually, except in very fertile soils",
+    "sowing": "Divide in spring or early fall; new plants 9 to 12 inches apart",
+    "wrong": "Spreads vigorously and indefinitely by runners, more slowly in heavy clay"
+  }
+}

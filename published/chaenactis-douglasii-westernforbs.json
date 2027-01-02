@@ -1,0 +1,26 @@
+{
+  "id": "chaenactis-douglasii-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2018,
+  "url": "https://westernforbs.org/species/douglas-dustymaiden-chaenactis-douglasii/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Chaenactis douglasii",
+  "on": [
+    "chaenactis-douglasii"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers full sun",
+    "temperature": "USDA zones 6 to 9",
+    "mix": "sandy or other well-drained soils of low fertility",
+    "flowering": "seed fields: in the first year",
+    "sowing": "typically needs long cold stratification, then warmth; seed fields: late fall, in lightly packed soil",
+    "tips": "suitable for rock gardens and dry borders"
+  }
+}

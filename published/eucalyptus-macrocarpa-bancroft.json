@@ -1,0 +1,24 @@
+{
+  "id": "eucalyptus-macrocarpa-bancroft",
+  "author": "Brian Kemble",
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2022,
+  "url": "https://www.ruthbancroftgarden.org/plants/eucalyptus-macrocarpa/",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus macrocarpa",
+  "on": [
+    "eucalyptus-macrocarpa"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sun",
+    "water": "does best in climates with dry summers; needs little water at that time of year",
+    "temperature": "not injured by brief dips below freezing in winter; a hard freeze can kill it",
+    "mix": "does best with good drainage",
+    "tips": "can be pruned back if stems sprawl too much; or cut to the lignotuber, to keep it more bushy and compact"
+  }
+}

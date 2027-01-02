@@ -1,0 +1,31 @@
+{
+  "id": "pinus-clemson",
+  "author": "Marjan Kluepfel and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/pine/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Pinus",
+  "on": [
+    "pinus-palustris",
+    "pinus-taeda",
+    "pinus-elliottii",
+    "pinus-glabra",
+    "pinus-strobus",
+    "pinus-virginiana",
+    "pinus-mugo",
+    "pinus-thunbergii"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Mulch around old and new trees, to reduce water stress",
+    "mix": "Generally well-drained, fertile; a few species adapt to less",
+    "feeding": "Slow-release for newly planted trees: young roots are sensitive to overfertilizing",
+    "wrong": "Fusiform rust (not serious on P. palustris) weakens the trunk, a risk in windstorms; bark beetles usually invade weakened or drought-stressed trees",
+    "tips": "Move with plenty of soil, often difficult for large species, but P. taeda, P. strobus, P. thunbergii and P. mugo easy; pruning usually unnecessary"
+  }
+}

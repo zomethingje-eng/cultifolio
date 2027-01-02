@@ -1,0 +1,26 @@
+{
+  "id": "darwinia-fascicularis-anbg",
+  "author": "Stuart Donaldson",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1981,
+  "url": "https://www.anbg.gov.au/gnp/gnp11/darwinia-fascicularis.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Darwinia fascicularis",
+  "on": [
+    "darwinia-fascicularis"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun to heavy shade",
+    "winter": "frost hardy",
+    "mix": "good drainage required; in an exposed site, mulch beneficial for a cool root run",
+    "feeding": "general fertiliser in late winter and autumn improves flowering",
+    "sowing": "cuttings in early summer; seed found difficult to germinate",
+    "wrong": "losses from lack of good drainage; occasional webbing moth caterpillars",
+    "tips": "useful in the rockery"
+  }
+}

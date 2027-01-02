@@ -1,0 +1,25 @@
+{
+  "id": "leschenaultia-biloba-anbg",
+  "author": "Ron Jackson",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1981,
+  "url": "https://www.anbg.gov.au/gnp/gnp11/lechenaultia-biloba.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Lechenaultia biloba",
+  "on": [
+    "leschenaultia-biloba"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "minimal watering",
+    "winter": "frost tolerant",
+    "mix": "sandy and perfectly drained, best in rockeries, built-up beds or pots",
+    "sowing": "cuttings at any time of year, most success in late spring and summer; semi-hardened, 6 to 10 cm",
+    "wrong": "short-lived, most probably three to four years; in heavier sites will generally not last a season",
+    "tips": "can be left to straggle over rocks; a light pruning after flowering may keep it more compact"
+  }
+}

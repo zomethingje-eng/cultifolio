@@ -1,0 +1,24 @@
+{
+  "id": "hibiscus-mutabilis-clemson",
+  "author": "Karen Russ",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2024,
+  "url": "https://hgic.clemson.edu/factsheet/hibiscus/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hibiscus mutabilis",
+  "on": [
+    "hibiscus-mutabilis"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to partial shade",
+    "winter": "USDA zones 7 to 9; dies back in most of South Carolina, but may leaf out on old stems on the warmer coast",
+    "mix": "Prefers loamy, well-drained; tolerant of many soils",
+    "sowing": "Cuttings almost any time, likely most successful in spring",
+    "tips": "Can be pruned hard to rejuvenate if leggy, except in the Piedmont"
+  }
+}

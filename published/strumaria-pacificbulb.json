@@ -1,0 +1,42 @@
+{
+  "id": "strumaria-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Strumaria",
+  "licence": null,
+  "rank": "genus",
+  "about": "Strumaria",
+  "on": [
+    "strumaria-aestivalis",
+    "strumaria-barbarae",
+    "strumaria-chaplinii",
+    "strumaria-discifera",
+    "strumaria-gemmata",
+    "strumaria-hardyana",
+    "strumaria-karooica",
+    "strumaria-karoopoortensis",
+    "strumaria-leipoldtii",
+    "strumaria-merxmuelleriana",
+    "strumaria-picta",
+    "strumaria-prolifera",
+    "strumaria-pubescens",
+    "strumaria-pygmaea",
+    "strumaria-salteri",
+    "strumaria-spiralis",
+    "strumaria-tenella",
+    "strumaria-truncata",
+    "strumaria-villosa",
+    "strumaria-watermeyeri"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sun",
+    "water": "most grow in winter and rest in summer; in pots, probably like a little summer moisture, so the roots do not dry out",
+    "mix": "well-drained, sandy; good in pots",
+    "sowing": "seed germinates as soon as it is shed; fairly quick from seed beside larger South African relatives",
+    "wrong": "leaves of S. barbarae rot very easily if too moist; those of S. prolifera can in northern California's excess rain"
+  }
+}

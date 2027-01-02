@@ -1,0 +1,25 @@
+{
+  "id": "salvia-argentea-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/silver-sage-salvia-argentea/",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia argentea",
+  "on": [
+    "salvia-argentea"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to partial shade; in the Midwest, full sun",
+    "winter": "Hardy in zones 5a to 8b; leave old leaves on until spring, they help shield the crown from excess moisture",
+    "mix": "Fertile; in the Midwest very well-drained, especially in winter",
+    "sowing": "Seed indoors in early spring, out after frost; or rooted side shoots from older plants in spring",
+    "wrong": "Flowering weakens the plant, so for best foliage remove spikes while small; slugs can devastate leaves in damp conditions",
+    "tips": "Two to three feet apart; typically biennial in humid climates"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "aechmea-bromeliadhouston",
+  "author": "David Whipkey",
+  "source": "Bromeliad Society/Houston",
+  "at": "the Bromeliad Society/Houston",
+  "year": null,
+  "url": "https://bromeliadsocietyhouston.org/common-genera/aechmea/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Aechmea",
+  "on": [
+    "aechmea-fasciata",
+    "aechmea-chantinii",
+    "aechmea-calyculata",
+    "aechmea-fulgens",
+    "aechmea-gamosepala",
+    "aechmea-lueddemanniana",
+    "aechmea-mexicana",
+    "aechmea-nudicaulis",
+    "aechmea-orlandiana",
+    "aechmea-recurvata",
+    "aechmea-tocantina",
+    "aechmea-conifera"
+  ],
+  "for": "the Houston area, Texas",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Moderate to bright; some in almost full sun",
+    "water": "Cup always full; medium moderately dry before soaking, drier in winter",
+    "temperature": "A. fasciata, gamosepala, nudicaulis and recurvata survived several years in zone 8b with minimal protection; some others extremely cold-sensitive",
+    "mix": "Half small bark chips, half peat-based soilless mix; most can be mounted",
+    "feeding": "In pots, may have quarter-strength liquid; less, if any, in winter",
+    "sowing": "Pups at about one-third to half mature size",
+    "wrong": "Scale can develop if crowded, with little air circulation; most species have sharp leaf spines"
+  }
+}

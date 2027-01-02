@@ -1,0 +1,27 @@
+{
+  "id": "eriobotrya-japonica-clemson",
+  "author": "Vicky Bertagnolli",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2026,
+  "url": "https://hgic.clemson.edu/factsheet/loquat-eriobotrya-japonica-care-cultivation-growing-guide/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Eriobotrya japonica",
+  "on": [
+    "eriobotrya-japonica"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to part shade",
+    "water": "In drought, with 2 to 3 inches of mulch, against leaf scorch",
+    "temperature": "USDA zones 8b to 10; trees hardy to 12 degrees F, flowers and fruit can be killed at 27",
+    "mix": "Well-drained; tolerates a variety of soils",
+    "sowing": "Seed straight from ripe fruit, often six to eight years to flower; cuttings are difficult",
+    "wrong": "Fire blight: cut 12 to 18 inches below infected tissue, avoid excessive nitrogen",
+    "tips": "Where cold damages it, prune only once new shoots emerge; a second cultivar improves fruiting"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "leptospermum-rotundifolium-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1972,
+  "url": "https://www.anbg.gov.au/gnp/gnp2/leptospermum-rotundifolium.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Leptospermum rotundifolium",
+  "on": [
+    "leptospermum-rotundifolium"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "withstands periods of water shortage; well watered, grows rapidly and flowers at an early age",
+    "winter": "withstands frost",
+    "mix": "any soil",
+    "sowing": "seed or cuttings; seed will not necessarily come true to colour",
+    "wrong": "in a hot, dry season flowers last only about three weeks",
+    "tips": "kept trimmed, stays in good condition for years; can be 1.5 m tall, 3 m across five years after planting"
+  }
+}

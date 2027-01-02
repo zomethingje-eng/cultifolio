@@ -1,0 +1,27 @@
+{
+  "id": "zieria-obcordata-anbg",
+  "author": "Ruth Palsson",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2015,
+  "url": "https://www.anbg.gov.au/gnp/interns-2015/zieria-obcordata.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Zieria obcordata",
+  "on": [
+    "zieria-obcordata"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun to part shade",
+    "water": "once established, can tolerate periods of dryness; appreciates watering in long dry spells",
+    "winter": "can tolerate light frosts once established",
+    "mix": "very well drained; long term, more successful in containers",
+    "feeding": "only a very light application of slow release fertiliser, in autumn",
+    "sowing": "seed soaked overnight, just below the surface; new but firm cuttings, 50:50 perlite and coarse river sand, preferably with heat and humidity control",
+    "wrong": "susceptible to root rot; in 2015, propagation material not available to the general public"
+  }
+}

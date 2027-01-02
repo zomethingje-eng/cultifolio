@@ -1,0 +1,26 @@
+{
+  "id": "megathyrsus-maximus-tropicalforages",
+  "author": null,
+  "source": "Tropical Forages",
+  "at": "Tropical Forages",
+  "year": 2020,
+  "url": "https://tropicalforages.info/text/entities/megathyrsus_maximus.htm",
+  "licence": null,
+  "rank": "species",
+  "about": "Megathyrsus maximus",
+  "on": [
+    "megathyrsus-maximus"
+  ],
+  "for": "growing as forage or ground cover in the tropics and subtropics, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "suspected of photosensitisation in sheep, 'Petrie' of big head in horses; said to cause fatal colic if eaten too wet or in excess",
+    "water": "generally does not tolerate dry periods longer than 4 or 5 months; tolerates short floods of moving water",
+    "temperature": "tall and medium varieties not recommended for the subtropics or high altitude tropics",
+    "mix": "most soils if well-drained, moist and fertile; generally intolerant of waterlogging or salinity",
+    "sowing": "seed no more than 1 cm deep, then rolled; also rooted tillers",
+    "wrong": "listed as a weed in many countries, and a major weed in sugar-cane fields",
+    "tips": "frequent low cutting harms it; cut tall and medium varieties above about 30 cm"
+  }
+}

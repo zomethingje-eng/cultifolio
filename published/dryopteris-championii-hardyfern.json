@@ -1,0 +1,23 @@
+{
+  "id": "dryopteris-championii-hardyfern",
+  "author": null,
+  "source": "Hardy Fern Foundation",
+  "at": "the Hardy Fern Foundation",
+  "year": null,
+  "url": "https://hardyferns.org/ferns/dryopteris-championii/",
+  "licence": null,
+  "rank": "species",
+  "about": "Dryopteris championii",
+  "on": [
+    "dryopteris-championii"
+  ],
+  "from": "Federal Way, Washington",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "happiest in dappled shade",
+    "water": "happiest in evenly moist soils",
+    "temperature": "hardy in USDA zones 5-9",
+    "tips": "new fronds appear late"
+  }
+}

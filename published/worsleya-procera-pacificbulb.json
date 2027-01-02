@@ -1,0 +1,23 @@
+{
+  "id": "worsleya-procera-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Worsleya",
+  "licence": null,
+  "rank": "species",
+  "about": "Worsleya procera",
+  "on": [
+    "worsleya-procera"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "bright light, not necessarily full sun; morning sun suits it best",
+    "water": "rain water only; grows all year, with no dormancy",
+    "mix": "growers succeed with different mixes, depending on place; pumice is one of the best in the US",
+    "sowing": "floated, or under a thin layer of mix, at 18 to 24°C; up in about 3 to 10 weeks",
+    "wrong": "very exacting in mix, temperature, sun and water; seedlings from selfing do not live very long"
+  }
+}

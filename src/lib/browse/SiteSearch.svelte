@@ -197,7 +197,7 @@
     if (placed || noPlace) return [...mine, ...b, { id: `${id}-all`, group: 'all', label: placed ? 'Every place this names, on a page' : `Search for “${typed}”`, href: resultsHref(typed) }, ...(noPlace ? [{ id: `${id}-regions`, group: 'all' as const, label: 'Browse plants by place', href: '/region' }] : [])];
     const ahead = !lead.length && Array.isArray(species) && speciesFirst(answeredFor ?? typed, browse, species) ? sp.splice(0) : [];
     if (gone) none.unshift({ id: `${id}-now`, group: 'all' as const, ...gone });
-    return [...mine, ...lead, ...ahead, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : (none.length && !gone) || (!sp.length && browse[0]?.href === '/houseplants') ? `Search for “${typed}”` : `Every species matching “${typed}”${pics ? ', with photographs' : ''}`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }, ...none];
+    return [...mine, ...lead, ...ahead, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : (none.length && !gone) || (!sp.length && browse[0]?.href.startsWith('/region?where=')) ? `Search for “${typed}”` : `Every species matching “${typed}”${pics ? ', with photographs' : ''}`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }, ...none];
   });
   /** A genus every plant found has only an older name in (round 442): Enter opens the list, as no one of them was asked for. */
   const oldGenus = $derived(answeredFor !== null && !browse.length && Array.isArray(species) && !!olderGenusOf(answeredFor, species.slice(0, 6)));

@@ -1,0 +1,28 @@
+{
+  "id": "acis-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Acis",
+  "licence": null,
+  "rank": "genus",
+  "about": "Acis",
+  "on": [
+    "acis-autumnalis",
+    "acis-fabrei",
+    "acis-longifolia",
+    "acis-nicaeensis",
+    "acis-rosea",
+    "acis-tingitana",
+    "acis-trichophylla",
+    "acis-valentina"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "tolerate a dry summer, and some moisture while dormant",
+    "mix": "grow well in plunge beds",
+    "sowing": "easy from seed, taking 3 to 4 years to flower; most also increase vegetatively"
+  }
+}

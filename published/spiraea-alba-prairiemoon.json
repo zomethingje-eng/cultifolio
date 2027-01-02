@@ -1,0 +1,24 @@
+{
+  "id": "spiraea-alba-prairiemoon",
+  "author": null,
+  "source": "Prairie Moon Nursery",
+  "at": "Prairie Moon Nursery",
+  "year": null,
+  "url": "https://www.prairiemoon.com/spiraea-alba-meadowsweet",
+  "licence": null,
+  "rank": "species",
+  "about": "Spiraea alba",
+  "on": [
+    "spiraea-alba"
+  ],
+  "from": "Winona, Minnesota",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full or partial sun",
+    "water": "wet to medium-wet soil",
+    "temperature": "USDA zones 3 to 7",
+    "sowing": "after 60 days of cold, moist stratification, surface-sow, with no cover or just a dusting of soil",
+    "tips": "1 to 3 feet apart"
+  }
+}

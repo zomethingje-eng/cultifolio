@@ -1,0 +1,27 @@
+{
+  "id": "vigna-unguiculata-clemson",
+  "author": "Powell Smith and Debbie Shaughnessy",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2023,
+  "url": "https://hgic.clemson.edu/factsheet/southern-peas/",
+  "licence": null,
+  "covers": "Southern peas: black-eyed, field, crowder and cream peas",
+  "rank": "species",
+  "about": "Vigna unguiculata",
+  "on": [
+    "vigna-unguiculata"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "Irrigation is normally not necessary",
+    "temperature": "Soil at least 60 degrees F, for the best germination",
+    "mix": "Most soils, better if fertile, not heavy or wet; pH 5.8 to 6.3",
+    "feeding": "Sparingly; high fertility makes excess vine, poor seed yields",
+    "sowing": "¾ to 1½ inches deep, four to six seeds a foot, older vining kinds one to two",
+    "wrong": "Cool soil brings pests and diseases; root-knot nematodes can damage non-resistant varieties",
+    "tips": "Where none have grown before, inoculate with the proper Rhizobium; no cultivation once in bloom"
+  }
+}

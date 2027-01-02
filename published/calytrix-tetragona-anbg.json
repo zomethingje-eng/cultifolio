@@ -1,0 +1,25 @@
+{
+  "id": "calytrix-tetragona-anbg",
+  "author": null,
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1972,
+  "url": "https://www.anbg.gov.au/gnp/gnp2/calytrix-tetragona.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Calytrix tetragona",
+  "on": [
+    "calytrix-tetragona"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sun or light shade",
+    "water": "needed, with regular light pruning, for a bushy plant without bare wood",
+    "mix": "well-drained, lime-free soil",
+    "flowering": "October [Australia]; cool, moist conditions extend it into December",
+    "sowing": "small cuttings of half-ripe tip growth",
+    "wrong": "many died in a severe outbreak of root rot in the Canberra garden, worsened by periodically soggy soil"
+  }
+}

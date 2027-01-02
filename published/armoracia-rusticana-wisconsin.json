@@ -1,0 +1,26 @@
+{
+  "id": "armoracia-rusticana-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": null,
+  "url": "https://hort.extension.wisc.edu/articles/horseradish-armoracia-rusticana/",
+  "licence": null,
+  "rank": "species",
+  "about": "Armoracia rusticana",
+  "on": [
+    "armoracia-rusticana"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "Best in full sun, will tolerate partial shade",
+    "winter": "Hardy in zones 2-9",
+    "mix": "Prefers deep, moist; lighter soils best for annual digging",
+    "sowing": "Root segments, 8-12 inches, vertical or slanted, top at or just below soil level; fall or spring",
+    "wrong": "Can become invasive if not maintained; may be difficult to eradicate once established, the smallest piece of root can regrow",
+    "tips": "A large plastic tub without its bottom, buried around it, may help contain it; or a large, deep container"
+  }
+}

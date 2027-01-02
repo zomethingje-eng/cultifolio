@@ -1,0 +1,24 @@
+{
+  "id": "magnolia-grandiflora-clemson",
+  "author": "Debbie Shaughnessy and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2020,
+  "url": "https://hgic.clemson.edu/factsheet/magnolia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Magnolia grandiflora",
+  "on": [
+    "magnolia-grandiflora"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun if soil is moist or irrigated; otherwise partial shade",
+    "water": "Tolerates occasional wet conditions; some cultivars tolerate moderate drought with enough root space",
+    "mix": "Rich, porous, acidic (pH 5.5 to 6.5), well-drained",
+    "wrong": "Requires a lot of space, for large properties; circling roots tend to girdle it, so cut them",
+    "tips": "Leave lower limbs to hide fallen leaves; shape early in life, after flowering, as big cuts may not heal well"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "bulbine-latifolia-bancroft",
+  "author": "Brian Kemble",
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2023,
+  "url": "https://www.ruthbancroftgarden.org/plants/bulbine-latifolia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Bulbine latifolia",
+  "on": [
+    "bulbine-latifolia"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sun or light shade; does not do as well in deep shade",
+    "water": "does not mind winter rainfall; ideal for drought-tolerant landscaping",
+    "winter": "at the Ruth Bancroft Garden, grown beneath a tree for frost protection; the eaves of a house can do the same",
+    "temperature": "easily takes freezing or a little below; the mid-twenties degrees F (-5 degrees C) or below can do damage",
+    "mix": "wants good drainage"
+  }
+}

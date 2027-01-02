@@ -1,0 +1,24 @@
+{
+  "id": "eucalyptus-saligna-anbg",
+  "author": "Isabel Zeil-Rolfe",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2016,
+  "url": "https://www.anbg.gov.au/gnp/trainees-2016/eucalyptus-saligna.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Eucalyptus saligna",
+  "on": [
+    "eucalyptus-saligna"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "moderately drought tolerant",
+    "winter": "moderately frost tolerant",
+    "sowing": "seeds easily germinated and grown; select pots that help prevent root-curl",
+    "wrong": "sheds limbs, so should not be planted where it will overhang dwellings; can be affected by various diseases and pests"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "asarum-clemson",
+  "author": "George M. Dickert",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/wild-ginger/",
+  "licence": null,
+  "covers": "wild gingers, with A. arifolium, A. shuttleworthii and A. splendens, which the page calls Hexastylis",
+  "part": true,
+  "rank": "genus",
+  "about": "Asarum",
+  "on": [
+    "asarum-canadense",
+    "asarum-arifolium",
+    "asarum-shuttleworthii",
+    "asarum-caudatum",
+    "asarum-europaeum",
+    "asarum-splendens",
+    "asarum-maximum",
+    "asarum-delavayi"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full to partial shade; will burn in full sun",
+    "temperature": "Zones: A. canadense 3-7, A. europaeum 4-7, A. arifolium 4-8, A. shuttleworthii 5-8, A. splendens 6 to 8",
+    "mix": "Humus-rich, acidic, moist, well-drained",
+    "sowing": "Divide the rhizome in early spring; seed takes two years to germinate",
+    "wrong": "Slugs and snails in early spring: clear mulch and leaf litter nearby, pick off by hand",
+    "tips": "Slow to moderate growth, but can spread quickly in highly favorable conditions; A. europaeum is best in South Carolina's mountains and Piedmont"
+  }
+}

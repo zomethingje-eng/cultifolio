@@ -1,0 +1,28 @@
+{
+  "id": "pleione-calendar-oscov",
+  "author": "Max Akam",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2002,
+  "url": "https://oscov.asn.au/articles/pleione-culture-a-monthly-calendar-by-max-akam/",
+  "licence": null,
+  "covers": "Spring-flowering pleiones",
+  "part": true,
+  "rank": "genus",
+  "about": "Pleione",
+  "on": [
+    "pleione-formosana"
+  ],
+  "for": "Melbourne, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Cool, under 70% shade cloth",
+    "water": "Only at night: light misting from bud, heavy by November [Australia]; stop once leaves fall",
+    "winter": "Dormant: shelter from severe frost and hail; cold down to 3 degrees C seems to help flowering",
+    "mix": "6 parts pine bark, 2 chopped Sphagnum, 2 oak leaves, 1 gravel or Perlite; pots 100-125 mm deep",
+    "feeding": "Weak liquid manure, from after flowering",
+    "wrong": "New roots watered while warm die, and the new growth follows",
+    "tips": "Outdoors, lift after leaf fall and discard old bulbs, which can rot"
+  }
+}

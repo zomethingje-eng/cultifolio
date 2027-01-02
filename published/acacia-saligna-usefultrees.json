@@ -1,0 +1,24 @@
+{
+  "id": "acacia-saligna-usefultrees",
+  "author": "L.P. Mbuya, H.P. Msanga, C.K. Ruffo, Ann Birnie & Bo Tengnäs",
+  "source": "World Agroforestry",
+  "at": "World Agroforestry",
+  "year": 1994,
+  "url": "https://apps.worldagroforestry.org/usefultrees/pdflib/Acacia_saligna_TZA.pdf",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia saligna",
+  "on": [
+    "acacia-saligna"
+  ],
+  "for": "growing in Tanzania, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "will tolerate moderate shading",
+    "water": "grows well with 250-1,000 mm of rain a year",
+    "temperature": "grows well in lowlands, below 500 m altitude",
+    "mix": "a wide range of soils, tolerating saline, alkaline and even infertile acid ones",
+    "sowing": "grows well from seed, put in hot water, left to cool and soaked for 24 hours; root suckers",
+    "tips": "suitable for steep, eroded coastal sites, where loose, dry soil stops other species establishing; can be coppiced"
+  }
+}

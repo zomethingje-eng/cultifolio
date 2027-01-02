@@ -1,0 +1,27 @@
+{
+  "id": "telopea-speciosissima-anbg",
+  "author": "Jen Taylor",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2011,
+  "url": "https://www.anbg.gov.au/gnp/interns-2011/telopea-speciosissima.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Telopea speciosissima",
+  "on": [
+    "telopea-speciosissima"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers partial shade; will not thrive in heavy shade or direct sunlight",
+    "water": "regular; roots should never dry out, nor remain too wet",
+    "mix": "good drainage",
+    "feeding": "slow release, low-phosphorus, after flowering, beneficial",
+    "sowing": "easiest from fresh seed, germinating in 2-3 weeks, flowering in about five years; cuttings may take only two years to flower",
+    "wrong": "not proven easy under normal garden conditions; sun exposure can brown the showy bracts",
+    "tips": "once established, prune heavily straight after flowering, about 3/4 of the plant; plant out at about 15 cm"
+  }
+}

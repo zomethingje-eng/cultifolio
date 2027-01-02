@@ -1,0 +1,25 @@
+{
+  "id": "symphyotrichum-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": null,
+  "url": "https://hort.extension.wisc.edu/articles/asters/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Symphyotrichum",
+  "on": [
+    "symphyotrichum-novae-angliae",
+    "symphyotrichum-novi-belgii"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun or part shade",
+    "mix": "Moist, well-drained",
+    "sowing": "Divide clumps every two or three years in spring",
+    "wrong": "Powdery mildew, minimized by wide spacing; tall kinds flop unless staked in late summer",
+    "tips": "Best planted in spring; cut dead stems to the ground in late winter"
+  }
+}

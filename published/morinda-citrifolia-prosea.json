@@ -1,0 +1,22 @@
+{
+  "id": "morinda-citrifolia-prosea",
+  "author": "J.J. Groenendijk",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1413",
+  "licence": null,
+  "note": "Volume 3, Dye and tannin-producing plants.",
+  "rank": "species",
+  "about": "Morinda citrifolia",
+  "on": [
+    "morinda-citrifolia"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "flowering": "starts in the third year, then continues throughout the year",
+    "sowing": "seed in nursery beds, up in 3-9 weeks",
+    "tips": "transplant about 1.2 m apart in well-tilled soil; weed at least twice, starting about 1 month after transplanting"
+  }
+}

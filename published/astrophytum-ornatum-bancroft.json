@@ -1,0 +1,24 @@
+{
+  "id": "astrophytum-ornatum-bancroft",
+  "author": "Brian Kemble",
+  "source": "Ruth Bancroft Garden & Nursery",
+  "at": "the Ruth Bancroft Garden",
+  "year": 2025,
+  "url": "https://www.ruthbancroftgarden.org/plants/astrophytum-ornatum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Astrophytum ornatum",
+  "on": [
+    "astrophytum-ornatum"
+  ],
+  "from": "Walnut Creek, California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "can take full, half-day or lightly filtered sun; not excessive shade",
+    "water": "in Mediterranean climates, must have occasional water in summer and early autumn; in a pot, every week or two during its growing season",
+    "winter": "can tolerate winter rainfall if the drainage is excellent",
+    "temperature": "can endure the mid-20's degrees F (-4 degrees C) overnight in winter; not extended freezes",
+    "tips": "can be grown in a pot, in a greenhouse or a sunny window"
+  }
+}

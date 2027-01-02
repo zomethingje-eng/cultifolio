@@ -1,0 +1,30 @@
+{
+  "id": "echinacea-clemson",
+  "author": "Millie Davenport",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2025,
+  "url": "https://hgic.clemson.edu/factsheet/echinacea/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Echinacea",
+  "on": [
+    "echinacea-purpurea",
+    "echinacea-angustifolia",
+    "echinacea-laevigata",
+    "echinacea-pallida",
+    "echinacea-paradoxa"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to part shade",
+    "water": "Prefers evenly moist, E. angustifolia dry, not overhead; drought tolerant once established",
+    "winter": "USDA zones 3 to 9, by species; E. angustifolia, E. paradoxa may not overwinter reliably in South Carolina",
+    "mix": "Well-drained; never wet for E. angustifolia or E. paradoxa",
+    "feeding": "Not heavy: late March or early April, before new leaves",
+    "sowing": "Seed lightly covered, 65 to 70 degrees F; can be divided every 3 to 4 years",
+    "tips": "Best planted in fall, spaced for airflow; poor salt tolerance, not for the coast"
+  }
+}

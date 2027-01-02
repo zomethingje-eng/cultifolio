@@ -1,0 +1,26 @@
+{
+  "id": "dendrobium-lindleyi-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/dendrobium-lindleyi/",
+  "licence": null,
+  "rank": "species",
+  "about": "Dendrobium lindleyi",
+  "on": [
+    "dendrobium-lindleyi"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Indoors, bright year-round, or will not bloom",
+    "water": "Plenty in the growing season; none from November unless pseudobulbs shrivel extensively, then sparingly, until flower buds appear",
+    "temperature": "Nights of 50 to 60 degrees F from November; will not flower if above 60 from about December to February",
+    "mix": "Mounted on bark or cork where humidity stays sufficient year-round; otherwise a small pot",
+    "feeding": "Regularly in the growing season, none in winter rest",
+    "sowing": "Divide when clumps outgrow their container, 5 to 9 pseudobulbs each",
+    "wrong": "Spider mites can sometimes infest"
+  }
+}

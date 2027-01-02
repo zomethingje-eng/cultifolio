@@ -1,0 +1,25 @@
+{
+  "id": "melaleuca-elliptica-anbg",
+  "author": "Stuart Donaldson",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1990,
+  "url": "https://www.anbg.gov.au/gnp/gnp10/melaleuca-elliptica.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Melaleuca elliptica",
+  "on": [
+    "melaleuca-elliptica"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "open sunny aspect best; shaded or crowded, a poor, straggly bush",
+    "winter": "in a frosty area, leaves develop a purplish tint",
+    "mix": "best fairly to well drained; adaptable to poorly drained areas, but avoid very wet ones",
+    "sowing": "best from seed in spring; cuttings in late summer also successful",
+    "wrong": "no pests or diseases reported in the Canberra garden by 1990",
+    "tips": "judicious pruning displays flowers that dense foliage may hide; a good screen against salt spray in dry coastal areas"
+  }
+}

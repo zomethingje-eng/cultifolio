@@ -1,0 +1,30 @@
+{
+  "id": "sarcochilus-melbourne-oscov",
+  "author": "Ted Elgood",
+  "source": "Orchid Societies Council of Victoria",
+  "at": "the Orchid Societies Council of Victoria",
+  "year": 2002,
+  "url": "https://oscov.asn.au/articles/growing-sarcochilus-orchids-in-the-melbourne-area-by-ted-elgood/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Sarcochilus",
+  "on": [
+    "sarcochilus-hartmannii",
+    "sarcochilus-fitzgeraldii",
+    "sarcochilus-ceciliae",
+    "sarcochilus-falcatus",
+    "rhinerrhiza-divitiflora",
+    "plectorrhiza-tridentata"
+  ],
+  "for": "the Melbourne area, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "S. ceciliae bright, S. hartmannii dappled; S. falcatus, S. fitzgeraldii, Rhinerrhiza and Plectorrhiza low, hung below benches",
+    "water": "Moist, never wet: three or four times a week in summer, fortnightly or less in winter",
+    "winter": "Under fibreglass, with no shade cloth early May to early October [Australia]",
+    "mix": "S. hartmannii, S. fitzgeraldii, S. ceciliae: bark and pebbles, 50:50; species that grow on trees: tree-fern or cork oak",
+    "feeding": "Regular; flush pots every fifth watering against salts",
+    "tips": "Repot in autumn and the cooler months; mist under benches in summer"
+  }
+}

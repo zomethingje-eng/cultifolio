@@ -1,0 +1,30 @@
+{
+  "id": "galanthus-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/snowdrops-galanthus-spp/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Galanthus",
+  "on": [
+    "galanthus-nivalis",
+    "galanthus-elwesii",
+    "galanthus-plicatus",
+    "galanthus-reginae-olgae",
+    "galanthus-woronowii"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun in spring, while in leaf",
+    "water": "When possible, let the soil dry out in summer",
+    "winter": "Most hardy to zone 5; G. nivalis to zone 3, G. elwesii reliably only to 4 or 5",
+    "mix": "Well-drained, good organic matter",
+    "feeding": "Early spring, or after blooming",
+    "sowing": "Dig and divide right after flowering, still green, replanting at once; seed about 4 years to bloom",
+    "tips": "Plant early fall, nights 40 to 50 degrees F, 3 inches deep and apart; let foliage die back naturally"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "pinguicula-cold-temperate-icps",
+  "author": null,
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": null,
+  "url": "https://www.carnivorousplants.org/grow/guides/temperatePinguicula",
+  "licence": null,
+  "covers": "cold temperate Pinguicula",
+  "part": true,
+  "rank": "genus",
+  "about": "Pinguicula",
+  "on": [
+    "pinguicula-vulgaris",
+    "pinguicula-macroceras",
+    "pinguicula-grandiflora"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "winter": "Needs cold winter temperatures to survive",
+    "mix": "Two parts peat, one part each silica sand, perlite and vermiculite; most prefer acid soils",
+    "sowing": "Seed needs -10 to 5 degrees C for 8 to 12 weeks, outside from early autumn or refrigerated; soil always very damp",
+    "tips": "Separate crowded seedlings after their first winter; seed pots in a bright sunny place in spring"
+  }
+}

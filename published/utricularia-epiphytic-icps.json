@@ -1,0 +1,32 @@
+{
+  "id": "utricularia-epiphytic-icps",
+  "author": "John Brittnacher",
+  "source": "International Carnivorous Plant Society",
+  "at": "the International Carnivorous Plant Society",
+  "year": 2017,
+  "url": "https://www.carnivorousplants.org/grow/guides/epiphyticUtricularia",
+  "licence": null,
+  "covers": "epiphytic Utricularia",
+  "part": true,
+  "rank": "genus",
+  "about": "Utricularia",
+  "on": [
+    "utricularia-alpina",
+    "utricularia-jamesoniana",
+    "utricularia-reniformis",
+    "utricularia-endresii",
+    "utricularia-quelchii"
+  ],
+  "from": "the United States",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "A bright window sill if the house is very humid; best in cool, humid basements and greenhouses",
+    "water": "Pure water; some grow best in net pots with frequent overhead watering",
+    "mix": "Very light, well drained: one part each long-fibered Sphagnum, perlite and pumice; or live Sphagnum",
+    "feeding": "Very small amounts in the water",
+    "sowing": "Easy from stem cuttings, quicker with a small tuber; seed on the surface, kept wet",
+    "wrong": "Spread into adjacent pots if too close",
+    "tips": "U. alpina is among the easiest; many may have a dormant period"
+  }
+}

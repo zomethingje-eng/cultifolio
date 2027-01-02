@@ -1,0 +1,26 @@
+{
+  "id": "shawia-paniculata-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/olearia-paniculata/",
+  "licence": null,
+  "rank": "species",
+  "about": "Olearia paniculata",
+  "on": [
+    "shawia-paniculata"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun to partial shade",
+    "water": "Young plants: thoroughly in dry periods, over the first two or three years",
+    "temperature": "Will tolerate moderate frosts",
+    "mix": "Very well-draining soil; generally best in slightly raised beds",
+    "feeding": "A general purpose fertiliser in early spring, as new growth begins",
+    "wrong": "Will not tolerate wet soils; tall plants and those in windy positions need staking until established",
+    "tips": "As a hedge, trim regularly for bushy growth; as a small tree, pruning is not normally required"
+  }
+}

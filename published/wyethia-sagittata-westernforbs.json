@@ -1,0 +1,26 @@
+{
+  "id": "wyethia-sagittata-westernforbs",
+  "author": "Corey Gucker and Nancy Shaw",
+  "source": "Western Forbs",
+  "at": "Western Forbs",
+  "year": 2018,
+  "url": "https://westernforbs.org/species/arrowleaf-balsamroot-balsamorhiza-sagittata/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Balsamorhiza sagittata",
+  "on": [
+    "wyethia-sagittata"
+  ],
+  "for": "restoration and seed growing in the western United States",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "plants do not tolerate overwatering; seed fields: avoid prolonged saturation",
+    "mix": "grows well in rocky sites with wet winters and dry summers; west of the Cascades, dry, gravelly soil with good drainage",
+    "feeding": "seed fields: fertilizers not recommended",
+    "flowering": "can take 3 to 6 years to reach reproductive maturity",
+    "sowing": "seed needs a long, moist chill; seed fields: fall, generally 0.5 to 1 inch deep, protected from seed eaters",
+    "wrong": "careful handling needed for the taproot; bareroot or dug plants reportedly seldom establish"
+  }
+}

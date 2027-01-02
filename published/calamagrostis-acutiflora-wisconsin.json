@@ -1,0 +1,26 @@
+{
+  "id": "calamagrostis-acutiflora-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2025,
+  "url": "https://hort.extension.wisc.edu/articles/feather-reed-grass-calamagrostis-x-acutiflora-karl-foerster/",
+  "licence": null,
+  "rank": "species",
+  "about": "Calamagrostis × acutiflora",
+  "on": [
+    "calamagrostis-acutiflora"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to partial shade; may flop if grown in shade",
+    "water": "Prefers moist soil; relatively drought tolerant once established",
+    "winter": "Hardy in zones 3-9",
+    "mix": "Well-drained, fertile; does well in heavier clay",
+    "feeding": "May be required for maximum height in infertile soils",
+    "sowing": "Division in fall or spring; smaller clumps need a second season for full flowering",
+    "tips": "Cut back to about 6 inches in late winter or very early spring, before new growth"
+  }
+}

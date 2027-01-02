@@ -1,0 +1,22 @@
+{
+  "id": "eucrosia-mirabilis-pacificbulb",
+  "author": null,
+  "source": "Pacific Bulb Society",
+  "at": "the Pacific Bulb Society",
+  "year": null,
+  "url": "https://www.pacificbulbsociety.org/pbswiki/index.php/Eucrosia",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucrosia mirabilis",
+  "on": [
+    "eucrosia-mirabilis"
+  ],
+  "for": "bulb growers around the world",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "very good to almost full sun",
+    "water": "well during summer growth; stop once the leaves start turning yellow, dormant for the winter",
+    "temperature": "must stay above 50 degrees F",
+    "mix": "well drained"
+  }
+}

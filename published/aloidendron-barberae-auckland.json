@@ -1,0 +1,26 @@
+{
+  "id": "aloidendron-barberae-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/aloe-barberae/",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe barberae",
+  "on": [
+    "aloidendron-barberae"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "temperature": "Protect from frosts when young",
+    "mix": "Well-draining soil; with very poor drainage, add coarse grit or pumice or raise the bed",
+    "feeding": "Avoid fertilisers, as it does not respond well to them",
+    "flowering": "June and July [New Zealand]",
+    "wrong": "Leaves occasionally attacked by aphids or scale",
+    "tips": "Plant after autumn rains; mulch with crushed stone rather than bark"
+  }
+}

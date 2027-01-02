@@ -1,0 +1,27 @@
+{
+  "id": "chelone-wisconsin",
+  "author": "Susan Mahr",
+  "source": "University of Wisconsin Extension",
+  "at": "the University of Wisconsin Extension",
+  "year": 2026,
+  "url": "https://hort.extension.wisc.edu/articles/turtlehead-chelone-spp/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Chelone",
+  "on": [
+    "chelone-glabra",
+    "chelone-obliqua",
+    "chelone-lyonii"
+  ],
+  "for": "Wisconsin",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun in the Midwest; tolerates some shade, where plants grow taller",
+    "water": "Moist to wet; most species tolerate drier soil once established",
+    "winter": "C. glabra and C. lyonii hardy in zones 3a to 8b, C. obliqua 5a to 9b",
+    "mix": "Fertile",
+    "sowing": "Surface sow, after 2 to 3 months cold and moist, or outdoors in fall; vegetative cultivars by division in spring",
+    "tips": "Stems can be pinched early in the year for compact plants; staking rarely required"
+  }
+}

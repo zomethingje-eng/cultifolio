@@ -1,0 +1,24 @@
+{
+  "id": "melaleuca-crossota-anbg",
+  "author": "Effie Mullins",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1989,
+  "url": "https://www.anbg.gov.au/gnp/gnp14/regelia-ciliata.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Regelia ciliata",
+  "on": [
+    "melaleuca-crossota"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun or shade",
+    "water": "damp or dry conditions; keep well mulched",
+    "feeding": "complete fertiliser in spring and autumn",
+    "sowing": "tip cuttings in March or April [Australia] root within six weeks, can flower the following year; seed germinates readily, years to flower",
+    "tips": "light pruning now and then, for shape and bushiness"
+  }
+}

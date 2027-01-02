@@ -1,0 +1,25 @@
+{
+  "id": "lomandra-filiformis-anbg",
+  "author": "Val Cheater",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2009,
+  "url": "https://www.anbg.gov.au/gnp/interns-2009/lomandra-filiformis.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Lomandra filiformis",
+  "on": [
+    "lomandra-filiformis"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun or part shade",
+    "water": "very little to none once established; exceptionally drought hardy",
+    "winter": "tolerant to frost",
+    "sowing": "seed, soaked in warm water 24 hours, sown directly after collection, can take 4 to 12 weeks or longer to emerge; division",
+    "wrong": "low germination rate; slow growing",
+    "tips": "may require occasional pruning of tattered ends; for mass planting, borders, small gardens or containers"
+  }
+}

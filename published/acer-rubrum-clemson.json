@@ -1,0 +1,25 @@
+{
+  "id": "acer-rubrum-clemson",
+  "author": "Debbie Shaughnessy and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2013,
+  "url": "https://hgic.clemson.edu/factsheet/maple/",
+  "licence": null,
+  "rank": "species",
+  "about": "Acer rubrum",
+  "on": [
+    "acer-rubrum"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Partial shade or full sun",
+    "water": "Best in wet areas, tolerates occasional moderate drought; street plantings need irrigation unless the soil is wet",
+    "mix": "Moist, slightly acidic, fertile; nutrient deficiency may occur above pH 7.0",
+    "feeding": "Established plants in spring",
+    "wrong": "Shallow roots: not where turf is wanted beneath; somewhat brittle wood, subject to storm damage",
+    "tips": "Prune as early as possible for clearance beneath the canopy; keep a single trunk, removing branches that grow at sharp, upright angles"
+  }
+}

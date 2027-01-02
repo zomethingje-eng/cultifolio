@@ -1,0 +1,24 @@
+{
+  "id": "solanum-laciniatum-anbg",
+  "author": "Stuart Donaldson",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 1983,
+  "url": "https://www.anbg.gov.au/gnp/gnp12/solanum-laciniatum.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Solanum laciniatum",
+  "on": [
+    "solanum-laciniatum"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "winter": "no frost damage apparent at the Gardens from 1969 to 1983",
+    "mix": "hardy in most soils and conditions, but not in salt spray",
+    "sowing": "seed, with no pre-treatment, or cuttings from spring to autumn",
+    "wrong": "relatively short-lived: in good conditions, 5-6 years; with age tends to split at the base, letting in wood rot",
+    "tips": "corrective pruning from an early age could largely prevent splitting; ideal as a quick screen while slower shrubs establish"
+  }
+}

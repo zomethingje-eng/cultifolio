@@ -1,0 +1,25 @@
+{
+  "id": "pseudopanax-lessonii-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/pseudopanax-lessonii/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pseudopanax lessonii",
+  "on": [
+    "pseudopanax-lessonii"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun to partial shade",
+    "water": "Young plants: thoroughly in dry periods, over the first two or three years",
+    "temperature": "Do not plant in areas that get heavy frosts",
+    "mix": "Well-draining soil; on clay soils, add extra topsoil and raise the bed",
+    "feeding": "A general purpose fertiliser in early spring, as new growth begins",
+    "tips": "Plant after autumn rains, generally into slightly raised beds; suited to coastal conditions"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "myrmecodia-beccarii-anbg",
+  "author": "Cornelia Garbe",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2004,
+  "url": "https://www.anbg.gov.au/gnp/interns-2004/myrmecodia-beccarii.html",
+  "licence": null,
+  "rank": "species",
+  "about": "Myrmecodia beccarii",
+  "on": [
+    "myrmecodia-beccarii"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "potted, about every second or third day, drying between but not too much; mounted on slabs, daily",
+    "winter": "less water in cooler weather, or leaves get brown, corky patches",
+    "temperature": "high: low 20s at night to low 30s by day, degrees [C]",
+    "mix": "coarse; in the Canberra garden in 2004, weathered red gum chips, scoria, sand and coco-peat",
+    "feeding": "half-strength liquid orchid fertiliser: weekly in summer, fortnightly in autumn and spring, about monthly in winter",
+    "sowing": "very easy from seed, kept moist",
+    "wrong": "new resins, in unweathered chips, will poison plants"
+  }
+}

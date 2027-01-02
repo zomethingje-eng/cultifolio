@@ -1,0 +1,25 @@
+{
+  "id": "sweet-potato-clemson",
+  "author": "Susan James and Robert F. Polomski",
+  "source": "Clemson University Extension",
+  "at": "Clemson University Extension",
+  "year": 2022,
+  "url": "https://hgic.clemson.edu/factsheet/sweet-potato/",
+  "licence": null,
+  "rank": "species",
+  "about": "Ipomoea batatas",
+  "on": [
+    "ipomoea-batatas"
+  ],
+  "for": "South Carolina",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "At least 1 inch weekly, rain counted, in the morning; vital at establishment and root development",
+    "temperature": "Plant when soil is above 65 degrees F",
+    "mix": "Well-drained, loamy to sandy, in ridges; not in sandy soil in the central part of the state",
+    "sowing": "Slips: sprouts from last year's root, rooted in water about 10 days",
+    "wrong": "Cracking may follow water after a long dry period; heavy clay may give misshapen roots",
+    "tips": "Coast April 15 to June 15, Piedmont May 1 to June 15; 8 to 12 inches apart"
+  }
+}

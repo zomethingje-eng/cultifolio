@@ -1,0 +1,25 @@
+{
+  "id": "rubus-rolfei-auckland",
+  "author": null,
+  "source": "Auckland Botanic Gardens",
+  "at": "Auckland Botanic Gardens",
+  "year": null,
+  "url": "https://www.aucklandbotanicgardens.co.nz/plants-for-auckland/plants/rubus-pentalobus/",
+  "licence": null,
+  "rank": "species",
+  "about": "Rubus pentalobus",
+  "on": [
+    "rubus-rolfei"
+  ],
+  "for": "Auckland, New Zealand",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "At its best in full sun; will tolerate part shade",
+    "water": "Will tolerate dry soil, or soil that fluctuates from dry to wet",
+    "mix": "Well-drained soil; will also tolerate clay or sandy soil",
+    "feeding": "To encourage fruiting, no feeding but potash",
+    "wrong": "Fruiting rarely occurs",
+    "tips": "Best where the roots can be restricted and the growth has plenty of room; prune only to restrict growth"
+  }
+}

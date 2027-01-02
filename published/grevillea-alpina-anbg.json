@@ -1,0 +1,27 @@
+{
+  "id": "grevillea-alpina-anbg",
+  "author": "Tara Hopley",
+  "source": "Australian National Botanic Gardens",
+  "at": "the Australian National Botanic Gardens",
+  "year": 2004,
+  "url": "https://www.anbg.gov.au/gnp/interns-2004/grevillea-alpina.html",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Grevillea alpina",
+  "on": [
+    "grevillea-alpina"
+  ],
+  "from": "Canberra, Australia",
+  "hemisphere": "south",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "sensitive to excess, so less in summer; soils with better drainage can have more",
+    "temperature": "best in areas with a dry summer; dislikes humidity",
+    "feeding": "none, in pots or in the garden",
+    "flowering": "July through to May [Australia], if conditions are favourable",
+    "sowing": "preferably fresh seed, soaked 24 hours in room temperature water; semi-hard cuttings slow, 6-8 weeks to strike",
+    "wrong": "basal rot can occur in a propagating mixture that is not well drained",
+    "tips": "regular pruning maintains a nice shape; plants from seed need less"
+  }
+}
