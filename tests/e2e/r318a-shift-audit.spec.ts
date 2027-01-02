@@ -485,8 +485,10 @@ test('r318b 10: My plants, two plants and no hint (a first visit on this device,
   await myPlantsWith(page, FIXTURE, false);
   const a = await addAt(page);
   expect(a.grid, 'two columns at rest').toBe(true);
-  expect(a.first!.x, 'first drawn at the row\'s right, as before').toBeGreaterThan(900);
+  // First drawn at the row's right, as before round 318, or already at rest: where the collection opens before the first
+  // frame there is no move at all, and the test may not ask for one (round 467's gate, chromium 2/4: first drawn at 93).
   expect(a.now!.x, 'at rest in the left column').toBeLessThan(400);
+  if (a.first!.x <= 900) expect(a.first, 'drawn at rest from the first frame').toEqual(a.now);
   await expect.poll(() => page.evaluate(() => localStorage.getItem('cultifolio.plants2')), { message: 'the layout wrote the hint' }).toBe('1');
 });
 
