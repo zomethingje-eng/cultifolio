@@ -1,0 +1,25 @@
+{
+  "id": "boehmeria-nivea-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Boehmeria+nivea+(L.)+Gaudich.",
+  "licence": null,
+  "rank": "species",
+  "about": "Boehmeria nivea",
+  "on": [
+    "boehmeria-nivea"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "tolerates partial shade",
+    "water": "at least 100-140 mm of rain a month to grow properly; extremely sensitive to waterlogging",
+    "temperature": "frost may destroy the rhizomes, unless mulched with leaves or compost",
+    "mix": "for best fibre, rich, well-drained sandy loams, pH 5.5-6.5; poorer soils possible with heavy manuring",
+    "feeding": "manure or fertilizer, especially nitrogen, for satisfactory yields; return leaves to the soil",
+    "sowing": "usually rhizome cuttings 15-30 cm long, from plants at least 3 years old, 5-7.5 cm deep, soon after cutting",
+    "wrong": "in Asia, white fungus disease most serious; root-knot nematodes"
+  }
+}

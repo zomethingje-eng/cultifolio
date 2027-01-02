@@ -1,0 +1,27 @@
+{
+  "id": "paspalum-notatum-prosea",
+  "author": "B.B. Baki, I.B. Ipor & C.P. Chen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1910",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Paspalum notatum",
+  "on": [
+    "paspalum-notatum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "very tolerant of shade",
+    "water": "prefers 800-2000 mm of rain a year; good drought tolerance",
+    "winter": "frost kills top growth; established plants can tolerate down to -10 degrees C",
+    "temperature": "optimum highs 25-30 degrees C, mean 20; not ideally adapted to lowland tropics",
+    "mix": "best on sandy or light-textured soils, but can grow on a wide range",
+    "sowing": "rhizome or stolon pieces 15-25 cm apart; seed under 1 cm deep in a prepared bed, rolled",
+    "wrong": "aggressive, spreading by seed too; sometimes regarded as a 'weed' when it invades pastures"
+  }
+}

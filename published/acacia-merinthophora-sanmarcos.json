@@ -1,0 +1,23 @@
+{
+  "id": "acacia-merinthophora-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2842",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia merinthophora",
+  "on": [
+    "acacia-merinthophora"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "A sunny position",
+    "water": "tolerates extended dry periods once established; well-drained soil",
+    "temperature": "hardy to 25 to 30 degrees F, possibly lower once established",
+    "tips": "can be pruned to make it denser; a specimen or light screen"
+  }
+}

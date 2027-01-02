@@ -1,0 +1,25 @@
+{
+  "id": "cedrela-odorata-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cedrela+odorata+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Cedrela odorata",
+  "on": [
+    "cedrela-odorata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "wood dust may irritate the respiratory organs and skin",
+    "light": "light demander; seedlings need no shade where moisture is adequate, as shade increases the risk of damping-off",
+    "water": "tolerates some drought once well established",
+    "mix": "best planted in fertile, well-drained soil, with the good aeration its roots require",
+    "sowing": "seed, lightly covered, up in 14-28 days; also air layering and cuttings",
+    "wrong": "shoot-boring moths, severe in plantations; planting mixed with other trees recommended",
+    "tips": "plant out at 30-40 cm tall, usually (3-)4-6 m apart; weed during the first year"
+  }
+}

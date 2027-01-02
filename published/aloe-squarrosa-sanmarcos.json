@@ -1,0 +1,22 @@
+{
+  "id": "aloe-squarrosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4931",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe squarrosa",
+  "on": [
+    "aloe-squarrosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full coastal to part sun",
+    "water": "only occasional; well-draining soil",
+    "temperature": "protect from winter temperatures below 32 degrees F; the nursery always wintered it in a greenhouse"
+  }
+}

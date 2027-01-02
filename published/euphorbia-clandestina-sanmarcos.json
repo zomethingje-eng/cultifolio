@@ -1,0 +1,24 @@
+{
+  "id": "euphorbia-clandestina-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3698",
+  "licence": null,
+  "rank": "species",
+  "about": "Euphorbia clandestina",
+  "on": [
+    "euphorbia-clandestina"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun best, to light shade",
+    "water": "little to occasional; most any soil",
+    "temperature": "hardy to 25 degrees F, short spells to at least 20",
+    "tips": "older plants need support, or let them topple and run a bit; young seedlings transplant easily"
+  }
+}

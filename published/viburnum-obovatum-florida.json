@@ -1,0 +1,25 @@
+{
+  "id": "viburnum-obovatum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/walters-viburnum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Viburnum obovatum",
+  "on": [
+    "viburnum-obovatum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun to partial shade",
+    "water": "particularly drought tolerant",
+    "temperature": "evergreen in USDA zones 7-10",
+    "mix": "tolerates a variety of soil types, but not salt",
+    "wrong": "pests not usually serious; leafspot: remove infected leaves to help control its spread",
+    "tips": "remove root suckers yearly to avoid a thicket; for a strong structure, may need regular pruning"
+  }
+}

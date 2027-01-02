@@ -1,0 +1,23 @@
+{
+  "id": "metasequoia-glyptostroboides-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/11093/metasequoia-glyptostroboides/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Metasequoia glyptostroboides",
+  "on": [
+    "metasequoia-glyptostroboides"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "temperature": "H7: hardy in the severest European continental climates",
+    "mix": "humus-rich, moist but well-drained soil; will tolerate dry and chalky soils, with slower growth",
+    "sowing": "seed, hardwood or semi-ripe cuttings"
+  }
+}

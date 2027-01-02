@@ -1,0 +1,23 @@
+{
+  "id": "escallonia-bifida-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2195",
+  "licence": null,
+  "rank": "species",
+  "about": "Escallonia bifida",
+  "on": [
+    "escallonia-bifida"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers full sun",
+    "water": "moderate",
+    "temperature": "marginally frost hardy, to about 15 degrees F",
+    "tips": "valuable for seaside planting"
+  }
+}

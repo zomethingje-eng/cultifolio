@@ -1,0 +1,27 @@
+{
+  "id": "nephelium-lappaceum-prosea",
+  "author": "P.C. van Welzen & E.W.M. Verheij",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1528",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Nephelium lappaceum",
+  "on": [
+    "nephelium-lappaceum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the fruit wall contains a toxic saponin, and cases of poisoning are known; the seed is bitter and narcotic",
+    "water": "rainfall usually above 2500 mm a year; water stress after flowering results in low fruit set",
+    "temperature": "thrives in humid tropical lowlands, up to 600 m",
+    "mix": "deep, well-drained, fertile sandy loam or clay loam; pH 4.5-6.5",
+    "flowering": "mainly in the dry season; trees bear after 5-6 years from seed, 2-4 when budded",
+    "sowing": "seed is short-lived, sown as soon as it is taken out and washed; commercial trees are budded",
+    "wrong": "dry wind browns leaf margins; leaves yellow at higher pH",
+    "tips": "generous organic mulch; several cultivars need pollinator trees"
+  }
+}

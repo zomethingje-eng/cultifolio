@@ -1,0 +1,23 @@
+{
+  "id": "magnolia-liliiflora-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/10704/magnolia-liliiflora/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Magnolia liliiflora",
+  "on": [
+    "magnolia-liliiflora"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or partial shade, with shelter from cold winds",
+    "mix": "moist but well-drained, neutral to acid soil",
+    "wrong": "late frosts may damage flowers",
+    "tips": "minimal pruning, only between midsummer and early autumn"
+  }
+}

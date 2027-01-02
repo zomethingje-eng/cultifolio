@@ -1,0 +1,32 @@
+{
+  "id": "adenia-williams-2018",
+  "author": "Bob Williams",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2018,
+  "url": "https://hscactus.org/resources/plants-of-the-month/adenia-2018/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Adenia",
+  "on": [
+    "adenia-glauca",
+    "adenia-aculeata",
+    "adenia-globosa",
+    "adenia-digitata",
+    "adenia-pechuelii",
+    "adenia-spinosa"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "many can poison, through sap, leaves or fruits; A. digitata's fruit has killed people, A. cissampeloides used as a fish poison: handle with care",
+    "light": "bright, indirect light, or under shade cloth; full sun will burn the base",
+    "water": "frequent in summer, only when the soil has dried; not constantly moist",
+    "winter": "quit watering once leaves fall, they can get by with none; cold, soggy soil kills them",
+    "temperature": "sheltered or brought in before 45 degrees F or below; not cold-hardy for this area [St. Louis]",
+    "mix": "fast-draining soil",
+    "sowing": "stem cuttings, with low odds of a caudex; seed, from male and female plants",
+    "tips": "once the leaves fall, the vines can be pruned back"
+  }
+}

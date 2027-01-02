@@ -1,0 +1,30 @@
+{
+  "id": "dianthus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/dianthus/",
+  "licence": null,
+  "covers": "the common garden kinds: pinks, sweet William and carnations",
+  "part": true,
+  "rank": "genus",
+  "about": "Dianthus",
+  "on": [
+    "dianthus-barbatus",
+    "dianthus-caryophyllus",
+    "dianthus-chinensis"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun to partial shade",
+    "water": "only when the soil dries out; will not tolerate wet conditions",
+    "temperature": "D. caryophyllus tends to be less hardy than other dianthus",
+    "mix": "prefers rich, well-drained soil",
+    "flowering": "through winter and spring in Florida, until temperatures rise, usually in May",
+    "wrong": "root rot caused by Phytophthora is common; some varieties are reported resistant",
+    "tips": "in most of Florida wait until October to plant; keep mulch off the stem, deadhead fading flowers"
+  }
+}

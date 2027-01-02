@@ -1,0 +1,24 @@
+{
+  "id": "agave-brittoniana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4501",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave brittoniana",
+  "on": [
+    "agave-brittoniana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full to part sun",
+    "water": "occasional",
+    "temperature": "a near frost-free place; hardiness not yet known, but suspected to be tender",
+    "tips": "little known of how it will grow in California gardens"
+  }
+}

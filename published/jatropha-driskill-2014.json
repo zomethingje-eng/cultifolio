@@ -1,0 +1,30 @@
+{
+  "id": "jatropha-driskill-2014",
+  "author": "Eric Driskill",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2014,
+  "url": "https://hscactus.org/resources/plants-of-the-month/jatropha-2014/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Jatropha",
+  "on": [
+    "jatropha-capensis",
+    "jatropha-cathartica",
+    "jatropha-cinerea",
+    "jatropha-cuneata",
+    "jatropha-gossypiifolia",
+    "jatropha-mcvaughii",
+    "jatropha-podagrica",
+    "jatropha-curcas"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "care should be taken: plants of this genus contain highly toxic compounds",
+    "winter": "care with watering",
+    "mix": "a porous soil",
+    "tips": "J. podagrica: pinched when young, then periodically, for a swollen base and branches; J. capensis, J. cuneata: pinched and pruned early and often"
+  }
+}

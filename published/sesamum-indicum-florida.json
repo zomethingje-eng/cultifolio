@@ -1,0 +1,23 @@
+{
+  "id": "sesamum-indicum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/sesame/",
+  "licence": null,
+  "rank": "species",
+  "about": "Sesamum indicum",
+  "on": [
+    "sesamum-indicum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best in full sun",
+    "water": "doesn't perform well when soils are too moist; seed needs sufficient moisture to germinate",
+    "sowing": "½ inch deep, when soil is above 68 degrees [F]; may take up to 5 months to produce seeds",
+    "wrong": "Florida's wet summers are the biggest challenge; the most drought-tolerant cultivars do poorest in its humid climate"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "sesbania-grandiflora-prosea",
+  "author": "J.H. Heering & R.C. Gutteridge",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1918",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Sesbania grandiflora",
+  "on": [
+    "sesbania-grandiflora"
+  ],
+  "for": "growing in tropical South-East Asia, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "caution in feeding the plant to monogastric animals; it has caused mortality in chickens",
+    "water": "best with 2000-4000 mm of rain a year, though grown on 800; tolerates long flooding",
+    "temperature": "lowland tropics only, up to 800 m; frost-sensitive, cannot tolerate long cool spells",
+    "mix": "a wide range, even poor, waterlogged or saline; some tolerance of acid soils, to pH 4.5",
+    "sowing": "direct seeding, usually prompt without treatment; occasionally raised in containers first",
+    "wrong": "not wind resistant; frequent, complete defoliation kills many",
+    "tips": "often 1-2 m apart along fence lines; once 3 m tall, can be cut back to above 1.5 m"
+  }
+}

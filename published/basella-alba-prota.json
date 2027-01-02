@@ -1,0 +1,25 @@
+{
+  "id": "basella-alba-prota",
+  "author": "M.O. Abukutsa-Onyango",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Basella+alba+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Basella alba",
+  "on": [
+    "basella-alba"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "partial shading recommended, for larger, more succulent leaves",
+    "water": "liberal until well established, then about 8 mm daily in dry periods; does not like stagnant water",
+    "temperature": "optimal 20-35 degrees C; does not tolerate frost",
+    "mix": "prefers humus-rich, well-drained soils, pH 5.5-7.0; intolerant of salinity",
+    "sowing": "seed, or occasionally cuttings of about 20 cm; plants from seed are more productive",
+    "wrong": "very susceptible to root-knot nematodes; water stress encourages early flowering",
+    "tips": "trellises for a long-term crop; straw mulch beneficial, especially early on and in dry periods"
+  }
+}

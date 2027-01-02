@@ -1,0 +1,25 @@
+{
+  "id": "gigantochloa-levis-prosea",
+  "author": "K.M. Wong",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2084",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Gigantochloa levis",
+  "on": [
+    "gigantochloa-levis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "new plants dry out very easily and need regular watering",
+    "mix": "reasonable on a wide range of sites, except too sandy or too dry",
+    "feeding": "compost and fertilizer recommended, to stimulate growth",
+    "sowing": "usually rhizome or culm cuttings; 50 cm culm pieces with a well-developed branching node, flat, 10 cm deep",
+    "wrong": "in Borneo, severe witches' broom seen in some very old clumps",
+    "tips": "weed until the canopy is established, and remove malformed or diseased culms; in plantations, 6-7 m x 7 m apart"
+  }
+}

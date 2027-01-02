@@ -1,0 +1,25 @@
+{
+  "id": "eucalyptus-grandis-prota",
+  "author": "Nyunaï Nyemb",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Eucalyptus+grandis+Hill+ex+Maiden",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus grandis",
+  "on": [
+    "eucalyptus-grandis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "grown where 700-4000 mm of rain falls a year, at most 7 dry months",
+    "temperature": "moderately tolerant to frost, but not severe frost; grown at yearly averages of 14-26 degrees C",
+    "mix": "best in deep, fertile, well-drained loam or clay-loam; also sand of sufficient depth",
+    "feeding": "fertilizer at planting often highly beneficial",
+    "sowing": "seed, no treatment needed, up in 7-14 days; planted out 20-30 cm tall",
+    "wrong": "highly susceptible to fire; young trees very susceptible to termites",
+    "tips": "weed often in the first years, until the canopy closes; no pruning needed"
+  }
+}

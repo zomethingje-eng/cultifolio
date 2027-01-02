@@ -1,0 +1,24 @@
+{
+  "id": "stokesia-laevis-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/stokes-aster/",
+  "licence": null,
+  "rank": "species",
+  "about": "Stokesia laevis",
+  "on": [
+    "stokesia-laevis"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "best in partially sunny locations",
+    "temperature": "best in zones 8 through 9A",
+    "mix": "well-drained, acidic soil",
+    "wrong": "generally considered deer resistant, but can occasionally be damaged by deer",
+    "tips": "mature clumps may need dividing; deadheading can encourage more flowering"
+  }
+}

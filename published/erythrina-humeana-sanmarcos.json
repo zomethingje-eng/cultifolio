@@ -1,0 +1,24 @@
+{
+  "id": "erythrina-humeana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=591",
+  "licence": null,
+  "rank": "species",
+  "about": "Erythrina humeana",
+  "on": [
+    "erythrina-humeana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "occasional deep watering",
+    "temperature": "hardy to about 25 degrees F; can resprout from the base if hard wood freezes",
+    "wrong": "at the nursery, foliage often infested with woolly whitefly, aphids and mealybug, then sooty mold"
+  }
+}

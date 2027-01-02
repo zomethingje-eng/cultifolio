@@ -1,0 +1,26 @@
+{
+  "id": "ipomoea-aquatica-prota",
+  "author": "G.J.H. Grubben",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Ipomoea+aquatica+Forssk.",
+  "licence": null,
+  "rank": "species",
+  "about": "Ipomoea aquatica",
+  "on": [
+    "ipomoea-aquatica"
+  ],
+  "for": "growing in tropical Africa, on land or in water, and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "best in full sunshine",
+    "water": "ample, daily, in upland growing; in wet growing, raised with the crop to 15-20 cm, young plants cannot withstand flooding",
+    "temperature": "high; growth too slow for a crop below 25 degrees C",
+    "mix": "fertile, high in organic matter preferred; optimum pH 5.3-6.0",
+    "feeding": "manure before sowing; responds well to nitrogen",
+    "sowing": "seed, may be soaked 12-24 hours; or cuttings, 3-5 cm deep in mud",
+    "wrong": "declared a noxious weed in the south-eastern United States (as of 2004); a swamp weed in all tropical, many subtropical lowlands"
+  }
+}

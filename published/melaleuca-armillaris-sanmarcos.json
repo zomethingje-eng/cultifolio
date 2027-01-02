@@ -1,0 +1,23 @@
+{
+  "id": "melaleuca-armillaris-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1043",
+  "licence": null,
+  "rank": "species",
+  "about": "Melaleuca armillaris",
+  "on": [
+    "melaleuca-armillaris"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "low water needs; drought tolerant",
+    "temperature": "tolerates moderate frost; new tip growth may be damaged below 20 degrees F",
+    "tips": "can handle harsh sea winds; useful as a fast-growing windbreak or screen"
+  }
+}

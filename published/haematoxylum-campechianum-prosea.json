@@ -1,0 +1,22 @@
+{
+  "id": "haematoxylum-campechianum-prosea",
+  "author": "C.J.P. Seegeler",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1406",
+  "licence": null,
+  "note": "Volume 3, Dye and tannin-producing plants.",
+  "rank": "species",
+  "about": "Haematoxylum campechianum",
+  "on": [
+    "haematoxylum-campechianum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "mix": "prefers light soils with some humus",
+    "sowing": "seed or cuttings",
+    "tips": "grows slowly, but cultivation is easy; may be grown in gardens as a hedge, and is often thorny"
+  }
+}

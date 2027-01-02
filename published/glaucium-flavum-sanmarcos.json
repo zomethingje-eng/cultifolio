@@ -1,0 +1,25 @@
+{
+  "id": "glaucium-flavum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3728",
+  "licence": null,
+  "rank": "species",
+  "about": "Glaucium flavum",
+  "on": [
+    "glaucium-flavum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "All parts, the roots above all, considered poisonous if ingested",
+    "light": "Full sun",
+    "water": "occasional to a little; rots in heavy clay in wet winters",
+    "temperature": "hardy below 0 degrees F",
+    "wrong": "declared noxious weed in Massachusetts, likely next in California (written after July 2024); can escape in seaside sand: not recommended near wildlands"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "pittosporum-crassifolium-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1284",
+  "licence": null,
+  "rank": "species",
+  "about": "Pittosporum crassifolium",
+  "on": [
+    "pittosporum-crassifolium"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun; looks best in part sun in inland gardens",
+    "water": "infrequent to regular; inland, looks best with regular watering",
+    "temperature": "winter hardiness 20 to 25 degrees F",
+    "tips": "an upright hedge along the coast; tolerates near-seaside conditions"
+  }
+}

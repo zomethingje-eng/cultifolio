@@ -1,0 +1,27 @@
+{
+  "id": "maesopsis-eminii-prosea",
+  "author": "H.G. Schabel & A. Latiff",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3027",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Maesopsis eminii",
+  "on": [
+    "maesopsis-eminii"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "very light-demanding",
+    "water": "prefers at least 1200-1300 mm of rain a year; tolerates up to 2 dry months, but not waterlogging",
+    "temperature": "in Java and Malaysia, more vigorous at 600-900 m than in the lowlands",
+    "mix": "best on deep, fertile soils; tolerates medium to light, neutral to very acid ones",
+    "sowing": "mostly fresh seed, cleaned, dried several days; may be soaked 1-2 days",
+    "wrong": "in Tanzania's Usambara mountains, rapidly invaded rain forest and became dominant; trees past 30-40 years often thrown by wind",
+    "tips": "in plantations, thin after the 5th year"
+  }
+}

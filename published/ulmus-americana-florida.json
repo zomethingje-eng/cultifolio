@@ -1,0 +1,26 @@
+{
+  "id": "ulmus-americana-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/florida-elm/",
+  "licence": null,
+  "covers": "var. floridana, the Florida elm",
+  "rank": "species",
+  "about": "Ulmus americana",
+  "on": [
+    "ulmus-americana"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "with pollen allergies, be aware: elms are reported to produce allergenic pollen",
+    "light": "full sun or light shade",
+    "water": "moderately tolerant of drought and salt spray",
+    "temperature": "zones 8 to 10a",
+    "wrong": "susceptible to breakage in storms, from narrow branch angles; copious seeds may be a problem on hard surfaces",
+    "tips": "prune young trees to a single dominant leader; best only in the dormant season, to help avoid spreading disease"
+  }
+}

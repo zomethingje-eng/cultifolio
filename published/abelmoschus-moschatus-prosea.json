@@ -1,0 +1,28 @@
+{
+  "id": "abelmoschus-moschatus-prosea",
+  "author": "Sri Hajati Widodo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=76",
+  "licence": null,
+  "note": "Volume 19, Essential-oil plants.",
+  "rank": "species",
+  "about": "Abelmoschus moschatus",
+  "on": [
+    "abelmoschus-moschatus"
+  ],
+  "for": "growing for seed in the humid tropics and subtropics, much of it as done in India, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "the plants, including the pods, have hairs that cause itching",
+    "water": "humid climate, but not heavy, continuous rain or waterlogging; dry weather preferred in flowering and fruiting",
+    "temperature": "optimum for growth about 20-28 degrees C; frost is not tolerated",
+    "mix": "fertile loamy or sandy-loamy soil; often poor on clay, sandy or saline soils",
+    "flowering": "short days promote early flowering",
+    "sowing": "seed, 1-2 cm deep, in a fine, compact bed; soaking overnight speeds germination",
+    "wrong": "occasionally a weed across the tropics and in warm temperate areas; Hibiscus mosaic virus",
+    "tips": "weed 2-3 times in early growth; later hoeing may damage the shallow roots"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "hippeastrum-iowa",
+  "author": "Aaron Steil and Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-amaryllis",
+  "licence": null,
+  "covers": "amaryllis forced indoors",
+  "part": true,
+  "rank": "genus",
+  "about": "Hippeastrum",
+  "on": [],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Both bulb and plant are poisonous",
+    "light": "Sunny window once growth appears; out of direct sun in bloom",
+    "water": "Barely moist, more once growth appears; after bloom, when the soil surface is nearly dry",
+    "temperature": "70 to 75 degrees F after potting; 65 to 70 in bloom",
+    "mix": "Well-drained; pot 1 to 2 inches wider than the bulb, its upper half exposed",
+    "feeding": "After bloom, half strength every 2 to 4 weeks",
+    "flowering": "To rebloom: 50 to 55 degrees F for at least 8 to 10 weeks",
+    "sowing": "Side bulbs, separated while dormant, late summer or fall"
+  }
+}

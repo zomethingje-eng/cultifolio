@@ -1,0 +1,27 @@
+{
+  "id": "crinum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/crinums/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Crinum",
+  "on": [
+    "crinum-americanum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "contain various toxic alkaloids and can cause poisoning if consumed",
+    "light": "partial shade for best results; will grow just about anywhere",
+    "water": "occasional once established; resistant to drought, some don't mind wet feet",
+    "winter": "may die back in especially cold winters, then return; cold damage more likely if newly planted",
+    "mix": "dry sandy soils or moist pond banks",
+    "sowing": "best divided in winter; offshoot bulbs may take a few years to reflower",
+    "wrong": "can have red blotch fungus, mosaic virus or spider mites; watch for lubber grasshoppers, hatching in spring",
+    "tips": "plant bulbs neck-deep; remove old flowers as they droop"
+  }
+}

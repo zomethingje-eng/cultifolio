@@ -1,0 +1,23 @@
+{
+  "id": "sedum-lucidum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4770",
+  "licence": null,
+  "rank": "species",
+  "about": "Sedum lucidum",
+  "on": [
+    "sedum-lucidum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Shade or full sun; leaves take on pink to red tints in full sun",
+    "water": "sparing to occasional; well-drained soil",
+    "temperature": "hardy to 20 degrees F",
+    "tips": "a small-scale ground cover, over rocks, or for a container or hanging basket"
+  }
+}

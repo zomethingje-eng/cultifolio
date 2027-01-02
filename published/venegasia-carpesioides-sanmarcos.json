@@ -1,0 +1,23 @@
+{
+  "id": "venegasia-carpesioides-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3914",
+  "licence": null,
+  "rank": "species",
+  "about": "Venegasia carpesioides",
+  "on": [
+    "venegasia-carpesioides"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun; often looks best in bright shade or morning sun, required inland",
+    "water": "relatively moist in spring, and summer for tidy foliage; drought tolerant, semi-deciduous",
+    "temperature": "reliably hardy to 25 degrees F; resprouts after drops to 20",
+    "mix": "moderately well-drained soil"
+  }
+}

@@ -5,8 +5,10 @@
  * 2. In the HTML the server sends; a plant with none has no such section and no row of it in the page's index.
  * 4. Round 463: the front page's four things a plant's page holds, the fourth a row from the day's plant's guide, and a card's
  *    warning first. On 7a13e882 both FAILED, three boxes and no such row.
+ * 5. Round 468: the closed guide's "Poisonous" line is in ink. On 909d3f9a FAILED, in the grey of the lines beside it. The order is r462a 5's.
  * 3. The published dataset's files, the index and the feed hold none of it.
  */
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { ready } from './helpers/smoke';
 
@@ -35,7 +37,13 @@ test('r462b 2: in the server\'s HTML, and not on a plant with none', async ({ re
   const html = await (await request.get('/species/welwitschia-mirabilis')).text();
   expect(html).toContain('id="s-published"');
   expect(html).toContain('Any growing advice here comes from growers and named sources, never generated.');
-  const none = await (await request.get('/species/copiapoa-cinerea')).text();
+  // Round 468: the plant with none is looked for, since each round gives more plants one (Copiapoa cinerea, named here before, got its own).
+  const guides = readdirSync('published').map((f) => JSON.parse(readFileSync(`published/${f}`, 'utf8')) as { on: string[]; rank: string; about: string });
+  const on = new Set(guides.flatMap((g) => g.on)), genera = new Set(guides.filter((g) => g.rank === 'genus').map((g) => g.about));
+  const index = (await (await request.get('/api/index')).json()) as { slug: string; name: string }[];
+  const plain = index.find((p) => !on.has(p.slug) && !genera.has(p.name.split(' ')[0]));
+  expect(plain, 'a plant of the test site with no guide, to it or to its genus').toBeTruthy();
+  const none = await (await request.get(`/species/${plain!.slug}`)).text();
   expect(none).toContain('id="s-cultivation"');
   expect(none).not.toContain('s-published');
 });
@@ -54,4 +62,19 @@ test('r462b 4: the front page shows a row from a guide, and a card its warning f
   await expect(page.locator('#front-guide-row')).toContainText("A published guide's rows are cut short from its own words.");
   await expect(page.locator('#front-how-h + .lead1')).toContainText('It also finds and shortens the facts in published guides');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('r462b 5: the line of a closed guide that warns of poison is in ink on the page, the others in the lighter grey (round 468; on 909d3f9a it was in the grey) @phone', async ({ page }) => {
+  // None of the test site's five plants has a guide that warns, so the line as html.ts writes it (r462a 5b) is put into one that does not.
+  await page.goto('/species/welwitschia-mirabilis'); await ready(page);
+  const shut = page.locator('details.sfold[data-fold="s-published"] details.gmore:not([open])').first();
+  const seen = await shut.locator('.glc').evaluate((box) => {
+    const plain = box.querySelector('.glb')!, line = document.createElement('span');
+    line.className = 'glb glp'; line.innerHTML = '<b>Poisonous</b> All parts are poisonous if eaten, and the sap may irritate the skin and eyes of anyone who cuts the plant';
+    box.insertBefore(line, box.firstChild);
+    const c = (e: Element) => getComputedStyle(e).color, ink = c(document.querySelector('.glw b')!);
+    return { line: c(line) === ink, word: c(line.querySelector('b')!) === ink, plain: c(plain) === ink, whole: line.scrollWidth <= line.clientWidth || getComputedStyle(line).display === 'inline' };
+  });
+  expect(seen).toEqual({ line: true, word: true, plain: false, whole: true });
+  await expect(shut.locator('.glp')).toBeVisible();
 });

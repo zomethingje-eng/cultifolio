@@ -1,0 +1,24 @@
+{
+  "id": "mandevilla-laxa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1038",
+  "licence": null,
+  "rank": "species",
+  "about": "Mandevilla laxa",
+  "on": [
+    "mandevilla-laxa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous: should not be used in cooking",
+    "light": "Full to part sun; blooms best in full sun",
+    "water": "occasional to regular; tolerates most soils",
+    "temperature": "root hardy to at least 12 degrees F",
+    "tips": "prune in late winter, before new growth; watch for aphids on flower buds"
+  }
+}

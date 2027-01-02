@@ -1,0 +1,26 @@
+{
+  "id": "citrullus-lanatus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/watermelon/",
+  "licence": null,
+  "rank": "species",
+  "about": "Citrullus lanatus",
+  "on": [
+    "citrullus-lanatus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun",
+    "water": "for the best taste, neither too much nor too little",
+    "temperature": "best with days of 70 to 85 degrees F; can handle up to 90",
+    "mix": "almost any, if well drained",
+    "sowing": "planting times: North Florida March and April, Central and South January through March, South also December",
+    "wrong": "gummy stem blight, a major disease: no cucurbits on the spot for two or three years before",
+    "tips": "spacing as the packet says, else 36 inches, rows 7 to 8 feet; care with transplants, as roots are sensitive"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "iris-foetidissima-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=858",
+  "licence": null,
+  "rank": "species",
+  "about": "Iris foetidissima",
+  "on": [
+    "iris-foetidissima"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun to light or moderate shade",
+    "water": "little to abundant; very drought tolerant in shade",
+    "temperature": "cold hardy to at least 15 degrees F; can recover from colder temperatures, with burnt foliage trimmed back"
+  }
+}

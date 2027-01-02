@@ -1,0 +1,24 @@
+{
+  "id": "aloe-maculata-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/soap-aloe/",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe maculata",
+  "on": [
+    "aloe-maculata"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or partial shade",
+    "water": "once established, highly drought tolerant",
+    "temperature": "can be grown throughout Florida",
+    "mix": "well-drained soil",
+    "wrong": "leaf edges have sharp spines: keep in mind when choosing where to plant; spreads by pups"
+  }
+}

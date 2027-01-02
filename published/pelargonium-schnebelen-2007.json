@@ -1,0 +1,27 @@
+{
+  "id": "pelargonium-schnebelen-2007",
+  "author": "Pam Schnebelen",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2007,
+  "url": "https://hscactus.org/resources/plants-of-the-month/pelargonium-2009/",
+  "licence": null,
+  "covers": "species with succulent stems or fat bases",
+  "part": true,
+  "rank": "genus",
+  "about": "Pelargonium",
+  "on": [
+    "pelargonium-bowkeri",
+    "pelargonium-crassicaule",
+    "pelargonium-gibbosum"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "winter-rainfall species: the writer begins as leaves flush out, around October; occasional and light in summer, when leafless",
+    "winter": "the writer waters every seven to 10 days, less and less in spring while the leaves fade",
+    "temperature": "winter-rainfall species like it hot in summer",
+    "tips": "treated as winter growers in the Midwest; P. bowkeri is a summer grower"
+  }
+}

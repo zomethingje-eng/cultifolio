@@ -1,0 +1,26 @@
+{
+  "id": "acacia-auriculiformis-prosea",
+  "author": "J.W. Turnbull & Kamis Awang",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2982",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Acacia auriculiformis",
+  "on": [
+    "acacia-auriculiformis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "does not tolerate shade; new seedlings 50% shade, then 70% full sunlight once established",
+    "water": "planted on as little as 650 to over 6000 mm of rain yearly; tolerates seasonal waterlogging and moderately dry seasons",
+    "temperature": "light frost is tolerated",
+    "mix": "exceptionally tolerant: infertile, acid, alkaline and saline soils",
+    "sowing": "mature seed in boiling water for 1-2 minutes, then soaked in cold water overnight; or juvenile cuttings",
+    "wrong": "branches break easily in strong winds",
+    "tips": "avoid local, often inbred seed, which gives poor tree form; 2-4 m apart, closer for firewood"
+  }
+}

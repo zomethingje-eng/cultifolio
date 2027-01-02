@@ -1,0 +1,23 @@
+{
+  "id": "araucaria-bidwillii-prosea",
+  "author": "E. Boer & P.C.M. Jansen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2000,
+  "url": "https://prosea.prota4u.org/view.aspx?id=787",
+  "licence": null,
+  "note": "Volume 18, Plants producing exudates.",
+  "rank": "species",
+  "about": "Araucaria bidwillii",
+  "on": [
+    "araucaria-bidwillii"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "in south-eastern Queensland, prefers places with about 1000 mm of rain a year",
+    "temperature": "in south-eastern Queensland, prefers 800-1000 m, with temperatures from below 0 up to 30 degrees C",
+    "mix": "prefers fertile soil, moist but well drained; grows on poorer ones when moisture is favourable",
+    "tips": "grows fast, without serious diseases or pests"
+  }
+}

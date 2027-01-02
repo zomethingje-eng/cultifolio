@@ -1,0 +1,23 @@
+{
+  "id": "echeveria-prolifica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3606",
+  "licence": null,
+  "rank": "species",
+  "about": "Echeveria prolifica",
+  "on": [
+    "echeveria-prolifica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun on the coast; some light shade inland",
+    "water": "occasional, spring into summer; well-drained soil",
+    "temperature": "hardy to 15-20 degrees F",
+    "wrong": "drops propagules everywhere when jarred: take care digging nearby or moving pots"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "vanilla-planifolia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/vanilla/",
+  "licence": null,
+  "rank": "species",
+  "about": "Vanilla planifolia",
+  "on": [
+    "vanilla-planifolia"
+  ],
+  "for": "South Florida, zones 10a to 11a",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "bright, mottled shade, with good air flow",
+    "water": "very little, once rooted",
+    "mix": "can go in the ground, or grow as an epiphyte",
+    "feeding": "very little, once rooted",
+    "flowering": "about two months, each flower one day; pollinated by hand for beans",
+    "sowing": "large cuttings, 24 to 36 inches, can flower in two to three years; smaller ones, likely three to four",
+    "tips": "plant at the base of a support, such as a tree or shaded trellis"
+  }
+}

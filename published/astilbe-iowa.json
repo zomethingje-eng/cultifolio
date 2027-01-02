@@ -1,0 +1,27 @@
+{
+  "id": "astilbe-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-astilbe-iowa",
+  "licence": null,
+  "covers": "garden astilbes, hundreds of them hybrids or selections",
+  "part": true,
+  "rank": "genus",
+  "about": "Astilbe",
+  "on": [
+    "astilbe-chinensis",
+    "astilbe-simplicifolia"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Part shade best; can do well in full shade, perhaps with fewer flowers, and tolerate full sun given abundant moisture",
+    "water": "Consistent moisture; leaves brown quickly in dry soil",
+    "mix": "Fertile, moist, humus-rich; does not tolerate waterlogged or heavy clay soils well",
+    "feeding": "Compost or organic matter around the base every year",
+    "sowing": "Divide large clumps in early spring as foliage emerges; vigorous plants can be divided every 4 to 6 years"
+  }
+}

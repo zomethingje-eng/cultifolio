@@ -1,0 +1,23 @@
+{
+  "id": "pleioblastus-viridistriatus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=226",
+  "licence": null,
+  "rank": "species",
+  "about": "Pleioblastus viridistriatus",
+  "on": [
+    "pleioblastus-viridistriatus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Partial shade",
+    "water": "regular to occasional; more vigorous with ample water",
+    "temperature": "hardy to 0 degrees F",
+    "tips": "running: contain if spreading will be a problem; looks best cut to the ground each winter, to highlight yellow new growth"
+  }
+}

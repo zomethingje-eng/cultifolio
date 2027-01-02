@@ -1,0 +1,23 @@
+{
+  "id": "echeveria-semivestita-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3289",
+  "licence": null,
+  "rank": "species",
+  "about": "Echeveria semivestita",
+  "on": [
+    "echeveria-semivestita"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to light shade; paler leaves in shade, more red in full sun",
+    "water": "occasional",
+    "temperature": "hardiness not yet known to the nursery",
+    "mix": "well-drained soil"
+  }
+}

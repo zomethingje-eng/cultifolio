@@ -1,0 +1,26 @@
+{
+  "id": "carica-papaya-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/papaya/",
+  "licence": null,
+  "rank": "species",
+  "about": "Carica papaya",
+  "on": [
+    "carica-papaya"
+  ],
+  "for": "Florida, best in zones 9B through 11",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "at least six hours of sun",
+    "water": "frequent and even, or it may drop leaves, flowers and fruit",
+    "temperature": "thrives at 70 to 90 degrees F, significant damage below 31; the cooler half of Florida needs significant cold protection",
+    "mix": "well-drained; tolerates sand, loam, rocky soils, with a mound where flooding is common",
+    "feeding": "frequent, small applications",
+    "sowing": "from seed, at least two plants near each other, for pollination",
+    "wrong": "papaya ringspot virus, common and deadly; if nematodes are a known problem, consider a container"
+  }
+}

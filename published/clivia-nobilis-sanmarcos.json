@@ -1,0 +1,22 @@
+{
+  "id": "clivia-nobilis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2061",
+  "licence": null,
+  "rank": "species",
+  "about": "Clivia nobilis",
+  "on": [
+    "clivia-nobilis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Best in bright shade or morning sun",
+    "water": "medium water needs; well-drained soil",
+    "tips": "listed by the nursery as suitable for seaside gardens"
+  }
+}

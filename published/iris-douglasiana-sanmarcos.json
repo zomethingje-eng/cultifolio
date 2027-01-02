@@ -1,0 +1,23 @@
+{
+  "id": "iris-douglasiana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=857",
+  "licence": null,
+  "rank": "species",
+  "about": "Iris douglasiana",
+  "on": [
+    "iris-douglasiana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade on the coast; light shade inland",
+    "water": "occasional",
+    "temperature": "cold hardy to below 15 degrees F",
+    "tips": "for a meadow, or as a groundcover"
+  }
+}

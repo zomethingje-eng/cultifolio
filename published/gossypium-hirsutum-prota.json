@@ -1,0 +1,27 @@
+{
+  "id": "gossypium-hirsutum-prota",
+  "author": "E.C. Ikitoo",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Gossypium+hirsutum+L.",
+  "licence": null,
+  "covers": "all four cultivated cottons; the soil, for this species alone",
+  "rank": "species",
+  "about": "Gossypium hirsutum",
+  "on": [
+    "gossypium-hirsutum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the oil and other plant parts contain gossypol, toxic to humans and animals, monogastric animals in particular; gossypol-free cultivars exist",
+    "light": "does not tolerate shade",
+    "water": "(450-)750-1200(-1500) mm of rain in the growing season, dry weather during ripening; drought tolerant",
+    "temperature": "25-30 degrees C on average for optimum growth; extremely frost-sensitive",
+    "mix": "medium to deep, light to heavy, well-drained soils, moderately fertile, pH (5-)6-7.5(-9.5)",
+    "sowing": "seed, direct in the field; no deeper than 4-5 cm in sand, 2-3 cm in clay",
+    "wrong": "bollworms; waterlogging, water stress or prolonged overcast weather worsens shedding of young bolls",
+    "tips": "seedlings compete poorly with weeds until 3 weeks old; usually in rotation, against pests and diseases"
+  }
+}

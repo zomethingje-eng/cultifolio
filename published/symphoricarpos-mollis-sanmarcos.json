@@ -1,0 +1,23 @@
+{
+  "id": "symphoricarpos-mollis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3519",
+  "licence": null,
+  "rank": "species",
+  "about": "Symphoricarpos mollis",
+  "on": [
+    "symphoricarpos-mollis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Cool coastal sun or shade",
+    "water": "little to occasional; most any soil, tolerates clay",
+    "temperature": "hardy to at least 0 degrees F",
+    "tips": "spreads slowly by rhizomes, to patches 3 to 4 feet wide"
+  }
+}

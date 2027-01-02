@@ -1,0 +1,23 @@
+{
+  "id": "cyperus-papyrus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/papyrus/",
+  "licence": null,
+  "rank": "species",
+  "about": "Papyrus",
+  "on": [
+    "cyperus-papyrus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best in full or partial sun",
+    "water": "soil consistently wet; can stand in water",
+    "sowing": "divide the clump, or bend a stem so its leaves stay underwater and eventually root",
+    "tips": "keep in a container, so it does not crowd out other plants"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "furcraea-longaeva-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4855",
+  "licence": null,
+  "covers": "the true species, grown from seed; the nursery believes most plants sold under this name are more likely Furcraea bedinghausii",
+  "rank": "species",
+  "about": "Furcraea longaeva",
+  "on": [
+    "furcraea-longaeva"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full to part sun or light shade",
+    "water": "very little irrigation",
+    "temperature": "hardiness not known; likely takes at least short spells below freezing",
+    "wrong": "declines after flowering, which may come as young as 15 years or at three times that"
+  }
+}

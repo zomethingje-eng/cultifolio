@@ -1,0 +1,22 @@
+{
+  "id": "echeveria-lutea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3659",
+  "licence": null,
+  "rank": "species",
+  "about": "Echeveria lutea",
+  "on": [
+    "echeveria-lutea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Will likely take full sun in cooler coastal climates, with redder leaves",
+    "water": "low needs; a bit flatter, and greener, in shade with regular water",
+    "temperature": "hardiness not known; handled 32 degrees F at the nursery"
+  }
+}

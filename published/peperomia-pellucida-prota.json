@@ -1,0 +1,26 @@
+{
+  "id": "peperomia-pellucida-prota",
+  "author": "D.M. Mosango",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Peperomia+pellucida+(L.)+Kunth",
+  "licence": null,
+  "rank": "species",
+  "about": "Peperomia pellucida",
+  "on": [
+    "peperomia-pellucida"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "pulling it up can cause asthma-like symptoms",
+    "temperature": "requires at least 10 degrees C",
+    "mix": "prefers soil rich in organic matter; may be grown in well-drained pots",
+    "flowering": "4-6 weeks after transplanting",
+    "sowing": "mostly seed, up in about 15 days; also possible from stem, leaf and leaf-bud cuttings",
+    "wrong": "throughout the tropics, often naturalized as a weed; poor drainage may cause root rot",
+    "tips": "sometimes left as ground cover, to smother more harmful weeds; often eaten by slugs"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "salvia-sagittata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2423",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia sagittata",
+  "on": [
+    "salvia-sagittata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "regular, for optimum growth; quick-draining soil, well mulched",
+    "temperature": "established, well-mulched plants are hardy into the 20s degrees F",
+    "wrong": "not recommended for hot, humid climates"
+  }
+}

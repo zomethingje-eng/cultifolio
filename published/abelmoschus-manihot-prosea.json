@@ -1,0 +1,26 @@
+{
+  "id": "abelmoschus-manihot-prosea",
+  "author": "A.M. Gurnah",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1993,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2131",
+  "licence": null,
+  "note": "Volume 8, Vegetables.",
+  "rank": "species",
+  "about": "Abelmoschus manihot",
+  "on": [
+    "abelmoschus-manihot"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "well-distributed rain, at least 1200 mm a year for good production; sensitive to waterlogging",
+    "temperature": "in the tropics mainly to 1200 m altitude; growth slower higher up",
+    "mix": "prefers well-drained loam, pH 5.5-7, but grows on a wide range",
+    "feeding": "dig in manure before planting",
+    "sowing": "stem cuttings, easier than seed; in New Guinea traditionally 40-50 cm long, half buried, preferably as the main rains start",
+    "wrong": "very attractive to insects, such as leaf rollers and flea beetles",
+    "tips": "weed, best with thick grass mulch; removing growing tips encourages bushy growth"
+  }
+}

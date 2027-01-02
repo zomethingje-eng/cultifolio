@@ -1,0 +1,27 @@
+{
+  "id": "lilium-longiflorum-iowa",
+  "author": "Richard Jauron and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/selection-and-care-easter-lily",
+  "licence": null,
+  "rank": "species",
+  "about": "Lilium longiflorum",
+  "on": [
+    "lilium-longiflorum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Toxic to cats if any part is ingested; keep out of reach of pets",
+    "light": "Indoors, bright but out of direct sun; outdoors, full sun",
+    "water": "Indoors, thoroughly when the soil surface is dry to the touch",
+    "winter": "Not reliably hardy in all of Iowa; several inches of straw, mid to late November",
+    "temperature": "Indoors, days of 65 to 70 degrees F, nights slightly cooler",
+    "mix": "Outdoors, well-drained",
+    "feeding": "If saved after flowering: dilute, once or twice a month",
+    "tips": "Outdoors after danger of frost, bulb about 6 inches deep; taking anthers off as flowers open prolongs their life"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "cordia-myxa-prota",
+  "author": "P. Oudhia",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cordia+myxa+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Cordia myxa",
+  "on": [
+    "cordia-myxa"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "tolerates moderate shade",
+    "water": "drought hardy",
+    "temperature": "frost hardy",
+    "flowering": "starts when 3-5 years old",
+    "sowing": "seed, soaked in cold water for 6 hours, up in 40-60 days; stem cuttings preferred, to keep large fruits",
+    "wrong": "in Egypt, spot and blight diseases common on the fruits",
+    "tips": "seedlings planted out after 4-6 months; can be pollarded and coppiced"
+  }
+}

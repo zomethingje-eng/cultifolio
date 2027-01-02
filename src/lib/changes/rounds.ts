@@ -117,6 +117,19 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 468,
+    date: '2027-01-02',
+    reader: 'Another 1,735 published guides, from sources the site already uses, and a guide that warns of poison comes first.',
+    lines: [
+      'The new guides are 833 from San Marcos Growers, 244 from PROSEA, 227 from the University of Florida, 164 from PROTA, 120 from Iowa State University, and 147 from three other sources.',
+      'A guide that warns of poison now comes first on a page, and shows its warning before it is opened.',
+      'Every guide has at least three rows. Where a page had no more to give, its guide is out.',
+      'A guide from the PROSEA or PROTA handbook names the licence of its text.',
+      'Two guides, to Daubenya and Massonia, are taken out. Their site asks that nothing on it be used without permission.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 467,
     date: '2027-01-02',
     reader: 'Another 76 published guides, many on garden plants of dry climates and on crops and trees of the tropics.',

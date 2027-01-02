@@ -1,0 +1,24 @@
+{
+  "id": "vigna-marina-prosea",
+  "author": "N.O. Aguilar",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3052",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Vigna marina",
+  "on": [
+    "vigna-marina"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "requires at least 500 mm of rain a year",
+    "temperature": "very frost-sensitive",
+    "mix": "grows well on wet, poorly drained soils; salt-tolerant",
+    "sowing": "easily, from seed or cuttings",
+    "tips": "promising as a cover crop, especially for saline conditions"
+  }
+}

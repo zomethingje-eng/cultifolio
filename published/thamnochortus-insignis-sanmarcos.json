@@ -1,0 +1,23 @@
+{
+  "id": "thamnochortus-insignis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2868",
+  "licence": null,
+  "rank": "species",
+  "about": "Thamnochortus insignis",
+  "on": [
+    "thamnochortus-insignis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, with room to grow",
+    "water": "low needs, drought tolerant once established; most any fairly well-drained soil, prefers acidic",
+    "temperature": "hardy to 15-20 degrees F; tolerates moderate frost",
+    "tips": "tolerates seaside conditions"
+  }
+}

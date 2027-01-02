@@ -1,0 +1,29 @@
+{
+  "id": "rhododendron-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/azaleas/",
+  "licence": null,
+  "covers": "azaleas, not other rhododendrons",
+  "part": true,
+  "rank": "genus",
+  "about": "Rhododendron",
+  "on": [
+    "rhododendron-austrinum",
+    "rhododendron-canescens",
+    "rhododendron-minus",
+    "rhododendron-serrulatum"
+  ],
+  "for": "North and Central Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "filtered sunlight",
+    "water": "native azaleas are drought tolerant",
+    "mix": "prefers a well-drained, acidic soil",
+    "wrong": "pruned too late, chances increase of removing flower buds, which are set during the summer",
+    "tips": "prune in late spring or early summer, shortly after flowering; on older plants, remove tall, leggy branches gradually, over several years"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "euphorbia-stenoclada-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4292",
+  "licence": null,
+  "rank": "species",
+  "about": "Euphorbia stenoclada",
+  "on": [
+    "euphorbia-stenoclada"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Milky sap may cause dermatitis in some; keep it out of the eyes, as it can cause temporary blindness",
+    "light": "Full sun or light shade",
+    "water": "occasional to infrequent, spring and summer; well-drained soil",
+    "temperature": "reliably hardy to around 30 degrees F; damage noted in the mid 20s",
+    "wrong": "sharp spines: keep away from paths, and from people and pets"
+  }
+}

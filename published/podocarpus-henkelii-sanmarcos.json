@@ -1,0 +1,24 @@
+{
+  "id": "podocarpus-henkelii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1305",
+  "licence": null,
+  "rank": "species",
+  "about": "Podocarpus henkelii",
+  "on": [
+    "podocarpus-henkelii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous; parts of the fruit slightly toxic, especially raw; stems, leaves, flowers and pollen contain the toxin; not for dogs to eat",
+    "light": "Sun or part shade",
+    "water": "regular; moderately drought-resistant",
+    "temperature": "frost hardy to at least the low 20s F",
+    "mix": "best in moist sandy or loamy soil; can perform poorly in heavy clay"
+  }
+}

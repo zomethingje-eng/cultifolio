@@ -1,0 +1,26 @@
+{
+  "id": "dionaea-muscipula-iowa",
+  "author": null,
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2022,
+  "url": "https://yardandgarden.extension.iastate.edu/faq/how-does-one-care-venus-flytrap",
+  "licence": null,
+  "covers": "Venus flytrap, pitcher plants and sundews",
+  "rank": "species",
+  "about": "Dionaea muscipula",
+  "on": [
+    "dionaea-muscipula"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Several hours of direct sun; south or west window usually best",
+    "water": "Rain or distilled; tap water may be too alkaline or too high in minerals",
+    "temperature": "Days of 70 to 75 degrees F in summer, 55 to 60 in winter",
+    "mix": "Moist and acidic: 2 parts sphagnum peat moss to 1 part coarse sand",
+    "feeding": "Usually no need; if any, very dilute fish emulsion monthly, spring and summer",
+    "tips": "High humidity, as in an aquarium or large terrarium, its cover slightly ajar; no raw meat"
+  }
+}

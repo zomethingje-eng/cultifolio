@@ -1,0 +1,23 @@
+{
+  "id": "strophanthus-gratus-prota",
+  "author": "H.J. Beentje",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Strophanthus+gratus+(Wall.+&+Hook.)+Baill.",
+  "licence": null,
+  "rank": "species",
+  "about": "Strophanthus gratus",
+  "on": [
+    "strophanthus-gratus"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "seeds very toxic, used for arrow and fish poison; stem bark and roots used for arrow poison too",
+    "light": "preferably full light",
+    "mix": "loam, fertile, rich in organic matter, moist but well-drained, with leaf mould added",
+    "sowing": "in temperate climates, under glass: ripewood cuttings in early spring, in moist sand, closed case, bottom heat",
+    "tips": "Spondias trees sometimes used as support"
+  }
+}

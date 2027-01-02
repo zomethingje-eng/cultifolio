@@ -1,0 +1,26 @@
+{
+  "id": "withania-somnifera-prota",
+  "author": "A. Gurib-Fakim",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Withania+somnifera+(L.)+Dunal",
+  "licence": null,
+  "rank": "species",
+  "about": "Withania somnifera",
+  "on": [
+    "withania-somnifera"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "several reports that the leaves are poisonous, and the fruits are emetic; a case of thyrotoxicosis caused by its medicinal use was reported",
+    "light": "thrives in full sun, but tolerates some shade",
+    "water": "grown where 500-750 mm of rain falls a year; waterlogging is harmful",
+    "mix": "prefers well-drained soil; grows well in sandy loams and stony red clay, pH 7.5-8",
+    "feeding": "rarely given, believed to harm the roots, though moderate amounts thickened them in experiments",
+    "sowing": "seed, advisably first treated against disease, see the source; 1-3 cm deep, up in 10-12 days",
+    "wrong": "damping off and root rot of young plants",
+    "tips": "transplants normally 60 cm apart; in India, grown as an annual"
+  }
+}

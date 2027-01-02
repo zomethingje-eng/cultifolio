@@ -1,0 +1,25 @@
+{
+  "id": "feijoa-sellowiana-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/pineapple-guava/",
+  "licence": null,
+  "rank": "species",
+  "about": "Acca sellowiana",
+  "on": [
+    "feijoa-sellowiana"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "preferably full sun or part shade",
+    "water": "typically won't need much beyond normal rainfall; in extended droughts, might drop fruit and leaves",
+    "temperature": "USDA zones 8-11; fruit can be damaged below 28 degrees F, may drop early above 100 degrees F",
+    "mix": "many soil types, but prefers slightly acidic; tolerates salt spray",
+    "sowing": "best as known grafted cultivars; seedlings are slow, and may not give high-quality fruit",
+    "wrong": "fruit may be few in extreme southern Florida, for lack of winter cold"
+  }
+}

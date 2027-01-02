@@ -1,0 +1,23 @@
+{
+  "id": "hydrangea-quercifolia-iowa",
+  "author": "Cynthia Haynes and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/hydrangeas-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Hydrangea quercifolia",
+  "on": [
+    "hydrangea-quercifolia"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Prefers partial shade",
+    "winter": "Considered hardy to zone 5; in Iowa, should perform well in protected southern sites, may not survive in the north",
+    "mix": "Fertile, moist, well-drained",
+    "tips": "Plant where protected from harsh winter winds"
+  }
+}

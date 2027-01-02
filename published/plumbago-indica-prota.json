@@ -1,0 +1,23 @@
+{
+  "id": "plumbago-indica-prota",
+  "author": "J. Okeyo",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Plumbago+indica+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Plumbago indica",
+  "on": [
+    "plumbago-indica"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the root blisters the skin, and high doses may cause death; its plumbagin is a powerful irritant",
+    "temperature": "thrives at 25-35 degrees C",
+    "mix": "prefers rich, moist, well-drained soils of pH 5.5-6; below 5 or above 7, growth may be stunted",
+    "flowering": "in the temperate zone, needs long dark periods for compact plants and flowers",
+    "sowing": "vegetative only; fruits not known"
+  }
+}

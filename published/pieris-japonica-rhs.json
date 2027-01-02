@@ -1,0 +1,23 @@
+{
+  "id": "pieris-japonica-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/13000/pieris-japonica/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Pieris japonica",
+  "on": [
+    "pieris-japonica"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "harmful if eaten, also to pets (dogs, cats, rabbits, rodents, tortoises); wear gloves and other protective equipment when handling",
+    "light": "full sun or light shade, protected from cold, drying winds",
+    "winter": "may need protection when young",
+    "mix": "moderately fertile, moist but well-drained, acid soil; will not tolerate chalk or waterlogging"
+  }
+}

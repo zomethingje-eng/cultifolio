@@ -1,0 +1,26 @@
+{
+  "id": "ipomoea-alba-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/moonflower/",
+  "licence": null,
+  "rank": "species",
+  "about": "Ipomoea alba",
+  "on": [
+    "ipomoea-alba"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best in full sun or partial shade",
+    "winter": "allow to die back, then replant in spring",
+    "temperature": "USDA zones 9A-11",
+    "mix": "moist, well-drained soil",
+    "sowing": "for best germination, nick seeds or soak overnight in warm water; start indoors about 6-8 weeks before the last spring frost",
+    "wrong": "sown directly outdoors after the last frost, flowers are delayed to later in summer",
+    "tips": "plant out 1-2 weeks after the last frost; on fences, arbors or trellises, or in containers"
+  }
+}

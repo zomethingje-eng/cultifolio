@@ -1,0 +1,24 @@
+{
+  "id": "erythrina-acanthocarpa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=587",
+  "licence": null,
+  "rank": "species",
+  "about": "Erythrina acanthocarpa",
+  "on": [
+    "erythrina-acanthocarpa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "infrequent; well-drained soil",
+    "temperature": "hardy to 20 to 25 degrees F; has proven tolerant of a fair amount of winter cold",
+    "wrong": "easy to kill with too much water; thorny stems, and sharp hooked prickles among the leaves"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "dendrocalamus-giganteus-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Dendrocalamus+giganteus+Wall.+ex+Munro",
+  "licence": null,
+  "rank": "species",
+  "about": "Dendrocalamus giganteus",
+  "on": [
+    "dendrocalamus-giganteus"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the shoots contain cyanogenic compounds, which cooking can remove, and irritate the mouth and throat",
+    "temperature": "tolerates light frost",
+    "mix": "at low altitudes, can succeed on rich alluvial soils",
+    "flowering": "all together, an estimated 30-40 years apart; most clumps survived it in Sri Lanka, and in Indonesia when flowering stems were cut",
+    "sowing": "normally clump division or rhizome planting; seed also possible, stem and branch cuttings difficult",
+    "wrong": "competition between stems in a clump may make about half of new shoots abort"
+  }
+}

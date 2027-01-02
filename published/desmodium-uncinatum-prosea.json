@@ -1,0 +1,26 @@
+{
+  "id": "desmodium-uncinatum-prosea",
+  "author": "J.B. Hacker",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1874",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Desmodium uncinatum",
+  "on": [
+    "desmodium-uncinatum"
+  ],
+  "for": "growing as forage in the humid subtropics and elevated tropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "needs over 1000 mm of rain, well spread through the growing season; some tolerance of flooding",
+    "temperature": "more cold-tolerant than most tropical pasture legumes; in the tropics, favours 500-2000 m",
+    "mix": "sands to clay loams, not heavy clays; pH at least 5.0, preferably 5.5",
+    "feeding": "phosphorus, potassium, sulphur and molybdenum, where the soil is short",
+    "flowering": "at the end of the wet season",
+    "sowing": "seed, inoculated with a special Bradyrhizobium strain, ideally into a well-prepared seed-bed",
+    "wrong": "disappears if often cut or grazed below 10 cm; may only last 3-10 years"
+  }
+}

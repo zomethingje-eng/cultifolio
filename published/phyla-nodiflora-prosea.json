@@ -1,0 +1,24 @@
+{
+  "id": "phyla-nodiflora-prosea",
+  "author": "Wongsatit Chuakul, Noppamas Soonthornchareonnon & Orawan Ruangsomboon",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1233",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Phyla nodiflora",
+  "on": [
+    "phyla-nodiflora"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or partial shade; flowers most abundant in full sun",
+    "mix": "a wide range of soils, but prefers well-drained sandy ones",
+    "sowing": "seed or division",
+    "wrong": "can be a common weed in open, waste places",
+    "tips": "valued as a lawn where grass is too difficult to maintain; withstands walking and trampling very well"
+  }
+}

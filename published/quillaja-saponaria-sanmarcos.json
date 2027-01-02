@@ -1,0 +1,24 @@
+{
+  "id": "quillaja-saponaria-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1339",
+  "licence": null,
+  "rank": "species",
+  "about": "Quillaja saponaria",
+  "on": [
+    "quillaja-saponaria"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous; on poisonous plant lists because of toxic saponin glycosides",
+    "light": "Full sun",
+    "water": "deep and infrequent; can withstand drought but looks more lush with occasional deep irrigation",
+    "temperature": "reliably cold hardy to at least the low 20s F",
+    "tips": "occasional pruning when young; for narrow spaces, or a tall hedge"
+  }
+}

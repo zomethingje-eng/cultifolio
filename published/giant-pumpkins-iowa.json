@@ -1,0 +1,26 @@
+{
+  "id": "giant-pumpkins-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-giant-pumpkins",
+  "licence": null,
+  "crop": "giant pumpkins",
+  "rank": "species",
+  "about": "Cucurbita maxima",
+  "on": [
+    "cucurbita-maxima"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "One inch per week, best in the morning",
+    "mix": "Well-drained, with a generous amount of well-rotted manure",
+    "feeding": "Complete fertilizer weekly; not high-nitrogen, which may inhibit flowers or fruit growth",
+    "sowing": "Indoors 2 to 3 weeks before the last expected frost, or direct after danger of frost; thin to one plant a hill",
+    "tips": "For size, keep two or three fruits a plant, on separate runners; for world-champion pumpkins, 20 to 25 feet apart is not uncommon"
+  }
+}

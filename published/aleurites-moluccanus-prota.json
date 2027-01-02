@@ -1,0 +1,25 @@
+{
+  "id": "aleurites-moluccanus-prota",
+  "author": "L.P.A. Oyen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Aleurites+moluccanus+(L.)+Willd.",
+  "licence": null,
+  "rank": "species",
+  "about": "Aleurites moluccanus",
+  "on": [
+    "aleurites-moluccanus"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "raw seed slightly poisonous, acting as a laxative; presscake has toxic effects, so caution as animal feed",
+    "water": "at least 700 mm of rain a year, dry season of not more than 5 months; not tolerant of waterlogging",
+    "temperature": "needs a mean minimum of 8-13 degrees C in the coldest month; not tolerant of frost lasting several days",
+    "mix": "various soils, well drained, pH 5-8",
+    "sowing": "usually seed, 3-10 cm deep; germination often slow, usually only 30-40%, scarifying the shell can raise it",
+    "wrong": "not tolerant of fire",
+    "tips": "7-10 m apart when grown for seed, can be 3-4 m in windbreaks; tolerates strong winds, some salt spray"
+  }
+}

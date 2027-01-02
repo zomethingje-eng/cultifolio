@@ -1,0 +1,23 @@
+{
+  "id": "agave-macroacantha-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2797",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave macroacantha",
+  "on": [
+    "agave-macroacantha"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; light shade or eastern exposure in hot low desert",
+    "water": "little in coastal gardens, occasional in warmer inland ones; well-drained soil",
+    "temperature": "hardy to 20 to 25 degrees F",
+    "wrong": "watch for mealybug and Agave mites, which disfigure emerging leaves"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "punica-granatum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/pomegranates/",
+  "licence": null,
+  "rank": "species",
+  "about": "Punica granatum",
+  "on": [
+    "punica-granatum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "more fruit in full sun than in shade",
+    "water": "every seven to ten days without significant rainfall; adequate moisture in late summer and early fall reduces potential fruit splitting",
+    "temperature": "Florida hardiness zones 7-11",
+    "mix": "deep, slightly acidic, moist soil, for best growth and fruit",
+    "wrong": "leaf blotch and fruit spot are often seen in Florida",
+    "tips": "best to remove suckers around the main trunks regularly; for a tree form, allow only one trunk"
+  }
+}

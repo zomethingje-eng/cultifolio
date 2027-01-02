@@ -1,0 +1,23 @@
+{
+  "id": "kennedia-coccinea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3451",
+  "licence": null,
+  "rank": "species",
+  "about": "Kennedia coccinea",
+  "on": [
+    "kennedia-coccinea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full coastal sun, or light to dappled shade",
+    "water": "moist winter and spring, only occasional in hotter months; best: well-drained, acidic soil",
+    "temperature": "should stay evergreen to around 28 degrees F, root hardy below 20",
+    "wrong": "seemed too short lived at the nursery"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "agave-sisalana-prota",
+  "author": "L.P.A. Oyen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Agave+sisalana+Perrine",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave sisalana",
+  "on": [
+    "agave-sisalana"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "needs full sunlight",
+    "water": "best with 1000-1250(-1800) mm of rain a year, often grown with less; does not tolerate waterlogging",
+    "temperature": "maximum 27-32 degrees C, minimum 16 or higher; damaged by frost and hail",
+    "mix": "prefers sandy loam, rich in bases, especially calcium, and well drained; pH 5.5-7.5",
+    "sowing": "bulbils at least 10 cm long, in a nursery for 12-18 months; or suckers",
+    "wrong": "bole rot, entering where leaves are cut; zebra disease, mainly on poorly drained soils",
+    "tips": "the entire plant dies after flowering; weed for the first 2-3 years"
+  }
+}

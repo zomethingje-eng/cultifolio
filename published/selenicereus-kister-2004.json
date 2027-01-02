@@ -1,0 +1,29 @@
+{
+  "id": "selenicereus-kister-2004",
+  "author": "Janet Kister",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2004,
+  "url": "https://hscactus.org/resources/plants-of-the-month/selenicereus-2004/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Selenicereus",
+  "on": [
+    "selenicereus-grandiflorus",
+    "selenicereus-hamatus",
+    "selenicereus-pteranthus",
+    "deamia-testudo"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "most prefer partial shade, some full sun",
+    "water": "lots of moisture in spring and summer",
+    "winter": "somewhat dry; 50 to 65 degrees F is good",
+    "temperature": "warmth; 60 to 85 degrees F is ideal for summer",
+    "mix": "orchid mix, or 2 parts peat moss to 1 regular potting soil and 1 sand",
+    "sowing": "stem cuttings in spring or summer",
+    "tips": "a trellis, greenhouse wall or other support to grow on and flower; S. pteranthus is easily trained when young"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "titanopsis-driskill-2003",
+  "author": "Eric Driskill",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2003,
+  "url": "https://hscactus.org/resources/plants-of-the-month/titanopsis-2003/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Titanopsis",
+  "on": [
+    "titanopsis-calcarea"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "can be grown on window sills in the home",
+    "water": "careful watering",
+    "winter": "kept dry in the winter and spring resting periods",
+    "temperature": "tolerate intense heat and heavy frost",
+    "mix": "a porous compost",
+    "flowering": "autumn",
+    "sowing": "quickly from seed, or by division of larger clumps"
+  }
+}

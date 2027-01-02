@@ -1,0 +1,24 @@
+{
+  "id": "tulipa-iowa",
+  "author": "Richard Jauron, Paula Flynn and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-tulips",
+  "licence": null,
+  "rank": "genus",
+  "about": "Tulipa",
+  "on": [],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; can tolerate part sun",
+    "water": "After planting, especially in dry soil; avoid overwatering",
+    "mix": "Well-drained; wet soils often cause decline and rot",
+    "feeding": "Not typically necessary; all-purpose can be worked in at planting",
+    "sowing": "Bulbs in October, 6-8 inches deep for larger varieties, often 3 to 5 for smaller",
+    "wrong": "Most modern cultivars bloom well for only 3 or 4 years; planted too early, may leaf out in fall",
+    "tips": "Remove flower heads once petals drop; leave foliage until it has turned brown"
+  }
+}

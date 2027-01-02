@@ -1,0 +1,24 @@
+{
+  "id": "avena-sativa-prota",
+  "author": "G. Assefa",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Avena+sativa+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Avena sativa",
+  "on": [
+    "avena-sativa"
+  ],
+  "for": "growing in the highlands of tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "in tropical Africa, over 800 mm of rain a year; needs more water than any other cereal except rice",
+    "temperature": "in tropical Africa, mostly at 1600-3000 m; not as frost-sensitive as wheat",
+    "mix": "best on well-drained, fertile loam; a wide range, if drainage is sufficient",
+    "sowing": "seed, rows 15-20 cm apart in tropical highlands, usually as the rainy season starts",
+    "wrong": "crown and stem rust; shattered seed may bring weedy growth in later crops",
+    "tips": "can hinder the next crop, if sown within about 3 weeks of the oat harvest"
+  }
+}

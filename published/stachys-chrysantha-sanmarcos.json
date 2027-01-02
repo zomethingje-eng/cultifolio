@@ -1,0 +1,23 @@
+{
+  "id": "stachys-chrysantha-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2656",
+  "licence": null,
+  "rank": "species",
+  "about": "Stachys chrysantha",
+  "on": [
+    "stachys-chrysantha"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "infrequent",
+    "temperature": "hardy to below 0 degrees F",
+    "mix": "poor, well-drained; considered to like alkaline"
+  }
+}

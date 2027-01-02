@@ -1,0 +1,28 @@
+{
+  "id": "euonymus-americanus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/hearts-a-bustin/",
+  "licence": null,
+  "rank": "species",
+  "about": "Euonymus americanus",
+  "on": [
+    "euonymus-americanus"
+  ],
+  "for": "North and Central Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "fruits and other parts mildly toxic to humans",
+    "light": "can be grown in full shade, but fruits best in part shade",
+    "water": "minimal drought tolerance: must be watered and mulched in the heat of the summer",
+    "temperature": "USDA zones 6a to 9b",
+    "mix": "likes moist soil, sandy to clay; tolerates only occasional wet conditions",
+    "sowing": "cuttings whenever it has leaves; seeds need stratifying for one to three months",
+    "wrong": "use caution when planting, as parts are mildly toxic; might need protection from deer and rabbits in some areas",
+    "tips": "can withstand heavy pruning, to shape it or control growth"
+  }
+}

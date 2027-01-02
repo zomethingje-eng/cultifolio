@@ -1,0 +1,25 @@
+{
+  "id": "trichodiadema-williams-2018",
+  "author": "Bob Williams",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2018,
+  "url": "https://hscactus.org/resources/plants-of-the-month/trichodiadema-2018/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "species",
+  "about": "Trichodiadema bulbosum",
+  "on": [
+    "trichodiadema-intonsum"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "can tolerate high heat and bright, direct sunlight",
+    "water": "well in the growing season; every source the writer read said not to let the mix dry out then",
+    "temperature": "can take a light frost; not cold-hardy in our area [St. Louis]",
+    "mix": "should drain well, with some grit; some sources suggested no more than 10 percent organic matter",
+    "flowering": "all summer, from late spring to early fall"
+  }
+}

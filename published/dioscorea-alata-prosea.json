@@ -1,0 +1,25 @@
+{
+  "id": "dioscorea-alata-prosea",
+  "author": "I.C. Onwueme & Z.N. Ganga",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3227",
+  "licence": null,
+  "note": "Volume 9, Plants yielding non-seed carbohydrates.",
+  "rank": "species",
+  "about": "Dioscorea alata",
+  "on": [
+    "dioscorea-alata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "requires 1000-1500 mm of rain a year, spread over at least 6-7 months",
+    "temperature": "subhumid to humid tropics, mostly lowlands",
+    "mix": "tolerates poorer soils than most other yams; sensitive to aluminium toxicity",
+    "sowing": "small whole tubers or pieces of 50-500 g, on mounds, ridges or the flat; dormant 2-4 months after harvest",
+    "wrong": "anthracnose, more severe than on other edible yams; resistant cultivars are the best control",
+    "tips": "usually staked soon after emergence; where grown alone, 50-100 cm apart in rows 1 m apart"
+  }
+}

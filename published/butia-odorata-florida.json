@@ -1,0 +1,25 @@
+{
+  "id": "butia-odorata-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/palms-and-cycads/pindo-palm/",
+  "licence": null,
+  "rank": "species",
+  "about": "Butia odorata",
+  "on": [
+    "butia-odorata"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or partial shade",
+    "temperature": "tolerates down to 5 degrees F",
+    "mix": "a variety of soil types; moderately salt tolerant",
+    "feeding": "palm-specific fertilizer, four to six times per year",
+    "wrong": "fallen fruits can be messy: you may want it at least ten feet from paving",
+    "tips": "does not shed dead fronds itself, so may require some pruning to look tidy"
+  }
+}

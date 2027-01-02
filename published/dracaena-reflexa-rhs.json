@@ -1,0 +1,23 @@
+{
+  "id": "dracaena-reflexa-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/65427/dracaena-reflexa/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Dracaena reflexa",
+  "on": [
+    "dracaena-reflexa"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full light with shade from hot sun",
+    "water": "moderately in the growing season, sparingly in winter; preferably rainwater, dislikes tapwater",
+    "mix": "peat-free, loam-based potting compost",
+    "feeding": "balanced liquid feed monthly in the growing season"
+  }
+}

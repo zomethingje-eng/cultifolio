@@ -1,0 +1,29 @@
+{
+  "id": "musa-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/bananas/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Musa",
+  "on": [
+    "musa-acuminata",
+    "musa-balbisiana",
+    "musa-basjoo",
+    "musa-velutina"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun, in a wind-protected location",
+    "water": "regularly, preferably one to one and a half inches each week; continuously wet soils can harm the plants",
+    "temperature": "damaged by frosts and freezes, but typically back in spring; M. basjoo is the most cold-hardy",
+    "mix": "best in moist, fertile soil",
+    "feeding": "in Florida's sandy soils, 4 to 6 times per year, for high growth and production",
+    "wrong": "in South Florida, watch for nematode damage, fusarium wilt and sigatoka disease",
+    "tips": "for good fruit production, limit to three or four stalks of different ages"
+  }
+}

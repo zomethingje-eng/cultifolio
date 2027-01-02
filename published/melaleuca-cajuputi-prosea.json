@@ -1,0 +1,25 @@
+{
+  "id": "melaleuca-cajuputi-prosea",
+  "author": "J.C. Doran",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=666",
+  "licence": null,
+  "note": "Volume 19, Essential-oil plants.",
+  "rank": "species",
+  "about": "Melaleuca cajuputi",
+  "on": [
+    "melaleuca-cajuputi"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the oil is classified as non-toxic, although skin irritation may occur at high concentrations",
+    "water": "adapted to both waterlogged and well-drained soils; does not tolerate saline waterlogging",
+    "flowering": "first buds can come at only 13-14 months; in Java, throughout the year",
+    "sowing": "seed; the mix must not dry out, and standing the tray in water avoids overhead watering, which damages seedlings",
+    "wrong": "its propensity for invading disturbed sites is thought to have helped its natural spread into South-East Asia; in Java, termites attack young trees",
+    "tips": "weeds are a major problem while establishing in the Mekong Delta; tolerates salt-laden winds"
+  }
+}

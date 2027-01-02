@@ -1,0 +1,26 @@
+{
+  "id": "albizia-chinensis-prosea",
+  "author": "R. Akkasaeng & R.C. Gutteridge",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2986",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Albizia chinensis",
+  "on": [
+    "albizia-chinensis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "temperature": "light frost is tolerated",
+    "mix": "adapted to poor soils and high pH, fairly salt-tolerant; in trials, nearly all survived on poorly drained ground",
+    "feeding": "a little lime, superphosphate and urea at planting, for early growth",
+    "flowering": "in South-East Asia, between September and June",
+    "sowing": "mostly seed, scarified, as only 5-7% germinates untreated; planted out after 6-8 weeks",
+    "wrong": "in north-eastern India, risk of canker cuts its life to about 20 years",
+    "tips": "weed regularly until 1 m tall; for shade, let grow to about 7 m, then cut to 4 m"
+  }
+}

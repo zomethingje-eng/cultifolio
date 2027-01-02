@@ -1,0 +1,23 @@
+{
+  "id": "echeveria-olivacea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3419",
+  "licence": null,
+  "rank": "species",
+  "about": "Echeveria olivacea",
+  "on": [
+    "echeveria-olivacea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full coastal sun to light shade",
+    "water": "occasional; well-drained soil",
+    "temperature": "unaffected by short spells down to 25 degrees F, January 2007",
+    "tips": "new to cultivation: the nursery was still learning its tolerances"
+  }
+}

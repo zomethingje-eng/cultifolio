@@ -1,0 +1,22 @@
+{
+  "id": "bambusa-heterostachya-prosea",
+  "author": "S. Dransfield",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2068",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Bambusa heterostachya",
+  "on": [
+    "bambusa-heterostachya"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "seems well adapted to the humid tropical lowlands, with no strict dry season",
+    "flowering": "flowers regularly",
+    "sowing": "rhizome cuttings; one from a clump in flower also flowers, with smaller culms"
+  }
+}

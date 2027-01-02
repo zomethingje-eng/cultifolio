@@ -1,0 +1,26 @@
+{
+  "id": "arachis-hypogaea-prota",
+  "author": "B.R. Ntare",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Arachis+hypogaea+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Arachis hypogaea",
+  "on": [
+    "arachis-hypogaea"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "one of the most allergenic foods known, may cause anaphylactic reactions; nuts contaminated with aflatoxin, from fungi, can be poisonous to people and livestock",
+    "water": "500-600 mm of rain, well distributed; drought-tolerant, dry period required for ripening",
+    "temperature": "optimal 27-30 degrees C; growth ceases below 15",
+    "mix": "deep, friable, well-drained sandy loam, near neutral, well supplied with calcium",
+    "feeding": "calcium, such as gypsum; a shortage results in empty pods",
+    "sowing": "seed from fully mature pods, often 4-7 cm deep; optimum soil temperature 25-30 degrees C",
+    "wrong": "groundnut rosette, spread by aphids, the most destructive disease; leaf spots",
+    "tips": "weed thoroughly in the first 45 days; preferably only once in 3 years in the same field"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "helminthostachys-zeylanica-prosea",
+  "author": "Titien Ngatinem Praptosuwiryo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3181",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Helminthostachys zeylanica",
+  "on": [
+    "helminthostachys-zeylanica"
+  ],
+  "for": "growing in tropical South-East Asia, in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "wet while in active growth, much drier while dormant",
+    "mix": "humus-rich, in a pot",
+    "sowing": "spores or rhizome cuttings",
+    "wrong": "leaves can suffer from leaf blight",
+    "tips": "grows as the rains begin, and dies back to its rhizome over the dry season"
+  }
+}

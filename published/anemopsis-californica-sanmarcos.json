@@ -1,0 +1,23 @@
+{
+  "id": "anemopsis-californica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2430",
+  "licence": null,
+  "rank": "species",
+  "about": "Anemopsis californica",
+  "on": [
+    "anemopsis-californica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to partial shade",
+    "water": "moist or even saturated soil",
+    "temperature": "cold hardy to 15 to 20 degrees F",
+    "tips": "winter is a good time to trim or mow; once established, can run about in moist soils"
+  }
+}

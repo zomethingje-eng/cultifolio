@@ -1,0 +1,25 @@
+{
+  "id": "petroselinum-crispum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/parsley/",
+  "licence": null,
+  "rank": "species",
+  "about": "Petroselinum crispum",
+  "on": [
+    "petroselinum-crispum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "does best with a little afternoon shade; light shade may prolong its life",
+    "water": "keep the soil moist",
+    "mix": "grows well in containers",
+    "sowing": "fall and winter; seeds take 7 to 12 days, and soaking overnight first can improve success",
+    "wrong": "typically a cool-season annual in Florida: planted in fall, flowers and dies in late spring",
+    "tips": "sow shallowly, thin to 6 inches apart; feeds black swallowtail caterpillars"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "ribes-viburnifolium-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1363",
+  "licence": null,
+  "rank": "species",
+  "about": "Ribes viburnifolium",
+  "on": [
+    "ribes-viburnifolium"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "On the coast, sun with irrigation, or light shade; shade inland",
+    "water": "little or no supplemental water in summer; quite tolerant of clay",
+    "temperature": "reliably root hardy to around 10 degrees F",
+    "tips": "trim back tips for a bushier plant, or leave loose"
+  }
+}

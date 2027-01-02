@@ -1,0 +1,23 @@
+{
+  "id": "gasteria-disticha-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4900",
+  "licence": null,
+  "rank": "species",
+  "about": "Gasteria disticha",
+  "on": [
+    "gasteria-disticha"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun in coastal gardens; some part-day shade is best in hotter inland spots",
+    "water": "occasional to infrequent; well-draining soil",
+    "temperature": "tolerates light frosts",
+    "tips": "for a rock garden or container"
+  }
+}

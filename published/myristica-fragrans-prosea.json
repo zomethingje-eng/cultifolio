@@ -1,0 +1,27 @@
+{
+  "id": "myristica-fragrans-prosea",
+  "author": "M. Flach & M. Tjeenk Willink",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=580",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Myristica fragrans",
+  "on": [
+    "myristica-fragrans"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "dangerous when used as a narcotic; eating two ground nutmegs is said to cause death",
+    "light": "50% shade is usual for young plants; after 6-7 years none, if soil is well covered",
+    "water": "2000-3500 mm of rain a year, no real dry period; no waterlogging",
+    "temperature": "averages of 25-30 degrees C; frost always damages or kills",
+    "mix": "any soil with enough water, preferably volcanic or rich in organic matter, pH 6.5-7.5",
+    "sowing": "usually seed, planted before it dries out",
+    "wrong": "very susceptible to wind damage; heat above 35 degrees C can harm flowering",
+    "tips": "usually 2-3 seedlings to a spot, as sex shows only at first flowering"
+  }
+}

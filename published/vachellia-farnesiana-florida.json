@@ -1,0 +1,26 @@
+{
+  "id": "vachellia-farnesiana-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/sweet-acacia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Vachellia farnesiana",
+  "on": [
+    "vachellia-farnesiana"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun; does not do well in the shade of larger trees",
+    "water": "once established, once or twice a month in the growing season is plenty; may defoliate in severe drought",
+    "temperature": "USDA zones 9a-11; in northern Florida, protect from frost in winter",
+    "mix": "various soils if well drained, even nutrient poor; tolerates some salt",
+    "sowing": "seed from brown pods, soaked overnight in hot water left to cool slowly",
+    "wrong": "plant where children and visitors will not touch its sharp spines",
+    "tips": "for a single trunk, select and prune when young"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "ficus-subcordata-prosea",
+  "author": "I.M. Nitis",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1882",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Ficus subcordata",
+  "on": [
+    "ficus-subcordata"
+  ],
+  "for": "growing for fodder in dryland farming areas of Indonesia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "in Indonesia, grows well in dryland areas with 900-2500 mm of rain a year",
+    "temperature": "in Indonesia, grows up to 800 m altitude",
+    "mix": "tolerates a wide range; grows well on limestone-based soil",
+    "sowing": "usually cuttings: straight 2-year-old stems, 1.5-2.5 m long, 25 cm deep, as the rains begin",
+    "wrong": "cuttings planted during the wet season rot; sprouting on another tree, it can kill its host",
+    "tips": "5-10 m apart as a fence border, 10 m x 10 m as a windbreak; cutting-grown trees can be lopped after 3 years"
+  }
+}

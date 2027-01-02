@@ -1,0 +1,26 @@
+{
+  "id": "lathyrus-sativus-prota",
+  "author": "S.S. Yadav & G. Bejiga",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Lathyrus+sativus+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Lathyrus sativus",
+  "on": [
+    "lathyrus-sativus"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "eaten in excess, the seeds can paralyse legs in people and animals, often irreversibly; the toxin, in all parts, may survive cooking as flour",
+    "water": "withstands heavy rain when young and prolonged drought as the seeds fill; tolerates waterlogging",
+    "temperature": "averages of 10-25 degrees C; a good winter crop in the subtropics",
+    "mix": "a wide range of soils, poor soils and heavy clays included; tolerates moderate salinity",
+    "sowing": "seed, which may be soaked overnight; germinates fastest around 20 degrees C",
+    "wrong": "for its toxin, growing it often discouraged, sometimes even forbidden, as in certain Indian states (written 2006); powdery mildew",
+    "tips": "best kept reasonably free of weeds; a thick crop smothers them"
+  }
+}

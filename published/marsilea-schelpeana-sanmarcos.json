@@ -1,0 +1,22 @@
+{
+  "id": "marsilea-schelpeana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=634",
+  "licence": null,
+  "rank": "species",
+  "about": "Marsilea schelpeana",
+  "on": [
+    "marsilea-schelpeana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Takes some shade; leaf stalks grow longer in sun",
+    "water": "saturated soil, to 9 inches under water",
+    "temperature": "hardy to about 20 to 25 degrees F"
+  }
+}

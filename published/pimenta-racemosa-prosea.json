@@ -1,0 +1,27 @@
+{
+  "id": "pimenta-racemosa-prosea",
+  "author": "Trimurti Hesti Wardini",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=671",
+  "licence": null,
+  "note": "Volume 19, Essential-oil plants.",
+  "rank": "species",
+  "about": "Pimenta racemosa",
+  "on": [
+    "pimenta-racemosa"
+  ],
+  "for": "growing in the tropics, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "contact dermatitis from eugenol and phellandrene, components of its leaf oil, has been reported",
+    "light": "shield seedlings from direct sun until well established",
+    "water": "prefers 2500 mm of rain a year, evenly spread; grows well on 1250-1500, but regrows slowly after pruning",
+    "temperature": "best at 15-35 degrees C; frost not tolerated",
+    "mix": "deep, fertile loam, slightly acid to neutral",
+    "sowing": "mostly seed, washed and planted within 2 days of leaving the fruit",
+    "wrong": "in trials in Bogor (Indonesia) and Singapore, did not perform well; leaf rust, most common where fog or heavy dew is frequent",
+    "tips": "topped at 3-5 m after 2-3 years, for leaf harvest"
+  }
+}

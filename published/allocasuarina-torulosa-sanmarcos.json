@@ -1,0 +1,23 @@
+{
+  "id": "allocasuarina-torulosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=96",
+  "licence": null,
+  "rank": "species",
+  "about": "Allocasuarina torulosa",
+  "on": [
+    "allocasuarina-torulosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "moderate to occasional, with deep irrigation",
+    "temperature": "hardy to around 20 degrees F; below that the nursery's tree froze, but resprouted",
+    "tips": "fallen foliage forms a mat that prevents weeds beneath"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "nerine-masoniorum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1080",
+  "licence": null,
+  "rank": "species",
+  "about": "Nerine masoniorum",
+  "on": [
+    "nerine-masoniorum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sun or part shade",
+    "water": "regular to occasional, regular in summer to keep it evergreen; well-drained soil",
+    "temperature": "hardy to about 20 degrees F",
+    "tips": "small container or rock garden"
+  }
+}

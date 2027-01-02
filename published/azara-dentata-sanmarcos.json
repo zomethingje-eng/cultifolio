@@ -1,0 +1,23 @@
+{
+  "id": "azara-dentata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4917",
+  "licence": null,
+  "rank": "species",
+  "about": "Azara dentata",
+  "on": [
+    "azara-dentata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full coastal sun to shade",
+    "water": "occasional; decently draining soil",
+    "temperature": "hardy to around 12 degrees F",
+    "wrong": "unforgiving of drying out: better for climates a bit moister than the nursery's"
+  }
+}

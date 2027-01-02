@@ -1,0 +1,23 @@
+{
+  "id": "encephalartos-manikensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2999",
+  "licence": null,
+  "rank": "species",
+  "about": "Encephalartos manikensis",
+  "on": [
+    "encephalartos-manikensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun to light shade",
+    "water": "regular to infrequent; well-drained soil",
+    "temperature": "hardy to light frosts; can tolerate short winter dips to at least 28 degrees F"
+  }
+}

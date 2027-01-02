@@ -1,0 +1,25 @@
+{
+  "id": "curtisia-dentata-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2010,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Curtisia+dentata+(Burm.f.)+C.A.Sm.",
+  "licence": null,
+  "rank": "species",
+  "about": "Curtisia dentata",
+  "on": [
+    "curtisia-dentata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "seedlings under light shade",
+    "water": "regular watering until about 3 years old; once established, can withstand moderate drought",
+    "temperature": "seedlings and saplings sensitive to frost",
+    "mix": "for seedlings, deep, fertile soil with plenty of compost",
+    "sowing": "fresh seed, about half germinating; with the pulp removed, may start after 3-4 weeks",
+    "wrong": "seedlings liable to damping-off; trees often heavily attacked by fungi and insects",
+    "tips": "slow in the wild, but may be fast-growing in cultivation"
+  }
+}

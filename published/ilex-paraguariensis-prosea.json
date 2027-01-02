@@ -1,0 +1,25 @@
+{
+  "id": "ilex-paraguariensis-prosea",
+  "author": "S. Brotonegoro, M. del Campo Gigena & G.C. Giberti",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2000,
+  "url": "https://prosea.prota4u.org/view.aspx?id=609",
+  "licence": null,
+  "note": "Volume 16, Stimulants.",
+  "rank": "species",
+  "about": "Ilex paraguariensis",
+  "on": [
+    "ilex-paraguariensis"
+  ],
+  "for": "growing in subtropical South America, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "at least 1200 mm of well-distributed rain a year, 250 mm in the driest season; no waterlogging",
+    "temperature": "established trees tolerate -6 degrees C and snow, and 40 or more",
+    "mix": "slightly acid soils, pH 5.8-6.8, medium to fine-textured; does not tolerate lime-rich ones",
+    "sowing": "usually seed, sown soon after harvesting, germinating slowly, generally below 50%; young-branch cuttings not easily rooted",
+    "wrong": "damping-off, serious in seedlings; insect pests can damage severely in plantations",
+    "tips": "in plantations, pruned annually to the third or fourth year, for a height of 3-6 m"
+  }
+}

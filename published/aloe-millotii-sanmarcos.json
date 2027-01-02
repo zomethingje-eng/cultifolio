@@ -1,0 +1,23 @@
+{
+  "id": "aloe-millotii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4719",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe millotii",
+  "on": [
+    "aloe-millotii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full to part sun",
+    "water": "occasional to infrequent",
+    "temperature": "hardy to around 25 degrees F",
+    "tips": "as a potted specimen"
+  }
+}

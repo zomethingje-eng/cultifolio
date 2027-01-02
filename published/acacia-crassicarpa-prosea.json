@@ -1,0 +1,25 @@
+{
+  "id": "acacia-crassicarpa-prosea",
+  "author": "K. Pinyopusarerk & C.E. Harwood",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2983",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Acacia crassicarpa",
+  "on": [
+    "acacia-crassicarpa"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "seedlings under partial shade, then in the open",
+    "mix": "can produce much wood even on infertile land; appears tolerant of soil salinity and salt spray",
+    "flowering": "from as early as 18 months after planting",
+    "sowing": "seed, nicked or heat-treated, as by 1 minute in boiling water; inoculating nursery seedlings with Rhizobium recommended",
+    "wrong": "too competitive to grow with annual crops; in Sabah, susceptible to a stem-boring beetle",
+    "tips": "on weedy sites, weed for the first 1-2 years; for fuelwood, pulpwood or land reclamation, 3-4 m apart"
+  }
+}

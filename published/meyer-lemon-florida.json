@@ -1,0 +1,26 @@
+{
+  "id": "meyer-lemon-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/meyer-lemon/",
+  "licence": null,
+  "covers": "Meyer lemon, not common lemons",
+  "crop": "Meyer lemon",
+  "rank": "species",
+  "about": "Citrus × limon",
+  "on": [
+    "citrus-limon"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "temperature": "handles cold better than other citrus; below 20 degrees F, protect with a cover that touches the ground",
+    "mix": "sandy loam, moist but not soggy; can be grown in containers",
+    "feeding": "a 6-6-6-2 mixture after planting",
+    "wrong": "unlikely to fruit when kept inside",
+    "tips": "only certified plants, from nurseries registered with the state; self-pollinating"
+  }
+}

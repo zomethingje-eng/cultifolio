@@ -1,0 +1,25 @@
+{
+  "id": "lagenaria-siceraria-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/bottle-gourds/",
+  "licence": null,
+  "rank": "species",
+  "about": "Lagenaria siceraria",
+  "on": [
+    "lagenaria-siceraria"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "contains cucurbitacins, known to be toxic in high concentrations; normally safe, but discard any excessively bitter fruit or juice",
+    "water": "young plants, two or three times a week; for dried gourds, discontinue as fall approaches",
+    "mix": "raised beds or mounds",
+    "sowing": "after the last frost, ½ inch deep",
+    "wrong": "powdery mildew, mosaic virus, fusarium wilt and fruit rot are likely; add mulch where vines run on the ground",
+    "tips": "thin to one plant every nine feet; a trellis is advised, as vines demand sturdy support"
+  }
+}

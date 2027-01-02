@@ -1,0 +1,23 @@
+{
+  "id": "aloe-khamiesensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3475",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe khamiesensis",
+  "on": [
+    "aloe-khamiesensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "little, if any, in summer",
+    "temperature": "no good hardiness data; likely takes at least infrequent spells at 25 degrees F",
+    "wrong": "the nursery found it harder to keep looking nice in containers than in the ground"
+  }
+}

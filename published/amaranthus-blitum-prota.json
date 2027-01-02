@@ -1,0 +1,27 @@
+{
+  "id": "amaranthus-blitum-prota",
+  "author": "G.J.H. Grubben",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Amaranthus+blitum+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Amaranthus blitum",
+  "on": [
+    "amaranthus-blitum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "rather high in hydrocyanic and oxalic acid, so less suitable for people to eat fresh, and limited as fodder",
+    "light": "shade a disadvantage, except in drought stress",
+    "water": "if rain is not sufficient, 6 mm every day is enough; shortage causes early flowering",
+    "temperature": "vegetable amaranths grow well above 25 degrees C by day, and no lower than 15 at night",
+    "mix": "amaranths like fertile, well-drained, loose soils",
+    "feeding": "amaranth responds to organic fertilizer",
+    "sowing": "seed, less than 3 cm deep, up in 3-5 days; avoid over-dense sowing",
+    "wrong": "a cosmopolitan weed, from the tropics to Japan and Western Europe, reported as rather noxious in some areas; stem rot, caterpillars"
+  }
+}

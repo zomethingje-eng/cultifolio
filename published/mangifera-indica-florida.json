@@ -1,0 +1,26 @@
+{
+  "id": "mangifera-indica-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/mango/",
+  "licence": null,
+  "rank": "species",
+  "about": "Mangifera indica",
+  "on": [
+    "mangifera-indica"
+  ],
+  "for": "South Florida, zones 10A through 11",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun, for a healthy harvest",
+    "water": "while establishing; from four years old, only in extreme dry spells",
+    "mix": "many soil types, if well-drained",
+    "feeding": "periodically throughout its life; excess can reduce fruit quality or quantity",
+    "sowing": "grafted trees; from seed, can take 10 years, with fruit often fibrous and bland",
+    "wrong": "overwatering can bring poor fruit and decline; powdery mildew and anthracnose can attack flowers and young fruit",
+    "tips": "20 to 30 feet from buildings, powerlines, other trees; prune within a month after the last harvest, before October"
+  }
+}

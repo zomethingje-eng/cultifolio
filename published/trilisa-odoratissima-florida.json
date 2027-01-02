@@ -1,0 +1,24 @@
+{
+  "id": "trilisa-odoratissima-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/vanillaleaf/",
+  "licence": null,
+  "rank": "species",
+  "about": "Carphephorus odoratissimus",
+  "on": [
+    "trilisa-odoratissima"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full to partial sun",
+    "water": "tolerates drought once established, but needs some moisture in the heat of summer",
+    "temperature": "USDA zones 8a-10b, depending on the variety",
+    "mix": "moist to moderately dry soils, well drained",
+    "tips": "for a container or garden bed"
+  }
+}

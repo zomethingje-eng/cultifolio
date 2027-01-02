@@ -1,0 +1,28 @@
+{
+  "id": "okra-florida",
+  "author": "Lisa Hickey",
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/okra/",
+  "licence": null,
+  "crop": "okra",
+  "rank": "species",
+  "about": "Abelmoschus esculentus",
+  "on": [
+    "abelmoschus-esculentus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "when harvesting, be careful of fine hairs on stem, leaves and fruit; long sleeves and rubber gloves will reduce skin irritation",
+    "light": "a sunny location",
+    "water": "drought tolerant, but more productive when well watered; consider a soaker hose or drip lines",
+    "temperature": "can be started when evenings are in the mid-fifties [F]; grows best with soil above 65 degrees F",
+    "mix": "well-drained soil",
+    "sowing": "soak seeds in water for six hours before planting, to boost germination",
+    "wrong": "root-knot nematodes, which crop rotation helps keep manageable; scout early for insects and mites",
+    "tips": "in general, peak months March to November; South Florida can grow it nearly year-round"
+  }
+}

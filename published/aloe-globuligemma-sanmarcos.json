@@ -1,0 +1,23 @@
+{
+  "id": "aloe-globuligemma-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3283",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe globuligemma",
+  "on": [
+    "aloe-globuligemma"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "The sap is considered to be poisonous",
+    "light": "Full sun",
+    "water": "regular to occasional in warm weather",
+    "temperature": "hardy to 25 to 30 degrees F"
+  }
+}

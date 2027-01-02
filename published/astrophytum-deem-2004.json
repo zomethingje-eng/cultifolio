@@ -1,0 +1,27 @@
+{
+  "id": "astrophytum-deem-2004",
+  "author": "Chris Deem",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2004,
+  "url": "https://hscactus.org/resources/plants-of-the-month/astrophytum-3/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Astrophytum",
+  "on": [
+    "astrophytum-asterias",
+    "astrophytum-capricorne",
+    "astrophytum-myriostigma",
+    "astrophytum-ornatum"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sunny or half-shady, depending on the species",
+    "winter": "mostly dry",
+    "temperature": "always warm",
+    "mix": "a slightly acidic soil",
+    "wrong": "some species have very sensitive roots; older A. capricorne tend to lose theirs, and are often grafted"
+  }
+}

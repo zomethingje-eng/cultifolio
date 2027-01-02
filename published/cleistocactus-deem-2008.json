@@ -1,0 +1,23 @@
+{
+  "id": "cleistocactus-deem-2008",
+  "author": "Chris Deem",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2008,
+  "url": "https://hscactus.org/resources/plants-of-the-month/cleistocactus-2/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cleistocactus strausii",
+  "on": [
+    "cleistocactus-strausii"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "grows best in full sunlight",
+    "water": "generously in the growing season",
+    "winter": "occasional water in the cold months",
+    "temperature": "warm and airy conditions"
+  }
+}

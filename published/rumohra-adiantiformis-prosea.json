@@ -1,0 +1,26 @@
+{
+  "id": "rumohra-adiantiformis-prosea",
+  "author": "W.P. de Winter",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3206",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Rumohra adiantiformis",
+  "on": [
+    "rumohra-adiantiformis"
+  ],
+  "for": "growing for cut leaves, much of it as done in the United States and Central America, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "continuous contact with the leaves might induce allergic contact dermatitis",
+    "light": "grown commercially under shade, from trees or fabric",
+    "water": "water stress reduces growth, so often irrigated; poor drainage or excessive water may bring root rot",
+    "mix": "commercially, predominantly well-drained sandy soil; tolerant of a wide range of pH",
+    "feeding": "small amounts, or slow release; none until feeder roots start on new rhizomes",
+    "sowing": "predominantly rhizome cuttings, end pieces 10-15 cm long",
+    "wrong": "anthracnose scorches unfurling croziers, in the United States and Central America; very difficult to control once established"
+  }
+}

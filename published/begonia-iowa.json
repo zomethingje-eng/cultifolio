@@ -1,0 +1,30 @@
+{
+  "id": "begonia-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-begonias-iowa",
+  "licence": null,
+  "covers": "most begonias, garden and houseplant types",
+  "rank": "genus",
+  "about": "Begonia",
+  "on": [
+    "begonia-rex",
+    "begonia-coccinea",
+    "begonia-albopicta",
+    "begonia-lubbersii",
+    "begonia-boliviensis"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Bright, not intense direct sun; outdoors, part shade with limited afternoon sun",
+    "water": "Regular, consistent moisture; wax begonias can be drought tolerant once established",
+    "winter": "Tuberous begonias need a short dormant period indoors, fall and winter; can be potted in March, outside in May",
+    "temperature": "Ideally 60-80 degrees F; Rieger begonias prefer slightly cooler",
+    "sowing": "Stem cuttings are relatively easy in water; many houseplant types also from leaf vein cuttings",
+    "wrong": "Sensitive to cold; roots rot quickly in soil that stays wet for long periods"
+  }
+}

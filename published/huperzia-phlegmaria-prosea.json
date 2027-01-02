@@ -1,0 +1,22 @@
+{
+  "id": "huperzia-phlegmaria-prosea",
+  "author": "V.B. Amoroso",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3184",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Huperzia phlegmaria",
+  "on": [
+    "huperzia-phlegmaria"
+  ],
+  "for": "growing as an ornamental in the tropics, in pots, commonly as a hanging plant",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "in the tropics, daily watering is necessary",
+    "mix": "in pots, coconut husk or broken tree-fern roots may be used, kept wet and cool",
+    "sowing": "easier by division; spores may germinate only after a long time"
+  }
+}

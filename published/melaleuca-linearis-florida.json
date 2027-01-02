@@ -1,0 +1,23 @@
+{
+  "id": "melaleuca-linearis-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/bottlebrush/",
+  "licence": null,
+  "rank": "species",
+  "about": "Callistemon rigidus",
+  "on": [
+    "melaleuca-linearis"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "very drought-tolerant",
+    "mix": "can adapt to a variety of soils; very salt-tolerant",
+    "tips": "for a tree form, remove suckers on the trunk periodically; with patience, can be trained as an espalier"
+  }
+}

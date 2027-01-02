@@ -1,0 +1,23 @@
+{
+  "id": "adenium-multiflorum-prota",
+  "author": "L.P.A. Oyen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Adenium+multiflorum+Klotzsch",
+  "licence": null,
+  "rank": "species",
+  "about": "Adenium multiflorum",
+  "on": [
+    "adenium-multiflorum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "considered highly poisonous in other countries, though animals relish it in Zimbabwe; latex long used for arrow and fish poison",
+    "water": "after the first year, keep dry during dormancy, to prevent the brittle root from rotting",
+    "winter": "leaves fall at the start of the cool season, whatever the conditions; no growth for at least 4 months",
+    "flowering": "profuse in the cool season, before the leaves; rarely before 4-5 years old",
+    "sowing": "tip cuttings in rooting hormone, a coarse medium, well watered, most successful; seed, up in about a week at 30 degrees C"
+  }
+}

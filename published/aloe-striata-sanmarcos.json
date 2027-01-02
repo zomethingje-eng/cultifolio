@@ -1,0 +1,24 @@
+{
+  "id": "aloe-striata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=113",
+  "licence": null,
+  "covers": "the true species; much sold under this name is a hybrid, with toothed leaf margins",
+  "rank": "species",
+  "about": "Aloe striata",
+  "on": [
+    "aloe-striata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "little to regular; plumper with regular to occasional irrigation, if soil drains well",
+    "temperature": "hardy to 20 to 25 degrees F for short durations",
+    "tips": "in groups or alone; in the ground or a large container"
+  }
+}

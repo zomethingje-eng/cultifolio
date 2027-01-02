@@ -1,0 +1,23 @@
+{
+  "id": "eucalyptus-spathulata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=610",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus spathulata",
+  "on": [
+    "eucalyptus-spathulata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to infrequent; once established, none in coastal gardens, occasional in hotter inland sites",
+    "temperature": "hardy to at least 15 degrees F",
+    "tips": "a tall screen or windbreak; well-drained soil, though tolerates poor drainage, saline soil, heat, wind and seashore"
+  }
+}

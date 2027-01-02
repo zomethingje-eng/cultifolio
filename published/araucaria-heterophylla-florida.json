@@ -1,0 +1,25 @@
+{
+  "id": "araucaria-heterophylla-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/norfolk-island-pine/",
+  "licence": null,
+  "rank": "species",
+  "about": "Araucaria heterophylla",
+  "on": [
+    "araucaria-heterophylla"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "indoors, quite bright",
+    "water": "indoors, not too wet; for humidity, stand the pot on rocks in a saucer of water, not directly in it",
+    "temperature": "can't tolerate below 35 degrees [F]; Orlando is the approximate northern limit",
+    "mix": "high salt tolerance",
+    "wrong": "does not hold up well during hurricanes; indoors, poor growth likely means too little light or humidity",
+    "tips": "indoors, turn every week or so, for straight growth; outdoors in Florida, room for 60 to 80 feet"
+  }
+}

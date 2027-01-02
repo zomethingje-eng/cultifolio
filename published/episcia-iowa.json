@@ -1,0 +1,25 @@
+{
+  "id": "episcia-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-gesneriads",
+  "licence": null,
+  "covers": "flame violets, by the page's advice for all gesneriads grown indoors",
+  "rank": "genus",
+  "about": "Episcia",
+  "on": [],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Moderate, indirect for most gesneriads; high light, especially in summer, can quickly burn leaves",
+    "water": "Room-temperature, when the soil surface is dry to the touch; less in winter",
+    "temperature": "60 to 80 degrees F; below 55 may damage leaves of some gesneriads",
+    "mix": "Most gesneriads prefer consistently moist, organic soils",
+    "feeding": "Soluble, low levels, once a month usually enough for most gesneriads",
+    "wrong": "Overwatering can lead to root rot",
+    "tips": "High humidity: humidifier, terrarium or pebble tray, especially in winter"
+  }
+}

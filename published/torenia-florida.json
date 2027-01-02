@@ -1,0 +1,25 @@
+{
+  "id": "torenia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/torenia/",
+  "licence": null,
+  "covers": "garden torenias",
+  "part": true,
+  "rank": "genus",
+  "about": "Torenia",
+  "on": [],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best in partial shade",
+    "water": "regularly, but never soggy; will tolerate occasional lapses",
+    "winter": "generally an annual; should be able to overwinter in zones 10-11",
+    "mix": "prefers moist, fertile soil",
+    "feeding": "every two to four weeks will help encourage growth",
+    "tips": "older varieties didn't always thrive in Florida; the Summer Wave series tolerates heat, heavy rains and occasionally dry soils"
+  }
+}

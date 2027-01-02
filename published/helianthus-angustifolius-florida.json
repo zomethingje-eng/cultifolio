@@ -1,0 +1,26 @@
+{
+  "id": "helianthus-angustifolius-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/swamp-sunflower/",
+  "licence": null,
+  "rank": "species",
+  "about": "Helianthus angustifolius",
+  "on": [
+    "helianthus-angustifolius"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best in full sun; partial shade tolerated, but pinch in early summer to encourage branching",
+    "water": "light irrigation in dry weather helps, but will survive without",
+    "temperature": "zones 8B-10; in cooler parts of Florida may go dormant in winter",
+    "mix": "well-drained, dry to wet sites, even some clay",
+    "sowing": "divide new shoots from the rhizomes; seed in a light, soilless mix",
+    "wrong": "spreads rapidly through rhizomes; powdery mildew rarely causes extensive damage",
+    "tips": "18 to 24 inches apart; plant May to July in zone 8, April to August in zone 9"
+  }
+}

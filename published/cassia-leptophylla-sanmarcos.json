@@ -1,0 +1,23 @@
+{
+  "id": "cassia-leptophylla-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=359",
+  "licence": null,
+  "rank": "species",
+  "about": "Cassia leptophylla",
+  "on": [
+    "cassia-leptophylla"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to little",
+    "temperature": "hardy to about 25 degrees F; tolerates short freezes a bit lower",
+    "mix": "fairly well-drained; can be a little fussy in heavy soils, more so if over-irrigated"
+  }
+}

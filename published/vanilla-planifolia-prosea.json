@@ -1,0 +1,27 @@
+{
+  "id": "vanilla-planifolia-prosea",
+  "author": "J.T.G. Straver",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=602",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Vanilla planifolia",
+  "on": [
+    "vanilla-planifolia"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "calcium oxalate crystals in the plant may cause dermatitis in vanilla workers",
+    "light": "partial shade is necessary, with light filtered but adequate",
+    "water": "preferably up to 2000-2500 mm of rain, evenly spread; 2 drier months favour flowering",
+    "temperature": "21-32 degrees C, averaging 26",
+    "mix": "light, good drainage, pH 6-7; a thick surface layer of humus or mulch",
+    "sowing": "stem cuttings, preferably 1.5 m, 3 nodes buried at the foot of a support",
+    "wrong": "root or stem rot; anthracnose, favoured by overshading and humidity",
+    "tips": "let shoots of about 2.5 m hang down, where they flower; pollinated by hand for fruit"
+  }
+}

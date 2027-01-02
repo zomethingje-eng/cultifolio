@@ -1,0 +1,24 @@
+{
+  "id": "cordia-subcordata-prota",
+  "author": "E.A. Obeng",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2010,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cordia+subcordata+Lam.",
+  "licence": null,
+  "rank": "species",
+  "about": "Cordia subcordata",
+  "on": [
+    "cordia-subcordata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "can grow in full sunlight, but for timber, young trees in partial shade; not very shade tolerant",
+    "water": "seedlings watered sparingly",
+    "mix": "prefers neutral to slightly alkaline; grows fast on moderately fertile, well-drained sites",
+    "sowing": "whole fruits, soaked one or two nights, covered by 1.5-2 cm of soil; in Malaysia, up in 19-62 days",
+    "wrong": "heart rot often in older trees, moth larvae may strip leaves; hard fruits may be a hazard for pedestrians",
+    "tips": "adapted to strong, salt-laden winds; can be planted out at 6-8 months, 40-50 cm tall"
+  }
+}

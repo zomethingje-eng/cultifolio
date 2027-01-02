@@ -1,0 +1,24 @@
+{
+  "id": "cajanus-cajan-prota",
+  "author": "L.J.G. van der Maesen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cajanus+cajan+(L.)+Millsp.",
+  "licence": null,
+  "rank": "species",
+  "about": "Cajanus cajan",
+  "on": [
+    "cajanus-cajan"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "600-1000 mm of rain a year optimal, tolerant to drought; waterlogging is harmful",
+    "temperature": "optimal averages of 18-29 degrees C, in Africa up to 2000(-2400) m; frost not tolerated",
+    "mix": "a wide range; best drained, of intermediate water-holding capacity, pH 5-7",
+    "sowing": "seed, fastest at 20-30 degrees C; seedlings difficult to transplant, stem cuttings rarely succeed",
+    "wrong": "Fusarium wilt, generally worse in ratoon crops; pod-sucking bugs, pod borers, leaf spot in humid regions",
+    "tips": "weed early, as initial growth is slow; for fast regrowth, prune no lower than 50 cm"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "aeonium-undulatum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2031",
+  "licence": null,
+  "rank": "species",
+  "about": "Aeonium undulatum",
+  "on": [
+    "aeonium-undulatum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun on the coast to light shade; can tolerate inland sun, but looks best with some shade there",
+    "water": "occasional to regular in summer",
+    "temperature": "hardy to about 25-30 degrees F"
+  }
+}

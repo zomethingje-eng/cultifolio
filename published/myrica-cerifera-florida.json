@@ -1,0 +1,22 @@
+{
+  "id": "myrica-cerifera-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/wax-myrtle/",
+  "licence": null,
+  "rank": "species",
+  "about": "Morella cerifera",
+  "on": [
+    "myrica-cerifera"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "thrives in full sun",
+    "mix": "sandy, well-drained soil; salt tolerant",
+    "tips": "can be pruned into a hedge, screen or border"
+  }
+}

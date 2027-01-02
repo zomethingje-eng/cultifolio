@@ -1,0 +1,25 @@
+{
+  "id": "plantago-lanceolata-prota",
+  "author": "A. Gurib-Fakim",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Plantago+lanceolata+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Plantago lanceolata",
+  "on": [
+    "plantago-lanceolata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "more drought resistant than Plantago major, less tolerant of waterlogging",
+    "mix": "does not tolerate saline soil",
+    "feeding": "pure stands respond well to fertilizer",
+    "flowering": "in tropical climates, may flower all year",
+    "sowing": "seed, dormant one to several months, best at 1-6 years old and 25-30 degrees C; or vegetatively",
+    "wrong": "a very common weed of cultivated areas; seedling deaths common, from fungi",
+    "tips": "in mixed pastures, establishes quickly, but may be grazed out"
+  }
+}

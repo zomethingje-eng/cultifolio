@@ -1,0 +1,24 @@
+{
+  "id": "asparagus-officinalis-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/asparagus/",
+  "licence": null,
+  "rank": "species",
+  "about": "Asparagus officinalis",
+  "on": [
+    "asparagus-officinalis"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "spring through fall; mostly left alone in winter",
+    "mix": "the richest soil you can find",
+    "feeding": "spring through fall",
+    "sowing": "one- or two-year-old crowns",
+    "wrong": "grows best in colder climates; without a certain dormant period, tends to be smaller and more spindly"
+  }
+}

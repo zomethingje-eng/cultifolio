@@ -1,0 +1,24 @@
+{
+  "id": "celastrus-paniculatus-prosea",
+  "author": "H.C. Ong",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=992",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Celastrus paniculatus",
+  "on": [
+    "celastrus-paniculatus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "sun or partial shade, in a sheltered position",
+    "mix": "moderately fertile, well-drained, neutral to acid",
+    "flowering": "October to December in Java",
+    "sowing": "seed, with the fleshy aril removed; chemical scarification can help, and cuttings or layers are alternatives",
+    "tips": "trellis or another framework essential where it has no natural support"
+  }
+}

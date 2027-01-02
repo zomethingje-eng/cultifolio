@@ -1,0 +1,26 @@
+{
+  "id": "plumbago-zeylanica-prota",
+  "author": "Y. Mungwini",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Plumbago+zeylanica+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Plumbago zeylanica",
+  "on": [
+    "plumbago-zeylanica"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "poisonous; paste or sap of the root causes blisters, and its plumbagin is a powerful irritant, large doses of which may cause death",
+    "light": "full sun to partial shade",
+    "water": "kept moist, for optimum growth and flowering",
+    "temperature": "intermediate to warm",
+    "mix": "slightly acidic potting mix",
+    "feeding": "weekly, which also helps flowering",
+    "sowing": "seed, both ends cut, up in 21-30 days at 21 degrees C; or rooted basal shoots, semi-ripe cuttings with a growth hormone",
+    "tips": "cut back after flowering, to keep it growing vigorously"
+  }
+}

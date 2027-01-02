@@ -1,0 +1,26 @@
+{
+  "id": "zingiber-zerumbet-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/shampoo-ginger/",
+  "licence": null,
+  "rank": "species",
+  "about": "Zingiber zerumbet",
+  "on": [
+    "zingiber-zerumbet"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "partial shade to partial sun",
+    "water": "moist soil; moderately drought tolerant",
+    "temperature": "best in zones 9-11, where it dies back in winter",
+    "mix": "fertile soil, or containers indoors or outdoors; moderately salt tolerant",
+    "sowing": "division",
+    "wrong": "mites are possible, though pests and diseases are rarely an issue",
+    "tips": "can be planted year-round"
+  }
+}

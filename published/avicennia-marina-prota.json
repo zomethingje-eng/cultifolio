@@ -1,0 +1,25 @@
+{
+  "id": "avicennia-marina-prota",
+  "author": "N.S. Alvarez Cruz",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Avicennia+marina+(Forssk.)+Vierh.",
+  "licence": null,
+  "rank": "species",
+  "about": "Avicennia marina",
+  "on": [
+    "avicennia-marina"
+  ],
+  "for": "growing in tropical Africa, on land or in water, and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the seed's cotyledons, occasionally eaten, may contain toxic compounds",
+    "light": "intolerant of shade",
+    "water": "young seedlings best in fresh water, but only briefly; older ones in water of 10-50% seawater salinity",
+    "mix": "tolerates pH 6 to 8.5, and a wide range of salinity",
+    "sowing": "seed, very susceptible to drying out; wildlings, air layering and root suckers also used",
+    "wrong": "crabs eat seedlings and propagules; in Australia, leaf blight",
+    "tips": "suffers little from removal of branches, resprouting rapidly"
+  }
+}

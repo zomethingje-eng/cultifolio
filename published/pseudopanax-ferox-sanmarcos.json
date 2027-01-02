@@ -1,0 +1,23 @@
+{
+  "id": "pseudopanax-ferox-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3566",
+  "licence": null,
+  "rank": "species",
+  "about": "Pseudopanax ferox",
+  "on": [
+    "pseudopanax-ferox"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Part-day to full coastal sun; very slow in full shade",
+    "water": "occasional to regular, in very well-drained soil",
+    "temperature": "hardy to 15 to 20 degrees F; light frost damage induces branching",
+    "tips": "better suited to a generally cooler climate than ours [Santa Barbara]"
+  }
+}

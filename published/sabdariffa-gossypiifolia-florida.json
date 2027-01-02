@@ -1,0 +1,26 @@
+{
+  "id": "sabdariffa-gossypiifolia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/roselle/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hibiscus sabdariffa",
+  "on": [
+    "sabdariffa-gossypiifolia"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "plenty of sunlight; does not do well in shade",
+    "water": "when rainfall is inadequate",
+    "temperature": "only hardy in zones 9-10; damaged by frosts or freezes",
+    "mix": "well-drained soil",
+    "sowing": "seed or cuttings, typically outdoors in April or May; can also be planted in August in Florida",
+    "wrong": "root-knot nematodes, the major pest; rotate crops to reduce them",
+    "tips": "early pruning, for more branching and flowering shoots; grows as an annual, so save seeds for the next season"
+  }
+}

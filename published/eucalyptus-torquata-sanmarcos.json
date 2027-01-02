@@ -1,0 +1,23 @@
+{
+  "id": "eucalyptus-torquata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=611",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus torquata",
+  "on": [
+    "eucalyptus-torquata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun",
+    "water": "occasional to infrequent, drought tolerant in coastal California; well-drained soil",
+    "temperature": "hardy to short spells of around 17 degrees F",
+    "tips": "tolerates heat and wind"
+  }
+}

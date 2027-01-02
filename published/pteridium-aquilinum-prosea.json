@@ -1,0 +1,27 @@
+{
+  "id": "pteridium-aquilinum-prosea",
+  "author": "Titien Ngatinem Praptosuwiryo & P.C.M. Jansen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3203",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Pteridium aquilinum",
+  "on": [
+    "pteridium-aquilinum"
+  ],
+  "for": "growing as a garden plant, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "eating of rhizomes and leaves, by people and livestock, should be discouraged, for their carcinogenic activity; older leaves particularly are thought to be poisonous",
+    "light": "half in the shade",
+    "water": "generally inhibited by bog, marsh, clay or waterlogged soils",
+    "winter": "leaves and shallow rhizome buds do not withstand frost",
+    "mix": "preferably poor, barren, sandy soil; needs it deep",
+    "sowing": "mainly by the creeping, underground rhizome; spores where not too dry or too dark",
+    "wrong": "a troublesome weed on farmed land in temperate regions, as in the United Kingdom; can be one in South-East Asian tea plantations"
+  }
+}

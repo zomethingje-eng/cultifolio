@@ -1,0 +1,24 @@
+{
+  "id": "bambusa-balcooa-prosea",
+  "author": "M.K. Alam",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2065",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Bambusa balcooa",
+  "on": [
+    "bambusa-balcooa"
+  ],
+  "for": "growing in a tropical monsoon climate, much of it as done in Bangladesh, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "grown with 2500-3000 mm of rain a year and a dry season up to 6 months; water young plants when rain is insufficient",
+    "mix": "any type of soil; prefers heavy-textured, with good drainage, pH about 5.5",
+    "sowing": "rhizome, culm or branch cuttings, raised in a nursery, planted out in the rainy season",
+    "wrong": "in Bangladesh, bamboo blight, a serious disease killing back young bamboos",
+    "tips": "4-5 m apart, clumps thinned annually; generally mulched, and culm bases covered with soil, before the monsoon"
+  }
+}

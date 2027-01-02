@@ -1,0 +1,26 @@
+{
+  "id": "panicum-miliaceum-prota",
+  "author": "R.N. Kaume",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Panicum+miliaceum+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Panicum miliaceum",
+  "on": [
+    "panicum-miliaceum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "found to induce allergic reactions in bird keepers",
+    "water": "one of the lowest needs of all cereals; 200-450 mm of rain a year sufficient, 35-40% of it during growth",
+    "temperature": "primarily a crop of temperate regions; susceptible to frost",
+    "mix": "most soils, except coarse sand",
+    "sowing": "seed, soaked 24 hours, no deeper than 4 cm, in a moist, firm bed; best at 35-40 degrees C",
+    "wrong": "in the United States and Russia, for example, sometimes a troublesome weed; smut, and shootfly maggots",
+    "tips": "slow at first; weeding recommended in Kenya 2-3 weeks after seedlings emerge, and 2 weeks later"
+  }
+}

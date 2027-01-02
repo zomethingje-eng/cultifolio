@@ -1,0 +1,24 @@
+{
+  "id": "agave-bovicornuta-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3218",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave bovicornuta",
+  "on": [
+    "agave-bovicornuta"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous; caustic juice, documented to cause temporary dermatitis on sensitive skin",
+    "light": "Full sun to light shade; shade required in hot interior valleys and deserts",
+    "water": "infrequent, more often for faster growth; well-drained soil",
+    "temperature": "protect below 25 degrees F: light damage in a Santa Barbara garden",
+    "tips": "does not sucker: needs replacing after flowering"
+  }
+}

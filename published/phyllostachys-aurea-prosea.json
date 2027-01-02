@@ -1,0 +1,26 @@
+{
+  "id": "phyllostachys-aurea-prosea",
+  "author": "Chu Chengde & E.A. Widjaja",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2094",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Phyllostachys aurea",
+  "on": [
+    "phyllostachys-aurea"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "temperature": "frost hardy, tolerating -10 degrees C, at the extreme -18; in Indonesia, mostly grown above 700 m, with shorter, smaller culms in the lowlands",
+    "mix": "best on rich, deep, well-drained sandy soils",
+    "flowering": "rare; clumps may flower together at 15-30 years old, and do not die afterwards",
+    "sowing": "normally clump division, as seed is rarely available: pieces 0.5-1 m long, with rhizome, roots and one or more culms",
+    "wrong": "can be invasive if not well controlled, because of its rhizomes",
+    "tips": "plant in prepared holes, enriched with organic manure"
+  }
+}

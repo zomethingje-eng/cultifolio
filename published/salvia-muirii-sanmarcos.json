@@ -1,0 +1,23 @@
+{
+  "id": "salvia-muirii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1450",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia muirii",
+  "on": [
+    "salvia-muirii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in sun",
+    "water": "moderate",
+    "temperature": "hardy to around 25 degrees F; can resprout from its woody rootstock if frozen back",
+    "tips": "can resprout after a hard cutting back"
+  }
+}

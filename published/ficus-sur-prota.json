@@ -1,0 +1,25 @@
+{
+  "id": "ficus-sur-prota",
+  "author": "A.U. Lumbile & K.K. Mogotsi",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Ficus+sur+Forssk.",
+  "licence": null,
+  "rank": "species",
+  "about": "Ficus sur",
+  "on": [
+    "ficus-sur"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "holds toxic substances, with deaths recorded after root and bark decoctions; the wood is recorded as causing dermatitis in workers",
+    "light": "prefers full sun, but tolerates partial shade",
+    "water": "seedlings watered properly for the first two years after transplanting",
+    "temperature": "young trees sensitive to frost",
+    "mix": "grows on a wide range of soil types",
+    "sowing": "seed on a fine medium, left uncovered, up in 15-20 days; or stem cuttings in moist sand",
+    "tips": "plant seedlings out when 1 m tall; coppicing, lopping and pollarding possible"
+  }
+}

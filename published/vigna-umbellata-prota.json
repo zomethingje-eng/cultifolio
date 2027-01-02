@@ -1,0 +1,24 @@
+{
+  "id": "vigna-umbellata-prota",
+  "author": "R. Rajerison",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Vigna+umbellata+(Thunb.)+Ohwi+&+Ohashi",
+  "licence": null,
+  "rank": "species",
+  "about": "Vigna umbellata",
+  "on": [
+    "vigna-umbellata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "prefers 1000-1500 mm of rain a year; tolerates moderate drought",
+    "temperature": "averages of 18-30 degrees C, typically humid tropical lowlands; susceptible to frost",
+    "mix": "a wide range of soils, best on fertile loams; optimum pH 6.8-7.5",
+    "sowing": "seed, usually broadcast, or in rows 30-90 cm apart; in India, normally June-July",
+    "wrong": "susceptible to root-knot nematodes, though seldom seriously affected by pests and diseases",
+    "tips": "usually little care; vigorous seedlings can smother weeds"
+  }
+}

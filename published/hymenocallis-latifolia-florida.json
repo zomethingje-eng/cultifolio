@@ -1,0 +1,24 @@
+{
+  "id": "hymenocallis-latifolia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/spider-lily/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hymenocallis latifolia",
+  "on": [
+    "hymenocallis-latifolia"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or part shade",
+    "water": "very tolerant of drought and of wet conditions",
+    "temperature": "can't take cold temperatures; ideal for coastal South Florida",
+    "mix": "well-drained soil; very tolerant of salt spray",
+    "tips": "works well as a fast-growing ground cover, in borders or as a specimen"
+  }
+}

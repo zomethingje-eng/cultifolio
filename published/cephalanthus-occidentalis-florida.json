@@ -1,0 +1,27 @@
+{
+  "id": "cephalanthus-occidentalis-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/buttonbush/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cephalanthus occidentalis",
+  "on": [
+    "cephalanthus-occidentalis"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "parts of the plant, particularly the leaves, are toxic",
+    "light": "full sun to partial shade",
+    "water": "moderate, keeping the soil moist, especially in drier areas",
+    "temperature": "USDA zones 5-10",
+    "mix": "prefers moderate to wet soil; low soil salt tolerance",
+    "sowing": "seed or cuttings, in moist, sandy, poorly drained soil",
+    "wrong": "without maintenance, takes up considerable space along a freshwater shoreline",
+    "tips": "prune to keep it smaller and more manageable"
+  }
+}

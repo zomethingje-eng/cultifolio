@@ -1,0 +1,25 @@
+{
+  "id": "ficus-carica-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/figs/",
+  "licence": null,
+  "covers": "common figs, such as 'Celeste', 'Brown Turkey' and 'Ischia'",
+  "rank": "species",
+  "about": "Ficus carica",
+  "on": [
+    "ficus-carica"
+  ],
+  "for": "North and Central Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun all day",
+    "water": "plenty during the fruiting season; will not tolerate excessively wet soil",
+    "winter": "about 100 hours of chilling to fruit; tolerates down to 18 degrees [F], regrowing in bush form if damaged",
+    "wrong": "root-knot nematodes, a major threat in Florida, which mulch helps deter; fig rust can also be a problem",
+    "tips": "plant bare-root, best in late winter or early spring; prune only for the preferred size, as heavy winter pruning can cost the next crop"
+  }
+}

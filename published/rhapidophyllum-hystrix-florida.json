@@ -1,0 +1,27 @@
+{
+  "id": "rhapidophyllum-hystrix-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/palms-and-cycads/needle-palm/",
+  "licence": null,
+  "rank": "species",
+  "about": "Rhapidophyllum hystrix",
+  "on": [
+    "rhapidophyllum-hystrix"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "prefers partial shade, but can be grown in full sun",
+    "water": "regularly at first; can withstand drought once established",
+    "temperature": "zones 6b to 10b; can tolerate several degrees below 0 degrees F",
+    "mix": "prefers rich, moist, well-drained soil",
+    "sowing": "seed, 6 to 12 months to germinate; dividing suckers is possible, but difficult and hazardous",
+    "wrong": "endangered in the wild and protected: buy only cultivated palms, from reputable nurseries; sharp needles, so place away from play areas or walkways",
+    "tips": "works well under trees, or as a security hedge"
+  }
+}

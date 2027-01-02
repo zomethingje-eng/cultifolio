@@ -1,0 +1,27 @@
+{
+  "id": "cynodon-nlemfuensis-prosea",
+  "author": "W.W. Hanna",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1865",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Cynodon nlemfuensis",
+  "on": [
+    "cynodon-nlemfuensis"
+  ],
+  "for": "growing as forage in the tropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "prussic acid, at medium to high levels in most stargrass, and more with high nitrogen fertilizing; only few livestock deaths reported",
+    "water": "does not tolerate long periods of flooding",
+    "temperature": "productive and lasting only at lower elevations, or where it stays above -4 degrees C",
+    "mix": "does best on moist, well-drained soils above pH 5.5; lime may be needed",
+    "feeding": "most soils need fertilizer for high yields; low-growing legumes provide some nitrogen",
+    "sowing": "fresh stolons or stem pieces, in moist soil, then rolled; improved selections are sterile or almost so",
+    "wrong": "rust and leaf-spot; armyworm and spittlebug",
+    "tips": "keep a 15-25 cm stubble when grazing or cutting; overgrazing reduces the stand"
+  }
+}

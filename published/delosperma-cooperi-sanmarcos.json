@@ -1,0 +1,23 @@
+{
+  "id": "delosperma-cooperi-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3974",
+  "licence": null,
+  "rank": "species",
+  "about": "Delosperma cooperi",
+  "on": [
+    "delosperma-cooperi"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Grows in shade, but best in full sun",
+    "water": "little to occasional; cannot tolerate soils that remain wet, even in winter",
+    "temperature": "tolerates down to around 5 degrees F, though going deciduous",
+    "mix": "well-drained; tolerates most soils except heavy clay"
+  }
+}

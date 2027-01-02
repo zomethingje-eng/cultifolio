@@ -1,0 +1,27 @@
+{
+  "id": "gloriosa-superba-prosea",
+  "author": "N. Bunyapraphatsara & J.L.C.H. van Valkenburg",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=84",
+  "licence": null,
+  "note": "Volume 12(1), Medicinal and poisonous plants 1.",
+  "rank": "species",
+  "about": "Gloriosa superba",
+  "on": [
+    "gloriosa-superba"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "tubers and seeds contain colchicine, highly toxic, and by one report the young leaves hold most; overdoses of the tubers have caused deaths",
+    "water": "needed in dry weather early in growth; after flowering may rot the tubers",
+    "temperature": "prefers a pronounced monsoon climate, not per-humid tropics",
+    "mix": "for seeding, soil, sand and compost, 1:1:2",
+    "flowering": "5 weeks after planting tubers, for about another 7; 3-4 years from seed",
+    "sowing": "tubers, 6 cm deep, the two lobes separated; seed, dormant for 6-9 months, at 20-25 degrees C",
+    "wrong": "leaf blight and tuber rot in per-humid situations; hand pollination can overcome poor fruit set",
+    "tips": "in small plantings, tubers 30-45 cm apart; stake the growing vines"
+  }
+}

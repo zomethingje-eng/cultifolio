@@ -1,0 +1,22 @@
+{
+  "id": "iris-sibirica-iowa",
+  "author": null,
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2022,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/irises-home-landscape",
+  "licence": null,
+  "rank": "species",
+  "about": "Iris sibirica",
+  "on": [
+    "iris-sibirica"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Partial to full sun",
+    "mix": "Moist, well-drained, fertile; tolerates \"wet feet\" well",
+    "sowing": "Divide when the centers of the clumps die"
+  }
+}

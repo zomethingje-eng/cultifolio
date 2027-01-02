@@ -1,0 +1,24 @@
+{
+  "id": "hosta-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-hostas",
+  "licence": null,
+  "rank": "genus",
+  "about": "Hosta",
+  "on": [],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part shade; for best color, blue kinds generally need heavy shade, most yellow or gold ones partial sun",
+    "water": "When soil is dry; tolerates dry conditions once established",
+    "mix": "Moist, well-drained, with organic mulch",
+    "feeding": "Most Iowa soils suffice; can be fertilized in spring as leaves emerge",
+    "sowing": "Divide as leaves emerge in spring, at least 2-3 leaf points a section",
+    "wrong": "In dry, sunny places leaves often burn or brown at the edges",
+    "tips": "Every 5 to 7 years, or more, division helps keep plants healthy"
+  }
+}

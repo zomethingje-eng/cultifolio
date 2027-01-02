@@ -1,0 +1,27 @@
+{
+  "id": "mentha-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/mint/",
+  "licence": null,
+  "covers": "mints grown as herbs",
+  "part": true,
+  "rank": "genus",
+  "about": "Mentha",
+  "on": [
+    "mentha-piperita",
+    "mentha-spicata"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers light or part shade in Florida",
+    "mix": "best in soils that retain moisture; containers, to keep it from overrunning the garden",
+    "sowing": "cuttings or division; runners can be removed and transplanted",
+    "wrong": "grows rapidly, sending out runners; can become weedy if left unchecked",
+    "tips": "about 12 inches apart"
+  }
+}

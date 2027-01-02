@@ -1,0 +1,24 @@
+{
+  "id": "kalanchoe-bracteata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3237",
+  "licence": null,
+  "rank": "species",
+  "about": "Kalanchoe bracteata",
+  "on": [
+    "kalanchoe-bracteata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun to bright shade",
+    "water": "little to occasional",
+    "temperature": "proven hardy to 28 degrees F, perhaps below",
+    "tips": "for a pot, an accent or even a small border hedge"
+  }
+}

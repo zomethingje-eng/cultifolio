@@ -1,0 +1,26 @@
+{
+  "id": "cyclamen-persicum-iowa",
+  "author": "Cynthia Haynes and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2022,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-cyclamen",
+  "licence": null,
+  "rank": "species",
+  "about": "Cyclamen persicum",
+  "on": [
+    "cyclamen-persicum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Bright, indirect; shaded during dormancy",
+    "water": "Thoroughly when the soil surface is dry to the touch, not on the corm; gradually less as leaves yellow after blooming",
+    "temperature": "50-60 degrees F; normally 45-50 in dormancy, about 6 to 8 weeks in late spring and early summer",
+    "mix": "Repot after dormancy if needed, top of the tuber slightly above the soil",
+    "feeding": "Dilute fertilizer every 2 weeks while in bloom",
+    "wrong": "Does not tolerate wet soils; the corm is susceptible to rot",
+    "tips": "Can rebloom, though it can be difficult"
+  }
+}

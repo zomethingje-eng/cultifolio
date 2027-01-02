@@ -1,0 +1,24 @@
+{
+  "id": "trachelium-caeruleum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1555",
+  "licence": null,
+  "rank": "species",
+  "about": "Trachelium caeruleum",
+  "on": [
+    "trachelium-caeruleum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "The flowers reportedly can cause a rash: some people have a slight allergic reaction",
+    "light": "Full to part sun",
+    "water": "regular; most any well-drained soil, prefers alkaline",
+    "temperature": "evergreen in the nursery's climate [Santa Barbara]; elsewhere can be treated as semi-hardy and deciduous",
+    "tips": "deadhead for bloom through fall; hard trim in winter to tidy"
+  }
+}

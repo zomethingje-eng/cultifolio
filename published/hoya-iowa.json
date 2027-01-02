@@ -1,0 +1,30 @@
+{
+  "id": "hoya-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-hoyas",
+  "licence": null,
+  "rank": "genus",
+  "about": "Hoya",
+  "on": [
+    "hoya-carnosa",
+    "hoya-pubicalyx",
+    "hoya-australis",
+    "hoya-kerrii",
+    "hoya-obovata"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Bright, indirect; low light generally means little or no flowering",
+    "water": "Thoroughly, then let the mix dry almost completely; less in winter or low light",
+    "temperature": "65-80 degrees F; does not tolerate below 55",
+    "mix": "Airy, fast-draining, often potting soil, orchid bark and perlite; commonly flowers better slightly potbound",
+    "feeding": "Spring and summer, half or quarter strength; not in winter",
+    "flowering": "Never cut off spent flowers: many species rebloom from the same spur",
+    "sowing": "Stem cuttings with a node or two; a leaf without a node may root, not vine"
+  }
+}

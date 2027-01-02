@@ -1,0 +1,23 @@
+{
+  "id": "carex-appressa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4471",
+  "licence": null,
+  "rank": "species",
+  "about": "Carex appressa",
+  "on": [
+    "carex-appressa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun",
+    "water": "can be regular, or shallow standing water, yet drought tolerant in California coastal gardens; most any soil",
+    "temperature": "hardy to at least 18 degrees F",
+    "wrong": "rough leaf margins can cut skin: best away from pathways"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "pleocnemia-irregularis-prosea",
+  "author": "Dedy Darnaedi & Titien Ngatinem Praptosuwiryo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3202",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Pleocnemia irregularis",
+  "on": [
+    "pleocnemia-irregularis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "when planted, needs light shade",
+    "water": "tolerates drier conditions than many other ground-growing forest ferns",
+    "sowing": "easily from spores; also possible from pieces of rhizome",
+    "tips": "seems to tolerate regular pruning"
+  }
+}

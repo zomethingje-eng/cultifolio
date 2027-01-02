@@ -1,0 +1,24 @@
+{
+  "id": "hemionitis-arifolia-prosea",
+  "author": "Dedy Darnaedi & Titien Ngatinem Praptosuwiryo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3182",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Hemionitis arifolia",
+  "on": [
+    "hemionitis-arifolia"
+  ],
+  "for": "growing in tropical South-East Asia, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "medium light",
+    "temperature": "warm conditions",
+    "mix": "moist, humus-rich, neutral to alkaline",
+    "sowing": "spores, or the bulbils at the base of the leaf blades",
+    "tips": "best kept in small pots as long as possible; cultivation requirements not well known"
+  }
+}

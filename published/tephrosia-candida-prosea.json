@@ -1,0 +1,27 @@
+{
+  "id": "tephrosia-candida-prosea",
+  "author": "L.P.A. Oyen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3046",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Tephrosia candida",
+  "on": [
+    "tephrosia-candida"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "bark and roots used as a fish poison, by unconfirmed reports",
+    "water": "in northern Vietnam, grows well on a 4-month rainy season and later showers; no waterlogging",
+    "temperature": "does not tolerate frost",
+    "mix": "grown on very poor, eroded soils; tolerates pH 3.5-7, seemingly better on the acid side",
+    "feeding": "on poor soils, responds well to fertilizer, especially phosphate",
+    "sowing": "soaked seed, just before or during the rains",
+    "wrong": "root fungi and a nematode, so take care growing it near or in rotation with susceptible crops",
+    "tips": "weed while young; cut at 20 cm for green manure, or prune lightly, often, for ground cover"
+  }
+}

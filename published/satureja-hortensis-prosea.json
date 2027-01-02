@@ -1,0 +1,26 @@
+{
+  "id": "satureja-hortensis-prosea",
+  "author": "Dzuong Duc Huyen & M. Brink",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=594",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Satureja hortensis",
+  "on": [
+    "satureja-hortensis"
+  ],
+  "for": "growing in temperate and subtropical climates, drawn from Europe and the United States, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "mix": "light, rich, well-drained soil; prefers alkaline",
+    "feeding": "adequate potassium is particularly important; too much fertilizer may make plants fall over when flowering",
+    "flowering": "starts 75-80 days after germination",
+    "sowing": "usually seed, 0.5-1.5 cm deep in rows 25-30 cm apart; normally 2-3 weeks to germinate",
+    "wrong": "too narrow spacing may increase the risk of grey mould and mint rust",
+    "tips": "in Europe, recommended on the same ground only once in 5 years"
+  }
+}

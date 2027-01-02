@@ -1,0 +1,25 @@
+{
+  "id": "dendrocalamus-giganteus-prosea",
+  "author": "E.A. Widjaja",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=41",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Dendrocalamus giganteus",
+  "on": [
+    "dendrocalamus-giganteus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "temperature": "native to humid highlands up to 1200 m, but can be grown successfully in tropical lowlands",
+    "mix": "in tropical lowlands, rich alluvial soils",
+    "flowering": "estimated every 30-40 years, after which the clump dies; in Indonesia, clumps survived when flowering culms were cut",
+    "sowing": "normally clump division, or seed if available; culm and branch cuttings possible, although difficult",
+    "wrong": "sap-sucking aphids may cover young shoots completely and cause them to die",
+    "tips": "culms reach full size only at 15-16 years; can be planted to protect soil against erosion"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "albuca-nelsonii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2307",
+  "licence": null,
+  "rank": "species",
+  "about": "Albuca nelsonii",
+  "on": [
+    "albuca-nelsonii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun on the coast, to half-day sun or light shade",
+    "water": "only occasional in coastal gardens; well-drained soil",
+    "temperature": "recommended for near frost-free gardens, though undamaged at 25 degrees F, three nights running"
+  }
+}

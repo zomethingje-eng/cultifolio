@@ -1,0 +1,25 @@
+{
+  "id": "solanum-torvum-prota",
+  "author": "R.R. Schippers",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Solanum+torvum+Sw.",
+  "licence": null,
+  "rank": "species",
+  "about": "Solanum torvum",
+  "on": [
+    "solanum-torvum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "in Côte d'Ivoire, known to cause instant insanity when eaten raw, and used as a poison for people; suspected of poisoning livestock",
+    "water": "some irrigation in cultivation; tolerant of dry periods",
+    "feeding": "some fertilizing when young",
+    "sowing": "normally seed, which needs sunlight, strongly dormant when fresh; semi-hardwood cuttings, 12-15 cm, root in 3-4 weeks",
+    "wrong": "in the south-eastern United States, listed as a noxious weed (as of 2004); a pantropical weed, often hard to control",
+    "tips": "transplant after 5-6 weeks, 1 m apart; weed when young, then grows without much care"
+  }
+}

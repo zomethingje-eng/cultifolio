@@ -1,0 +1,24 @@
+{
+  "id": "plumeria-rubra-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/94126/plumeria-rubra/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Plumeria rubra",
+  "on": [
+    "plumeria-rubra"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "harmful if eaten, skin/eye irritant, also to pets; wear gloves and other protective equipment when handling",
+    "light": "under glass, full light",
+    "water": "moderately when in growth, almost dry during winter",
+    "temperature": "minimum 10°C (50 degrees F); may be susceptible to rot in cold conditions",
+    "mix": "well-drained, peat-free, loam-based compost with extra grit or sharp sand"
+  }
+}

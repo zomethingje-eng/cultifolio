@@ -1,0 +1,25 @@
+{
+  "id": "tamarix-aphylla-prota",
+  "author": "C.H. Bosch & D. Louppe",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Tamarix+aphylla+(Jusl.)+H.Karst.",
+  "licence": null,
+  "rank": "species",
+  "about": "Tamarix aphylla",
+  "on": [
+    "tamarix-aphylla"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "water": "tolerates drought when established; rapid growth under favourable conditions, when groundwater is accessible",
+    "temperature": "when established, tolerates high temperatures and withstands as low as -6 degrees C",
+    "mix": "tolerates high salt concentrations when established",
+    "sowing": "often 10 cm cuttings of the last season's shoots, in moist sand; seed quickly loses viability",
+    "wrong": "considered an invasive weed in Australia; water stress if planted too close, and wind may damage young plants if too wide",
+    "tips": "protect young plants from grazing animals; planting close, then thinning after 2 years, is suggested"
+  }
+}

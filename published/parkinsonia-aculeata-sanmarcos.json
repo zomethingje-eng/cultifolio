@@ -1,0 +1,24 @@
+{
+  "id": "parkinsonia-aculeata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1195",
+  "licence": null,
+  "rank": "species",
+  "about": "Parkinsonia aculeata",
+  "on": [
+    "parkinsonia-aculeata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun",
+    "water": "very drought tolerant once established; best in a sandy, well-drained soil",
+    "temperature": "hardy to at least 18 degrees F, though younger trees take some damage",
+    "wrong": "naturalized in low desert washes in California, with concern about it being invasive there"
+  }
+}

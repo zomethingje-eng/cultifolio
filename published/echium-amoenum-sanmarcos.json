@@ -1,0 +1,24 @@
+{
+  "id": "echium-amoenum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3511",
+  "licence": null,
+  "rank": "species",
+  "about": "Echium amoenum",
+  "on": [
+    "echium-amoenum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "little required, but tolerates more regular in most soils",
+    "wrong": "did not seem suited to the nursery's coastal California climate",
+    "tips": "deadhead spring bloom for more later; let some seed: sometimes considered short-lived, but often reseeds"
+  }
+}

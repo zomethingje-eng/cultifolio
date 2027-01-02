@@ -1,0 +1,23 @@
+{
+  "id": "agave-parrasana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3586",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave parrasana",
+  "on": [
+    "agave-parrasana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "occasional to rare; well-drained soil",
+    "temperature": "hardy to 15 degrees F"
+  }
+}

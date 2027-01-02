@@ -1,0 +1,23 @@
+{
+  "id": "encephalartos-transvenosus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2334",
+  "licence": null,
+  "rank": "species",
+  "about": "Encephalartos transvenosus",
+  "on": [
+    "encephalartos-transvenosus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Prefers full sun",
+    "water": "fairly low needs, though from a wetter climate",
+    "temperature": "hardy to 30-32 degrees F",
+    "wrong": "leafs out in later summer and fall: new foliage needs protection from early frosts"
+  }
+}

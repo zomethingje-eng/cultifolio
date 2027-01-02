@@ -1,0 +1,22 @@
+{
+  "id": "petunia-iowa",
+  "author": null,
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2022,
+  "url": "https://yardandgarden.extension.iastate.edu/faq/what-would-be-good-planting-site-petunias",
+  "licence": null,
+  "covers": "garden petunias",
+  "part": true,
+  "rank": "genus",
+  "about": "Petunia",
+  "on": [],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "At least 6 hours of direct sun a day",
+    "mix": "Moderately fertile, well-drained; compost, peat or well-rotted manure can often improve poorly drained soil",
+    "wrong": "Crown or root rots may be problems in wet sites"
+  }
+}

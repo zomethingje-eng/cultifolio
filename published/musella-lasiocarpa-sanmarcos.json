@@ -1,0 +1,24 @@
+{
+  "id": "musella-lasiocarpa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2658",
+  "licence": null,
+  "rank": "species",
+  "about": "Musella lasiocarpa",
+  "on": [
+    "musella-lasiocarpa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "For human consumption it must be specially prepared, to remove some poisonous elements",
+    "light": "Full sun to light shade",
+    "water": "regular in summer",
+    "temperature": "hardy to 0 to 10 degrees F",
+    "tips": "plant in groups, for some in flower while others are in foliage"
+  }
+}

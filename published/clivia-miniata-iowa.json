@@ -1,0 +1,29 @@
+{
+  "id": "clivia-miniata-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-clivia-indoors",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "clivia indoors",
+  "rank": "species",
+  "about": "Clivia miniata",
+  "on": [
+    "clivia-miniata"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Considered potentially toxic; keep out of reach of children and pets",
+    "light": "Bright, indirect; north, east or west window with some midday shade",
+    "water": "Only when the top 1-2 inches of soil is dry",
+    "mix": "Highly organic soilless mix, repotted only every 4-5 years; prefers to be pot-bound",
+    "feeding": "Half strength monthly in the growing season; none in late summer and early fall",
+    "flowering": "To encourage bloom: from early fall, 6-8 weeks around 50 degrees F, watered lightly when leaves begin to wilt",
+    "sowing": "Division when repotting",
+    "wrong": "Overwatering can lead to yellow leaves, root rot and death"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "amsonia-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/bonkers-bluestars",
+  "licence": null,
+  "rank": "genus",
+  "about": "Amsonia",
+  "on": [
+    "amsonia-tabernaemontana",
+    "amsonia-ciliata",
+    "amsonia-elliptica",
+    "amsonia-hubrichtii",
+    "amsonia-rigida",
+    "amsonia-orientalis"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Potentially toxic milky sap",
+    "light": "Prefer part shade, also do well in full sun",
+    "winter": "Most hardy to zone 5; A. rigida to zone 6",
+    "mix": "Fertile, well-drained, though heavy clay, and once established dry soil, tolerated; A. tabernaemontana prefers moist soils, A. ciliata and A. hubrichtii drier",
+    "wrong": "Occasionally floppy, especially in shade; many can be difficult to divide or move once established",
+    "tips": "Can be cut back by half after bloom once established, for a shorter, more compact habit"
+  }
+}

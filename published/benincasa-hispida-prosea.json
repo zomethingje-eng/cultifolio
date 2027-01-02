@@ -1,0 +1,26 @@
+{
+  "id": "benincasa-hispida-prosea",
+  "author": "M.A. Rifai & M.E.C. Reyes",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1993,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2144",
+  "licence": null,
+  "note": "Volume 8, Vegetables.",
+  "rank": "species",
+  "about": "Benincasa hispida",
+  "on": [
+    "benincasa-hispida"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "relatively drought-tolerant; best in moderately dry lowland areas",
+    "temperature": "optimum 23-28 degrees C",
+    "mix": "well-drained light soils preferred; a high organic matter content is necessary",
+    "flowering": "about 50-80 days after planting; relatively cool weather and short days raise the share of female flowers",
+    "sowing": "seed, usually in place, in trenches or holes filled with manure or compost; high soil temperatures needed",
+    "wrong": "rather tolerant of mildews, but considerable damage may follow if left unmanaged; fruit flies",
+    "tips": "supported, 60-80 cm apart; trailing, 2-3 m, with a little straw under the fruits"
+  }
+}

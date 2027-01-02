@@ -1,0 +1,25 @@
+{
+  "id": "crinum-americanum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/swamp-lily/",
+  "licence": null,
+  "rank": "species",
+  "about": "Crinum americanum",
+  "on": [
+    "crinum-americanum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "the plant is poisonous",
+    "light": "full sun to partial shade, for best growth",
+    "mix": "best in soils at least moderately moist; moderately tolerant of salt spray",
+    "wrong": "take care when planting where children or curious pets can reach it; grasshoppers are the main problem",
+    "tips": "for water gardens, rain gardens, drainage swales and pond shores; for flowers on a dry site, may need a different plant"
+  }
+}

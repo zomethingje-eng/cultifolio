@@ -1,0 +1,25 @@
+{
+  "id": "dichanthium-annulatum-prosea",
+  "author": "C. Manidool",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1875",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Dichanthium annulatum",
+  "on": [
+    "dichanthium-annulatum"
+  ],
+  "for": "growing as forage in the drier tropics and subtropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "does not thrive in shade",
+    "water": "drought-tolerant, and suited to drier areas; does not thrive where waterlogged",
+    "mix": "tolerant of saline soils",
+    "sowing": "seed, or rooted tillers 60 cm apart",
+    "wrong": "slow growing as a seedling",
+    "tips": "frequent grazing keeps it leafy; tolerates burning"
+  }
+}

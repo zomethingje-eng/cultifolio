@@ -1,0 +1,24 @@
+{
+  "id": "actinorhytis-calapparia-prosea",
+  "author": "Juliana Jonathan",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2330",
+  "licence": null,
+  "note": "Volume 12(3), Medicinal and poisonous plants 3.",
+  "rank": "species",
+  "about": "Actinorhytis calapparia",
+  "on": [
+    "actinorhytis-calapparia"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "cannot stand soils that are too dry",
+    "mix": "prefers clay or loam",
+    "flowering": "starts at 4-5 years old",
+    "sowing": "fully ripe fruits, dried for a few days, then planted in shallow pits 2-5 cm apart",
+    "tips": "seedlings moved to nursery beds, 30 cm apart, then planted out at 1-2 years old"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "aristolochia-littoralis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=176",
+  "licence": null,
+  "rank": "species",
+  "about": "Aristolochia littoralis",
+  "on": [
+    "aristolochia-littoralis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Best in partial shade; will grow with half-day morning sun",
+    "water": "best evenly moist; will look presentable with only occasional irrigation",
+    "temperature": "cold hardy to at least 25 degrees F for short durations"
+  }
+}

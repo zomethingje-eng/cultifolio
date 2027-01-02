@@ -1,0 +1,25 @@
+{
+  "id": "mangifera-altissima-prosea",
+  "author": "D.E. Angeles",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1520",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Mangifera altissima",
+  "on": [
+    "mangifera-altissima"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "in the Philippines, thrives where wet and dry seasons are distinct",
+    "mix": "in the Philippines, a wide range of soils",
+    "flowering": "in the Philippines, mainly early in the dry season, October-November to January-February",
+    "sowing": "usually seed; also readily cleft grafted, on seedlings of mango or its own",
+    "wrong": "typical mango pests, such as leaf hoppers and borers, do not seem to affect it",
+    "tips": "grafted trees stay much smaller and more compact than seedlings"
+  }
+}

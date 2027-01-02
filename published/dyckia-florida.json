@@ -1,0 +1,26 @@
+{
+  "id": "dyckia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/dyckia/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Dyckia",
+  "on": [
+    "dyckia-encholirioides"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers a sunny spot",
+    "water": "once established, will tolerate periods of drought, but performs better with regular watering",
+    "winter": "among the most cold hardy bromeliads; still a good idea to cover if frost or a freeze is predicted",
+    "mix": "well-drained soil; in containers, a slightly oversized pot, for its large root mass",
+    "feeding": "performs better with regular fertilizing",
+    "wrong": "barbs along the leaves are quite sharp: wear leather gloves and long sleeves when planting",
+    "tips": "pups form a clump over time, so can be used as a groundcover"
+  }
+}

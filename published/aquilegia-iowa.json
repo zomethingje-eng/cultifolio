@@ -1,0 +1,33 @@
+{
+  "id": "aquilegia-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-columbine",
+  "licence": null,
+  "rank": "genus",
+  "about": "Aquilegia",
+  "on": [
+    "aquilegia-canadensis",
+    "aquilegia-chrysantha",
+    "aquilegia-alpina",
+    "aquilegia-vulgaris",
+    "aquilegia-coerulea",
+    "aquilegia-formosa",
+    "aquilegia-flabellata",
+    "aquilegia-longissima"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Part shade, cool; full sun only with plenty of moisture",
+    "water": "Evenly moist, extra when dry; not drought tolerant",
+    "mix": "Organic, rich, moist but well-drained; tends to suffer in heavy, compacted soil",
+    "feeding": "All-purpose in spring as leaves emerge; a second can go on as flower buds form",
+    "sowing": "Easy from seed, best for species; hybrids often do not come true",
+    "wrong": "Leafminer tunnels disfigure leaves, not fatal; crown rot is possible in poorly drained soil",
+    "tips": "Tends to last only a handful of years; deadheading reduces reseeding"
+  }
+}

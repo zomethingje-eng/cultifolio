@@ -1,0 +1,26 @@
+{
+  "id": "erythrina-poeppigiana-prosea",
+  "author": "L.P.A. Oyen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3008",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Erythrina poeppigiana",
+  "on": [
+    "erythrina-poeppigiana"
+  ],
+  "for": "growing as a shade tree in the humid tropics, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "seeds yield a fish poison; the tree's curare-like alkaloids can paralyse, but not ruminants on normal rations, and pigs fed loppings reportedly lose hair",
+    "water": "1200-3000 mm of rain a year, with up to 6 months of reduced rainfall",
+    "temperature": "annual averages of 18-28 degrees C; stunted above 2000 m",
+    "mix": "wide range, heavy clay to medium loam, acid to alkaline; very acid soils not tolerated",
+    "sowing": "usually large stem cuttings, 2-2.5 m long, 8-12 cm thick; sometimes seed, suckers or air layering",
+    "wrong": "often spiny; not seriously affected by diseases or pests",
+    "tips": "over coffee or cocoa, established trees normally pollarded, wholly or partly, once or twice a year"
+  }
+}

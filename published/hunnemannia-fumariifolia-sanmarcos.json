@@ -1,0 +1,23 @@
+{
+  "id": "hunnemannia-fumariifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=850",
+  "licence": null,
+  "rank": "species",
+  "about": "Hunnemannia fumariifolia",
+  "on": [
+    "hunnemannia-fumariifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to bright light shade",
+    "water": "little, drought tolerant once established; tolerates heavy soil",
+    "temperature": "root hardy to about 15 degrees F",
+    "tips": "short lived, but often self-sows; cut back in winter to tidy"
+  }
+}

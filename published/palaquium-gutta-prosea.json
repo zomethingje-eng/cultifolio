@@ -1,0 +1,26 @@
+{
+  "id": "palaquium-gutta-prosea",
+  "author": "N.O. Aguilar",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2000,
+  "url": "https://prosea.prota4u.org/view.aspx?id=95",
+  "licence": null,
+  "note": "Volume 18, Plants producing exudates.",
+  "rank": "species",
+  "about": "Palaquium gutta",
+  "on": [
+    "palaquium-gutta"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "young plants need shade",
+    "water": "plantations thrive with over 2500 mm of rain a year, no pronounced dry season; young plants, plenty",
+    "mix": "requires loose, well-aerated soil, rich in organic matter",
+    "flowering": "in Java, June to August",
+    "sowing": "seed, viable only 2, sometimes 8, weeks; in deep beds for its taproot, at least 15 cm apart",
+    "wrong": "losses after planting usually high, up to 35%; in Java, a leaf roller has rotted growing tips",
+    "tips": "for leaf harvest, no pruning before a dry period or on poor ground; remove competing grasses"
+  }
+}

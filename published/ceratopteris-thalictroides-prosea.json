@@ -1,0 +1,24 @@
+{
+  "id": "ceratopteris-thalictroides-prosea",
+  "author": "Chanpen Prakongvongs",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3170",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Ceratopteris thalictroides",
+  "on": [
+    "ceratopteris-thalictroides"
+  ],
+  "for": "growing in tropical South-East Asia, in shallow water or on wet mud, not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "water": "submerged plants develop most quickly; old ones always stand more or less in water at the base",
+    "sowing": "spores, rhizome cuttings or buds from the leaflet axils; spores germinate readily under water or on wet mud",
+    "wrong": "often a common weed of irrigated rice fields in South-East Asia; in the Philippines, a fungus has destroyed plants completely",
+    "tips": "often grows as an annual, but may live several years in non-seasonal waters"
+  }
+}

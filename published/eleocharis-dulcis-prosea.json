@@ -1,0 +1,25 @@
+{
+  "id": "eleocharis-dulcis-prosea",
+  "author": "Y. Paisooksantivatana",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3230",
+  "licence": null,
+  "note": "Volume 9, Plants yielding non-seed carbohydrates.",
+  "rank": "species",
+  "about": "Eleocharis dulcis",
+  "on": [
+    "eleocharis-dulcis"
+  ],
+  "for": "growing in flooded fields in tropical South-East Asia, not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "after planting, flooded 24 hours, then drained; from 20-30 cm tall, always under 10-12.5 cm of water until harvest",
+    "temperature": "long warm season, at least 220 frost-free days; corms sprout only above 14 degrees C in the soil",
+    "mix": "rich clay or muck preferred, pH 6.9-7.3; slightly more acid soils if limed",
+    "sowing": "corms, dried in shade 2-3 days, soaked 2 days, started under light shade; also seed",
+    "wrong": "diseases and pests common but rarely serious",
+    "tips": "transplant at 15-20 cm tall; hand weed regularly for about the first month"
+  }
+}

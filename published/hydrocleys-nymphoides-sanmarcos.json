@@ -1,0 +1,23 @@
+{
+  "id": "hydrocleys-nymphoides-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1898",
+  "licence": null,
+  "rank": "species",
+  "about": "Hydrocleys nymphoides",
+  "on": [
+    "hydrocleys-nymphoides"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to partial sun",
+    "water": "best in shallow water, to about 6 inches deep",
+    "temperature": "may burn back when in the 20s [F] for an extended period",
+    "sowing": "easy to divide: it roots at each node"
+  }
+}

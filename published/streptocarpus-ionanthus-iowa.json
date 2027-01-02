@@ -1,0 +1,26 @@
+{
+  "id": "streptocarpus-ionanthus-iowa",
+  "author": "Cynthia Haynes and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-african-violets",
+  "licence": null,
+  "rank": "species",
+  "about": "Streptocarpus ionanthus",
+  "on": [
+    "streptocarpus-ionanthus"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "North or east window generally best; or lights 4-8 inches above, 12-16 hours a day",
+    "water": "When the top inch of soil is dry; from below, or room-temperature water with leaves kept dry",
+    "temperature": "65 to 80 degrees F; above 85 slows growth and flowering",
+    "mix": "Loose, porous, fertile soilless mix",
+    "feeding": "Regular, at 1/2 or 1/4 strength; excess gives leafy growth, poor flowering",
+    "sowing": "Leaf cuttings",
+    "wrong": "Cold water on leaves damages them quickly; crown rot is common if overwatered or recently repotted"
+  }
+}

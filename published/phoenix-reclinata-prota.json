@@ -1,0 +1,23 @@
+{
+  "id": "phoenix-reclinata-prota",
+  "author": "K. Segu",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Phoenix+reclinata+Jacq.",
+  "licence": null,
+  "rank": "species",
+  "about": "Phoenix reclinata",
+  "on": [
+    "phoenix-reclinata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers full sun but tolerates light shade",
+    "water": "with adequate moisture, can reach 5 m in 3-4 years",
+    "temperature": "tolerates light frost",
+    "sowing": "suckers, or seed, best fresh; freed from the pulp by 3 days in cold water, changed every 12 hours",
+    "wrong": "removing all leaves should be avoided, as the tree may die; slightly susceptible to lethal yellowing"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "yucca-glauca-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1623",
+  "licence": null,
+  "rank": "species",
+  "about": "Yucca glauca",
+  "on": [
+    "yucca-glauca"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "little, in a well-drained soil",
+    "temperature": "very hardy, to below 15 degrees F",
+    "wrong": "does not grow that well in coastal California"
+  }
+}

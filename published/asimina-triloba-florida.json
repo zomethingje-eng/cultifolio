@@ -1,0 +1,26 @@
+{
+  "id": "asimina-triloba-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/pawpaw/",
+  "licence": null,
+  "rank": "species",
+  "about": "Asimina triloba",
+  "on": [
+    "asimina-triloba"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "certain parts can be mildly toxic to humans: fruit skin, seeds if eaten; do not consume leaves or stems; handling fruit can irritate skin",
+    "light": "grows in all light conditions; full sun for the lushest canopy",
+    "water": "moderately drought tolerant; can survive flooding",
+    "temperature": "zones 5A through 8B; more suitable for North Florida",
+    "mix": "ideally rich, moist and slightly acidic",
+    "sowing": "seeds, layering or root cuttings",
+    "tips": "minimal pruning, except for shape or to remove dead, diseased or crossing branches"
+  }
+}

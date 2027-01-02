@@ -1,0 +1,28 @@
+{
+  "id": "pumpkins-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-pumpkins",
+  "licence": null,
+  "covers": "pumpkins of this and other squash species",
+  "crop": "pumpkins",
+  "rank": "species",
+  "about": "Cucurbita pepo",
+  "on": [
+    "cucurbita-pepo"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "Once a week during dry weather; not overhead",
+    "mix": "Fertile, well-drained, high in organic matter",
+    "feeding": "In average garden soils, all-purpose, such as 10-10-10, worked in before planting",
+    "sowing": "4 to 5 seeds per hill, 1 inch deep, mid-May in central Iowa; last practical date mid-June",
+    "wrong": "Serious and common: squash bugs, squash vine borers, powdery mildew",
+    "tips": "Hills 4 to 5 feet apart, 5 to 7 between rows; thin to 2 to 3 plants per hill"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "salvia-officinalis-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-sage",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia officinalis",
+  "on": [
+    "salvia-officinalis"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least 6 hours direct a day",
+    "water": "Regular during establishment, then only in prolonged dry periods",
+    "winter": "Can overwinter in Iowa if protected and well-drained; 'Purpurascens', 'Tricolor' and 'Aurea' will not reliably",
+    "mix": "Well-drained, moderately fertile, with organic matter",
+    "sowing": "Seed, division, or softwood cuttings in summer",
+    "wrong": "Root rot in wet soil can quickly kill plants; poor air circulation may bring mildew",
+    "tips": "Prune lightly in spring as growth begins, not deep into old wood; replace every few years"
+  }
+}

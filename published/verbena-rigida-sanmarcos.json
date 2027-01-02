@@ -1,0 +1,23 @@
+{
+  "id": "verbena-rigida-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4261",
+  "licence": null,
+  "rank": "species",
+  "about": "Verbena rigida",
+  "on": [
+    "verbena-rigida"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun best, or partial shade",
+    "water": "tolerates dry conditions, or regular irrigation; well-drained soil",
+    "temperature": "hardy to 0 degrees F; an annual where colder",
+    "tips": "cut to the ground after flowering; a little pesky in some locations, spreading wide if allowed, reseeding"
+  }
+}

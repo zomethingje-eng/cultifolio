@@ -1,0 +1,25 @@
+{
+  "id": "dendrocalamus-asper-prosea",
+  "author": "S. Dransfield & E.A. Widjaja",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2073",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Dendrocalamus asper",
+  "on": [
+    "dendrocalamus-asper"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "thrives best with about 2400 mm of rain a year; young plants need regular watering while growing",
+    "temperature": "best at 400-500 m altitude; in tropical Asia, up to 1500 m",
+    "mix": "any type of soil, but better on heavy soils with good drainage",
+    "feeding": "mature clumps yearly: fertilizer one year, manure the next",
+    "sowing": "rhizome, culm or branch cuttings, rooted in a nursery; planted out before or during the first half of the rainy season",
+    "tips": "5-10 m apart, with mulch to increase young shoots; full-size culms after 5-6 years"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "vigna-unguiculata-prosea",
+  "author": "R.K. Pandey & E. Westphal",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1989,
+  "url": "https://prosea.prota4u.org/view.aspx?id=4",
+  "licence": null,
+  "note": "Volume 1, Pulses.",
+  "covers": "common cowpea, catjang cowpea and yard-long bean",
+  "rank": "species",
+  "about": "Vigna unguiculata",
+  "on": [
+    "vigna-unguiculata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "drought can be tolerated; excessive soil moisture reduces growth",
+    "temperature": "optimum 20-35 degrees C",
+    "mix": "a wide range of soils, doing well on acid ones",
+    "flowering": "most respond to short days; some cultivars may flower 30 days after sowing, others after more than 90",
+    "sowing": "seed, which can germinate in 3-4 days at 28 degrees C",
+    "wrong": "many diseases, and nematodes; rotate crops and use resistant cultivars",
+    "tips": "weed two to three times in the first 1.5 months; yard-long bean in rows 75-100 cm apart, staked at 25-30 days"
+  }
+}

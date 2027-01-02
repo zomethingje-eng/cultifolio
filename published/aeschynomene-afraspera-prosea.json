@@ -1,0 +1,25 @@
+{
+  "id": "aeschynomene-afraspera-prosea",
+  "author": "M. Becker",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2985",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Aeschynomene afraspera",
+  "on": [
+    "aeschynomene-afraspera"
+  ],
+  "for": "growing as green manure with wet rice in tropical Asia, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "very moist or flooded soil to germinate, though over 2 cm of standing water stops seedling growth",
+    "mix": "sand to peat, alkaline to highly acid, given enough phosphorus",
+    "flowering": "in the Philippines, 65 days after sowing in short days, 80 in longer ones",
+    "sowing": "scarified seed, the coat being extremely hard; also 15-20 cm cuttings from the stem base",
+    "wrong": "occasionally a weed in rice fields; caterpillars can become a problem in the short-day season",
+    "tips": "ploughed in after 6-8 weeks, 1-7 days before rice is transplanted"
+  }
+}

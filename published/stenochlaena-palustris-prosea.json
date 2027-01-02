@@ -1,0 +1,24 @@
+{
+  "id": "stenochlaena-palustris-prosea",
+  "author": "Dedy Darnaedi & Titien Ngatinem Praptosuwiryo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3210",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Stenochlaena palustris",
+  "on": [
+    "stenochlaena-palustris"
+  ],
+  "for": "growing in warm climates, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "enough light; prefers partial shade, though sometimes found in full sun",
+    "water": "in warm climates, grows easily, provided there is enough moisture and light",
+    "sowing": "rhizome cuttings, easier than spores",
+    "wrong": "very difficult to cultivate away from its home, except in warm climates; can become a noxious weed in rubber plantations",
+    "tips": "spreads rapidly by vegetative means"
+  }
+}

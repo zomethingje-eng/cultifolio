@@ -1,0 +1,26 @@
+{
+  "id": "coix-lacryma-jobi-prota",
+  "author": "P.C.M. Jansen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Coix+lacryma-jobi+L.",
+  "licence": null,
+  "covers": "Job's tears, mostly the soft-shelled kind grown as a cereal",
+  "rank": "species",
+  "about": "Coix lacryma-jobi",
+  "on": [
+    "coix-lacryma-jobi"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "abundant rainfall; plants need abundant water when young",
+    "temperature": "requires high temperatures",
+    "mix": "reasonably fertile soils",
+    "feeding": "responds well to manure",
+    "sowing": "seed, 5 cm deep, as the rains start, up in about 1-2 weeks; cuttings possible, recommended for fodder",
+    "wrong": "smut can severely damage crops (one seed treatment: hot water, 60-70 degrees C, at least 10 minutes); escaped plants occur as weeds",
+    "tips": "weed up to 60 days after sowing, or until 40 cm tall; rows 40-80 cm apart"
+  }
+}

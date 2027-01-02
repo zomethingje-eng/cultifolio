@@ -1,0 +1,26 @@
+{
+  "id": "vigna-unguiculata-prota",
+  "author": "R. Madamba, G.J.H. Grubben, I.K. Asante & R. Akromah",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Vigna+unguiculata+(L.)+Walp.",
+  "licence": null,
+  "covers": "common cowpea, catjang cowpea and yard-long bean",
+  "rank": "species",
+  "about": "Vigna unguiculata",
+  "on": [
+    "vigna-unguiculata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best under full sunlight, tolerates some shade",
+    "water": "short-duration types can be grown with under 500 mm of rain a year; long-duration ones require 600-1500",
+    "temperature": "best at 25-35 degrees C by day, nights not under 15; does not tolerate frost",
+    "mix": "a wide range, pH 5.5-6.5(-7.5), if well drained; moderately sensitive to salinity",
+    "sowing": "seed, 4-5 cm deep, often 2-3 together, thinned",
+    "wrong": "insect pests, which may cause total seed loss; parasitic weeds",
+    "tips": "weed 2-3 times in the first 6 weeks; stake yard-long bean before it reaches 30 cm"
+  }
+}

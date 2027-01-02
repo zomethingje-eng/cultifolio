@@ -1,0 +1,23 @@
+{
+  "id": "eriogonum-arborescens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=571",
+  "licence": null,
+  "rank": "species",
+  "about": "Eriogonum arborescens",
+  "on": [
+    "eriogonum-arborescens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Best in full sun",
+    "water": "infrequent to none in coastal gardens; drought tolerant once established",
+    "mix": "well-drained; tolerates alkaline and clay soils",
+    "tips": "tolerates seaside conditions; suits slopes and dry summer native gardens"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "hesperoyucca-whipplei-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1629",
+  "licence": null,
+  "rank": "species",
+  "about": "Hesperoyucca whipplei",
+  "on": [
+    "hesperoyucca-whipplei"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part-day sun",
+    "water": "infrequent to none; tolerates heavy clay soils if they drain",
+    "temperature": "hardy to at least 10 degrees F",
+    "wrong": "main rosette dies after flowering, but is usually replaced by offsets; leaf tips very sharp"
+  }
+}

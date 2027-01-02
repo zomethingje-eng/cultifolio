@@ -1,0 +1,27 @@
+{
+  "id": "ceratozamia-hildae-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/palms-and-cycads/bamboo-cycad/",
+  "licence": null,
+  "rank": "species",
+  "about": "Ceratozamia hildae",
+  "on": [
+    "ceratozamia-hildae"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "all parts toxic, potentially fatal to small animals if ingested; take care that pets or livestock don't nibble on it",
+    "light": "best in partial shade; can be grown in moderate sun or deep shade",
+    "water": "can tolerate dry spells; prefers a little moisture compared to other cycads, but never overwater",
+    "temperature": "zones 9-11, can survive 15 degrees F; prefers warmer, humid climates",
+    "mix": "always well-drained; avoid low spots that saturate easily",
+    "feeding": "can be fed a palm special-type fertilizer; roots fix nitrogen",
+    "sowing": "rhizome division, or seed",
+    "wrong": "sensitive to root rot: will die in saturated soil"
+  }
+}

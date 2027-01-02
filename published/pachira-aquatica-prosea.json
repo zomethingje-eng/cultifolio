@@ -1,0 +1,25 @@
+{
+  "id": "pachira-aquatica-prosea",
+  "author": "N. Wulijarni-Soetjipto & P.C.M. Jansen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=863",
+  "licence": null,
+  "note": "Volume 14, Vegetable oils and fats.",
+  "rank": "species",
+  "about": "Pachira aquatica",
+  "on": [
+    "pachira-aquatica"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "prefers 2000-5000 mm of rain a year; in South-East Asia, suggested especially for freshwater or slightly brackish swamps",
+    "temperature": "prefers a yearly average of 22-28 degrees C",
+    "mix": "prefers pH 6-8.5",
+    "flowering": "can start once 2 m tall",
+    "sowing": "seed or cuttings; seed may germinate afloat, rooting when it reaches soil",
+    "wrong": "sometimes a fungus that leaves dead spots on the leaves"
+  }
+}

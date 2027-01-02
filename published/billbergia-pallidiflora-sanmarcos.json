@@ -1,0 +1,23 @@
+{
+  "id": "billbergia-pallidiflora-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4659",
+  "licence": null,
+  "rank": "species",
+  "about": "Billbergia pallidiflora",
+  "on": [
+    "billbergia-pallidiflora"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Part sun or bright shade",
+    "water": "occasional",
+    "temperature": "seems able to take at least a couple of degrees below freezing, for short spells",
+    "tips": "for a pot, or a tree crotch as an epiphyte"
+  }
+}

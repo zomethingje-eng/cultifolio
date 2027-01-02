@@ -1,0 +1,27 @@
+{
+  "id": "acrostichum-aureum-prosea",
+  "author": "Dedy Darnaedi & Titien Ngatinem Praptosuwiryo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3161",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Acrostichum aureum",
+  "on": [
+    "acrostichum-aureum"
+  ],
+  "for": "growing in tropical South-East Asia, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "its spores are potential causes of allergic rhinitis",
+    "light": "full sunlight, throughout its growth",
+    "water": "plenty of moisture, throughout its growth",
+    "mix": "in a pot: 1 part vegetable mould, 1 sand, 2 leaf mould, pH 5.5-6.5",
+    "sowing": "clump division and rhizome cuttings possible; spores in nature",
+    "wrong": "can be a noxious weed in mangrove reforestation, and tends to be one in mangrove in East Kalimantan; large plants generally intolerant of disturbance",
+    "tips": "small plants adapt readily to cultivation"
+  }
+}

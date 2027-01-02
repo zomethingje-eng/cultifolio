@@ -1,0 +1,23 @@
+{
+  "id": "echeveria-lilacina-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2937",
+  "licence": null,
+  "rank": "species",
+  "about": "Echeveria lilacina",
+  "on": [
+    "echeveria-lilacina"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "occasional to regular, in well-drained soil",
+    "temperature": "hardy to 15 to 20 degrees F",
+    "tips": "good for containers; slow growing, and does not offset readily"
+  }
+}

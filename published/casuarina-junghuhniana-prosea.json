@@ -1,0 +1,24 @@
+{
+  "id": "casuarina-junghuhniana-prosea",
+  "author": "K. Pinyopusarerk",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2994",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Casuarina junghuhniana",
+  "on": [
+    "casuarina-junghuhniana"
+  ],
+  "for": "growing in the semi-arid to humid tropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "drought-tolerant, and can survive prolonged waterlogging",
+    "mix": "a wide range of soils, from sandy to heavy clay; tolerates pH 2.8-8.0",
+    "sowing": "seed, without pretreatment, or shoot cuttings, rooted with hormones under 50% shade; inoculate with effective Frankia strains where new to an area",
+    "wrong": "damping-off of seedlings in nurseries; in dry areas, termites can destroy young plants",
+    "tips": "weed for the first few years; for poles, commercially 2 m x 2-3 m apart"
+  }
+}

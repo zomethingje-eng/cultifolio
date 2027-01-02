@@ -1,0 +1,25 @@
+{
+  "id": "sarracenia-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-carnivorous-plants-indoors",
+  "licence": null,
+  "covers": "North American pitcher plants, by the page's advice for carnivorous plants grown indoors",
+  "rank": "genus",
+  "about": "Sarracenia",
+  "on": [],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Very high; indoors, a sunny south window or high-output LED lights usually best",
+    "water": "Rain, distilled or reverse-osmosis, consistently moist; lightly moist while dormant",
+    "winter": "Needs dormancy: about three to four months at 35 to 50 degrees F, as in an unheated, frost-free garage",
+    "mix": "Nutrient-poor: commonly 2 parts sphagnum peat moss, 1 part coarse sand",
+    "feeding": "Most carnivorous plants should not be fertilized",
+    "wrong": "Dormancy is difficult to replicate indoors; without it, often declines after a year or two",
+    "tips": "Several species can grow outdoors in bog gardens in Iowa"
+  }
+}

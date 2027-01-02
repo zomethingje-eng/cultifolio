@@ -1,0 +1,25 @@
+{
+  "id": "tulipa-gesneriana-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/18512/tulipa-gesneriana/details",
+  "licence": null,
+  "covers": "the common garden tulip; many bulbs with this label are hybrids",
+  "rank": "species",
+  "about": "Tulipa gesneriana",
+  "on": [
+    "tulipa-gesneriana"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "harmful if eaten, skin allergen, also to pets; wear gloves and other protective equipment when handling",
+    "light": "sunny position, protected from strong winds",
+    "mix": "fertile, well-drained soil; protect from excess winter wet",
+    "sowing": "division, separating offsets in summer",
+    "tips": "plant in autumn, 10-15cm (4-6in) deep"
+  }
+}

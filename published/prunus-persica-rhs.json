@@ -1,0 +1,23 @@
+{
+  "id": "prunus-persica-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/156648/prunus-persica/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Prunus persica",
+  "on": [
+    "prunus-persica"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "temperature": "protect flowers from frosts with horticultural fleece",
+    "mix": "moist but well-drained soil",
+    "tips": "best fan-trained; in the south of England, can be a free-standing bush"
+  }
+}

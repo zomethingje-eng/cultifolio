@@ -1,0 +1,24 @@
+{
+  "id": "zamioculcas-zamiifolia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/zz-plant/",
+  "licence": null,
+  "rank": "species",
+  "about": "Zamioculcas zamiifolia",
+  "on": [
+    "zamioculcas-zamiifolia"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "all parts of the plant are toxic if ingested",
+    "light": "best in bright, indirect light; will also tolerate extremely low light",
+    "water": "moderate, every week or two; can survive periods of drought, but may rot if roots sit in water",
+    "temperature": "can be planted outdoors in the warmer regions of Florida, as a perennial",
+    "sowing": "easily propagated from leaf cuttings"
+  }
+}

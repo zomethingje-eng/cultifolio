@@ -1,0 +1,23 @@
+{
+  "id": "hibiscus-pedunculatus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4284",
+  "licence": null,
+  "rank": "species",
+  "about": "Hibiscus pedunculatus",
+  "on": [
+    "hibiscus-pedunculatus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Best in full sun; tolerates light shade, but shade too deep prevents flowering",
+    "water": "regular to occasional in summer",
+    "temperature": "moderately frost tolerant; would likely need some shelter inland",
+    "tips": "prune towards summer's end, against straggly growth"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "helianthus-iowa",
+  "author": "Deb Lewis and Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/perennial-sunflowers-home-landscape",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "perennial sunflowers",
+  "part": true,
+  "rank": "genus",
+  "about": "Helianthus",
+  "on": [
+    "helianthus-mollis",
+    "helianthus-giganteus",
+    "helianthus-tuberosus",
+    "helianthus-maximiliani",
+    "helianthus-strumosus",
+    "helianthus-grosseserratus",
+    "helianthus-pauciflorus",
+    "helianthus-angustifolius",
+    "helianthus-decapetalus",
+    "helianthus-occidentalis",
+    "helianthus-salicifolius",
+    "helianthus-divaricatus",
+    "helianthus-hirsutus",
+    "helianthus-microcephalus",
+    "helianthus-nuttallii"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun for most; H. strumosus, H. angustifolius, H. decapetalus and H. divaricatus also part shade",
+    "water": "H. occidentalis is drought tolerant",
+    "mix": "Prefer moist: H. giganteus, H. tuberosus, H. maximiliani, H. grosseserratus, H. angustifolius, H. decapetalus; dry: H. mollis, H. pauciflorus, H. salicifolius, H. divaricatus",
+    "wrong": "H. salicifolius spreads aggressively, H. tuberosus freely, H. divaricatus by rhizomes; H. maximiliani reseeds freely"
+  }
+}

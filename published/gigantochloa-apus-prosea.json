@@ -1,0 +1,25 @@
+{
+  "id": "gigantochloa-apus-prosea",
+  "author": "E.A. Widjaja",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2080",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Gigantochloa apus",
+  "on": [
+    "gigantochloa-apus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "prefers the humid tropical lowlands; culms stay smaller in drier areas",
+    "feeding": "fertilizer, organic or chemical, can be expected to help",
+    "flowering": "very rarely; in Indonesia, may start 50-60 years after planting",
+    "sowing": "most commonly rhizome, culm or branch cuttings; not from a flowering clump, as the new plants also flower soon after planting",
+    "wrong": "rhizome cuttings often suffer seriously from rot; witches' broom is frequent, without visible harm to culm production",
+    "tips": "in Indonesia, best planted December to March; weed once established"
+  }
+}

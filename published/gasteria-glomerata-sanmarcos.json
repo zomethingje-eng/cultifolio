@@ -1,0 +1,23 @@
+{
+  "id": "gasteria-glomerata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4214",
+  "licence": null,
+  "rank": "species",
+  "about": "Gasteria glomerata",
+  "on": [
+    "gasteria-glomerata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Shade to part sun",
+    "water": "occasional in summer, dry between; can subsist on winter rain",
+    "temperature": "undamaged by 3 nights at 25 degrees F",
+    "mix": "well-drained soil"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "ranunculus-cortusifolius-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3891",
+  "licence": null,
+  "rank": "species",
+  "about": "Ranunculus cortusifolius",
+  "on": [
+    "ranunculus-cortusifolius"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Part sun to light shade",
+    "water": "occasional, particularly in a dry spring; then let it dry out and go dormant in summer",
+    "temperature": "hardy to around 25 degrees F"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "kalanchoe-tomentosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4808",
+  "licence": null,
+  "rank": "species",
+  "about": "Kalanchoe tomentosa",
+  "on": [
+    "kalanchoe-tomentosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun to part shade; needs protection from full sun in inland desert areas",
+    "water": "only occasional to very little",
+    "temperature": "cold hardy to around 25 degrees F",
+    "mix": "well-draining soil"
+  }
+}

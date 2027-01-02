@@ -1,0 +1,26 @@
+{
+  "id": "pinus-palustris-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/longleaf-pine/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pinus palustris",
+  "on": [
+    "pinus-palustris"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best in full sun; can tolerate partial shade",
+    "water": "seedlings, frequently; extremely drought tolerant once established",
+    "temperature": "will grow even in USDA zone 10A",
+    "mix": "well-drained, sandy soil; tolerates salt spray",
+    "sowing": "container-grown seedlings rather than bareroot; from direct seeding, may be a decade before it gives shade",
+    "wrong": "extreme care not to damage the taproot when planting; control vegetation around seedlings, often lost to competition for water and space",
+    "tips": "slow and grass-like for its first 5-7 years; seasonal needle drop, so some avoid planting near paving"
+  }
+}

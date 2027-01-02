@@ -1,0 +1,25 @@
+{
+  "id": "neptunia-oleracea-prosea",
+  "author": "Y. Paisooksantivatana",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1993,
+  "url": "https://prosea.prota4u.org/view.aspx?id=47",
+  "licence": null,
+  "note": "Volume 8, Vegetables.",
+  "rank": "species",
+  "about": "Neptunia oleracea",
+  "on": [
+    "neptunia-oleracea"
+  ],
+  "for": "growing in shallow fresh water in tropical South-East Asia, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers full sun; shade harms growth",
+    "water": "prefers 30-80 cm of slow-moving water; brackish water harms it, and plants perish when the level falls",
+    "temperature": "prefers hot and humid conditions",
+    "sowing": "usually stem cuttings; in Thai rice fields, planted in 20-30 cm of water, raised to 50 cm after a week",
+    "wrong": "other water weeds must be cleared regularly; few pests, though fish, turtles, ducks and geese eat it",
+    "tips": "in Thailand, usually planted as the rains begin (May); stakes hold cuttings in canals over 50 cm deep"
+  }
+}

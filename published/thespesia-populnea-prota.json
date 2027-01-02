@@ -1,0 +1,27 @@
+{
+  "id": "thespesia-populnea-prota",
+  "author": "P. Oudhia",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Thespesia+populnea+(L.)+Sol.+ex+Corr.",
+  "licence": null,
+  "rank": "species",
+  "about": "Thespesia populnea",
+  "on": [
+    "thespesia-populnea"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "the root is toxic; the heartwood contains compounds known to induce contact dermatitis",
+    "light": "best in full sunlight; does not grow well in other trees' shade",
+    "water": "may tolerate up to 8 dry months; tolerates occasional, not permanent, inundation",
+    "temperature": "yearly averages of 20-26 degrees C; occasional very light frost tolerated",
+    "mix": "sandy coastal, volcanic, limestone, rocky soils, pH 6.0-7.4; tolerates salinity",
+    "sowing": "usually seed, scarified with a knife or sandpaper; stem or root cuttings possible",
+    "wrong": "planting discouraged or even outlawed in some cotton-growing areas (written in 2007); has become a weed in some regions",
+    "tips": "tolerates heavy pruning, but regrowth is slow"
+  }
+}

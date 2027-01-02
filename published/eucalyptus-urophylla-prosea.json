@@ -1,0 +1,25 @@
+{
+  "id": "eucalyptus-urophylla-prosea",
+  "author": "J.W. Turnbull & J.C. Doran",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3012",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Eucalyptus urophylla",
+  "on": [
+    "eucalyptus-urophylla"
+  ],
+  "for": "growing in plantations in the humid and sub-humid tropics, on land unless a row says in a pot",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "trees from lower, drier places suit humid and sub-humid climates with 1-5 dry months",
+    "temperature": "trees from above 1500 m do poorly in tropical lowlands",
+    "mix": "best on deep, moist, well-drained, acidic or neutral soils; seedlings in pots, usually free-draining loam and sand",
+    "sowing": "untreated seed, up in 7-12 days; plant out at about 25 cm",
+    "wrong": "in high humidity, seedlings may damp off: less water and shade, and ventilation, can prevent it",
+    "tips": "keep weed-free for at least 6 months; for pulpwood, commonly 3 m x 2 m apart"
+  }
+}

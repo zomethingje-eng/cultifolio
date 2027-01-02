@@ -1,0 +1,25 @@
+{
+  "id": "syringa-iowa",
+  "author": "Richard Jauron, James Romer, Sherry Rindels, Cynthia Haynes and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-lilacs-home-garden",
+  "licence": null,
+  "rank": "genus",
+  "about": "Syringa",
+  "on": [
+    "syringa-vulgaris"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sunny, at least 4 to 6 hours a day for best flowers",
+    "winter": "Adapted to USDA zones 3, 4, 5 and milder parts of 2; own-root plants far hardier than grafted",
+    "mix": "Moist, well-drained; tolerates a wide range of soils, but not excessive wet",
+    "flowering": "Deadheaded promptly, often bloom more heavily the next season",
+    "sowing": "Softwood cuttings, late May to early July",
+    "tips": "Prune immediately after flowering, taking out the oldest branches; space 10 to 15 feet as specimens, 5 to 8 for a hedge"
+  }
+}

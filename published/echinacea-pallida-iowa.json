@@ -1,0 +1,25 @@
+{
+  "id": "echinacea-pallida-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-coneflowers-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Echinacea pallida",
+  "on": [
+    "echinacea-pallida"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun; tolerates part shade",
+    "winter": "Hardy in USDA zones 3 to 10",
+    "mix": "Average, dry to medium dry; tolerates poor soils",
+    "flowering": "Blooms freely even when not deadheaded",
+    "sowing": "Divide clumps when they get crowded",
+    "wrong": "Can easily spread by seed in the garden"
+  }
+}

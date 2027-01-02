@@ -1,0 +1,24 @@
+{
+  "id": "lagunaria-patersonia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=918",
+  "licence": null,
+  "rank": "species",
+  "about": "Lagunaria patersonia",
+  "on": [
+    "lagunaria-patersonia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Irritating seed fibers, akin to fiberglass, to be taken into account when placing it in the garden",
+    "light": "Best in full sun, but tolerates part day sun",
+    "water": "only occasional once established",
+    "temperature": "hardy to mild frosts, and down to about 25 degrees F for a short duration",
+    "tips": "adaptable to seaside conditions"
+  }
+}

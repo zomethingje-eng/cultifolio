@@ -1,0 +1,23 @@
+{
+  "id": "oreopanax-capitatus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2268",
+  "licence": null,
+  "rank": "species",
+  "about": "Oreopanax capitatus",
+  "on": [
+    "oreopanax-capitatus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "occasional; surprisingly drought tolerant once established",
+    "temperature": "probably not hardy much below 28 degrees F",
+    "tips": "seen thriving near the ocean in San Diego"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "cichorium-endivia-prota",
+  "author": "L.P.A. Oyen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cichorium+endivia+L.",
+  "licence": null,
+  "covers": "escarole and endive",
+  "rank": "species",
+  "about": "Cichorium endivia",
+  "on": [
+    "cichorium-endivia"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "irregular moisture may discolour the edges of younger leaves; does not tolerate waterlogging",
+    "temperature": "optimum 15-18 degrees C, mild frost tolerated; in the tropics, better above 500 m",
+    "mix": "prefers loose, sufficiently fertile soil, pH 6.5-7.8",
+    "feeding": "moderate nitrogen, as heavy applications increase rotting",
+    "sowing": "seed, in a friable seed-bed; from a nursery, transplant at about 1 month, 4-6 leaves",
+    "wrong": "rarely serious: bottom rot, leaf spot, downy mildew; dense planting increases rot risk",
+    "tips": "25-40 cm apart; not after pulses, carrots, potatoes, beets or other daisy-family crops: possible nematodes"
+  }
+}

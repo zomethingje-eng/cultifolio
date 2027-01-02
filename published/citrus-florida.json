@@ -1,0 +1,26 @@
+{
+  "id": "citrus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/citrus/",
+  "licence": null,
+  "covers": "citrus fruit trees: oranges, tangelos, lemons, limes and kumquats",
+  "part": true,
+  "rank": "genus",
+  "about": "Citrus",
+  "on": [],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "more productive in full sun; tolerates light shade",
+    "water": "regularly until established; in containers, thoroughly, only when the top inch or two is dry",
+    "temperature": "where freezes are not regular; kumquats cold hardy, lemons and limes tend to be very cold-sensitive",
+    "mix": "in containers, most well-drained potting soils; some prefer more acidic soil",
+    "feeding": "young trees, light but frequent through the growing season; after the third year, four to five times yearly",
+    "wrong": "unnecessary pruning often will reduce fruit",
+    "tips": "only certified plants from state-registered nurseries; minimum 15 feet between trees"
+  }
+}

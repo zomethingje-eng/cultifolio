@@ -1,0 +1,23 @@
+{
+  "id": "veltheimia-capensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2936",
+  "licence": null,
+  "rank": "species",
+  "about": "Veltheimia capensis",
+  "on": [
+    "veltheimia-capensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun: will not bloom in shade",
+    "water": "only when leaves are out; well-drained soil",
+    "temperature": "hardy to at least 25 degrees F, three nights running",
+    "tips": "plant with the upper part of the bulb exposed"
+  }
+}

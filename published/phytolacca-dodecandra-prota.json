@@ -1,0 +1,26 @@
+{
+  "id": "phytolacca-dodecandra-prota",
+  "author": "C. Zimudzi",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Phytolacca+dodecandra+L'H%C3%A9r.",
+  "licence": null,
+  "rank": "species",
+  "about": "Phytolacca dodecandra",
+  "on": [
+    "phytolacca-dodecandra"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "eating fruits or leaves may bring acute poisoning, even death; sap burns skin, crushed fruit severely irritates eyes; used as a fish poison",
+    "light": "best in direct sun, but shaded the first weeks; partial shade in drying air, especially below 1500 m",
+    "water": "occasional, until established; survival depends on water in the first, possibly second, dry season",
+    "mix": "humid, weakly acidic soils, high in organic matter",
+    "feeding": "manure increased growth and fruit in a trial",
+    "sowing": "non-woody cuttings of 2-3 nodes, top or middle; seed suits only selection work",
+    "wrong": "miners hollow and kill young shoots; nematodes can infest whole plantations",
+    "tips": "prune yearly, or it tangles; for fruit, 1 male to 10 female plants"
+  }
+}

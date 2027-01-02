@@ -1,0 +1,23 @@
+{
+  "id": "macropidia-fuliginosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2927",
+  "licence": null,
+  "rank": "species",
+  "about": "Macropidia fuliginosa",
+  "on": [
+    "macropidia-fuliginosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sunny, protected place",
+    "water": "regular, drip best to keep foliage dry; very well-drained soil",
+    "temperature": "hardy to about 25 to 30 degrees F; best protected from frost",
+    "wrong": "very prone to ink spot disease, hard to keep long in gardens; avoid phosphorus fertilizer"
+  }
+}

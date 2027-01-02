@@ -1,0 +1,29 @@
+{
+  "id": "salvia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/salvia/",
+  "licence": null,
+  "covers": "garden salvias, annual and perennial",
+  "part": true,
+  "rank": "genus",
+  "about": "Salvia",
+  "on": [
+    "salvia-coccinea",
+    "salvia-splendens",
+    "salvia-urica"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "most are best in full to partial sun; fewer flowers in part shade",
+    "water": "relatively drought tolerant",
+    "mix": "well-drained soil",
+    "feeding": "a balanced, slow-release fertilizer each spring",
+    "wrong": "annual kinds with lighter flowers can be burned by high midday sun in summer",
+    "tips": "24-36 inches apart; cut back when foliage begins to die, or after freeze damage"
+  }
+}

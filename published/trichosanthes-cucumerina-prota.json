@@ -1,0 +1,24 @@
+{
+  "id": "trichosanthes-cucumerina-prota",
+  "author": "M.O. Soladoye & A.A. Adebisi",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Trichosanthes+cucumerina+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Trichosanthes cucumerina",
+  "on": [
+    "trichosanthes-cucumerina"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "does not tolerate dry soil, yet sensitive to waterlogging; irrigate where there is seasonal moisture stress",
+    "temperature": "optimum 30-35 degrees C by day, minimum 20",
+    "feeding": "responds well to manure and fertilizer; too much nitrogen gives stems at the expense of fruit",
+    "sowing": "seed, preferably direct, as plants are delicate; or transplanted with 2 true leaves",
+    "wrong": "downy mildew and anthracnose, affected fruits removed; root-knot nematodes, fruit flies",
+    "tips": "60-75 cm apart, on poles, trellises, a wall or fence; a weight on each fruit tip, for straight fruits"
+  }
+}

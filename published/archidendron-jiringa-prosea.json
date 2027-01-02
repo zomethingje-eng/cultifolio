@@ -1,0 +1,26 @@
+{
+  "id": "archidendron-jiringa-prosea",
+  "author": "H. Wiriadinata",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1993,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2141",
+  "licence": null,
+  "note": "Volume 8, Vegetables.",
+  "rank": "species",
+  "about": "Archidendron jiringa",
+  "on": [
+    "archidendron-jiringa"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the seeds contain toxic jengkolic acid, whose crystals can cause kidney failure; eating too many may bring illness",
+    "water": "prefers high rainfall",
+    "mix": "prefers a pervious soil",
+    "flowering": "all year, with peaks; bears from 5-6 years or more after sowing",
+    "sowing": "seed",
+    "wrong": "pod-borers and leaf-eating caterpillars",
+    "tips": "in cultivation, 10-15 m apart"
+  }
+}

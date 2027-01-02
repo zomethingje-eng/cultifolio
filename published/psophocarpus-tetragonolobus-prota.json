@@ -1,0 +1,25 @@
+{
+  "id": "psophocarpus-tetragonolobus-prota",
+  "author": "G.J.H. Grubben",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Psophocarpus+tetragonolobus+(L.)+DC.",
+  "licence": null,
+  "rank": "species",
+  "about": "Psophocarpus tetragonolobus",
+  "on": [
+    "psophocarpus-tetragonolobus"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "at least 1000 mm of rain a year, irrigation in prolonged drought; intolerant of waterlogging",
+    "temperature": "optimal 25-32 degrees C by day, above 18 at night; does not tolerate night frost",
+    "mix": "fertile, adequately drained, pH above 5.5",
+    "feeding": "phosphorus and potassium; no nitrogen necessary in a well-nodulated crop",
+    "flowering": "short-day plant, critical daylength around 12 hours; some cultivars are day neutral",
+    "sowing": "normally seed, old seed scarified, 40-60 cm apart; or tubers",
+    "tips": "staking necessary, about 2 m high in gardens; weed once or twice in the first 4-6 weeks"
+  }
+}

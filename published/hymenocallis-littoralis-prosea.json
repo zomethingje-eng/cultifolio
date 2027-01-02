@@ -1,0 +1,23 @@
+{
+  "id": "hymenocallis-littoralis-prosea",
+  "author": "Noorma Wati Haron",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2688",
+  "licence": null,
+  "note": "Volume 12(3), Medicinal and poisonous plants 3.",
+  "rank": "species",
+  "about": "Hymenocallis littoralis",
+  "on": [
+    "hymenocallis-littoralis"
+  ],
+  "for": "growing in tropical South-East Asia, on land unless a row says in a pot",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "in Thailand, the bulbs are considered too toxic to be eaten",
+    "temperature": "grown in gardens up to 1500 m altitude",
+    "mix": "in a pot, best in a light, well-drained mix: loam, leaf mould and sand in equal parts",
+    "sowing": "offsets, more usual than seed"
+  }
+}

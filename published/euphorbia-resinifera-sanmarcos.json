@@ -1,0 +1,24 @@
+{
+  "id": "euphorbia-resinifera-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3414",
+  "licence": null,
+  "rank": "species",
+  "about": "Euphorbia resinifera",
+  "on": [
+    "euphorbia-resinifera"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Toxic sap: its latex causes painful burning of the skin; avoid contact, and use gloves and eye protection when handling",
+    "light": "Full sun, or afternoon shade in desert gardens",
+    "water": "occasional to only a little in coastal gardens; a bit more inland, spring through summer",
+    "temperature": "cold hardy to 20 degrees F",
+    "mix": "draining; even clay, if on a slope"
+  }
+}

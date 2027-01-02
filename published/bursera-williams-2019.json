@@ -1,0 +1,33 @@
+{
+  "id": "bursera-williams-2019",
+  "author": "Bob Williams",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2019,
+  "url": "https://hscactus.org/resources/plants-of-the-month/bursera-2019/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "genus",
+  "about": "Bursera",
+  "on": [
+    "bursera-fagaroides",
+    "bursera-microphylla",
+    "bursera-schlechtendalii",
+    "bursera-hindsiana",
+    "bursera-epinnata",
+    "bursera-simaruba",
+    "bursera-graveolens",
+    "bursera-roseana"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "at least a half day of sun; they look better with a full day",
+    "water": "soil lightly damp between waterings",
+    "winter": "a very small amount of water once leafless; not winter-hardy, can tolerate lower temperatures in a cooler place in the greenhouse",
+    "feeding": "as needed",
+    "sowing": "best from seed, a half-inch deep in well-drained soil, kept damp, germinating in seven to 10 days; can be started from cuttings",
+    "tips": "may need pruning at least two times a year, cutting back leggy growth; also helps to thicken the trunk"
+  }
+}

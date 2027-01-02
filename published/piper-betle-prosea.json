@@ -1,0 +1,26 @@
+{
+  "id": "piper-betle-prosea",
+  "author": "Stephen P. Teo & R.A. Banka",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2000,
+  "url": "https://prosea.prota4u.org/view.aspx?id=89",
+  "licence": null,
+  "note": "Volume 16, Stimulants.",
+  "rank": "species",
+  "about": "Piper betle",
+  "on": [
+    "piper-betle"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers shade; needs protection from wind",
+    "water": "flourishes on 2250-4750 mm of rain a year, with high humidity; often irrigated",
+    "mix": "prefers deep, well-drained, friable loam or clay, rich in organic matter, pH about 7-7.5",
+    "feeding": "usually heavily manured",
+    "sowing": "cuttings from shoot tips, 30-45 cm long, with the lowest 2 nodes buried",
+    "wrong": "foot and leaf rot, leaf rot mainly in hot, humid rainy periods",
+    "tips": "needs a support; rejuvenate by taking vines down and burying the lower part"
+  }
+}

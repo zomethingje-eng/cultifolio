@@ -1,0 +1,23 @@
+{
+  "id": "doryanthes-palmeri-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=528",
+  "licence": null,
+  "rank": "species",
+  "about": "Doryanthes palmeri",
+  "on": [
+    "doryanthes-palmeri"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Best in full sun; tolerates considerable shade",
+    "water": "quite drought tolerant; looks best with some irrigation",
+    "temperature": "hardy to about 25 degrees F",
+    "mix": "most any soil; looks best in a good deep one"
+  }
+}

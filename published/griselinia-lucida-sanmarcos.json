@@ -1,0 +1,23 @@
+{
+  "id": "griselinia-lucida-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=762",
+  "licence": null,
+  "rank": "species",
+  "about": "Griselinia lucida",
+  "on": [
+    "griselinia-lucida"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun, part sun or shade",
+    "water": "moderate to occasional",
+    "temperature": "proven hardy to 20 to 25 degrees F",
+    "tips": "can be a hedge with careful pruning; should not be sheared"
+  }
+}

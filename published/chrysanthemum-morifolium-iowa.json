@@ -1,0 +1,27 @@
+{
+  "id": "chrysanthemum-morifolium-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-chrysanthemums-iowa",
+  "licence": null,
+  "covers": "garden mums, not the florist's potted ones",
+  "rank": "species",
+  "about": "Chrysanthemum × morifolium",
+  "on": [
+    "chrysanthemum-morifolium"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "At least 6 hours of direct sun; avoid outdoor lights, which may inhibit flowers",
+    "water": "Every 7 to 10 days when soil is dry in prolonged dry periods",
+    "winter": "Several inches of straw or pine needles, late November or early December; old growth left standing",
+    "mix": "Moist, well-drained",
+    "sowing": "Divide every 2 or 3 years in early spring; cuttings in spring or early summer",
+    "wrong": "Planted in late summer or early fall, often does not survive winter",
+    "tips": "Pinch 2 or 3 times for bushier plants, not after early July"
+  }
+}

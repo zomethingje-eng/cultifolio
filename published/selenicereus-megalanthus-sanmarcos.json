@@ -1,0 +1,23 @@
+{
+  "id": "selenicereus-megalanthus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4791",
+  "licence": null,
+  "rank": "species",
+  "about": "Selenicereus megalanthus",
+  "on": [
+    "selenicereus-megalanthus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Cool coastal full to part sun",
+    "water": "ample in summer; well-drained, compost-rich soil",
+    "temperature": "generally best in frost-free areas",
+    "tips": "stems may lie along the ground, or climb supporting plants or structures"
+  }
+}

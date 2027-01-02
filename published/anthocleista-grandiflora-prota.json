@@ -1,0 +1,22 @@
+{
+  "id": "anthocleista-grandiflora-prota",
+  "author": "G.H. Schmelzer",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2012,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Anthocleista+grandiflora+Gilg",
+  "licence": null,
+  "rank": "species",
+  "about": "Anthocleista grandiflora",
+  "on": [
+    "anthocleista-grandiflora"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "young trees grow rapidly, but need much water",
+    "temperature": "does not tolerate frost",
+    "sowing": "seed, harvested completely ripe, then cleaned and dried; also root suckers",
+    "tips": "coppices easily"
+  }
+}

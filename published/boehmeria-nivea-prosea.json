@@ -1,0 +1,26 @@
+{
+  "id": "boehmeria-nivea-prosea",
+  "author": "R.P. Escobin",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=6526",
+  "licence": null,
+  "note": "Volume 17, Fibre plants.",
+  "rank": "species",
+  "about": "Boehmeria nivea",
+  "on": [
+    "boehmeria-nivea"
+  ],
+  "for": "growing in the tropics and, where a row says so, cooler lands, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "tolerates partial shade",
+    "water": "at least 100-140 mm of rain a month; extremely sensitive to waterlogging",
+    "temperature": "averages of 20 degrees C (cropping season, temperate regions) to 28 (tropics); frost may destroy rhizomes, preventable with mulch",
+    "mix": "for best fibre, rich, well-drained sandy loam, pH 5.5-6.5; less favourable soils with heavy manuring",
+    "feeding": "manure or fertilizer, especially nitrogen, for satisfactory yields",
+    "sowing": "usually rhizome cuttings, 15-30 cm long, from plants at least 3 years old, 5-7.5 cm deep",
+    "wrong": "'white fungus disease' in the Philippines, Vietnam and Japan; leaf rollers"
+  }
+}

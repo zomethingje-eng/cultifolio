@@ -1,0 +1,26 @@
+{
+  "id": "ananas-comosus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/pineapple/",
+  "licence": null,
+  "rank": "species",
+  "about": "Ananas comosus",
+  "on": [
+    "ananas-comosus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun",
+    "water": "best watered in dry periods, in sandy soils maybe about weekly; fairly drought tolerant",
+    "temperature": "killed below 28 degrees F; protect from frost, or bring containers inside",
+    "mix": "moderately fertile, well-drained sandy loam; or 3 to 7 gallon containers",
+    "feeding": "young plants, balanced, about every two months in the dry period",
+    "sowing": "a crown, 3 to 4 inches deep, in well-drained potting soil; or pups, air-dried in shade a day or two",
+    "wrong": "root rot, prevented by avoiding long periods of high soil moisture"
+  }
+}

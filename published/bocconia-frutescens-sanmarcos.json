@@ -1,0 +1,25 @@
+{
+  "id": "bocconia-frutescens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2505",
+  "licence": null,
+  "rank": "species",
+  "about": "Bocconia frutescens",
+  "on": [
+    "bocconia-frutescens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "All parts are poisonous",
+    "light": "Full sun or moderate shade",
+    "water": "can be regular, or little to none in coastal gardens",
+    "temperature": "stems not hardy beyond moderate frost; will resprout from the base",
+    "wrong": "aggressive invasive weed in Hawaii; not proven weedy in our mediterranean climate [Santa Barbara]"
+  }
+}

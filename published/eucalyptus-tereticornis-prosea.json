@@ -1,0 +1,25 @@
+{
+  "id": "eucalyptus-tereticornis-prosea",
+  "author": "E. Boer",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3011",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Eucalyptus tereticornis",
+  "on": [
+    "eucalyptus-tereticornis"
+  ],
+  "for": "growing in the tropics and warm temperate lands, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "can stand occasional flooding; in India, highly resistant to waterlogging during the first year",
+    "temperature": "up to 15 days of frost tolerated; in southern China and Pakistan, adapted selections reportedly survive -7 degrees C",
+    "mix": "deep, well-drained, fairly light alluvial soil preferred",
+    "sowing": "untreated seed in trays of sterilized soil, under light shade, then containers; or cuttings from 2-3-year-old saplings",
+    "wrong": "damping-off in the nursery: reduce shade and humidity",
+    "tips": "clean weeding is extremely important for establishment; when cutting for regrowth, leave the stool under 12 cm, for stable shoots"
+  }
+}

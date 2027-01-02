@@ -1,0 +1,23 @@
+{
+  "id": "eucalyptus-steedmanii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3250",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus steedmanii",
+  "on": [
+    "eucalyptus-steedmanii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "little to none once established; well-drained soil, tolerates alkaline",
+    "temperature": "relatively frost hardy, to 20 to 25 degrees F",
+    "tips": "responds well to hard pruning; can be a large screen"
+  }
+}

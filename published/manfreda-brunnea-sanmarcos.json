@@ -1,0 +1,22 @@
+{
+  "id": "manfreda-brunnea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4643",
+  "licence": null,
+  "rank": "species",
+  "about": "Manfreda brunnea",
+  "on": [
+    "manfreda-brunnea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to very little; well-drained soil",
+    "temperature": "hardy to 0-10 degrees F; has proven frost hardy in [San Francisco] bay area gardens"
+  }
+}

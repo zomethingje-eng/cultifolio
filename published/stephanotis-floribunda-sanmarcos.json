@@ -1,0 +1,23 @@
+{
+  "id": "stephanotis-floribunda-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1740",
+  "licence": null,
+  "rank": "species",
+  "about": "Stephanotis floribunda",
+  "on": [
+    "stephanotis-floribunda"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Light shade, or a cool shaded base with top growth in part to full sun",
+    "water": "regularly to occasionally; well-drained soil",
+    "temperature": "tolerates near-freezing temperatures; needs some frost protection in colder locations",
+    "tips": "give some support; can winter indoors in a container"
+  }
+}

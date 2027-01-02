@@ -1,0 +1,24 @@
+{
+  "id": "tetrapanax-papyrifer-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1538",
+  "licence": null,
+  "rank": "species",
+  "about": "Tetrapanax papyrifer",
+  "on": [
+    "tetrapanax-papyrifer"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Hairs can be a mild irritant to eyes or skin; take care when removing young shoots",
+    "light": "Sun or shade",
+    "water": "occasional to regular, in nearly any soil",
+    "temperature": "hardy at least to 18 degrees F; can regrow from suckers if frozen down",
+    "wrong": "wind can tear the foliage; can travel, often popping up many feet from the main plant"
+  }
+}

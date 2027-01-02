@@ -1,0 +1,23 @@
+{
+  "id": "asclepias-speciosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2371",
+  "licence": null,
+  "rank": "species",
+  "about": "Asclepias speciosa",
+  "on": [
+    "asclepias-speciosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun, out in the open",
+    "water": "only occasional to very little once established; most any soil",
+    "temperature": "tolerates winters well below zero in its deciduous state; useful down to USDA zone 4"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "euphorbia-xanti-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3622",
+  "licence": null,
+  "rank": "species",
+  "about": "Euphorbia xanti",
+  "on": [
+    "euphorbia-xanti"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Toxic white sap, to be avoided: wear gloves, long sleeves and eye protection when cutting back",
+    "light": "Full sun",
+    "water": "drought tolerant, well-drained soil; faster and lusher with warm season water",
+    "temperature": "hardy to 25 degrees F with light tip damage",
+    "wrong": "can be a little troublesome, spreading underground and self-sowing: give room, withhold water or keep potted"
+  }
+}

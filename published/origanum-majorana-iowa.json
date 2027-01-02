@@ -1,0 +1,26 @@
+{
+  "id": "origanum-majorana-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-oregano-and-marjoram",
+  "licence": null,
+  "rank": "species",
+  "about": "Origanum majorana",
+  "on": [
+    "origanum-majorana"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least 6 hours direct a day",
+    "water": "Once established, in extended dry periods; let the soil surface dry slightly between",
+    "winter": "Not reliably hardy in Iowa: generally an annual, or overwintered indoors in containers",
+    "mix": "Well-drained, low to moderate fertility",
+    "sowing": "Seed indoors 6 to 8 weeks before, or outdoors after, the last spring frost; also cuttings or division",
+    "wrong": "Root and stem rots, usually from poorly drained soil or excess moisture",
+    "tips": "Pinch shoot tips when young for bushier plants"
+  }
+}

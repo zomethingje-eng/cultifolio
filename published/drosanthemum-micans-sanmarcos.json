@@ -1,0 +1,23 @@
+{
+  "id": "drosanthemum-micans-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4534",
+  "licence": null,
+  "rank": "species",
+  "about": "Drosanthemum micans",
+  "on": [
+    "drosanthemum-micans"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "quite dry-tolerant, but flowers much better with at least occasional watering",
+    "temperature": "tolerates extreme heat, and cold down to around 25 degrees F",
+    "tips": "trim in late fall for best spring show; likely not great for holding a slope"
+  }
+}

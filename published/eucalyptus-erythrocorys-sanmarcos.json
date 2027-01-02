@@ -1,0 +1,23 @@
+{
+  "id": "eucalyptus-erythrocorys-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=601",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus erythrocorys",
+  "on": [
+    "eucalyptus-erythrocorys"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "quite drought tolerant once established; can tolerate regular water if the soil drains",
+    "temperature": "proven hardy to short spells of 23 degrees F",
+    "wrong": "prone to breaking under heavy fruit: occasional light pruning to reduce weight"
+  }
+}

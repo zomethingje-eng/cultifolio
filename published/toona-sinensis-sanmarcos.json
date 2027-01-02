@@ -1,0 +1,23 @@
+{
+  "id": "toona-sinensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1554",
+  "licence": null,
+  "rank": "species",
+  "about": "Toona sinensis",
+  "on": [
+    "toona-sinensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "regularly to occasionally",
+    "temperature": "hardy to 15 to 20 degrees F",
+    "tips": "spreads by rhizomes: dig runners or use a root barrier; cut to the ground every few years, or trim alternate stems, to maintain size"
+  }
+}

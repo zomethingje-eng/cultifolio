@@ -1,0 +1,23 @@
+{
+  "id": "amydrium-zippelianum-prosea",
+  "author": "Nguyen Van Dzu",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2391",
+  "licence": null,
+  "note": "Volume 12(3), Medicinal and poisonous plants 3.",
+  "rank": "species",
+  "about": "Amydrium zippelianum",
+  "on": [
+    "amydrium-zippelianum"
+  ],
+  "for": "growing in tropical South-East Asia, on land unless a row says in a seed tray",
+  "read": "2027-01-02",
+  "rows": {
+    "temperature": "at least 22 degrees C, for rooting cuttings",
+    "mix": "for cuttings in a seed tray, an open, humus-rich mix",
+    "sowing": "stem pieces 10-15 cm long, leaves removed; roots in about 2 weeks, new growth in about 4",
+    "tips": "once growing strongly, can be cut into rooted pieces, each planted on its own"
+  }
+}

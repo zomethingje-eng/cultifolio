@@ -1,0 +1,23 @@
+{
+  "id": "callisia-warszewicziana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4761",
+  "licence": null,
+  "rank": "species",
+  "about": "Callisia warszewicziana",
+  "on": [
+    "callisia-warszewicziana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Cool part sun to semi-shade; seems to thrive in morning or late afternoon spots",
+    "water": "regular",
+    "temperature": "hardy to around 25 degrees F",
+    "tips": "excellent in a pot"
+  }
+}

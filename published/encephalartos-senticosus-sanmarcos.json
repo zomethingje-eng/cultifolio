@@ -1,0 +1,23 @@
+{
+  "id": "encephalartos-senticosus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2333",
+  "licence": null,
+  "rank": "species",
+  "about": "Encephalartos senticosus",
+  "on": [
+    "encephalartos-senticosus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "low water needs",
+    "temperature": "not tolerant of much frost: hardy only to 30-32 degrees F",
+    "wrong": "at the nursery, nearly lost in a November cold snap a couple degrees below freezing, its new October leaves 'melted'"
+  }
+}

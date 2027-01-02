@@ -1,0 +1,24 @@
+{
+  "id": "sinapis-alba-prosea",
+  "author": "H. Toxopeus & J.H. Lubberts",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=595",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Sinapis alba",
+  "on": [
+    "sinapis-alba"
+  ],
+  "for": "growing for seed worldwide, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "temperature": "moderate for germination and early growth; high, with long days, for flowering and seed-set",
+    "mix": "grows best on sandy loamy soils, with high nitrogen",
+    "sowing": "seed, about 1 cm deep in rows 30 cm apart; will grow even in a poorly prepared seedbed",
+    "wrong": "flea beetles and aphids; resistant cultivars and crop rotation help",
+    "tips": "weed until established; for mustard seed, avoid fields with wild mustard, whose seeds may spoil the quality"
+  }
+}

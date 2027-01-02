@@ -1,0 +1,26 @@
+{
+  "id": "conocarpus-erectus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/silver-buttonwood/",
+  "licence": null,
+  "covers": "silver buttonwood, not the green",
+  "rank": "species",
+  "about": "Conocarpus erectus",
+  "on": [
+    "conocarpus-erectus"
+  ],
+  "for": "South Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full light to part shade",
+    "water": "quite tolerant of drought",
+    "temperature": "USDA zones 10B through 11",
+    "mix": "various types of well-drained soil; high salt tolerance",
+    "wrong": "can have sooty mold inland from the coast; the green buttonwood is less prone to it",
+    "tips": "pruning required for a strong structure; a single-trunk tree can be pruned for symmetrical, upward growth"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "bauhinia-forficata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=231",
+  "licence": null,
+  "rank": "species",
+  "about": "Bauhinia forficata",
+  "on": [
+    "bauhinia-forficata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "fairly regular, but tolerates considerably drier; well-draining soil",
+    "temperature": "one of the hardier bauhinias; can resprout even if frozen to the ground",
+    "wrong": "short, sharp thorns; fallen seed often germinates in irrigated areas: pull seedlings when young, with gloves"
+  }
+}

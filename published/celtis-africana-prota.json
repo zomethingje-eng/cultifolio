@@ -1,0 +1,24 @@
+{
+  "id": "celtis-africana-prota",
+  "author": "Nyunaï Nyemb",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2010,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Celtis+africana+Burm.f.",
+  "licence": null,
+  "rank": "species",
+  "about": "Celtis africana",
+  "on": [
+    "celtis-africana"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the pollen has been recorded as an allergen",
+    "water": "moderately drought resistant; in South Africa, waterlogging recorded to have killed trees",
+    "temperature": "can withstand light frost",
+    "mix": "prefers relatively fertile, deep, moist soils; usually only a shrub on sand or rock",
+    "sowing": "seed cleaned of flesh, 24 hours in cold water to hasten germination; in South Africa, under thin river sand, moist, warm, shaded",
+    "tips": "transplant into fertile soil, and water seedlings sparingly; side pruning possible"
+  }
+}

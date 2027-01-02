@@ -1,0 +1,23 @@
+{
+  "id": "sonchus-canariensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2834",
+  "licence": null,
+  "rank": "species",
+  "about": "Sonchus canariensis",
+  "on": [
+    "sonchus-canariensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to part shade",
+    "water": "regular to very little; most soils with decent drainage",
+    "temperature": "hardy to around 25 to 28 degrees F",
+    "tips": "can pinch a young plant's tip to encourage branching; trim out stems that die back after flowering"
+  }
+}

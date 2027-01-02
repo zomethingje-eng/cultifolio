@@ -1,0 +1,28 @@
+{
+  "id": "cleistocactus-gonzalez-2018",
+  "author": "Rey Gonzalez",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2018,
+  "url": "https://hscactus.org/resources/plants-of-the-month/cleistocactus/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "genus",
+  "about": "Cleistocactus",
+  "on": [
+    "cleistocactus-strausii",
+    "cleistocactus-winteri"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "when the top inch of soil dries, in spring and summer; fall, every four to five weeks if dry",
+    "winter": "soil kept dry, to prevent root rot",
+    "mix": "well-draining soil",
+    "feeding": "slow-release fertilizer in spring, sufficient for the whole year",
+    "sowing": "an offset, dried for a week or so, or a small branch; usually roots within three to eight weeks",
+    "wrong": "cutting a branch leaves a disfiguring scar; can be susceptible to mealy bugs and spider mites"
+  }
+}

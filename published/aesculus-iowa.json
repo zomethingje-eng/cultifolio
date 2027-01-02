@@ -1,0 +1,28 @@
+{
+  "id": "aesculus-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/buckeyes-and-horsechestnuts-iowa-gardens",
+  "licence": null,
+  "rank": "genus",
+  "about": "Aesculus",
+  "on": [
+    "aesculus-glabra",
+    "aesculus-flava",
+    "aesculus-hippocastanum",
+    "aesculus-pavia",
+    "aesculus-parviflora"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Fruits should not be eaten: poisonous to people",
+    "light": "Sunny for most; A. parviflora tolerates light shade considerably better",
+    "mix": "Moist, fertile, well-drained for most; none likes poorly drained soil",
+    "wrong": "A. glabra has foliar diseases in some summers; A. pavia leaves scorch by mid to late summer, especially in dry soils",
+    "tips": "Plenty of room for A. flava, often 75 feet tall; A. parviflora is slow to establish"
+  }
+}

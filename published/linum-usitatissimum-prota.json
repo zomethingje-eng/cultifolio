@@ -1,0 +1,25 @@
+{
+  "id": "linum-usitatissimum-prota",
+  "author": "W. Adugna",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Linum+usitatissimum+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Linum usitatissimum",
+  "on": [
+    "linum-usitatissimum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the seed contains linamarin, which after crushing forms poisonous hydrogen cyanide",
+    "water": "for good seed, 150-200 mm of rain over 3 months of growth; dry from early capsules to maturity",
+    "temperature": "10-30 degrees C; -6 may kill seedlings",
+    "mix": "well drained but moisture retentive, clay loams and silty clays, pH 5-7; sensitive to salinity",
+    "sowing": "seed, 1.5 cm deep in heavy soils, 2 cm in lighter; a fine, weed-free, moist seedbed",
+    "wrong": "direct organic manuring may promote lodging; wilt, anthracnose, rust",
+    "tips": "only once every 5-6 years in one field; linseed weeded at 3 and 5 weeks"
+  }
+}

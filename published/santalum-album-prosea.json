@@ -1,0 +1,26 @@
+{
+  "id": "santalum-album-prosea",
+  "author": "Razali Yusuf",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=674",
+  "licence": null,
+  "note": "Volume 19, Essential-oil plants.",
+  "rank": "species",
+  "about": "Santalum album",
+  "on": [
+    "santalum-album"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sunny climate; for seedlings, about 50% shade is usually optimal",
+    "water": "850-1350 mm a year optimal; intolerant of waterlogging, especially when young",
+    "temperature": "long excessive heat or intense sun often fatal to seedlings",
+    "mix": "poor, stony soils give the best wood; not saline or highly calcareous soils",
+    "sowing": "seed from red fruits, beside host plants, which seedlings must parasitize when very young",
+    "wrong": "in India, spike disease, often fatal within 3 years; clear rank vegetation around the trees",
+    "tips": "hosts include Casuarina, Acacia and Senna siamea; prune any that overtop seedlings"
+  }
+}

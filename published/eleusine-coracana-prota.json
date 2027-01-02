@@ -1,0 +1,25 @@
+{
+  "id": "eleusine-coracana-prota",
+  "author": "J.M.J. de Wet",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Eleusine+coracana+(L.)+Gaertn.",
+  "licence": null,
+  "rank": "species",
+  "about": "Eleusine coracana",
+  "on": [
+    "eleusine-coracana"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "does not tolerate waterlogging; drought harms seedlings, while mature plants go dormant in a short one",
+    "temperature": "best at an average around 23 degrees C",
+    "mix": "prefers fertile sandy or sandy-loam soils, well drained, pH 5-7",
+    "feeding": "responds well to organic manure or ash",
+    "sowing": "seed, in moist soil, 2-3 cm deep, rows 20-35 cm apart, thinned to 5-12",
+    "wrong": "head blast the most serious disease; wild finger millet, a noxious weed in Africa, looks like the crop when young",
+    "tips": "weeds a major problem, especially the first two weeks"
+  }
+}

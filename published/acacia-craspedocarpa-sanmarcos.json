@@ -1,0 +1,23 @@
+{
+  "id": "acacia-craspedocarpa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2532",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia craspedocarpa",
+  "on": [
+    "acacia-craspedocarpa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "very drought tolerant once established; also tolerates regular water in well-drained soil",
+    "temperature": "hardy to 15 degrees F",
+    "tips": "for a low screen; slow growing along the coast"
+  }
+}

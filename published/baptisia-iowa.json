@@ -1,0 +1,28 @@
+{
+  "id": "baptisia-iowa",
+  "author": "Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-baptisia-false-indigo-iowa",
+  "licence": null,
+  "rank": "genus",
+  "about": "Baptisia",
+  "on": [
+    "baptisia-australis",
+    "baptisia-tinctoria",
+    "baptisia-alba"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun best; can be grown in part shade, but tends to be leggy with fewer flowers",
+    "water": "Regularly in dry weather the first season; then maybe only in prolonged dry periods",
+    "mix": "Well-drained; tolerates poor soils",
+    "feeding": "Generally not necessary in fertile soils",
+    "sowing": "Seed, usually 3 to 5 years to flower, or soft stem cuttings in spring; division usually not recommended",
+    "wrong": "Occasionally flops, especially in part shade; may yellow in highly alkaline soil",
+    "tips": "Once established, best left undisturbed"
+  }
+}

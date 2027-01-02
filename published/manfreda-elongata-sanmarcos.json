@@ -1,0 +1,22 @@
+{
+  "id": "manfreda-elongata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3723",
+  "licence": null,
+  "rank": "species",
+  "about": "Manfreda elongata",
+  "on": [
+    "manfreda-elongata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional",
+    "temperature": "hardy to 25 to 30 degrees F; the nursery is not sure of 25"
+  }
+}

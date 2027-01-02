@@ -1,0 +1,24 @@
+{
+  "id": "pangium-edule-prosea",
+  "author": "Roemantyo & Ervizal A.M. Zuhud",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1218",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Pangium edule",
+  "on": [
+    "pangium-edule"
+  ],
+  "for": "growing in tropical South-East Asia, on land unless a row says in a pot",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "crushed or damaged parts release toxic hydrocyanic acid; inadequately prepared seeds may kill; bark and immature seeds used as a fish poison",
+    "mix": "for seedlings in pots, equal parts of compost and sand",
+    "flowering": "all year, after each new flush of leaves; usually fruits from about 15 years",
+    "sowing": "seed, preferably scarified, then soaked for 24 hours, in a sand bed; up in about a month",
+    "tips": "pot seedlings at 2-3 leaves; they can go into the garden after 4 months"
+  }
+}

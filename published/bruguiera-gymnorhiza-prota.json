@@ -1,0 +1,25 @@
+{
+  "id": "bruguiera-gymnorhiza-prota",
+  "author": "V.N. Mainga",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Bruguiera+gymnorhiza+(L.)+Savigny",
+  "licence": null,
+  "rank": "species",
+  "about": "Bruguiera gymnorhiza",
+  "on": [
+    "bruguiera-gymnorhiza"
+  ],
+  "for": "growing in tropical Africa, on land or in water, and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "shade tolerant",
+    "water": "withstands flooding with fresh or salt water, up to 3% salt; seedlings best at 1-2.5%",
+    "temperature": "grows at 15-30 degrees C, optimum 20-26",
+    "mix": "tolerates pH 6-8.5",
+    "sowing": "seedlings from the tree or the ground; outside mangroves, in bags of brackish clay kept soaked with seawater, planted out after 3-4 months",
+    "wrong": "crabs may attack seedlings; suffers when branches are taken off, and does not coppice",
+    "tips": "slow growing; plant out 3 m x 1 m apart"
+  }
+}

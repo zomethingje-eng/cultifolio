@@ -1,0 +1,26 @@
+{
+  "id": "strawberry-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/strawberries/",
+  "licence": null,
+  "crop": "strawberries",
+  "rank": "species",
+  "about": "Fragaria × ananassa",
+  "on": [
+    "fragaria-ananassa"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "often",
+    "temperature": "grow best in the cooler months; if frost is predicted, a lightweight blanket will help protect flowers and fruits",
+    "mix": "rich soil or potting media; can go in raised beds or containers",
+    "feeding": "regularly, with a balanced fertilizer",
+    "wrong": "usually decline once summer heats up, so normally grown as annuals",
+    "tips": "10 to 18 inches apart; planted in fall, at times that vary by region"
+  }
+}

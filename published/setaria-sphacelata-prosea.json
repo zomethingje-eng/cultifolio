@@ -1,0 +1,26 @@
+{
+  "id": "setaria-sphacelata-prosea",
+  "author": "J.B. Hacker",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1920",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Setaria sphacelata",
+  "on": [
+    "setaria-sphacelata"
+  ],
+  "for": "growing as a pasture plant in the tropics and subtropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "builds up oxalate, especially when heavily fertilized with nitrogen: a problem with horses (big-head), normally not with cattle used to it",
+    "water": "requires a relatively moist place; low drought tolerance, but in general some tolerance of intermittent waterlogging",
+    "temperature": "'Kazungula' and var. splendida suit the wet lowland tropics; 'Nandi', 'Narok' and 'Solander' the subtropics or high ground",
+    "feeding": "for full growth, relatively fertile soil or fertilizer, particularly nitrogen; high need for potassium",
+    "sowing": "mostly seed, in a fully cultivated bed; var. splendida by division, pieces of 2-3 shoots, kept moist",
+    "wrong": "var. splendida and 'Kazungula' compete aggressively with legumes in mixed pasture",
+    "tips": "tolerates continuous grazing"
+  }
+}

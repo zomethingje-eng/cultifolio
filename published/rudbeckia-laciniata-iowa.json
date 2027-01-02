@@ -1,0 +1,24 @@
+{
+  "id": "rudbeckia-laciniata-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-coneflowers-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Rudbeckia laciniata",
+  "on": [
+    "rudbeckia-laciniata"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full to part sun",
+    "winter": "Hardy to USDA zones 3 to 9",
+    "mix": "Moist, well-drained",
+    "flowering": "Deadheading can promote another flush of flowers in fall",
+    "wrong": "Spreads readily by underground stems: potentially difficult to contain in traditional perennial borders"
+  }
+}

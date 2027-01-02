@@ -1,0 +1,43 @@
+{
+  "id": "salvia-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/annual-salvias-or-sages",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "annual salvias (S. argentea and S. sclarea are biennial)",
+  "part": true,
+  "rank": "genus",
+  "about": "Salvia",
+  "on": [
+    "salvia-argentea",
+    "salvia-coccinea",
+    "salvia-elegans",
+    "salvia-farinacea",
+    "salvia-longispicata",
+    "salvia-greggii",
+    "salvia-guaranitica",
+    "salvia-leucantha",
+    "salvia-chiapensis",
+    "salvia-microphylla",
+    "salvia-oxyphora",
+    "salvia-patens",
+    "salvia-sclarea",
+    "salvia-splendens",
+    "salvia-viridis"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sunny site",
+    "water": "Regularly, especially in containers",
+    "mix": "Well-drained",
+    "feeding": "Regularly, especially in containers",
+    "flowering": "Deadhead for more blooms and to prevent reseeding",
+    "wrong": "Rabbits: protect for the first month after planting",
+    "tips": "Plant out after the threat of frost in spring; pinch tall seedlings for branching and more blooms"
+  }
+}

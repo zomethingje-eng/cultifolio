@@ -1,0 +1,25 @@
+{
+  "id": "paullinia-cupana-prosea",
+  "author": "G.T. Prance",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2000,
+  "url": "https://prosea.prota4u.org/view.aspx?id=613",
+  "licence": null,
+  "note": "Volume 16, Stimulants.",
+  "rank": "species",
+  "about": "Paullinia cupana",
+  "on": [
+    "paullinia-cupana"
+  ],
+  "for": "growing for its seeds, much of it as done in Brazilian Amazonia, on land unless a row says in a pot",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "heavy shade for seedlings in bags; palm leaves over them once planted out, against scorching",
+    "mix": "in Amazonia, cultivated on clay soils that stay free of flooding",
+    "flowering": "from 1.5-2 years after germination, on new wood, early in the dry season",
+    "sowing": "seed, quickly spoiled by drying, in moist sawdust, then bags of topsoil; softwood cuttings possible",
+    "wrong": "anthracnose, common and often severe, on leaves and flower clusters",
+    "tips": "plant out at a year old, early in the rains (January-February in Amazonia), 3-4 m apart; prune to control size"
+  }
+}

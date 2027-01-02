@@ -1,0 +1,23 @@
+{
+  "id": "aloe-bellatula-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4593",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe bellatula",
+  "on": [
+    "aloe-bellatula"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full coastal sun; some protection inland in summer",
+    "water": "relatively dry, not overwatered in winter; well-drained soil",
+    "temperature": "hardy to 25 to 30 degrees F",
+    "tips": "where winters are rainy, a particularly well-drained spot or a movable pot"
+  }
+}

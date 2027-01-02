@@ -1,0 +1,24 @@
+{
+  "id": "dais-cotinifolia-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2009,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Dais+cotinifolia+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Dais cotinifolia",
+  "on": [
+    "dais-cotinifolia"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "fairly resistant to drought",
+    "temperature": "protect young trees from frost for their first two years; older ones are frost-hardy",
+    "flowering": "on the previous year's growth",
+    "sowing": "easily from seed or cuttings",
+    "wrong": "recorded as susceptible to pink disease, with die-back of branches and stems",
+    "tips": "can be pruned; fast, in South Africa full height within 4-5 years"
+  }
+}

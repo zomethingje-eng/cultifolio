@@ -1,0 +1,23 @@
+{
+  "id": "pavonia-missionum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3792",
+  "licence": null,
+  "rank": "species",
+  "about": "Pavonia missionum",
+  "on": [
+    "pavonia-missionum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to part sun",
+    "water": "can be regular to fairly infrequent; most any soil",
+    "temperature": "evergreen and hardy to at least 25 degrees F",
+    "tips": "for a mixed shrub border or a large pot"
+  }
+}

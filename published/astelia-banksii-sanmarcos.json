@@ -1,0 +1,23 @@
+{
+  "id": "astelia-banksii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=196",
+  "licence": null,
+  "rank": "species",
+  "about": "Astelia banksii",
+  "on": [
+    "astelia-banksii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun to light shade",
+    "water": "can go extended periods without, but looks better with occasional; well-draining soil",
+    "temperature": "hardy to 20-25 degrees F",
+    "tips": "for a container, a specimen or mass planting"
+  }
+}

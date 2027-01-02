@@ -1,0 +1,23 @@
+{
+  "id": "carex-texensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=348",
+  "licence": null,
+  "rank": "species",
+  "about": "Carex texensis",
+  "on": [
+    "carex-texensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Part sun",
+    "water": "occasional to regular",
+    "temperature": "hardy to below 15 degrees F",
+    "tips": "a bit slow to fill in; as a lawn substitute in the nursery's garden, mowed once a year to remove spent flowers"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "sedum-clavatum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3809",
+  "licence": null,
+  "rank": "species",
+  "about": "Sedum clavatum",
+  "on": [
+    "sedum-clavatum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun or part sun",
+    "water": "occasional; well-drained soil",
+    "temperature": "undamaged by 3 nights at 25 degrees F; perhaps not hardy much below",
+    "tips": "good trained over or around a rock, or in a container or hanging basket"
+  }
+}

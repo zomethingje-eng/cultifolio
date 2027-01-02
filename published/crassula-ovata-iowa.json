@@ -1,0 +1,23 @@
+{
+  "id": "crassula-ovata-iowa",
+  "author": "Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/faq/how-do-i-care-jade-plant",
+  "licence": null,
+  "rank": "species",
+  "about": "Crassula argentea",
+  "on": [
+    "crassula-ovata"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sunny window, at least 4 hours of direct sun a day",
+    "water": "Let the soil dry between waterings in spring and summer; a few days longer in fall and winter",
+    "feeding": "Dilute fertilizer once or twice a month, spring and summer",
+    "wrong": "Most common problem: overwatering (watering too frequently)"
+  }
+}

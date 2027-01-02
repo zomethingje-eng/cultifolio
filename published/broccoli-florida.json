@@ -1,0 +1,27 @@
+{
+  "id": "broccoli-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/broccoli/",
+  "licence": null,
+  "crop": "broccoli",
+  "rank": "species",
+  "about": "Brassica oleracea",
+  "on": [
+    "brassica-oleracea"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "at least four to six hours of sun a day",
+    "water": "one to two inches a week, preferably one heavy soaking",
+    "temperature": "needs cool weather; benefits from protection at 32 degrees F or cooler, especially when young",
+    "mix": "ideally pH 6.2 to 6.5, amended with organic materials",
+    "feeding": "6-8-8, at planting, then regularly through the growing season",
+    "sowing": "transplants: North and Central Florida mid-September through mid-February, South October through December",
+    "wrong": "rising temperatures may cause bolting, so not too late in the season"
+  }
+}

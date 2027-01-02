@@ -1,0 +1,26 @@
+{
+  "id": "elettaria-cardamomum-prosea",
+  "author": "T.H. Wardini & A. Thomas",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=573",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Elettaria cardamomum",
+  "on": [
+    "elettaria-cardamomum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "about 50% sun is thought optimal; does not tolerate prolonged direct sunlight",
+    "water": "optimum 2500-3800 mm of rain yearly, evenly spread; drought while flowering prevents seed",
+    "temperature": "optimum yearly mean around 22 degrees C; no growth where the yearly mean is below 17",
+    "mix": "plenty of organic matter; good drainage",
+    "sowing": "divided rhizomes, each piece with an old and a young shoot; seed is viable only 7-10 days",
+    "wrong": "mosaic virus, carried by diseased rhizomes; strong winds may topple plants",
+    "tips": "plant several clones, as flowers are self-sterile; 1.5-3 m apart"
+  }
+}

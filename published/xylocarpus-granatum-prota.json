@@ -1,0 +1,22 @@
+{
+  "id": "xylocarpus-granatum-prota",
+  "author": "P.C.M. Jansen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Xylocarpus+granatum+J.K%C3%B6nig",
+  "licence": null,
+  "rank": "species",
+  "about": "Xylocarpus granatum",
+  "on": [
+    "xylocarpus-granatum"
+  ],
+  "for": "growing in tropical Africa, on land or in water, and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "moderate, particularly enduring shade when young",
+    "water": "less fresh water in the dry season can kill many; tolerates a salinity of 0.1-3%",
+    "sowing": "fresh seed, as it keeps badly, convex side up; about 70% up in 1-2.5 months",
+    "tips": "sown in place, 1 m apart, with success in a trial plantation"
+  }
+}

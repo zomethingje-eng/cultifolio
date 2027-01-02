@@ -1,0 +1,23 @@
+{
+  "id": "entelea-arborescens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4560",
+  "licence": null,
+  "rank": "species",
+  "about": "Entelea arborescens",
+  "on": [
+    "entelea-arborescens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Coastal full sun, part day sun or bright shade",
+    "water": "fairly regular, dislikes going completely dry; rich, well-drained soil",
+    "temperature": "seems best near frost-free; undamaged at 31 degrees F in the nursery",
+    "wrong": "noted as needing protection from direct sea winds"
+  }
+}

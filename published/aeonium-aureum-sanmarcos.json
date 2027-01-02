@@ -1,0 +1,23 @@
+{
+  "id": "aeonium-aureum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3481",
+  "licence": null,
+  "rank": "species",
+  "about": "Aeonium aureum",
+  "on": [
+    "aeonium-aureum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun or shade in cool coastal gardens; likely needs shade inland",
+    "water": "light if any in summer dormancy, until fall; well-drained soil",
+    "temperature": "hardy to 25 to 30 degrees F",
+    "tips": "for a wall garden or container"
+  }
+}

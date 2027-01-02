@@ -1,0 +1,26 @@
+{
+  "id": "mallotus-philippensis-prosea",
+  "author": "C.C.H. Jongkind",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1412",
+  "licence": null,
+  "note": "Volume 3, Dye and tannin-producing plants.",
+  "rank": "species",
+  "about": "Mallotus philippensis",
+  "on": [
+    "mallotus-philippensis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "seeds reportedly contain a toxic glycoside; roots, stems and leaves, poisonous hydrogen cyanide; fruit granules purgative, known to affect human and animal fertility",
+    "light": "withstands considerable shade",
+    "water": "resistant to drought",
+    "temperature": "frost-hardy",
+    "sowing": "seed, at the beginning of the rainy season; germination often poor, so sow about 5 cm apart and thin later",
+    "wrong": "several fungi causing rot have been reported",
+    "tips": "loosen soil and weed regularly for at least 2 years after sowing; seedlings usually transplanted after one year"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "juncus-patens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=892",
+  "licence": null,
+  "rank": "species",
+  "about": "Juncus patens",
+  "on": [
+    "juncus-patens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Dry shade, to full sun with occasional irrigation",
+    "water": "quite drought tolerant once established; can also grow up to 4 inches deep in a pond",
+    "temperature": "hardy to at least 15 degrees F"
+  }
+}

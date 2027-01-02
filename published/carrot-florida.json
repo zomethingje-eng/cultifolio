@@ -1,0 +1,26 @@
+{
+  "id": "carrot-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/carrots/",
+  "licence": null,
+  "crop": "carrots",
+  "rank": "species",
+  "about": "Daucus carota",
+  "on": [
+    "daucus-carota"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "ideally 8 hours of sun; may be okay with less",
+    "water": "consistently moist; less as the season advances, but on schedule, as inconsistent watering cracks roots",
+    "mix": "deep, fertile, well-drained, loosened about a foot, free of rocks and roots",
+    "sowing": "about quarter-inch deep; North and Central Florida August to March, South September to March",
+    "wrong": "Alternaria leaf spot, if foliage stays wet too long; nematodes or wire worms, a risk if repeatedly planted in one place",
+    "tips": "thin to 1-3 inches once about an inch tall; rows 10 inches apart"
+  }
+}

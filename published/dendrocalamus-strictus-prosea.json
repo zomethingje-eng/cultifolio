@@ -1,0 +1,26 @@
+{
+  "id": "dendrocalamus-strictus-prosea",
+  "author": "P.C.M. Jansen & S. Duriyaprapan",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2078",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Dendrocalamus strictus",
+  "on": [
+    "dendrocalamus-strictus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "some shade may help early on, even be essential",
+    "water": "best with 1000-3000 mm of rain a year; very drought resistant, but needs sufficient water until established",
+    "temperature": "best at 20-30 degrees C, yearly mean; frost kills young plants, not mature",
+    "mix": "any well-drained soil; prefers sandy loam over stones, pH 5.5-7.5",
+    "sowing": "as the rains begin: seed, viable 2-3 months, or year-old culms with rhizome",
+    "wrong": "clear-felling usually kills it; normally flowers at the end of its life, then dies",
+    "tips": "3-5 m apart; earthing up stimulates shoots"
+  }
+}

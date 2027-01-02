@@ -1,0 +1,23 @@
+{
+  "id": "aloe-labworana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4287",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe labworana",
+  "on": [
+    "aloe-labworana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to infrequent; well-drained soil",
+    "temperature": "hardy to around 25 degrees F",
+    "tips": "grown hard, the stressed foliage takes on a reddish-brown color"
+  }
+}

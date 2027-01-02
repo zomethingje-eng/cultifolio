@@ -1,0 +1,25 @@
+{
+  "id": "kiggelaria-africana-prota",
+  "author": "L.P.A. Oyen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Kiggelaria+africana+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Kiggelaria africana",
+  "on": [
+    "kiggelaria-africana"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "likes a place in the sun",
+    "water": "likes a moderate supply",
+    "temperature": "tolerates from -2 to 36 degrees C",
+    "mix": "ample compost added to the soil when planting",
+    "sowing": "seed or cuttings; a pot can hold young plants until about 30 cm tall",
+    "wrong": "in South Africa, caterpillars of a butterfly occasionally cause complete defoliation",
+    "tips": "early pruning of lower branches, for a proper tree shape; an excellent screen or an effective windbreak"
+  }
+}

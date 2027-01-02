@@ -1,0 +1,25 @@
+{
+  "id": "mangifera-odorata-prosea",
+  "author": "J.M. Bompard",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1524",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Mangifera odorata",
+  "on": [
+    "mangifera-odorata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the fruit must be peeled thick, for the acrid juice in its skin; the bark holds irritant sap",
+    "water": "fairly heavy rain, spread evenly through the year; grows with 1200 mm if there are no prolonged dry periods",
+    "temperature": "thrives below 1000 m altitude in the tropics",
+    "sowing": "usually seed, only rarely grafting; budding onto mango succeeded",
+    "wrong": "larvae of the mango weevil commonly damage the fruit; mango grafted on it showed incompatibility after two years",
+    "tips": "12-14 m apart; mainly grown mixed with other trees"
+  }
+}

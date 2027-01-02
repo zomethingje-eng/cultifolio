@@ -1,0 +1,26 @@
+{
+  "id": "gossypium-arboreum-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Gossypium+arboreum+L.",
+  "licence": null,
+  "covers": "sowing and what can go wrong are for all four cultivated cottons",
+  "rank": "species",
+  "about": "Gossypium arboreum",
+  "on": [
+    "gossypium-arboreum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "gossypol, in the seed oil and other parts of the plant, is toxic to humans and animals",
+    "water": "requires 750-1250 mm of rain in the growing season, 500-1500 at the extremes",
+    "temperature": "requires 26-36 degrees C, 18-38 at the extremes",
+    "mix": "deep, well-drained soils, light to heavy, moderately fertile, pH 6-7.2",
+    "sowing": "seed; cuttings, budding or grafting possible",
+    "wrong": "growing cotton as a perennial discouraged, as it can harbour cotton pests and diseases; buds and young bolls commonly shed",
+    "tips": "in tropical Africa, usually isolated plants near homesteads; plants 15-20 years old usually pollarded"
+  }
+}

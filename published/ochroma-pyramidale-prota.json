@@ -1,0 +1,23 @@
+{
+  "id": "ochroma-pyramidale-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Ochroma+pyramidale+(Cav.+ex+Lam.)+Urb.",
+  "licence": null,
+  "rank": "species",
+  "about": "Ochroma pyramidale",
+  "on": [
+    "ochroma-pyramidale"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "tolerates up to 5 dry months, but only if relative humidity does not normally drop below 75%",
+    "mix": "prefers deep, rich, well-drained or volcanic soils",
+    "sowing": "seed needs heat first, such as boiling water, then up in 5-28 days; direct sowing preferred",
+    "wrong": "roots of young plants extremely sensitive to damage; in Central and South America, a shoot borer severely damages plantations",
+    "tips": "do not prune, as wounds heal very poorly or not at all; weed 2-3 times in the first year"
+  }
+}

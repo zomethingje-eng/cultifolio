@@ -1,0 +1,23 @@
+{
+  "id": "rhus-integrifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1357",
+  "licence": null,
+  "rank": "species",
+  "about": "Rhus integrifolia",
+  "on": [
+    "rhus-integrifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Sap can cause a rash; use care when pruning",
+    "light": "Full sun to light or even dense shade",
+    "water": "drought tolerant once established",
+    "tips": "light regular pruning keeps it smaller; if too big or lanky, prune hard in late winter, even to the ground"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "delonix-regia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/royal-poinciana/",
+  "licence": null,
+  "rank": "species",
+  "about": "Delonix regia",
+  "on": [
+    "delonix-regia"
+  ],
+  "for": "South Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "full sun, for the best flowers",
+    "water": "highly tolerant of drought once established",
+    "temperature": "prefers frost-free areas, generally USDA zones 9b-11",
+    "mix": "a variety of soils; highly tolerant of salt once established",
+    "flowering": "newly planted, likely five years to bloom; flowers first appear between May and July",
+    "wrong": "to be considered with caution in South Florida, and managed to prevent escape; branches can break, particularly in high winds",
+    "tips": "at least 10 feet from pavement and buildings; prune early, for well-attached branches, right before spring regrowth, usually late March into April"
+  }
+}

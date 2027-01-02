@@ -1,0 +1,32 @@
+{
+  "id": "jatropha-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/jatropha/",
+  "licence": null,
+  "covers": "J. integerrima and J. multifida, the two that grow quite well in South and Central Florida",
+  "part": true,
+  "rank": "genus",
+  "about": "Jatropha",
+  "on": [
+    "jatropha-curcas",
+    "jatropha-gossypiifolia",
+    "jatropha-integerrima",
+    "jatropha-multifida"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "all parts poisonous when ingested, so take care with children or pets; milky sap can irritate sensitive skin: take care when pruning",
+    "light": "best flowering in full sun; can handle partial shade",
+    "water": "J. integerrima and J. multifida: drought tolerant once established",
+    "temperature": "best in zones 10 to 11; in 9B, damaged by frosts and freezes, but usually recovers quickly",
+    "mix": "well-drained; not salt tolerant",
+    "wrong": "J. gossypiifolia and J. curcas: invasive in Florida, should not be planted",
+    "tips": "tolerates pruning well, as a shrub, espalier or single-trunked tree; can work in a large container"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "colletia-paradoxa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3195",
+  "licence": null,
+  "rank": "species",
+  "about": "Colletia paradoxa",
+  "on": [
+    "colletia-paradoxa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "low needs, drought tolerant; light to medium well-drained soil",
+    "temperature": "can tolerate down to at least 20 degrees F",
+    "tips": "spine-tipped, so best a bit away from pathways; occasional pruning keeps it dense or contains size"
+  }
+}

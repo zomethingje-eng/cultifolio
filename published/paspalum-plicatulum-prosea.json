@@ -1,0 +1,26 @@
+{
+  "id": "paspalum-plicatulum-prosea",
+  "author": "L. 't Mannetje & S.M.M. Kersten",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1911",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Paspalum plicatulum",
+  "on": [
+    "paspalum-plicatulum"
+  ],
+  "for": "growing as a pasture grass in the tropics and subtropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "not adapted to shade",
+    "water": "over 750 mm of rain a year; survives dry seasons of 5-6 months, and tolerates temporary waterlogging",
+    "temperature": "best at 20-35 degrees C, with no growth below 10; frost kills the top, which regrows in spring",
+    "mix": "a wide range of soils, even poor ones; very tolerant of low pH",
+    "feeding": "responds well to nitrogen",
+    "sowing": "normally seed, on a fine seed-bed, rolled in or 1-1.5 cm deep; 30 days at 7 degrees C can break dormancy",
+    "wrong": "slow as a seedling, but fast once established"
+  }
+}

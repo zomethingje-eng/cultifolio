@@ -1,0 +1,25 @@
+{
+  "id": "coccinia-grandis-prota",
+  "author": "M.D. Imbumi",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Coccinia+grandis+(L.)+Voigt",
+  "licence": null,
+  "rank": "species",
+  "about": "Coccinia grandis",
+  "on": [
+    "coccinia-grandis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "water": "young plants every 2 days, then twice weekly when stronger; from the start of the dry season, to prolong harvesting",
+    "mix": "various soils; farmyard manure mixed into the planting hole",
+    "feeding": "about 4-6 weeks after planting, then monthly after the first harvest",
+    "sowing": "stem cuttings 10-15 cm long, upright or slightly slanted",
+    "wrong": "in Australia, Florida and the Pacific Islands, considered an invasive, obnoxious weed; Australian landowners must by law destroy it (written in 2004)",
+    "tips": "trellis the long stems and prune regularly; no hoeing, which might damage the roots"
+  }
+}

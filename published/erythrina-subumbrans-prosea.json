@@ -1,0 +1,26 @@
+{
+  "id": "erythrina-subumbrans-prosea",
+  "author": "Umi Kalsom Yusuf",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=62",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Erythrina subumbrans",
+  "on": [
+    "erythrina-subumbrans"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the leaves, if eaten by rabbits, can cause sterility and death; the seeds contain curare-like alkaloids",
+    "water": "requires high rainfall, with at most 4 months under 100 mm",
+    "temperature": "requires a yearly mean above 22 degrees C",
+    "flowering": "in Java, almost all year, with peaks in February-March and October-November",
+    "sowing": "easily from large cuttings, even 25 cm thick; seedlings of thornless trees generally have thorns",
+    "wrong": "boring insects often make branches break; pruning followed by a long dry spell may kill trees",
+    "tips": "tolerates pruning and pollarding very well; pruned before the dry season, can keep its leaves through it"
+  }
+}

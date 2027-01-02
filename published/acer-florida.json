@@ -1,0 +1,30 @@
+{
+  "id": "acer-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/maples-for-florida/",
+  "licence": null,
+  "covers": "care for red maple and Florida maple (A. floridanum); three others are not recommended for Florida",
+  "part": true,
+  "rank": "genus",
+  "about": "Acer",
+  "on": [
+    "acer-palmatum",
+    "acer-rubrum",
+    "acer-saccharinum",
+    "acer-saccharum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "A. rubrum: sunny or partially shady; A. floridanum: full sun or partial shade",
+    "water": "A. floridanum: high drought tolerance",
+    "temperature": "A. palmatum: some northern parts of Florida; further south, heat can bring leaf scorch",
+    "mix": "A. rubrum: best moist, well-drained, can tolerate extreme wet; A. floridanum: various soils, not near salt water",
+    "wrong": "not recommended for Florida: A. palmatum, A. saccharum (heat, sandy soils), A. saccharinum (short-lived, prone to disease)",
+    "tips": "A. rubrum: prune for structure at planting and the first few years; mulch at least three feet out"
+  }
+}

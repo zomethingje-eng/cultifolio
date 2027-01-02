@@ -1,0 +1,23 @@
+{
+  "id": "xanthorrhoea-australis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1610",
+  "licence": null,
+  "rank": "species",
+  "about": "Xanthorrhoea australis",
+  "on": [
+    "xanthorrhoea-australis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "well-drained soil; once established, tolerates regular watering to little or none",
+    "temperature": "hardy to at least 20 degrees F",
+    "feeding": "little fertilizer, and none with phosphorus"
+  }
+}

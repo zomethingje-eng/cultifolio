@@ -1,0 +1,22 @@
+{
+  "id": "trichodesma-scottii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2824",
+  "licence": null,
+  "rank": "species",
+  "about": "Trichodesma scottii",
+  "on": [
+    "trichodesma-scottii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full to part sun",
+    "water": "regular in the nursery's containers; suspected to need little in the ground, where one arboretum's planting does well on only occasional",
+    "temperature": "hardy to at least 28 degrees F"
+  }
+}

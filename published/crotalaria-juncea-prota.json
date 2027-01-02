@@ -1,0 +1,26 @@
+{
+  "id": "crotalaria-juncea-prota",
+  "author": "A. Maroyi",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Crotalaria+juncea+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Crotalaria juncea",
+  "on": [
+    "crotalaria-juncea"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "reported to be poisonous to livestock; the seeds contain toxic alkaloids, and the hay is mildly toxic, mainly to horses",
+    "water": "drought resistant, not tolerant of prolonged waterlogging; too much moisture is harmful the first 2 weeks after sowing",
+    "temperature": "adapted to hot areas; tolerates light frost",
+    "mix": "a wide range, pH 6-7 often beneficial; not tolerant of salt",
+    "feeding": "organic manure before preparing the land; phosphorus generally recommended",
+    "sowing": "seed, 2-3 cm deep, 5-7 cm apart, rows 25-30 cm apart",
+    "wrong": "no serious problems recorded in tropical Africa; vulnerable to many diseases and pests of cowpea, soybean",
+    "tips": "as green manure, ploughed in from 2 months after sowing, as flowering begins"
+  }
+}

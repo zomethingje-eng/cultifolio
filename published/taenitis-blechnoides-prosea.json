@@ -1,0 +1,25 @@
+{
+  "id": "taenitis-blechnoides-prosea",
+  "author": "H. Schneider & Cheksum Supiah Tawan",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3211",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Taenitis blechnoides",
+  "on": [
+    "taenitis-blechnoides"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "prefers slight shade; rare in heavy shade",
+    "water": "tolerates drier places than most ground-growing shade ferns",
+    "mix": "young plants may grow on rotten wood, old ones on poor, well-drained soil in shade",
+    "sowing": "spores, or pieces of the creeping rhizome",
+    "wrong": "in Malaysia, considered a common weed of rubber and oil-palm plantations, gardens and fields; not easy to cultivate"
+  }
+}

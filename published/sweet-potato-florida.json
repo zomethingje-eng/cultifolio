@@ -1,0 +1,26 @@
+{
+  "id": "sweet-potato-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/sweet-potatoes/",
+  "licence": null,
+  "rank": "species",
+  "about": "Ipomoea batatas",
+  "on": [
+    "ipomoea-batatas"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "direct or partial sunlight",
+    "water": "consistent for the first four to six weeks; later, Florida rainfall is typically sufficient",
+    "temperature": "thrives in zones 9a through 11b; plant after the threat of frost, through the end of June",
+    "mix": "loam or sandy soils with good drainage; can tolerate wet conditions",
+    "sowing": "certified disease-free slips with at least four nodes, two of them beneath the surface",
+    "wrong": "too much fertilizer can prevent tubers forming; weevils can be serious, and two-year crop rotation can help",
+    "tips": "12 to 14 inches apart, rows 36 inches"
+  }
+}

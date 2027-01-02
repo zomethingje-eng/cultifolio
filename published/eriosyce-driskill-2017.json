@@ -1,0 +1,25 @@
+{
+  "id": "eriosyce-driskill-2017",
+  "author": "Eric Driskill",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2017,
+  "url": "https://hscactus.org/resources/plants-of-the-month/eriosyce-2017/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Eriosyce",
+  "on": [
+    "eriosyce-glabrescens",
+    "eriosyce-bulbocalyx",
+    "eriosyce-napina",
+    "eriosyce-occulta"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "many, from high elevations, enjoy high ultraviolet levels",
+    "water": "most are summer growers: regular to somewhat conservative watering then",
+    "winter": "fairly dry, with caution: susceptible to rot"
+  }
+}

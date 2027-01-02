@@ -1,0 +1,27 @@
+{
+  "id": "helianthus-annuus-iowa",
+  "author": "Ann Marie VanDerZanden and Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-sunflowers-and-their-varieties",
+  "licence": null,
+  "crop": "sunflowers",
+  "rank": "species",
+  "about": "Helianthus annuus",
+  "on": [
+    "helianthus-annuus"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "Regular watering may be required to establish, then quite drought-tolerant; for the best seeds, no serious water stress during flowering and seed formation",
+    "mix": "Fertile, well-drained",
+    "feeding": "Once established, mild or slow-release can be applied; high nitrogen tends to inhibit flowers",
+    "sowing": "Direct, 1-2 inches deep in spring; many can go in early May in central Iowa",
+    "wrong": "Seedlings resent transplanting; birds and powdery mildew are the biggest problems",
+    "tips": "Tall kinds 2 to 2 1/2 feet apart, and staked against wind"
+  }
+}

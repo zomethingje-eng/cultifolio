@@ -1,0 +1,24 @@
+{
+  "id": "pancratium-maritimum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4614",
+  "licence": null,
+  "rank": "species",
+  "about": "Pancratium maritimum",
+  "on": [
+    "pancratium-maritimum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "little in coastal California, but occasional summer water keeps the foliage; sandy soil",
+    "temperature": "hardy to around 23 degrees F",
+    "tips": "leaves often die back, at least partially, in dry summer heat"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "aloe-nubigena-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4010",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe nubigena",
+  "on": [
+    "aloe-nubigena"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Coastal full sun, part sun or bright shade",
+    "water": "regular in summer, weekly or every two weeks seems to suit containers; well-drained, organically amended soil",
+    "temperature": "hardiness not well tested; nursery's figure 30-32 degrees F",
+    "wrong": "rabbits and other herbivores: some protection needed"
+  }
+}

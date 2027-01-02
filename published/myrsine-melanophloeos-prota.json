@@ -1,0 +1,24 @@
+{
+  "id": "myrsine-melanophloeos-prota",
+  "author": "A. Asamoah, C. Antwi-Bosiako, K. Frimpong-Mensah & A. Atta-Boateng",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2012,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Myrsine+melanophloeos+(L.)+R.Br.",
+  "licence": null,
+  "rank": "species",
+  "about": "Myrsine melanophloeos",
+  "on": [
+    "myrsine-melanophloeos"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers fair amounts",
+    "water": "fairly tolerant to drought",
+    "temperature": "fairly tolerant to frost",
+    "sowing": "seed, advisably first treated against damping off, see the source; in the field, or in pots of well-drained potting mix, warm, slightly shaded",
+    "wrong": "the roots sucker, so not suited as an ornamental in smaller gardens",
+    "tips": "fairly tolerant to salt and wind; can be coppiced and pollarded"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "salix-babylonica-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/66012/salix-babylonica/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Salix babylonica",
+  "on": [
+    "salix-babylonica"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "mix": "any deep, moist soil; avoid shallow chalk",
+    "wrong": "wind damage, as branches can be brittle"
+  }
+}

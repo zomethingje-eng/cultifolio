@@ -1,0 +1,23 @@
+{
+  "id": "azara-microphylla-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3049",
+  "licence": null,
+  "rank": "species",
+  "about": "Azara microphylla",
+  "on": [
+    "azara-microphylla"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun to light shade",
+    "water": "regular; well-drained soil",
+    "temperature": "hardy to around 10 degrees F; best in cooler coastal gardens, suffering in hot inland locations",
+    "tips": "can be shaped by pruning, which it takes well"
+  }
+}

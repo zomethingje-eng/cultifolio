@@ -1,0 +1,29 @@
+{
+  "id": "physalis-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/tomatillos/",
+  "licence": null,
+  "covers": "tomatillo and husk tomato",
+  "part": true,
+  "rank": "genus",
+  "about": "Physalis",
+  "on": [
+    "physalis-ixocarpa",
+    "physalis-pruinosa",
+    "physalis-pubescens"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "direct sun, at least 6-8 hours a day",
+    "water": "keep well-watered, usually 1-2 inches a week",
+    "temperature": "sensitive to frost damage",
+    "sowing": "seed: February-April or July-August in North Florida, January-February or August-September in Central, August-February in South",
+    "wrong": "tomato fruit worm; rotate crops, avoiding ground that recently held tomato relatives",
+    "tips": "transplant deep, up to the first true leaves, 2-3 feet apart; plant several tomatillos, which prefer to cross-pollinate"
+  }
+}

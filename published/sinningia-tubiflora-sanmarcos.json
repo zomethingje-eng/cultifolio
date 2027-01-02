@@ -1,0 +1,23 @@
+{
+  "id": "sinningia-tubiflora-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3446",
+  "licence": null,
+  "rank": "species",
+  "about": "Sinningia tubiflora",
+  "on": [
+    "sinningia-tubiflora"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, for best bloom, to light shade",
+    "water": "regular to sparing; drier when leafless in winter",
+    "temperature": "hardy where ground doesn't freeze, if tubers are buried or heavily mulched; light frost can damage exposed ones",
+    "mix": "well-drained; a pot contains its spread"
+  }
+}

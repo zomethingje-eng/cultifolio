@@ -1,0 +1,22 @@
+{
+  "id": "aloe-comosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2919",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe comosa",
+  "on": [
+    "aloe-comosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "little, or none once established: this brings out the leaves' pink tones",
+    "temperature": "hardy to at least the upper 20s degrees F"
+  }
+}

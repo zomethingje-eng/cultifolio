@@ -1,0 +1,30 @@
+{
+  "id": "ilex-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/holly/",
+  "licence": null,
+  "covers": "mostly hollies native to Florida",
+  "part": true,
+  "rank": "genus",
+  "about": "Ilex",
+  "on": [
+    "ilex-attenuata",
+    "ilex-cassine",
+    "ilex-decidua",
+    "ilex-opaca",
+    "ilex-vomitoria"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Florida hollies tolerate a wide range; I. opaca prefers full to part sun",
+    "water": "I. cassine, less drought tolerant than other hollies, may need supplemental irrigation",
+    "temperature": "zones 5b-9 for I. opaca, 7a-9b for I. vomitoria and I. × attenuata 'East Palatka', 7a-11 for I. cassine",
+    "mix": "Florida hollies tolerate a wide range; I. opaca prefers well-drained, moist, slightly acidic soil, I. cassine moist",
+    "tips": "only female plants berry, with a male in the neighborhood; grow I. opaca with a central leader"
+  }
+}

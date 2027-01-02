@@ -1,0 +1,26 @@
+{
+  "id": "nicotiana-rustica-prosea",
+  "author": "B.I. Utomo W. & E. Rahayu",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2000,
+  "url": "https://prosea.prota4u.org/view.aspx?id=611",
+  "licence": null,
+  "note": "Volume 16, Stimulants.",
+  "rank": "species",
+  "about": "Nicotiana rustica",
+  "on": [
+    "nicotiana-rustica"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "seeds need light to germinate; seedlings raised under shade, gradually removed before transplanting",
+    "temperature": "more resistant to cold than Nicotiana tabacum, its climatic needs otherwise comparable",
+    "mix": "thrives on well-drained, well-aerated heavy soils",
+    "flowering": "50-60 days after field planting",
+    "sowing": "seed, kept 3 weeks after harvest to ripen; transplant at 35-45 days, 15-20 cm tall",
+    "wrong": "susceptible to lodging under strong wind; bacterial wilt and root-knot nematodes, so at most 2 years running on the same land",
+    "tips": "hoe regularly, to remove weeds and improve soil aeration"
+  }
+}

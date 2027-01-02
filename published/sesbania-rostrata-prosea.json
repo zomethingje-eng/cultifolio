@@ -1,0 +1,25 @@
+{
+  "id": "sesbania-rostrata-prosea",
+  "author": "I.B. Ipor",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3044",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Sesbania rostrata",
+  "on": [
+    "sesbania-rostrata"
+  ],
+  "for": "growing as green manure with wet rice in the tropics, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "tolerates waterlogged soil, and flooding to over 1 m deep",
+    "feeding": "for green manure, phosphorus and potassium may help it fix more nitrogen",
+    "flowering": "early in short days, when it grows more slowly",
+    "sowing": "mainly seed, first treated to germinate better, see the source; stem cuttings establish quickly",
+    "wrong": "damping-off, leaf spot and leaf mosaic; in the dry West African Sahel, nematodes may make it impossible to grow",
+    "tips": "ploughed in at 45-65 days, just before the rice; inoculate only where it has not grown before"
+  }
+}

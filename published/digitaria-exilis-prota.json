@@ -1,0 +1,24 @@
+{
+  "id": "digitaria-exilis-prota",
+  "author": "S.R. Vodouhè & E.G. Achigan Dako",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Digitaria+exilis+(Kippist)+Stapf",
+  "licence": null,
+  "rank": "species",
+  "about": "Digitaria exilis",
+  "on": [
+    "digitaria-exilis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "less drought resistant than pearl millet; fast-maturing landraces suit short, unreliable rains",
+    "temperature": "grown at averages of 20 degrees C, high up, to 25-30 near sea level",
+    "mix": "poor, shallow soils, sandy or rocky, will do; does not prosper in saline or heavy ones",
+    "sowing": "seed, usually broadcast with as much sand or ash, lightly covered; normally up in 2-4 days",
+    "wrong": "birds can cause serious losses; susceptible to rust, and attacked by parasitic Striga",
+    "tips": "usually sown as the rains begin"
+  }
+}

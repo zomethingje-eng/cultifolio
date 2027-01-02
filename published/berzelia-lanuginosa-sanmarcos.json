@@ -1,0 +1,23 @@
+{
+  "id": "berzelia-lanuginosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3191",
+  "licence": null,
+  "rank": "species",
+  "about": "Berzelia lanuginosa",
+  "on": [
+    "berzelia-lanuginosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "wet or regularly irrigated, particularly in winter and spring; well-draining, preferably acidic soil",
+    "temperature": "hardy to 20 to 25 degrees F",
+    "tips": "for containers, or bog plantings by a pond"
+  }
+}

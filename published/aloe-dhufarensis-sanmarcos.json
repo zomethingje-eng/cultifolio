@@ -1,0 +1,23 @@
+{
+  "id": "aloe-dhufarensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4014",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe dhufarensis",
+  "on": [
+    "aloe-dhufarensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full all-day sun; best hot and inland, can also grow well in a warm coastal spot",
+    "water": "very little, none extra fall through spring; well-drained soil",
+    "temperature": "hardy to 20-25 degrees F",
+    "wrong": "losses seem most often young plants, too moist in winter"
+  }
+}

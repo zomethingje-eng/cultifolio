@@ -1,0 +1,24 @@
+{
+  "id": "alisma-plantago-aquatica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1950",
+  "licence": null,
+  "rank": "species",
+  "about": "Alisma plantago-aquatica",
+  "on": [
+    "alisma-plantago-aquatica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Foliage may cause skin irritation",
+    "light": "Full sun",
+    "water": "aquatic: can go in water, bog and pond gardens, or stream margins",
+    "temperature": "hardy in zones 5-10",
+    "wrong": "the nursery found it too weedy and stopped growing it"
+  }
+}

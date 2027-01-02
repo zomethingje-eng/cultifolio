@@ -1,0 +1,23 @@
+{
+  "id": "schotia-brachypetala-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4822",
+  "licence": null,
+  "rank": "species",
+  "about": "Schotia brachypetala",
+  "on": [
+    "schotia-brachypetala"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "water well in summer; less will slow growth considerably",
+    "temperature": "frost hardy to around 23 degrees F",
+    "mix": "deep and well draining, for best results"
+  }
+}

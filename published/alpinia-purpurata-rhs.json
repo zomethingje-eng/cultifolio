@@ -1,0 +1,22 @@
+{
+  "id": "alpinia-purpurata-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/52057/alpinia-purpurata/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Alpinia purpurata",
+  "on": [
+    "alpinia-purpurata"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "bright, filtered light",
+    "water": "freely in the growing season, moderately in winter",
+    "temperature": "under glass, minimum 16°C in winter"
+  }
+}

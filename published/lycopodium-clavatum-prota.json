@@ -1,0 +1,22 @@
+{
+  "id": "lycopodium-clavatum-prota",
+  "author": "C. Zimudzi & C.H. Bosch",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Lycopodium+clavatum+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Lycopodium clavatum",
+  "on": [
+    "lycopodium-clavatum"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in a pot",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "spores highly inflammable; dusted on over a long period, they can cause asthma and itchy skin, eyes and nose, and liver harm was observed",
+    "mix": "a well-draining potting mix recommended",
+    "sowing": "usually division of the main stem; from spores virtually impossible",
+    "tips": "difficult to transplant, but once established may grow vigorously"
+  }
+}

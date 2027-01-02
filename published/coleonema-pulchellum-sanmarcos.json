@@ -1,0 +1,23 @@
+{
+  "id": "coleonema-pulchellum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=420",
+  "licence": null,
+  "rank": "species",
+  "about": "Coleonema pulchellum",
+  "on": [
+    "coleonema-pulchellum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Best in full sun to part shade",
+    "water": "regular, though can be surprisingly drought resistant once established; do not over water",
+    "temperature": "hardy to about 20 degrees F",
+    "mix": "avoid heavy soils unless on a slope"
+  }
+}

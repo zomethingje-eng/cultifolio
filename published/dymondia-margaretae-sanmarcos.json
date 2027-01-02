@@ -1,0 +1,23 @@
+{
+  "id": "dymondia-margaretae-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=536",
+  "licence": null,
+  "rank": "species",
+  "about": "Dymondia margaretae",
+  "on": [
+    "dymondia-margaretae"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade; best along the coast",
+    "water": "very drought tolerant, though slower growing if drier; well-drained soil",
+    "temperature": "hardy to about 25 degrees F",
+    "wrong": "does not tolerate heavy soil or gophers well; problems often come from overwatering"
+  }
+}

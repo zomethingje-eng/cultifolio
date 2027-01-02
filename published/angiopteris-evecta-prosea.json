@@ -1,0 +1,26 @@
+{
+  "id": "angiopteris-evecta-prosea",
+  "author": "W. P. de Winter & P.C.M. Jansen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3165",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Angiopteris evecta",
+  "on": [
+    "angiopteris-evecta"
+  ],
+  "for": "growing as a garden ornamental in South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "should not be exposed directly to the sun",
+    "water": "does not tolerate dry conditions; adequate water and humidity appear more important than shade",
+    "temperature": "tolerates warm to cool conditions",
+    "mix": "for plantlets, loamy soil rich in humus",
+    "sowing": "plantlets from the swollen leaf bases, or pieces of stipule, cut side down and kept damp; spores are slow",
+    "wrong": "in gardens outside its natural range, known to escape easily; on Maui, Hawaii, feared to spread into the niches of native ferns"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "aloe-pictifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2883",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe pictifolia",
+  "on": [
+    "aloe-pictifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "late fall through spring in low-rainfall years; can otherwise withstand long drought",
+    "temperature": "hardy to 30 to 32 degrees F, a bit lower for short freezes",
+    "mix": "well-drained, fairly rich soil"
+  }
+}

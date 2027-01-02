@@ -1,0 +1,24 @@
+{
+  "id": "crocus-sativus-prota",
+  "author": "P.C.M. Jansen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Crocus+sativus+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Crocus sativus",
+  "on": [
+    "crocus-sativus"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "for good yields, two periods of heavy rain: spring, for new corms, and the end of summer, for flowering",
+    "temperature": "thrives best in temperate, fairly dry climates",
+    "flowering": "autumn, for about 4 weeks",
+    "sowing": "corms, which give new young cormlets each year; sterile, so only vegetatively",
+    "wrong": "frost or rain during flowering is harmful and can damage the crop",
+    "tips": "corms may stay in the field for 3-12 years; sometimes grown as an annual"
+  }
+}

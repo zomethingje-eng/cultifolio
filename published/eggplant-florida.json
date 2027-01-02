@@ -1,0 +1,27 @@
+{
+  "id": "eggplant-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/eggplant/",
+  "licence": null,
+  "crop": "eggplant",
+  "rank": "species",
+  "about": "Solanum melongena",
+  "on": [
+    "solanum-melongena"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "leaves and flowers are poisonous",
+    "water": "evenly moist soil; usually less than tomatoes",
+    "temperature": "prefers 70 to 85 degrees F",
+    "mix": "prefers sandy loam; some dwarf varieties can be grown in containers",
+    "sowing": "transplants, in most cases; North February to March or August, Central January to February or August to September, South August to February",
+    "wrong": "too hot or dry, fruits turn bitter; spider mites and leafminers can seriously damage young plants",
+    "tips": "pinch growing tips for a bushier form; may need staking, depending on variety"
+  }
+}

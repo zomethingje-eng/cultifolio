@@ -1,0 +1,23 @@
+{
+  "id": "allocasuarina-humilis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4738",
+  "licence": null,
+  "rank": "species",
+  "about": "Allocasuarina humilis",
+  "on": [
+    "allocasuarina-humilis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full to part sun; tolerates near coastal conditions",
+    "water": "low water needs; drought resistant",
+    "temperature": "frost resistant; hardy to 15-20 degrees F",
+    "mix": "light to medium, tolerates alkaline, and clay if it drains; not that sensitive to phosphorus"
+  }
+}

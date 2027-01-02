@@ -1,0 +1,23 @@
+{
+  "id": "fuchsia-procumbens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=658",
+  "licence": null,
+  "rank": "species",
+  "about": "Fuchsia procumbens",
+  "on": [
+    "fuchsia-procumbens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun on the coast, but seems best in part sun to light shade",
+    "water": "regular",
+    "temperature": "cold hardy to about 25 to 30 degrees F",
+    "tips": "for containers, hanging baskets, rock gardens or over walls"
+  }
+}

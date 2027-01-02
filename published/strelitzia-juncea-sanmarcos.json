@@ -1,0 +1,24 @@
+{
+  "id": "strelitzia-juncea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2166",
+  "licence": null,
+  "rank": "species",
+  "about": "Strelitzia juncea",
+  "on": [
+    "strelitzia-juncea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun or part shade",
+    "water": "only occasional",
+    "temperature": "hardy to short freezes of 24 degrees F; flowers and buds may be damaged",
+    "wrong": "rigid, pointed leaves, possibly an eye hazard: place away from pathways"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "radish-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/radishes/",
+  "licence": null,
+  "covers": "radish and daikon",
+  "crop": "radishes",
+  "rank": "species",
+  "about": "Raphanus raphanistrum",
+  "on": [
+    "raphanus-raphanistrum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "evenly",
+    "temperature": "prefers cooler temperatures; most varieties will survive a freeze",
+    "mix": "loose, pH-neutral soil; ideal for containers",
+    "sowing": "September through March, direct, no more than one quarter inch deep; every few weeks for a continuous harvest",
+    "wrong": "bitter, peppery flavor some develop is strongest in warmer temperatures",
+    "tips": "transplanting not recommended, as it disturbs the root; can be interplanted with slower vegetables, like carrots"
+  }
+}

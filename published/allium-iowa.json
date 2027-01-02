@@ -1,0 +1,37 @@
+{
+  "id": "allium-iowa",
+  "author": "Cynthia Haynes and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-ornamental-onions",
+  "licence": null,
+  "covers": "ornamental onions",
+  "part": true,
+  "rank": "genus",
+  "about": "Allium",
+  "on": [
+    "allium-giganteum",
+    "allium-aflatunense",
+    "allium-cristophii",
+    "allium-macleanii",
+    "allium-karataviense",
+    "allium-sphaerocephalon",
+    "allium-caeruleum",
+    "allium-cernuum",
+    "allium-schubertii",
+    "allium-moly",
+    "allium-lusitanicum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun for best flowering; many tolerate part sun well",
+    "mix": "Moist, well-drained; A. caeruleum needs exceptionally good drainage",
+    "feeding": "Unnecessary, unless a soil test shows a need",
+    "sowing": "Bulbs in October, typically 6 to 8 inches deep if large, 3 to 4 if small; divide clump-forming kinds early spring or early fall",
+    "wrong": "Bulbs may rot in soggy soil; A. moly is aggressive, and A. caeruleum and A. sphaerocephalon reseed",
+    "tips": "Deadhead kinds that reseed; leave foliage until completely brown"
+  }
+}

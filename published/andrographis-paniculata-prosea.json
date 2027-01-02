@@ -1,0 +1,25 @@
+{
+  "id": "andrographis-paniculata-prosea",
+  "author": "Sri Sugati Sjamsuhidajat, Sudjaswadi Wiryowidagdo, Rini Sasanti & Wien Winarno",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=81",
+  "licence": null,
+  "note": "Volume 12(1), Medicinal and poisonous plants 1.",
+  "rank": "species",
+  "about": "Andrographis paniculata",
+  "on": [
+    "andrographis-paniculata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "20% shade proved optimal in shading experiments",
+    "water": "in India, irrigation may be necessary during dry periods",
+    "flowering": "in Java, seen all year; in India, October and March-May, or October to May in shade",
+    "sowing": "seed, soaked for 24 hours and dried first; 3-node cuttings, best from the upper third of 1-year-old plants",
+    "wrong": "occasional wilt disease in the rainy season; shows weedy characteristics and tends to naturalize where introduced",
+    "tips": "in India, sown in May-June and transplanted at 60 x 30 cm"
+  }
+}

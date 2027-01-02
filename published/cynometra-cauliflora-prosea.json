@@ -1,0 +1,26 @@
+{
+  "id": "cynometra-cauliflora-prosea",
+  "author": "H. Hendro Sunarjono",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1497",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Cynometra cauliflora",
+  "on": [
+    "cynometra-cauliflora"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers full sun, but tolerates shade",
+    "water": "1500-2000 mm of rain a year desirable; experience in India suggests more fruit where there is a distinct dry season",
+    "temperature": "22-35 degrees C by day desirable",
+    "flowering": "from about 6 years, if raised from seed; in Indonesia, mainly August to November",
+    "sowing": "seed, dormant for about 3 months, then germinating well; budding and approach grafting also possible",
+    "wrong": "not serious: pod borers, and black aphids that may infest young leaves",
+    "tips": "sackcloth round the trunk protects the pods from rodents and fruit borers"
+  }
+}

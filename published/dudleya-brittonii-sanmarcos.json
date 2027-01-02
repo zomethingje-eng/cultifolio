@@ -1,0 +1,23 @@
+{
+  "id": "dudleya-brittonii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3709",
+  "licence": null,
+  "rank": "species",
+  "about": "Dudleya brittonii",
+  "on": [
+    "dudleya-brittonii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun on the coast; part sun best in hotter inland places",
+    "water": "drier in summer, avoiding overhead irrigation; on the coast, can look better with infrequent watering below foliage",
+    "temperature": "hardy to around 15 degrees F or slightly below",
+    "mix": "well-drained soil"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "tagetes-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-marigolds-home-garden",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "annual garden marigolds: African, French and signet",
+  "part": true,
+  "rank": "genus",
+  "about": "Tagetes",
+  "on": [
+    "tagetes-erecta",
+    "tagetes-tenuifolia"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Most prefer full sun",
+    "water": "Drought tolerant once established",
+    "mix": "Well-drained to dry; French marigolds (T. patula) tolerate moist soils better than the others",
+    "feeding": "An occasional complete fertilizer in the growing season often prevents or reduces deficiencies",
+    "flowering": "African marigolds (T. erecta) benefit from deadheading; French ones rebloom without it",
+    "wrong": "Root rots in moist soils can kill African marigolds; remove plants with aster yellows, to prevent its spread"
+  }
+}

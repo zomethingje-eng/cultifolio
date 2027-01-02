@@ -1,0 +1,22 @@
+{
+  "id": "aloe-wilsonii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4928",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe wilsonii",
+  "on": [
+    "aloe-wilsonii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to infrequent",
+    "temperature": "hardiness not well documented; wintered well around Santa Barbara, with brief spells just below 31 degrees F"
+  }
+}

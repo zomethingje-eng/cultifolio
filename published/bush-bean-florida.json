@@ -1,0 +1,28 @@
+{
+  "id": "bush-bean-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/bush-beans/",
+  "licence": null,
+  "covers": "snap and shell beans that grow as a bush",
+  "crop": "bush beans",
+  "rank": "species",
+  "about": "Phaseolus vulgaris",
+  "on": [
+    "phaseolus-vulgaris"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "at least eight hours of full sun every day",
+    "water": "consistently moist until seeds sprout; then whenever the surface has dried out",
+    "mix": "easy even in poor soil; garden or container",
+    "feeding": "half the rate used for other vegetables",
+    "sowing": "seed, 1-2 inches deep, not transplants; soaking first could hurt germination",
+    "wrong": "weak root systems: only shallow cultivation when weeding",
+    "tips": "2-3 inches apart, rows 18-30 inches; needs no support"
+  }
+}

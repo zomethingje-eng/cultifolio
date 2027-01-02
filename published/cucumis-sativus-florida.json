@@ -1,0 +1,26 @@
+{
+  "id": "cucumis-sativus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/cucumbers/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cucumis sativus",
+  "on": [
+    "cucumis-sativus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "an abundance of sunlight",
+    "water": "frequent, but sensitive to flooding; moist for at least a week after sowing",
+    "temperature": "best at 80-85 degrees F; outdoors, freeze protection late November through February",
+    "mix": "well-drained, raised beds on low ground; in South Florida, gravelly soil at least six inches deep",
+    "feeding": "balanced, slow-release, as needed; too much nitrogen can reduce flowers and fruit",
+    "sowing": "directly, not as transplants: North Florida February-April and August-September, Central January-March and September, South September-February",
+    "wrong": "mildews, especially in the warmest months; no fruit may mean too few pollinators"
+  }
+}

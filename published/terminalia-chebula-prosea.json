@@ -1,0 +1,25 @@
+{
+  "id": "terminalia-chebula-prosea",
+  "author": "J.M. Fundter, N.R. de Graaf & J.W. Hildebrand",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1465",
+  "licence": null,
+  "note": "Volume 3, Dye and tannin-producing plants.",
+  "rank": "species",
+  "about": "Terminalia chebula",
+  "on": [
+    "terminalia-chebula"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "light-demanding, but withstands some shade in youth, and may benefit then from protection from the sun",
+    "water": "fairly tolerant of drought; in India, nursery seed is watered regularly",
+    "winter": "fairly tolerant of frost",
+    "sowing": "stones best fermented, or clipped at the broad end, embryo undamaged, and soaked 36 hours; direct sowing not advisable",
+    "wrong": "germinates poorly, 20% reported in India; probably not suited to the climate of many parts of South-East Asia",
+    "tips": "plant out in the first or second rainy season, with shade at first; coppices well"
+  }
+}

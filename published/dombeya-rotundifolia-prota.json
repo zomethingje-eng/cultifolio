@@ -1,0 +1,23 @@
+{
+  "id": "dombeya-rotundifolia-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Dombeya+rotundifolia+(Hochst.)+Planch.",
+  "licence": null,
+  "rank": "species",
+  "about": "Dombeya rotundifolia",
+  "on": [
+    "dombeya-rotundifolia"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sun-loving",
+    "water": "resistant to drought",
+    "temperature": "resistant to frost",
+    "sowing": "easily from seed, usually up within 3 weeks; seed keeps for only about 3 months at room temperature",
+    "tips": "seedlings and young plants transplant well; lopping and pollarding possible"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "epithelantha-schnebelen-2006",
+  "author": "Pam Schnebelen",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2006,
+  "url": "https://hscactus.org/resources/plants-of-the-month/epithelantha-2006/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Epithelantha",
+  "on": [
+    "epithelantha-bokei",
+    "epithelantha-micromeris",
+    "epithelantha-greggii",
+    "epithelantha-spinosior",
+    "epithelantha-pachyrhiza",
+    "epithelantha-polycephala"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "bright light",
+    "water": "will rot if left wet too long",
+    "mix": "porous, quick-draining",
+    "flowering": "late spring and early summer",
+    "sowing": "seeds and offsets"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "buxus-sempervirens-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/2579/buxus-sempervirens/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Buxus sempervirens",
+  "on": [
+    "buxus-sempervirens"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "harmful to pets (dogs) if eaten",
+    "light": "best in partial shade; in dry soils, sun and strong winds can scorch it",
+    "mix": "best in well-drained soil",
+    "sowing": "semi-ripe cuttings in summer",
+    "wrong": "may be susceptible to box blight and box tree caterpillar"
+  }
+}

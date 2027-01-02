@@ -1,0 +1,22 @@
+{
+  "id": "ilex-glabra-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-hollies-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Ilex glabra",
+  "on": [
+    "ilex-glabra"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Partial shade to full sun",
+    "winter": "Evergreen, but in Iowa often loses its leaves in extreme cold; best in protected areas",
+    "mix": "Moist, acid; hollies prefer pH 5.0 to 6.0"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "sandoricum-koetjape-prosea",
+  "author": "R.C. Sotto",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1544",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Sandoricum koetjape",
+  "on": [
+    "sandoricum-koetjape"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "regular watering is critical the year after planting; thrives unirrigated in areas with a prolonged dry season",
+    "mix": "loose, friable clay loam or sandy loam with plenty of humus",
+    "flowering": "from seed may start after 5-7 years, clonal trees after 3-4",
+    "sowing": "seed; commercially by shield or patch budding, or wedge grafting",
+    "wrong": "a gall-forming mite is the most serious pest: burn fallen leaves from infested trees",
+    "tips": "best planted as the rains begin; allow 2-3 leading branches during the first 2-3 years"
+  }
+}

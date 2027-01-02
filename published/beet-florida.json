@@ -1,0 +1,25 @@
+{
+  "id": "beet-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/beets/",
+  "licence": null,
+  "crop": "beets",
+  "rank": "species",
+  "about": "Beta vulgaris",
+  "on": [
+    "beta-vulgaris"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "plenty, for sprouting and root development",
+    "mix": "well-drained, high organic content",
+    "feeding": "can begin at the second set of true leaves; a soil test first shows whether any is needed",
+    "sowing": "one half to one inch deep; North Florida August to February, Central September to February, South October to January",
+    "tips": "rows 12 to 30 inches apart, thinned to two to four inches; gather soil around seedlings, to keep roots tender"
+  }
+}

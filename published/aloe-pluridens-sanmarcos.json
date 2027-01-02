@@ -1,0 +1,24 @@
+{
+  "id": "aloe-pluridens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3716",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe pluridens",
+  "on": [
+    "aloe-pluridens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous: the roots contain a toxin; the nursery knows of no poisonings, but suggests not eating any part or using it topically",
+    "light": "Full sun or shade on the coast; part sun or shade in hot inland locations",
+    "water": "occasional; well-drained soil",
+    "temperature": "hardy to about 28 degrees F; protect from frost in colder locations",
+    "tips": "for a neater look, trim up older leaves"
+  }
+}

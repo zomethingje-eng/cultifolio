@@ -1,0 +1,25 @@
+{
+  "id": "aloe-vera-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/aloe-vera/",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe vera",
+  "on": [
+    "aloe-vera"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "can sunburn if moved from low to bright light too quickly; make the move gradual",
+    "water": "only when the top inch of soil is dry; water well, but never let it sit in water",
+    "temperature": "zones 8-11, can stay outside year-round",
+    "mix": "any well-drained, quality potting media; thrives in poor soil",
+    "wrong": "could get root rot in too large a pot, which can hold too much moisture",
+    "tips": "repot as needed, up no more than two pot sizes; indoor plants can go outside in summer"
+  }
+}

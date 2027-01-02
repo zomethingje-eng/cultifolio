@@ -1,0 +1,27 @@
+{
+  "id": "acacia-mearnsii-prosea",
+  "author": "K.F. Wiersum",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1387",
+  "licence": null,
+  "note": "Volume 3, Dye and tannin-producing plants.",
+  "rank": "species",
+  "about": "Acacia mearnsii",
+  "on": [
+    "acacia-mearnsii"
+  ],
+  "for": "growing in the highlands of tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "light-demanding",
+    "water": "sensitive to severe drought; does not grow on poorly drained sites",
+    "temperature": "sensitive to frosts of -4 degrees C or lower",
+    "mix": "best moist but well-drained, relatively deep and light-textured, pH 5-6.5; does not grow on calcareous or very infertile sites",
+    "sowing": "seed, pre-treated with very hot water (90 degrees C)",
+    "wrong": "a noxious weed in places such as Hawaii and parts of South Africa, aggressively colonizing denuded ground",
+    "tips": "in plantations, weed the first year, thin from the 2nd or 3rd for vigorous growth; normally no pruning"
+  }
+}

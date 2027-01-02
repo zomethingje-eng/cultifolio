@@ -1,0 +1,24 @@
+{
+  "id": "erodium-chrysanthum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=577",
+  "licence": null,
+  "rank": "species",
+  "about": "Erodium chrysanthum",
+  "on": [
+    "erodium-chrysanthum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Sunny",
+    "water": "occasional, medium water needs; well-drained soil",
+    "temperature": "seemingly evergreen to at least 15 degrees F",
+    "tips": "for a rock or wall garden, or a small-scale groundcover in free-draining soil"
+  }
+}

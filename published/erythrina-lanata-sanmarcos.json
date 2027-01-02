@@ -1,0 +1,24 @@
+{
+  "id": "erythrina-lanata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4872",
+  "licence": null,
+  "rank": "species",
+  "about": "Erythrina lanata",
+  "on": [
+    "erythrina-lanata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "occasional to infrequent; well-draining soil",
+    "temperature": "hardiness unknown; container plants undamaged by short spells down to 31 degrees F",
+    "tips": "not documented as cultivated in California; light, water and soil are what the nursery feels best"
+  }
+}

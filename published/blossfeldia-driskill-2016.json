@@ -1,0 +1,25 @@
+{
+  "id": "blossfeldia-driskill-2016",
+  "author": "Eric Driskill",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2016,
+  "url": "https://hscactus.org/resources/plants-of-the-month/blossfeldia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Blossfeldia lilliputiana",
+  "on": [
+    "blossfeldia-liliputana"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "some shade",
+    "water": "may take up to five years, from seed, to be large enough for anything but a mister",
+    "mix": "a very porous potting mix",
+    "sowing": "often difficult from seed, and extremely slow; some people keep seedlings bagged for up to two years",
+    "wrong": "sensitive to root rot; grafted plants not nearly as much",
+    "tips": "grafted plants grow much faster, often with many heads; they lose the flat button shape"
+  }
+}

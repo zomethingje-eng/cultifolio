@@ -1,0 +1,24 @@
+{
+  "id": "helicteres-isora-prosea",
+  "author": "S. Brotonegoro & Wiwik Wiharti",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=6542",
+  "licence": null,
+  "note": "Volume 17, Fibre plants.",
+  "rank": "species",
+  "about": "Helicteres isora",
+  "on": [
+    "helicteres-isora"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "mix": "prefers fertile soils rich in humus; stunted and much branched in sandy and lateritic ones",
+    "sowing": "easily from seed; stem cuttings also possible",
+    "wrong": "a common weed in sown pastures in Hainan, China; in India, a weevil can cause serious defoliation",
+    "tips": "for fibre, 60-90 cm apart gives long, straight stems; coppices well, with rapid regrowth after cutting"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "serenoa-repens-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/palms-and-cycads/saw-palmetto/",
+  "licence": null,
+  "rank": "species",
+  "about": "Serenoa repens",
+  "on": [
+    "serenoa-repens"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "prefers full sun; will grow in almost any light",
+    "water": "benefits from regular watering at first; very drought tolerant once established",
+    "mix": "highly salt-tolerant",
+    "wrong": "not a good choice where firewise landscaping is needed; saw-like teeth might cause harm: away from walkways, driveways, play areas",
+    "tips": "can be planted year-round in Florida; can be difficult to move once established, so pick the right spot"
+  }
+}

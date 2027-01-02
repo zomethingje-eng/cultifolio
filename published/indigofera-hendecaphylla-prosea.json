@@ -1,0 +1,27 @@
+{
+  "id": "indigofera-hendecaphylla-prosea",
+  "author": "B. Sunarno",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3017",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Indigofera hendecaphylla",
+  "on": [
+    "indigofera-hendecaphylla"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "leaves and seeds of some strains highly toxic to the liver; its indospicine is highly toxic to farm animals, especially dangerous to horses",
+    "light": "fairly resistant to shade; growth poor under heavy shade",
+    "water": "600-1500 mm of rain a year; fairly resistant to drought",
+    "temperature": "average 16-27 degrees C a year",
+    "mix": "best on clay, but grows on various soils, pH 5.0-7.7",
+    "sowing": "cuttings about 20 cm long, five to a hole, 60 x 60 cm apart; seed very hard, needing scarification",
+    "wrong": "notorious, as a soil cover, for harbouring snakes and leeches; self-sowing once established",
+    "tips": "can form a fair cover in 6 months, an even one in a year"
+  }
+}

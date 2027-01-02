@@ -1,0 +1,23 @@
+{
+  "id": "aloe-castanea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2878",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe castanea",
+  "on": [
+    "aloe-castanea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, even in desert heat",
+    "water": "drought tolerant, but seems to bloom better with some summer water and rich soil; well-draining soil",
+    "temperature": "the nursery's plants undamaged at 25 degrees F",
+    "tips": "can be pruned for lower branching, as a dense shrub"
+  }
+}

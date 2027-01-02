@@ -1,0 +1,23 @@
+{
+  "id": "aloe-mutabilis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4234",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe mutabilis",
+  "on": [
+    "aloe-mutabilis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "drought tolerant; none needed in coastal California",
+    "temperature": "cold hardy to about 21 degrees F",
+    "tips": "a little hardier than Aloe arborescens: can be grown in areas too cold for it"
+  }
+}

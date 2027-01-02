@@ -1,0 +1,26 @@
+{
+  "id": "rudbeckia-maxima-chicago",
+  "author": "Mary E. Nicholson and Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 1995,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no8_rudbeckia.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "species",
+  "about": "Rudbeckia maxima",
+  "on": [
+    "rudbeckia-maxima"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "coneflowers prefer full sun, but are adaptable to light shade",
+    "water": "in the trial: watered regularly with the grass around it, more only when necessary; mulched all year",
+    "winter": "in the trial, four years from 1989: hardy, though references vary, from zones 3-9 to zone 7",
+    "mix": "coneflowers prefer moist, well-drained soils; this one especially useful near water",
+    "feeding": "in the trial: slow-release fertilizer each spring",
+    "wrong": "in the trial: one-third died the first winter, perhaps partly from a broken irrigation line; minor, brief chewing-insect damage"
+  }
+}

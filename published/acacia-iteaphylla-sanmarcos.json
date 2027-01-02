@@ -1,0 +1,22 @@
+{
+  "id": "acacia-iteaphylla-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1903",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia iteaphylla",
+  "on": [
+    "acacia-iteaphylla"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "low water needs; tolerates most soils, but best in well drained ones",
+    "temperature": "hardy to below 20 degrees F"
+  }
+}

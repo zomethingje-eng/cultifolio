@@ -1,0 +1,23 @@
+{
+  "id": "aloe-excelsa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4923",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe excelsa",
+  "on": [
+    "aloe-excelsa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to infrequent in summer growth, none needed beyond rainfall in winter; well-draining soil",
+    "temperature": "hardy to about 20 degrees F for short spells",
+    "flowering": "best in drier winter years"
+  }
+}

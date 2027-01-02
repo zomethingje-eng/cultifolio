@@ -1,0 +1,30 @@
+{
+  "id": "lithops-deem-2004",
+  "author": "Chris Deem",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2004,
+  "url": "https://hscactus.org/resources/plants-of-the-month/lithops-2004/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Lithops",
+  "on": [
+    "lithops-bromfieldii",
+    "lithops-helmutii",
+    "lithops-otzeniana",
+    "lithops-bella",
+    "lithops-lesliei",
+    "lithops-optica"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "bright light improves their coloring; shade tends to make them soft and likely to rot",
+    "water": "very little, never left standing in it; overwatering can make them overgrow or even burst",
+    "winter": "rest, no water; resume once the old pair of leaves is thin and leathery",
+    "sowing": "seed in bright light, to stimulate germination; the writer has not grown them from seed",
+    "wrong": "very hot, stagnant air is harmful; a small fan can help",
+    "tips": "old leaves removed, to avoid rot"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "yucca-pallida-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3056",
+  "licence": null,
+  "rank": "species",
+  "about": "Yucca pallida",
+  "on": [
+    "yucca-pallida"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, or light to moderate shade, where it tends not to bloom",
+    "water": "drought tolerant",
+    "mix": "well-drained soil",
+    "wrong": "never seemed very vigorous in our cool climate [Santa Barbara]; leaf tip is sharp, though leaves are not rigid"
+  }
+}

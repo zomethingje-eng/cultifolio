@@ -1,0 +1,23 @@
+{
+  "id": "kalanchoe-humilis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3584",
+  "licence": null,
+  "rank": "species",
+  "about": "Kalanchoe humilis",
+  "on": [
+    "kalanchoe-humilis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun to light shade",
+    "water": "occasional to very little",
+    "temperature": "hardiness not well known yet: winter protection advised",
+    "sowing": "can be grown from its seed"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "banksia-baxteri-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2828",
+  "licence": null,
+  "rank": "species",
+  "about": "Banksia baxteri",
+  "on": [
+    "banksia-baxteri"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun",
+    "water": "drought tolerant once established; light soil, or heavy if well-draining",
+    "temperature": "once established, fairly frost hardy; protect when young",
+    "tips": "for cut flowers, responds well to light pruning, not of older stems much over half an inch thick"
+  }
+}

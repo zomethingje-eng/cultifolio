@@ -1,0 +1,22 @@
+{
+  "id": "aloe-komaggasensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4921",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe komaggasensis",
+  "on": [
+    "aloe-komaggasensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "infrequent; well-drained soil",
+    "temperature": "hardiness not well known; moderately frost tolerant, at least for short spells"
+  }
+}

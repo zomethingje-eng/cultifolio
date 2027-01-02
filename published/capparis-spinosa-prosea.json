@@ -1,0 +1,26 @@
+{
+  "id": "capparis-spinosa-prosea",
+  "author": "H.C. Ong & J.S. Siemonsma",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=568",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "covers": "the Mariana caper-bush; the propagation and care are for the caper-bush in general, and \"probably apply\"",
+  "rank": "species",
+  "about": "Capparis spinosa var. mariana",
+  "on": [
+    "capparis-spinosa"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "thrives under semi-arid or seasonal conditions; grows well on only 350 mm of rain a year",
+    "temperature": "grows well at over 40 degrees C",
+    "mix": "salt-tolerant",
+    "flowering": "from about one year after sowing, only on one-year-old branches",
+    "sowing": "fresh seed germinates readily, dried seed very erratically; cuttings from vigorous branches over 1.5 cm thick",
+    "tips": "2-2.5 m apart; in southern Europe, mulch the first year and prune severely each winter, for one-year-old flowering wood"
+  }
+}

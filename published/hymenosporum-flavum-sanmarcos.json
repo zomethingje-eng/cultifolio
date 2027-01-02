@@ -1,0 +1,23 @@
+{
+  "id": "hymenosporum-flavum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=851",
+  "licence": null,
+  "rank": "species",
+  "about": "Hymenosporum flavum",
+  "on": [
+    "hymenosporum-flavum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "deep and infrequent",
+    "temperature": "hardy to around 20 degrees F; in 1990, established trees unharmed by short spells below",
+    "tips": "growth varies a little, especially if terminal growth is pruned or damaged; pruning can keep it tidy"
+  }
+}

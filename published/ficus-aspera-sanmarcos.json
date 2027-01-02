@@ -1,0 +1,23 @@
+{
+  "id": "ficus-aspera-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4587",
+  "licence": null,
+  "rank": "species",
+  "about": "Ficus aspera",
+  "on": [
+    "ficus-aspera"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Best in morning sun, part-day sun or light shade; can take coastal sun",
+    "water": "medium needs; soil that drains well",
+    "temperature": "frost sensitive, best frost free or nearly so; survived short, mild frosts inland",
+    "tips": "as a house plant: bright light, some humidity"
+  }
+}

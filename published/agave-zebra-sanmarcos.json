@@ -1,0 +1,23 @@
+{
+  "id": "agave-zebra-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3125",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave zebra",
+  "on": [
+    "agave-zebra"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, heat tolerant",
+    "water": "no irrigation required once established, given normal rainfall in coastal gardens; well-drained soil or a slope",
+    "temperature": "hardy to around 15 degrees F",
+    "wrong": "can rot in cool wet winters in heavier soils"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "clematis-iowa",
+  "author": "Aaron Steil, Cynthia Haynes and Sherry Rindels",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-clematis-iowa",
+  "licence": null,
+  "rank": "genus",
+  "about": "Clematis",
+  "on": [
+    "clematis-alpina",
+    "clematis-macropetala",
+    "clematis-viticella",
+    "clematis-terniflora",
+    "clematis-orientalis",
+    "clematis-virginiana",
+    "clematis-texensis",
+    "clematis-patens",
+    "clematis-integrifolia",
+    "clematis-recta",
+    "clematis-heracleifolia"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "At least 6 hours of sun a day; many species tolerate part shade, likely with fewer blooms",
+    "water": "At least 1 inch a week; mulch to keep roots cool",
+    "mix": "Rich, well-drained, slightly acidic to neutral",
+    "feeding": "All-purpose, for established plants in spring",
+    "sowing": "Best by layering or seed",
+    "wrong": "Large-flowered varieties: clematis wilt, rarely fatal to the whole plant; C. terniflora reseeds readily, remove seedlings",
+    "tips": "C. alpina, macropetala: prune, if needed, right after flowering; C. viticella, terniflora: can be cut to 6-12 inches, late winter or early spring"
+  }
+}

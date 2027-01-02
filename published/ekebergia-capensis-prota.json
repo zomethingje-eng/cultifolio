@@ -1,0 +1,24 @@
+{
+  "id": "ekebergia-capensis-prota",
+  "author": "F.S. Mairura",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Ekebergia+capensis+Sparrm.",
+  "licence": null,
+  "rank": "species",
+  "about": "Ekebergia capensis",
+  "on": [
+    "ekebergia-capensis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the bark contains a toxic compound; bark and roots have been used as ordeal poisons",
+    "water": "water young trees freely after planting, as they are rather susceptible to drought",
+    "mix": "prefers deep sandy soils",
+    "sowing": "fresh seed, soaked one day and scrubbed, under at most 5 mm of soil; or tip or hardwood cuttings",
+    "wrong": "pink disease, in South Africa; in Nigeria, moth larvae may seriously defoliate it",
+    "tips": "protect from livestock for the first 2 years"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "bothriochloa-barbinodis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=694",
+  "licence": null,
+  "rank": "species",
+  "about": "Bothriochloa barbinodis",
+  "on": [
+    "bothriochloa-barbinodis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "not picky about soil, but grows best moist and well drained; quite drought tolerant along the coast",
+    "temperature": "hardy to below 15 degrees F"
+  }
+}

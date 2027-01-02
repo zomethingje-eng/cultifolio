@@ -1,0 +1,30 @@
+{
+  "id": "tillandsia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/air-plants/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Tillandsia",
+  "on": [
+    "tillandsia-bartramii",
+    "tillandsia-recurvata",
+    "tillandsia-setacea",
+    "tillandsia-simulata",
+    "tillandsia-usneoides"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "bright, not direct, sunlight near a south, east or west window; outside, light shade",
+    "water": "indoors, a good misting once a week, until water runs off; allow to dry out between waterings",
+    "temperature": "outside, a species suited to your USDA hardiness zone",
+    "mix": "on a surface that doesn't hold water; needs air circulation",
+    "wrong": "never harvest from the wild: Florida's are threatened by human collection; take care when purchasing native species",
+    "tips": "curled or rolled leaves indicate dehydration; the \"mother\" plant slowly dies after blooming, but new plants sprout"
+  }
+}

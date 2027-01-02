@@ -1,0 +1,23 @@
+{
+  "id": "acacia-heterophylla-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Acacia+heterophylla+(Lam.)+Willd.",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia heterophylla",
+  "on": [
+    "acacia-heterophylla"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "at least 1500 mm of rain a year, spread evenly",
+    "temperature": "in trials in Madagascar, succeeded only at 900 m altitude, with 1700 mm of rain a year",
+    "sowing": "seed, first 15 minutes in boiling water, up in 1-3 weeks; planted out after 6-8 months, or sown in place",
+    "wrong": "shallow rooting, so often severe cyclone damage",
+    "tips": "weed twice a year for the first 3 years, or weeds smother the seedlings"
+  }
+}

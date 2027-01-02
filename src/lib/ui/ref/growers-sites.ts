@@ -1,7 +1,8 @@
 /**
  * Round 201 (the review hand-off's 81; decision 10): where growers already write about a species, as one line of links
- * under Cultivation. Links only: nothing on these sites is read, quoted or counted, and none of them is the site's own
- * growers (rule 7), so the line sits outside From growers.
+ * under Cultivation. Links only: nothing the searches find is read, quoted or counted, and none of them is the site's own
+ * growers (rule 7), so the line sits outside From growers. Since round 468 some of these sites have published guides too
+ * (published/, each read on its own page), so the line says the page takes nothing from the searches, not from the sites.
  *
  * None of these sites has an address the site's sources give for a species (no Wikidata identifier is read for any), so
  * each link is a search of that site for the name, labelled as one (rule 2: what the site holds is not checked here).

@@ -1,0 +1,25 @@
+{
+  "id": "carludovica-palmata-prosea",
+  "author": "H.C. Ong",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=6528",
+  "licence": null,
+  "note": "Volume 17, Fibre plants.",
+  "rank": "species",
+  "about": "Carludovica palmata",
+  "on": [
+    "carludovica-palmata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best grown in the shade",
+    "water": "plenty of rain, but will not withstand waterlogging",
+    "temperature": "hot tropical climate, for optimal growth",
+    "sowing": "seed, normally up within 2 weeks when hot and moist; suckers often preferred, as leaves can be harvested sooner",
+    "wrong": "in Mexico, a serious leaf yellowing disease, observed since 1994",
+    "tips": "in Campeche, Mexico, rhizomes planted 1 m apart, weeded in the first year; later thinned regularly, to prevent overcrowding"
+  }
+}

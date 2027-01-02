@@ -1,0 +1,23 @@
+{
+  "id": "oxera-pulchella-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1158",
+  "licence": null,
+  "rank": "species",
+  "about": "Oxera pulchella",
+  "on": [
+    "oxera-pulchella"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full to part sun",
+    "water": "regular for best results; well-drained, amended soil",
+    "temperature": "pretty tender, but can handle brief dips to around 30 degrees F",
+    "tips": "prune only in the warmer months; tolerates near seaside conditions"
+  }
+}

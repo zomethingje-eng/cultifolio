@@ -1,0 +1,27 @@
+{
+  "id": "yucca-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/yucca/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Yucca",
+  "on": [
+    "yucca-aloifolia",
+    "yucca-filamentosa",
+    "yucca-gigantea",
+    "yucca-gloriosa"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun",
+    "water": "thrives in drought",
+    "temperature": "thrives in heat and humidity",
+    "mix": "thrives in sandy soils",
+    "wrong": "often sharply pointed leaves, so choose the right place; Y. gigantea, spineless, is safer near walkways"
+  }
+}

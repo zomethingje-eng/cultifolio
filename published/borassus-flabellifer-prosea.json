@@ -1,0 +1,26 @@
+{
+  "id": "borassus-flabellifer-prosea",
+  "author": "M. Flach & Y. Paisooksantivatana",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3219",
+  "licence": null,
+  "note": "Volume 9, Plants yielding non-seed carbohydrates.",
+  "rank": "species",
+  "about": "Borassus flabellifer",
+  "on": [
+    "borassus-flabellifer"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the seedlings, sometimes grown as a vegetable and eaten boiled or raw, may be slightly toxic",
+    "water": "quite drought resistant, growing well on 500-900 mm of rain yearly; survives waterlogging quite well",
+    "temperature": "optimum annual mean about 30 degrees C; withstands extremes of 45 and 0",
+    "mix": "any kind of soil, preferring those rich in organic material",
+    "sowing": "large healthy seeds, 10 cm deep, preferably in place, as seedlings are difficult to transplant",
+    "wrong": "may succumb to bud-rot in rich black or flood-prone soil; clear debris, on which harmful beetles feed",
+    "tips": "3-6 m apart; needs little attention once established, but responds well to water and manure"
+  }
+}

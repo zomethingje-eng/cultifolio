@@ -1,0 +1,21 @@
+{
+  "id": "sonneratia-alba-prota",
+  "author": "C.H. Bosch",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2010,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Sonneratia+alba+Sm.",
+  "licence": null,
+  "rank": "species",
+  "about": "Sonneratia alba",
+  "on": [
+    "sonneratia-alba"
+  ],
+  "for": "growing in tropical Africa, on land or in water, and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "needs tides of at least 1 m; does not tolerate wide swings in salt concentration",
+    "sowing": "seed or air-layering",
+    "wrong": "less suited to replanting where much sediment settles, which covers the breathing roots and kills the plants"
+  }
+}

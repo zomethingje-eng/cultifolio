@@ -1,0 +1,27 @@
+{
+  "id": "stylosanthes-hamata-prosea",
+  "author": "L.A. Edye & A. Topark-Ngarm",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1927",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "covers": "the tetraploid Caribbean stylo, the kind sown in pastures, which the page says may be a separate species",
+  "rank": "species",
+  "about": "Stylosanthes hamata",
+  "on": [
+    "stylosanthes-hamata"
+  ],
+  "for": "growing as forage in the semi-arid to sub-humid tropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "suited to 500-2000 mm of rain a year; seedlings can withstand considerable water stress",
+    "temperature": "poorly adapted to the subtropics",
+    "mix": "sands to clay loams, not heavy clays; particularly well adapted to infertile, moderately acid, sandy soils",
+    "flowering": "9-10 weeks after germination",
+    "sowing": "seed, scarified or treated with hot water; no inoculation needed",
+    "wrong": "in Queensland, web blight can damage it in the wet season; head blight can reduce seed crops",
+    "tips": "graze soon after it establishes, to reduce competition from grasses"
+  }
+}

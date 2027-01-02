@@ -1,0 +1,23 @@
+{
+  "id": "stenocarpus-sinuatus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1521",
+  "licence": null,
+  "rank": "species",
+  "about": "Stenocarpus sinuatus",
+  "on": [
+    "stenocarpus-sinuatus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "occasional deep watering; most soils, if fairly well-drained",
+    "temperature": "tolerates down to around 25 degrees F",
+    "feeding": "avoid phosphorus fertilizers; in some cases may benefit from supplemental micronutrients"
+  }
+}

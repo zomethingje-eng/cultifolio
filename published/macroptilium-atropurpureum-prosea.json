@@ -1,0 +1,26 @@
+{
+  "id": "macroptilium-atropurpureum-prosea",
+  "author": "R.M. Jones & L. 't Mannetje",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1896",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Macroptilium atropurpureum",
+  "on": [
+    "macroptilium-atropurpureum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "best with 700-1500 mm of rain a year; not suited to the wet tropics",
+    "winter": "frost kills top growth, but in subtropical regions the taproots survive",
+    "temperature": "optimal 30 degrees C by day, 25 by night; not suited to very hot, dry tropics",
+    "mix": "best on light to medium soils; does not persist on poorly drained sites",
+    "sowing": "seed, which may need scarification; faster in a seed-bed",
+    "wrong": "leaf blight, more serious in wetter areas, and rust",
+    "tips": "if cut, at least 10 cm of stubble and 6 weeks' rest suggested"
+  }
+}

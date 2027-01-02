@@ -1,0 +1,23 @@
+{
+  "id": "lepechinia-fragrans-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4829",
+  "licence": null,
+  "rank": "species",
+  "about": "Lepechinia fragrans",
+  "on": [
+    "lepechinia-fragrans"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun or light shade",
+    "water": "occasional to infrequent, in moderately well-drained soils",
+    "temperature": "hardy to around 20 degrees F",
+    "tips": "regular pinching of new growth makes a fuller plant; not exceedingly long lived"
+  }
+}

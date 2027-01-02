@@ -1,0 +1,23 @@
+{
+  "id": "lepidozamia-peroffskyana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4559",
+  "licence": null,
+  "rank": "species",
+  "about": "Lepidozamia peroffskyana",
+  "on": [
+    "lepidozamia-peroffskyana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Light shade, or full sun on the coast; at least afternoon shade is best, against leaf scorch",
+    "water": "regular to occasional looks best, though it can tolerate relatively dry conditions; well-drained soil",
+    "temperature": "tolerates moderate frosts"
+  }
+}

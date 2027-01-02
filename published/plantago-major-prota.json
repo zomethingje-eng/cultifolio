@@ -1,0 +1,25 @@
+{
+  "id": "plantago-major-prota",
+  "author": "A. Gurib-Fakim",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Plantago+major+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Plantago major",
+  "on": [
+    "plantago-major"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "water": "can tolerate more waterlogging than Plantago lanceolata",
+    "mix": "in India, medium to poor sandy soils; best in well-drained loam",
+    "flowering": "in the tropics, may flower all year",
+    "sowing": "seed, dormant one to several months, less after dry storage; best at 25-30 degrees C",
+    "wrong": "can become a noxious weed once established, as in sugarcane in the Mascarene Islands; harbours several viruses",
+    "tips": "withstands trampling"
+  }
+}

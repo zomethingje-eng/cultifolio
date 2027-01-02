@@ -1,0 +1,24 @@
+{
+  "id": "coriandrum-sativum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/cilantro/",
+  "licence": null,
+  "rank": "species",
+  "about": "Coriandrum sativum",
+  "on": [
+    "coriandrum-sativum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun to part shade",
+    "mix": "rich, well-drained",
+    "sowing": "seed or transplants, best in fall and winter; a few seeds every few weeks, for a steady supply",
+    "wrong": "tends to flower and seed quickly when days get long and warm",
+    "tips": "eight inches apart"
+  }
+}

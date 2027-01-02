@@ -1,0 +1,34 @@
+{
+  "id": "geranium-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-perennial-geraniums-iowa",
+  "licence": null,
+  "covers": "perennial or hardy geraniums (cranesbills)",
+  "part": true,
+  "rank": "genus",
+  "about": "Geranium",
+  "on": [
+    "geranium-maculatum",
+    "geranium-macrorrhizum",
+    "geranium-phaeum",
+    "geranium-pratense",
+    "geranium-saxatile",
+    "geranium-ibericum",
+    "geranium-platypetalum",
+    "geranium-sanguineum",
+    "geranium-soboliferum",
+    "geranium-wallichianum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to part shade",
+    "mix": "Well-drained",
+    "flowering": "Most flower for 2 to 4 weeks, beginning mid to late spring, varying by species and cultivar",
+    "tips": "Often long-lived, with few insect or disease problems"
+  }
+}

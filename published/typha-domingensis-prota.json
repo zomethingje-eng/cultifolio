@@ -1,0 +1,25 @@
+{
+  "id": "typha-domingensis-prota",
+  "author": "C.H. Bosch",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Typha+domingensis+(Pers.)+Steud.",
+  "licence": null,
+  "rank": "species",
+  "about": "Typha domingensis",
+  "on": [
+    "typha-domingensis"
+  ],
+  "for": "growing in tropical Africa, on land or in water, and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "the rhizome contains a toxic substance, purgative and emetic",
+    "water": "easy to cultivate along the margins of natural or artificial pools; known to grow in water up to 2 m deep",
+    "mix": "Typha species are moderately salt-tolerant; growth significantly reduced above 3-5 ppt",
+    "sowing": "rhizome division or seed; seed does not germinate in the dark",
+    "wrong": "in Australia, considered a major aquatic weed; Typha species may block irrigation and drainage channels",
+    "tips": "where a weed, may be controlled by cutting or crushing below the water level"
+  }
+}

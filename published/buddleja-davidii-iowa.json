@@ -1,0 +1,26 @@
+{
+  "id": "buddleja-davidii-iowa",
+  "author": "Richard Jauron and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-butterfly-bush-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Buddleia davidii",
+  "on": [
+    "buddleja-davidii"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Partial to full sun",
+    "winter": "Typically dies to the ground in Iowa; mound a few inches of soil at the base in late fall, off in spring",
+    "mix": "Moist, well-drained; avoid wet, poorly drained sites",
+    "flowering": "Removing spent flowers encourages more bloom through summer",
+    "wrong": "Invasive potential: has escaped into natural areas in the Pacific Northwest and parts of the Northeast; considerably lower, not absent, in the Midwest",
+    "tips": "Sterile or low-fertility cultivars when available, spent heads off before seed spreads; prune to a few inches in spring"
+  }
+}

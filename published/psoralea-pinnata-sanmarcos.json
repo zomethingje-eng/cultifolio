@@ -1,0 +1,23 @@
+{
+  "id": "psoralea-pinnata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1325",
+  "licence": null,
+  "rank": "species",
+  "about": "Psoralea pinnata",
+  "on": [
+    "psoralea-pinnata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sun or light shade",
+    "water": "regular to only occasional; requires winter moisture",
+    "temperature": "hardy to short spells of 25-27 degrees F",
+    "wrong": "not terribly long-lived: may need replacing after 4 to 7 years; will often reseed nearby"
+  }
+}

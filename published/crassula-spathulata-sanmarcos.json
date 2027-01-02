@@ -1,0 +1,23 @@
+{
+  "id": "crassula-spathulata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4238",
+  "licence": null,
+  "rank": "species",
+  "about": "Crassula spathulata",
+  "on": [
+    "crassula-spathulata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to fairly deep shade",
+    "water": "only occasional; tolerates more if soil drains well",
+    "temperature": "proven hardy to 25 degrees F",
+    "tips": "groundcover dense enough to suppress weeds, or for a container or hanging basket"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "ziziphus-mauritiana-prosea",
+  "author": "A.M. Latiff",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1554",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Ziziphus mauritiana",
+  "on": [
+    "ziziphus-mauritiana"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "thrives under rather dry conditions; growing fruit should not suffer water shortage",
+    "temperature": "copes with extremes, and may withstand light frosts",
+    "mix": "fairly light, deep soils preferred; can grow on alkaline, saline, heavy or occasionally waterlogged land",
+    "sowing": "seed, in about 4 weeks; T-budding, ring budding or whip grafting, for trees true to type",
+    "wrong": "disturbing the taproot may be fatal; fruit flies, and powdery mildew",
+    "tips": "5-6 m apart in South-East Asia, 3 cultivars mixed, for fruit set; best pruned after harvest, for vigorous fruiting shoots"
+  }
+}

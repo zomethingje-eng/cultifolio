@@ -1,0 +1,23 @@
+{
+  "id": "arthropodium-cirratum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=186",
+  "licence": null,
+  "rank": "species",
+  "about": "Arthropodium cirratum",
+  "on": [
+    "arthropodium-cirratum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun or shade on the coast; best shaded inland",
+    "water": "regular in full sun; in shade, can be fairly dry on the coast, occasional inland",
+    "temperature": "hardy to 15 degrees F; frost can nip foliage",
+    "wrong": "very attractive to snails and slugs"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "helictotrichon-sempervirens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=711",
+  "licence": null,
+  "rank": "species",
+  "about": "Helictotrichon sempervirens",
+  "on": [
+    "helictotrichon-sempervirens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun or light shade",
+    "water": "occasional; good drainage, may rot in heavy soils",
+    "temperature": "hardy to USDA zone 4; there, trim in late winter",
+    "wrong": "nursery questions it in mediterranean California: tends to last only a few years in the warmer south"
+  }
+}

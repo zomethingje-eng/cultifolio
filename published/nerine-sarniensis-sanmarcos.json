@@ -1,0 +1,23 @@
+{
+  "id": "nerine-sarniensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4930",
+  "licence": null,
+  "rank": "species",
+  "about": "Nerine sarniensis",
+  "on": [
+    "nerine-sarniensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to half day sun",
+    "water": "in fall when leaves emerge, unless rain has fallen; hold back in summer dormancy",
+    "temperature": "hardy to around 15 degrees F",
+    "tips": "well-draining soil, bulb necks fully exposed; not always reliable in flower"
+  }
+}

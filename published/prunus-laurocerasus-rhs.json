@@ -1,0 +1,24 @@
+{
+  "id": "prunus-laurocerasus-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/13977/prunus-laurocerasus/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Prunus laurocerasus",
+  "on": [
+    "prunus-laurocerasus"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "seed kernels harmful if eaten, harmful to pets if eaten (dogs, rabbits, rodents); wear gloves and other protective equipment when handling",
+    "light": "sun or partial shade",
+    "mix": "any moist but well-drained, moderately fertile soil; may become chlorotic on poorer, shallow chalky soils",
+    "wrong": "potential to become a nuisance if not managed well",
+    "tips": "prune, including hedges, in late spring or early summer"
+  }
+}

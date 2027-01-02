@@ -1,0 +1,30 @@
+{
+  "id": "lavandula-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-lavender-iowa",
+  "licence": null,
+  "rank": "genus",
+  "about": "Lavandula",
+  "on": [
+    "lavandula-angustifolia",
+    "lavandula-intermedia",
+    "lavandula-stoechas",
+    "lavandula-latifolia",
+    "lavandula-dentata"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least six to eight hours direct a day",
+    "water": "Regular in the first growing season; quite drought-tolerant once established",
+    "winter": "L. angustifolia most reliable, L. × intermedia only in protected places; L. stoechas, L. latifolia and L. dentata not hardy in Iowa",
+    "mix": "Sandy or loamy, fast-draining, neutral to slightly alkaline; raised beds often necessary in clay",
+    "sowing": "Cuttings from non-flowering shoots",
+    "wrong": "Root rot, often from poor drainage or overwatering",
+    "tips": "Prune lightly after flowering, not into old wood; in most cases best without fertilizer"
+  }
+}

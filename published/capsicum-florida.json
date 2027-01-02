@@ -1,0 +1,27 @@
+{
+  "id": "capsicum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/peppers/",
+  "licence": null,
+  "covers": "sweet, hot and ornamental peppers",
+  "part": true,
+  "rank": "genus",
+  "about": "Capsicum",
+  "on": [],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "hot pepper varieties: use caution when handling; can cause painful irritation in eyes and on skin",
+    "light": "full sun",
+    "water": "regularly; prefers moist, but not wet, soil",
+    "mix": "well-drained, fertile soil; best around pH 6.5",
+    "feeding": "at planting, then two to three times through the growing season; less nitrogen once fruiting",
+    "sowing": "seed indoors in late winter, out after the last frost; again in midsummer, for planting in August and September",
+    "wrong": "too much nitrogen can mean fewer fruits",
+    "tips": "staking can help as fruits weigh plants down; spacing depends on variety"
+  }
+}

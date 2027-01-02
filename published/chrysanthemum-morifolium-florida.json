@@ -1,0 +1,27 @@
+{
+  "id": "chrysanthemum-morifolium-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/chrysanthemums/",
+  "licence": null,
+  "covers": "garden mums, not florist mums",
+  "rank": "species",
+  "about": "Chrysanthemum × morifolium",
+  "on": [
+    "chrysanthemum-morifolium"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "garden mums prefer full sun; can also thrive with just morning or afternoon sun",
+    "winter": "garden mums are cold hardy, hardier than florist mums",
+    "mix": "well drained, enriched with plenty of organic matter",
+    "feeding": "slow-release fertilizer",
+    "flowering": "naturally fall through spring, when days are short",
+    "sowing": "division or cuttings",
+    "tips": "lightly prune late spring through mid-August if over 6 inches tall, for a compact form; dead heading encourages new blooms"
+  }
+}

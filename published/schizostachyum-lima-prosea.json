@@ -1,0 +1,24 @@
+{
+  "id": "schizostachyum-lima-prosea",
+  "author": "C.A. Roxas & S. Dransfield",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2101",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Schizostachyum lima",
+  "on": [
+    "schizostachyum-lima"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "requires relatively moist soil; young plants, regular watering until fully established",
+    "flowering": "sporadic, but regular; never reported all together",
+    "sowing": "rhizome cuttings with roots and 1 m of year-old culm, in the rainy season",
+    "wrong": "no reported damage from diseases or pests, though plants with shorter internodes were more open to insects",
+    "tips": "5 m x 5 m apart, at once or after 0.5-1 year in a nursery"
+  }
+}

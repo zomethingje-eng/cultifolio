@@ -1,0 +1,26 @@
+{
+  "id": "guazuma-ulmifolia-prosea",
+  "author": "J.L.C.H. van Valkenburg & S.F.A.J. Horsten",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1110",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Guazuma ulmifolia",
+  "on": [
+    "guazuma-ulmifolia"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "eating too much of the fruit may cause diarrhoea; excessive use of the leaves as a tea is injurious to the bowels",
+    "light": "grows best in full sunlight",
+    "mix": "grows best in rich lowland, alluvial and clay soils",
+    "flowering": "some seasonality apparently essential: trees do not flower in Singapore",
+    "sowing": "seed, scarified or soaked in boiling water for 30 seconds to enhance germination; also cuttings and root stumps",
+    "wrong": "leaf-eating insects can occasionally cause problems",
+    "tips": "plant out at 30-40 cm tall, after about 15 weeks; regenerates rapidly, and suits coppicing"
+  }
+}

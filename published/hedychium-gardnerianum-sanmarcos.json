@@ -1,0 +1,22 @@
+{
+  "id": "hedychium-gardnerianum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=775",
+  "licence": null,
+  "rank": "species",
+  "about": "Hedychium gardnerianum",
+  "on": [
+    "hedychium-gardnerianum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Prefers light shade",
+    "water": "regular",
+    "temperature": "hardy to USDA zone 8 (10 to 20 degrees F); foliage freezes down in cooler climates, evergreen in the nursery's nearly frost-free garden"
+  }
+}

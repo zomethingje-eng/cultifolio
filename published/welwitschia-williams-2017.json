@@ -6,6 +6,7 @@
   "year": 2017,
   "url": "https://hscactus.org/resources/plants-of-the-month/welwitschia-2017/",
   "licence": null,
+  "note": "Partly from the author's reading.",
   "rank": "species",
   "about": "Welwitschia mirabilis",
   "on": [
@@ -22,6 +23,5 @@
     "feeding": "monthly during the growing season",
     "sowing": "soil mix kept damp; germinates in one to three weeks",
     "wrong": "if the root tip is damaged, the seedling will die"
-  },
-  "note": "Partly from the author's reading."
+  }
 }

@@ -1,0 +1,23 @@
+{
+  "id": "restio-festuciformis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3229",
+  "licence": null,
+  "rank": "species",
+  "about": "Restio festuciformis",
+  "on": [
+    "restio-festuciformis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "regular; well-drained soil",
+    "wrong": "did not do that well in the nursery or its garden; vigorous garden plants may only live 2 to 4 years",
+    "tips": "more attractive if the previous year's growth is removed annually"
+  }
+}

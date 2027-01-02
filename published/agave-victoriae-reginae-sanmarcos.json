@@ -1,0 +1,24 @@
+{
+  "id": "agave-victoriae-reginae-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3523",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave victoriae-reginae",
+  "on": [
+    "agave-victoriae-reginae"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun or light shade",
+    "water": "little to none in coastal gardens",
+    "temperature": "hardy to at least 10 degrees F",
+    "wrong": "after flowering, usually does not offset and so has to be replaced"
+  }
+}

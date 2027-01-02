@@ -1,0 +1,34 @@
+{
+  "id": "rudbeckia-chicago",
+  "author": "Mary E. Nicholson and Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 1995,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no8_rudbeckia.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "genus",
+  "about": "Rudbeckia",
+  "on": [
+    "rudbeckia-fulgida",
+    "rudbeckia-speciosa",
+    "rudbeckia-sullivantii",
+    "rudbeckia-laciniata",
+    "rudbeckia-maxima",
+    "rudbeckia-nitida",
+    "rudbeckia-subtomentosa",
+    "rudbeckia-triloba"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefer full sun, but adaptable to light shade",
+    "water": "in the trial: watered regularly with nearby grass, more only when necessary",
+    "winter": "in the trial, from 1989: all winter hardy",
+    "mix": "prefer moist, well-drained soils, adaptable to drier sites; R. maxima and R. laciniata especially useful near water",
+    "feeding": "in the trial: slow-release fertilizer each spring",
+    "wrong": "in the trial: mildew common on R. laciniata cultivars; one-third of R. maxima died the first winter, perhaps partly from broken irrigation",
+    "tips": "in the trial: R. laciniata cultivars spread, easily controlled by spade"
+  }
+}

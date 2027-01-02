@@ -1,0 +1,26 @@
+{
+  "id": "mimusops-elengi-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Mimusops+elengi+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Mimusops elengi",
+  "on": [
+    "mimusops-elengi"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in containers",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "sawdust irritating to nose and throat",
+    "light": "shade-tolerant, keeping a full crown under fairly dense shade",
+    "water": "thrives with perhumid or slightly seasonal rainfall; can stand waterlogging for up to 2 months",
+    "temperature": "tolerant of light frost",
+    "mix": "requires fertile soil",
+    "sowing": "seed, best sown directly in containers, up in 17-82 days; or cuttings 10-15 cm long",
+    "wrong": "collar rot, recorded in one-month-old seedlings",
+    "tips": "grows slowly; seedlings can be planted out when 20-30 cm tall"
+  }
+}

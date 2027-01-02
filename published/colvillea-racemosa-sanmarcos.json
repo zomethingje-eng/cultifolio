@@ -1,0 +1,23 @@
+{
+  "id": "colvillea-racemosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3972",
+  "licence": null,
+  "rank": "species",
+  "about": "Colvillea racemosa",
+  "on": [
+    "colvillea-racemosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "regular in summer",
+    "temperature": "likely hardy down into the high 20s degrees F",
+    "wrong": "needs enough heat to bloom: the nursery never saw or heard of it blooming in California"
+  }
+}

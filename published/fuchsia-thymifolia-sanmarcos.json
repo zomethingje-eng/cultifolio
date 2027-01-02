@@ -1,0 +1,23 @@
+{
+  "id": "fuchsia-thymifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=659",
+  "licence": null,
+  "rank": "species",
+  "about": "Fuchsia thymifolia",
+  "on": [
+    "fuchsia-thymifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in part sun to light shade",
+    "water": "regular",
+    "temperature": "hardy to about 20 to 25 degrees F",
+    "tips": "resistant to fuchsia gall mite"
+  }
+}

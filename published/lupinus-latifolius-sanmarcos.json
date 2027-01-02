@@ -1,0 +1,23 @@
+{
+  "id": "lupinus-latifolius-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3223",
+  "licence": null,
+  "rank": "species",
+  "about": "Lupinus latifolius",
+  "on": [
+    "lupinus-latifolius"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "good drainage; occasional in coastal gardens, a bit more inland: noted as moisture loving",
+    "temperature": "hardy to below 0 degrees F",
+    "tips": "late fall to winter, cut to the base; flowers left on can seed copiously, often germinating well"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "origanum-vulgare-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-oregano-and-marjoram",
+  "licence": null,
+  "rank": "species",
+  "about": "Origanum vulgare",
+  "on": [
+    "origanum-vulgare"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least 6 hours direct a day",
+    "water": "Once established, in extended dry periods; let the soil surface dry slightly between",
+    "winter": "Hardy in Iowa; a light mulch in late fall can help less hardy selections",
+    "mix": "Well-drained, low to moderate fertility",
+    "sowing": "Seed indoors 6 to 8 weeks before the last spring frost; cuttings, or spring division every few years",
+    "wrong": "Root and stem rots, usually from poorly drained soil or excess moisture",
+    "tips": "Pinch shoot tips when young for bushier plants"
+  }
+}

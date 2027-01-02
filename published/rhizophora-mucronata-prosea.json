@@ -1,0 +1,23 @@
+{
+  "id": "rhizophora-mucronata-prosea",
+  "author": "D. Hou",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1417",
+  "licence": null,
+  "note": "Volume 3, Dye and tannin-producing plants.",
+  "rank": "species",
+  "about": "Rhizophora mucronata",
+  "on": [
+    "rhizophora-mucronata"
+  ],
+  "for": "growing on muddy tidal shores in the tropics, not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "mix": "in general prefers deep soft mud, rich in humus, with suitable salinity",
+    "sowing": "young seedlings can be used for planting",
+    "wrong": "crabs are great enemies to seedlings; beetles may damage the root tips",
+    "tips": "in the Philippines, drying seedlings several days in shade before planting reported to stave off crabs; grows slowly"
+  }
+}

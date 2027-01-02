@@ -1,0 +1,24 @@
+{
+  "id": "rudbeckia-fulgida-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-coneflowers-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Rudbeckia fulgida",
+  "on": [
+    "rudbeckia-fulgida"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in full sun",
+    "winter": "Hardy in USDA zones 3 to 9",
+    "mix": "Medium to dry",
+    "flowering": "Remove spent blooms to encourage more through the season",
+    "tips": "Slowly colonizes an area, often forming large clumps"
+  }
+}

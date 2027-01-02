@@ -1,0 +1,34 @@
+{
+  "id": "sarcocaulon-driskill-2014",
+  "author": "Eric Driskill",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2014,
+  "url": "https://hscactus.org/resources/plants-of-the-month/monsonia-2014/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "the succulent species, named there as Monsonia",
+  "part": true,
+  "rank": "genus",
+  "about": "Sarcocaulon",
+  "on": [
+    "sarcocaulon-patersonii",
+    "sarcocaulon-ciliatum",
+    "sarcocaulon-flavescens",
+    "sarcocaulon-spinosum",
+    "sarcocaulon-vanderietiae",
+    "sarcocaulon-peniculinum",
+    "sarcocaulon-multifidum",
+    "sarcocaulon-herrei",
+    "sarcocaulon-inerme",
+    "monsonia-lheritieri"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "sparingly in full growth; none once foliage drops, until it starts again, though a little will not hurt",
+    "mix": "a very porous, free-draining soil",
+    "sowing": "spiny species: may be by seed or cuttings; mostly spineless ones (peniculinum, multifidum, herrei, inerme): almost always seed"
+  }
+}

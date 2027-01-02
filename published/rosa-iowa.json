@@ -1,0 +1,24 @@
+{
+  "id": "rosa-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-roses-iowa",
+  "licence": null,
+  "rank": "genus",
+  "about": "Rosa",
+  "on": [],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least 6 hours direct a day",
+    "water": "Modern roses: thoroughly every 7 to 10 days in dry weather, at the soil; shrub roses are more tolerant",
+    "winter": "In Iowa, most modern roses need protection; most shrub, species and old garden roses are hardy",
+    "mix": "Moist, well-drained, fertile, loamy",
+    "feeding": "Modern roses two or three times a year, not after July 31; other types once in spring",
+    "sowing": "Cuttings most effective; also layering, division and seed",
+    "wrong": "In too much shade, fewer blooms and more powdery mildew"
+  }
+}

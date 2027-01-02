@@ -1,0 +1,23 @@
+{
+  "id": "adenanthos-sericeus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1671",
+  "licence": null,
+  "rank": "species",
+  "about": "Adenanthos sericeus",
+  "on": [
+    "adenanthos-sericeus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun on the coast, partial shade where warmer",
+    "water": "little to moderate once established",
+    "temperature": "hardy to about 20 to 25 degrees F; tip damage noted around 24 in one nursery",
+    "mix": "well-draining; not tolerant of heavy clay or wet soils"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "dieffenbachia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/dieffenbachia/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Dieffenbachia",
+  "on": [],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "use caution with small children or curious pets: sap has toxic qualities, can cause tongue and throat swelling when ingested",
+    "light": "prefers diffused sunlight or partial shade; will tolerate full shade",
+    "water": "regularly, letting soil dry between waterings; never let it sit in water",
+    "temperature": "thrives between 60 and 75 degrees F; if leaves droop from cold, keep above 55 degrees [F]",
+    "mix": "any good quality, well-drained potting media; prefers relatively high humidity",
+    "wrong": "predicted to be invasive in Florida, no longer recommended by UF/IFAS Extension; brown leaf tips could be from uneven watering",
+    "tips": "turn often for even growth; prune taller varieties back occasionally, for a fuller form"
+  }
+}

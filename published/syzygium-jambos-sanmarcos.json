@@ -1,0 +1,23 @@
+{
+  "id": "syzygium-jambos-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2865",
+  "licence": null,
+  "rank": "species",
+  "about": "Syzygium jambos",
+  "on": [
+    "syzygium-jambos"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous; seeds and roots considered poisonous",
+    "light": "Full sun",
+    "water": "regular spring through summer, not in winter; can tolerate an extended dry period",
+    "temperature": "hardy to 25 degrees F; usually no flowers or fruit in areas of much frost"
+  }
+}

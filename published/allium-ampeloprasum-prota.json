@@ -1,0 +1,27 @@
+{
+  "id": "allium-ampeloprasum-prota",
+  "author": "C.-M. Messiaen & A. Rouamba",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Allium+ampeloprasum+L.",
+  "licence": null,
+  "covers": "leek, not the great-headed garlic, kurrat or pearl onion on the same page",
+  "crop": "leek",
+  "rank": "species",
+  "about": "Allium ampeloprasum",
+  "on": [
+    "allium-ampeloprasum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "overhead irrigation can decrease thrips, and helps against purple blotch if given between 11 a.m. and 3 p.m.",
+    "temperature": "optimum 16-20 degrees C; needs a cool season of at least 4 months",
+    "mix": "deep, loose, pH above 5.6, with a good amount of organic matter",
+    "feeding": "organic manure; lime if necessary",
+    "sowing": "seed, in a roofed nursery, uncovered once seedlings are up; or tillers",
+    "wrong": "purple blotch, worse on calcium-deficient acid soils; thrips",
+    "tips": "seedlings of 15-20 cm set 10-12 cm deep; for long stems, in furrows, to ease earthing-up"
+  }
+}

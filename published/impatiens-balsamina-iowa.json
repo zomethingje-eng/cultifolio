@@ -1,0 +1,25 @@
+{
+  "id": "impatiens-balsamina-iowa",
+  "author": "Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-impatiens-home-garden",
+  "licence": null,
+  "rank": "species",
+  "about": "Impatiens balsamina",
+  "on": [
+    "impatiens-balsamina"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Partial shade",
+    "water": "Once a week in dry weather",
+    "mix": "Moist, well-drained",
+    "feeding": "Lightly before planting, with a slow-release fertilizer",
+    "sowing": "Indoors 6 to 8 weeks before planting out, or outdoors after the danger of frost",
+    "wrong": "Considered susceptible to impatiens downy mildew"
+  }
+}

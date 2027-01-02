@@ -1,0 +1,28 @@
+{
+  "id": "setaria-italica-prosea",
+  "author": "M. Rahayu & P.C.M. Jansen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3295",
+  "licence": null,
+  "note": "Volume 10, Cereals.",
+  "covers": "foxtail millet, the cultivated grain",
+  "rank": "species",
+  "about": "Setaria italica",
+  "on": [
+    "setaria-italica"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "can be problematic as animal feed, because oxalate accumulates in its green parts; for example, big-head in horses",
+    "water": "can be grown on less than 125 mm of rain in 3-4 months; susceptible to long drought, and does not tolerate waterlogging",
+    "mix": "prefers fertile soil, but can be grown on light sands to heavy clays",
+    "feeding": "responds well to manuring",
+    "flowering": "on average 40-57 days after sowing, by type",
+    "sowing": "seed, broadcast or drilled",
+    "wrong": "blast, downy mildew, leaf rust and smut; shoot fly, borers, caterpillars and birds",
+    "tips": "for fodder, harvest before flowering"
+  }
+}

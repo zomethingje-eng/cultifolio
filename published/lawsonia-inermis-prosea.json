@@ -1,0 +1,25 @@
+{
+  "id": "lawsonia-inermis-prosea",
+  "author": "L.P.A. Oyen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1408",
+  "licence": null,
+  "note": "Volume 3, Dye and tannin-producing plants.",
+  "rank": "species",
+  "about": "Lawsonia inermis",
+  "on": [
+    "lawsonia-inermis"
+  ],
+  "for": "growing in the tropics and subtropics, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "drought and low air humidity tolerated; soil kept moist in the first days after sowing",
+    "temperature": "requires high temperatures for germination, growth and development",
+    "mix": "tolerates poor, stony and sandy soils; also well adapted to heavy, fertile clay",
+    "sowing": "seed steeped 3-7 days, then kept moist and warm until it swells; or cuttings with 6-8 buds",
+    "wrong": "black root rot and a leaf-spot, reported from western India",
+    "tips": "grown commercially, transplanted at about 40 cm tall, cut back to about 15; widely grown in gardens as an ornamental or hedge"
+  }
+}

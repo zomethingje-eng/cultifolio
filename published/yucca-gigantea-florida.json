@@ -1,0 +1,27 @@
+{
+  "id": "yucca-gigantea-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/spineless-yucca/",
+  "licence": null,
+  "rank": "species",
+  "about": "Yucca gigantea",
+  "on": [
+    "yucca-gigantea"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "leaves and roots toxic to pets and humans if ingested",
+    "light": "full or partial sun",
+    "water": "high drought tolerance; no need to irrigate",
+    "winter": "cold and freezing can cause damage or die-back; if potted, bring indoors during cold-weather events",
+    "temperature": "USDA zones 9b-11; prefers 70-90 degrees F",
+    "mix": "can tolerate a wide range of soils, as long as drainage is good",
+    "sowing": "seed, cuttings, or suckers from the base",
+    "wrong": "root rot when soils are kept too moist"
+  }
+}

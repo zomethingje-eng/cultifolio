@@ -1,0 +1,24 @@
+{
+  "id": "ipomoea-pes-caprae-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/railroad-vine/",
+  "licence": null,
+  "rank": "species",
+  "about": "Ipomoea pes-caprae",
+  "on": [
+    "ipomoea-pes-caprae"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sunny sites",
+    "water": "regularly until the plants take hold; drought tolerant once established",
+    "mix": "well-drained sites; high tolerance for salty air and sandy soils",
+    "wrong": "easily reaches thirty feet: needs a large enough site, and some pruning to stay in bounds",
+    "tips": "best planted between March and October"
+  }
+}

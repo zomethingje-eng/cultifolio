@@ -1,0 +1,24 @@
+{
+  "id": "pittosporum-angustifolium-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3436",
+  "licence": null,
+  "rank": "species",
+  "about": "Pittosporum angustifolium",
+  "on": [
+    "pittosporum-angustifolium"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous: fruit described as not edible, likely contains saponins",
+    "light": "Full sun to light shade",
+    "water": "occasional deep irrigation until established, then only occasional; well-drained soil",
+    "temperature": "hardy to around 20 degrees F; new young plants may tip burn",
+    "wrong": "does not tolerate heavy or waterlogged soils"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "acokanthera-oppositifolia-prota",
+  "author": "O.O. Bethwell",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Acokanthera+oppositifolia+(Lam.)+Codd",
+  "licence": null,
+  "rank": "species",
+  "about": "Acokanthera oppositifolia",
+  "on": [
+    "acokanthera-oppositifolia"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "leaves, wood, roots, seeds and unripe fruits highly poisonous and can kill; children poisoned by accident, and meat grilled over its sticks has killed",
+    "light": "shade tolerant",
+    "water": "drought tolerant",
+    "temperature": "frost resistant",
+    "mix": "thrives in rocky, red clay and clay-loam soils",
+    "sowing": "seed, sown fresh, no pretreatment; or semi-hardwood cuttings",
+    "wrong": "in southern Africa, an invasive colonizer with weedy tendencies; its poison makes it dangerous as an ornamental",
+    "tips": "can be pruned and pollarded"
+  }
+}

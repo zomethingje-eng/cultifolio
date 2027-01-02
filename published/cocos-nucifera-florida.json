@@ -1,0 +1,27 @@
+{
+  "id": "cocos-nucifera-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/palms-and-cycads/coconut-palm/",
+  "licence": null,
+  "rank": "species",
+  "about": "Cocos nucifera",
+  "on": [
+    "cocos-nucifera"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "full sunlight",
+    "water": "right after planting, then about one inch weekly, from rain or irrigation, in the first year after transplanting",
+    "temperature": "only USDA zones 10B-11: not for freezing temperatures",
+    "mix": "sandy soils; well-draining, to avoid diseases",
+    "feeding": "palm-specific fertilizer, three to four times per year",
+    "sowing": "brown coconuts that slosh when shaken, on their side, one third above ground; best in high temperatures",
+    "wrong": "invasive in South Florida (not near canals or natural areas, fallen fruit kept from waterways), plant with caution in Central; lethal yellowing likely fatal"
+  }
+}

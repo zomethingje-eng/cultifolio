@@ -1,0 +1,26 @@
+{
+  "id": "zinnia-elegans-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/zinnia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Zinnia elegans",
+  "on": [
+    "zinnia-elegans"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "drought-tolerant once established, but thrives with regular watering; try to keep it off the leaves",
+    "mix": "well-drained soil",
+    "flowering": "throughout the summer, often until the first frost",
+    "sowing": "very easy from seed; after the last frost date, in spring throughout Florida, also in fall in South Florida",
+    "wrong": "crowding encourages disease; in humid Florida, prone to powdery mildew and leaf spots, though newer cultivars are bred for resistance",
+    "tips": "can be pinched back for fuller growth; remove old blooms for longer flowering"
+  }
+}

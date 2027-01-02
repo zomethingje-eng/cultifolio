@@ -1,0 +1,23 @@
+{
+  "id": "enydra-fluctuans-prosea",
+  "author": "Nguyen Tien Ban",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1993,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2170",
+  "licence": null,
+  "note": "Volume 8, Vegetables.",
+  "rank": "species",
+  "about": "Enydra fluctuans",
+  "on": [
+    "enydra-fluctuans"
+  ],
+  "for": "growing as a vegetable in tropical South-East Asia, along streams and fish ponds, and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "wet ground; often grown along streams and fish ponds",
+    "flowering": "reported all year in Java, June to September in Vietnam",
+    "sowing": "stem cuttings with 3-4 nodes, flat or slanting in wet ground, 2-3 nodes buried; seed usually germinates erratically",
+    "wrong": "may sometimes clog water courses; multiplies easily from pieces carried by flowing water"
+  }
+}

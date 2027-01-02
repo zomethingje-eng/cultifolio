@@ -1,0 +1,24 @@
+{
+  "id": "agave-cupreata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3855",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave cupreata",
+  "on": [
+    "agave-cupreata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "little, if at all, to occasional; well-drained soil",
+    "temperature": "large plants in Goleta, California, undamaged at 26 degrees F",
+    "tips": "suits containers"
+  }
+}

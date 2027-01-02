@@ -1,0 +1,27 @@
+{
+  "id": "pachyrhizus-erosus-prosea",
+  "author": "M. Sørensen & W.C.H. van Hoof",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3239",
+  "licence": null,
+  "note": "Volume 9, Plants yielding non-seed carbohydrates.",
+  "rank": "species",
+  "about": "Pachyrhizus erosus",
+  "on": [
+    "pachyrhizus-erosus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "mature seeds contain toxic rotenon and rotenoids, and can be used as a fish poison; foliage under 0.01%; the tubers are free of them",
+    "water": "moderate or high rainfall, if well drained; does not tolerate waterlogging",
+    "temperature": "optimum by day about 24 degrees C (21-28)",
+    "mix": "well-drained alluvial or volcanic soil preferable; ridges where rainfall is high",
+    "flowering": "2-3 months after germination; started by shortening days",
+    "sowing": "mainly seed; in a new field, first inoculated with a suitable Bradyrhizobium strain",
+    "wrong": "a mosaic virus, giving smaller tubers; lifting after heavy rain may crack or split them",
+    "tips": "usually weeded once or twice early; for larger tubers, fertile shoots commonly removed 1-3 times in flowering"
+  }
+}

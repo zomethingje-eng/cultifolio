@@ -1,0 +1,23 @@
+{
+  "id": "peltophorum-dasyrhachis-prosea",
+  "author": "M. van Noordwijk & Rudjiman",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3033",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Peltophorum dasyrhachis",
+  "on": [
+    "peltophorum-dasyrhachis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "drought tolerant, thanks to fairly deep roots",
+    "sowing": "seed or cuttings",
+    "wrong": "large stem-boring insects attack older trees; in Indonesia and Malaysia, untended young trees in tall Imperata grass lived but grew slowly",
+    "tips": "resprouts abundantly after pruning, as a dense hedge; unpruned, its rather dense shade controls weeds during fallow periods"
+  }
+}

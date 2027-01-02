@@ -1,0 +1,25 @@
+{
+  "id": "homonoia-riparia-prosea",
+  "author": "Nguyen Nghia Thin",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3016",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Homonoia riparia",
+  "on": [
+    "homonoia-riparia"
+  ],
+  "for": "growing on river banks in tropical South-East Asia, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers open, sunny sites",
+    "water": "withstands floods, even under water for up to 9 months a year in the rainy season",
+    "mix": "seems to have no preference, from sand to calcareous soil",
+    "flowering": "April to June in Vietnam; June to October in Central Java",
+    "sowing": "seed or cuttings",
+    "tips": "planted along rivers and streams, where its long roots protect the banks"
+  }
+}

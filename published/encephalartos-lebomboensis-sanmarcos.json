@@ -1,0 +1,23 @@
+{
+  "id": "encephalartos-lebomboensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4436",
+  "licence": null,
+  "covers": "the form from Mananga, Mpumalanga; many plants sold under this name proved to be Encephalartos senticosus",
+  "rank": "species",
+  "about": "Encephalartos lebomboensis",
+  "on": [
+    "encephalartos-lebomboensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "low needs; well-drained soil",
+    "temperature": "can withstand light frost; heavy frosts may damage it"
+  }
+}

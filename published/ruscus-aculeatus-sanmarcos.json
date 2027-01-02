@@ -1,0 +1,23 @@
+{
+  "id": "ruscus-aculeatus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1401",
+  "licence": null,
+  "rank": "species",
+  "about": "Ruscus aculeatus",
+  "on": [
+    "ruscus-aculeatus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Part sun to deep shade",
+    "water": "infrequent to regular; tolerates drought",
+    "mix": "most any decently draining soil; tolerates saline conditions",
+    "tips": "spring: cut dead stems out at the base"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "scilla-peruviana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1705",
+  "licence": null,
+  "rank": "species",
+  "about": "Scilla peruviana",
+  "on": [
+    "scilla-peruviana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "do not eat: considered poisonous if ingested",
+    "light": "Full to part sun",
+    "water": "can be irrigated in the dry season; or, in mediterranean climates, grown with little and dormant over summer",
+    "temperature": "hardy to around 5 degrees F",
+    "mix": "fairly lean, with good drainage"
+  }
+}

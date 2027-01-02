@@ -1,0 +1,27 @@
+{
+  "id": "illicium-verum-prosea",
+  "author": "Vu Ngoc Lô",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=577",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Illicium verum",
+  "on": [
+    "illicium-verum"
+  ],
+  "for": "growing in the cooler tropics and subtropics, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "fruits dangerously confused, and sometimes adulterated, with poisonous Japanese star anise, Illicium anisatum; Chinese star anise oil may cause dermatitis in susceptible people",
+    "light": "protect nursery seedlings from direct sunlight",
+    "water": "1000-2000 mm of rain a year where mainly grown; mulch as the rains end, to hold moisture for the dry season",
+    "temperature": "yearly averages of 12-18 degrees C where mainly grown; its needs are not well known",
+    "mix": "well-manured planting holes; soils of about pH 5.8 where mainly grown",
+    "sowing": "seed, within 3 days of harvest; 6 hours in warm water (35-37 degrees C) stimulates germination",
+    "wrong": "growing it beyond eastern Asia seems difficult",
+    "tips": "finally 5-7 m apart; flowers from 6 years old"
+  }
+}

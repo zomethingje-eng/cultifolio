@@ -1,0 +1,22 @@
+{
+  "id": "thysanolaena-latifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=744",
+  "licence": null,
+  "rank": "species",
+  "about": "Thysanolaena latifolia",
+  "on": [
+    "thysanolaena-latifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun on the coast, light shade inland",
+    "water": "occasional to regular",
+    "temperature": "evergreen in near frost-free gardens; cut to the ground by long spells below 27 degrees F"
+  }
+}

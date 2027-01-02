@@ -1,0 +1,23 @@
+{
+  "id": "tropaeolum-majus-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/85362/tropaeolum-majus/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Tropaeolum majus",
+  "on": [
+    "tropaeolum-majus"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "skin allergen; wear gloves and other protective equipment when handling",
+    "light": "full sun",
+    "mix": "best in poor, well-drained soil; if too rich, foliage at the expense of flowers",
+    "tips": "deadhead to prolong flowering"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "psophocarpus-tetragonolobus-prosea",
+  "author": "T.N. Khan",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1993,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2192",
+  "licence": null,
+  "note": "Volume 8, Vegetables.",
+  "rank": "species",
+  "about": "Psophocarpus tetragonolobus",
+  "on": [
+    "psophocarpus-tetragonolobus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "about 1000 mm of rain or more a year; intolerant of waterlogging",
+    "temperature": "optimum days about 27 degrees C, nights above 18; does not tolerate night frost",
+    "mix": "adequate drainage, pH not below 5.5",
+    "flowering": "needs short days, around 12 hours",
+    "sowing": "seed, ideally at the start of the rainy season; raised beds may be necessary when wet",
+    "wrong": "false rust, perhaps the most widespread and damaging fungal disease; root-knot nematodes",
+    "tips": "staking necessary, about 2 m, though shorter may do for tubers only; weed the first 4-6 weeks"
+  }
+}

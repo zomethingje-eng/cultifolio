@@ -1,0 +1,23 @@
+{
+  "id": "sedum-furfuraceum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3903",
+  "licence": null,
+  "rank": "species",
+  "about": "Sedum furfuraceum",
+  "on": [
+    "sedum-furfuraceum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to part shade; can be used indoors on a bright windowsill",
+    "water": "occasional to very little; well-drained soil",
+    "temperature": "hardy for short durations down to 25 degrees F",
+    "tips": "for small containers, wall crevices or succulent bonsai"
+  }
+}

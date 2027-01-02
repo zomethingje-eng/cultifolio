@@ -1,0 +1,25 @@
+{
+  "id": "argemone-mexicana-prota",
+  "author": "C.H. Bosch",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Argemone+mexicana+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Argemone mexicana",
+  "on": [
+    "argemone-mexicana"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "seed oil, flowers and, less so, leaf sap are toxic, and seed mixed with grain has caused deaths; in hay, can poison cattle",
+    "mix": "tends to grow well in infertile soils",
+    "flowering": "in the tropics, throughout the year",
+    "sowing": "seed, best in moist soil at up to 25 degrees C; can remain dormant for many years",
+    "wrong": "hardly cultivated and generally considered a weed, with a biological control programme started in Australia; known to spread quickly in irrigation schemes",
+    "tips": "spiny, and can make hand harvesting beside it painful"
+  }
+}

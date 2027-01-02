@@ -1,0 +1,23 @@
+{
+  "id": "syringa-vulgaris-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/99011/syringa-vulgaris/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Syringa vulgaris",
+  "on": [
+    "syringa-vulgaris"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "good light",
+    "mix": "moist but well-drained, neutral to alkaline soil; thrives in chalky ground",
+    "sowing": "softwood cuttings in summer",
+    "tips": "can tolerate hard pruning if needed"
+  }
+}

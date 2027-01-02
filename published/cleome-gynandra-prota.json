@@ -1,0 +1,25 @@
+{
+  "id": "cleome-gynandra-prota",
+  "author": "N.A. Mnzava & F. Chigumira Ngwerume",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cleome+gynandra+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Cleome gynandra",
+  "on": [
+    "cleome-gynandra"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "glucosinolates in the plant irritate the skin on contact",
+    "water": "less than most conventional vegetables; tolerates some drought, but not flooding",
+    "temperature": "requires warmth; growth hampered below 15 degrees C",
+    "mix": "deep, well-drained soils, pH 5.5-7; prefers plenty of organic matter",
+    "sowing": "seed mixed with dry sand, sown shallow as the rains begin; germination erratic, thinned at 3 weeks to 10-20 cm in rows",
+    "wrong": "cabbage aphid a serious pest; itself a weed in well-manured crops",
+    "tips": "regular picking and removing flowers encourage side shoots; weeding needed, especially the first 6 weeks"
+  }
+}

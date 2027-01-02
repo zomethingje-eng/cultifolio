@@ -1,0 +1,27 @@
+{
+  "id": "gliricidia-sepium-prosea",
+  "author": "K.F. Wiersum & I.M. Nitis",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1884",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Gliricidia sepium",
+  "on": [
+    "gliricidia-sepium"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "forage reported to be toxic to horses, but clear confirmation is lacking",
+    "water": "introduced successfully with up to 3500 mm of rain a year",
+    "temperature": "light night frost tolerated, not prolonged frost",
+    "mix": "tolerates a wide range of soils, alkaline and acidic, but prefers free drainage",
+    "flowering": "in the dry season; only sporadically in more humid zones",
+    "sowing": "seed, no pretreatment; or fresh cuttings of mature branches, 3-6 cm thick and 0.5-2 m long",
+    "wrong": "young trees must be protected where animals graze",
+    "tips": "10-50 cm apart in hedges; 20-100 cm in live fences"
+  }
+}

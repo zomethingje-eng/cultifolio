@@ -1,0 +1,22 @@
+{
+  "id": "aloe-humilis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3173",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe humilis",
+  "on": [
+    "aloe-humilis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "little to none, in well-drained soil; best sheltered from getting overly wet in winter",
+    "temperature": "hardy to the low 20s degrees F"
+  }
+}

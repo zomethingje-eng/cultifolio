@@ -1,0 +1,24 @@
+{
+  "id": "eriobotrya-japonica-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/loquat/",
+  "licence": null,
+  "rank": "species",
+  "about": "Eriobotrya japonica",
+  "on": [
+    "eriobotrya-japonica"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun",
+    "water": "drought-tolerant, although lack of water may affect fruit production",
+    "temperature": "grows well throughout Florida; freezing temperatures can damage flowers and fruit",
+    "mix": "a well-drained spot",
+    "tips": "reaches only 25 feet: suits small yards and tight spaces"
+  }
+}

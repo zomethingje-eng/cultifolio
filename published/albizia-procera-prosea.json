@@ -1,0 +1,26 @@
+{
+  "id": "albizia-procera-prosea",
+  "author": "J.L.C.H. van Valkenburg",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2987",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Albizia procera",
+  "on": [
+    "albizia-procera"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "pounded bark used as a fish poison",
+    "light": "moderate requirement; trees suppressed in dense stands die from lack of light",
+    "temperature": "susceptible to frost, which limits planting at higher elevations",
+    "mix": "grows well on shallow soils, pH 5.5-7.5",
+    "sowing": "fresh seed; if stored 4-5 months, 5 seconds in boiling water, then overnight in tap water",
+    "wrong": "very poor growth in trials in the Philippines and South Sumatra; in Africa, a termite is a serious pest on young trees",
+    "tips": "direct sowing beats transplanting, with regular weeding and loosening; can be heavily pruned or pollarded, for a bushy crown"
+  }
+}

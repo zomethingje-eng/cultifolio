@@ -1,0 +1,23 @@
+{
+  "id": "tulbaghia-simmleri-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1568",
+  "licence": null,
+  "rank": "species",
+  "about": "Tulbaghia simmleri",
+  "on": [
+    "tulbaghia-simmleri"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun",
+    "water": "best regular late spring and summer, can survive with minimal; well-drained soil",
+    "temperature": "deciduous crown hardy to short spells around 20 degrees F; light frost fells flowering stems",
+    "wrong": "struggles a bit with dry summers"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "aquilaria-malaccensis-prosea",
+  "author": "R.C.K. Chung & Purwaningsih",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=652",
+  "licence": null,
+  "note": "Volume 19, Essential-oil plants.",
+  "rank": "species",
+  "about": "Aquilaria malaccensis",
+  "on": [
+    "aquilaria-malaccensis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "in north-eastern India, best with 1500-6500 mm of rain a year",
+    "temperature": "in north-eastern India, best at 200-700 m, mean yearly maximum 22-28 degrees C, minimum 14-21",
+    "mix": "prefers heavy soils, but also grows well on sandy loams",
+    "sowing": "seed, sown at once: keeps only about a month; in north-eastern India, about 5 mm deep, in light shade",
+    "wrong": "CITES lists it as endangered; felling threatens wild trees with extinction (written in 1999)",
+    "tips": "weed regularly, up to 4 times the first year; in north-eastern India, planted 2.5 m apart"
+  }
+}

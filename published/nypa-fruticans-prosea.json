@@ -1,0 +1,24 @@
+{
+  "id": "nypa-fruticans-prosea",
+  "author": "A.E.A. Päivöke",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=54",
+  "licence": null,
+  "note": "Volume 9, Plants yielding non-seed carbohydrates.",
+  "rank": "species",
+  "about": "Nypa fruticans",
+  "on": [
+    "nypa-fruticans"
+  ],
+  "for": "growing in brackish tidal ground in tropical South-East Asia, not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "thrives only in brackish water, optimum 1-9 per mil salt, base and rhizome regularly inundated; optimum rain over 100 mm every month",
+    "flowering": "first 3-4 years after germination",
+    "sowing": "in Papua New Guinea, fruits set in 10-20 cm deep pockets beside channels; in the Philippines, seedlings from a seed-bed",
+    "wrong": "few diseases and pests; grapsid crab, the main pest of young seedlings",
+    "tips": "1.5-2 m apart, eventually thinned; for sap, cut out old leaves, whose fall might injure flower stalks"
+  }
+}

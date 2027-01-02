@@ -1,0 +1,22 @@
+{
+  "id": "picea-abies-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/12899/picea-abies/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Picea abies",
+  "on": [
+    "picea-abies"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "temperature": "H7: hardy in the severest European continental climates",
+    "mix": "moist but well-drained, acid or neutral soil",
+    "sowing": "seed or semi-hardwood cuttings"
+  }
+}

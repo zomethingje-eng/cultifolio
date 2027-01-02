@@ -1,0 +1,25 @@
+{
+  "id": "cicer-arietinum-prota",
+  "author": "G. Bejiga & L.J.G. van der Maesen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cicer+arietinum+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Cicer arietinum",
+  "on": [
+    "cicer-arietinum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "does well planted in the rainy season, provided the field is well drained; drought tolerance moderate to considerable",
+    "temperature": "not suitable for the humid, hot lowland tropics, often failing to flower there",
+    "mix": "well drained, pH 5-7 or more; salinity hardly tolerated, if at all",
+    "feeding": "phosphorus fertilizer high in sulphur recommended",
+    "sowing": "seed, normally up 7-15 days after sowing",
+    "wrong": "ascochyta blight, favoured by humidity; rain during flowering hampers seed set",
+    "tips": "weed, especially in the first 4-6 weeks; in southern Asia, commonly 10-30 cm apart in the row"
+  }
+}

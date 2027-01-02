@@ -1,0 +1,26 @@
+{
+  "id": "olea-europaea-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/olives/",
+  "licence": null,
+  "rank": "species",
+  "about": "Olea europaea",
+  "on": [
+    "olea-europaea"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "a sunny spot",
+    "water": "too much, from irrigation or rain, risks root rot and flower drop",
+    "winter": "protect below 20 degrees [F]",
+    "mix": "sandy, well-drained; thrives in poor soil",
+    "feeding": "excessive nitrogen can bring shoots at the expense of fruit",
+    "wrong": "tested as far south as Orlando, so further south is a risk; typically a heavy crop one year, a lighter one the next",
+    "tips": "a second cultivar close by may increase fruit set; in heavy years, thin to two to three fruits per foot of twig"
+  }
+}

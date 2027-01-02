@@ -1,0 +1,22 @@
+{
+  "id": "cornus-alternifolia-iowa",
+  "author": "Richard Jauron and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/dogwoods-iowa-landscapes",
+  "licence": null,
+  "rank": "species",
+  "about": "Cornus alternifolia",
+  "on": [
+    "cornus-alternifolia"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Partial shade",
+    "mix": "Moist, well-drained",
+    "tips": "Protected locations and eastern exposures are generally best"
+  }
+}

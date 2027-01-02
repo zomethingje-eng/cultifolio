@@ -1,0 +1,25 @@
+{
+  "id": "gigantochloa-atter-prosea",
+  "author": "M.A. Rifai",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=45",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Gigantochloa atter",
+  "on": [
+    "gigantochloa-atter"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "grows well with over 2500 mm of rain a year, tolerates 1000 mm; water in the first years",
+    "mix": "prefers latosols; alluvial, limestone and sandy loam soils also possible",
+    "flowering": "in Indonesia, recorded about 50-60 years after planting, then dies",
+    "sowing": "rhizome or culm cuttings only, sheltered from heavy rain in the nursery; plant out at one year, preferably as the rains begin",
+    "wrong": "witches' broom often develops, without apparent damage",
+    "tips": "for culms, 7-8 m x 7 m apart; thin crowded clumps, clear old culm remnants"
+  }
+}

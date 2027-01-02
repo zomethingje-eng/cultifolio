@@ -1,0 +1,22 @@
+{
+  "id": "ficus-auriculata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=647",
+  "licence": null,
+  "rank": "species",
+  "about": "Ficus auriculata",
+  "on": [
+    "ficus-auriculata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, protected from wind",
+    "water": "deep but infrequent",
+    "temperature": "cold hardy to about 25 degrees F for short durations; at 18, a tree beside a heated greenhouse froze back to hard wood"
+  }
+}

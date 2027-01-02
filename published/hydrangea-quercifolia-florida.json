@@ -1,0 +1,27 @@
+{
+  "id": "hydrangea-quercifolia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/oakleaf-hydrangea/",
+  "licence": null,
+  "rank": "species",
+  "about": "Hydrangea quercifolia",
+  "on": [
+    "hydrangea-quercifolia"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "toxic to pets",
+    "light": "partial to almost full shade; in Florida it needs at least some shade",
+    "water": "until established; after that, during extended dry periods",
+    "winter": "in North Florida the top might die back, and needs shelter from high winds",
+    "temperature": "USDA zones 5a-9b",
+    "mix": "best in fertile, well-drained soil; tolerates other conditions",
+    "wrong": "occasional aphids, spider mites, leaf blight and powdery mildew",
+    "tips": "leave plenty of room; prune shortly after flowering, to keep next year's blooms, which form on old wood"
+  }
+}

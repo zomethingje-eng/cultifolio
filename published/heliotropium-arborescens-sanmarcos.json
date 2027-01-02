@@ -1,0 +1,23 @@
+{
+  "id": "heliotropium-arborescens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=800",
+  "licence": null,
+  "rank": "species",
+  "about": "Heliotropium arborescens",
+  "on": [
+    "heliotropium-arborescens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Coastal sun or part shade",
+    "water": "regular to occasional",
+    "temperature": "tender to frost and below 28 degrees F, but damaged tips recover quickly"
+  }
+}

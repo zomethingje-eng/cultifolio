@@ -1,0 +1,23 @@
+{
+  "id": "asplenium-bulbiferum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=630",
+  "licence": null,
+  "rank": "species",
+  "about": "Asplenium bulbiferum",
+  "on": [
+    "asplenium-bulbiferum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Shade",
+    "water": "ample",
+    "temperature": "hardy to 26 degrees F",
+    "wrong": "susceptible to snails and slugs"
+  }
+}

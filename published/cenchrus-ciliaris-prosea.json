@@ -1,0 +1,26 @@
+{
+  "id": "cenchrus-ciliaris-prosea",
+  "author": "L. 't Mannetje & S.M.M. Kersten",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1853",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Cenchrus ciliaris",
+  "on": [
+    "cenchrus-ciliaris"
+  ],
+  "for": "growing as forage in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "contains soluble oxalate: horses eating it can develop a calcium deficiency; toxicity symptoms occasionally recorded in sheep and cows",
+    "water": "grows best on 300-750 mm of rain a year, mainly in summer; drought tolerant, intolerant of flooding",
+    "temperature": "optimum about 35 degrees C, minimum 5-16",
+    "mix": "prefers free-draining, light-textured, neutral to alkaline soils; moderate tolerance of salinity",
+    "sowing": "seed, better after 6-18 months of storage, 1-2 cm deep; in India, also tuft splits",
+    "wrong": "seedlings relatively slow; in wetter areas, ergot or smut can destroy the seed",
+    "tips": "can be grown with legumes, such as Stylosanthes hamata; tolerates fire"
+  }
+}

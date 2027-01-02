@@ -1,0 +1,39 @@
+{
+  "id": "matucana-murdick-2019",
+  "author": "Nikki Murdick",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2019,
+  "url": "https://hscactus.org/resources/plants-of-the-month/matucana/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "genus",
+  "about": "Matucana",
+  "on": [
+    "matucana-aureiflora",
+    "matucana-aurantiaca",
+    "matucana-haynii",
+    "matucana-krahnii",
+    "matucana-intertexta",
+    "matucana-formosa",
+    "matucana-huagalensis",
+    "matucana-madisoniorum",
+    "matucana-oreodoxa",
+    "matucana-paucicostata",
+    "matucana-pujupatii",
+    "matucana-ritteri",
+    "matucana-tuberculata"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "strong light, not always direct; filtered sun in the warmer times of year",
+    "water": "weekly, and only in the growing season; all are sensitive to overwatering",
+    "winter": "very little water, if any: only enough to keep the roots from dying",
+    "temperature": "most do not tolerate below 32 degrees F; dislike above 90 degrees F in summer",
+    "mix": "very porous, quick-draining, with a large amount of gravel",
+    "feeding": "every two weeks in the growing period",
+    "sowing": "seed in wet, fine soil, kept warm; offsets, dried for several days first"
+  }
+}

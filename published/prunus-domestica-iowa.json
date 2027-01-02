@@ -1,0 +1,27 @@
+{
+  "id": "prunus-domestica-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-plums-home-garden",
+  "licence": null,
+  "covers": "European plums; most of its advice is for hybrid and American plums too",
+  "crop": "plums",
+  "rank": "species",
+  "about": "Prunus domestica",
+  "on": [
+    "prunus-domestica"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least 8 hours direct a day",
+    "water": "About 1 inch a week in the growing season, rain included; young trees more often",
+    "mix": "Well-drained; not where water stands",
+    "feeding": "Early spring, before growth begins; excessive nitrogen reduces winter hardiness",
+    "wrong": "Black knot, among the most serious diseases; spring frosts in low-lying areas can damage flowers",
+    "tips": "One tree may fruit, two different European cultivars generally crop better; prune yearly as buds swell, ideally early April"
+  }
+}

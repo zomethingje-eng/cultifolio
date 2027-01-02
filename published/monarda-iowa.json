@@ -1,0 +1,28 @@
+{
+  "id": "monarda-iowa",
+  "author": "Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2022,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-bee-balm-home-garden",
+  "licence": null,
+  "rank": "genus",
+  "about": "Monarda",
+  "on": [
+    "monarda-didyma",
+    "monarda-fistulosa",
+    "monarda-punctata"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least 6 hours direct a day",
+    "water": "Every 7 to 10 days in dry periods, soaking 6 to 8 inches deep",
+    "mix": "Moist, well-drained",
+    "feeding": "A little all-purpose fertilizer in early spring is usually sufficient; too much may worsen powdery mildew",
+    "flowering": "Remove spent heads promptly to prolong bloom",
+    "sowing": "Divide every 2 to 3 years, best in early spring, to control spread and rejuvenate",
+    "wrong": "Powdery mildew, most severe on crowded, shaded or drought-stressed plants; space 2 feet apart"
+  }
+}

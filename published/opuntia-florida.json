@@ -1,0 +1,25 @@
+{
+  "id": "opuntia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/prickly-pear/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Opuntia",
+  "on": [
+    "opuntia-engelmannii"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "thrives in full sun",
+    "water": "drought tolerant once established; new pad unwatered about a month, then when soil dries, generally once a week",
+    "mix": "the sandiest soils, well drained; salt tolerant once established",
+    "sowing": "a pad at least six months old, callused a week or two, upright about an inch deep in soil and sand",
+    "wrong": "root and stem rot can occur when overwatered; moist, rich soils can lead to pests and disease",
+    "tips": "tiny barbed spines on fruits and pads easily can stick you; collect with thick gloves, tongs"
+  }
+}

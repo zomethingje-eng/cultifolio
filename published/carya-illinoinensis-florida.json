@@ -1,0 +1,25 @@
+{
+  "id": "carya-illinoinensis-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/pecan/",
+  "licence": null,
+  "rank": "species",
+  "about": "Carya illinoinensis",
+  "on": [
+    "carya-illinoinensis"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun to partial shade",
+    "water": "ideally 10 gallons a day for the first two years; mature trees rarely require supplemental irrigation",
+    "temperature": "zones 5B through 9A; further south, nut production tends to be lower",
+    "mix": "fertile, well drained and moist, not salt tolerant; more irrigation in shallow or sandy soils",
+    "wrong": "scab, so only resistant cultivars; not next to cars or sidewalks, which leaves and husks stain",
+    "tips": "best planted between late November and February; then remove a third to half of the canopy, to balance roots and shoots"
+  }
+}

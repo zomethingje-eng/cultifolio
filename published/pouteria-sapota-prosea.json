@@ -1,0 +1,27 @@
+{
+  "id": "pouteria-sapota-prosea",
+  "author": "L.P.A. Oyen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1536",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Pouteria sapota",
+  "on": [
+    "pouteria-sapota"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the milky sap of the bark and green fruit irritates the eyes, and is caustic and blistering to the skin",
+    "light": "initial shade is beneficial",
+    "water": "waterlogging not tolerated; even short dry periods may cause leaf shedding",
+    "temperature": "mature trees tolerate occasional, very light frost; young trees may die during cold spells",
+    "mix": "a wide range, from heavy clays to light limestone soils",
+    "sowing": "seed, planted soon after removal from the fruit; also grafting",
+    "wrong": "anthracnose in the rainy season, when fruit may drop",
+    "tips": "8 x 8 m apart; some pruning often needed, to open up compact trees"
+  }
+}

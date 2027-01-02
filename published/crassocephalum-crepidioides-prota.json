@@ -1,0 +1,27 @@
+{
+  "id": "crassocephalum-crepidioides-prota",
+  "author": "O.A. Denton",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Crassocephalum+crepidioides+(Benth.)+S.Moore",
+  "licence": null,
+  "rank": "species",
+  "about": "Crassocephalum crepidioides",
+  "on": [
+    "crassocephalum-crepidioides"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "alkaloids toxic to the liver, or even carcinogenic, have been reported in its plants from Asia",
+    "light": "grows well under shade in plantations",
+    "water": "regularly in dry periods; tolerates wet soil, but not waterlogging",
+    "temperature": "23-30 degrees C",
+    "mix": "prefers well-drained, rich soils",
+    "feeding": "organic manure before transplanting, for fast growth and large leaves",
+    "sowing": "seed in a cool nursery, watered twice daily, up in 8-10 days; transplant at 8-10 cm tall, 30 cm apart",
+    "wrong": "a common weed, backyard gardens included, in East Africa up to 2000 m altitude; rust can be serious, sometimes killing the plant"
+  }
+}

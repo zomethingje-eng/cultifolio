@@ -1,0 +1,29 @@
+{
+  "id": "citrus-iowa",
+  "author": "Aaron Steil and Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-citrus-indoors",
+  "licence": null,
+  "covers": "citrus grown indoors",
+  "rank": "genus",
+  "about": "Citrus",
+  "on": [
+    "citrus-reticulata",
+    "citrus-hystrix",
+    "citrus-limon"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Direct, often at least 6 to 8 hours, in fall and winter; partial shade outdoors in summer",
+    "water": "Too much rots roots; too little drops leaves",
+    "temperature": "65-85 degrees F by day, 55-65 at night; below 50 can cause leaf loss, and freezing is lethal",
+    "mix": "Moist but well-drained, slightly acidic",
+    "feeding": "Slow-release, in April or May",
+    "flowering": "Needs nights about 5 to 10 degrees F cooler than days; indoors, pollen must sometimes be moved by hand",
+    "sowing": "Stem cuttings most reliable; seedlings often grow large thorns"
+  }
+}

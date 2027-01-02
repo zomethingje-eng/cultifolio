@@ -1,0 +1,23 @@
+{
+  "id": "acalypha-indica-prota",
+  "author": "G.H. Schmelzer",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Acalypha+indica+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Acalypha indica",
+  "on": [
+    "acalypha-indica"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "care needed if eaten as a vegetable: holds several alkaloids and hydrocyanic acid; as herbal medicine, may lead to haemolysis in glucose-6-phosphatase dehydrogenase deficiency",
+    "water": "needs fair amounts to grow quickly and stay tender, as grown in India for its shoots",
+    "feeding": "needs fair amounts of nutrients to grow quickly and stay tender",
+    "sowing": "only by seed",
+    "wrong": "often considered a noxious weed; may suffer from leaf spot and root nematodes"
+  }
+}

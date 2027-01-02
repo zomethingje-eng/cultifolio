@@ -1,0 +1,24 @@
+{
+  "id": "auranticarpa-rhombifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4682",
+  "licence": null,
+  "rank": "species",
+  "about": "Auranticarpa rhombifolia",
+  "on": [
+    "auranticarpa-rhombifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous: saponins, as in all Pittosporum, may harm people and animals if ingested",
+    "light": "Full sun to light shade; fruits best in full sun",
+    "water": "regular to infrequent, well-drained soil; drought tolerant once established, but looks better with more regular watering",
+    "temperature": "hardy to around 20 degrees F",
+    "tips": "can be sheared as a tall screen"
+  }
+}

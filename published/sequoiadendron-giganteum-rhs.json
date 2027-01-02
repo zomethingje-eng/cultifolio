@@ -1,0 +1,23 @@
+{
+  "id": "sequoiadendron-giganteum-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/17257/sequoiadendron-giganteum/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Sequoiadendron giganteum",
+  "on": [
+    "sequoiadendron-giganteum"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or light dappled shade",
+    "temperature": "H6: hardy in all of UK and northern Europe",
+    "mix": "moderately fertile, well-drained soil",
+    "tips": "ideally a specimen in a large park or garden"
+  }
+}

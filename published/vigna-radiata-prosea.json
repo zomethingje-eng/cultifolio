@@ -1,0 +1,26 @@
+{
+  "id": "vigna-radiata-prosea",
+  "author": "J.S. Siemonsma & Arwooth Na Lampang",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1989,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3321",
+  "licence": null,
+  "note": "Volume 1, Pulses.",
+  "rank": "species",
+  "about": "Vigna radiata",
+  "on": [
+    "vigna-radiata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "about 200-300 mm a season; withstands drought relatively well, but very susceptible to waterlogging",
+    "temperature": "optimum 28-30 degrees C, growing within about 20-40",
+    "mix": "best on well-drained loam or sandy loam, pH 5.5-7.0",
+    "feeding": "usually none, although it responds well to phosphate",
+    "flowering": "usually 30-70 days after sowing, over several weeks; later in longer days for most",
+    "sowing": "seed, broadcast or dibbled; no dormancy",
+    "wrong": "leaf spot and powdery mildew; beanflies can cause serious losses of seedlings"
+  }
+}

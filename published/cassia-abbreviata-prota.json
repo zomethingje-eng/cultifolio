@@ -1,0 +1,23 @@
+{
+  "id": "cassia-abbreviata-prota",
+  "author": "V. Kawanga",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cassia+abbreviata+Oliv.",
+  "licence": null,
+  "rank": "species",
+  "about": "Cassia abbreviata",
+  "on": [
+    "cassia-abbreviata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "drought tolerant; over-watering results in poor flowering",
+    "temperature": "can withstand moderate frost",
+    "sowing": "seed, soaked in hot water, in equal sand and compost, kept warm and moist; better in bags or the ground than trays",
+    "wrong": "powdery mildew on the leaves; seedlings vulnerable to fire",
+    "tips": "trim the long taproot before transplanting, 1-2 weeks after sowing; pruning, pollarding and coppicing recommended"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "crassula-sarcocaulis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3092",
+  "licence": null,
+  "rank": "species",
+  "about": "Crassula sarcocaulis",
+  "on": [
+    "crassula-sarcocaulis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade, but no full sun in hot inland deserts; grows well indoors",
+    "water": "occasional; well-drained soils",
+    "temperature": "tolerates down to 10 degrees F",
+    "tips": "makes a great succulent bonsai"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "eucalyptus-victrix-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4648",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus victrix",
+  "on": [
+    "eucalyptus-victrix"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "once established, occasional to very infrequent, if any along the coast",
+    "temperature": "hardy to 15 to 20 degrees F",
+    "tips": "slow growing; 20 to 25 feet tall in cultivation"
+  }
+}

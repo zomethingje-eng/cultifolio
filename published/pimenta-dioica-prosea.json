@@ -1,0 +1,27 @@
+{
+  "id": "pimenta-dioica-prosea",
+  "author": "D. Sulistiarini",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=589",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Pimenta dioica",
+  "on": [
+    "pimenta-dioica"
+  ],
+  "for": "growing in the tropics, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the spice is a skin irritant; eugenol, the main part of its oil, is toxic in large amounts and can cause contact dermatitis",
+    "water": "1500-1600 mm of rain yearly is optimum, 1000-2500 acceptable",
+    "temperature": "yearly means of 18-24 degrees C, minimum 15, maximum 32; best below 300 m",
+    "mix": "well-drained loamy limestone soil, pH 6.3-8.0",
+    "flowering": "at 7-8 years from seed, 3 from grafts; some male trees are always necessary",
+    "sowing": "seed from fresh ripe fruit, sown immediately; or approach grafting",
+    "wrong": "tried in Malaysia, Singapore and Indonesia, but never became successful; leaf rust, favoured by wet weather and low temperatures, may eventually kill",
+    "tips": "finally about 6 x 6 m apart; weed and mulch"
+  }
+}

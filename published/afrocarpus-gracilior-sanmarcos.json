@@ -1,0 +1,23 @@
+{
+  "id": "afrocarpus-gracilior-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1304",
+  "licence": null,
+  "covers": "the tree grown in California under this name, which some contend is Afrocarpus falcatus",
+  "rank": "species",
+  "about": "Afrocarpus gracilior",
+  "on": [
+    "afrocarpus-gracilior"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sun or part shade",
+    "water": "regular",
+    "temperature": "hardy to 20-25 degrees F"
+  }
+}

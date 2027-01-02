@@ -1,0 +1,23 @@
+{
+  "id": "talbotia-elegans-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3327",
+  "licence": null,
+  "rank": "species",
+  "about": "Talbotia elegans",
+  "on": [
+    "talbotia-elegans"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Light to moderate shade, even on the coast",
+    "water": "high needs, regular; well-drained soil, can tolerate clay if it drains freely",
+    "temperature": "hardy to at least 16 degrees F",
+    "tips": "for small-scale groundcover, shaded rock garden or container"
+  }
+}

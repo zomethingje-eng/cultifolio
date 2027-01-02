@@ -1,0 +1,26 @@
+{
+  "id": "helleborus-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/lovely-lenten-roses",
+  "licence": null,
+  "covers": "Lenten roses, most of them garden hybrids",
+  "part": true,
+  "rank": "genus",
+  "about": "Helleborus",
+  "on": [],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "All parts considered poisonous or potentially toxic to people or pets if ingested",
+    "light": "Partial to full shade, from deciduous trees; protected from winter winds",
+    "water": "Additional irrigation the first couple of years; fairly drought tolerant once established",
+    "winter": "Leaves damaged over winter can be removed in early spring",
+    "mix": "Fertile, well-drained, with organic matter or compost",
+    "wrong": "Can die quickly of root rot in waterlogged soil",
+    "tips": "Plant 2 feet apart, in a permanent place: dislikes disturbance"
+  }
+}

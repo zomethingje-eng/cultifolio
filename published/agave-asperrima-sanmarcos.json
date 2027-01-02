@@ -1,0 +1,24 @@
+{
+  "id": "agave-asperrima-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3943",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave asperrima",
+  "on": [
+    "agave-asperrima"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous; the sap of many agaves is caustic, and a poke from the spines causes painful swelling",
+    "light": "Full sun",
+    "water": "occasional to none; irrigating in summer can do more harm than good",
+    "temperature": "hardy to around 15 degrees F",
+    "wrong": "care needed when choosing to plant: give plenty of room, away from traffic; take care when trimming"
+  }
+}

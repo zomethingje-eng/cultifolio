@@ -1,0 +1,23 @@
+{
+  "id": "duranta-stenostachya-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=534",
+  "licence": null,
+  "rank": "species",
+  "about": "Duranta stenostachya",
+  "on": [
+    "duranta-stenostachya"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Best in full sun",
+    "water": "periodic and deep; surprisingly drought tolerant for a subtropical plant",
+    "tips": "easily kept low by pruning; in ideal conditions can reach 15 feet"
+  }
+}

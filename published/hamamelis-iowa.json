@@ -1,0 +1,29 @@
+{
+  "id": "hamamelis-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-witch-hazels",
+  "licence": null,
+  "rank": "genus",
+  "about": "Hamamelis",
+  "on": [
+    "hamamelis-virginiana",
+    "hamamelis-vernalis",
+    "hamamelis-japonica",
+    "hamamelis-mollis"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Part shade to full sun, with more flowers in full sun; poor growth and bloom in full shade",
+    "water": "Consistent moisture for the first couple of growing seasons; 2- to 4-inch mulch",
+    "mix": "Moist, well-drained; slightly alkaline soils tolerated, not sites that stay wet or dry out frequently",
+    "feeding": "Usually unnecessary",
+    "sowing": "Fall-sown seed often takes two years; softwood cuttings notoriously difficult",
+    "wrong": "Established plants dislike disturbance; transplant only if absolutely necessary, in early spring",
+    "tips": "Pruning rarely needed; on grafted hybrids, remove suckers as they appear"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "kalanchoe-beauverdii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3789",
+  "licence": null,
+  "rank": "species",
+  "about": "Kalanchoe beauverdii",
+  "on": [
+    "kalanchoe-beauverdii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full coastal sun or shade",
+    "water": "low needs; generally likes dry winters",
+    "temperature": "came through several nights around 25 degrees F in the nursery's garden; would likely prefer it warmer",
+    "wrong": "drops plantlets freely, generally only into other pots; relatively easy to pull"
+  }
+}

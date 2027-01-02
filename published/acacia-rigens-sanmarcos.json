@@ -1,0 +1,23 @@
+{
+  "id": "acacia-rigens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4827",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia rigens",
+  "on": [
+    "acacia-rigens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to infrequent, drought tolerant once established; well-drained soil, light to heavy, even alkaline",
+    "temperature": "hardy to around 18 degrees F",
+    "tips": "a windbreak or light screen; can grow several years in a container"
+  }
+}

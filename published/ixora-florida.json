@@ -1,0 +1,23 @@
+{
+  "id": "ixora-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/ixora/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Ixora",
+  "on": [],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun for maximum flowers; can be grown in partial shade, especially large-leaved varieties",
+    "water": "moderately drought tolerant, but thrives in moist soil",
+    "temperature": "South and Central Florida, to about zone 9B: frosts or freezes injure it; farther north, consider a container moved indoors",
+    "mix": "moist but well-drained acidic soil; moderately salt tolerant, but not for direct ocean breezes",
+    "wrong": "chlorotic new growth in alkaline soil, as next to sidewalks or foundations; sooty mold usually indicates aphids or scale",
+    "tips": "can be pruned anytime, but constant shearing reduces flowers"
+  }
+}

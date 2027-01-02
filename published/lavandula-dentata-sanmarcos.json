@@ -15,6 +15,7 @@
   "hemisphere": "north",
   "read": "2027-01-01",
   "rows": {
+    "light": "Full sun",
     "water": "low water needs in a well-drained soil",
     "temperature": "hardy to about 20 degrees F"
   }

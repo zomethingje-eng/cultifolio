@@ -1,0 +1,26 @@
+{
+  "id": "agave-sisalana-prosea",
+  "author": "K.R. Dahal, B.I. Utomo & M. Brink",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=6522",
+  "licence": null,
+  "note": "Volume 17, Fibre plants.",
+  "rank": "species",
+  "about": "Agave sisalana",
+  "on": [
+    "agave-sisalana"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "needs full sunlight",
+    "water": "best with 1000-1250 mm of rain a year, but often grown with less; does not tolerate waterlogging",
+    "temperature": "maximum 27-32 degrees C, minimum 16 or higher; damaged by frost",
+    "mix": "prefers sandy loam; well drained, rich in calcium, pH 5.5-7.5",
+    "flowering": "once, usually 6-9 years after planting, and then the plant dies",
+    "sowing": "bulbils, at least 10 cm long, or suckers; bulbils 12-18 months in a nursery, then planted out",
+    "wrong": "bole rot, entering where leaves are cut; weevil larvae damage young plants"
+  }
+}

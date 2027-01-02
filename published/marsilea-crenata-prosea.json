@@ -1,0 +1,24 @@
+{
+  "id": "marsilea-crenata-prosea",
+  "author": "J.J. Afriastini",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3192",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Marsilea crenata",
+  "on": [
+    "marsilea-crenata"
+  ],
+  "for": "growing in shallow water in tropical South-East Asia, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "its spore cases are rich in thiaminase, which breaks down vitamin B1; a prolonged diet may cause poisoning",
+    "light": "in Thailand, grown commercially without shade",
+    "water": "needs abundant water for leafy growth; in Thailand, grown commercially in ditches about 30 cm deep",
+    "sowing": "spores, rhizome cuttings or plantlets; in Thailand, 4-5 rhizome pieces tied to a pole, 1 m apart in swampy ground",
+    "wrong": "in many countries a noxious weed of irrigated rice, multiplying rapidly where conditions suit; in Thailand, a snail may cause serious damage"
+  }
+}

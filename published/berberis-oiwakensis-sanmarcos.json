@@ -1,0 +1,22 @@
+{
+  "id": "berberis-oiwakensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=243",
+  "licence": null,
+  "rank": "species",
+  "about": "Berberis oiwakensis",
+  "on": [
+    "berberis-oiwakensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Coastal sun or shade; best color when shaded from hot afternoon sun",
+    "water": "regular to occasional",
+    "wrong": "dropped leaves a bit prickly: probably not best near pools, play areas or where people might go barefoot"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "dietes-iridioides-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/iris/",
+  "licence": null,
+  "rank": "species",
+  "about": "Dietes iridioides",
+  "on": [
+    "dietes-iridioides"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "preferably partial shade",
+    "water": "thrives in wet environments; can tolerate moderately dry, but requires frequent irrigation in full sun",
+    "temperature": "zones 8b to 11",
+    "mix": "ideal for water gardens and wet soil",
+    "tips": "can be planted year-round; can be grown indoors"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "arctotis-stoechadifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=173",
+  "licence": null,
+  "rank": "species",
+  "about": "Arctotis stoechadifolia",
+  "on": [
+    "arctotis-stoechadifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to infrequent, tolerating drought and even seasonal inundation; moderately well-drained soil",
+    "temperature": "hardy to 25 degrees F",
+    "wrong": "aggressive, low-growing groundcover; stems can root where they touch the ground"
+  }
+}

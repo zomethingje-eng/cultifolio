@@ -1,0 +1,26 @@
+{
+  "id": "potato-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/potatoes/",
+  "licence": null,
+  "rank": "species",
+  "about": "Solanum tuberosum",
+  "on": [
+    "solanum-tuberosum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "green parts of the plant contain toxins; light causes potatoes to turn green and inedible",
+    "water": "regularly, keeping soil moisture consistent",
+    "mix": "sandy soil with organic matter; hills or beds 10 to 12 inches above soil level",
+    "feeding": "heavy feeders: at planting, then when shoots reach 6 to 8 inches",
+    "sowing": "certified seed potatoes, cut with one or more eyes, dried for several days; grocery potatoes have a poor chance",
+    "wrong": "russets don't grow well in Florida; mound soil around plants as they grow, to keep tubers from light",
+    "tips": "plant January to February in North and Central Florida, October to January in South Florida"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "hakea-petiolaris-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4679",
+  "licence": null,
+  "rank": "species",
+  "about": "Hakea petiolaris",
+  "on": [
+    "hakea-petiolaris"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to infrequent, quite drought tolerant once established; tolerates most any soil that drains well",
+    "temperature": "undamaged to around 25 degrees F; survives around 18 with tip damage",
+    "tips": "prune when young, for a fuller plant"
+  }
+}

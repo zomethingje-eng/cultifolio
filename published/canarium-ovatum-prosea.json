@@ -1,0 +1,25 @@
+{
+  "id": "canarium-ovatum-prosea",
+  "author": "R.E. Coronel",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1483",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Canarium ovatum",
+  "on": [
+    "canarium-ovatum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "temperature": "grown successfully from sea level to 400 m; in Florida, did not tolerate cool periods and slight frost",
+    "mix": "both light and heavy soils",
+    "flowering": "in the Philippines, between March and June; on average, first fruit 5-6 years after planting from seed",
+    "sowing": "largely seed, which does not come true; patch budding is recommended, and cleft grafting also succeeds",
+    "wrong": "no serious disease or pest known",
+    "tips": "male and female trees are separate; mature ones resist strong winds, and make an excellent windbreak"
+  }
+}

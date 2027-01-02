@@ -1,0 +1,25 @@
+{
+  "id": "rhizophora-apiculata-prosea",
+  "author": "D. Hou & H.T. Chan",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3038",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Rhizophora apiculata",
+  "on": [
+    "rhizophora-apiculata"
+  ],
+  "for": "growing on muddy tidal shores in tropical South-East Asia, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "in nurseries, shade neither helps nor harms, though shaded seedlings tend to be taller, with fewer roots",
+    "temperature": "killed by frost, and by long periods near freezing",
+    "mix": "muddy soil; avoids hard soils",
+    "sowing": "mature propagules, viable for 4-5 months, pushed upright into the mud",
+    "wrong": "in some plantations, macaques and crabs reported as the main pests of new propagules; Acrostichum ferns may form thickets no propagule can enter",
+    "tips": "where pests defeat direct planting, nursery-raised seedlings or transplanted wildings have succeeded"
+  }
+}

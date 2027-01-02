@@ -1,0 +1,23 @@
+{
+  "id": "selenicereus-anthonyanus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4134",
+  "licence": null,
+  "rank": "species",
+  "about": "Selenicereus anthonyanus",
+  "on": [
+    "selenicereus-anthonyanus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Cool full coastal sun, part sun or light shade; more light in early spring known to stimulate flowering",
+    "water": "occasionally in summer",
+    "temperature": "hardy to at least the low 30s degrees F in the nursery's garden",
+    "mix": "rich, well-drained garden or potting soil"
+  }
+}

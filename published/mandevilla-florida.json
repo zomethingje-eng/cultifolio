@@ -1,0 +1,28 @@
+{
+  "id": "mandevilla-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/mandevilla/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Mandevilla",
+  "on": [
+    "mandevilla-boliviensis",
+    "mandevilla-sanderi"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "watch out for the milky sap when pruning: it can irritate skin and may be toxic if ingested",
+    "light": "full sun to flower well; compact kinds handle a little more shade than larger, climbing ones",
+    "water": "regularly",
+    "winter": "will die back if exposed to freezing; in colder parts of Florida, containers can be brought inside",
+    "mix": "tolerates a range of soils, as long as well drained",
+    "feeding": "regularly",
+    "flowering": "most abundant in summer; some all year in zones 10 and 11",
+    "tips": "can pinch back tips of new shoots, for bushier growth; climbing kinds like poles, wires or lattice to twine on"
+  }
+}

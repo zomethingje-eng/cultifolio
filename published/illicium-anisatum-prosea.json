@@ -1,0 +1,26 @@
+{
+  "id": "illicium-anisatum-prosea",
+  "author": "Undang A. Dasuki",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1216",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Illicium anisatum",
+  "on": [
+    "illicium-anisatum"
+  ],
+  "for": "growing as an ornamental in temperate lands, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "fruits and leaves are poisonous; the fruits are dangerously confused with those of Chinese star anise, Illicium verum, which is used in cooking",
+    "light": "full sun or partial shade",
+    "winter": "in temperate regions, cuttings and seedlings spend the first winter under glass; once planted out, some protection for several more",
+    "mix": "lime-free, humus-rich, well drained but moisture retentive",
+    "sowing": "layering, or seed (advice differs), as the growing season begins; cuttings, preferably green wood, at its end, misted or in a closed case",
+    "wrong": "in some parts of southern Japan, a weevil damages plantations",
+    "tips": "seedlings into individual pots when large enough to handle; in temperate regions, planted out in early summer the following year"
+  }
+}

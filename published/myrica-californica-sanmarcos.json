@@ -1,0 +1,23 @@
+{
+  "id": "myrica-californica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1070",
+  "licence": null,
+  "rank": "species",
+  "about": "Myrica californica",
+  "on": [
+    "myrica-californica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to part shade",
+    "water": "drought tolerant on the coast, but looks better with occasional to regular irrigation; quick-draining soil",
+    "temperature": "tolerates below 15 degrees F",
+    "wrong": "when drought-stressed, sometimes thrips (coast) or mites (inland); more irrigation can help"
+  }
+}

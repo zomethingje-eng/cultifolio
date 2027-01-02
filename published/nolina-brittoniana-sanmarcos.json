@@ -1,0 +1,23 @@
+{
+  "id": "nolina-brittoniana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4309",
+  "licence": null,
+  "rank": "species",
+  "about": "Nolina brittoniana",
+  "on": [
+    "nolina-brittoniana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "sparing; very well-drained soil",
+    "temperature": "hardy to around 20 degrees F",
+    "tips": "suits a dry meadow"
+  }
+}

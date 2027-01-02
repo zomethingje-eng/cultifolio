@@ -1,0 +1,27 @@
+{
+  "id": "arenga-pinnata-prosea",
+  "author": "W.T.M. Smits",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3218",
+  "licence": null,
+  "note": "Volume 9, Plants yielding non-seed carbohydrates.",
+  "rank": "species",
+  "about": "Arenga pinnata",
+  "on": [
+    "arenga-pinnata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the green peel of the unripe fruit is poisonous, and causes serious skin reactions on contact",
+    "light": "best with maximum light; shade may be advisable for young palms",
+    "water": "best with an abundant supply",
+    "temperature": "best in warm conditions; can grow from sea-level up to 1400 m",
+    "mix": "best very fertile; can grow on heavy loam to loamy sand, if not regularly inundated",
+    "flowering": "at 5-7 years at sea-level, 12-15 at 900 m; untapped, the palm dies about 2 years later",
+    "sowing": "seed, scarified, soaked 24 hours, then in coarse sand kept moist",
+    "tips": "6 x 7 m apart for a closed stand, under fair conditions"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "datura-stramonium-prota",
+  "author": "F.S. Mairura & M.P. Setshogo",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Datura+stramonium+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Datura stramonium",
+  "on": [
+    "datura-stramonium"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "hospital admissions and fatalities from its narcotic leaves, seeds and roots, most often of adolescents, not uncommon; seeds in grain have caused poisoning",
+    "temperature": "frost sensitive",
+    "mix": "tolerates various soil types, but prefers clayey or loamy soils",
+    "sowing": "seed, soaked overnight; germination starts after about 2 weeks, and is complete after one month",
+    "wrong": "in the United States and Australia, considered a serious weed in crops; a naturalized weed in many African countries",
+    "tips": "normally 70-100 cm apart"
+  }
+}

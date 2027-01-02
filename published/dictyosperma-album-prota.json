@@ -1,0 +1,21 @@
+{
+  "id": "dictyosperma-album-prota",
+  "author": "W.J. van der Burg",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Dictyosperma+album+(Bory)+Scheff.",
+  "licence": null,
+  "rank": "species",
+  "about": "Dictyosperma album",
+  "on": [
+    "dictyosperma-album"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "light shade or full sun recommended",
+    "mix": "well-drained soils recommended",
+    "tips": "tolerates salt and wind; a medium fast grower"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "jasminum-tortuosum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=887",
+  "licence": null,
+  "rank": "species",
+  "about": "Jasminum tortuosum",
+  "on": [
+    "jasminum-tortuosum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in sun",
+    "water": "regular",
+    "temperature": "hardy to about 25 degrees F",
+    "tips": "outdoors in near frost-free southern California; can also be grown indoors"
+  }
+}

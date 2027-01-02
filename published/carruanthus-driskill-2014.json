@@ -1,0 +1,23 @@
+{
+  "id": "carruanthus-driskill-2014",
+  "author": "Eric Driskill",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2014,
+  "url": "https://hscactus.org/resources/plants-of-the-month/carruanthus-2014/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Carruanthus",
+  "on": [
+    "carruanthus-peersii",
+    "carruanthus-ringens"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "in habitat, C. peersii prefers some shade, in crevices; C. ringens grows in full sun",
+    "mix": "both species prefer a porous potting mix",
+    "sowing": "easily, by cuttings or seed"
+  }
+}

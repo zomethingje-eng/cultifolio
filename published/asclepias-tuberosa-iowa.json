@@ -1,0 +1,24 @@
+{
+  "id": "asclepias-tuberosa-iowa",
+  "author": "Aaron Steil and Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-milkweed",
+  "licence": null,
+  "rank": "species",
+  "about": "Asclepias tuberosa",
+  "on": [
+    "asclepias-tuberosa"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "Excellent heat and drought tolerance",
+    "mix": "Well-drained; performs well in dry, poor, infertile soils",
+    "sowing": "Seed outdoors in fall, under about 1/4 inch of soil; may take 2 to 3 years to flower",
+    "tips": "Plant potted ones in spring after the danger of frost; established plants are difficult to transplant"
+  }
+}

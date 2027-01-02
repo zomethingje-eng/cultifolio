@@ -1,0 +1,23 @@
+{
+  "id": "sedum-dendroideum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4345",
+  "licence": null,
+  "rank": "species",
+  "about": "Sedum dendroideum",
+  "on": [
+    "sedum-dendroideum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to part shade",
+    "water": "infrequent to none in coastal gardens",
+    "temperature": "hardy to the mid 20s degrees F; USDA zone 9 and above",
+    "mix": "well-draining"
+  }
+}

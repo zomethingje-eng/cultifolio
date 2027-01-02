@@ -1,0 +1,28 @@
+{
+  "id": "orostachys-williams-2019",
+  "author": "Bob Williams",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2019,
+  "url": "https://hscactus.org/resources/plants-of-the-month/orostachys-2019/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "genus",
+  "about": "Orostachys",
+  "on": [
+    "orostachys-malacophylla",
+    "orostachys-boehmeri",
+    "orostachys-japonica"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "a bright, sunny location",
+    "water": "very sparingly, dry to the touch between; in the morning, and not on the rosettes",
+    "temperature": "very cold-hardy, can survive minus 30 degrees F",
+    "mix": "well-draining; can survive in fairly poor soil",
+    "wrong": "root rot from overwatering, the most common problem: replace wet soil immediately; root mealybugs slow or stop growth",
+    "tips": "dead leaves removed, as they invite rot and insects; a rosette dies shortly after flowering"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "dalbergia-sissoo-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Dalbergia+sissoo+Roxb.+ex+DC.",
+  "licence": null,
+  "rank": "species",
+  "about": "Dalbergia sissoo",
+  "on": [
+    "dalbergia-sissoo"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "reported: fresh leaves may cause digestive disorders in livestock in the dry season",
+    "light": "a strong light demander",
+    "water": "more than 1000 mm of rain a year for optimal growth; older trees can withstand up to 9 dry months",
+    "temperature": "tolerates minimum temperatures of -4 degrees C",
+    "mix": "prefers porous, light-textured, acidic to neutral soils; growth retarded on badly drained or stony soils",
+    "sowing": "seed, soaked 12-24 hours to speed germination; or stumps, root suckers, cuttings",
+    "wrong": "very invasive, can become a serious weed, as in Australia; not fire-resistant",
+    "tips": "regular weeding for several years; young trees pruned for clear boles"
+  }
+}

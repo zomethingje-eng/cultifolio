@@ -1,0 +1,31 @@
+{
+  "id": "epithelantha-krupnik-2018",
+  "author": "Jolie Krupnik",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2018,
+  "url": "https://hscactus.org/resources/plants-of-the-month/epithelantha-2018/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "genus",
+  "about": "Epithelantha",
+  "on": [
+    "epithelantha-micromeris",
+    "epithelantha-bokei",
+    "epithelantha-ilariae",
+    "epithelantha-greggii",
+    "epithelantha-spinosior",
+    "epithelantha-pachyrhiza",
+    "epithelantha-cryptica"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun, to prevent elongation",
+    "water": "sparingly: prone to root rot with too much",
+    "mix": "a well-draining soil",
+    "feeding": "sparingly",
+    "sowing": "E. micromeris is self-fertile; all others must be cross-pollinated for seed"
+  }
+}

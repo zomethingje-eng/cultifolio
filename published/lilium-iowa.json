@@ -1,0 +1,29 @@
+{
+  "id": "lilium-iowa",
+  "author": "Aaron Steil and Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-lilies-iowa",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "genus",
+  "about": "Lilium",
+  "on": [
+    "lilium-lancifolium",
+    "lilium-longiflorum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Almost all lilies are considered toxic to cats, especially the Easter lily (L. longiflorum)",
+    "light": "Nearly all: full sun, at least six hours direct; Martagon lilies prefer partial shade",
+    "water": "About one inch a week; roots cool and consistently moist, not saturated",
+    "winter": "Fall-planted bulbs: several inches of straw or pine needles the first winter",
+    "mix": "Well-drained, pH 6.0-7.0, high in organic matter",
+    "feeding": "In spring as foliage emerges; stop about six weeks after blooming",
+    "wrong": "Bulbs may rot in wet soil; lily leaf beetles can severely damage plants: remove by hand",
+    "tips": "Plant typically 6-8 inches deep, early fall or early spring; remove spent blooms"
+  }
+}

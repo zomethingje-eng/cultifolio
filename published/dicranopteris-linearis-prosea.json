@@ -1,0 +1,25 @@
+{
+  "id": "dicranopteris-linearis-prosea",
+  "author": "Titien Ngatinem Praptosuwiryo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3176",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Dicranopteris linearis",
+  "on": [
+    "dicranopteris-linearis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "an infusion of its leaves is apparently harmful in high doses",
+    "light": "plant in full sun",
+    "temperature": "prefers warm conditions; survives in cooler climates, but is sensitive to frost",
+    "mix": "poor soil; easily killed in fertile soils with excessive minerals",
+    "sowing": "easy from pieces of rhizome, in poor soil and full sun; quite difficult from spores",
+    "wrong": "spreads rapidly, a noxious weed in plantations; forms tangled thickets, extremely difficult to cut through"
+  }
+}

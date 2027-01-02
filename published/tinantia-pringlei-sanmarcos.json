@@ -1,0 +1,23 @@
+{
+  "id": "tinantia-pringlei-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4908",
+  "licence": null,
+  "rank": "species",
+  "about": "Tinantia pringlei",
+  "on": [
+    "tinantia-pringlei"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Part sun; tolerates full sun in coastal gardens",
+    "water": "regular; well-drained soil",
+    "temperature": "hardy to at least 0 degrees F; evergreen in coastal California, cut to the ground by first frost in colder places",
+    "tips": "often self-seeds if irrigated; easily removed"
+  }
+}

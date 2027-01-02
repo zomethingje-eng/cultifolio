@@ -1,0 +1,23 @@
+{
+  "id": "pelargonium-tomentosum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1867",
+  "licence": null,
+  "rank": "species",
+  "about": "Pelargonium tomentosum",
+  "on": [
+    "pelargonium-tomentosum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Light shade to coastal full sun",
+    "water": "occasional to regular; moderately well-drained soil",
+    "temperature": "at the nursery, recovered easily from short spells of 28 degrees F",
+    "tips": "a wide-spreading groundcover in light shade"
+  }
+}

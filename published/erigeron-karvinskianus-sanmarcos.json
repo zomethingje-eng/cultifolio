@@ -1,0 +1,24 @@
+{
+  "id": "erigeron-karvinskianus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=567",
+  "licence": null,
+  "rank": "species",
+  "about": "Erigeron karvinskianus",
+  "on": [
+    "erigeron-karvinskianus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Sun to light shade, in a cool spot",
+    "water": "will take drought and poor soil",
+    "temperature": "hardy to about 15 to 20 degrees F",
+    "wrong": "can be invasive with moderate water; shuts down in interior summer heat, until cool fall weather"
+  }
+}

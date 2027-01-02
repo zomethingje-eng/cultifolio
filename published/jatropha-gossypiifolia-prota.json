@@ -1,0 +1,25 @@
+{
+  "id": "jatropha-gossypiifolia-prota",
+  "author": "V. Kawanga",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Jatropha+gossypiifolia+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Jatropha gossypiifolia",
+  "on": [
+    "jatropha-gossypiifolia"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "seeds and seed oil are a drastic purgative and emetic, leaves and bark purgative; the oil may cause an irritative skin rash",
+    "water": "needs 400-1200 mm of rain a year",
+    "mix": "grows on well-drained sand, sandy loams and stony soils",
+    "flowering": "generally starts 2 years after sowing; can continue all year if soil moisture remains high",
+    "sowing": "seed, rhizome or stem cuttings",
+    "wrong": "can become weedy, an opportunistic invader of disturbed sites, as in Mauritius; a noxious weed in northern Australia"
+  }
+}

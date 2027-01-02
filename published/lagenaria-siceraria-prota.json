@@ -1,0 +1,26 @@
+{
+  "id": "lagenaria-siceraria-prota",
+  "author": "Y. Morimoto & B. Mvere",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Lagenaria+siceraria+(Molina)+Standl.",
+  "licence": null,
+  "rank": "species",
+  "about": "Lagenaria siceraria",
+  "on": [
+    "lagenaria-siceraria"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "bitter fruits contain the poisonous cucurbitacin B; some types are bitter even when young, and are not eaten",
+    "water": "600-1500 mm of rain, well distributed; irrigation in the dry season, for continuous growth",
+    "temperature": "below 10 degrees C, flowering is reduced; does not tolerate frost",
+    "mix": "prefers well-aerated, fertile soils, pH 6-7",
+    "feeding": "ample manure at planting",
+    "sowing": "seed, often dormant, best at 20-25 degrees C; 2-3 to a hole, 1 m x 2 m apart",
+    "wrong": "anthracnose in wet months, powdery mildew in the dry season; root-knot nematodes",
+    "tips": "often on mounds in the wet season, in depressions in the dry; weed by hand round the base"
+  }
+}

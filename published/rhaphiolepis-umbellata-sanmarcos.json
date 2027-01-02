@@ -1,0 +1,23 @@
+{
+  "id": "rhaphiolepis-umbellata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1353",
+  "licence": null,
+  "rank": "species",
+  "about": "Rhaphiolepis umbellata",
+  "on": [
+    "rhaphiolepis-umbellata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "occasional to very little in coastal gardens",
+    "temperature": "hardy to 15 to 20 degrees F",
+    "tips": "tolerates near beachside conditions; recommended as a hedge by the designer Philip Chandler"
+  }
+}

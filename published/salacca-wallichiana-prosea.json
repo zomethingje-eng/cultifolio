@@ -1,0 +1,26 @@
+{
+  "id": "salacca-wallichiana-prosea",
+  "author": "Pairoj Polprasid",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1542",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Salacca wallichiana",
+  "on": [
+    "salacca-wallichiana"
+  ],
+  "for": "growing for fruit, much of it as done in Thailand, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "commonly under shade; commercially, can do without if irrigated",
+    "water": "stands drought very well, but needs dry-season irrigation for a good yield",
+    "temperature": "requires 22-32 degrees C; flowers less when cooler",
+    "mix": "sandy loam to heavy clay; grows better on low wetland than most fruit trees",
+    "sowing": "recommended: stem sections 1-2 m long, buried, mulched, kept moist; fresh seed is easy",
+    "wrong": "rodents cause serious fruit loss; rainy-season flower clusters tend to rot",
+    "tips": "keep one or two stems a clump; 6-7% male palms suffice for pollination"
+  }
+}

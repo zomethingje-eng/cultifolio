@@ -1,0 +1,22 @@
+{
+  "id": "chrysalidocarpus-lutescens-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/59390/chrysalidocarpus-lutescens/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Chrysalidocarpus lutescens",
+  "on": [
+    "chrysalidocarpus-lutescens"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "under glass, bright indirect light",
+    "water": "freely when in growth, sparingly in winter",
+    "feeding": "in the growing season, balanced liquid fertiliser two or three times"
+  }
+}

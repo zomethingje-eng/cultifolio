@@ -1,0 +1,23 @@
+{
+  "id": "eomecon-chionantha-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2606",
+  "licence": null,
+  "rank": "species",
+  "about": "Eomecon chionantha",
+  "on": [
+    "eomecon-chionantha"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Morning sun or light shade",
+    "water": "likes moist, well-drained soil",
+    "temperature": "cold hardy to 15 degrees F",
+    "wrong": "spreads quickly by rhizomes; occasionally seeds out"
+  }
+}

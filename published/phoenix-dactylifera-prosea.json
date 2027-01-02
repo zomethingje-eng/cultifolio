@@ -1,0 +1,24 @@
+{
+  "id": "phoenix-dactylifera-prosea",
+  "author": "P.C.M. Jansen, J. Jukema, L.P.A. Oyen & T.G. van Lingen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1748",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Phoenix dactylifera",
+  "on": [
+    "phoenix-dactylifera"
+  ],
+  "for": "growing in arid and dry semi-arid parts of the tropics and subtropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "for the best crop, ample sunshine",
+    "water": "for the best crop, low rainfall and low humidity, but an adequate supply of water",
+    "temperature": "for the best crop, over 30 degrees C while the fruit ripens; tolerates extremes from -15 to 52 degrees C",
+    "sowing": "suckers",
+    "wrong": "rarely produces well in the tropics"
+  }
+}

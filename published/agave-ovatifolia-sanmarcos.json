@@ -1,0 +1,24 @@
+{
+  "id": "agave-ovatifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2886",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave ovatifolia",
+  "on": [
+    "agave-ovatifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "little to no supplemental irrigation",
+    "temperature": "proven hardy to at least 4 to 5 degrees F",
+    "mix": "well-drained"
+  }
+}

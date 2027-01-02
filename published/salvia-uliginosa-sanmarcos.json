@@ -1,0 +1,23 @@
+{
+  "id": "salvia-uliginosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1463",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia uliginosa",
+  "on": [
+    "salvia-uliginosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "pond edge, moist soil or dry garden, where it stays shorter and spreads slower",
+    "temperature": "hardy to at least 15 degrees F",
+    "tips": "cut to the ground in winter; divide clumps, or cut around them, to control spread"
+  }
+}

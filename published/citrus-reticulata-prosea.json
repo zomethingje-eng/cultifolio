@@ -1,0 +1,25 @@
+{
+  "id": "citrus-reticulata-prosea",
+  "author": "Sumeru Ashari",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1494",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Citrus reticulata",
+  "on": [
+    "citrus-reticulata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "drought-resistant, able to survive long dry periods; in Thailand's raised orchards, watered regularly in the dry season",
+    "temperature": "most fruit best in relatively cool highlands, 600-1300 m; some cultivars do well in lowlands",
+    "flowering": "most need a pronounced dry season to flower well",
+    "sowing": "commonly budding in South-East Asia; air layering where the water table is high",
+    "wrong": "hit particularly hard by the greening-virus complex; root rot",
+    "tips": "often 5 x 6 or 6 x 6 m apart in Indonesia and the Philippines; branches staked under heavy crops in Thailand"
+  }
+}

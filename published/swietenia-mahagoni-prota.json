@@ -1,0 +1,25 @@
+{
+  "id": "swietenia-mahagoni-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Swietenia+mahagoni+(L.)+Jacq.",
+  "licence": null,
+  "rank": "species",
+  "about": "Swietenia mahagoni",
+  "on": [
+    "swietenia-mahagoni"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "seed bed shaded, seedlings after 3-4 weeks best with only lateral shading; intolerant of deep shade",
+    "water": "optimum yearly rainfall 1000-1500(-2500) mm, with 0-4 dry months",
+    "temperature": "yearly averages of 15-32 degrees C, 11-12 in the coldest month",
+    "mix": "largely unspecific; best on well-drained, rich but sandy soils",
+    "sowing": "seed, 2-4 cm deep, in a well-manured bed; cuttings, relatively easy from 3-year-old plants",
+    "wrong": "shoot-boring moths, the major limitation to plantations, in tropical Africa too; termites",
+    "tips": "early pruning, for a proper bole; plantations often mixed with fast-growing species, against pests"
+  }
+}

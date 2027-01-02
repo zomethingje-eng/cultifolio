@@ -1,0 +1,27 @@
+{
+  "id": "cosmos-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/cosmos/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Cosmos",
+  "on": [
+    "cosmos-bipinnatus",
+    "cosmos-sulphureus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers full sun",
+    "temperature": "C. sulphureus can handle the heat better than C. bipinnatus",
+    "mix": "tolerates a range of soils, acidic or alkaline, of various textures and moisture levels",
+    "feeding": "do not fertilize, as this can prevent flowers",
+    "sowing": "after danger of frost, 1/8 inch deep, kept moist until they sprout; germinates best in soil at 70-75 degrees [F]",
+    "wrong": "can be floppy; taller plants may need support or staking",
+    "tips": "early pinching can create branching; let dried seeds drop, for a denser stand and longer bloom"
+  }
+}

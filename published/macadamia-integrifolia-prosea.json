@@ -1,0 +1,26 @@
+{
+  "id": "macadamia-integrifolia-prosea",
+  "author": "R.A. Stephenson & C.W. Winks",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1516",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Macadamia integrifolia",
+  "on": [
+    "macadamia-integrifolia"
+  ],
+  "for": "growing in the subtropics and seasonal highlands of the tropics, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "at least about 1000 mm of rain a year, well distributed",
+    "temperature": "optimum 25 degrees C in the growing season; mature trees can withstand mild frost, only briefly",
+    "mix": "deep, well drained, good organic matter, pH 5.0-6.0; not heavy clay or calcareous soil",
+    "flowering": "grafted trees bear after 3 years, seedlings after 7 or more",
+    "sowing": "grafted on seedlings 9-12 months old",
+    "wrong": "brittle wood, susceptible to wind damage, so windbreaks first",
+    "tips": "prune to a strong central leader, against later breakages; pollinator trees and bees for good fruit set"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "fragaria-ananassa-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/how-grow-strawberries-containers",
+  "licence": null,
+  "crop": "strawberries in containers",
+  "rank": "species",
+  "about": "Fragaria × ananassa",
+  "on": [
+    "fragaria-ananassa"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least 6 hours direct a day",
+    "water": "When the soil surface is dry; could be daily, sometimes twice in summer heat",
+    "winter": "Best treated as annuals; rarely overwintered successfully",
+    "mix": "All-purpose potting soil; container at least 12 inches across and 8 deep",
+    "feeding": "Water-soluble, all-purpose, 2 to 3 times in the growing season",
+    "wrong": "Hanging baskets dry out quickly and can get very warm",
+    "tips": "Day neutral or everbearing types, crown even with the soil, about 8 inches apart; remove first blooms and most runners"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "muenchhusia-coccinea-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/hibiscus/",
+  "licence": null,
+  "covers": "scarlet rosemallow, one of three hibiscus on the page",
+  "rank": "species",
+  "about": "Hibiscus coccineus",
+  "on": [
+    "muenchhusia-coccinea"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "requires full sun or partial shade",
+    "water": "can be used around ponds or streams; also tolerant of somewhat drier soils",
+    "winter": "may go dormant",
+    "sowing": "can be propagated by seed or division",
+    "wrong": "check hibiscus regularly for aphids, whiteflies and mealybugs"
+  }
+}

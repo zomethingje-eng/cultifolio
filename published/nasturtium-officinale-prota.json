@@ -1,0 +1,26 @@
+{
+  "id": "nasturtium-officinale-prota",
+  "author": "R.R. Schippers",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Nasturtium+officinale+R.Br.",
+  "licence": null,
+  "rank": "species",
+  "about": "Nasturtium officinale",
+  "on": [
+    "nasturtium-officinale"
+  ],
+  "for": "growing in tropical Africa, in running or shallow water, and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "water": "running, for vigorous growth, but not too strong; prefers pH 6.5-7.5",
+    "temperature": "cool, wet conditions, water not above 26 degrees C; can withstand light frost (-2)",
+    "mix": "sandy or gravelly soils",
+    "feeding": "needs plenty of phosphate and nitrate; apply if low",
+    "sowing": "cuttings 10-20 cm long, 20 cm apart in mud, frequently irrigated or in running water",
+    "wrong": "not recommended in uncontrolled water, as it can harbour snails with fluke and bilharzia parasites; from polluted water, can hold heavy metals",
+    "tips": "can last several years; diseases and weeds may mean replanting"
+  }
+}

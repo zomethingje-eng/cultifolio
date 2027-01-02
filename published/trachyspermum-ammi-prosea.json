@@ -1,0 +1,26 @@
+{
+  "id": "trachyspermum-ammi-prosea",
+  "author": "G.H. Schmelzer",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1347",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Trachyspermum ammi",
+  "on": [
+    "trachyspermum-ammi"
+  ],
+  "for": "growing in India, Ethiopia and, on a small scale, South-East Asia, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "gentle rain and cool, cloudy weather matter after sowing; irrigate if rain is insufficient",
+    "temperature": "in South-East Asia, hills up to 750 m; Central Europe's climate is not considered suitable",
+    "mix": "prefers loam, not too heavy; can be grown on all types, though wet-rice soils are considered unsuitable",
+    "feeding": "responds well to manure",
+    "sowing": "seed, thinly covered with soil; good seed is difficult to obtain",
+    "wrong": "leaf spots and root rot may occur",
+    "tips": "in India, 30 cm apart in rows 45 cm apart; in South-East Asia, also grown in pots"
+  }
+}

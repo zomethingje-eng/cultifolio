@@ -1,0 +1,22 @@
+{
+  "id": "encephalartos-lehmannii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1689",
+  "licence": null,
+  "rank": "species",
+  "about": "Encephalartos lehmannii",
+  "on": [
+    "encephalartos-lehmannii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "low needs, well-draining soil; among the most drought tolerant Encephalartos the nursery grew",
+    "temperature": "listed at 30 to 32 degrees F, but a large plant in the nursery's garden took 25 undamaged"
+  }
+}

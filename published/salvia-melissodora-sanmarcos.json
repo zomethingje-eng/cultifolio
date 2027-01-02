@@ -1,0 +1,22 @@
+{
+  "id": "salvia-melissodora-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2104",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia melissodora",
+  "on": [
+    "salvia-melissodora"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "fairly regular; quick-draining soil",
+    "temperature": "hardy to 20 to 25 degrees F; established plants can possibly tolerate colder temperatures if protected"
+  }
+}

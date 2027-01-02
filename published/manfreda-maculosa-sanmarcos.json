@@ -1,0 +1,23 @@
+{
+  "id": "manfreda-maculosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3134",
+  "licence": null,
+  "rank": "species",
+  "about": "Manfreda maculosa",
+  "on": [
+    "manfreda-maculosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade; looks best in full sun",
+    "water": "regular to little or none; looks best if allowed to dry out between waterings",
+    "temperature": "hardy to 0 degrees F",
+    "mix": "well-drained soil; deep containers, for its extensive roots"
+  }
+}

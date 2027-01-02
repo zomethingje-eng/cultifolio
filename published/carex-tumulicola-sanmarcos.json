@@ -1,0 +1,23 @@
+{
+  "id": "carex-tumulicola-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3906",
+  "licence": null,
+  "covers": "the true species, not Carex divulsa, 'Berkeley Sedge', for many years sold under this name",
+  "rank": "species",
+  "about": "Carex tumulicola",
+  "on": [
+    "carex-tumulicola"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun, or bright shade to part sun",
+    "water": "responds to water, but can tolerate dry periods",
+    "tips": "mix with other grasses for a natural-looking groundcover or meadow; useful for soil stabilization"
+  }
+}

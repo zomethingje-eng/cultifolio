@@ -1,0 +1,29 @@
+{
+  "id": "schlumbergera-iowa",
+  "author": "Richard Jauron and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-holiday-cacti",
+  "licence": null,
+  "covers": "Christmas, Thanksgiving and Easter cacti",
+  "rank": "genus",
+  "about": "Schlumbergera",
+  "on": [
+    "schlumbergera-truncata",
+    "schlumbergera-russelliana",
+    "rhipsalidopsis-gaertneri"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Bright, indirect",
+    "water": "Evenly moist while budding and flowering; otherwise dry completely between waterings",
+    "temperature": "60 to 70 degrees F indoors",
+    "mix": "Well-drained potting soil, no special cactus mix required; best slightly pot-bound",
+    "flowering": "In fall, most need 14-16 hours of unbroken darkness, not above 70 degrees F; Easter cactus (S. gaertneri) also 4-6 weeks at 47-55",
+    "sowing": "2 to 5 stem segments, callused overnight, 1 inch deep in moist perlite or coarse sand",
+    "wrong": "Moving plants in bud can drop buds; overwatering leads to limp growth and root rot"
+  }
+}

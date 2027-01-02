@@ -1,0 +1,23 @@
+{
+  "id": "abutilon-palmeri-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3968",
+  "licence": null,
+  "rank": "species",
+  "about": "Abutilon palmeri",
+  "on": [
+    "abutilon-palmeri"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, or light shade in hot inland deserts",
+    "water": "occasional to very little; avoid overwatering, particularly in heavy soils",
+    "temperature": "can survive short periods around 25 degrees F",
+    "tips": "in normal years, prune regularly after flowering; may need rabbit protection when young"
+  }
+}

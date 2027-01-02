@@ -1,0 +1,26 @@
+{
+  "id": "vigna-vexillata-prosea",
+  "author": "K.C. Wong",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3054",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Vigna vexillata",
+  "on": [
+    "vigna-vexillata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "thrives in the rainy season; can withstand at least 6 months of waterlogging",
+    "temperature": "susceptible to frost",
+    "mix": "able to thrive on poor soils",
+    "flowering": "3-4 months after planting",
+    "sowing": "usually seed, which must be scarified, or stem cuttings; suitable rhizobium, and phosphate mixed in before sowing, improve establishment",
+    "wrong": "susceptible to fire, though among the first to sprout after it; also grows as a weed of cultivation",
+    "tips": "for its tubers, can be planted and treated much like Irish potatoes"
+  }
+}

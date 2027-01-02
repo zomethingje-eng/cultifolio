@@ -1,0 +1,23 @@
+{
+  "id": "nuxia-floribunda-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4472",
+  "licence": null,
+  "rank": "species",
+  "about": "Nuxia floribunda",
+  "on": [
+    "nuxia-floribunda"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part day sun",
+    "water": "regular to occasional; tolerates dry conditions",
+    "temperature": "fairly tender; can tolerate mid 20s degrees F for short durations, so best on the coast or in mild areas",
+    "tips": "roots do not lift pavements"
+  }
+}

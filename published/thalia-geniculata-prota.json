@@ -1,0 +1,22 @@
+{
+  "id": "thalia-geniculata-prota",
+  "author": "N.S. Alvarez Cruz",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Thalia+geniculata+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Thalia geniculata",
+  "on": [
+    "thalia-geniculata"
+  ],
+  "for": "growing in tropical Africa, in moist soil or shallow water and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "can be grown in moist soil, or in water to 25 cm deep; does not tolerate salt water",
+    "temperature": "does not tolerate frost",
+    "sowing": "rhizome division or seed",
+    "wrong": "occurs as a weed, particularly in rice cultivation"
+  }
+}

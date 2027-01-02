@@ -1,0 +1,26 @@
+{
+  "id": "synsepalum-dulcificum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/miracle-fruit/",
+  "licence": null,
+  "rank": "species",
+  "about": "Synsepalum dulcificum",
+  "on": [
+    "synsepalum-dulcificum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun to partial shade",
+    "water": "extra irrigation helps in dry periods; rainwater can increase acidity",
+    "temperature": "not frost tolerant; in a container, can be brought inside before a freeze",
+    "mix": "pH around five ideal, best in a container, pine-based mix works well; in South Florida, can be in the ground if not alkaline",
+    "feeding": "fruit fertilizer, regularly through the warm parts of the year",
+    "wrong": "mealy bugs and mites could appear",
+    "tips": "look for fruit from three years old; annual pruning encourages maximum fruiting"
+  }
+}

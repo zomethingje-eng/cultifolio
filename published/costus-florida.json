@@ -1,0 +1,28 @@
+{
+  "id": "costus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/spiral-gingers/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Costus",
+  "on": [
+    "costus-comosus",
+    "costus-woodsonii",
+    "hellenia-speciosa"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "part sun, filtered sun or shade; C. comosus var. bakeri full sun to part shade",
+    "water": "best in moist soil, although quite drought tolerant",
+    "winter": "cold winters in North and Central Florida bring dormancy; plants return with warm weather",
+    "temperature": "C. comosus var. bakeri: zones 9 to 11; Cheilocostus speciosus is root-hardy throughout Florida",
+    "mix": "rich, moist soil",
+    "sowing": "8-inch stem pieces laid flat on the soil, in the warm months",
+    "wrong": "Cheilocostus speciosus can burn in day-long South Florida sun, especially as soil dries"
+  }
+}

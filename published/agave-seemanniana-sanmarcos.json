@@ -1,0 +1,23 @@
+{
+  "id": "agave-seemanniana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3122",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave seemanniana",
+  "on": [
+    "agave-seemanniana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun to light shade",
+    "water": "occasional to regular",
+    "temperature": "hardy to 20-25 degrees F, though likely depends on where the plant was collected"
+  }
+}

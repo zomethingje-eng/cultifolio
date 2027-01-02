@@ -1,0 +1,23 @@
+{
+  "id": "acacia-aphylla-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4657",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia aphylla",
+  "on": [
+    "acacia-aphylla"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun",
+    "water": "infrequent to none once established; well-drained soil",
+    "wrong": "spiny: stems are sharp tipped, though not terribly dangerous",
+    "tips": "prune hard after flowering if it outgrows its place or loses color; excellent in a container"
+  }
+}

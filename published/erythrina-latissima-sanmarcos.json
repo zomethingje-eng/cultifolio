@@ -1,0 +1,23 @@
+{
+  "id": "erythrina-latissima-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4836",
+  "licence": null,
+  "rank": "species",
+  "about": "Erythrina latissima",
+  "on": [
+    "erythrina-latissima"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional",
+    "temperature": "hardy to mild frosts, and 28 to 30 degrees F for short spells; for near frost-free gardens",
+    "wrong": "thorny branchlets; small thorns along the leaf veins"
+  }
+}

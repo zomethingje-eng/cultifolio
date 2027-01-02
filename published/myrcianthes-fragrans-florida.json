@@ -1,0 +1,26 @@
+{
+  "id": "myrcianthes-fragrans-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/simpsons-stopper/",
+  "licence": null,
+  "rank": "species",
+  "about": "Myrcianthes fragrans",
+  "on": [
+    "myrcianthes-fragrans"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "full sun to partial shade; denser in full sun, for a hedge",
+    "water": "young shrubs: watch for drought stress in extended dry periods, first four years; once established, little to no irrigation",
+    "temperature": "zones 8b to 11; cold hardy to 25 degrees F, maybe lower",
+    "mix": "tolerates salt, alkaline conditions and poor drainage",
+    "wrong": "a threatened species: buy from a reputable nursery, never from the wild; stressed plants occasionally get guava rust",
+    "tips": "for a hedge, 3 to 5 feet apart; too frequent pruning may reduce flowering and fruiting"
+  }
+}

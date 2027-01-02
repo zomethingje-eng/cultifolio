@@ -1,0 +1,26 @@
+{
+  "id": "century-plant-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/century-plant/",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave americana",
+  "on": [
+    "agave-americana"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "at least 6 hours of direct sun",
+    "water": "highly drought-tolerant",
+    "temperature": "grows well in zones 9-11",
+    "mix": "well-drained, particularly in North Florida, against root rot; moderately salt-tolerant",
+    "sowing": "pups at the base, removed and transplanted after the parent plant has died",
+    "wrong": "sharp spines: plant at least 6 feet from where people and pets walk or play",
+    "tips": "up to 12 feet across; for containers or smaller yards, the spineless A. attenuata is a better choice"
+  }
+}

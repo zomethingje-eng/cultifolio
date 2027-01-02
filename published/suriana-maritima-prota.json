@@ -1,0 +1,23 @@
+{
+  "id": "suriana-maritima-prota",
+  "author": "C.H. Bosch",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Suriana+maritima+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Suriana maritima",
+  "on": [
+    "suriana-maritima"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "once established, no irrigation needed, even on well-drained sandy soils",
+    "temperature": "highly tolerant of beach conditions: high surface heat, drought and wind",
+    "mix": "tolerant of moderately saline soil",
+    "sowing": "seed",
+    "tips": "for hedges, planted about 1.5 m apart; responds well to trimming"
+  }
+}

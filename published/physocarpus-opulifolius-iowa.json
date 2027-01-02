@@ -1,0 +1,26 @@
+{
+  "id": "physocarpus-opulifolius-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-ninebark",
+  "licence": null,
+  "rank": "species",
+  "about": "Physocarpus opulifolius",
+  "on": [
+    "physocarpus-opulifolius"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to partial shade; full sun for compact growth and stronger leaf color",
+    "water": "Once established, typically only in long droughts; consistent moisture is best",
+    "winter": "Hardy to USDA zone 2",
+    "mix": "Wide range, clay and sandy included, if drainage is adequate",
+    "sowing": "Softwood cuttings in early summer; fresh seed best sown outdoors in fall",
+    "wrong": "Powdery mildew can be a problem, especially with limited light or air circulation",
+    "tips": "Overgrown: cut to 6 to 12 inches in late winter or early spring, with fewer flowers for one season"
+  }
+}

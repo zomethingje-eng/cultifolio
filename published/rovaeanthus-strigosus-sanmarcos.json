@@ -1,0 +1,23 @@
+{
+  "id": "rovaeanthus-strigosus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4273",
+  "licence": null,
+  "rank": "species",
+  "about": "Rovaeanthus strigosus",
+  "on": [
+    "rovaeanthus-strigosus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Part sun to light shade",
+    "water": "regular",
+    "temperature": "hardy only in frost-free gardens, tolerating short spells just below freezing; possibly root hardy with mulch to around 20 degrees F",
+    "mix": "rich, well-drained"
+  }
+}

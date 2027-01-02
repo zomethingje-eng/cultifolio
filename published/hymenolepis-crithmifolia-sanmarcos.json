@@ -1,0 +1,23 @@
+{
+  "id": "hymenolepis-crithmifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=203",
+  "licence": null,
+  "rank": "species",
+  "about": "Hymenolepis crithmifolia",
+  "on": [
+    "hymenolepis-crithmifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "only occasional to infrequent; well-draining soil",
+    "temperature": "hardy to 20-25 degrees F",
+    "tips": "best with a few close together, for mass display and to hide bare lower stems"
+  }
+}

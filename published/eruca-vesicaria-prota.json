@@ -1,0 +1,27 @@
+{
+  "id": "eruca-vesicaria-prota",
+  "author": "H.S. Ibn Oaf",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Eruca+vesicaria+(L.)+Cav.",
+  "licence": null,
+  "rank": "species",
+  "about": "Eruca vesicaria",
+  "on": [
+    "eruca-vesicaria"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "can cause burning reactions",
+    "light": "prefers full sun; shading results in more tender, milder leaves",
+    "water": "at first, regularly at intervals of 3-4 days; once established, little irrigation",
+    "temperature": "prefers a hot, dry climate; in the subtropics, sown in late winter or early spring",
+    "mix": "prefers sandy and sandy-loam soils; tolerates salt reasonably well",
+    "feeding": "organic manure, when preparing the land",
+    "sowing": "seed, in shallow furrows 15-22 cm apart, covered with 1-3 cm light soil",
+    "wrong": "an occasional weed in parts of Europe and Asia, North America, Australia, tropical and South Africa; very susceptible to clubroot"
+  }
+}

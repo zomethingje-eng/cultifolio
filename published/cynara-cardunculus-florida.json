@@ -1,0 +1,24 @@
+{
+  "id": "cynara-cardunculus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/cardoon/",
+  "licence": null,
+  "crop": "cardoon",
+  "rank": "species",
+  "about": "Cynara cardunculus",
+  "on": [
+    "cynara-cardunculus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "winter": "will need to be protected from freezes",
+    "mix": "rich, well-drained soil",
+    "tips": "in Florida, plant in fall or winter"
+  }
+}

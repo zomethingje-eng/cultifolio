@@ -1,0 +1,25 @@
+{
+  "id": "butea-monosperma-prosea",
+  "author": "K. Chayamarit",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1393",
+  "licence": null,
+  "note": "Volume 3, Dye and tannin-producing plants.",
+  "rank": "species",
+  "about": "Butea monosperma",
+  "on": [
+    "butea-monosperma"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "drought-resistant; can be planted on irrigated or rainfed land",
+    "temperature": "frost-hardy; seedlings thrive best in high temperature and humidity",
+    "mix": "rich loam, pH 6-7, for seedlings; trees survive saline and badly drained soils",
+    "flowering": "abundant at the beginning of the rainy season, while leafless",
+    "sowing": "complete pods, before the rainy season, in rows 3-6 m apart; or root suckers",
+    "wrong": "difficult to propagate and grow, as it is slow and does not produce many seeds"
+  }
+}

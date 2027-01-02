@@ -1,0 +1,23 @@
+{
+  "id": "stomatium-agninum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2757",
+  "licence": null,
+  "rank": "species",
+  "about": "Stomatium agninum",
+  "on": [
+    "stomatium-agninum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "only occasional; well-drained soil",
+    "temperature": "endured 20 degrees F in the open at another nursery, in Buellton, California",
+    "tips": "dense groundcover for a rock garden or among succulents; does not bloom much"
+  }
+}

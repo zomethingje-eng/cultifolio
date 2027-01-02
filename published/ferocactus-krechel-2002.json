@@ -1,0 +1,27 @@
+{
+  "id": "ferocactus-krechel-2002",
+  "author": "Don Krechel",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2002,
+  "url": "https://hscactus.org/resources/plants-of-the-month/ferocactus-2002/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Ferocactus",
+  "on": [
+    "ferocactus-hamatacanthus",
+    "thelocactus-setispinus"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun, for best spine development and color; known to scorch under glass if strong",
+    "water": "only moderately, in the growth period",
+    "winter": "a dry and very cool rest",
+    "temperature": "many species hardy to 20 degrees F; F. hamatacanthus: seven winters outside [St. Louis] in a cold frame, some damage",
+    "mix": "coarse: 50% drainage, 25% peat, 25% roughly sieved mature compost",
+    "feeding": "trace elements, as in cactus fertilizer, essential",
+    "tips": "the writer leaves them outside on fall nights down to 25 degrees F, to help them enter dormancy"
+  }
+}

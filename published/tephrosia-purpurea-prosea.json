@@ -1,0 +1,24 @@
+{
+  "id": "tephrosia-purpurea-prosea",
+  "author": "N.O. Aguilar",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3047",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Tephrosia purpurea",
+  "on": [
+    "tephrosia-purpurea"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "in Australia, reported to cause livestock poisoning, though fodder before flowering in India and South Africa; pounded leaves used as a fish poison",
+    "mix": "prefers dry, gravelly or rocky and sandy soils; tolerant of saline-sodic ones",
+    "sowing": "easily, from seed",
+    "wrong": "growth often not very luxuriant, so not generally recommended as green manure or temporary shade; may be useful on saline-sodic soils",
+    "tips": "sets ample seed, building up a large seedbank in the soil"
+  }
+}

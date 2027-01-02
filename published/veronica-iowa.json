@@ -1,0 +1,36 @@
+{
+  "id": "veronica-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-veronicas-or-speedwells",
+  "licence": null,
+  "rank": "genus",
+  "about": "Veronica",
+  "on": [
+    "veronica-spicata",
+    "veronica-longifolia",
+    "veronica-gentianoides",
+    "veronica-subsessilis",
+    "veronica-liwanensis",
+    "veronica-oltensis",
+    "veronica-pectinata",
+    "veronica-repens",
+    "veronica-prostrata",
+    "veronica-scutellata",
+    "veronica-americana"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun for most garden kinds",
+    "water": "Well after planting, for deep roots; many are drought tolerant once established",
+    "winter": "Most cultivars hardy to zone 4, and should survive a typical Iowa winter",
+    "mix": "Fertile, well-drained for most; V. scutellata and V. americana prefer boggy or wetland-like soils",
+    "flowering": "Deadhead frequently for more blooms",
+    "sowing": "Once established, can be divided every 3-5 years, as needed",
+    "tips": "Creeping kinds (V. liwanensis, V. oltensis, V. pectinata, V. repens) best in rock gardens, walls, terraces or between pavers"
+  }
+}

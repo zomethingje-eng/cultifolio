@@ -1,0 +1,24 @@
+{
+  "id": "garlic-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/garlic/",
+  "licence": null,
+  "crop": "garlic",
+  "rank": "species",
+  "about": "Allium sativum",
+  "on": [
+    "allium-sativum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "regularly",
+    "feeding": "regularly",
+    "sowing": "individual cloves, late fall through early winter",
+    "tips": "soft-necked varieties, like Artichoke or Creole, are well suited to Florida"
+  }
+}

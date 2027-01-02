@@ -1,0 +1,23 @@
+{
+  "id": "wollemia-nobilis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3212",
+  "licence": null,
+  "rank": "species",
+  "about": "Wollemia nobilis",
+  "on": [
+    "wollemia-nobilis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Light shade to full sun",
+    "water": "regular to occasional; allow soil to dry between",
+    "temperature": "trials indicate it can tolerate as low as 10.4 degrees F",
+    "mix": "in a container, good potting soil; in the garden, well-drained, preferably acidic"
+  }
+}

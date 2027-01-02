@@ -1,0 +1,23 @@
+{
+  "id": "bougainvillea-glabra-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/91850/bougainvillea-glabra/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Bougainvillea glabra",
+  "on": [
+    "bougainvillea-glabra"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "bright position, protected from direct summer sun",
+    "water": "increase from spring as growth restarts, decrease in autumn",
+    "temperature": "temperate glasshouse or conservatory, minimum 10°C at night; pots can go outside for summer",
+    "mix": "large pots of peat-free, loam-based compost, or conservatory border"
+  }
+}

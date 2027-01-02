@@ -1,0 +1,23 @@
+{
+  "id": "ophiopogon-jaburan-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4665",
+  "licence": null,
+  "rank": "species",
+  "about": "Ophiopogon jaburan",
+  "on": [
+    "ophiopogon-jaburan"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Light shade or part sun; also full coastal sun",
+    "water": "occasionally to regularly; more robust and flowers better with regular water",
+    "temperature": "tolerates at least 10 to 15 degrees F",
+    "tips": "remove occasional variegated leaves, for a cleaner look"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "setaria-palmifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=741",
+  "licence": null,
+  "rank": "species",
+  "about": "Setaria palmifolia",
+  "on": [
+    "setaria-palmifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun to light shade",
+    "water": "low water needs; quite large if irrigated regularly",
+    "temperature": "undamaged to the low 20s degrees F",
+    "wrong": "a potential weed in cultivated areas, by seed: if irrigated regularly, best to remove flower spikes"
+  }
+}

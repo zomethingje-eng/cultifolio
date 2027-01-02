@@ -1,0 +1,23 @@
+{
+  "id": "berberis-nevinii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=245",
+  "licence": null,
+  "rank": "species",
+  "about": "Berberis nevinii",
+  "on": [
+    "berberis-nevinii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sun or light shade",
+    "water": "little to occasional; well-drained soil",
+    "temperature": "hardy to 0 degrees F, or a bit less for short durations",
+    "tips": "resists oak root rot; for dry slopes, espaliered on a wall, or an untrimmed hedge"
+  }
+}

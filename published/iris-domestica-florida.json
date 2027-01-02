@@ -1,0 +1,23 @@
+{
+  "id": "iris-domestica-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/blackberry-lily/",
+  "licence": null,
+  "rank": "species",
+  "about": "Belamcanda chinensis",
+  "on": [
+    "iris-domestica"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sunny or partly shady areas",
+    "water": "drought tolerant once established",
+    "winter": "in North Florida, likely to die back, then reemerge in spring",
+    "sowing": "can be lifted and divided every three to four years"
+  }
+}

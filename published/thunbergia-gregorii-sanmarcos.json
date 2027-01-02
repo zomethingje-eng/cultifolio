@@ -1,0 +1,23 @@
+{
+  "id": "thunbergia-gregorii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1550",
+  "licence": null,
+  "rank": "species",
+  "about": "Thunbergia gregorii",
+  "on": [
+    "thunbergia-gregorii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "only occasional",
+    "temperature": "hardy to 25 degrees F; comes back from the ground if nipped by colder temperatures",
+    "tips": "climbs a chain-link fence, or covers ground; tolerates near-coastal conditions"
+  }
+}

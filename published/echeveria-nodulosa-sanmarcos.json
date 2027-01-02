@@ -1,0 +1,22 @@
+{
+  "id": "echeveria-nodulosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3141",
+  "licence": null,
+  "rank": "species",
+  "about": "Echeveria nodulosa",
+  "on": [
+    "echeveria-nodulosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Cool full sun to light shade",
+    "water": "regular to occasional in spring and summer; well-drained soil",
+    "temperature": "hardy to 25 degrees F"
+  }
+}

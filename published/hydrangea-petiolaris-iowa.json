@@ -1,0 +1,25 @@
+{
+  "id": "hydrangea-petiolaris-iowa",
+  "author": "Cynthia Haynes and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/hydrangeas-iowa",
+  "licence": null,
+  "covers": "climbing hydrangea",
+  "rank": "species",
+  "about": "Hydrangea anomala subsp. petiolaris",
+  "on": [
+    "hydrangea-petiolaris"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Partial shade",
+    "winter": "Hardy to USDA zone 4",
+    "mix": "Moist, fertile, well-drained",
+    "wrong": "Slow to establish, a few years before vigorous growth; Japanese beetles may partially defoliate it in some years",
+    "tips": "Needs support while establishing, and to direct growth; can climb to 50 feet"
+  }
+}

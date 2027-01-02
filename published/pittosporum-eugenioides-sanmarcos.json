@@ -1,0 +1,24 @@
+{
+  "id": "pittosporum-eugenioides-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1286",
+  "licence": null,
+  "rank": "species",
+  "about": "Pittosporum eugenioides",
+  "on": [
+    "pittosporum-eugenioides"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full coastal sun to light shade inland; best in part sun, even in Southern California",
+    "water": "regular to occasional",
+    "temperature": "hardy to around 20 degrees F",
+    "tips": "tall screen, particularly in cooler areas such as the Bay Area"
+  }
+}

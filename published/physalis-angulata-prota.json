@@ -1,0 +1,27 @@
+{
+  "id": "physalis-angulata-prota",
+  "author": "F.S. Mairura",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Physalis+angulata+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Physalis angulata",
+  "on": [
+    "physalis-angulata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "eating too many fruits may cause dizziness; the plant, in larger quantities, is poisonous to cattle and sheep",
+    "light": "tolerant of partial shade",
+    "water": "grows best in moist soils",
+    "temperature": "light frost does not kill it; does not develop well at high temperatures",
+    "mix": "grows best in fertile soils",
+    "flowering": "may start 6 weeks after sowing, with ripe fruits 6 weeks later",
+    "sowing": "seed, sown shallow; best with alternating temperatures, such as 10 hours at 21 degrees C and 14 at 30",
+    "wrong": "now a pantropical weed; sensitive to many fungal diseases"
+  }
+}

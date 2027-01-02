@@ -1,0 +1,24 @@
+{
+  "id": "orostachys-boehmeri-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3432",
+  "licence": null,
+  "covers": "the nursery's plants, bought under another Orostachys name and matched to this one by their look; it had not seen them flower",
+  "rank": "species",
+  "about": "Orostachys boehmeri",
+  "on": [
+    "orostachys-boehmeri"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sun or partial shade",
+    "water": "tolerates infrequent, looks best with occasional to regular; very well-drained porous soil",
+    "temperature": "hardy to at least -5 degrees F",
+    "wrong": "dislikes wet soil in winter: good drainage a must in mediterranean climates"
+  }
+}

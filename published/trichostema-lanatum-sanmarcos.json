@@ -1,0 +1,23 @@
+{
+  "id": "trichostema-lanatum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1562",
+  "licence": null,
+  "rank": "species",
+  "about": "Trichostema lanatum",
+  "on": [
+    "trichostema-lanatum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "regular only to establish in the first year, then sparing; will not tolerate summer moisture in heavy soils",
+    "temperature": "hardy to 10 degrees F without freezing back",
+    "mix": "very well-drained, lean; do not amend or fertilize heavily"
+  }
+}

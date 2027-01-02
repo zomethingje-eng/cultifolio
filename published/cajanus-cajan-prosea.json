@@ -1,0 +1,26 @@
+{
+  "id": "cajanus-cajan-prosea",
+  "author": "L.J.G. van der Maesen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1989,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1",
+  "licence": null,
+  "note": "Volume 1, Pulses.",
+  "rank": "species",
+  "about": "Cajanus cajan",
+  "on": [
+    "cajanus-cajan"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "optimum 600-1000 mm of rain a year; waterlogging is harmful",
+    "temperature": "optimum 18-38 degrees C, frost not tolerated; above 29, moisture and fertility need to be adequate",
+    "mix": "drained, with reasonable water-holding capacity, pH 5-7 or more",
+    "flowering": "triggered by short days, 56-210 days after sowing",
+    "sowing": "seed, 30-50 cm apart in rows 75-150 cm apart; stem cuttings rarely succeed",
+    "wrong": "Fusarium wilt, against which rotation is advisable; wind may bend the plants",
+    "tips": "control weeds during slow initial growth; useful as tall hedges on dry soil"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "vigna-mungo-prota",
+  "author": "P.C.M. Jansen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Vigna+mungo+(L.)+Hepper",
+  "licence": null,
+  "rank": "species",
+  "about": "Vigna mungo",
+  "on": [
+    "vigna-mungo"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "intolerant of prolonged cloudiness",
+    "water": "quite drought resistant; mainly rainfed",
+    "temperature": "a warm season crop, normally averages of 25-35 degrees C; intolerant of frost",
+    "mix": "prefers heavier, well-drained soils of pH 6-7; also grown on lighter ones",
+    "sowing": "seed 1-1.5 cm deep, 10-20 cm apart in rows 25-40 cm apart; normally up in 7-10 days",
+    "wrong": "yellow mosaic virus, leaf spot, web blight and powdery mildew; white fly and thrips the most serious pests",
+    "tips": "weeded only once or twice, until the leaves cover the ground"
+  }
+}

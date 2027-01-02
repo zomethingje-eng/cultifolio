@@ -1,0 +1,26 @@
+{
+  "id": "canavalia-gladiata-prota",
+  "author": "C.H. Bosch",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Canavalia+gladiata+(Jacq.)+DC.",
+  "licence": null,
+  "rank": "species",
+  "about": "Canavalia gladiata",
+  "on": [
+    "canavalia-gladiata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "raw seeds poisonous in large quantities; dry seeds may poison if eaten in considerable quantity",
+    "light": "tolerant of shade",
+    "water": "tolerant of drought once established, and of waterlogging",
+    "temperature": "requires 20-30 degrees C",
+    "mix": "grows well even on nutrient-depleted and acid soils, to pH 4.5; tolerant of salinity",
+    "sowing": "seed 5-7.5 cm deep, germinates readily; as a field crop, usually 45-60 cm apart in rows 75-90 cm apart",
+    "wrong": "root rot the most serious fungal disease; army worm, and grubs that bore into stems",
+    "tips": "usually climbs walls, fences and trees; kept one year, or 2 at most, against pests and diseases"
+  }
+}

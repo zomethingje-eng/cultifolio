@@ -1,0 +1,23 @@
+{
+  "id": "hakea-drupacea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=765",
+  "licence": null,
+  "rank": "species",
+  "about": "Hakea drupacea",
+  "on": [
+    "hakea-drupacea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun best; can grow in part sun",
+    "water": "little once established",
+    "temperature": "hardy to about 20 degrees F",
+    "tips": "sharp leaf points make a good barrier; tolerates seaside, smog and slightly alkaline soil"
+  }
+}

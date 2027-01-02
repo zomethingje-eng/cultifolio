@@ -1,0 +1,27 @@
+{
+  "id": "datil-pepper-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/datil-peppers/",
+  "licence": null,
+  "crop": "datil peppers",
+  "rank": "species",
+  "about": "Capsicum chinense",
+  "on": [
+    "capsicum-chinense"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "very irritating to skin and eyes, may upset the stomach if eaten whole; gloves when handling, and consider planting away from children, pets, walkways",
+    "light": "prefers 60% to 70% shade",
+    "water": "relatively drought-tolerant, but water regularly to keep it productive",
+    "temperature": "keeps growing in summer heat",
+    "mix": "well-drained; can go in raised beds or a pot",
+    "sowing": "seed or transplants, after the last frost, February or March",
+    "wrong": "aphids, and pepper weevils, whose larvae make peppers drop"
+  }
+}

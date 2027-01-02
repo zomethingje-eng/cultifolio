@@ -1,0 +1,23 @@
+{
+  "id": "dalea-greggii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2391",
+  "licence": null,
+  "rank": "species",
+  "about": "Dalea greggii",
+  "on": [
+    "dalea-greggii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to none in coastal gardens, in well-drained soil; quite drought tolerant once established",
+    "temperature": "hardy to 20 to 25 degrees F, possibly lower",
+    "tips": "ground cover for rocky slopes; branches root as they trail, good for erosion control"
+  }
+}

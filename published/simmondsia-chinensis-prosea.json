@@ -1,0 +1,27 @@
+{
+  "id": "simmondsia-chinensis-prosea",
+  "author": "L.P.A. Oyen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=840",
+  "licence": null,
+  "note": "Volume 14, Vegetable oils and fats.",
+  "rank": "species",
+  "about": "Simmondsia chinensis",
+  "on": [
+    "simmondsia-chinensis"
+  ],
+  "for": "growing in the drier subtropics and tropics, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "all parts contain the appetite-depressing toxin simmondsin, especially toxic to non-ruminants and chicken",
+    "water": "grown on 300-750 mm of rain a year; more is likely to increase disease",
+    "temperature": "mature plants may tolerate -1 to 55 degrees C; frost is a major risk",
+    "mix": "for seed, preferably slightly alkaline sand",
+    "flowering": "on new growth only, started by low temperatures",
+    "sowing": "cuttings from selected plants, or seed at 27-38 degrees C; transplant very carefully",
+    "wrong": "weeds, the biggest problem, in the first 3 years; grazing animals and rodents",
+    "tips": "2 m apart; about 1 male plant in 10, for adequate pollination"
+  }
+}

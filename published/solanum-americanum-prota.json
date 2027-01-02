@@ -1,0 +1,26 @@
+{
+  "id": "solanum-americanum-prota",
+  "author": "M.L. Manoko & G.M. van der Weerden",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Solanum+americanum+Mill.",
+  "licence": null,
+  "rank": "species",
+  "about": "Solanum americanum",
+  "on": [
+    "solanum-americanum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "contains poisonous solanine throughout, most in the unripe fruits; eating a large amount has been associated with diarrhoea and cardiac arrest",
+    "water": "does not tolerate drought; water in dry periods when needed",
+    "mix": "for seedlings grown commercially, loosened soil with decomposed manure and wood ash",
+    "feeding": "needs a fairly large amount of nutrients; well-decomposed manure or compost dug in before planting",
+    "flowering": "about two months after germination",
+    "sowing": "normally seed, mostly mixed with sand or ash, then mulched with grass; in Kenya, also stem cuttings",
+    "wrong": "susceptible to Verticillium wilt; aphids, snails, in Kenya",
+    "tips": "plant out at about 15 cm tall, 30 cm apart; normally wider in the rainy season, against disease"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "coix-lacryma-jobi-prosea",
+  "author": "M.H. van den Bergh & N. Iamsupasit",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=57",
+  "licence": null,
+  "note": "Volume 10, Cereals.",
+  "covers": "Job's tears, mostly the soft-shelled form grown as a cereal",
+  "rank": "species",
+  "about": "Coix lacryma-jobi",
+  "on": [
+    "coix-lacryma-jobi"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers short, sunny days",
+    "water": "abundant rainfall; plants need abundant water when young",
+    "temperature": "requires high temperatures",
+    "mix": "reasonably fertile soil; responds well to manure",
+    "flowering": "normally after at least 4 months of growth",
+    "sowing": "seed, 5 cm deep, at the start of the rains; cuttings are possible, and recommended for fodder",
+    "wrong": "smut, severe in Thailand; hot water (60-70 degrees C) for at least 10 minutes before sowing is one treatment advised for seed"
+  }
+}

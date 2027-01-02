@@ -1,0 +1,23 @@
+{
+  "id": "maytenus-boaria-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1042",
+  "licence": null,
+  "rank": "species",
+  "about": "Maytenus boaria",
+  "on": [
+    "maytenus-boaria"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "deep and infrequent, to encourage deep roots",
+    "temperature": "cold hardy to around 20 degrees F",
+    "wrong": "tends to sucker if roots are damaged, so avoid cultivating around it; mature trees seem to resent heavy pruning"
+  }
+}

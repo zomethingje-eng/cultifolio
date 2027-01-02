@@ -1,0 +1,24 @@
+{
+  "id": "teucrium-chamaedrys-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1539",
+  "licence": null,
+  "rank": "species",
+  "about": "Teucrium chamaedrys",
+  "on": [
+    "teucrium-chamaedrys"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Its use as a folk medicine is recognized to risk liver damage",
+    "light": "Full sun; thrives in heat",
+    "water": "occasional, in most any soil",
+    "temperature": "hardy to 0 degrees F",
+    "tips": "a light shearing in late winter keeps it dense and neat"
+  }
+}

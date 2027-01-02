@@ -1,0 +1,23 @@
+{
+  "id": "rhaphiolepis-indica-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/14463/rhaphiolepis-indica/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Rhaphiolepis indica",
+  "on": [
+    "rhaphiolepis-indica"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun by a warm wall; under glass, full light",
+    "water": "under glass, moderately in growing season, sparingly in winter",
+    "temperature": "mild areas outdoors, elsewhere best in cool greenhouse",
+    "mix": "outdoors, moist but well-drained, moderately fertile soil; under glass, peat-free, loam-based potting compost"
+  }
+}

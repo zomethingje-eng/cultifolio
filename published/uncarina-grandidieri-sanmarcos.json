@@ -1,0 +1,23 @@
+{
+  "id": "uncarina-grandidieri-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2479",
+  "licence": null,
+  "rank": "species",
+  "about": "Uncarina grandidieri",
+  "on": [
+    "uncarina-grandidieri"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun",
+    "water": "occasional to regular, spring through early fall; withhold in winter unless frost free",
+    "temperature": "hardy to only around 30 degrees F; a container can be moved in for winter",
+    "wrong": "barbed fruit sticks to anything: don't touch"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "gloriosa-superba-prota",
+  "author": "E. Dounias",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Gloriosa+superba+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Gloriosa superba",
+  "on": [
+    "gloriosa-superba"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the whole plant is very poisonous, mainly from colchicine; death within a few days after an overdose of tubers, severe damage to livestock",
+    "light": "light to medium shade",
+    "water": "irrigation for dry spells in early growth; after flowering, it may cause the tubers to rot",
+    "mix": "well-drained, acid to neutral, rich in organic matter; for planting, soil, sand and compost, 1:1:2",
+    "flowering": "from tubers, after 5-8 weeks; from seed, in 3-4 years",
+    "sowing": "tubers divided every third year, just before new growth; or seed, soaked overnight in warm water",
+    "wrong": "under per-humid conditions, leaf blight and tuber rot; caterpillars",
+    "tips": "tubers laid horizontally, 6-8 cm deep, 30-45 cm apart; growing stems staked"
+  }
+}

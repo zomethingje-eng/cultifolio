@@ -1,0 +1,27 @@
+{
+  "id": "huernia-gonzalez-2017",
+  "author": "Rey Gonzalez",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2017,
+  "url": "https://hscactus.org/resources/plants-of-the-month/huernia-2017/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "genus",
+  "about": "Huernia",
+  "on": [
+    "huernia-zebrina"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "partial sun morning and afternoon, shade in the hottest hours, in the writer's greenhouse; inside, an eastern or western window",
+    "water": "spring through summer, when dry to the touch; prone to rot if too wet",
+    "winter": "hardly any water: just once a month on average",
+    "temperature": "from outside, moved indoors when it drops to 50 degrees F",
+    "mix": "a well-draining container, preferably unglazed",
+    "sowing": "cuttings, which root easily",
+    "wrong": "overwatering is very easy; occasionally mealy bugs"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "dicliptera-squarrosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=506",
+  "licence": null,
+  "rank": "species",
+  "about": "Dicliptera squarrosa",
+  "on": [
+    "dicliptera-squarrosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "only occasional to very little; decently well-drained soil",
+    "temperature": "root hardy to just below 0 degrees F with mulch; evergreen in California unless much below 25"
+  }
+}

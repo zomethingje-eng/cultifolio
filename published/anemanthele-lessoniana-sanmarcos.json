@@ -1,0 +1,23 @@
+{
+  "id": "anemanthele-lessoniana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=692",
+  "licence": null,
+  "rank": "species",
+  "about": "Anemanthele lessoniana",
+  "on": [
+    "anemanthele-lessoniana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Better in shade in southern California, generally staying green",
+    "water": "low needs",
+    "temperature": "hardy to at least 15 degrees F",
+    "wrong": "in full sun lasts only a couple of years; the nursery judged it not a sustainable ornamental in California's mediterranean climate"
+  }
+}

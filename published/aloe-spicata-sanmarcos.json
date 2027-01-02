@@ -1,0 +1,23 @@
+{
+  "id": "aloe-spicata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3763",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe spicata",
+  "on": [
+    "aloe-spicata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "only occasional to infrequent, if at all; well-drained soil",
+    "temperature": "hardy to about 25 degrees F",
+    "tips": "the drier it is kept, the redder; for a hedge or hillside"
+  }
+}

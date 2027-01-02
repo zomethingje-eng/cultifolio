@@ -1,0 +1,27 @@
+{
+  "id": "tephrosia-vogelii-prosea",
+  "author": "B. Sunarno",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3048",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Tephrosia vogelii",
+  "on": [
+    "tephrosia-vogelii"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "leaves contain toxins, stems, roots and seed smaller quantities; used as a fish poison, and not as fodder because of its toxicity",
+    "water": "tolerant to drought, though it often stops resprouting after pruning",
+    "mix": "well-drained loams, pH 5.0-6.5; tolerates poor soils, but slow and more disease-prone there",
+    "flowering": "in Java, from 10-12 months, living little over a year",
+    "sowing": "seed, preferably stored 2 months first; 5 minutes in warm water (45 degrees C) stimulates germination",
+    "wrong": "no longer recommended for planting in Java (1997), where a serious cocoa pest can heavily attack it",
+    "tips": "plant early or midway in the rains; lop if weakly branched, though in Java this invites serious stem disease"
+  }
+}

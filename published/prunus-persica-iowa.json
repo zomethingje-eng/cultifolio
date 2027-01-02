@@ -1,0 +1,27 @@
+{
+  "id": "prunus-persica-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-peaches-iowa",
+  "licence": null,
+  "crop": "peaches",
+  "rank": "species",
+  "about": "Prunus persica",
+  "on": [
+    "prunus-persica"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "Ideally about 1 inch a week, rain included; established trees typically only in extended dry periods",
+    "winter": "Flower-bud damage begins near -11 degrees F; -25 could kill the tree",
+    "mix": "Well-drained; elevated sites reduce frost risk",
+    "feeding": "A modest amount can go on in early spring; excess nitrogen reduces winter hardiness",
+    "wrong": "Often short-lived in Iowa, cropping only in favorable years; highly susceptible to pests and diseases",
+    "tips": "Prune yearly from bud swell, ideally early April; thin fruit to 6 to 8 inches apart"
+  }
+}

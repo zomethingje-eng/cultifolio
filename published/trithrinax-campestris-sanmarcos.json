@@ -1,0 +1,23 @@
+{
+  "id": "trithrinax-campestris-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4483",
+  "licence": null,
+  "rank": "species",
+  "about": "Trithrinax campestris",
+  "on": [
+    "trithrinax-campestris"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "only occasional, very drought tolerant; fairly well-drained soil",
+    "temperature": "hardy to 10-15 degrees F",
+    "wrong": "rigid leaves, sharp-tipped: place well away from a pathway"
+  }
+}

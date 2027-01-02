@@ -1,0 +1,24 @@
+{
+  "id": "basella-alba-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/tropical-spinaches/",
+  "licence": null,
+  "rank": "species",
+  "about": "Basella alba",
+  "on": [
+    "basella-alba"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "a small amount of shade is beneficial, although it can be grown in full sun",
+    "water": "moisture is important",
+    "temperature": "grows best during warm, rainy periods",
+    "sowing": "grows well from seeds or cuttings",
+    "tips": "vines perform best on a trellis"
+  }
+}

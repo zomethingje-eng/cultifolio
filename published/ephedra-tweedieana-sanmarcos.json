@@ -1,0 +1,23 @@
+{
+  "id": "ephedra-tweedieana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3164",
+  "licence": null,
+  "rank": "species",
+  "about": "Ephedra tweedieana",
+  "on": [
+    "ephedra-tweedieana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "occasional to regular",
+    "temperature": "likely hardy to below 15 degrees F",
+    "tips": "climbs with support; to keep it in bounds, the nursery sheared its plant a bit every two years or so"
+  }
+}

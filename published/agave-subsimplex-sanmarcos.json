@@ -1,0 +1,24 @@
+{
+  "id": "agave-subsimplex-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4711",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave subsimplex",
+  "on": [
+    "agave-subsimplex"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "infrequent if at all, in Southern California; well-drained soil",
+    "temperature": "should prove hardy to mild frosts",
+    "wrong": "might not be good in areas with more rainfall"
+  }
+}

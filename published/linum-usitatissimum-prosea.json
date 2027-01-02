@@ -1,0 +1,27 @@
+{
+  "id": "linum-usitatissimum-prosea",
+  "author": "S.N. Lisson",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=6547",
+  "licence": null,
+  "note": "Volume 17, Fibre plants.",
+  "rank": "species",
+  "about": "Linum usitatissimum",
+  "on": [
+    "linum-usitatissimum"
+  ],
+  "for": "growing for fibre in cool temperate lands and on high ground in the tropics, and for seed in warmer climates, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the seed or cake contains linamarin, which an enzyme can turn into poisonous hydrogen cyanide",
+    "water": "light, from budding until late grain filling, where rain is limiting; later may cause secondary flowering",
+    "temperature": "for the best fibre, moderate to cool, in Europe 10-30 degrees C; -6 may kill seedlings",
+    "mix": "well drained but moisture retentive, pH 5-7; particularly sensitive to saline soil",
+    "feeding": "needs relatively little; high nitrogen promotes lodging",
+    "sowing": "seed first treated against disease, see the source; 1.5-2 cm deep",
+    "wrong": "heavy rain and strong wind may cause lodging; wilt and rust",
+    "tips": "preferably no more than once every 5-6 years in the same field"
+  }
+}

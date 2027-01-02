@@ -1,0 +1,23 @@
+{
+  "id": "aeonium-nobile-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3597",
+  "licence": null,
+  "rank": "species",
+  "about": "Aeonium nobile",
+  "on": [
+    "aeonium-nobile"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Shade; colors best in full coastal sun, at least part sun inland",
+    "water": "drought tolerant on the coast; tolerates regular if very well drained",
+    "temperature": "hardy to the mid to low 20s degrees F",
+    "wrong": "dies after flowering, at two to several years"
+  }
+}

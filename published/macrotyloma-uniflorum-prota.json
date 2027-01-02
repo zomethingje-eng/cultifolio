@@ -1,0 +1,24 @@
+{
+  "id": "macrotyloma-uniflorum-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Macrotyloma+uniflorum+(Lam.)+Verdc.",
+  "licence": null,
+  "rank": "species",
+  "about": "Macrotyloma uniflorum",
+  "on": [
+    "macrotyloma-uniflorum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "drought resistant, grown with as little as 380 mm of rain; does not tolerate waterlogging",
+    "temperature": "requires an average of 20-30 degrees C; does not tolerate frost",
+    "mix": "a wide range of soils, poor ones included, pH 5-7.5",
+    "sowing": "seed, 1-2.5 cm deep, in rows 20-90 cm apart, or broadcast",
+    "wrong": "in India, yellow mosaic virus, anthracnose, leaf spot, rust and root rot; caterpillars, some boring into pods",
+    "tips": "in wetter areas, grown in the dry season on moisture left in the soil"
+  }
+}

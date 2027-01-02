@@ -1,0 +1,25 @@
+{
+  "id": "phaseolus-coccineus-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Phaseolus+coccineus+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Phaseolus coccineus",
+  "on": [
+    "phaseolus-coccineus"
+  ],
+  "for": "growing in the highlands of tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "seeds must be cooked before being eaten, to break down antinutritional factors; the tuberous root may contain toxic compounds",
+    "water": "well-distributed rainfall throughout growth, extremely susceptible to drought; waterlogging not tolerated",
+    "temperature": "in the tropics, most successful at 1500-2000 m; damage below 5 degrees C, fruiting inhibited above 25",
+    "mix": "prefers deep, well-drained, loamy, light- to medium-textured soils, pH 6-7",
+    "sowing": "normally seed, 2.5-5 cm deep; or the tuberous root with a piece of stem",
+    "wrong": "in the tropics, anthracnose and Fusarium wilt; needs high humidity for seed set",
+    "tips": "trellises, poles or fences, for high-quality pods; shallow tillage, to avoid root damage"
+  }
+}

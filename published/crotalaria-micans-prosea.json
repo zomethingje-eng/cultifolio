@@ -1,0 +1,25 @@
+{
+  "id": "crotalaria-micans-prosea",
+  "author": "C. Niyomdham",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2998",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Crotalaria micans",
+  "on": [
+    "crotalaria-micans"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun required for good seed production",
+    "temperature": "best in the lowlands, but generally grown up to 1600 m",
+    "mix": "tolerant of a wide range of soils",
+    "sowing": "seed; in Java, sown as the drier season begins (May-June), and once established reseeds itself",
+    "wrong": "the crotalaria bug yellows leaves, sometimes so badly the crop has to be removed; in Java, fungal diseases too",
+    "tips": "can be cut repeatedly, if not too low and with a few leaves left on each stem"
+  }
+}

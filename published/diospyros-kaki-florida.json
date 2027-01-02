@@ -1,0 +1,25 @@
+{
+  "id": "diospyros-kaki-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/japanese-persimmon/",
+  "licence": null,
+  "rank": "species",
+  "about": "Diospyros kaki",
+  "on": [
+    "diospyros-kaki"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun",
+    "water": "best with small but regular doses; can withstand short periods of drought",
+    "mix": "well-drained, neutral or slightly acidic",
+    "flowering": "one tree is enough for fruit",
+    "wrong": "may drop some fruit a few weeks after bloom, no cause for alarm; birds and other animals take ripe fruit",
+    "tips": "benefits from some pruning, to let light in and leaves dry; in South Florida, astringent types do best"
+  }
+}

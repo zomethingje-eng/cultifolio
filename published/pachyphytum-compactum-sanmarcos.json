@@ -1,0 +1,22 @@
+{
+  "id": "pachyphytum-compactum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2766",
+  "licence": null,
+  "rank": "species",
+  "about": "Pachyphytum compactum",
+  "on": [
+    "pachyphytum-compactum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Best in part sun or light shade; in southern California, full coastal sun to fairly deep shade",
+    "water": "little to occasional; well-drained soil, or a container",
+    "temperature": "hardy to 20 degrees F"
+  }
+}

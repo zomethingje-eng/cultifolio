@@ -1,0 +1,22 @@
+{
+  "id": "fremontodendron-mexicanum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=657",
+  "licence": null,
+  "rank": "species",
+  "about": "Fremontodendron mexicanum",
+  "on": [
+    "fremontodendron-mexicanum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "Leaf fuzz can be very irritating to the skin; protect the eyes when working with it",
+    "light": "Does best in full sun",
+    "water": "does best with no supplementary water; low water needs"
+  }
+}

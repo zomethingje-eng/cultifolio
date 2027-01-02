@@ -1,0 +1,26 @@
+{
+  "id": "litchi-chinensis-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/lychee/",
+  "licence": null,
+  "rank": "species",
+  "about": "Litchi chinensis",
+  "on": [
+    "litchi-chinensis"
+  ],
+  "for": "South Florida, zones 10A through 11",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun",
+    "water": "regularly for young trees; once bearing, regularly from flowering through harvest, not year-round",
+    "mix": "well-drained, acidic, sandy, moderate organic matter; cannot survive salt",
+    "feeding": "complete, on a consistent schedule; mature trees, no nitrogen in February and March, as it favors leaves over fruit",
+    "sowing": "air layering; does not come true from seed",
+    "wrong": "lychee erinose mite, the most severe pest; excess water or fertilizer may reduce fruit and cause root rot",
+    "tips": "at least 25 feet from trees, buildings, power lines; prune immediately after harvest"
+  }
+}

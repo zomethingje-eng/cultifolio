@@ -1,0 +1,23 @@
+{
+  "id": "cycas-revoluta-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/5127/cycas-revoluta/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Cycas revoluta",
+  "on": [
+    "cycas-revoluta"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "harmful if eaten, skin irritant, TOXIC to pets (dogs, cats); wear gloves and other protective equipment when handling",
+    "light": "under glass, full light with shade from hot sun; frost-free areas, outdoors, bright light, some protection from full sun",
+    "water": "under glass, moderately in the growing season, sparingly otherwise",
+    "mix": "under glass, peat-free, loam-based potting compost with added leaf mould and grit"
+  }
+}

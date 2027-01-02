@@ -1,0 +1,27 @@
+{
+  "id": "gardenia-jasminoides-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/faq/how-do-i-care-potted-flowering-gardenia-purchased-florist",
+  "licence": null,
+  "covers": "potted plants bought in flower",
+  "crop": "gardenia",
+  "rank": "species",
+  "about": "Gardenia jasminoides",
+  "on": [
+    "gardenia-jasminoides"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Bright, not direct sun",
+    "water": "Promptly when the surface of the potting soil is dry; never left to dry out or stand long in water",
+    "winter": "Not winter hardy in Iowa",
+    "temperature": "Ideally 55 to 65 degrees F at night, 65 to 75 by day",
+    "flowering": "Very difficult to rebloom in the home",
+    "wrong": "Prone to whiteflies: check frequently"
+  }
+}

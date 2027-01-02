@@ -1,0 +1,26 @@
+{
+  "id": "sesamum-indicum-prota",
+  "author": "G.S. Mkamilo & D. Bedigian",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Sesamum+indicum+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Sesamum indicum",
+  "on": [
+    "sesamum-indicum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "eating sesame may cause a food allergy, not very common but serious; the main allergens are proteins of the seed",
+    "water": "500-650 mm of rain, evenly spread over the growing season; very susceptible to waterlogging",
+    "temperature": "around 30 degrees C for germination and early growth; below 20 normally delays both",
+    "mix": "moderately fertile, well drained, pH 5.5-8.0; poorer growth on gravelly or sandy soils",
+    "feeding": "nitrogen and phosphorus both essential on poor soils",
+    "sowing": "very small seed, often mixed with dry sand, usually 2-5 cm deep",
+    "wrong": "leaf spot diseases; wind damage, after stem elongation",
+    "tips": "thin to 10 cm within 2 weeks of emergence; 2-3 early, shallow weedings"
+  }
+}

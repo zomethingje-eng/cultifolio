@@ -1,0 +1,27 @@
+{
+  "id": "huperzia-carinata-prosea",
+  "author": "T. Boonkerd",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3183",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Huperzia carinata",
+  "on": [
+    "huperzia-carinata"
+  ],
+  "for": "growing as an ornamental in the tropics, in hanging pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "shade necessary",
+    "water": "wet conditions necessary",
+    "mix": "cannot be grown in soil; well-drained, airy mix, such as charcoal, pine bark and sphagnum peat",
+    "feeding": "liquid fertilizer, such as fish emulsion or seaweed extract, stimulates growth",
+    "sowing": "stem cuttings",
+    "wrong": "slugs and snails eat young shoot tips; endangered in Australia, and collected from forest for sale in Thailand and the Philippines (written in 2003)",
+    "tips": "hanging containers suit it particularly well"
+  }
+}

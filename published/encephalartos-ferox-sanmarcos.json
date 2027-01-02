@@ -1,0 +1,23 @@
+{
+  "id": "encephalartos-ferox-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2332",
+  "licence": null,
+  "rank": "species",
+  "about": "Encephalartos ferox",
+  "on": [
+    "encephalartos-ferox"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Tolerates full shade, but grows faster in part-day sun",
+    "water": "very drought tolerant; fairly well-drained soil, thriving in sand",
+    "temperature": "the nursery's plants weathered high teens to low 20s degrees F, for short durations, undamaged",
+    "wrong": "thick, sharp-tipped leaves: place away from pathways"
+  }
+}

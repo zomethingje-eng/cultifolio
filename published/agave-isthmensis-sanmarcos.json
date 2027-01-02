@@ -1,0 +1,24 @@
+{
+  "id": "agave-isthmensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3130",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave isthmensis",
+  "on": [
+    "agave-isthmensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full coastal sun; filtered to part sun inland",
+    "water": "only occasional",
+    "temperature": "not listed as hardy, but the nursery had plants unscathed after nights of 25 degrees F",
+    "tips": "for containers, or small nooks in a coastal succulent garden"
+  }
+}

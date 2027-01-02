@@ -1,0 +1,24 @@
+{
+  "id": "agave-nickelsiae-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3120",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave nickelsiae",
+  "on": [
+    "agave-nickelsiae"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "very little to none required; well-drained soil",
+    "temperature": "hardy to around 10 degrees F",
+    "tips": "excellent in a pot or dry garden"
+  }
+}

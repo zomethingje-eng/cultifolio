@@ -1,0 +1,22 @@
+{
+  "id": "acrotrema-costatum-prosea",
+  "author": "H.C. Ong",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2329",
+  "licence": null,
+  "note": "Volume 12(3), Medicinal and poisonous plants 3.",
+  "rank": "species",
+  "about": "Acrotrema costatum",
+  "on": [
+    "acrotrema-costatum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "partial shade; strong sunlight is not suitable",
+    "mix": "hard soils are not suitable",
+    "tips": "leaf litter round the plants is recommended, for nutrients and to keep moisture"
+  }
+}

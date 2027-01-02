@@ -1,0 +1,26 @@
+{
+  "id": "musa-textilis-prosea",
+  "author": "L.R. Gonzal & A.F. Valida",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=6550",
+  "licence": null,
+  "note": "Volume 17, Fibre plants.",
+  "rank": "species",
+  "about": "Musa textilis",
+  "on": [
+    "musa-textilis"
+  ],
+  "for": "growing for fibre, much of it as done in the Philippines, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "shade trees recommended, also against strong winds",
+    "water": "in the Philippines, 2000-3200 mm of rain a year, well spread; sensitive to waterlogging",
+    "temperature": "in the Philippines, usually below 500 m altitude",
+    "mix": "friable, well-drained loams best, high in organic matter and potash",
+    "sowing": "corms, or pieces with buds unharmed, or suckers, best planted as the rains begin; seed not recommended",
+    "wrong": "strong winds damage it easily; bunchy top and mosaic viruses, so use disease-free plants",
+    "tips": "ordinary-sized cultivars 2 m x 2 m apart; may be thinned to about 8 suckers"
+  }
+}

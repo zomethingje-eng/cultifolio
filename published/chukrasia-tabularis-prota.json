@@ -1,0 +1,24 @@
+{
+  "id": "chukrasia-tabularis-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Chukrasia+tabularis+A.Juss.",
+  "licence": null,
+  "rank": "species",
+  "about": "Chukrasia tabularis",
+  "on": [
+    "chukrasia-tabularis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "light-demanding",
+    "water": "sparse for seedlings, which are sensitive to damping-off",
+    "mix": "not on heavy soil or sites with excessive moisture; an impenetrable layer less than 60 cm down may cause failure",
+    "sowing": "seed, no pre-treatment, in light, porous soil, shaded or under mulch; up in 1-4(-6) weeks",
+    "wrong": "attacked by a shoot borer, but no damage recorded in trees over 8 years old; planting trials in Cameroon were not successful",
+    "tips": "transplant seedlings at about 1 month, 6-8 cm tall; weed round young trees at least once a year"
+  }
+}

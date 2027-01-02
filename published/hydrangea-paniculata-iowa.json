@@ -1,0 +1,23 @@
+{
+  "id": "hydrangea-paniculata-iowa",
+  "author": "Cynthia Haynes and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/hydrangeas-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Hydrangea paniculata",
+  "on": [
+    "hydrangea-paniculata"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to partial shade",
+    "mix": "Best in moist, well-drained soils",
+    "wrong": "Large flowers often weigh down the branches",
+    "tips": "Vigorous, sometimes 15 feet or more; can be pruned as a small tree"
+  }
+}

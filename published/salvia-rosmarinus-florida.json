@@ -1,0 +1,25 @@
+{
+  "id": "salvia-rosmarinus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/rosemary/",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia rosmarinus",
+  "on": [
+    "salvia-rosmarinus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "at least six hours of sun",
+    "water": "prefers dry conditions; suffers when watered too frequently",
+    "winter": "may need protection from freezes in colder areas of Florida",
+    "mix": "well-drained soil; works well in containers",
+    "sowing": "can be difficult from seed or cuttings; best to buy plants",
+    "tips": "stays smaller if pruned or in containers; can be trimmed into topiary shapes"
+  }
+}

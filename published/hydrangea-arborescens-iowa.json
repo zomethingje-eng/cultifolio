@@ -1,0 +1,23 @@
+{
+  "id": "hydrangea-arborescens-iowa",
+  "author": "Cynthia Haynes and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/hydrangeas-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Hydrangea arborescens",
+  "on": [
+    "hydrangea-arborescens"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Partial sun to partial shade, for plenty of flowers",
+    "winter": "Among the cold-hardiest hydrangeas, surviving well into Minnesota",
+    "mix": "Thrives in moist, well-drained soils; tolerant of many types",
+    "wrong": "Flowers of 'Annabelle' often so heavy that they weigh stems to the ground"
+  }
+}

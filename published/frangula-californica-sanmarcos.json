@@ -1,0 +1,24 @@
+{
+  "id": "frangula-californica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1346",
+  "licence": null,
+  "rank": "species",
+  "about": "Frangula californica",
+  "on": [
+    "frangula-californica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous; eating enough of the berries, or being particularly sensitive, could make one sick",
+    "light": "Full sun or light shade",
+    "water": "drought tolerant once established",
+    "mix": "can grow in most soils, best in a sandy, well-drained one",
+    "tips": "can be pruned to shape, or trained up as a small tree"
+  }
+}

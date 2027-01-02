@@ -1,0 +1,23 @@
+{
+  "id": "aloe-macroclada-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4569",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe macroclada",
+  "on": [
+    "aloe-macroclada"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "infrequent; well-drained soil",
+    "temperature": "hardy to 25-30 degrees F"
+  }
+}

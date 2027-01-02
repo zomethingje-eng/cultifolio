@@ -1,0 +1,24 @@
+{
+  "id": "plecostachys-serpyllifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1295",
+  "licence": null,
+  "rank": "species",
+  "about": "Plecostachys serpyllifolia",
+  "on": [
+    "plecostachys-serpyllifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "low needs; very drought resistant in coastal areas",
+    "temperature": "hardy to 20-25 degrees F",
+    "wrong": "tends to seed about and escape: not beside coastal wildland; noted as escaped in Portugal, and Ventura and Santa Barbara counties, California"
+  }
+}

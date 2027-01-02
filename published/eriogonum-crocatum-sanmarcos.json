@@ -1,0 +1,22 @@
+{
+  "id": "eriogonum-crocatum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=572",
+  "licence": null,
+  "rank": "species",
+  "about": "Eriogonum crocatum",
+  "on": [
+    "eriogonum-crocatum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun; afternoon shade inland",
+    "water": "very little or none in summer; well-drained to heavier clay soils",
+    "temperature": "hardy to around 20 degrees F for short spells; can resprout when frozen back"
+  }
+}

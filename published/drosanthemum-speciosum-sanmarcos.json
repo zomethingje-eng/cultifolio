@@ -1,0 +1,23 @@
+{
+  "id": "drosanthemum-speciosum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4346",
+  "licence": null,
+  "rank": "species",
+  "about": "Drosanthemum speciosum",
+  "on": [
+    "drosanthemum-speciosum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun; flowers may not open on cloudy days",
+    "water": "only occasional; well-drained soil",
+    "temperature": "cold hardy to around 25 degrees F",
+    "tips": "best as a small specimen; can be fairly long lived"
+  }
+}

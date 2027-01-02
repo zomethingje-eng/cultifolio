@@ -1,0 +1,25 @@
+{
+  "id": "schlumbergera-mahon-2019",
+  "author": "Pat Mahon",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2019,
+  "url": "https://hscactus.org/resources/plants-of-the-month/schlumbergera-2019/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "genus",
+  "about": "Schlumbergera",
+  "on": [
+    "schlumbergera-russelliana",
+    "schlumbergera-truncata"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "a shady spot; too much light can burn, too little may not be enough for blooms",
+    "water": "consistently damp year-round; too much or too little can prove damaging",
+    "mix": "acidic, organic-rich, free-draining: a peat-based mix, with lava rock, sand or similar added",
+    "flowering": "12 hours of uninterrupted darkness a day, for an extended time; or 16 hours, for eight days at 61 degrees F"
+  }
+}

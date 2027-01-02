@@ -1,0 +1,25 @@
+{
+  "id": "araucaria-heterophylla-iowa",
+  "author": null,
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/faq/how-do-i-care-norfolk-island-pine",
+  "licence": null,
+  "rank": "species",
+  "about": "Araucaria heterophylla",
+  "on": [
+    "araucaria-heterophylla"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Brightly lit, near an east, west or south window",
+    "water": "Thoroughly, when the soil surface is dry to the touch; discard the excess",
+    "temperature": "55 to 70 degrees F",
+    "feeding": "Dilute fertilizer every 2 to 4 weeks, spring to early fall",
+    "wrong": "Low humidity, insufficient light or excessively dry soil may brown branch tips and lose lower branches",
+    "tips": "Rotate weekly to keep it from growing lopsided; in winter, a humidifier or pebble tray"
+  }
+}

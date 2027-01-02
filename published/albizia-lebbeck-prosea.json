@@ -1,0 +1,24 @@
+{
+  "id": "albizia-lebbeck-prosea",
+  "author": "J.B. Lowry",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=16",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Albizia lebbeck",
+  "on": [
+    "albizia-lebbeck"
+  ],
+  "for": "growing in tropical South-East Asia, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "may be established on low (400 mm a year), irregular rainfall; seedlings will not tolerate waterlogging or frost",
+    "mix": "can be established on most soils except cracking clays; tolerant of salinity",
+    "sowing": "seed needs only mild treatment, such as 3 minutes in water at 50 degrees C; direct-sown or container grown",
+    "wrong": "longicorn beetle larvae can cause dieback, perhaps more in prolonged drought; mice and rabbits graze young plants",
+    "tips": "larger trees can be lopped annually without loss of vigour; copious litter, often regarded as a disadvantage"
+  }
+}

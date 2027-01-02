@@ -1,0 +1,22 @@
+{
+  "id": "glycosmis-pentaphylla-prosea",
+  "author": "L.S.L. Chua & J.L.C.H. van Valkenburg",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1099",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Glycosmis pentaphylla",
+  "on": [
+    "glycosmis-pentaphylla"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun to partial shade",
+    "mix": "preferably fertile, moisture-retentive but well-drained, rich in organic matter",
+    "sowing": "seed or semi-ripe cuttings"
+  }
+}

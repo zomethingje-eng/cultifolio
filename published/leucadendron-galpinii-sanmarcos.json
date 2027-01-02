@@ -1,0 +1,22 @@
+{
+  "id": "leucadendron-galpinii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=977",
+  "licence": null,
+  "rank": "species",
+  "about": "Leucadendron galpinii",
+  "on": [
+    "leucadendron-galpinii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "regular to occasional; well-drained soil",
+    "temperature": "hardy to about 20 to 25 degrees F"
+  }
+}

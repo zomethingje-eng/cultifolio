@@ -1,0 +1,27 @@
+{
+  "id": "strobilanthes-auriculata-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/persian-shield/",
+  "licence": null,
+  "covers": "var. dyeriana, Persian shield",
+  "rank": "species",
+  "about": "Strobilanthes dyerianus",
+  "on": [
+    "strobilanthes-auriculata"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "in Florida, best in partial to full shade",
+    "water": "regular watering; loves humid climates",
+    "winter": "cold tender: cover in cold weather, or treat as an annual, replaced in spring if it doesn't grow back",
+    "temperature": "root-hardy perennial in USDA zones 8-11; can be a summer annual in colder climates",
+    "mix": "rich, well-drained soil",
+    "sowing": "can be propagated from cuttings",
+    "tips": "pinch a few times early on, for more branching; tall stems can sometimes flop over"
+  }
+}

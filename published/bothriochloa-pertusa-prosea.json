@@ -1,0 +1,26 @@
+{
+  "id": "bothriochloa-pertusa-prosea",
+  "author": "J.G. McIvor & S.M. Howden",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1840",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Bothriochloa pertusa",
+  "on": [
+    "bothriochloa-pertusa"
+  ],
+  "for": "growing as forage in the tropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "can withstand moderate drought, but not prolonged waterlogging",
+    "temperature": "survives frost with less vigour: the tops die, the basal parts live",
+    "mix": "most competitive on infertile to moderately fertile soils",
+    "feeding": "usually unfertilized, but responds well to nitrogen and phosphorus",
+    "sowing": "seed kept 4-8 months, as fresh is dormant, sown shallow early in the wet season; also runners",
+    "wrong": "no important diseases or pests, though rust attacks it; may crowd out low-growing legumes",
+    "tips": "stands close grazing and mowing; 'Dawson' particularly useful as a lawn"
+  }
+}

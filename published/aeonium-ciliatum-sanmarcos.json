@@ -1,0 +1,22 @@
+{
+  "id": "aeonium-ciliatum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4096",
+  "licence": null,
+  "rank": "species",
+  "about": "Aeonium ciliatum",
+  "on": [
+    "aeonium-ciliatum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun to light shade; shorter and redder in more sun, tallest in shade",
+    "water": "drought tolerant in coastal gardens, but lusher with occasional summer irrigation; well-drained soil",
+    "temperature": "hardy to 25 degrees F"
+  }
+}

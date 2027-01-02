@@ -1,0 +1,25 @@
+{
+  "id": "ipomoea-cairica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2762",
+  "licence": null,
+  "rank": "species",
+  "about": "Ipomoea cairica",
+  "on": [
+    "ipomoea-cairica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "regular to occasional; tolerates wet soil",
+    "temperature": "hardy to 30 to 32 degrees F, and may be hardier",
+    "wrong": "use care where you plant it: a very rapid growing vine"
+  }
+}

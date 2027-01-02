@@ -1,0 +1,23 @@
+{
+  "id": "xylosma-congesta-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1614",
+  "licence": null,
+  "rank": "species",
+  "about": "Xylosma congesta",
+  "on": [
+    "xylosma-congesta"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sun or light shade",
+    "water": "low needs, but looks best with occasional watering",
+    "temperature": "evergreen to 25 degrees F, root hardy to 10-15",
+    "wrong": "often gets bigger than intended; host to giant white fly, by 2022 seemingly better controlled by natural predators"
+  }
+}

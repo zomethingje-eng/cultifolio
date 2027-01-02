@@ -1,0 +1,22 @@
+{
+  "id": "dichondra-sericea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3599",
+  "licence": null,
+  "rank": "species",
+  "about": "Dichondra sericea",
+  "on": [
+    "dichondra-sericea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "regular to occasional, loves moisture; well-drained soil",
+    "tips": "a tight, slowly spreading groundcover"
+  }
+}

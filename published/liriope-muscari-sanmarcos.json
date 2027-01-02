@@ -15,6 +15,7 @@
   "hemisphere": "north",
   "read": "2027-01-01",
   "rows": {
+    "light": "Best in cool sun or shade",
     "water": "regular to occasional watering",
     "temperature": "hardy below 0 degrees F; recommended down to USDA Zone 5"
   }

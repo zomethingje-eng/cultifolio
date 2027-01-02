@@ -1,0 +1,27 @@
+{
+  "id": "tomato-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/tomatoes/",
+  "licence": null,
+  "crop": "tomatoes",
+  "rank": "species",
+  "about": "Solanum lycopersicum",
+  "on": [
+    "solanum-lycopersicum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "at least four to six hours of sun a day; in containers, at least six",
+    "water": "about one to two inches a week, preferably one heavy soaking; containers, consistently",
+    "temperature": "large-fruited kinds stop setting fruit when nights average above about 80 degrees [F]",
+    "mix": "ideally pH 6.2 to 6.5, amended with organic materials; containers, rich, well-drained potting media",
+    "feeding": "6-8-8 or similar, at planting, then regularly",
+    "sowing": "late winter or early spring, after frost danger",
+    "tips": "most can benefit from staking; indeterminate varieties, leave two to three main stems"
+  }
+}

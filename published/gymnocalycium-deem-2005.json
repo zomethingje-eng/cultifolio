@@ -1,0 +1,25 @@
+{
+  "id": "gymnocalycium-deem-2005",
+  "author": "Chris Deem",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2005,
+  "url": "https://hscactus.org/resources/plants-of-the-month/gymnocalyciums-of-argentina-2005/",
+  "licence": null,
+  "covers": "the species of Argentina",
+  "part": true,
+  "rank": "genus",
+  "about": "Gymnocalycium",
+  "on": [
+    "gymnocalycium-baldianum"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "protected from full sun",
+    "water": "well, in the growing season",
+    "mix": "a fertile soil",
+    "sowing": "easily, from seed"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "crotalaria-trichotoma-prosea",
+  "author": "L.P.A. Oyen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3001",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Crotalaria trichotoma",
+  "on": [
+    "crotalaria-trichotoma"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "fairly tolerant of drought",
+    "temperature": "in Java and Sri Lanka, cultivated up to 1500 m altitude",
+    "mix": "does better than most other green manures on degraded, compacted soils",
+    "sowing": "seed, most often sown direct, not in very wet conditions; once established, self-seeds abundantly",
+    "wrong": "a sooty leaf fungus can destroy whole plantings; rather short-lived, and does not tolerate frequent heavy lopping",
+    "tips": "generally weed twice before it covers the ground; as green manure, cut at 45-60 cm, always leaving a few leaves"
+  }
+}

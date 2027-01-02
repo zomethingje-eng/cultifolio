@@ -1,0 +1,26 @@
+{
+  "id": "jatropha-curcas-prota",
+  "author": "R.K. Henning",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Jatropha+curcas+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Jatropha curcas",
+  "on": [
+    "jatropha-curcas"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "seeds toxic, often poisoning animals and humans; oil toxic, may cause skin rash; leaves and shoots hold toxins; bark a fish poison",
+    "water": "at least 750 mm of rain a year for economic oil production; resists up to 7 months of drought, not waterlogging",
+    "temperature": "does not withstand frost",
+    "mix": "will grow on degraded, sandy, gravelly, even saline soils",
+    "feeding": "appears to respond particularly well to organic fertilizers",
+    "sowing": "seed, soaked overnight; or 30 cm branch cuttings, a few weeks before the rains",
+    "wrong": "a host of cassava viruses, so not as a fence round cassava",
+    "tips": "prune from 3-4 months after planting, for more flowers and fruit"
+  }
+}

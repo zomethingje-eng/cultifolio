@@ -1,0 +1,25 @@
+{
+  "id": "dioscorea-esculenta-prosea",
+  "author": "I.C. Onwueme",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3228",
+  "licence": null,
+  "note": "Volume 9, Plants yielding non-seed carbohydrates.",
+  "rank": "species",
+  "about": "Dioscorea esculenta",
+  "on": [
+    "dioscorea-esculenta"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "best with 875-1750 mm of rain a year, well spread",
+    "temperature": "good growth needs an average minimum of 22.7 degrees C; 35 and above reduces sprouting",
+    "mix": "best in light, well-drained soil, pH 5.5-6.5",
+    "sowing": "small whole tubers, soon sprouting, on mounds, ridges or the flat; grown alone, 100 cm x 50 cm apart",
+    "wrong": "yam beetle, which planting as late as possible in the season can control; nematodes make the tubers warty",
+    "tips": "usually staked soon after emergence; weed by hand 2-3 times in the season"
+  }
+}

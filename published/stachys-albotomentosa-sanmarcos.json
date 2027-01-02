@@ -1,0 +1,22 @@
+{
+  "id": "stachys-albotomentosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1518",
+  "licence": null,
+  "rank": "species",
+  "about": "Stachys albotomentosa",
+  "on": [
+    "stachys-albotomentosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full coastal sun or part shade",
+    "water": "occasional to regular",
+    "temperature": "evergreen down to 25 degrees F; in cooler climates, regrows from its base"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "eustoma-russellianum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/lisianthus/",
+  "licence": null,
+  "rank": "species",
+  "about": "Eustoma grandiflorum",
+  "on": [
+    "eustoma-russellianum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "partial sun with shade",
+    "water": "good drought tolerance once established",
+    "mix": "most types of soil, as long as well drained; dwarf varieties ideal for containers",
+    "sowing": "slow to mature from seed, so more often bought and transplanted",
+    "wrong": "plants fall over as they grow taller, so most people plant them in masses; fungal diseases can be a problem",
+    "tips": "pinch back to encourage branching; usually treated in Florida as an annual"
+  }
+}

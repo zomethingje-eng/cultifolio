@@ -1,0 +1,23 @@
+{
+  "id": "barleria-obtusa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=229",
+  "licence": null,
+  "rank": "species",
+  "about": "Barleria obtusa",
+  "on": [
+    "barleria-obtusa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun or partial shade",
+    "water": "infrequent; quite drought tolerant in coastal gardens once established",
+    "temperature": "hardy to 20 to 25 degrees F",
+    "wrong": "can reseed a bit; stems can root, so can get pretty wide, particularly in irrigated gardens"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "echinacea-purpurea-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/41568/echinacea-purpurea/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Echinacea purpurea",
+  "on": [
+    "echinacea-purpurea"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "ideally full sun, tolerates some shade",
+    "mix": "deep, well-drained, humus-rich soil",
+    "sowing": "division in spring or autumn; root cuttings from late autumn to early winter",
+    "tips": "cut back stems as blooms fade, for more flowers"
+  }
+}

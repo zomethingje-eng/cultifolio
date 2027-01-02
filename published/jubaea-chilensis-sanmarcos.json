@@ -1,0 +1,23 @@
+{
+  "id": "jubaea-chilensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1175",
+  "licence": null,
+  "rank": "species",
+  "about": "Jubaea chilensis",
+  "on": [
+    "jubaea-chilensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to infrequent, in well-drained soil; drought tolerant once established",
+    "temperature": "known to tolerate at least down to 14 degrees F",
+    "tips": "best suited to larger gardens"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "myrsine-africana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1072",
+  "licence": null,
+  "rank": "species",
+  "about": "Myrsine africana",
+  "on": [
+    "myrsine-africana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Sun or part shade",
+    "water": "low needs; drought tolerant",
+    "temperature": "hardy to about 20 degrees F",
+    "tips": "slow growing; for small hedges"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "mucuna-pruriens-prosea",
+  "author": "N. Wulijarni-Soetjipto & R.F. Maligalig",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=63",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "covers": "velvet bean, the cultivated forms (cv. group Utilis)",
+  "rank": "species",
+  "about": "Mucuna pruriens",
+  "on": [
+    "mucuna-pruriens"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "stinging pod hairs, irritating in wild forms, absent or nearly so in cultivated ones; seed holds toxic substances and a hallucinogenic compound",
+    "light": "high light intensity; yields poorly among cassava or maize",
+    "water": "tolerates 400-3000 mm of rain a year; not drought resistant, and does not tolerate waterlogging",
+    "temperature": "best at an average 19-27 degrees C; over 24 hours below 5 is fatal",
+    "mix": "best well-drained sand and clay, pH 5-6.5",
+    "sowing": "dry seed soaked 24 hours, then 2 cm deep; in South-East Asia January to May, as the rains begin",
+    "wrong": "tends to become weedy, as green manure, when the seed is left to mature",
+    "tips": "one or two weedings after sowing"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "echium-simplex-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3908",
+  "licence": null,
+  "rank": "species",
+  "about": "Echium simplex",
+  "on": [
+    "echium-simplex"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "very little; drought tolerant",
+    "temperature": "hardy to 20-25 degrees F for short spells",
+    "wrong": "the main plant dies after flowering, but usually reseeds in the garden"
+  }
+}

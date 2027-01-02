@@ -1,0 +1,27 @@
+{
+  "id": "averrhoa-carambola-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/star-fruit/",
+  "licence": null,
+  "rank": "species",
+  "about": "Averrhoa carambola",
+  "on": [
+    "averrhoa-carambola"
+  ],
+  "for": "South Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "with diagnosed kidney disease, do not eat unless a doctor says it is safe; oxalic acid, known to cause kidney issues in significant amounts",
+    "light": "full sun",
+    "water": "not drought tolerant; regularly when establishing, and at fruiting age between flowering and harvest",
+    "temperature": "best between 68 and 95 degrees F; cold or freezing can significantly damage it",
+    "mix": "well-drained, moist, not salt tolerant; withstands 2-10 days of flooding, depending on its health",
+    "feeding": "young: mixed fertilizer every 30 to 60 days; mature: four to six applications a year",
+    "sowing": "seeds sown immediately, viable a few days; seedlings may bear tart fruit",
+    "tips": "at least 20 to 30 feet from trees, buildings, power lines; protect from wind"
+  }
+}

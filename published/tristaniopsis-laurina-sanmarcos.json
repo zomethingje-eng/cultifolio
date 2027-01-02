@@ -1,0 +1,22 @@
+{
+  "id": "tristaniopsis-laurina-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1563",
+  "licence": null,
+  "rank": "species",
+  "about": "Tristaniopsis laurina",
+  "on": [
+    "tristaniopsis-laurina"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sun or part shade",
+    "water": "regular to only occasional; wide range of soils, even heavier clay, given decent drainage",
+    "temperature": "at 18 degrees F in 1990, severe damage to tips and young trees; older trees survived"
+  }
+}

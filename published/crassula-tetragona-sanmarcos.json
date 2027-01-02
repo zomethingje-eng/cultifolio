@@ -1,0 +1,23 @@
+{
+  "id": "crassula-tetragona-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2682",
+  "licence": null,
+  "rank": "species",
+  "about": "Crassula tetragona",
+  "on": [
+    "crassula-tetragona"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "occasional to infrequent, in a well-drained soil",
+    "temperature": "reliably hardy to around 28 degrees F; a bit colder for short durations",
+    "sowing": "easy to root from broken stems and leaves"
+  }
+}

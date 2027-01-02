@@ -1,0 +1,28 @@
+{
+  "id": "stapelia-williams-2017",
+  "author": "Bob Williams",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2017,
+  "url": "https://hscactus.org/resources/plants-of-the-month/stapelia-2017/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Stapelia",
+  "on": [
+    "stapelia-gigantea",
+    "stapelia-hirsuta",
+    "stapelia-paniculata"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "can take full sun; better in bright, indirect light",
+    "water": "with care: rot is swift to come if overwatered",
+    "winter": "a room above 50 degrees [F]; a small amount of water every three weeks",
+    "temperature": "can handle high temperatures, not cold; not winter-hardy in St. Louis",
+    "mix": "very well-draining; clay pots better than glazed",
+    "sowing": "cuttings, healed for about a week; seeds take almost a year to ripen, then germinate fast",
+    "wrong": "flowers smell of rotting flesh; innermost branches tend to die off as a clump grows, wooly aphids, mealy bugs"
+  }
+}

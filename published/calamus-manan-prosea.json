@@ -1,0 +1,27 @@
+{
+  "id": "calamus-manan-prosea",
+  "author": "Aminuddin bin Mohamad",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1993,
+  "url": "https://prosea.prota4u.org/view.aspx?id=36",
+  "licence": null,
+  "note": "Volume 6, Rattans.",
+  "rank": "species",
+  "about": "Calamus manan",
+  "on": [
+    "calamus-manan"
+  ],
+  "for": "growing in tropical South-East Asia, on land unless a row says in a pot",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "about 50% light for seedlings; shade while potted",
+    "water": "potted seedlings: plenty of moisture, no waterlogging",
+    "feeding": "every 6 months, first 3 years, enhances growth",
+    "flowering": "may begin in the fifth year, then yearly",
+    "sowing": "seed, cleaned of its flesh and never dried out; shaded bed, then potted at the first leaf",
+    "wrong": "overexploited, facing depletion, its future in the wild uncertain (written in 1993); collar rot in seedlings",
+    "tips": "6 m x 3 m apart, with tree support; weed round seedlings 3-4 times a year, up to 3 years"
+  }
+}

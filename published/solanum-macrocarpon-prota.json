@@ -1,0 +1,26 @@
+{
+  "id": "solanum-macrocarpon-prota",
+  "author": "R. Bukenya-Ziraba & K.O. Bonsu",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Solanum+macrocarpon+L.",
+  "licence": null,
+  "covers": "gboma, its leaf and its fruit cultivars",
+  "rank": "species",
+  "about": "Solanum macrocarpon",
+  "on": [
+    "solanum-macrocarpon"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "holds bitter alkaloids, solanine among them, potentially poisonous when consumed frequently",
+    "water": "fruit cultivars need it more often than leaf cultivars; savanna cultivars are more tolerant to drought",
+    "temperature": "requires warm conditions; at high altitudes, sturdy but slow",
+    "feeding": "responds well to fertilizer and animal manure",
+    "sowing": "seed in a nursery, up in about a week; leafy cultivars transplanted after 4-6 weeks",
+    "wrong": "rather resistant to diseases and pests, compared with tomatoes; mites often deform and mottle the leaves",
+    "tips": "leafy cultivars 50 cm apart, trimmed at about 20 cm for new shoots; fruit cultivars about 1 m apart"
+  }
+}

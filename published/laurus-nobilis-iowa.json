@@ -1,0 +1,27 @@
+{
+  "id": "laurus-nobilis-iowa",
+  "author": null,
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/faq/how-do-i-grow-bay-laurel",
+  "licence": null,
+  "covers": "bay laurel in containers",
+  "rank": "species",
+  "about": "Laurus nobilis",
+  "on": [
+    "laurus-nobilis"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Brightest place available in winter",
+    "water": "When the top inch of mix is dry; less often in winter",
+    "winter": "Not hardy in Iowa: indoors before nights drop below about 40 degrees F; 50 to 65 if possible",
+    "mix": "Well-drained mix; pot with drainage holes, one size larger than the root ball",
+    "feeding": "Slow-release once in spring, or half-strength every 6 to 8 weeks",
+    "wrong": "Yellow leaves, often from overwatering or poor drainage; leaves left in food can be a choking hazard",
+    "tips": "Outdoors after danger of frost, typically mid-May"
+  }
+}

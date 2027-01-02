@@ -1,0 +1,26 @@
+{
+  "id": "tabernaemontana-divaricata-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/crepe-jasmine/",
+  "licence": null,
+  "rank": "species",
+  "about": "Tabernaemontana divaricata",
+  "on": [
+    "tabernaemontana-divaricata"
+  ],
+  "for": "Central and South Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun to shade; looks best in filtered shade",
+    "water": "minimal once well established",
+    "winter": "a hard freeze will kill it back, but it quickly recovers",
+    "temperature": "thrives in USDA zones 9B-11",
+    "mix": "moist, well-drained, best acidic; plant away from concrete, where soil is usually more alkaline",
+    "feeding": "may need fertilizer in more alkaline soils",
+    "tips": "prune for a more compact form, if desired"
+  }
+}

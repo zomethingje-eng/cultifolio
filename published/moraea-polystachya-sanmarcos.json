@@ -1,0 +1,24 @@
+{
+  "id": "moraea-polystachya-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2541",
+  "licence": null,
+  "rank": "species",
+  "about": "Moraea polystachya",
+  "on": [
+    "moraea-polystachya"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous; called Poison Moraea because dangerous to grazing livestock",
+    "light": "Full sun",
+    "water": "none needed in summer: tolerates occasional, but best without; well-drained soils",
+    "temperature": "hardy to 20-25 degrees F; blooms later in cooler locations",
+    "wrong": "abundant seed can spread around the garden; some consider it a pest"
+  }
+}

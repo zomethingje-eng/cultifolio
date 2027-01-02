@@ -1,0 +1,23 @@
+{
+  "id": "cussonia-arenicola-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4288",
+  "licence": null,
+  "rank": "species",
+  "about": "Cussonia arenicola",
+  "on": [
+    "cussonia-arenicola"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full coastal sun to light shade",
+    "water": "occasional in warmer months; well-drained soil",
+    "winter": "dislikes wet cold: better with some protection from moisture",
+    "temperature": "with some overhead protection, hardy to around 28 degrees F"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "agave-triangularis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3359",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave triangularis",
+  "on": [
+    "agave-triangularis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun to light shade",
+    "water": "little to occasional, more regular in summer for faster growth; well-drained soil",
+    "temperature": "hardy to around 25 degrees F"
+  }
+}

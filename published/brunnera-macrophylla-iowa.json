@@ -1,0 +1,25 @@
+{
+  "id": "brunnera-macrophylla-iowa",
+  "author": "Baylie Latter",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-brunnera",
+  "licence": null,
+  "rank": "species",
+  "about": "Brunnera macrophylla",
+  "on": [
+    "brunnera-macrophylla"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Partial to full shade; prolonged hot afternoon sun can scorch leaves",
+    "water": "Regularly in dry periods, particularly while establishing and in mid-summer",
+    "mix": "Consistently moist, well-drained, rich in organic matter",
+    "sowing": "Divide in early spring as growth emerges, or early fall; self-sown seedlings may not resemble the parent",
+    "wrong": "Dry soil often browns or tatters foliage; root or crown rot can occur in poorly drained soil",
+    "tips": "Unattractive foliage may be cut back mid to late summer"
+  }
+}

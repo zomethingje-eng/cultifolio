@@ -1,0 +1,25 @@
+{
+  "id": "heliconia-indica-prosea",
+  "author": "B.I. Utomo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=6541",
+  "licence": null,
+  "note": "Volume 17, Fibre plants.",
+  "rank": "species",
+  "about": "Heliconia indica",
+  "on": [
+    "heliconia-indica"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "semi-shade, as heliconias in general need in the tropics and subtropics",
+    "water": "ample, as for heliconias in general",
+    "mix": "fertile soils with good drainage preferred",
+    "flowering": "throughout the year",
+    "sowing": "heliconias usually by division, sometimes seed; many cultivars of this one rarely produce fertile seed",
+    "wrong": "in Hawaii, fungi reported on 'Spectabilis': yellowing, dying leaves, and root rot with slow decline"
+  }
+}

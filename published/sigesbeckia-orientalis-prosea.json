@@ -1,0 +1,25 @@
+{
+  "id": "sigesbeckia-orientalis-prosea",
+  "author": "Wongsatit Chuakul, Noppamas Soonthornchareonnon & Orawan Ruangsomboon",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1303",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Sigesbeckia orientalis",
+  "on": [
+    "sigesbeckia-orientalis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "prefers moist places",
+    "temperature": "best at 10-27 degrees C",
+    "mix": "prefers fertile ground; in Vietnam, sometimes cultivated on heavy and sandy soils",
+    "flowering": "can flower all year, most in the rainy season",
+    "sowing": "seed",
+    "wrong": "a common weed where people have disturbed the ground"
+  }
+}

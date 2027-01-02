@@ -1,0 +1,25 @@
+{
+  "id": "bacopa-monnieri-prosea",
+  "author": "N.O. Aguilar",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=931",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Bacopa monnieri",
+  "on": [
+    "bacopa-monnieri"
+  ],
+  "for": "growing in tropical South-East Asia, in wet soil and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "continuous supply, to keep the soil from drying out",
+    "mix": "rather heavy soils",
+    "sowing": "seed, best at 20 degrees C (minimum 16, maximum 28); or rooted cuttings",
+    "wrong": "can take up considerable amounts of heavy metals, so harvest from the wild only at unpolluted sites; host for several nematodes",
+    "tips": "as an ornamental, for the borders of ponds and aquaria"
+  }
+}

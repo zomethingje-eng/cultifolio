@@ -1,0 +1,23 @@
+{
+  "id": "leucadendron-argenteum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=976",
+  "licence": null,
+  "rank": "species",
+  "about": "Leucadendron argenteum",
+  "on": [
+    "leucadendron-argenteum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "only occasional in summer; very good drainage",
+    "temperature": "hardy to about 24 degrees F for short durations",
+    "wrong": "generally relatively short-lived, about 20 years; generally happy only close to the coast, in mild climates"
+  }
+}

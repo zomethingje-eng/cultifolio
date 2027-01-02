@@ -1,0 +1,30 @@
+{
+  "id": "lycoris-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/hurricane-lily/",
+  "licence": null,
+  "covers": "hurricane lilies, most commonly Lycoris radiata",
+  "part": true,
+  "rank": "genus",
+  "about": "Lycoris",
+  "on": [
+    "lycoris-albiflora",
+    "lycoris-aurea",
+    "lycoris-radiata",
+    "lycoris-squamigera"
+  ],
+  "for": "North and Central Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "contain various toxic alkaloids, can cause poisoning if consumed",
+    "light": "a sunny or lightly shaded spot",
+    "mix": "moist, well-drained soil",
+    "sowing": "lift and divide clumps every several years, best in summer, to encourage flowering",
+    "wrong": "newly planted or divided bulbs often won't flower for at least a year; L. squamigera blooms inconsistently in Florida",
+    "tips": "plant in late summer or early fall, in beds or directly in a lawn"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "xanthorrhoea-glauca-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4349",
+  "licence": null,
+  "rank": "species",
+  "about": "Xanthorrhoea glauca",
+  "on": [
+    "xanthorrhoea-glauca"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "low needs, but can tolerate regular irrigation or even very dry conditions; well-drained soil",
+    "temperature": "hardy to at least 20 degrees F",
+    "tips": "slow growing; can be kept in a pot for many years"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "agave-nizandensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4145",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave nizandensis",
+  "on": [
+    "agave-nizandensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright shade or morning sun",
+    "water": "occasional; well-drained soil",
+    "temperature": "hardy to only a light frost, short spells slightly below 32 degrees F",
+    "tips": "might be best in a container or large dish garden; a bit brittle, so away from traffic"
+  }
+}

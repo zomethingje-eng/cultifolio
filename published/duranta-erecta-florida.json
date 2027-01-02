@@ -1,0 +1,28 @@
+{
+  "id": "duranta-erecta-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/golden-dewdrop/",
+  "licence": null,
+  "rank": "species",
+  "about": "Duranta erecta",
+  "on": [
+    "duranta-erecta"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "fruits and leaves poisonous to humans and dogs, plant with caution; thorns, and sap can irritate the skin, wear gloves when pruning or planting",
+    "light": "prefers full sun; will grow in partial shade",
+    "water": "drought tolerant once established",
+    "temperature": "USDA zones 9a-11b; low forties [F] can turn leaves purple, but it recovers from cold damage in spring",
+    "mix": "prefers moist, well-drained soil; tolerates most types but not salt",
+    "sowing": "seeds or stem cuttings",
+    "wrong": "predicted to be invasive in Florida; cannot be recommended by UF/IFAS Extension",
+    "tips": "can be a container plant; can be grown indoors next to a sunny window"
+  }
+}

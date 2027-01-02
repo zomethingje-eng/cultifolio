@@ -1,0 +1,26 @@
+{
+  "id": "plumeria-florida",
+  "author": "John Roberts",
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/plumeria/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Plumeria",
+  "on": [],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "sap contains harmful irritants; not considered particularly poisonous relative to other landscape plants",
+    "light": "best in full sun",
+    "water": "fairly drought tolerant once established",
+    "winter": "most tend to be dormant and leafless in Florida; further north, grow in containers and bring inside for cold",
+    "temperature": "best in USDA zones 10B-11; can be susceptible to cold damage",
+    "mix": "well-drained soil; fairly salt tolerant once established",
+    "sowing": "can be grown from cuttings",
+    "wrong": "consider pets and children before planting; for rust, remove dead leaves from the site in fall"
+  }
+}

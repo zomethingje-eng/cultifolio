@@ -1,0 +1,24 @@
+{
+  "id": "aloe-polyphylla-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3058",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe polyphylla",
+  "on": [
+    "aloe-polyphylla"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "regular, thirstier than most aloes; well-drained soil",
+    "temperature": "hardy to 5-10 degrees F; seems best in cooler Bay Area locations",
+    "wrong": "not to be bought if suspected wild collected (endangered); many find it difficult to keep alive"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "carex-flacca-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=347",
+  "licence": null,
+  "rank": "species",
+  "about": "Carex flacca",
+  "on": [
+    "carex-flacca"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "average to occasional in full sun; moderately drought resistant once established",
+    "wrong": "concern over it naturalizing in wildlands of Connecticut, Vermont, Kentucky, Michigan, New York, Nova Scotia, Ontario, Quebec; not seen in the nursery's drier climate"
+  }
+}

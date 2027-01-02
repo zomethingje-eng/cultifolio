@@ -1,0 +1,28 @@
+{
+  "id": "plumbago-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/plumbago/",
+  "licence": null,
+  "covers": "P. auriculata and P. zeylanica",
+  "part": true,
+  "rank": "genus",
+  "about": "Plumbago",
+  "on": [
+    "plumbago-auriculata",
+    "plumbago-zeylanica"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "generally best in full sun",
+    "water": "regular until established; moderately drought tolerant afterwards",
+    "winter": "a freeze may cause die-back, but generally recovers quickly in spring; P. zeylanica, zones 9B to 11",
+    "mix": "well-drained; alkaline soil can result in mineral deficiencies and yellowing leaves",
+    "wrong": "P. auriculata can be affected by chilli thrips, which leave leaves curled and stunted",
+    "tips": "plant anytime, with room to grow; prune at any point, but frost damage in spring"
+  }
+}

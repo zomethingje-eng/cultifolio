@@ -1,0 +1,25 @@
+{
+  "id": "eragrostis-tef-prota",
+  "author": "H. Tefera & G. Belay",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Eragrostis+tef+(Zucc.)+Trotter",
+  "licence": null,
+  "rank": "species",
+  "about": "Eragrostis tef",
+  "on": [
+    "eragrostis-tef"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "drought resistant, regenerating quickly after moderate stress; prolonged waterlogging harmful, so farmers cut furrows",
+    "temperature": "germinates well at 15-35 degrees C, not at 10; crops best at 1800-2100 m altitude",
+    "mix": "normally neutral soils, mostly heavy clay or volcanic; tolerates acidity below pH 5",
+    "feeding": "responds to nitrogen more than phosphorus; too much makes it fall over",
+    "sowing": "seed, normally broadcast on a moist, fine seedbed, uncovered or lightly covered",
+    "wrong": "prone to falling over; leaf rust, head smudge, damping off",
+    "tips": "mostly weeded by hand, once or twice"
+  }
+}

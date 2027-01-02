@@ -1,0 +1,26 @@
+{
+  "id": "macrotyloma-axillare-prosea",
+  "author": "I.B. Staples",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1898",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Macrotyloma axillare",
+  "on": [
+    "macrotyloma-axillare"
+  ],
+  "for": "growing as forage in the lowland subtropics and the higher tropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "moderately shade-tolerant",
+    "water": "drought-hardy, but not very productive under 800 mm of rain a year; will not tolerate waterlogging",
+    "temperature": "best at about 26 degrees C by day, 21 by night; frost kills the top, but it regrows in spring in the subtropics",
+    "mix": "best in well-drained loams; not heavy clay, saline or infertile acid soils",
+    "sowing": "seed, 1-2.5 cm deep; hand-harvested seed may need scarifying",
+    "wrong": "rather slow at first; will not withstand frequent close grazing",
+    "tips": "best grazed in rotation, not below 15 cm"
+  }
+}

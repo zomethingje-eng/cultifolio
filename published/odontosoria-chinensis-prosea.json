@@ -1,0 +1,24 @@
+{
+  "id": "odontosoria-chinensis-prosea",
+  "author": "W.P. de Winter",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3196",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Odontosoria chinensis",
+  "on": [
+    "odontosoria-chinensis"
+  ],
+  "for": "growing in tropical South-East Asia, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "grows well in pots in the shade",
+    "water": "needs adequate watering",
+    "temperature": "tolerates cool to warm conditions",
+    "mix": "needs well-drained soil",
+    "wrong": "can be abundant in places, behaving like a weed"
+  }
+}

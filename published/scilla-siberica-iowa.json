@@ -1,0 +1,27 @@
+{
+  "id": "scilla-siberica-iowa",
+  "author": "Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/siberian-squill-blue-harbingers-spring",
+  "licence": null,
+  "rank": "species",
+  "about": "Scilla siberica",
+  "on": [
+    "scilla-siberica"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "Contains toxic alkaloids",
+    "light": "Full sun to partial shade",
+    "winter": "Extremely cold hardy; late freezes have little effect",
+    "mix": "Well-drained; crown rot can be a problem in wet sites",
+    "sowing": "Bulbs in fall, 3 to 4 inches deep, 2 to 3 apart",
+    "wrong": "Concerns that it can be invasive: not for the edges of natural woodland; spreads easily, difficult to eradicate once established",
+    "tips": "Where not wanted: mowing in flower, or just after, can reduce seed; bulbs can be dug as they emerge in spring"
+  }
+}

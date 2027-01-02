@@ -1,0 +1,26 @@
+{
+  "id": "lactuca-sativa-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/lettuce/",
+  "licence": null,
+  "rank": "species",
+  "about": "Lactuca sativa",
+  "on": [
+    "lactuca-sativa"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "at least 10 hours of sunlight daily; above 85 degrees [F], afternoon shade or shade cloth",
+    "water": "consistently moist, not overwatered: soggy soils can cause diseases",
+    "temperature": "prefers 50 to 75 degrees F; can tolerate light frost, but below 40 degrees [F], a frost blanket",
+    "mix": "well-drained, with added compost, pH 6.0 to 6.5; containers possible",
+    "sowing": "seed or transplants; in Florida, grown in winter",
+    "wrong": "too much heat can cause premature bolting and bitter leaves",
+    "tips": "transplants 6-8 inches apart, crisphead at least 10; leaf lettuce often works best"
+  }
+}

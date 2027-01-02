@@ -1,0 +1,25 @@
+{
+  "id": "trichilia-emetica-prota",
+  "author": "G.N. Mashungwa & R.M. Mmolotsi",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Trichilia+emetica+Vahl",
+  "licence": null,
+  "rank": "species",
+  "about": "Trichilia emetica",
+  "on": [
+    "trichilia-emetica"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the seeds are poisonous, seemingly most in the seedcoat; the bark, if swallowed, can have violent effects, and is used as a fish poison",
+    "light": "seedlings initially require shade",
+    "water": "at least (500-)1000 mm of rain a year, the lower end only with groundwater; can withstand long drought",
+    "temperature": "tolerates yearly means of 19-31 degrees C; frost not tolerated",
+    "mix": "prefers alluvial soils, well drained, with a high water table",
+    "sowing": "fresh seed, not allowed to dry, its fleshy envelope soaked off, up in 10-20 days; or cuttings, preferably under some shade",
+    "tips": "plant out at 6-8 months; in plantations, weed before planting and in the first few years"
+  }
+}

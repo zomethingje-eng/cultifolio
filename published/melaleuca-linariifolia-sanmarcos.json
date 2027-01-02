@@ -1,0 +1,22 @@
+{
+  "id": "melaleuca-linariifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1048",
+  "licence": null,
+  "rank": "species",
+  "about": "Melaleuca linariifolia",
+  "on": [
+    "melaleuca-linariifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "low water needs",
+    "temperature": "hardy down to 20 degrees F"
+  }
+}

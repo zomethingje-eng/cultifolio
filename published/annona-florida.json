@@ -1,0 +1,30 @@
+{
+  "id": "annona-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/atemoya/",
+  "licence": null,
+  "covers": "sweetsop, soursop and atemoya",
+  "part": true,
+  "rank": "genus",
+  "about": "Annona",
+  "on": [
+    "annona-muricata",
+    "annona-squamosa"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "seeds and bark of sweetsop, soursop and atemoya are considered toxic; be mindful of children and pets",
+    "light": "full sun",
+    "water": "regularly until established, then occasionally in drought",
+    "temperature": "atemoya is damaged below freezing; soursop needs warm sites without freezes or prolonged temperatures below 50 degrees F",
+    "feeding": "generally April through September; balanced, or lower in phosphorus",
+    "sowing": "sweetsop and soursop, can be from seed; atemoya, grafted plants, as seedlings will not match the parent",
+    "wrong": "not saltwater tolerant; annona seed borer, prevented by bagging individual fruits",
+    "tips": "15 to 30 feet from other trees and structures; prune in early March, only about a third of last year's growth"
+  }
+}

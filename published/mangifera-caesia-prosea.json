@@ -1,0 +1,26 @@
+{
+  "id": "mangifera-caesia-prosea",
+  "author": "J.M. Bompard",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1521",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "covers": "binjai; the water, temperature, sowing and spacing are for kemang, Mangifera kemanga, too",
+  "rank": "species",
+  "about": "Mangifera caesia",
+  "on": [
+    "mangifera-caesia"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the white juice of the unripe binjai fruit is extremely irritant, on the skin and if swallowed; the bark holds irritant sap",
+    "water": "needs rain spread evenly through the year; stands flooding well",
+    "temperature": "wet tropical lowlands, mostly below 400 m, and rarely as high as 800 m",
+    "flowering": "October to December in eastern Kalimantan; February to April in Sabah",
+    "sowing": "seed; grafting onto mango (Mangifera indica) has failed",
+    "tips": "mature trees need much space, 12-16 m each way"
+  }
+}

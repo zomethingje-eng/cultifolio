@@ -1,0 +1,26 @@
+{
+  "id": "illicium-floridanum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/florida-anise/",
+  "licence": null,
+  "rank": "species",
+  "about": "Illicium floridanum",
+  "on": [
+    "illicium-floridanum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "any part reported as toxic when consumed",
+    "light": "sun or shade; might thin out in shade, so part sun for a denser plant",
+    "water": "plenty of moisture, with moderate drought tolerance; once established, only during long droughts",
+    "temperature": "USDA zones 8 through 10; relative tolerance for freezes",
+    "mix": "prefers rich soil; comfortable with wet conditions",
+    "sowing": "cuttings or layering",
+    "tips": "can be planted year-round; prune once a year, to maintain its form"
+  }
+}

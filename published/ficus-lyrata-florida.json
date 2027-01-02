@@ -1,0 +1,26 @@
+{
+  "id": "ficus-lyrata-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/keeping-finicky-houseplants-healthy/",
+  "licence": null,
+  "covers": "this fig as a houseplant, one of five plants on the page",
+  "rank": "species",
+  "about": "Ficus lyrata",
+  "on": [
+    "ficus-lyrata"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "sap can be a skin irritant and is toxic if consumed",
+    "light": "prefers bright, indirect light, with no leaves in shadow; can be turned at each watering to even it out",
+    "water": "only once the top inch of soil feels dry; remove any water in the run-off dish",
+    "temperature": "prefers 65-75 degrees F; sensitive to temperature changes",
+    "wrong": "overwatering is a common mistake",
+    "tips": "needs at least moderately humid air; try to keep the house above 40%"
+  }
+}

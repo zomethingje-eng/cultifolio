@@ -1,0 +1,24 @@
+{
+  "id": "indigofera-tinctoria-prota",
+  "author": "R. Takawira-Nyenya & D. Cardon",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Indigofera+tinctoria+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Indigofera tinctoria",
+  "on": [
+    "indigofera-tinctoria"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "too much continuous rain, waterlogging and flooding kill plants",
+    "temperature": "excessive heat and hot winds cause withering",
+    "feeding": "fixes nitrogen, though extra is not uncommonly given",
+    "sowing": "seed, soaked overnight in water, as the coat is commonly hard; up in about 4-5 days",
+    "wrong": "in southern India, a psyllid causes extensive wilting and drying",
+    "tips": "normally little attention after sowing; weed when needed"
+  }
+}

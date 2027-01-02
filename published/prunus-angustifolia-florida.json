@@ -1,0 +1,25 @@
+{
+  "id": "prunus-angustifolia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/chickasaw-plum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Prunus angustifolia",
+  "on": [
+    "prunus-angustifolia"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best in full sun; can be planted in dappled shade",
+    "water": "regularly until established, then fairly drought tolerant; best with some during dry spells",
+    "temperature": "USDA zones 5-9",
+    "mix": "a wide range of soils, but prefers an acid pH",
+    "wrong": "usually suckers around the base of the trunk; branches are thorny",
+    "tips": "hole at least 1.5 times root ball width, an inch shallower; prune suckers for a groomed look, or leave as a thicket"
+  }
+}

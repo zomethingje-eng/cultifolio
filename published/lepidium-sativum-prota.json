@@ -1,0 +1,24 @@
+{
+  "id": "lepidium-sativum-prota",
+  "author": "P.C.M. Jansen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Lepidium+sativum+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Lepidium sativum",
+  "on": [
+    "lepidium-sativum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "rather drought resistant",
+    "temperature": "in tropical regions, grows best in the cool season; in tropical Africa, prefers cooler places, around 2400 m",
+    "mix": "thrives on any rich, light soil that holds moisture; best on moist loams",
+    "sowing": "for sprouts, seed sown thickly in rows, lightly covered or not",
+    "wrong": "no serious diseases or pests known, but susceptible to nematodes",
+    "tips": "usually a garden crop; can be thinned if larger plants are preferred"
+  }
+}

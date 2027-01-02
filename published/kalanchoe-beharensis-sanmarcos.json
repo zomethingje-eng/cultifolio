@@ -1,0 +1,24 @@
+{
+  "id": "kalanchoe-beharensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2086",
+  "licence": null,
+  "rank": "species",
+  "about": "Kalanchoe beharensis",
+  "on": [
+    "kalanchoe-beharensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun or light shade",
+    "water": "little to only occasional; drought tolerant",
+    "temperature": "frost tender; needs protection much below 30 degrees F",
+    "tips": "for the succulent garden or a large pot"
+  }
+}

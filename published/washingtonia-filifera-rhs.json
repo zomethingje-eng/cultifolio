@@ -1,0 +1,23 @@
+{
+  "id": "washingtonia-filifera-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/349989/washingtonia-filifera/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Washingtonia filifera",
+  "on": [
+    "washingtonia-filifera"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "under glass, full light",
+    "water": "moderately, sparingly in winter; moderate humidity when in growth",
+    "mix": "peat-free, loam-based compost with leaf mould and sharp sand",
+    "sowing": "seed at not less than 24°C"
+  }
+}

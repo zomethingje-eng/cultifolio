@@ -1,0 +1,26 @@
+{
+  "id": "apple-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/apple/",
+  "licence": null,
+  "covers": "low-chill varieties, such as 'TropicSweet', 'Anna' and 'Dorsett Golden'",
+  "crop": "apples",
+  "rank": "species",
+  "about": "Malus domestica",
+  "on": [
+    "malus-domestica"
+  ],
+  "for": "North and north-central Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "regularly",
+    "winter": "low-chill varieties need about 300 to 400 hours below 45 degrees [F]",
+    "mix": "fertile, well-drained soil",
+    "feeding": "regularly",
+    "tips": "plant between late December and February; needs cross-pollination: 'TropicSweet', 'Anna' and 'Dorsett Golden' can be planted together"
+  }
+}

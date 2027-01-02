@@ -1,0 +1,25 @@
+{
+  "id": "swietenia-mahagoni-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/mahogany/",
+  "licence": null,
+  "rank": "species",
+  "about": "Swietenia mahagoni",
+  "on": [
+    "swietenia-mahagoni"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun",
+    "water": "highly drought tolerant",
+    "temperature": "South Florida, zones 10a to 11",
+    "mix": "highly salt tolerant",
+    "wrong": "aggressive roots: generally at least 20 feet from permanent structures, 5 to 6 feet from sidewalks; leaves and capsules can be litter",
+    "tips": "train young trees to a central leader, for wind resistance; unpruned, crowded upright branches can split in storms"
+  }
+}

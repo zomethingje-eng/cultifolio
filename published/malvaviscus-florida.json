@@ -1,0 +1,27 @@
+{
+  "id": "malvaviscus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/turks-cap/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Malvaviscus",
+  "on": [
+    "malvaviscus-arboreus",
+    "malvaviscus-penduliflorus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "partial shade; M. arboreus prefers more shade than M. penduliflorus",
+    "water": "drought tolerant once established; grows well without irrigation",
+    "winter": "in zone 8, will typically freeze to the ground, but return in spring",
+    "mix": "well-draining soil, moist for M. arboreus; M. penduliflorus is not salt tolerant",
+    "feeding": "grows well without fertilizer",
+    "sowing": "M. arboreus spreads and forms colonies, which can be divided and replanted",
+    "tips": "a springtime pruning of half the previous year's growth can help keep plants healthy; leave space, up to 10 feet tall and wide"
+  }
+}

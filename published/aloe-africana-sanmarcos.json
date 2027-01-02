@@ -1,0 +1,23 @@
+{
+  "id": "aloe-africana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3868",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe africana",
+  "on": [
+    "aloe-africana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "regular to very little, well-drained soil; adapts well to dry summers with infrequent irrigation",
+    "temperature": "unharmed by 3 nights at 25 degrees F",
+    "wrong": "sharp teeth catch clothing and cut skin: keep back from the path"
+  }
+}

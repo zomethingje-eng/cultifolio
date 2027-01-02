@@ -1,0 +1,27 @@
+{
+  "id": "sambucus-canadensis-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/elderberry/",
+  "licence": null,
+  "rank": "species",
+  "about": "Sambucus nigra ssp. canadensis",
+  "on": [
+    "sambucus-canadensis"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "unripe berries, stems, leaves, possibly seeds: toxins sometimes at levels toxic to humans, traces in ripe fruit; flowers resemble highly poisonous water hemlock",
+    "light": "prefers full sun; tolerates partial shade",
+    "water": "until established, then only in dry periods; tolerates some drought",
+    "temperature": "USDA zones 4A-10B",
+    "mix": "prefers moist, fertile soil; tolerates acidic and alkaline",
+    "sowing": "cuttings; seed not suggested, rarely true to type",
+    "wrong": "called a \"weedy native\", prone to breakage; borers, cankers, leaf spots, powdery mildew",
+    "tips": "plant after frost danger or in late summer; prune when dormant, regularly removing base suckers to keep a single trunk"
+  }
+}

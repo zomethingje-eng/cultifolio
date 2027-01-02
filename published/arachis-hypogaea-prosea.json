@@ -1,0 +1,25 @@
+{
+  "id": "arachis-hypogaea-prosea",
+  "author": "R. Shorter & A. Patanothai",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1989,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3306",
+  "licence": null,
+  "note": "Volume 1, Pulses.",
+  "rank": "species",
+  "about": "Arachis hypogaea",
+  "on": [
+    "arachis-hypogaea"
+  ],
+  "for": "growing in the tropics and subtropics and where summers are long and warm, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "500-600 mm of water, well spread through growth; drought tolerant, but water at flowering and pod-filling helps",
+    "temperature": "optimum daily mean around 30 degrees C; growth ceases at about 15",
+    "mix": "friable and well drained preferred; optimum pH 5.5-6.5",
+    "feeding": "a shortage of calcium round the pods leaves them empty; nitrogen generally not required",
+    "sowing": "seed, in a deep, friable, weed-free bed, 20 x 30-40 cm apart",
+    "wrong": "leafspots and rust, particularly in the wet season; nuts infected with Aspergillus flavus, above all in storage, can hold the carcinogen aflatoxin"
+  }
+}

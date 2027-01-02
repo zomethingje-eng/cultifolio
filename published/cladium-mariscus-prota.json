@@ -1,0 +1,23 @@
+{
+  "id": "cladium-mariscus-prota",
+  "author": "G. Vaughan",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cladium+mariscus+(L.)+Pohl",
+  "licence": null,
+  "rank": "species",
+  "about": "Cladium mariscus",
+  "on": [
+    "cladium-mariscus"
+  ],
+  "for": "growing in tropical Africa, on land or in water, and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "ideal depth from 15 cm below the soil to 40 cm above it; seedlings sensitive to drying out and flooding",
+    "mix": "thrives on deep organic soils flooded 6-9 months a year or longer; tolerates pH 4.5-8.6",
+    "sowing": "in landscaping, usually seed, best in saturated, not flooded soil; only 30-42% up, even in good conditions",
+    "wrong": "sharp, saw-toothed leaf edges, so harvesters must wear heavy clothes; a weed of rice fields",
+    "tips": "in wild swamps, dead leaf build-up weakens it without periodic fire; regular mowing kept British swamps dense"
+  }
+}

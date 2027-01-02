@@ -1,0 +1,23 @@
+{
+  "id": "agathis-robusta-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2695",
+  "licence": null,
+  "rank": "species",
+  "about": "Agathis robusta",
+  "on": [
+    "agathis-robusta"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "regular to occasional",
+    "temperature": "the nursery's tree was not damaged in 1990, when temperatures dipped to 18 degrees F",
+    "tips": "large and upright, for a garden or street planting"
+  }
+}

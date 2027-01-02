@@ -1,0 +1,23 @@
+{
+  "id": "sida-rhombifolia-prota",
+  "author": "C.H. Bosch",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Sida+rhombifolia+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Sida rhombifolia",
+  "on": [
+    "sida-rhombifolia"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "in shaded places, leaves remain smaller",
+    "water": "grows well even under dry conditions",
+    "sowing": "seed, mostly dormant for 12-24 months, best at 25-35 degrees C; 10 minutes in water at 80, then 10 at 5, helps",
+    "wrong": "considered a noxious weed in many crops and pastures; in Australia, a beetle has been released against weedy Sida species"
+  }
+}

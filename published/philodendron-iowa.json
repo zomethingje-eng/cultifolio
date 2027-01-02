@@ -1,0 +1,34 @@
+{
+  "id": "philodendron-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-philodendrons-home",
+  "licence": null,
+  "rank": "genus",
+  "about": "Philodendron",
+  "on": [
+    "philodendron-hederaceum",
+    "philodendron-bipennifolium",
+    "philodendron-erubescens",
+    "philodendron-bipinnatifidum",
+    "philodendron-brandtianum",
+    "philodendron-imbe",
+    "philodendron-hastatum",
+    "philodendron-melanochrysum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Contains calcium oxalate crystals, toxic to humans, dogs, cats and other animals; keep away from children and pets",
+    "light": "Indirect or dappled; P. hederaceum can tolerate very low light, most prefer moderate",
+    "water": "When the top of the soil is dry; evenly moist, not wet",
+    "temperature": "65-80 degrees F; best in high humidity, but tolerates dry homes quite well",
+    "mix": "All-purpose potting soil; does well slightly pot-bound",
+    "feeding": "Lightly, once or twice a month in spring and summer",
+    "sowing": "Trailing types: 3 to 6 inch stem cuttings, in water or rooting media; non-trailing: stem cuttings or offsets",
+    "tips": "Aerial roots can be trained, placed in the soil or pruned off"
+  }
+}

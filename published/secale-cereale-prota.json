@@ -1,0 +1,24 @@
+{
+  "id": "secale-cereale-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Secale+cereale+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Secale cereale",
+  "on": [
+    "secale-cereale"
+  ],
+  "for": "growing in the highlands of tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "tolerant to drought; continuous rain and high humidity hamper pollination",
+    "temperature": "10-15 degrees C for early growth, daily mean not over 20 in reproductive development; seedlings can endure -25",
+    "mix": "most well-aerated soils, pH 5-7.5; mainly light, sandy and peaty ones",
+    "sowing": "seed, 2-4 cm deep, rows 10-25 cm apart; winter rye usually mid-September to mid-October in Europe",
+    "wrong": "ergot, a disease, especially when grain set is poor: toxic to people and animals; brown rust",
+    "tips": "spring rye, for high tropical elevations, needs no cold spell; competes strongly with weeds"
+  }
+}

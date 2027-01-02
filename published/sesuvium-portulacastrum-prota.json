@@ -1,0 +1,25 @@
+{
+  "id": "sesuvium-portulacastrum-prota",
+  "author": "P.C.M. Jansen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Sesuvium+portulacastrum+(L.)+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Sesuvium portulacastrum",
+  "on": [
+    "sesuvium-portulacastrum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "high drought tolerance; needs no irrigation",
+    "mix": "preferably well-drained and sandy; tolerates acidic and alkaline soils, and is very salt tolerant",
+    "feeding": "needs no fertilizer",
+    "flowering": "year round, each flower open only a few hours a day",
+    "sowing": "seed, or rooted stem cuttings",
+    "tips": "low maintenance, no serious diseases or pests known; 75-150 cm apart"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "hernandia-bivalvis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4887",
+  "licence": null,
+  "rank": "species",
+  "about": "Hernandia bivalvis",
+  "on": [
+    "hernandia-bivalvis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional; drought deciduous, tolerates drier conditions but looks better watered, in well-drained soil",
+    "temperature": "tolerates light frost; ultimate cold tolerance not well documented"
+  }
+}

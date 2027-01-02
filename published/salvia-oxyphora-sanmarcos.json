@@ -1,0 +1,23 @@
+{
+  "id": "salvia-oxyphora-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4809",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia oxyphora",
+  "on": [
+    "salvia-oxyphora"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Part-day sun",
+    "water": "regular",
+    "mix": "rich, amended soil",
+    "tips": "pinch growing tips for branching and compactness; for irrigated borders or a large container"
+  }
+}

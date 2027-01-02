@@ -1,0 +1,24 @@
+{
+  "id": "helianthus-annuus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/sunflowers/",
+  "licence": null,
+  "rank": "species",
+  "about": "Helianthus annuus",
+  "on": [
+    "helianthus-annuus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "best in sunny locations",
+    "mix": "tolerates many different soil types",
+    "sowing": "in Florida, seeded in late winter to early spring",
+    "wrong": "heat brings a quick decline by late spring to early summer; taller varieties may need staking",
+    "tips": "in Florida, fall planting can also give several weeks of flowers"
+  }
+}

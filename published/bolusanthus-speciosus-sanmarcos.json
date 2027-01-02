@@ -1,0 +1,23 @@
+{
+  "id": "bolusanthus-speciosus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=257",
+  "licence": null,
+  "rank": "species",
+  "about": "Bolusanthus speciosus",
+  "on": [
+    "bolusanthus-speciosus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "medium water needs; occasional, tolerating some drought",
+    "temperature": "once woody stems have developed, hardy to a moderate frost (25-30 degrees F)",
+    "tips": "most often multi-stemmed; can be trained to one trunk"
+  }
+}

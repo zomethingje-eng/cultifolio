@@ -1,0 +1,26 @@
+{
+  "id": "paspalum-dilatatum-prosea",
+  "author": "L. 't Mannetje & S.M.M. Kersten",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1908",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Paspalum dilatatum",
+  "on": [
+    "paspalum-dilatatum"
+  ],
+  "for": "growing as forage in humid subtropical climates, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "little shade tolerance",
+    "water": "over 1000 mm of rain a year, mainly in the warm season",
+    "temperature": "30 degrees C best for leaf growth; among the most frost-tolerant subtropical grasses",
+    "mix": "requires fertile soils, best alluvial or basaltic clay, pH 5.5-7; does not tolerate salinity",
+    "sowing": "seed, lightly covered or 1-1.5 cm deep, preferably just before the rainy season",
+    "wrong": "very susceptible to ergot, a fungus toxic to cattle; frequent grazing prevents flowering and infection",
+    "tips": "graze no shorter than 5-8 cm; a slow starter, often sown with faster grasses"
+  }
+}

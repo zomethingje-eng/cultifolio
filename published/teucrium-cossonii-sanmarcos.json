@@ -1,0 +1,23 @@
+{
+  "id": "teucrium-cossonii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1542",
+  "licence": null,
+  "rank": "species",
+  "about": "Teucrium cossonii",
+  "on": [
+    "teucrium-cossonii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "only occasional; soil with decent drainage",
+    "temperature": "hardy to 0-10 degrees F, and quite heat tolerant",
+    "tips": "for a small-scale mounding groundcover"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "ledebouria-socialis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1704",
+  "licence": null,
+  "rank": "species",
+  "about": "Ledebouria socialis",
+  "on": [
+    "ledebouria-socialis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Listed as possibly poisonous to be safe; its toxicity might be more by association with related plants",
+    "light": "Sun or shade",
+    "water": "low water needs; a plant for dry shade",
+    "temperature": "cold hardy to about 25 degrees F",
+    "wrong": "will rot if buried: plant with the bulb above the soil"
+  }
+}

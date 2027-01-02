@@ -1,0 +1,24 @@
+{
+  "id": "persea-americana-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/avocado/",
+  "licence": null,
+  "rank": "species",
+  "about": "Persea americana",
+  "on": [
+    "persea-americana"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "temperature": "best where it doesn't freeze; 'Choquette' and 'Booth 8', moderately cold-tolerant, can be grown with good siting and freeze protection",
+    "mix": "doesn't tolerate flooding or poor drainage",
+    "sowing": "grafted trees; from seed, may take four to ten years to fruit, and tasty fruit is unlikely",
+    "wrong": "laurel wilt, a deadly disease: buy only from registered nurseries; strong winds or heavy crops can break limbs",
+    "tips": "at least 23 to 30 feet from buildings, wires, other trees; a few judicious cuts yearly keep it under 15 feet"
+  }
+}

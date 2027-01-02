@@ -1,0 +1,26 @@
+{
+  "id": "khaya-senegalensis-prota",
+  "author": "A. Nikiema & D. Pasternak",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Khaya+senegalensis+(Desr.)+A.Juss.",
+  "licence": null,
+  "rank": "species",
+  "about": "Khaya senegalensis",
+  "on": [
+    "khaya-senegalensis"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "used as a fish poison in Uganda; roots and bark an ingredient of arrow poisons",
+    "light": "light shade recommended for seedlings, until 1-2 months old",
+    "water": "tolerates flooding in the rainy season; stumps need regular watering after planting, to survive well",
+    "mix": "prefers deep, well-drained alluvial soils; usually much smaller on shallow, rocky ones",
+    "feeding": "a complete fertilizer recommended at planting",
+    "sowing": "seed, in beds or pots, thinly covered or partly uncovered, up in 10-18 days; cuttings much harder",
+    "wrong": "in plantations, shoot borers that kill the main stem of young trees; fire, when young",
+    "tips": "weed young plantations; street trees need pruning for a nice bole"
+  }
+}

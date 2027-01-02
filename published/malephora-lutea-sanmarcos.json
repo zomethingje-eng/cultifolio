@@ -1,0 +1,23 @@
+{
+  "id": "malephora-lutea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4714",
+  "licence": null,
+  "rank": "species",
+  "about": "Malephora lutea",
+  "on": [
+    "malephora-lutea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun",
+    "water": "occasional to infrequent; well-drained soil",
+    "temperature": "hardy to 15-20 degrees F",
+    "tips": "a groundcover for slopes or level ground, or a large pot; not for foot traffic"
+  }
+}

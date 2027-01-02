@@ -1,0 +1,25 @@
+{
+  "id": "digitaria-eriantha-prosea",
+  "author": "J.B. Hacker",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1877",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Digitaria eriantha",
+  "on": [
+    "digitaria-eriantha"
+  ],
+  "for": "growing as a pasture plant in the tropics and subtropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "pangola grass is intolerant of shade",
+    "water": "pangola grass and 'Slenderstem' tolerate flooding; in Malaysia and the Philippines, recommended for poorly drained soils",
+    "mix": "pangola grass, sands to heavy clays; kinds grown from seed tend to establish better on sandy loam",
+    "feeding": "on infertile soils, benefits from heavy fertilizing, especially nitrogen",
+    "sowing": "creeping kinds from cut stems, spread and worked into cultivated ground; 'Premier' and 'Advance' from seed",
+    "wrong": "aggressive, and does not generally combine well with pasture legumes; pangola stunt virus, its most serious disease"
+  }
+}

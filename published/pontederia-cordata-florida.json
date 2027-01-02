@@ -1,0 +1,24 @@
+{
+  "id": "pontederia-cordata-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/pickerel-weed/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pontederia cordata",
+  "on": [
+    "pontederia-cordata"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "plant in about a foot of water",
+    "sowing": "seed, or digging and dividing rhizomes",
+    "wrong": "aggressive growth; to stop it taking over a shallow pond, keep in containers without drainage holes",
+    "tips": "about 4 feet apart, for a nice stand several years after planting"
+  }
+}

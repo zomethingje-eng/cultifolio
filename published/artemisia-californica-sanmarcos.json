@@ -1,0 +1,23 @@
+{
+  "id": "artemisia-californica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3886",
+  "licence": null,
+  "rank": "species",
+  "about": "Artemisia californica",
+  "on": [
+    "artemisia-californica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun along the coast, part-day sun in inland valleys",
+    "water": "little or none once established; best not irrigated in summer",
+    "temperature": "cold hardy to about 20 to 25 degrees F",
+    "mix": "sandy to clay, with decent drainage"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "odontonema-callistachyum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3149",
+  "licence": null,
+  "rank": "species",
+  "about": "Odontonema callistachyum",
+  "on": [
+    "odontonema-callistachyum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Shade to full coastal sun",
+    "water": "occasional to regular; tolerates most soils",
+    "temperature": "hardy to 15-20 degrees F; typically evergreen in coastal California, but a hard frost can cut it to the ground until spring"
+  }
+}

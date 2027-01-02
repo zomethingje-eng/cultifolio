@@ -1,0 +1,25 @@
+{
+  "id": "borzicactus-watt-2002",
+  "author": "Jonathan Watt",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2002,
+  "url": "https://hscactus.org/resources/plants-of-the-month/borzicactus/",
+  "licence": null,
+  "covers": "Borzicactus in its older, wider sense, with plants now in Loxanthocereus, Cleistocactus and Matucana",
+  "rank": "genus",
+  "about": "Borzicactus",
+  "on": [
+    "loxanthocereus-sextonianus",
+    "cleistocactus-samaipatanus",
+    "matucana-madisoniorum"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "winter": "need a little warmth and light",
+    "mix": "a good cactus mix will do fine",
+    "flowering": "summer and fall; columnar species generally need to grow above 20 inches first"
+  }
+}

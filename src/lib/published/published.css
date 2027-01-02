@@ -16,6 +16,7 @@
 .published.published .glc { display: grid; gap: 2px; }
 .published.published .glb { font-size: var(--fs-sm); color: var(--ink2); overflow-wrap: anywhere; }
 .published.published .glb b { font-weight: 600; font-size: var(--fs-xs); color: var(--mut); }
+.published.published .glp, .published.published .glp b { color: var(--ink); }
 .published.published .pcard { min-width: 0; padding: 0 16px 12px; container-type: inline-size; }
 .published.published .pwho { font-size: var(--fs-sm); color: var(--ink2); }
 .published.published .pmark, .published.published .pcov { margin-top: 6px; }

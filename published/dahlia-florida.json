@@ -1,0 +1,25 @@
+{
+  "id": "dahlia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/dahlias/",
+  "licence": null,
+  "covers": "garden dahlias",
+  "part": true,
+  "rank": "genus",
+  "about": "Dahlia",
+  "on": [],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sunny, with light afternoon shade",
+    "water": "on a regular schedule",
+    "mix": "rich soil, moist but well drained",
+    "feeding": "on a regular schedule",
+    "wrong": "challenging to grow successfully in Florida; pests and diseases are the norm, so monitor plants",
+    "tips": "choose a good heat-tolerant variety; add a good layer of mulch"
+  }
+}

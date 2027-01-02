@@ -1,0 +1,23 @@
+{
+  "id": "salvia-darcyi-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2421",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia darcyi",
+  "on": [
+    "salvia-darcyi"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun, the more sun the better",
+    "water": "regular to occasional, deep; tolerates less but looks poorer",
+    "temperature": "hardy to 15-20 degrees F; evergreen or deciduous, depending on the winter",
+    "tips": "best cut back hard in winter; expect it to spread"
+  }
+}

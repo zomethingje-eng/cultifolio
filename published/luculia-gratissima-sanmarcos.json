@@ -1,0 +1,23 @@
+{
+  "id": "luculia-gratissima-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2246",
+  "licence": null,
+  "rank": "species",
+  "about": "Luculia gratissima",
+  "on": [
+    "luculia-gratissima"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Partial sun, where summers are cool",
+    "water": "medium needs",
+    "temperature": "for near frost-free winters; undamaged by three nights down to 25 degrees F",
+    "wrong": "not for the amateur gardener or the wrong location; a little lanky unless spent flowers are pruned"
+  }
+}

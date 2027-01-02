@@ -1,0 +1,23 @@
+{
+  "id": "phlebodium-aureum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=642",
+  "licence": null,
+  "rank": "species",
+  "about": "Phlebodium aureum",
+  "on": [
+    "phlebodium-aureum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Seems best in bright shade; tolerates some direct morning or late afternoon sun",
+    "water": "tolerates only occasional irrigation; more robust in wetter conditions",
+    "temperature": "hardy in the nursery's garden to short periods as low as 25 degrees F",
+    "mix": "fairly well-drained soil"
+  }
+}

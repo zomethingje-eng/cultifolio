@@ -1,0 +1,23 @@
+{
+  "id": "bomarea-multiflora-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=259",
+  "licence": null,
+  "rank": "species",
+  "about": "Bomarea multiflora",
+  "on": [
+    "bomarea-multiflora"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Morning sun to light shade",
+    "water": "high water needs; irrigate regularly",
+    "temperature": "evergreen where near frost-free; in cooler places freezes to the ground and rebounds, root hardy to at least 20-25 degrees F",
+    "tips": "for a trellis or fence"
+  }
+}

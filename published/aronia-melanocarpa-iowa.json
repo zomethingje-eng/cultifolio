@@ -1,0 +1,24 @@
+{
+  "id": "aronia-melanocarpa-iowa",
+  "author": "Joe Hannan",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-aronia-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Aronia melanocarpa",
+  "on": [
+    "aronia-melanocarpa"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to partial shade; full sun for best crops",
+    "water": "First year or two, then only in very dry periods",
+    "mix": "Well-drained best; tolerates poorly or excessively drained soils",
+    "wrong": "Young plants need a fence against browsing; not to be confused with chokecherry (Prunus virginiana), whose leaves, stems and seeds are toxic",
+    "tips": "Prune in late winter or early spring; take out 5-year-old canes for the most fruit"
+  }
+}

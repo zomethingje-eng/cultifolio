@@ -1,0 +1,26 @@
+{
+  "id": "bouea-macrophylla-prosea",
+  "author": "Mien A. Rifai",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1482",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Bouea macrophylla",
+  "on": [
+    "bouea-macrophylla"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "young plants need shade for several months",
+    "temperature": "humid tropics, grown successfully up to about 850 m",
+    "mix": "thrives in light, fertile soil",
+    "feeding": "manure, urea and other fertilizers recommended in the early years, for earlier fruit",
+    "flowering": "in Indonesia, June to November",
+    "sowing": "normally seed, first fruit after 8-10 years; marcotting or grafting is easy too, with fruit after 5-6",
+    "tips": "10 m x 12 m apart"
+  }
+}

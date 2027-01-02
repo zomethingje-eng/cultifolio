@@ -1,0 +1,22 @@
+{
+  "id": "tradescantia-sillamontana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3838",
+  "licence": null,
+  "rank": "species",
+  "about": "Tradescantia sillamontana",
+  "on": [
+    "tradescantia-sillamontana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun on the coast, part sun inland; tolerates fairly dense shade",
+    "water": "very little in coastal gardens; tolerates more unless soil drains poorly",
+    "temperature": "evergreen to about 30 degrees F; with protective mulch, rebounds from the ground to perhaps 10 degrees"
+  }
+}

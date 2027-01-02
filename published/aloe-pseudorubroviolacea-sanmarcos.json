@@ -1,0 +1,23 @@
+{
+  "id": "aloe-pseudorubroviolacea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3736",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe pseudorubroviolacea",
+  "on": [
+    "aloe-pseudorubroviolacea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "low water needs; can tolerate level ground if soil is well draining",
+    "temperature": "cold limits not tested by the nursery",
+    "wrong": "snails can disfigure the leaves: protect from them"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "roldana-petasitis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2580",
+  "licence": null,
+  "rank": "species",
+  "about": "Roldana petasitis",
+  "on": [
+    "roldana-petasitis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun on wind-sheltered coasts; dry shade tends to fewer flowers",
+    "water": "tolerates varied soils and watering; drought resistant, but looks best with occasional irrigation",
+    "temperature": "hardy to the mid 20s F; can resprout after colder temperatures",
+    "tips": "cut back hard after flowering"
+  }
+}

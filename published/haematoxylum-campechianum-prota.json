@@ -1,0 +1,22 @@
+{
+  "id": "haematoxylum-campechianum-prota",
+  "author": "A. Gurib-Fakim",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Haematoxylum+campechianum+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Haematoxylum campechianum",
+  "on": [
+    "haematoxylum-campechianum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "can withstand dry conditions; in Central America, grows best in flat, marshy areas often flooded by rivers",
+    "mix": "almost any, but light soils with some humus preferred",
+    "sowing": "cuttings or seed",
+    "tips": "weed control while establishing, then minimal attention; slow growing, thorny, makes an impenetrable hedge"
+  }
+}

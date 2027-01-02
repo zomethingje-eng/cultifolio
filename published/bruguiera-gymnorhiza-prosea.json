@@ -1,0 +1,24 @@
+{
+  "id": "bruguiera-gymnorhiza-prosea",
+  "author": "Rudjiman",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1392",
+  "licence": null,
+  "note": "Volume 3, Dye and tannin-producing plants.",
+  "rank": "species",
+  "about": "Bruguiera gymnorhiza",
+  "on": [
+    "bruguiera-gymnorhiza"
+  ],
+  "for": "growing on tidal shores and in swamps in tropical South-East Asia, not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "shade-tolerant",
+    "water": "seedlings best where the tidal range is only about 0.35 m, salinity 1-2.5%; able to grow in artificial fresh water swamps",
+    "sowing": "seedlings, collected from the tree or the ground; can be planted in a nursery, then out 3-4 months later",
+    "wrong": "sensitive to high salt, dying soon above 3%; mangrove crabs may attack seedlings",
+    "tips": "3 x 1 m apart, as done in Cilacap, Indonesia"
+  }
+}

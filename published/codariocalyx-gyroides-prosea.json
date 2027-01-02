@@ -1,0 +1,25 @@
+{
+  "id": "codariocalyx-gyroides-prosea",
+  "author": "R. Soedomo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1863",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Codariocalyx gyroides",
+  "on": [
+    "codariocalyx-gyroides"
+  ],
+  "for": "growing as forage in the tropics, much of it as done in Indonesia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "grows well with a shallow water table and poor drainage; not drought-resistant",
+    "mix": "tolerates acid, infertile soils with much available aluminium",
+    "flowering": "usually within 12 months, in April in Indonesia; plants live 2-4 years",
+    "sowing": "where left to seed, new plants may make up for the death of older ones",
+    "wrong": "does not survive low, frequent cutting; stem-boring larvae, fungi and nematodes may shorten its life",
+    "tips": "in Indonesia, 0.5 m x 1 m apart; cutting at 0.5-1.5 m every 6-10 weeks provisionally suggested"
+  }
+}

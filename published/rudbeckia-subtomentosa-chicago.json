@@ -1,0 +1,26 @@
+{
+  "id": "rudbeckia-subtomentosa-chicago",
+  "author": "Mary E. Nicholson and Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 1995,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no8_rudbeckia.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "species",
+  "about": "Rudbeckia subtomentosa",
+  "on": [
+    "rudbeckia-subtomentosa"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "coneflowers prefer full sun, adaptable to light shade; in the trial: about 8 to 10 hours of sun daily",
+    "water": "in the trial: watered regularly with the grass around it, more only when necessary; mulched all year",
+    "winter": "in the trial, four years from 1989: winter hardy",
+    "mix": "coneflowers prefer moist, well-drained soils, adaptable to drier sites; in the trial: raised beds with composted leaves",
+    "feeding": "in the trial: slow-release fertilizer each spring",
+    "wrong": "in the trial: plants opened in the centers as the season progressed, and heights were uneven"
+  }
+}

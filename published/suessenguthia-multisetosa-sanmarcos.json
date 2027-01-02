@@ -1,0 +1,23 @@
+{
+  "id": "suessenguthia-multisetosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4828",
+  "licence": null,
+  "rank": "species",
+  "about": "Suessenguthia multisetosa",
+  "on": [
+    "suessenguthia-multisetosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun, part sun or bright light shade",
+    "water": "pretty regular, or it wilts; well-drained soil",
+    "temperature": "hardy to 27-28 degrees F for short spells; can recover rapidly from slightly lower temperatures",
+    "tips": "can be kept 4 to 5 feet tall"
+  }
+}

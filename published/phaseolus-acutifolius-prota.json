@@ -1,0 +1,25 @@
+{
+  "id": "phaseolus-acutifolius-prota",
+  "author": "K.K. Mogotsi",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Phaseolus+acutifolius+A.Gray",
+  "licence": null,
+  "rank": "species",
+  "about": "Phaseolus acutifolius",
+  "on": [
+    "phaseolus-acutifolius"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "raw flour of the beans has killed mice and rats; soaking and cooking the seeds removed the toxicity completely",
+    "water": "tolerant of drought and dry air, not of waterlogging; little or no rain needed after flowering",
+    "temperature": "tolerant of heat; nights should not drop below 8 degrees C",
+    "mix": "prefers light, well-drained soils; heavy clays unsuitable",
+    "sowing": "seed, 2.5-10 cm deep, 10-45 cm apart in rows 60-90 cm apart; faster the warmer, from 10 to 35 degrees C",
+    "wrong": "bean common mosaic virus, to which it is highly susceptible; above 1000 mm of rain a year, usually too leafy, with fewer seeds",
+    "tips": "weeding essential, particularly during early growth"
+  }
+}

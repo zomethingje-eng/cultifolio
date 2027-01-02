@@ -1,0 +1,27 @@
+{
+  "id": "chionanthus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/fringetree/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Chionanthus",
+  "on": [
+    "chionanthus-pygmaeus",
+    "chionanthus-retusus",
+    "chionanthus-virginicus"
+  ],
+  "for": "North and Central Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "ideally sun through most of the day, some shade in the afternoon; flowers most in full sun, foliage best in some shade",
+    "water": "can tolerate moderate drought",
+    "mix": "prefers moist (even wet), acidic soils; not salt tolerant",
+    "feeding": "enough fertilizer and irrigation can encourage up to a foot of growth a year",
+    "wrong": "does not transplant well once established",
+    "tips": "sheltered from wind; rarely needs pruning, but while young can be pruned to a single trunk"
+  }
+}

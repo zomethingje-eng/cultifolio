@@ -1,0 +1,24 @@
+{
+  "id": "catharanthus-roseus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/periwinkles/",
+  "licence": null,
+  "rank": "species",
+  "about": "Catharanthus roseus",
+  "on": [
+    "catharanthus-roseus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun",
+    "water": "once established, only as needed; likes to be kept on the dry side",
+    "mix": "in the ground or in a container",
+    "wrong": "roots will rot if irrigated too frequently; rarely thrives beyond one summer in Florida, due to frost or fungal disease",
+    "tips": "the Cora and Nirvana series offer increased disease resistance"
+  }
+}

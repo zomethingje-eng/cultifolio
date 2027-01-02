@@ -1,0 +1,25 @@
+{
+  "id": "pericallis-hybrida-iowa",
+  "author": null,
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/faq/how-do-you-care-cineraria",
+  "licence": null,
+  "covers": "potted plants bought in flower",
+  "rank": "species",
+  "about": "Pericallis × hybrida",
+  "on": [
+    "pericallis-hybrida"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Bright, indirect",
+    "water": "Evenly moist, not saturated; take off the pot cover to water, and let it drain for a few minutes",
+    "temperature": "Near 60 degrees F",
+    "flowering": "Should stay attractive 2 to 3 weeks with good care; then discard",
+    "wrong": "Wilts rapidly if dry, and may die if not promptly watered"
+  }
+}

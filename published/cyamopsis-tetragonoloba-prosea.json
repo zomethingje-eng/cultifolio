@@ -1,0 +1,27 @@
+{
+  "id": "cyamopsis-tetragonoloba-prosea",
+  "author": "L.J. Wong & C. Parmar",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3002",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Cyamopsis tetragonoloba",
+  "on": [
+    "cyamopsis-tetragonoloba"
+  ],
+  "for": "growing in the drier tropics and subtropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "green pods contain hydrocyanic acid, removed by thorough boiling",
+    "water": "drought-tolerant, though responding well to irrigation; does not tolerate waterlogging",
+    "temperature": "prefers a very hot climate; highly susceptible to frost",
+    "mix": "thrives in well-drained alluvial and sandy loams, pH 7.0-8.0; on heavy soils, grow on ridges",
+    "flowering": "may start about a month after establishment",
+    "sowing": "seed, best at about 30 degrees C; scarifying tends to speed it, but is generally unnecessary in humid conditions",
+    "wrong": "cannot withstand much weed competition; bacterial blight, seed-borne, can kill it at any stage",
+    "tips": "as a vegetable in India, generally in raised beds"
+  }
+}

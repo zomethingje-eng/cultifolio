@@ -1,0 +1,23 @@
+{
+  "id": "dombeya-wallichii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2197",
+  "licence": null,
+  "rank": "species",
+  "about": "Dombeya wallichii",
+  "on": [
+    "dombeya-wallichii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sun or part shade",
+    "water": "regular to occasional",
+    "temperature": "foliage takes on a bronze tone with first frost",
+    "mix": "moist, fertile soil"
+  }
+}

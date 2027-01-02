@@ -1,0 +1,26 @@
+{
+  "id": "blighia-sapida-prota",
+  "author": "A. Asamoah, C. Antwi-Bosiako, K. Frimpong-Mensah, A. Atta-Boateng, C.S. Montes & D. Louppe",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2010,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Blighia+sapida+K.D.Koenig",
+  "licence": null,
+  "rank": "species",
+  "about": "Blighia sapida",
+  "on": [
+    "blighia-sapida"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "seeds, unripe arils and the pinkish to reddish tissue at their base are toxic, sometimes deadly, the compound heat-stable; pounded fruit a fish poison",
+    "light": "transplant into full sunlight",
+    "water": "does not tolerate waterlogging or flooding; where it floods occasionally, planted on mounds 60-90 cm high",
+    "mix": "prefers well-drained, deep, fertile soils",
+    "feeding": "for commercial fruit, as in Florida: young trees every 1-2 months in the first year",
+    "sowing": "usually seed, within a few days of extraction; cuttings, grafting and air layering also possible",
+    "wrong": "Verticillium wilt and dieback recorded in Florida; stem galls common in Jamaica",
+    "tips": "6-9 m apart for fruit; top the main shoot at about 5 m, to ease harvesting"
+  }
+}

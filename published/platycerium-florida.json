@@ -1,0 +1,30 @@
+{
+  "id": "platycerium-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/staghorn-fern/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Platycerium",
+  "on": [
+    "platycerium-alcicorne",
+    "platycerium-bifurcatum",
+    "platycerium-hillii",
+    "platycerium-veitchii"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "shade or partial shade, not very low light",
+    "water": "once it wilts slightly; about weekly in warm, dry weather, less when cool or cloudy",
+    "temperature": "most can't tolerate below 55 degrees F; P. bifurcatum and P. veitchii can withstand 30 degrees F",
+    "mix": "mounted, basal fronds against sphagnum moss or well-drained medium",
+    "feeding": "young, monthly in warm months, every other month in cooler; mature, once or twice yearly",
+    "sowing": "remove pups from the main plant",
+    "wrong": "in Florida, plant with caution, manage growth to prevent escape; overwatered, will rot and die"
+  }
+}

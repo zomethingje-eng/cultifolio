@@ -1,0 +1,23 @@
+{
+  "id": "senna-artemisioides-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=357",
+  "licence": null,
+  "rank": "species",
+  "about": "Senna artemisioides",
+  "on": [
+    "senna-artemisioides"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to very little, in well-draining soil; prone to yellowing if overwatered",
+    "temperature": "hardy to the low 20s degrees F, or 15 with light tip damage",
+    "tips": "can be sheared after flowering to maintain size, but does best left alone"
+  }
+}

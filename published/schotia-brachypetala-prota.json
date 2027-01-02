@@ -1,0 +1,24 @@
+{
+  "id": "schotia-brachypetala-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2010,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Schotia+brachypetala+Sond.",
+  "licence": null,
+  "rank": "species",
+  "about": "Schotia brachypetala",
+  "on": [
+    "schotia-brachypetala"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "wood dust, it has been reported, may cause allergic reactions to the eyes",
+    "water": "drought resistant",
+    "temperature": "slightly frost tolerant",
+    "mix": "young trees do best in deep sand, with plenty of well-decomposed compost",
+    "sowing": "seed or truncheon cuttings",
+    "tips": "usually slow, but may grow quite rapidly on deep sandy soils"
+  }
+}

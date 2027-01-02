@@ -1,0 +1,23 @@
+{
+  "id": "leucophyta-brownii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=300",
+  "licence": null,
+  "rank": "species",
+  "about": "Leucophyta brownii",
+  "on": [
+    "leucophyta-brownii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "moderate to little; well-drained soil",
+    "wrong": "does poorly in heavy soils and humid conditions; typically short lived, but can last longer if well drained, not overwatered",
+    "tips": "regular light pruning can keep it rounded; withstands salt spray"
+  }
+}

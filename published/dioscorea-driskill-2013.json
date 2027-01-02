@@ -15,7 +15,10 @@
   "hemisphere": "north",
   "read": "2027-01-01",
   "rows": {
+    "poison": "some yams, food crops of this genus, need detoxifying before they are eaten",
     "light": "leaves in the sun, the caudex shaded",
-    "winter": "no frost; D. elephantipes in a heated greenhouse in temperate areas"
+    "winter": "no frost; D. elephantipes in a heated greenhouse in temperate areas",
+    "sowing": "by seed, with fairly slow growth",
+    "tips": "grown slowly and hard, the caudex gets nicer plates than on faster-grown plants, the writer finds"
   }
 }

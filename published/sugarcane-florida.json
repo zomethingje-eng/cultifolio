@@ -1,0 +1,27 @@
+{
+  "id": "sugarcane-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/sugarcane/",
+  "licence": null,
+  "crop": "sugarcane",
+  "rank": "species",
+  "about": "Saccharum officinarum",
+  "on": [
+    "saccharum-officinarum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sunny",
+    "water": "moist, without drowning new plants",
+    "mix": "good drainage, soil thoroughly tilled; can withstand some flooding once mature",
+    "feeding": "at planting and at spring regrowth; none after mid-July, as it can reduce sugar",
+    "sowing": "stalk cuttings of five to six buds, overlapped, under four to six inches of soil; before a killing frost, or after winter begins",
+    "wrong": "sharp-edged leaves can hurt people: not along busy areas or pathways; some varieties prone to falling over when mature",
+    "tips": "rows four to ten feet apart; replant every five to ten years"
+  }
+}

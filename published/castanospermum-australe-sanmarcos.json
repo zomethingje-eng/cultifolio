@@ -1,0 +1,24 @@
+{
+  "id": "castanospermum-australe-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=361",
+  "licence": null,
+  "rank": "species",
+  "about": "Castanospermum australe",
+  "on": [
+    "castanospermum-australe"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous; the seeds are poisonous raw",
+    "light": "Full sun to light shade",
+    "water": "occasional in summer; surprisingly drought tolerant in coastal gardens",
+    "temperature": "hardy to 25 degrees F",
+    "wrong": "roots seek out water: not best near old leaky clay sewer lines or septic leach fields"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "pyrus-pyrifolia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/sand-pear/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pyrus pyrifolia",
+  "on": [
+    "pyrus-pyrifolia"
+  ],
+  "for": "North Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun to partial shade",
+    "water": "drought-tolerant once established, but perhaps every 7-10 days in the dry season; in sandy soil, light and frequent",
+    "mix": "well-drained, pH 6.0 to 6.5",
+    "feeding": "regularly, controlled-release; can be reduced once fruiting",
+    "sowing": "grafting",
+    "wrong": "fire blight, the most common disease; fallen fruit is messy, and overripe often draws yellowjackets: plant away from walkways",
+    "tips": "bare-root trees, preferably late December through January; prune to a modified leader, to spread rather than grow upwards"
+  }
+}

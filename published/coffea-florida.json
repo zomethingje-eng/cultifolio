@@ -1,0 +1,26 @@
+{
+  "id": "coffea-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/coffee/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Coffea",
+  "on": [
+    "coffea-arabica",
+    "coffea-canephora"
+  ],
+  "for": "South Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "light shade; production higher in sun, with more water and fertilizer",
+    "temperature": "best in zones 10B through 11, ideally at 59 to 75 degrees F; does not tolerate freezing",
+    "mix": "rich, well-drained, slightly acidic to neutral; can tolerate a higher pH with good drainage",
+    "sowing": "C. arabica grows true to type from seed; C. canephora and hybrids often don't",
+    "wrong": "lawn sprinklers can overwater it, causing root rot",
+    "tips": "C. canephora: two plants, to cross-pollinate; mulch 2 to 6 inches deep, 8 to 12 inches clear of the trunk"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "leucaena-esculenta-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=981",
+  "licence": null,
+  "rank": "species",
+  "about": "Leucaena esculenta",
+  "on": [
+    "leucaena-esculenta"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous; foliage and pods are toxic to horses",
+    "light": "Full sun to partial shade",
+    "water": "low water needs"
+  }
+}

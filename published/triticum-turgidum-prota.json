@@ -1,0 +1,26 @@
+{
+  "id": "triticum-turgidum-prota",
+  "author": "G. Belay",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Triticum+turgidum+L.",
+  "licence": null,
+  "covers": "durum wheat, not the emmer or rivet wheat on the same page",
+  "crop": "durum wheat",
+  "rank": "species",
+  "about": "Triticum turgidum",
+  "on": [
+    "triticum-turgidum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "at least 250 mm for an acceptable crop; suits low rainfall better than bread wheat",
+    "temperature": "susceptible to low temperatures and severe frosts; in the tropics, best at higher elevations or in the cooler months",
+    "mix": "best in well-aerated, well-drained, deep soils, pH 5.5-7.5; sensitive to salinity",
+    "sowing": "seed, which germinates best at 12-25 degrees C",
+    "wrong": "stem rust and leaf rust, best met with resistant cultivars; in cooler regions, stripe rust",
+    "tips": "weeds do most harm during tillering, usually the first 10-50 days after sowing"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "carex-spissa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=350",
+  "licence": null,
+  "rank": "species",
+  "about": "Carex spissa",
+  "on": [
+    "carex-spissa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in full sun or partial shade; better color in part sun where hot",
+    "water": "regular to infrequent; can handle both inundation and drought",
+    "temperature": "hardy to about 0 degrees F",
+    "mix": "tolerates clay, alkaline or serpentine soils"
+  }
+}

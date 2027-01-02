@@ -1,0 +1,26 @@
+{
+  "id": "humulus-lupulus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/hops/",
+  "licence": null,
+  "rank": "species",
+  "about": "Humulus lupulus",
+  "on": [
+    "humulus-lupulus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "drought tolerant once established, but best with some extra irrigation",
+    "winter": "freezes cause dieback; prune back, and stems sprout again in spring",
+    "temperature": "prefers a yearly mean at or below 70 degrees F, but will survive Florida's hot summers",
+    "mix": "well-drained, humus-rich, sandy loam, ideally pH 6 to 7",
+    "sowing": "rhizomes in March or April, about one inch deep, by a trellis or fence; often 2-3 weeks to emerge",
+    "wrong": "after nematode damage, consider large containers (about 20 gallons) or raised beds; good airflow reduces fungal disease risk"
+  }
+}

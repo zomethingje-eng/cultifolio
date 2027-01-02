@@ -1,0 +1,27 @@
+{
+  "id": "lilium-longiflorum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/easter-lily/",
+  "licence": null,
+  "rank": "species",
+  "about": "Lilium longiflorum",
+  "on": [
+    "lilium-longiflorum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "contains various toxic alkaloids, can cause poisoning if consumed",
+    "light": "indoors, bright, indirect light near a window; outdoors, a sunny location",
+    "water": "thoroughly as needed; mulch helps conserve moisture between waterings",
+    "winter": "mulch over the bulbs with a thick layer of straw, pine needles or leaves; remove carefully in spring",
+    "mix": "well-drained",
+    "feeding": "consider a slow-release fertilizer every six weeks",
+    "flowering": "in the garden, probably in summer",
+    "tips": "plant out after the last danger of frost; as plants die back, cut stems to the soil"
+  }
+}

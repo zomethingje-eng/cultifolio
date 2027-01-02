@@ -1,0 +1,23 @@
+{
+  "id": "grevillea-lanigera-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=749",
+  "licence": null,
+  "rank": "species",
+  "about": "Grevillea lanigera",
+  "on": [
+    "grevillea-lanigera"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to partial shade",
+    "water": "moist to dry soil; survives short periods of drought",
+    "temperature": "hardy to moderate frosts; has survived short durations down to 18 to 20 degrees F",
+    "mix": "well-draining soil"
+  }
+}

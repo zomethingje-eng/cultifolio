@@ -1,0 +1,23 @@
+{
+  "id": "astelia-chathamica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=197",
+  "licence": null,
+  "rank": "species",
+  "about": "Astelia chathamica",
+  "on": [
+    "astelia-chathamica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun; morning sun or bright shade inland",
+    "water": "moderate, low once established; rich, well-drained soil",
+    "temperature": "hardy to 20-25 degrees F",
+    "tips": "trim off old, withered foliage for tidiness; slow-release fertilizer in spring"
+  }
+}

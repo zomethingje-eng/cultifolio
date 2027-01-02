@@ -1,0 +1,26 @@
+{
+  "id": "amaranthus-tricolor-prota",
+  "author": "G.J.H. Grubben",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Amaranthus+tricolor+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Amaranthus tricolor",
+  "on": [
+    "amaranthus-tricolor"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "rather high content of hydrocyanic and oxalic acid, so less suitable for people to eat raw, and limited as animal fodder",
+    "light": "shade is a disadvantage, except in drought stress",
+    "water": "water before plants start wilting; much more susceptible to drought than other vegetable amaranths",
+    "temperature": "days above 25 degrees C, nights not below 15; in summer in warm temperate areas",
+    "mix": "fertile, well-drained soils with a loose structure",
+    "feeding": "responds to high rates of organic fertilizer",
+    "sowing": "seed sown direct, 10-20 cm between rows; darkness stimulates germination, transplanting not recommended",
+    "wrong": "stem rot, which wider spacing may reduce; caterpillars, and sometimes grasshoppers, the most harmful pests"
+  }
+}

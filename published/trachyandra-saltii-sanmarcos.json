@@ -1,0 +1,23 @@
+{
+  "id": "trachyandra-saltii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4606",
+  "licence": null,
+  "rank": "species",
+  "about": "Trachyandra saltii",
+  "on": [
+    "trachyandra-saltii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Bright shade, morning or late afternoon sun",
+    "water": "regular while in active growth",
+    "winter": "best protected from wet, cool winters, even where near frost-free",
+    "wrong": "in California, for containers, not the garden; upright stems break easily but reroot readily"
+  }
+}

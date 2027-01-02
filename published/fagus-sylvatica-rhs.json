@@ -1,0 +1,24 @@
+{
+  "id": "fagus-sylvatica-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/7127/fagus-sylvatica/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Fagus sylvatica",
+  "on": [
+    "fagus-sylvatica"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "harmful to pets (dogs) if eaten",
+    "light": "full sun or partial shade; full sun for best colour",
+    "temperature": "H6: hardy in all of UK and northern Europe",
+    "mix": "tolerant of a range of soils, including chalk",
+    "sowing": "seed or grafting"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "sarcocaulon-williams-2017",
+  "author": "Bob Williams",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2017,
+  "url": "https://hscactus.org/resources/plants-of-the-month/sarcocaulon-2017/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Sarcocaulon",
+  "on": [
+    "sarcocaulon-spinosum",
+    "sarcocaulon-patersonii",
+    "sarcocaulon-herrei",
+    "sarcocaulon-multifidum",
+    "sarcocaulon-peniculinum"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "long periods of strong sunlight; if outside in summer, full sun but no rain",
+    "water": "every six to 10 days in active growth and leaf; stopped as soon as foliage starts to yellow or wither",
+    "mix": "a well-drained, gravelly mixture",
+    "sowing": "best by seed, just under the surface; seedlings watered regularly in growth, occasionally in dormancy",
+    "wrong": "overwatering kills them",
+    "tips": "plenty of air circulation; seedlings into their own pots at about 2 years old"
+  }
+}

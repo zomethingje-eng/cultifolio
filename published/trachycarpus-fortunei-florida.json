@@ -1,0 +1,26 @@
+{
+  "id": "trachycarpus-fortunei-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/palms-and-cycads/windmill-palm/",
+  "licence": null,
+  "rank": "species",
+  "about": "Trachycarpus fortunei",
+  "on": [
+    "trachycarpus-fortunei"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "best in partial shade; can be planted in full sun",
+    "water": "relatively drought tolerant once established; in full sun, may require irrigation during dry spells",
+    "temperature": "zones 8A-11; can handle as low as 10 degrees F",
+    "mix": "fertile soil; moderately salt tolerant",
+    "feeding": "optional: occasional slow-release palm fertilizer can help prevent deficiencies",
+    "wrong": "vulnerable to root rot, leaf spots, lethal yellowing and lethal bronzing; scales and aphids are the most common pests",
+    "tips": "benefits from wind protection; dried fronds can be removed, but need not be"
+  }
+}

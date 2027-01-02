@@ -1,0 +1,23 @@
+{
+  "id": "senna-phyllodinea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=360",
+  "licence": null,
+  "rank": "species",
+  "about": "Senna phyllodinea",
+  "on": [
+    "senna-phyllodinea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "only occasional to infrequent, in well-drained soils; overwatering makes it leggy",
+    "temperature": "hardy to around 20 degrees F",
+    "tips": "handles wind, high heat and reflected heat"
+  }
+}

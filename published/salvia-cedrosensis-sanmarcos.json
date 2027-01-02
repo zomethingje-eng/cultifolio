@@ -1,0 +1,22 @@
+{
+  "id": "salvia-cedrosensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3255",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia cedrosensis",
+  "on": [
+    "salvia-cedrosensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "very little once established; well-drained soil",
+    "temperature": "hardy only to light frosts; likely needs protection in prolonged cold or dips below 30 degrees F"
+  }
+}

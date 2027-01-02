@@ -1,0 +1,24 @@
+{
+  "id": "cissus-quadrangularis-prota",
+  "author": "A.T. Tchinda",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cissus+quadrangularis+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Cissus quadrangularis",
+  "on": [
+    "cissus-quadrangularis"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "calcium oxalate crystals irritate skin and mouth; in Sudan, suspected of poisoning livestock that ate it; stems used as a fish poison",
+    "water": "in a pot in temperate regions, stopping watering for a few months is beneficial, while kept cool",
+    "temperature": "in a pot in temperate regions, 8-15 degrees C during the few months without watering",
+    "sowing": "stem cuttings of 3 internodes, dried for a few days, then in a sandy substrate; seed for large numbers",
+    "wrong": "can grow vigorously and cover trees and shrubs entirely",
+    "tips": "sheds its leaves in the dry season"
+  }
+}

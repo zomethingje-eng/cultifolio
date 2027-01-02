@@ -1,0 +1,25 @@
+{
+  "id": "tagetes-lucida-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/mexican-tarragon/",
+  "licence": null,
+  "rank": "species",
+  "about": "Tagetes lucida",
+  "on": [
+    "tagetes-lucida"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "some individuals develop contact dermatitis handling certain plants in its family (Asteraceae): use caution if you have this sensitivity",
+    "light": "full sun",
+    "water": "drought tolerant once established, but grows best with occasional irrigation",
+    "winter": "killed to the ground by a hard freeze, but usually recovers in the spring",
+    "sowing": "small plants, or seeds at a very shallow depth; about two weeks to germinate",
+    "tips": "don't clip too much off; year-round in Florida, used as an annual in cooler climates"
+  }
+}

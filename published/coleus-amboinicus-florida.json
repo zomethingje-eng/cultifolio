@@ -1,0 +1,24 @@
+{
+  "id": "coleus-amboinicus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/cuban-oregano/",
+  "licence": null,
+  "rank": "species",
+  "about": "Plectranthus amboinicus",
+  "on": [
+    "coleus-amboinicus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "ideal for partial shade",
+    "water": "only occasional, if any",
+    "temperature": "frost-tender; in cooler climates, pots that can be moved indoors when temperatures plummet",
+    "mix": "well-drained soil",
+    "flowering": "late winter to mid-spring, depending on your area"
+  }
+}

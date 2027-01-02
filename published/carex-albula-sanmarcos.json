@@ -1,0 +1,24 @@
+{
+  "id": "carex-albula-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=343",
+  "licence": null,
+  "covers": "the plant sold as Frosty Curls, which the nursery was assured is a cultivar of this species",
+  "rank": "species",
+  "about": "Carex albula",
+  "on": [
+    "carex-albula"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Coast: full sun to light shade; inland: some shade",
+    "water": "regular to frequent, can take considerable dryness once established; tolerates wet soil, not prolonged submersion",
+    "temperature": "hardy to 0-10 degrees F",
+    "tips": "rake out old leaves annually; expect some reseeding where irrigated regularly"
+  }
+}

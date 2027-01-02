@@ -1,0 +1,27 @@
+{
+  "id": "bursera-driskill-2009",
+  "author": "Eric Driskill",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2009,
+  "url": "https://hscactus.org/resources/plants-of-the-month/bursera-2009/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Bursera",
+  "on": [
+    "bursera-fagaroides",
+    "bursera-hindsiana",
+    "bursera-microphylla",
+    "bursera-schlechtendalii"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun to partial shade",
+    "temperature": "most cannot take heavy frost",
+    "mix": "well-draining; small pots, to encourage stout proportions",
+    "sowing": "seed or cuttings",
+    "tips": "grown hard; most lend themselves to bonsai in a pot, with trimming and root restriction"
+  }
+}

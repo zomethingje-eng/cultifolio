@@ -1,0 +1,25 @@
+{
+  "id": "aeonium-watt-2002",
+  "author": "Jonathan Watt",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2002,
+  "url": "https://hscactus.org/resources/plants-of-the-month/aeonium-2002/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Aeonium",
+  "on": [
+    "aeonium-arboreum",
+    "aeonium-glandulosum",
+    "aeonium-tabuliforme"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "plenty, all year round",
+    "water": "don't ever overwater",
+    "mix": "loose, with plenty of grit",
+    "wrong": "rosettes die after flowering, but others should be waiting to grow"
+  }
+}

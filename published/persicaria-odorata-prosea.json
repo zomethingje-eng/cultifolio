@@ -1,0 +1,27 @@
+{
+  "id": "persicaria-odorata-prosea",
+  "author": "L.P.A. Oyen & Dzuong Duc Huyen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=587",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Persicaria odorata",
+  "on": [
+    "persicaria-odorata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "fresh leaves seem to have abortifacient properties; in Vietnam pregnant women avoid them",
+    "light": "best under partial shade; full sunlight tolerated if ample moisture is available",
+    "water": "adequate soil moisture essential; leaves turn yellowish when drier",
+    "temperature": "needs warm, humid conditions; light frost probably tolerated",
+    "mix": "fertile soils, essential for optimal production",
+    "sowing": "stem cuttings, 8-10 cm with 4-6 internodes, from the top of mature stems; light, well-manured raised beds, watered well",
+    "wrong": "in the United States, fungal diseases and slugs sometimes; more sunlight can reduce damage",
+    "tips": "about 20 x 20 cm apart; can be rejuvenated by cutting back the stems"
+  }
+}

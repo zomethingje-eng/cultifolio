@@ -1,0 +1,26 @@
+{
+  "id": "calopogonium-mucunoides-prosea",
+  "author": "Chen Chin Peng & A. Aminah",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=61",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Calopogonium mucunoides",
+  "on": [
+    "calopogonium-mucunoides"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "poorly adapted to shade",
+    "water": "over 1250 mm of rain a year; moderately drought-tolerant, but may die out in prolonged dry seasons",
+    "temperature": "hot, humid tropics, best at 300-1500 m; not tolerant of frost",
+    "mix": "grows vigorously on soils of all textures, even at pH 4.5-5",
+    "sowing": "usually seed, mostly hard when new: 3 minutes in hot water (75 degrees C) is recommended",
+    "wrong": "can overgrow young oil palms and rubber trees unless slashed regularly",
+    "tips": "covers the soil in 3-6 months; plants may last only 1-2 years, but seed freely"
+  }
+}

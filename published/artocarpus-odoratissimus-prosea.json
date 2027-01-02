@@ -1,0 +1,26 @@
+{
+  "id": "artocarpus-odoratissimus-prosea",
+  "author": "F.S. dela Cruz, Jr.",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1478",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Artocarpus odoratissimus",
+  "on": [
+    "artocarpus-odoratissimus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "in the Philippines, best with abundant, evenly spread rain; irrigate in the first 2 or 3 dry seasons",
+    "temperature": "in the Philippines, from sea level to 800 m",
+    "mix": "in the Philippines, best on rich, loamy, well-drained soils",
+    "feeding": "complete fertilizer twice a year for bearing trees",
+    "sowing": "fresh seed, sown at once, up in about 4 weeks; can be budded or grafted on Artocarpus elasticus",
+    "wrong": "none serious observed, apart from fruit-fly maggots in the fruit",
+    "tips": "12-14 m apart, best planted as the rains begin; prune only dead branches"
+  }
+}

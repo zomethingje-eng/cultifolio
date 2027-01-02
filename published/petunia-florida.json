@@ -1,0 +1,26 @@
+{
+  "id": "petunia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/petunias/",
+  "licence": null,
+  "covers": "garden petunias, Petunia × atkinsiana",
+  "part": true,
+  "rank": "genus",
+  "about": "Petunia",
+  "on": [],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best in full sun",
+    "water": "at least 1 to 2 inches every 7 to 10 days, once established; light, frequent watering encourages shallow rooting",
+    "winter": "may need protection from frost in North Florida",
+    "mix": "well-drained soil that is kept moist",
+    "feeding": "monthly, balanced, or controlled-release at planting",
+    "wrong": "petal blight can be a problem in rainy, very humid weather; avoid wetting leaves or flowers",
+    "tips": "best planted October and November in Florida; can pinch off the top inch for branching, deadhead large-flowered and double kinds"
+  }
+}

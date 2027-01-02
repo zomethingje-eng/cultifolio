@@ -1,0 +1,24 @@
+{
+  "id": "euphorbia-polygona-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4835",
+  "licence": null,
+  "rank": "species",
+  "about": "Euphorbia polygona",
+  "on": [
+    "euphorbia-polygona"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full to part sun",
+    "water": "low water needs; well-drained soil",
+    "temperature": "hardy to at least short spells of 25 degrees F",
+    "tips": "good in the ground, or as a large specimen in a container"
+  }
+}

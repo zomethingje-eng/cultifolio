@@ -1,0 +1,25 @@
+{
+  "id": "trigonella-foenum-graecum-prosea",
+  "author": "C.S. Tawan & N. Wulijarni-Soetjipto",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=601",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Trigonella foenum-graecum",
+  "on": [
+    "trigonella-foenum-graecum"
+  ],
+  "for": "growing as a summer crop in temperate lands and usually a cool season crop in warm climates, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sun-loving",
+    "water": "suits 500-700 mm of rain a year, fairly drought resistant; a few irrigations help if rain is inadequate",
+    "winter": "may be sown under cover in autumn even where winter is rather severe, so tolerating frost to -15 degrees C",
+    "mix": "prefers well-drained, fertile loams or sandy loams, pH 5.8-8.2; not heavy clay or acid soils",
+    "sowing": "seed, 1-2 cm deep, 7.5 cm apart in rows 20-45 cm apart",
+    "wrong": "weeds are the most common problem; in India, a mite often leaves poor fruit set or none"
+  }
+}

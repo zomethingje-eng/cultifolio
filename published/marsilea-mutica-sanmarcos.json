@@ -1,0 +1,22 @@
+{
+  "id": "marsilea-mutica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=636",
+  "licence": null,
+  "rank": "species",
+  "about": "Marsilea mutica",
+  "on": [
+    "marsilea-mutica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "will grow in sun or shade",
+    "water": "does best planted 4 to 9 inches under water; also grows in damp soil",
+    "tips": "spreads; 4 to 12 inches tall"
+  }
+}

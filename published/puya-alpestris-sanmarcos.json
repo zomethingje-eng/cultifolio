@@ -1,0 +1,22 @@
+{
+  "id": "puya-alpestris-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1328",
+  "licence": null,
+  "rank": "species",
+  "about": "Puya alpestris",
+  "on": [
+    "puya-alpestris"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "drought tolerant in well-drained soil; can be irrigated more regularly",
+    "temperature": "hardy to 18 degrees F for short durations"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "bambusa-polymorpha-prosea",
+  "author": "P.C.M. Jansen & S. Duriyaprapan",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2069",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Bambusa polymorpha",
+  "on": [
+    "bambusa-polymorpha"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "needs watering when rain is insufficient",
+    "mix": "flourishes best on deep, fertile loams",
+    "feeding": "farm manure or other fertilizer very beneficial",
+    "flowering": "life cycle estimated at 60 years; normally flowers for 2-3 years, then the clump dies",
+    "sowing": "seed, or rhizome, branch or culm cuttings; culm cuttings usually in the early rainy season, 7-15 cm deep, at a slant",
+    "wrong": "tends to grow very densely, so thin and remove culm remnants",
+    "tips": "weed regularly until well established; 4 m x 4 m apart"
+  }
+}

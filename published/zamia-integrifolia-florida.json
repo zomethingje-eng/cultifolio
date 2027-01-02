@@ -1,0 +1,26 @@
+{
+  "id": "zamia-integrifolia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/palms-and-cycads/coontie/",
+  "licence": null,
+  "rank": "species",
+  "about": "Zamia integrifolia",
+  "on": [
+    "zamia-integrifolia"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the stem is toxic unless prepared properly, don't try this yourself; the toxin cycasin is heavily concentrated in tender new growth",
+    "light": "best in some shade; can tolerate full sun or shade",
+    "water": "rarely needs water once established; high drought tolerance",
+    "temperature": "zones 8b-11",
+    "mix": "most soil types; moderate salt tolerance",
+    "wrong": "atala caterpillars can completely defoliate it; a healthy, established plant will recover by next season",
+    "tips": "3 to 5 feet apart in foundation or massed plantings; can be planted year-round throughout Florida"
+  }
+}

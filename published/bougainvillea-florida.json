@@ -1,0 +1,24 @@
+{
+  "id": "bougainvillea-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/bougainvillea/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Bougainvillea",
+  "on": [],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "requires full sun; the more sun, the more blooms",
+    "water": "performs better when the soil is left a little dry",
+    "winter": "needs protection from frost and freeze",
+    "feeding": "go easy: too much nitrogen encourages leaves instead of blooms",
+    "sowing": "smaller cuttings from pruning can be used",
+    "wrong": "many cultivars have sharp thorns: wear heavy gloves; pruning too often could cut off new blooms",
+    "tips": "best pruned late winter or early spring after flowering, or as rainy season starts; late summer or early fall may mean fewer winter flowers"
+  }
+}

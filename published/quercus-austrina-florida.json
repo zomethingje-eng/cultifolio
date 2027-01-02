@@ -1,0 +1,23 @@
+{
+  "id": "quercus-austrina-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/florida-oaks/",
+  "licence": null,
+  "rank": "species",
+  "about": "Quercus austrina",
+  "on": [
+    "quercus-austrina"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers full sun",
+    "temperature": "thrives in zones 8A-9B",
+    "mix": "prefers well-drained soil",
+    "tips": "doesn't require much pruning: naturally straight, with a round, symmetrical crown"
+  }
+}

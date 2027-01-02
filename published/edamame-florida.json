@@ -1,0 +1,26 @@
+{
+  "id": "edamame-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/cool-beans/",
+  "licence": null,
+  "crop": "edamame",
+  "rank": "species",
+  "about": "Glycine max",
+  "on": [
+    "glycine-max"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun",
+    "water": "regularly; overwatering can lead to disease",
+    "temperature": "plant, generally, once there is no chance of frost and soil is warm",
+    "mix": "well-drained; compost and mulch can help hold moisture",
+    "sowing": "planting times: South Florida September-April, Central February-March and August-September, North March-April and August",
+    "tips": "a bush type, needs no support; seeds must be cooked to be eaten, pods not edible"
+  }
+}

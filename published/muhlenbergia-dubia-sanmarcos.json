@@ -1,0 +1,22 @@
+{
+  "id": "muhlenbergia-dubia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3116",
+  "licence": null,
+  "rank": "species",
+  "about": "Muhlenbergia dubia",
+  "on": [
+    "muhlenbergia-dubia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "little supplemental irrigation, can handle more regular if soil drains well; fairly well-drained soil",
+    "temperature": "hardy to 0-10 degrees F, USDA Zone 7"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "digitalis-canariensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2196",
+  "licence": null,
+  "rank": "species",
+  "about": "Digitalis canariensis",
+  "on": [
+    "digitalis-canariensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Prefers sun or part shade",
+    "water": "regular",
+    "temperature": "the nursery found it tolerant of winter lows of 28 to 29 degrees F",
+    "wrong": "short-lived: most people have difficulty keeping it more than 3 years; may be worth replanting regularly"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "drimia-maritima-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1578",
+  "licence": null,
+  "rank": "species",
+  "about": "Drimia maritima",
+  "on": [
+    "drimia-maritima"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous: contains a cardiac glycoside, considered a low-level toxin if eaten by people or other mammals",
+    "light": "Full sun to light shade",
+    "water": "accepts more regular watering when not dormant, but drought tolerant in coastal California",
+    "temperature": "tolerates 20 to 25 degrees F; best protected below 28",
+    "mix": "freely draining soil; only the bulb's top inch or two above ground"
+  }
+}

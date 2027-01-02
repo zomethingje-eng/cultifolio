@@ -1,0 +1,23 @@
+{
+  "id": "aloe-helenae-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4021",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe helenae",
+  "on": [
+    "aloe-helenae"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to infrequent, likely none once established; well-drained soil",
+    "temperature": "so far grown only in near frost-free gardens; listed to 30 degrees F until better known",
+    "tips": "likely suits at least near-coastal gardens"
+  }
+}

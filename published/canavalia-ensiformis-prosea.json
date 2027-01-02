@@ -1,0 +1,27 @@
+{
+  "id": "canavalia-ensiformis-prosea",
+  "author": "Y.K. Chee, J.B. Hacker, L. Ramirez & C.P. Chen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1852",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Canavalia ensiformis",
+  "on": [
+    "canavalia-ensiformis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "mature seed contains toxic canavanine and is not edible untreated; larger quantities can be toxic to livestock, and the fresh plant has toxic properties",
+    "light": "best in full sunlight; moderate shade tolerance",
+    "water": "can withstand periods of drought; grown with 700-4000 mm of rain a year",
+    "winter": "in temperate areas, light frost kills the foliage but not the beans",
+    "mix": "tolerant of a wide range, including acid and infertile soils",
+    "sowing": "seed, shallow; start of the wet season where rain is about 1000 mm, its end where wetter",
+    "wrong": "a fungal root disease and a stem-borer sometimes cause serious losses",
+    "tips": "twining forms grown for grain are sometimes put on trellises"
+  }
+}

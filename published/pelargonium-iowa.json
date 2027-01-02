@@ -1,0 +1,28 @@
+{
+  "id": "pelargonium-iowa",
+  "author": "Cynthia Haynes and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-annual-geraniums",
+  "licence": null,
+  "covers": "annual geraniums",
+  "part": true,
+  "rank": "genus",
+  "about": "Pelargonium",
+  "on": [
+    "pelargonium-peltatum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Most, full sun, at least 6 hours; ivy geraniums (P. peltatum) best with some afternoon shade",
+    "water": "Containers often two to three times a week in hot, dry weather; beds weekly in dry periods",
+    "winter": "Killed by the first hard frost; healthy plants can overwinter indoors, potted, as cuttings or bare-root",
+    "mix": "Moist, fertile, well-drained",
+    "feeding": "Dilute, once or twice monthly in summer; every 2 to 4 weeks in containers",
+    "sowing": "Root easily from cuttings",
+    "tips": "Out after danger of frost, typically mid-to-late May in Iowa; deadhead regularly"
+  }
+}

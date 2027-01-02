@@ -1,0 +1,30 @@
+{
+  "id": "gasteria-murdick-2020",
+  "author": "Nikki Murdick",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2020,
+  "url": "https://hscactus.org/resources/plants-of-the-month/gasteria-2020/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Gasteria",
+  "on": [
+    "gasteria-glomerata",
+    "gasteria-brachyphylla",
+    "gasteria-obliqua",
+    "gasteria-carinata",
+    "gasteria-disticha"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "bright light or indirect sun; can grow in full sun, but scorch easily",
+    "water": "most can take quite a bit in summer, drying out completely between waterings in the heat",
+    "winter": "inside, a little water about once a month; not below 50 degrees F, bright, with plenty of ventilation",
+    "mix": "well-draining, very porous, high mineral content",
+    "feeding": "general-type fertilizer, spring into early fall",
+    "sowing": "easy from seed, division of larger plants or leaf cuttings",
+    "wrong": "black spots, usually from too much humidity or water on the leaves; watch for mealybugs"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "aloe-dawei-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3675",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe dawei",
+  "on": [
+    "aloe-dawei"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, to light shade in the desert",
+    "water": "occasional to infrequent; does well in the nursery's wet winters so long as drainage is good",
+    "temperature": "hardy to at least 25 degrees F"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "magnolia-stellata-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/star-magnolia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Magnolia stellata",
+  "on": [
+    "magnolia-stellata"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers full sun",
+    "water": "will not tolerate drought",
+    "temperature": "in Florida, the Northwest or a colder microclimate, zones 5A-8B; a freeze during flowering can injure blooms",
+    "mix": "rich, porous, slightly acidic soil; will not tolerate salt",
+    "wrong": "will not tolerate root competition; rarely severe: scales, tulip-poplar weevils, leaf spots, canker",
+    "tips": "bare root plants in late winter, still dormant; container plants any time of year"
+  }
+}

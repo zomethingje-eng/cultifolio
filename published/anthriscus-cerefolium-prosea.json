@@ -1,0 +1,26 @@
+{
+  "id": "anthriscus-cerefolium-prosea",
+  "author": "M.A. Nichols",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=563",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Anthriscus cerefolium",
+  "on": [
+    "anthriscus-cerefolium"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "needs protection against direct sunlight",
+    "winter": "susceptible to frost",
+    "temperature": "heat-sensitive, poor in hot, dry conditions; in the tropics normally only in cooler, high-altitude regions",
+    "mix": "prefers moist soils rich in organic matter, pH 6.5",
+    "sowing": "seed, in shallow drills 30 cm apart; seedlings too fragile to transplant",
+    "wrong": "several virus diseases; aphids sometimes damage the leaves",
+    "tips": "at 7.5 cm tall, thin to 7-10 cm apart; for denser foliage, cut flower stems before they bloom"
+  }
+}

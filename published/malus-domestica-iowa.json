@@ -1,0 +1,27 @@
+{
+  "id": "malus-domestica-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-apples-home-garden",
+  "licence": null,
+  "crop": "apples",
+  "rank": "species",
+  "about": "Malus domestica",
+  "on": [
+    "malus-domestica"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, most of the day",
+    "water": "First season, 3 to 4 times a week, easing to weekly; established, about 1 inch a week, rain included",
+    "mix": "Well-drained loam where possible, pH 6.5 to 7.0; wet soils not tolerated",
+    "feeding": "Generally not necessary in Iowa; too much inhibits fruiting",
+    "sowing": "Grafting preferred; seedlings will not give the same fruit",
+    "wrong": "Highly susceptible to insects and diseases; in low areas, late-spring frosts can damage blossoms",
+    "tips": "At least two cultivars in bloom together for good fruit set; prune yearly in late winter"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "solanum-scabrum-prota",
+  "author": "D.A. Fontem & R.R. Schippers",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Solanum+scabrum+Mill.",
+  "licence": null,
+  "rank": "species",
+  "about": "Solanum scabrum",
+  "on": [
+    "solanum-scabrum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "green fruits hold comparatively high amounts of poisonous solanine, which heating or frying will not reduce; the leaves, only low levels",
+    "light": "tolerates some shade, but grows better in full sun with adequate water",
+    "water": "daily for the first week after transplanting, then 2-3 times a week, by the weather; overhead watering can spread leaf diseases",
+    "temperature": "optimum 20-30 degrees C; no night frost",
+    "mix": "fertile, rich in organic matter, pH 6-6.5",
+    "feeding": "needs much nitrogen, balanced with potassium",
+    "sowing": "seed, thinly covered, in place or, commercially, in a nursery; transplant at 4-6 weeks, late afternoon or early morning",
+    "wrong": "late blight in wet highland seasons; early blight in lowlands"
+  }
+}

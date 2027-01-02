@@ -1,0 +1,29 @@
+{
+  "id": "morus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/mulberry/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Morus",
+  "on": [
+    "morus-alba",
+    "morus-nigra",
+    "morus-rubra"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "milky sap can cause skin rashes in some people; pollen from male M. rubra trees is extremely allergenic",
+    "light": "best in full sun to light shade",
+    "water": "drought tolerant after establishment, then rarely requires irrigation",
+    "mix": "thrives in infertile, sandy soils",
+    "feeding": "generally not required",
+    "flowering": "for fruit from a dioecious type, plant both a male and a female tree",
+    "wrong": "fallen fruits stain: best not planted over driveways, sidewalks and patios",
+    "tips": "light pruning when young, for a strong framework; mature trees, only dead, damaged or crossing wood, as large wounds callous slowly"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "viola-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-pansies-violas",
+  "licence": null,
+  "covers": "pansies (V. × wittrockiana) and garden violas",
+  "part": true,
+  "rank": "genus",
+  "about": "Viola",
+  "on": [
+    "viola-tricolor",
+    "viola-odorata"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full to part sun; part if temperatures are warm",
+    "water": "Well watered, especially in dry weather",
+    "winter": "Pansies tolerate light freezes very well; V. tricolor and V. odorata can persist by reseeding or overwintering under snow",
+    "mix": "Moist, well-drained",
+    "feeding": "Light, especially in containers: water-soluble every 1 to 3 weeks",
+    "sowing": "Pansies best from seed, 8 to 10 weeks before planting out; perennial types can be divided in spring",
+    "wrong": "Most suffer in Iowa's hot summers; best removed in early summer, replanted in early fall"
+  }
+}

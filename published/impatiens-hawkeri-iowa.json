@@ -1,0 +1,26 @@
+{
+  "id": "impatiens-hawkeri-iowa",
+  "author": "Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-impatiens-home-garden",
+  "licence": null,
+  "rank": "species",
+  "about": "Impatiens hawkeri",
+  "on": [
+    "impatiens-hawkeri"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Morning sun, afternoon shade; too much sun means fewer, smaller flowers",
+    "water": "Containers: when the soil surface becomes dry; beds: a deep soaking weekly should be enough",
+    "temperature": "Not fond of cool nights: usually best planted out about 2 weeks after the average last spring frost",
+    "mix": "Moist, well-drained",
+    "feeding": "Containers: about every 2 weeks, water-soluble; beds: slow-release before planting",
+    "sowing": "Most by cuttings; the few seed varieties indoors, 10 to 12 weeks before planting out",
+    "wrong": "Prone to root rot in wet soils; dry soils abort flower buds"
+  }
+}

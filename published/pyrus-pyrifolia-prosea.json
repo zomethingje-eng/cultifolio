@@ -1,0 +1,26 @@
+{
+  "id": "pyrus-pyrifolia-prosea",
+  "author": "L.P.A. Oyen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1540",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Pyrus pyrifolia",
+  "on": [
+    "pyrus-pyrifolia"
+  ],
+  "for": "growing in warm temperate and subtropical lands and the highlands of the tropics, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "much sunshine in the growing season",
+    "water": "tolerates drought and excess moisture reasonably in the rest season; irrigation very desirable for top nashi",
+    "temperature": "a cold season is required to break bud dormancy; frost at flowering causes considerable crop losses",
+    "mix": "a wider range of soils than most other fruits",
+    "flowering": "self-incompatibility is common; nashi cultivars are combined for cross-pollination",
+    "sowing": "grafted or budded in the rest period; plant nashi seed fresh, as drying makes it dormant",
+    "wrong": "common sand pears suffer little disease, improved cultivars more; wind easily damages fruit"
+  }
+}

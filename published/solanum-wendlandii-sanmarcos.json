@@ -1,0 +1,24 @@
+{
+  "id": "solanum-wendlandii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2770",
+  "licence": null,
+  "rank": "species",
+  "about": "Solanum wendlandii",
+  "on": [
+    "solanum-wendlandii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full to partial sun",
+    "water": "average to abundant",
+    "temperature": "stems can be hardy to 20 degrees F or slightly lower; deciduous for most California gardeners",
+    "wrong": "large, vigorous vine; leaves often have hooked thorns underneath"
+  }
+}

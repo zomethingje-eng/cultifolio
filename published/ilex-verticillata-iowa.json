@@ -1,0 +1,23 @@
+{
+  "id": "ilex-verticillata-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-hollies-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Ilex verticillata",
+  "on": [
+    "ilex-verticillata"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Partial shade to full sun; at least six hours of sun for best fruiting",
+    "mix": "Moist, acidic; hollies prefer pH 5.0 to 6.0",
+    "flowering": "For fruit, a male cultivar nearby; one is usually enough for several females",
+    "wrong": "In alkaline soils leaves may be yellow-green (chlorosis); lowering the pH can prevent it"
+  }
+}

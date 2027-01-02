@@ -1,0 +1,26 @@
+{
+  "id": "juncus-effusus-prosea",
+  "author": "Y. Umi Kalsom",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=6545",
+  "licence": null,
+  "note": "Volume 17, Fibre plants.",
+  "rank": "species",
+  "about": "Juncus effusus",
+  "on": [
+    "juncus-effusus"
+  ],
+  "for": "growing in flooded fields, much of it as done in Japan, not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "reported to be poisonous to cattle",
+    "water": "in Japan, a waterlogged field, drained frequently to prevent rotting and promote tillering",
+    "temperature": "var. decipiens makes new shoots best at about 16 degrees C, adequately at 11-21",
+    "mix": "prefers fertile clay, clay-loam or loam, pH 6",
+    "sowing": "mainly clump division; also rhizome parts and seed",
+    "wrong": "sometimes considered a weed, for instance in pastures; in Japan, stem rot is the most serious disease",
+    "tips": "15-18 cm apart; tops sometimes clipped to 40-45 cm, for even tillering and less tip rot"
+  }
+}

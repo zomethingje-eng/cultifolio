@@ -1,0 +1,26 @@
+{
+  "id": "gossypium-herbaceum-prota",
+  "author": "L. Jimu",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Gossypium+herbaceum+L.",
+  "licence": null,
+  "covers": "all four cultivated cottons; the water, temperature and soil, for this species alone",
+  "rank": "species",
+  "about": "Gossypium herbaceum",
+  "on": [
+    "gossypium-herbaceum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the oil and other plant parts contain gossypol, toxic to people and animals, particularly monogastric animals",
+    "water": "(200-)750-1250(-1500) mm of rain in the growing season; able to withstand drought",
+    "temperature": "requires (18-)26-36(-38) degrees C in the growing season",
+    "mix": "medium to deep, light to heavy, well-drained, moderately fertile; pH (5.3-)6-7.2(-8.5)",
+    "sowing": "seed, up in 5-15(-30) days; cuttings, budding or grafting possible",
+    "wrong": "bollworms, whitefly, aphids; prolonged overcast weather, water stress or waterlogging worsens shedding of young bolls",
+    "tips": "can be cut back and kept as a perennial, but this has been discouraged, as it can harbour cotton pests and diseases"
+  }
+}

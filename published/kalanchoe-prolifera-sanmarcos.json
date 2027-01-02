@@ -1,0 +1,25 @@
+{
+  "id": "kalanchoe-prolifera-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3967",
+  "licence": null,
+  "rank": "species",
+  "about": "Kalanchoe prolifera",
+  "on": [
+    "kalanchoe-prolifera"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full coastal to part sun, or light shade",
+    "water": "occasional to very little; well-drained soil",
+    "temperature": "hardy to around 25 degrees F",
+    "wrong": "reproduces prolifically, though not as invasive as other plantlet-forming kalanchoes; tall stems often blow over and root"
+  }
+}

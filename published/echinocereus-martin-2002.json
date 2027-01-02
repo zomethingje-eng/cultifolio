@@ -1,0 +1,30 @@
+{
+  "id": "echinocereus-martin-2002",
+  "author": "Leo Martin",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2002,
+  "url": "https://hscactus.org/resources/plants-of-the-month/echinocereus-2002/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Echinocereus",
+  "on": [
+    "echinocereus-engelmannii",
+    "echinocereus-triglochidiatus",
+    "echinocereus-rigidissimus",
+    "echinocereus-dasyacanthus",
+    "echinocereus-pentalophus",
+    "echinocereus-pulchellus"
+  ],
+  "from": "Arizona",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "drying out between waterings in summer; many rest in the hottest part of the year and don't need much",
+    "winter": "no water",
+    "mix": "shallow, fast-draining mineral soil without organics",
+    "flowering": "spring to early summer",
+    "tips": "E. rigidissimus: more summer water than most; full sun and little organic material, for its pink and purple spines"
+  }
+}

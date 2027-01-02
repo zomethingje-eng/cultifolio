@@ -1,0 +1,26 @@
+{
+  "id": "talinum-paniculatum-prota",
+  "author": "M. Mosango",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Talinum+paniculatum+(Jacq.)+Gaertn.",
+  "licence": null,
+  "rank": "species",
+  "about": "Talinum paniculatum",
+  "on": [
+    "talinum-paniculatum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "in cultivation, prefers full sun; shade tolerant",
+    "water": "in cultivation, prefers moist soil; drought tolerant",
+    "mix": "well-drained, rich in organic matter",
+    "feeding": "responds well to fertilizer",
+    "sowing": "seed, under light shade, up after 1 week, transplanted within 5; or cuttings from slightly woody stems, with ample watering",
+    "wrong": "now a pantropical weed",
+    "tips": "as a leaf crop, flower heads removed regularly; plants removed after one year, as they become woody"
+  }
+}

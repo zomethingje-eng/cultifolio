@@ -1,0 +1,26 @@
+{
+  "id": "baccharis-halimifolia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/saltbush/",
+  "licence": null,
+  "rank": "species",
+  "about": "Baccharis halimifolia",
+  "on": [
+    "baccharis-halimifolia"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "seeds are poisonous if eaten; the pollen is a known allergen",
+    "light": "full sun to light shade",
+    "water": "can handle soggy soil; fairly drought tolerant once established",
+    "mix": "for wet areas, or where salt may be an issue",
+    "wrong": "with allergies, might want to think twice before planting; will self-seed where male and female plants grow close together",
+    "tips": "3 to 5 feet apart; prune immediately after flowering, and again at the start of summer if desired"
+  }
+}

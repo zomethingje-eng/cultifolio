@@ -1,0 +1,23 @@
+{
+  "id": "antirrhinum-majus-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/69565/antirrhinum-majus/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Antirrhinum majus",
+  "on": [
+    "antirrhinum-majus"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sunny position",
+    "mix": "well-drained soil",
+    "sowing": "seed at 16-18°C in late summer or early autumn, overwintering young plants under glass; or seed in early spring",
+    "tips": "deadheading will prolong flowering"
+  }
+}

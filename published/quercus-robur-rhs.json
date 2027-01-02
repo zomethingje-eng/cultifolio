@@ -1,0 +1,23 @@
+{
+  "id": "quercus-robur-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/14294/quercus-robur/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Quercus robur",
+  "on": [
+    "quercus-robur"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "harmful to pets (dogs) if eaten",
+    "temperature": "H6: hardy in all of UK and northern Europe",
+    "mix": "most deep, moist but well-drained, fertile soils; lime tolerant",
+    "sowing": "seed, sown as soon as ripe, in a cold frame"
+  }
+}

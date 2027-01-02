@@ -1,0 +1,23 @@
+{
+  "id": "veltheimia-bracteata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1579",
+  "licence": null,
+  "rank": "species",
+  "about": "Veltheimia bracteata",
+  "on": [
+    "veltheimia-bracteata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Light shade",
+    "water": "regular to occasional, pretty drought tolerant if allowed to go dormant; best allowed to dry out in summer, new leaves in fall",
+    "temperature": "hardy to 20-25 degrees F",
+    "wrong": "will rot if watered in summer without good drainage"
+  }
+}

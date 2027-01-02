@@ -1,0 +1,26 @@
+{
+  "id": "uncaria-gambir-prosea",
+  "author": "C.E. Ridsdale",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1466",
+  "licence": null,
+  "note": "Volume 3, Dye and tannin-producing plants.",
+  "rank": "species",
+  "about": "Uncaria gambir",
+  "on": [
+    "uncaria-gambir"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "can be grown with year-round high rainfall; does not tolerate waterlogging",
+    "temperature": "usually grows well at 0-200 m, possible up to 1000 m",
+    "mix": "no special needs; usually grown on soil rich in humus or clay",
+    "feeding": "usually not fertilized",
+    "sowing": "usually seed, short-lived, in beds sheltered from sun and rain; also cuttings, layering or grafting",
+    "wrong": "on smallholdings, usually no serious trouble; caterpillars and beetles reported in large plantings",
+    "tips": "2-3 m x 3 m apart, weeded the first year; a climber, but no support needed when managed properly"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "phaseolus-lunatus-prota",
+  "author": "J.P. Baudoin",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Phaseolus+lunatus+L.",
+  "licence": null,
+  "covers": "bush and climbing types",
+  "rank": "species",
+  "about": "Phaseolus lunatus",
+  "on": [
+    "phaseolus-lunatus"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "used raw, the seeds may lead to hydrogen cyanide poisoning; more of it in wild types than in cultivated ones",
+    "water": "900-1500 mm of rain a year on average; once established, tolerates as little as 500-600",
+    "temperature": "optimum 16-27 degrees C; frost not tolerated",
+    "mix": "prefers well-aerated, well-drained soils, pH 6.0-6.8; some cultivars tolerate pH 4.4",
+    "sowing": "seed, up in 4-10 days; bush types usually 20-30 cm apart in the row, climbing types may go on hills 90-200 cm apart",
+    "wrong": "in the tropics, web blight, root rot, anthracnose; for bacterial blight, disease-free seed and crop rotation",
+    "tips": "weed during initial growth; in humid areas, climbing types are staked"
+  }
+}

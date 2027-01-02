@@ -1,0 +1,24 @@
+{
+  "id": "agave-geminiflora-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=71",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave geminiflora",
+  "on": [
+    "agave-geminiflora"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun on the coast; inland, where hot, part sun to light shade",
+    "water": "drought resistant; some summer watering for better looks",
+    "temperature": "hardy to 25 degrees F",
+    "wrong": "main plant dies once it has flowered, occasionally leaving a few suckers"
+  }
+}

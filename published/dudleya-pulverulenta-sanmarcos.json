@@ -1,0 +1,23 @@
+{
+  "id": "dudleya-pulverulenta-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3371",
+  "licence": null,
+  "rank": "species",
+  "about": "Dudleya pulverulenta",
+  "on": [
+    "dudleya-pulverulenta"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun along the coast; looks best with part sun where hotter inland",
+    "water": "tolerates going without in summer; if watered then, keep below the foliage",
+    "temperature": "hardy to around 15 degrees F",
+    "mix": "well-drained soil; plant at an angle, so water drains"
+  }
+}

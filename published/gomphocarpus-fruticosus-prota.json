@@ -1,0 +1,24 @@
+{
+  "id": "gomphocarpus-fruticosus-prota",
+  "author": "A. Gurib-Fakim",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Gomphocarpus+fruticosus+(L.)+W.T.Aiton",
+  "licence": null,
+  "rank": "species",
+  "about": "Gomphocarpus fruticosus",
+  "on": [
+    "gomphocarpus-fruticosus"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "all parts toxic, considered poisonous to livestock in large quantities; latex corrosive, irritating to skin, some people allergic, so protective clothing suggested",
+    "water": "as a cut flower in Kenya, water stress found to be one cause of discoloured fruits",
+    "sowing": "seed or root cuttings, each in its own pot until planted, as the deep taproot does not transplant readily",
+    "wrong": "considered a noxious weed in Australia; as a crop in Kenya, root-knot nematodes, aphids, thrips, bollworms and mites",
+    "tips": "as a cut flower, requires pinching, to encourage side branches"
+  }
+}

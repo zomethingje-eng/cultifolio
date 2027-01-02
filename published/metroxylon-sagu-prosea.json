@@ -1,0 +1,26 @@
+{
+  "id": "metroxylon-sagu-prosea",
+  "author": "D.L. Schuiling & F.S. Jong",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3236",
+  "licence": null,
+  "note": "Volume 9, Plants yielding non-seed carbohydrates.",
+  "rank": "species",
+  "about": "Metroxylon sagu",
+  "on": [
+    "metroxylon-sagu"
+  ],
+  "for": "growing in swampy or wet ground in tropical South-East Asia, not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "plenty of shade for new suckers, gradually removed once established",
+    "water": "water table no lower than 50 cm; occasional flooding tolerated, but daily flooding harms seedlings",
+    "temperature": "best at an average of at least 26 degrees C",
+    "mix": "best on mineral soils high in organic matter",
+    "sowing": "mostly suckers about 1 year old, with some 15 cm of runner, kept moist; usually only about half succeed",
+    "wrong": "the shoot can rot below flood level; unburied runners invite weevils",
+    "tips": "6-7 m apart; one sucker kept every 1.5-2 years, others pruned"
+  }
+}

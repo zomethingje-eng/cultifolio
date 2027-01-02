@@ -1,0 +1,24 @@
+{
+  "id": "asclepias-fascicularis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3993",
+  "licence": null,
+  "rank": "species",
+  "about": "Asclepias fascicularis",
+  "on": [
+    "asclepias-fascicularis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun; will grow in part sun, sacrificing flowers",
+    "water": "drought tolerant, can be grown extremely dry; accepts water when given",
+    "temperature": "hardy below 0 degrees F when dormant; USDA zones 6 to 10",
+    "mix": "tolerates many soil types, including clay"
+  }
+}

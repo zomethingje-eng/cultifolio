@@ -1,0 +1,26 @@
+{
+  "id": "solanum-aethiopicum-prota",
+  "author": "R.N. Lester & A. Seck",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Solanum+aethiopicum+L.",
+  "licence": null,
+  "covers": "garden egg (Gilo Group), djakattou (Kumba Group) and nakati (Shum Group) together",
+  "rank": "species",
+  "about": "Solanum aethiopicum",
+  "on": [
+    "solanum-aethiopicum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Gilo Group: full sun",
+    "water": "in the dry season, twice a week; a regular supply for Shum Group especially, no waterlogging",
+    "temperature": "Gilo Group 25-35 degrees C by day, 20-27 at night; Kumba Group up to 45 by day, none survives cold",
+    "mix": "Gilo Group: fairly deep, well-drained soils, pH 5.5-6.8",
+    "sowing": "seed in sandy soil, up in 3-9 days; transplanted when 15-20 cm tall",
+    "wrong": "wilts and root-knot nematodes, for which rotate crops; spider mites in drier regions",
+    "tips": "no staking; Gilo Group 50-100 cm apart, Shum Group 20-30 cm"
+  }
+}

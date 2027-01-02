@@ -1,0 +1,23 @@
+{
+  "id": "cuphea-micropetala-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=477",
+  "licence": null,
+  "rank": "species",
+  "about": "Cuphea micropetala",
+  "on": [
+    "cuphea-micropetala"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Light shade to full coastal sun",
+    "water": "regular to occasional",
+    "temperature": "evergreen to about 25-30 degrees F; root hardy to much lower",
+    "tips": "can be cut to the ground, late winter to early spring, to keep it tidier"
+  }
+}

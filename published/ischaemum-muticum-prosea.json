@@ -1,0 +1,25 @@
+{
+  "id": "ischaemum-muticum-prosea",
+  "author": "I.B. Ipor & B.B. Baki",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1890",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Ischaemum muticum",
+  "on": [
+    "ischaemum-muticum"
+  ],
+  "for": "growing as forage or against erosion in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "tolerates wet ground, even flooding, and short dry spells",
+    "mix": "adapted to infertile soils",
+    "feeding": "on infertile soils, responds to fertilizer",
+    "sowing": "stem cuttings, which establish faster than seed; new seed is dormant, so scarify",
+    "wrong": "an aggressive colonizer of open or disturbed ground, and a weed in many crops; can form huge thickets in ditches"
+  }
+}

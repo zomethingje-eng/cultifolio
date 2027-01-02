@@ -1,0 +1,24 @@
+{
+  "id": "corynocarpus-laevigatus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=445",
+  "licence": null,
+  "rank": "species",
+  "about": "Corynocarpus laevigatus",
+  "on": [
+    "corynocarpus-laevigatus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "The fruit, and the single seed inside, are quite poisonous",
+    "light": "Part sun",
+    "water": "regular to occasional; established plants, only infrequent",
+    "temperature": "hardy to 20 to 25 degrees F",
+    "tips": "good in a container or as a screen; looks best trimmed, not sheared"
+  }
+}

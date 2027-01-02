@@ -1,0 +1,23 @@
+{
+  "id": "lepechinia-hastata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=963",
+  "licence": null,
+  "rank": "species",
+  "about": "Lepechinia hastata",
+  "on": [
+    "lepechinia-hastata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sun is best, or part shade",
+    "water": "little to none in coastal gardens; any soil, but best if it drains fairly well",
+    "temperature": "hardy to 20-25 degrees F",
+    "tips": "best cut back in winter to tidy"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "epiphyllum-oxypetalum-prosea",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2578",
+  "licence": null,
+  "note": "Volume 12(3), Medicinal and poisonous plants 3.",
+  "rank": "species",
+  "about": "Epiphyllum oxypetalum",
+  "on": [
+    "epiphyllum-oxypetalum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "moist conditions, in which it grows and flowers extremely well",
+    "mix": "in cultivation, acid soils below pH 6 preferred",
+    "flowering": "a few flowers at long intervals; in Java, they open late in the evening and close by early morning",
+    "sowing": "stem cuttings",
+    "tips": "the easiest of its genus to grow"
+  }
+}

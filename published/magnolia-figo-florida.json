@@ -1,0 +1,25 @@
+{
+  "id": "magnolia-figo-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/banana-shrub/",
+  "licence": null,
+  "rank": "species",
+  "about": "Magnolia figo",
+  "on": [
+    "magnolia-figo"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sun or light shade; in sun, a shorter, tighter form and more yellowish green leaves",
+    "water": "regularly after planting; drought tolerant once established",
+    "temperature": "zones 7 to 10, best in 8 to 10; susceptible to frost",
+    "mix": "prefers slightly acidic, well-drained sandy soil, enriched with organic material",
+    "wrong": "leaves susceptible to false oleander scale",
+    "tips": "takes pruning well, for a shorter, denser form; plant slightly above the surrounding soil level"
+  }
+}

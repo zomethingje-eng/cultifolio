@@ -1,0 +1,26 @@
+{
+  "id": "digitaria-milanjiana-prosea",
+  "author": "J.B. Hacker & C.C. Wong",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1878",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "covers": "mostly 'Mardi', the cultivar released in Malaysia",
+  "rank": "species",
+  "about": "Digitaria milanjiana",
+  "on": [
+    "digitaria-milanjiana"
+  ],
+  "for": "growing as forage in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "not shade-tolerant",
+    "water": "can tolerate brief dry spells, but not waterlogging",
+    "mix": "well-drained, fertile soils; also suits peat and alluvial soils",
+    "sowing": "stolons, in the first half of the growing season, in a bed kept moist; seed set is often poor in the tropics",
+    "wrong": "susceptible to pangola stunt virus, not a major problem in Malaysia",
+    "tips": "graze fairly often, or it becomes too stemmy"
+  }
+}

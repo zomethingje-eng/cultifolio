@@ -1,0 +1,25 @@
+{
+  "id": "arachis-glabrata-prosea",
+  "author": "B.G. Cook",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1835",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Arachis glabrata",
+  "on": [
+    "arachis-glabrata"
+  ],
+  "for": "growing as forage in the tropics and subtropics, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "probably best with 1000-2000 mm of rain a year; rhizomes mostly survive very dry conditions",
+    "temperature": "best when monthly means are above about 20 degrees C; frost cuts the tops, which regrow with warmth and moisture",
+    "mix": "sands to clays, provided well-drained; apparently prefers acid soils",
+    "sowing": "best from rhizomes, apparently when dormant, 3 cm deep in clay to 6.5 cm in coarse sand; seed is rarely set",
+    "wrong": "rarely troubled by insects or disease",
+    "tips": "control weeds during establishment; mowing reduces shading from taller weeds and promotes spread"
+  }
+}

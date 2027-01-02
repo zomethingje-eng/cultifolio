@@ -1,0 +1,24 @@
+{
+  "id": "pittosporum-tenuifolium-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1287",
+  "licence": null,
+  "rank": "species",
+  "about": "Pittosporum tenuifolium",
+  "on": [
+    "pittosporum-tenuifolium"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full coastal sun or part shade",
+    "water": "occasional",
+    "temperature": "hardy to 15 to 20 degrees F",
+    "tips": "tall hedge or screen; does particularly well in cooler coastal gardens"
+  }
+}

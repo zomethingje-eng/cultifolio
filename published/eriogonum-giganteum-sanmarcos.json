@@ -1,0 +1,23 @@
+{
+  "id": "eriogonum-giganteum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=573",
+  "licence": null,
+  "rank": "species",
+  "about": "Eriogonum giganteum",
+  "on": [
+    "eriogonum-giganteum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "very little to none along the coast; best in well-drained soils, also clay, particularly on slopes",
+    "temperature": "hardy to about 20 degrees F",
+    "wrong": "large and fairly brittle: can be damaged in the path of people or large pets"
+  }
+}

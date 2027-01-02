@@ -1,0 +1,29 @@
+{
+  "id": "paeonia-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-peonies-iowa",
+  "licence": null,
+  "rank": "genus",
+  "about": "Paeonia",
+  "on": [
+    "paeonia-lactiflora",
+    "paeonia-officinalis",
+    "paeonia-tenuifolia",
+    "paeonia-suffruticosa"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least six hours direct a day",
+    "water": "In dry weather, soaking 12 inches deep; extremely important during bud formation and flowering",
+    "mix": "Well-drained; compost can often improve poor drainage",
+    "feeding": "10-10-10 in early spring as shoots emerge, not within 6 inches of the crown",
+    "sowing": "Best divided in September in Iowa",
+    "wrong": "Common kinds planted too deeply do not bloom well; root rots may follow in wet soils",
+    "tips": "Common garden peonies: bare-root buds 1-2 inches deep in spring, foliage off after a hard fall freeze"
+  }
+}

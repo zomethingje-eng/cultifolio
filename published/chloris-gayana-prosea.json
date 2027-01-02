@@ -1,0 +1,26 @@
+{
+  "id": "chloris-gayana-prosea",
+  "author": "L. 't Mannetje & S.M.M. Kersten",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1860",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Chloris gayana",
+  "on": [
+    "chloris-gayana"
+  ],
+  "for": "growing as a pasture grass in the tropics and subtropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "not tolerant of shade",
+    "water": "best with 600-1000 mm of rain a year; can withstand up to six dry months, and moderately tolerates brief, shallow flooding",
+    "temperature": "grows from about 0 to 50 degrees C",
+    "mix": "heavy clays to sandy loams, best at pH 4.5-7; tolerates high salinity",
+    "feeding": "responds well to nitrogen and phosphorus, though usually unfertilized on fertile soils",
+    "sowing": "seed, on the surface or very shallow, as none comes up below 25 mm; also stolons",
+    "tips": "pasture can be grazed 4-6 months after sowing; heavy grazing weakens it"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "cycas-panzhihuaensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3882",
+  "licence": null,
+  "rank": "species",
+  "about": "Cycas panzhihuaensis",
+  "on": [
+    "cycas-panzhihuaensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "occasional; well-drained soil, to avoid overly wet feet in wet winters",
+    "temperature": "hardy to 0-10 degrees F; evergreen above 20, deciduous below",
+    "tips": "in cold winter areas, expect new leaves once a year, early to mid-spring"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "chamaecrista-rotundifolia-prosea",
+  "author": "R.M. Jones",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1859",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Chamaecrista rotundifolia",
+  "on": [
+    "chamaecrista-rotundifolia"
+  ],
+  "for": "growing as forage in the seasonally dry tropics and subtropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "best suited to 700-1400 mm of rain a year; very intolerant of waterlogging",
+    "temperature": "frost readily kills the top growth",
+    "mix": "best in free-draining, friable sandy soils; not suited to heavy ones",
+    "sowing": "seed, checked first for too much hard seed; can be broadcast into closely grazed pasture, but more reliable with some soil disturbance",
+    "wrong": "persists less well among vigorous grasses, and under light grazing",
+    "tips": "regular self-sowing from seed in the soil helps it last"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "agapanthus-praecox-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/agapanthus/",
+  "licence": null,
+  "rank": "species",
+  "about": "Agapanthus orientalis",
+  "on": [
+    "agapanthus-praecox"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun for the best blooms; performs well in partial shade",
+    "water": "light irrigation between spring and fall; none while dormant, in winter in most of Florida",
+    "temperature": "best in USDA zones 9-11",
+    "mix": "best moist and organic; tolerates clay, acidic, slightly alkaline and occasionally wet soil",
+    "sowing": "division of the clumps, in fall, or seed; blooms best in undisturbed clumps",
+    "wrong": "botrytis can be damaging; in humid areas, plant only disease-resistant cultivars",
+    "tips": "18-24 inches apart; may take two to three years to reach peak bloom"
+  }
+}

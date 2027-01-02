@@ -1,0 +1,23 @@
+{
+  "id": "acacia-stenophylla-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=19",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia stenophylla",
+  "on": [
+    "acacia-stenophylla"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to infrequent; well-drained soil",
+    "temperature": "hardy to about 20-25 degrees F",
+    "tips": "salt tolerant"
+  }
+}

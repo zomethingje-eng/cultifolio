@@ -1,0 +1,22 @@
+{
+  "id": "prostanthera-phylicifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2589",
+  "licence": null,
+  "rank": "species",
+  "about": "Prostanthera phylicifolia",
+  "on": [
+    "prostanthera-phylicifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sun or part shade",
+    "water": "regular; very tolerant of heavy soils",
+    "temperature": "probably hardy to at least 15 to 20 degrees F, but not long tested by the nursery in extreme cold"
+  }
+}

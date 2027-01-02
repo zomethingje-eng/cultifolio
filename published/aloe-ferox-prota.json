@@ -1,0 +1,22 @@
+{
+  "id": "aloe-ferox-prota",
+  "author": "C.H. Bosch",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Aloe+ferox+Mill.",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe ferox",
+  "on": [
+    "aloe-ferox"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "can grow on 50-300 mm of rain a year; waterlogging should be avoided",
+    "temperature": "withstands light frost, although the flowers may be damaged",
+    "mix": "thrives on well-drained, rich soils",
+    "sowing": "seed, or the tops of old plants; does not produce suckers"
+  }
+}

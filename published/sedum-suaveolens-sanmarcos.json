@@ -1,0 +1,23 @@
+{
+  "id": "sedum-suaveolens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3503",
+  "licence": null,
+  "rank": "species",
+  "about": "Sedum suaveolens",
+  "on": [
+    "sedum-suaveolens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Morning sun to bright shade",
+    "water": "occasional in summer, as dry as possible in winter; well-drained soil",
+    "temperature": "wintered outdoors in a shade house at the Huntington with nights around 26 degrees F",
+    "wrong": "a weak grower, susceptible to mealybugs"
+  }
+}

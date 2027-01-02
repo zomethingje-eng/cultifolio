@@ -1,0 +1,23 @@
+{
+  "id": "bambusa-malingensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3246",
+  "licence": null,
+  "rank": "species",
+  "about": "Bambusa malingensis",
+  "on": [
+    "bambusa-malingensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun or light shade",
+    "water": "occasional to regular",
+    "temperature": "hardy to 21 degrees F",
+    "wrong": "more wind tolerant than Bambusa oldhamii, but seaside tolerance disputed; salt-laden winds usually harm even the toughest bamboos"
+  }
+}

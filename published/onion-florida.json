@@ -1,0 +1,26 @@
+{
+  "id": "onion-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/onions-and-shallots/",
+  "licence": null,
+  "covers": "onions grown for bulbs, not shallots",
+  "rank": "species",
+  "about": "Allium cepa",
+  "on": [
+    "allium-cepa"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "a sunny spot",
+    "water": "frequently, to promote steady growth",
+    "mix": "well-drained soil, high in organic matter",
+    "feeding": "a complete balanced fertilizer when planting; after that, nitrogen monthly",
+    "sowing": "from sets, quicker and easier than seed, an inch deep; September through December",
+    "tips": "only cultivars labeled \"short day\"; four to six inches apart, a foot between rows"
+  }
+}

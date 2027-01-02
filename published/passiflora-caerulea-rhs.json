@@ -1,0 +1,22 @@
+{
+  "id": "passiflora-caerulea-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/12356/passiflora-caerulea/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Passiflora caerulea",
+  "on": [
+    "passiflora-caerulea"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "winter": "in cold areas, container-grown and overwintered in a conservatory or greenhouse",
+    "mix": "moist but well-drained soil",
+    "wrong": "potential to become a nuisance if not managed well"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "danthonia-californica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3786",
+  "licence": null,
+  "rank": "species",
+  "about": "Danthonia californica",
+  "on": [
+    "danthonia-californica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to moderate shade",
+    "water": "regular, occasional or very little; goes deciduous when drought-stressed",
+    "temperature": "tolerates desert heat to well below freezing (-30 degrees F)",
+    "tips": "tolerates trampling and traffic"
+  }
+}

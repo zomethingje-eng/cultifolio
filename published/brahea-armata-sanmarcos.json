@@ -1,0 +1,22 @@
+{
+  "id": "brahea-armata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1166",
+  "licence": null,
+  "rank": "species",
+  "about": "Brahea armata",
+  "on": [
+    "brahea-armata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to part shade; full sun seems best for color and form",
+    "water": "little once established; looks better with occasional summer watering, more regular in desert heat",
+    "wrong": "large specimens are difficult to transplant; avoid cutting or tearing roots"
+  }
+}

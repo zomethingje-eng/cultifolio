@@ -1,0 +1,23 @@
+{
+  "id": "ulmus-parvifolia-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/21508/ulmus-parvifolia/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Ulmus parvifolia",
+  "on": [
+    "ulmus-parvifolia"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or partial shade",
+    "temperature": "H7: hardy in the severest European continental climates",
+    "mix": "any well-drained soil",
+    "sowing": "seed, or softwood cuttings in summer; may also be chip budded or grafted"
+  }
+}

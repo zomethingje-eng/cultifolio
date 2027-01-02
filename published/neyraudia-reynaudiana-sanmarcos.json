@@ -1,0 +1,24 @@
+{
+  "id": "neyraudia-reynaudiana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4294",
+  "licence": null,
+  "rank": "species",
+  "about": "Neyraudia reynaudiana",
+  "on": [
+    "neyraudia-reynaudiana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "Sun or shade",
+    "water": "medium needs",
+    "temperature": "hardy to 20 to 25 degrees F",
+    "wrong": "a listed noxious weed in Florida; naturalized as a roadside weed around Miami"
+  }
+}

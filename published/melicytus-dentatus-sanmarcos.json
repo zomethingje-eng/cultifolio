@@ -1,0 +1,23 @@
+{
+  "id": "melicytus-dentatus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4647",
+  "licence": null,
+  "rank": "species",
+  "about": "Melicytus dentatus",
+  "on": [
+    "melicytus-dentatus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to partial shade",
+    "water": "low water needs; most well-draining soils",
+    "temperature": "tolerates moderate frosts to at least 18 degrees F, though new foliage might be nipped",
+    "wrong": "strong spring scent: some caution planting too near living areas"
+  }
+}

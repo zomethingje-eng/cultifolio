@@ -1,0 +1,31 @@
+{
+  "id": "tillandsia-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2022,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-air-plants",
+  "licence": null,
+  "rank": "genus",
+  "about": "Tillandsia",
+  "on": [
+    "tillandsia-usneoides",
+    "tillandsia-recurvata",
+    "tillandsia-ionantha",
+    "tillandsia-xerographica",
+    "tillandsia-capitata",
+    "tillandsia-bulbosa"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Bright, indirect; outdoors, bright shade, out of late-day sun",
+    "water": "Submerge about 30 to 60 minutes, weekly in warm, bright conditions; can be every two weeks in cooler, darker ones",
+    "temperature": "Outdoors after the danger of frost; back in before nights dip below freezing",
+    "mix": "No soil: trays, hangers, glass",
+    "feeding": "Balanced, half or quarter strength, every third or fourth watering",
+    "sowing": "Gently separate offsets; plants die after flowering, offsets replace them",
+    "wrong": "Water pooling in the leaves leads to rot: shake out, dry upside down 30 minutes to 3 hours"
+  }
+}

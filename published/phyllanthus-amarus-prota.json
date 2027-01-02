@@ -1,0 +1,26 @@
+{
+  "id": "phyllanthus-amarus-prota",
+  "author": "P. Oudhia",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Phyllanthus+amarus+Schumach.+&+Thonn.",
+  "licence": null,
+  "rank": "species",
+  "about": "Phyllanthus amarus",
+  "on": [
+    "phyllanthus-amarus"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "levels of several toxic compounds high enough to threaten animals that eat it; one reported toxic to the nervous system and liver",
+    "water": "in India, raised without irrigation",
+    "mix": "in India, sandy loam and black soils of pH 7.5-8 considered best",
+    "feeding": "in India, farm manure",
+    "sowing": "seed, which needs light, often less than 50% up; in India, mixed with sand and broadcast",
+    "wrong": "a weed throughout the tropics and subtropics; in India, stem blight in commercial crops",
+    "tips": "in India, 1 or 2 weedings considered sufficient"
+  }
+}

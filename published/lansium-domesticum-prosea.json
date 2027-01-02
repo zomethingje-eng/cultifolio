@@ -1,0 +1,26 @@
+{
+  "id": "lansium-domesticum-prosea",
+  "author": "Othman Yaacob & Noparat Bamroongrugsa",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1513",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Lansium domesticum",
+  "on": [
+    "lansium-domesticum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "preferably shade, from companion trees; can be reduced after 2-3 years",
+    "water": "well distributed rain, ground water or irrigation; water young trees carefully",
+    "temperature": "warm, humid, sheltered; up to 800 m, preferably near sea-level",
+    "mix": "rich in organic matter, slightly acid, well-drained but water-retentive; dislikes sandy coastal and alkaline soils",
+    "sowing": "grafting preferred, best towards the end of the rainy season; seed keeps about 5 weeks if moist",
+    "wrong": "root rot, bark borers; fruit can crack when water follows a dry spell",
+    "tips": "mulch generously; 8-12 m apart, among companion trees"
+  }
+}

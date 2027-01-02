@@ -1,0 +1,24 @@
+{
+  "id": "erythrina-falcata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=590",
+  "licence": null,
+  "rank": "species",
+  "about": "Erythrina falcata",
+  "on": [
+    "erythrina-falcata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "prefers deep watering; quite drought tolerant once established",
+    "temperature": "hardy to 20 degrees F",
+    "wrong": "generally too large for many landscapes; plants grown from seed do not bloom for many years"
+  }
+}

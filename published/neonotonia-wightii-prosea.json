@@ -1,0 +1,25 @@
+{
+  "id": "neonotonia-wightii-prosea",
+  "author": "B.C. Pengelly & A.K. Benjamin",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1903",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Neonotonia wightii",
+  "on": [
+    "neonotonia-wightii"
+  ],
+  "for": "growing as forage in the subtropics and the high-altitude tropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "800-1800 mm of rain a year; not for very wet or waterlogged ground",
+    "temperature": "best at 22-27 degrees C by day, 16 by night; limited frost tolerance, with leaf damage",
+    "mix": "relatively deep and well-drained, preferably above pH 6.0",
+    "sowing": "seed, usually scarified, inoculated, less than 2 cm deep in a weed-free seed-bed",
+    "wrong": "could become a weed among tree crops, though unlikely where regularly cut or grazed",
+    "tips": "let it seed in the first year; graze lightly, with rests at flowering if grazed continuously"
+  }
+}

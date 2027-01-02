@@ -1,0 +1,24 @@
+{
+  "id": "brachychiton-discolor-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4550",
+  "licence": null,
+  "rank": "species",
+  "about": "Brachychiton discolor",
+  "on": [
+    "brachychiton-discolor"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "hairs on the flowers and fruit somewhat irritating: handle with gloves",
+    "light": "Full sun",
+    "water": "when young; quite drought tolerant once established, in most any soil",
+    "temperature": "hardy to 20 degrees F for short durations",
+    "wrong": "lifts pavement in narrow parkways or other constrained spaces; some find the large seed pods a nuisance"
+  }
+}

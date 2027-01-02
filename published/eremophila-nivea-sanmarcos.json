@@ -1,0 +1,23 @@
+{
+  "id": "eremophila-nivea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4466",
+  "licence": null,
+  "rank": "species",
+  "about": "Eremophila nivea",
+  "on": [
+    "eremophila-nivea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "very drought tolerant; well-drained soil, seems to prefer clay",
+    "temperature": "hardy at least to around 25 degrees F",
+    "tips": "tip prune regularly and after flowering, as older foliage can get gray mold; may need renewing much past 5 years"
+  }
+}

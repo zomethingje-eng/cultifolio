@@ -1,0 +1,23 @@
+{
+  "id": "tetrastigma-voinierianum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1747",
+  "licence": null,
+  "rank": "species",
+  "about": "Tetrastigma voinierianum",
+  "on": [
+    "tetrastigma-voinierianum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Part sun on the coast, to shade; durable house plant",
+    "water": "ample in summer",
+    "temperature": "hardy to 25 degrees F; can die to ground in frost, recovering quickly in late spring",
+    "wrong": "aggressive: may need occasional maintenance to stay in check"
+  }
+}

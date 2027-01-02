@@ -1,0 +1,23 @@
+{
+  "id": "heuchera-maxima-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=838",
+  "licence": null,
+  "rank": "species",
+  "about": "Heuchera maxima",
+  "on": [
+    "heuchera-maxima"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun to light shade",
+    "water": "occasional to infrequent; some additional water in inland gardens",
+    "temperature": "hardy to 10-15 degrees F",
+    "tips": "suits the dripline of coast live oaks, in full to part sun with little irrigation"
+  }
+}

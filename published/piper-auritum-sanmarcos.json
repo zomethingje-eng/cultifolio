@@ -1,0 +1,24 @@
+{
+  "id": "piper-auritum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4113",
+  "licence": null,
+  "rank": "species",
+  "about": "Piper auritum",
+  "on": [
+    "piper-auritum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Sun or shade",
+    "water": "little if shaded in coastal gardens; regular in full sun",
+    "temperature": "dies to the ground much below 27 degrees F; root hardy to around 10",
+    "wrong": "spreads wide by rhizomes: plant in a contained space, or occasionally root prune"
+  }
+}

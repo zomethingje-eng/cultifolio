@@ -1,0 +1,23 @@
+{
+  "id": "quercus-berberidifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4464",
+  "licence": null,
+  "rank": "species",
+  "about": "Quercus berberidifolia",
+  "on": [
+    "quercus-berberidifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to part shade",
+    "water": "first few years, only monthly in summer, then infrequent to none once established; well-drained soil",
+    "temperature": "hardy to 15-20 degrees F",
+    "tips": "with age, can be trimmed as a formal hedge, or small shade tree"
+  }
+}

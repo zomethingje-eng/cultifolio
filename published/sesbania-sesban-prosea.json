@@ -1,0 +1,27 @@
+{
+  "id": "sesbania-sesban-prosea",
+  "author": "J.H. Heering & R.C. Gutteridge",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1919",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Sesbania sesban",
+  "on": [
+    "sesbania-sesban"
+  ],
+  "for": "growing in the tropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "negative effects reported in animals with one stomach, especially poultry: less suitable in their diets",
+    "water": "tolerates waterlogging and flooding, but not just after germination or as a young seedling",
+    "temperature": "can withstand cool temperatures, but not frost",
+    "mix": "loose sands to heavy clays; tolerates saline, alkaline and acid soils",
+    "feeding": "responds to fertilizers, especially phosphorus and farmyard manure",
+    "sowing": "seed, germinating better after hot water; stem cuttings possible but rare",
+    "wrong": "in East Africa, a leaf beetle's larvae can strip and kill it",
+    "tips": "for fodder or green manure, cut once 1-2 m tall, best at 75-100 cm, leaving some foliage"
+  }
+}

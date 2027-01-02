@@ -1,0 +1,23 @@
+{
+  "id": "carex-praegracilis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2370",
+  "licence": null,
+  "rank": "species",
+  "about": "Carex praegracilis",
+  "on": [
+    "carex-praegracilis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to partial shade",
+    "water": "moderate; not quite drought tolerant, but needs less than most lawn grasses",
+    "temperature": "hardy to at least 10 degrees F",
+    "tips": "spreads by rhizomes, tolerates moderate foot traffic; short summer dormancy in warmer, drier climates"
+  }
+}

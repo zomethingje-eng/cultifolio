@@ -15,6 +15,7 @@
   "hemisphere": "north",
   "read": "2027-01-01",
   "rows": {
+    "light": "Full sun",
     "water": "regular irrigation",
     "temperature": "fairly tender; best in near frost free locations"
   }

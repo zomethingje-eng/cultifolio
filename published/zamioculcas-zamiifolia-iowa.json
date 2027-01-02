@@ -1,0 +1,25 @@
+{
+  "id": "zamioculcas-zamiifolia-iowa",
+  "author": null,
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2022,
+  "url": "https://yardandgarden.extension.iastate.edu/faq/i-recently-purchased-zz-plant-how-do-i-care-it",
+  "licence": null,
+  "rank": "species",
+  "about": "Zamioculcas zamiifolia",
+  "on": [
+    "zamioculcas-zamiifolia"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Poisonous to humans and pets if ingested",
+    "light": "Best in bright, indirect light; tolerates very low light",
+    "water": "Thoroughly, after the soil has dried nicely; every 7 to 14 days is usually fine",
+    "feeding": "Dilute fertilizer once or twice a month, spring and summer",
+    "sowing": "Leaf cuttings and division",
+    "wrong": "Direct afternoon sun may damage foliage; problems can develop in constantly wet soil"
+  }
+}

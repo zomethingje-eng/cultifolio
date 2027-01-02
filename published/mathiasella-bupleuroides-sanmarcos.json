@@ -1,0 +1,22 @@
+{
+  "id": "mathiasella-bupleuroides-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3630",
+  "licence": null,
+  "rank": "species",
+  "about": "Mathiasella bupleuroides",
+  "on": [
+    "mathiasella-bupleuroides"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full coastal sun to light shade",
+    "water": "regular to only occasional; surprisingly drought tolerant in coastal shade",
+    "temperature": "hardy and evergreen to 25 degrees F in the nursery's garden; likely deciduous in colder areas"
+  }
+}

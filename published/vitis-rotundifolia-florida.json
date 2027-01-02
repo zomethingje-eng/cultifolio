@@ -1,0 +1,24 @@
+{
+  "id": "vitis-rotundifolia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/muscadine-grapes/",
+  "licence": null,
+  "rank": "species",
+  "about": "Vitis rotundifolia",
+  "on": [
+    "vitis-rotundifolia"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best, and fruits most heavily, in a sunny spot",
+    "water": "drip irrigation can help minimize disease",
+    "mix": "well-drained soil; does not tolerate high calcium or poor drainage",
+    "wrong": "avoid low-lying areas: frost and waterlogging can be likelier; with one vine only, choose a self-fertile variety",
+    "tips": "plant bare-root vines December through February, at least 10 feet apart, on a trellis; prune mid-January to mid-March, when dormant"
+  }
+}

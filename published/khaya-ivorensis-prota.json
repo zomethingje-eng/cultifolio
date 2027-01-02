@@ -1,0 +1,24 @@
+{
+  "id": "khaya-ivorensis-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Khaya+ivorensis+A.Chev.",
+  "licence": null,
+  "rank": "species",
+  "about": "Khaya ivorensis",
+  "on": [
+    "khaya-ivorensis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the wood dust may irritate the skin",
+    "light": "light shade in the nursery until 2 years old, also against shoot borers",
+    "mix": "prefers moist but well-drained alluvial soils",
+    "sowing": "fresh seed free of insect damage, best in nursery seed beds, up in 11-40 days; after 3 months only 5% viable",
+    "wrong": "shoot borers can kill a young tree’s main stem, less under overhead shade or in mixed planting",
+    "tips": "planted out as stumps or striplings, usually, at 60-90 cm tall"
+  }
+}

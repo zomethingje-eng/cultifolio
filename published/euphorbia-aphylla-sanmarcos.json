@@ -1,0 +1,24 @@
+{
+  "id": "euphorbia-aphylla-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4621",
+  "licence": null,
+  "rank": "species",
+  "about": "Euphorbia aphylla",
+  "on": [
+    "euphorbia-aphylla"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "infrequent to none; fairly well-drained soil",
+    "temperature": "hardy to at least 25 degrees F, likely a bit lower for short spells",
+    "tips": "tolerates salty and near-seashore conditions; for the dry garden"
+  }
+}

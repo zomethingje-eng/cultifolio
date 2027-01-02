@@ -1,0 +1,24 @@
+{
+  "id": "melianthus-major-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1055",
+  "licence": null,
+  "rank": "species",
+  "about": "Melianthus major",
+  "on": [
+    "melianthus-major"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Considered quite poisonous",
+    "light": "Full sun to part shade",
+    "water": "occasionally",
+    "temperature": "tolerates down to about 16 degrees F; can rejuvenate if foliage is frozen",
+    "tips": "looks best pruned hard; in shaded gardens watch for giant whitefly, and wash off foliage as necessary"
+  }
+}

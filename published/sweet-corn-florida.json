@@ -1,0 +1,27 @@
+{
+  "id": "sweet-corn-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/corn/",
+  "licence": null,
+  "crop": "sweet corn",
+  "rank": "species",
+  "about": "Zea mays",
+  "on": [
+    "zea-mays"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "at least 6-8 hours of sun each day",
+    "water": "about 1 inch per week, in the mornings, to about 6 inches deep; critical during pollination and ear filling",
+    "mix": "not poorly drained soil, which promotes seed rot",
+    "feeding": "requires a lot of nitrogen",
+    "sowing": "seeds 1-2 inches deep, 12-18 inches apart; two to three rows, 24-36 inches apart",
+    "wrong": "with only a few rows, wind pollination may leave large gaps between kernels",
+    "tips": "can be pollinated by hand, tassel to silks; plant only one type"
+  }
+}

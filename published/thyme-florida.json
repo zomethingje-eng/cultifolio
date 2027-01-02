@@ -1,0 +1,24 @@
+{
+  "id": "thyme-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/thyme/",
+  "licence": null,
+  "crop": "thyme",
+  "rank": "species",
+  "about": "Thymus vulgaris",
+  "on": [
+    "thymus-vulgaris"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "tolerates drought well",
+    "mix": "good-draining soil",
+    "sowing": "seed in late fall or early spring"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "cryptocoryne-cordata-prosea",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2503",
+  "licence": null,
+  "note": "Volume 12(3), Medicinal and poisonous plants 3.",
+  "rank": "species",
+  "about": "Cryptocoryne cordata",
+  "on": [
+    "cryptocoryne-cordata"
+  ],
+  "for": "growing in an aquarium",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "prefers moderate light",
+    "water": "easily grown in an aquarium",
+    "temperature": "prefers 20-28 degrees C",
+    "sowing": "rhizome division",
+    "wrong": "vulnerable in the wild to exploitation and forest loss; commercial collecting for aquariums may locally endanger Cryptocoryne species (written in 2003)"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "marsilea-drummondii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=635",
+  "licence": null,
+  "rank": "species",
+  "about": "Marsilea drummondii",
+  "on": [
+    "marsilea-drummondii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun; can take some shade",
+    "water": "aquatic: saturated soil, or up to 9 inches under water",
+    "temperature": "hardy to about 20 to 25 degrees F",
+    "wrong": "spreads by runners, which have caused problems in some waterways"
+  }
+}

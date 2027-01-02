@@ -1,0 +1,26 @@
+{
+  "id": "simmondsia-chinensis-prota",
+  "author": "D.M. Modise",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Simmondsia+chinensis+(Link)+C.K.Schneid.",
+  "licence": null,
+  "rank": "species",
+  "about": "Simmondsia chinensis",
+  "on": [
+    "simmondsia-chinensis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "all parts contain appetite-depressing toxins, simmondsin among them, especially toxic to non-ruminants and chicken",
+    "water": "grown with 300-750 mm of rain a year; stop watering before winter, to let plants go dormant",
+    "temperature": "mature plants may tolerate -1 to 55 degrees C; seedlings very susceptible to frost",
+    "mix": "well-drained, sandy, gravelly, neutral to slightly alkaline",
+    "flowering": "only on new growth, started by low temperatures",
+    "sowing": "softwood cuttings, misted, root in 25-40 days; seed, preferably in slightly alkaline sand, 27-38 degrees C",
+    "wrong": "wilts on poorly drained soils; frost, a major risk",
+    "tips": "6 female plants to 1 male; prune to keep lower branches off the ground"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "rhamnus-alaternus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1345",
+  "licence": null,
+  "rank": "species",
+  "about": "Rhamnus alaternus",
+  "on": [
+    "rhamnus-alaternus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to part shade",
+    "water": "tolerates drought, and also regular water; just about any soil",
+    "temperature": "hardy to 10 to 15 degrees F",
+    "tips": "for hedges that go in and out of shade; shears well if less height or width is wanted"
+  }
+}

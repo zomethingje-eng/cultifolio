@@ -1,0 +1,25 @@
+{
+  "id": "sclerocarya-birrea-prota",
+  "author": "J.B. Hall",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2002,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Sclerocarya+birrea+(A.Rich.)+Hochst.",
+  "licence": null,
+  "rank": "species",
+  "about": "Sclerocarya birrea",
+  "on": [
+    "sclerocarya-birrea"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "can tolerate seasonal waterlogging; in Israel, orchards watered every 1-2 days in summer, 3-5 in winter",
+    "temperature": "severe frost (-4 degrees C) reported to cause major branch loss",
+    "mix": "good drainage needed, heavy soils unsuitable; for seedlings, earth, coarse sand and manure, 3:1:1 or 1:1:1",
+    "flowering": "planted trees in Israel first flowered at 3 years",
+    "sowing": "fruit stones, in Burkina Faso soaked for 48 hours; large stem pieces, root suckers or grafting also possible",
+    "wrong": "half-parasitic plants (Loranthaceae), the most reported pest; fruit flies",
+    "tips": "can be coppiced, regrowing rapidly"
+  }
+}

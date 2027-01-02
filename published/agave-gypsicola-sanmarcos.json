@@ -1,0 +1,23 @@
+{
+  "id": "agave-gypsicola-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4526",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave gypsicola",
+  "on": [
+    "agave-gypsicola"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "should prove very drought tolerant, but likely faster and larger with regular irrigation; well-drained soil",
+    "temperature": "cold hardiness not yet determined; undamaged by 31 degrees F at the nursery"
+  }
+}

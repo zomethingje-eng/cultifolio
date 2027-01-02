@@ -1,0 +1,25 @@
+{
+  "id": "pinus-elliottii-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Pinus+elliottii+Engelm.",
+  "licence": null,
+  "rank": "species",
+  "about": "Pinus elliottii",
+  "on": [
+    "pinus-elliottii"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "light-demanding",
+    "water": "yearly rainfall of 650-2500 mm, with 1-4 dry months",
+    "temperature": "yearly averages of 15-24 degrees C, at (500-)700-2500 m; fairly tolerant to frost",
+    "mix": "a wide variety; best on deep, well-draining, acid soils",
+    "sowing": "usually seed, with soil from near established trees; can be planted out 4-8 months after germination",
+    "wrong": "young trees quite susceptible to fire injury until 3-4.5 m tall; fusiform rust",
+    "tips": "weed control necessary during the first 2 years; commonly 2.5 m apart"
+  }
+}

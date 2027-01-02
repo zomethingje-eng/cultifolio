@@ -1,0 +1,26 @@
+{
+  "id": "acacia-mearnsii-prota",
+  "author": "R.W. Dunlop",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Acacia+mearnsii+De+Wild.",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia mearnsii",
+  "on": [
+    "acacia-mearnsii"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "light-demanding",
+    "water": "sensitive to severe drought; tropical highland plantations get 700-2000 mm of rain a year",
+    "temperature": "sensitive to frosts of -4 degrees C or lower, very sensitive to snow",
+    "mix": "best in moist, well-drained, fairly deep, light soils, pH 5-6.5; not calcareous or very infertile",
+    "sowing": "usually seed, rapid after very hot water (90 degrees C)",
+    "wrong": "a noxious weed in places such as Hawaii and parts of South Africa; black butt disease may kill it",
+    "tips": "weed plantations in the first year; corrective pruning if damage gives multiple leaders"
+  }
+}

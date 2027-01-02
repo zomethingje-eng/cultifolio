@@ -1,0 +1,23 @@
+{
+  "id": "aloe-cooperi-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4586",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe cooperi",
+  "on": [
+    "aloe-cooperi"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun; not particularly happy in high heat",
+    "water": "occasional, spring through fall, or a regularly irrigated garden spot; well-drained soil",
+    "temperature": "hardy to around 10 degrees F, then deciduous; evergreen in frost-free areas",
+    "tips": "suits a large container"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "cymbopogon-winterianus-prosea",
+  "author": "C.C. de Guzman & R.A. Reglos",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=662",
+  "licence": null,
+  "note": "Volume 19, Essential-oil plants.",
+  "rank": "species",
+  "about": "Cymbopogon winterianus",
+  "on": [
+    "cymbopogon-winterianus"
+  ],
+  "for": "growing for its oil in the tropics and warm subtropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "2000-2500 mm of rain, evenly spread, for good yields; irrigation required where the dry season is pronounced",
+    "temperature": "best at 22-27 degrees C by day; even light frost does severe damage",
+    "mix": "prefers fertile, well-drained, neutral to slightly acid loams; tolerates only short waterlogging, and no salinity",
+    "feeding": "regular fertilizer essential for sustained production",
+    "sowing": "rooted splits of clumps, about 10 cm deep, in well-firmed soil",
+    "wrong": "leaf blight may seriously reduce leaf and oil production",
+    "tips": "usually 60-90 cm apart each way; weed shallowly, to spare the roots"
+  }
+}

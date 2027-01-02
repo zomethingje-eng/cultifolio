@@ -1,0 +1,25 @@
+{
+  "id": "phyllanthus-emblica-prota",
+  "author": "P.C.M. Jansen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Phyllanthus+emblica+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Phyllanthus emblica",
+  "on": [
+    "phyllanthus-emblica"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "light-demanding in its natural range",
+    "water": "copious in the dry season in early growth; rather drought resistant, though some cultivars are sensitive, to frost too",
+    "mix": "slightly tolerant of alkaline soils",
+    "flowering": "only at a daylength of 12-13.5 hours; usually fruits from 8 years or older, sometimes from 5-6",
+    "sowing": "seed; or semi-hardwood cuttings, from the middle of vigorous shoots of young trees, at about 33 degrees C",
+    "wrong": "dieback, root rot in seedlings; bark-eating caterpillars",
+    "tips": "weed in early growth; coppices well, pollards moderately well"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "acorus-calamus-prosea",
+  "author": "Nguyen Van Dzu",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=66",
+  "licence": null,
+  "note": "Volume 12(1), Medicinal and poisonous plants 1.",
+  "rank": "species",
+  "about": "Acorus calamus",
+  "on": [
+    "acorus-calamus"
+  ],
+  "for": "growing in tropical South-East Asia, in wet ground and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "poisonous under certain conditions, carcinogenic in animals given it for long periods; in some cases the oil has caused dermatitis",
+    "water": "water the ground before planting; rhizomes can survive flooding, even about 2 months with no oxygen at all",
+    "mix": "can be planted on clayey loams and light alluvial soils",
+    "flowering": "in certain populations, often none for years",
+    "sowing": "easily, from pieces of rhizome, generally 6 cm long with growing tops, 20 x 20 cm apart",
+    "wrong": "can be a vigorous invader of new sites; its use is prohibited in the United States and Canada (written in 1999)"
+  }
+}

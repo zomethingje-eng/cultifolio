@@ -1,0 +1,23 @@
+{
+  "id": "poa-arachnifera-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2313",
+  "licence": null,
+  "rank": "species",
+  "about": "Poa arachnifera",
+  "on": [
+    "poa-arachnifera"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; tolerates a fair amount of shade",
+    "water": "low water needs; most well-drained soils",
+    "temperature": "very heat tolerant, and cold tolerant down to 25 degrees [F]",
+    "tips": "groundcover, mowed or not; recovers well from foot traffic"
+  }
+}

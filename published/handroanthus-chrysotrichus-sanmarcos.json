@@ -1,0 +1,22 @@
+{
+  "id": "handroanthus-chrysotrichus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1528",
+  "licence": null,
+  "rank": "species",
+  "about": "Handroanthus chrysotrichus",
+  "on": [
+    "handroanthus-chrysotrichus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "looks best with occasional to regular in warm months; flowers best without regular irrigation",
+    "temperature": "tolerates temperatures into the mid 20s degrees F"
+  }
+}

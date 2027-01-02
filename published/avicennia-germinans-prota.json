@@ -1,0 +1,22 @@
+{
+  "id": "avicennia-germinans-prota",
+  "author": "N.S. Alvarez Cruz",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Avicennia+germinans+(L.)+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Avicennia germinans",
+  "on": [
+    "avicennia-germinans"
+  ],
+  "for": "growing in tropical Africa, on land or in water, and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the seed's cotyledons hold toxic compounds, and are eaten only after careful preparation",
+    "water": "seedlings grow best when in contact with fresh water",
+    "sowing": "wildlings can be collected; the germinating seeds are very susceptible to drying out",
+    "wrong": "crabs and snails often attack germinating seeds, and crabs can damage leaves"
+  }
+}

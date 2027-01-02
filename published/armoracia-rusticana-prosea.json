@@ -1,0 +1,26 @@
+{
+  "id": "armoracia-rusticana-prosea",
+  "author": "M.A. Nichols & P.C.M. Jansen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=564",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Armoracia rusticana",
+  "on": [
+    "armoracia-rusticana"
+  ],
+  "for": "growing in temperate lands, and above 1000 m in the tropics, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun to partial shade",
+    "water": "moist soil",
+    "temperature": "suited to temperate climates, easily surviving severe winters; in the tropics only above 1000 m",
+    "mix": "preferably well-drained, moisture-retentive loam, rich, pH 6.8; not sandy",
+    "sowing": "root cuttings up to 35 cm long, laid obliquely under up to 10 cm of soil",
+    "wrong": "hard to eradicate, as any small root piece grows again; easily runs wild outside its natural area",
+    "tips": "45-60 cm apart; for a larger main root, break off new secondary roots at the crown"
+  }
+}

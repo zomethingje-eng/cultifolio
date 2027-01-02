@@ -1,0 +1,25 @@
+{
+  "id": "echinacea-tennesseensis-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-coneflowers-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Echinacea tennesseensis",
+  "on": [
+    "echinacea-tennesseensis"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in full sun",
+    "water": "Coneflowers generally tolerate drought well",
+    "winter": "Hardy in USDA zones 5 and 6",
+    "mix": "Average, medium-dry",
+    "sowing": "Crosses freely with other Echinacea: only seed from plants grown in isolation comes true",
+    "wrong": "Not as vigorous as other Echinacea"
+  }
+}

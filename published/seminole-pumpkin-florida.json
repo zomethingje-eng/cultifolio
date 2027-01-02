@@ -1,0 +1,28 @@
+{
+  "id": "seminole-pumpkin-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/seminole-pumpkin/",
+  "licence": null,
+  "covers": "Seminole pumpkin, not butternut squash or calabaza",
+  "crop": "Seminole pumpkin",
+  "rank": "species",
+  "about": "Cucurbita moschata",
+  "on": [
+    "cucurbita-moschata"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "6-8 hours of direct sunlight",
+    "water": "only in the early morning, to help prevent gummy stem blight",
+    "temperature": "can survive a harsh Florida summer; plant in fall only with 120 days left before first frost",
+    "flowering": "female flowers require pollination; plant flowers nearby, for pollinators",
+    "sowing": "direct-seeded; North and Central Florida usually February to April, frost-free areas August to March",
+    "wrong": "gummy stem blight, occasionally: keep mulch from the vine base",
+    "tips": "4 feet apart, rows 6-9 feet apart, or a trellis; vines can reach 25 feet or more"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "muhlenbergia-sericea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4579",
+  "licence": null,
+  "rank": "species",
+  "about": "Muhlenbergia sericea",
+  "on": [
+    "muhlenbergia-sericea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "fairly drought tolerant, but will likely appreciate occasional irrigation in dry California",
+    "temperature": "hardy to 0-10 degrees F",
+    "mix": "wide range of soils"
+  }
+}

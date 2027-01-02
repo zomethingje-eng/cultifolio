@@ -1,0 +1,26 @@
+{
+  "id": "citrus-japonica-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/kumquat/",
+  "licence": null,
+  "rank": "species",
+  "about": "Citrus japonica",
+  "on": [
+    "citrus-japonica"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sunny, for the most plentiful harvest; will grow in partial shade",
+    "water": "regularly until established",
+    "temperature": "hardy to 10 degrees F",
+    "mix": "can thrive in a large container",
+    "feeding": "young trees, light but frequent through the growing season; after the third year, four to five times yearly",
+    "wrong": "citrus greening, a bacterial disease, impacts all citrus trees in Florida",
+    "tips": "remove suckers at the base; prune the canopy only if absolutely necessary, and sparingly"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "rungia-klossii-prosea",
+  "author": "A.M. Gurnah",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1993,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2196",
+  "licence": null,
+  "note": "Volume 8, Vegetables.",
+  "rank": "species",
+  "about": "Rungia klossii",
+  "on": [
+    "rungia-klossii"
+  ],
+  "for": "growing as a vegetable in the highlands of New Guinea, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "seems to grow well in shade as well as in the open",
+    "temperature": "mainly cool highland climates; hardly important as a crop outside 1200-2000 m altitude",
+    "mix": "prefers fertile, well-drained soils",
+    "sowing": "semi-hardwood cuttings, 15-20 cm long",
+    "wrong": "rather slow in its first few months, so needs a lot of weeding",
+    "tips": "where grown alone, about 50 cm x 50 cm apart; a coffee-pulp mulch is reported to raise yields considerably"
+  }
+}

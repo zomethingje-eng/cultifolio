@@ -1,0 +1,23 @@
+{
+  "id": "alcea-rosea-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/57087/alcea-rosea/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Alcea rosea",
+  "on": [
+    "alcea-rosea"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "mix": "well-drained, moderately fertile soil",
+    "sowing": "seed, in gentle heat in mid-winter or in situ in spring",
+    "wrong": "may be susceptible to rust; growing as annuals or biennials can help limit its spread"
+  }
+}

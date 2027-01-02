@@ -1,0 +1,28 @@
+{
+  "id": "vaccinium-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-blueberries-iowa",
+  "licence": null,
+  "covers": "northern highbush (V. corymbosum) and half-high blueberries",
+  "part": true,
+  "rank": "genus",
+  "about": "Vaccinium",
+  "on": [
+    "vaccinium-corymbosum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "About 1 inch a week in dry weather, with organic mulch; very sensitive to drought",
+    "winter": "Generally hardy in Iowa; half-high cultivars often most reliable in colder places",
+    "mix": "Acidic, about pH 4.5 ideal, with excellent drainage; most Iowa soils must be acidified before planting",
+    "feeding": "Acid-forming, every year; not in late summer",
+    "wrong": "In soil not acidic enough, often yellow leaves and poor growth; birds can eat much of the crop",
+    "tips": "Two or more cultivars recommended; remove all blossoms the first two years after planting"
+  }
+}

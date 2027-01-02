@@ -1,0 +1,25 @@
+{
+  "id": "benincasa-hispida-prota",
+  "author": "G.J.H. Grubben",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Benincasa+hispida+(Thunb.+ex+Murray)+Cogn.",
+  "licence": null,
+  "rank": "species",
+  "about": "Benincasa hispida",
+  "on": [
+    "benincasa-hispida"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "relatively drought tolerant; ample irrigation in dry periods",
+    "temperature": "optimum 23-28 degrees C, as a 24-hour average",
+    "mix": "prefers light, well-drained, fertile soil, pH 6.0-7.0",
+    "feeding": "responds well to much organic matter; nitrogen at regular intervals until flowering",
+    "sowing": "seed: direct or transplanted for young fruits, only direct for mature ones; manure or compost in the holes",
+    "wrong": "moderately susceptible to anthracnose and gummy stem blight; needs a long season, 4-5 months",
+    "tips": "for young fruits, trellised, 50-70 cm apart; straw under trailing fruits in the rainy season, against rot"
+  }
+}

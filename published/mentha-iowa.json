@@ -1,0 +1,32 @@
+{
+  "id": "mentha-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-mint-home-garden",
+  "licence": null,
+  "rank": "genus",
+  "about": "Mentha",
+  "on": [
+    "mentha-spicata",
+    "mentha-piperita",
+    "mentha-suaveolens",
+    "mentha-gracilis",
+    "mentha-requienii",
+    "mentha-aquatica",
+    "mentha-arvensis"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to partial shade",
+    "water": "During dry periods; more often in containers",
+    "winter": "Most common kinds will survive in most of Iowa with little protection",
+    "mix": "Moist, well-drained, rich in organic matter; tolerates a wide range",
+    "sowing": "Division, root or stem cuttings; divide established patches every three to four years",
+    "wrong": "Spreads aggressively, M. requienii least: consider the location carefully before planting; containers or raised beds help prevent unwanted spread",
+    "tips": "Pinch shoot tips to encourage branching"
+  }
+}

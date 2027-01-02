@@ -1,0 +1,23 @@
+{
+  "id": "agave-oteroi-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2796",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave oteroi",
+  "on": [
+    "agave-oteroi"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun on the coast; seems to like some afternoon protection in hot interior gardens",
+    "water": "low needs",
+    "temperature": "proven hardy to 23 degrees F for short spells; much below, leaf margins can burn",
+    "tips": "a good potted specimen"
+  }
+}

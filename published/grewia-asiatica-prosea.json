@@ -1,0 +1,26 @@
+{
+  "id": "grewia-asiatica-prosea",
+  "author": "Chiranjit Parmar",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1512",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Grewia asiatica",
+  "on": [
+    "grewia-asiatica"
+  ],
+  "for": "growing for fruit in the tropics and subtropics, much of it as done in India, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "new shoots should not go short before harvest (April-June in India); may need irrigation then",
+    "temperature": "best with distinct summers and winters; withstands short light frosts",
+    "mix": "a wide range of soils, even moderately alkaline ones",
+    "flowering": "only on new shoots of the current season",
+    "sowing": "mostly untreated seed, planted out at 3-4 months",
+    "wrong": "without marked seasons, flowers erratically and fruits poorly",
+    "tips": "for fruiting shoots, cut leafless plants back yearly to 60-90 cm, after heavy manuring; space 2.5 m x 3 m"
+  }
+}

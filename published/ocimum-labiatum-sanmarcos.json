@@ -1,0 +1,23 @@
+{
+  "id": "ocimum-labiatum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1155",
+  "licence": null,
+  "rank": "species",
+  "about": "Ocimum labiatum",
+  "on": [
+    "ocimum-labiatum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun to light shade",
+    "water": "regular to infrequent, well-drained soil; once established can handle dry summers in part sun in coastal California",
+    "temperature": "seems hardy to at least 25 degrees F",
+    "tips": "trim in winter to neaten and shape"
+  }
+}

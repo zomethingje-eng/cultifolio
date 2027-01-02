@@ -1,0 +1,25 @@
+{
+  "id": "hevea-brasiliensis-prosea",
+  "author": "Mohd Noor A. Ghani & M. Wessel",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2000,
+  "url": "https://prosea.prota4u.org/view.aspx?id=92",
+  "licence": null,
+  "note": "Volume 18, Plants producing exudates.",
+  "rank": "species",
+  "about": "Hevea brasiliensis",
+  "on": [
+    "hevea-brasiliensis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "2000-3000 mm of rain a year; in some areas can tolerate a 2-3 month drought",
+    "temperature": "optimum 26-28 degrees C by day; preferably not above 400-500 m",
+    "mix": "well drained, root-penetrable, at least 1 m deep",
+    "sowing": "seed, viable only a few days; improved plants are bud grafted on seedlings",
+    "wrong": "wind may snap trunks and branches; root diseases, and in South and Central America leaf blight, can kill trees",
+    "tips": "plant in the rainy season; for rubber, prune to one stem, free of branches up to 3 m"
+  }
+}

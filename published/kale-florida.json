@@ -1,0 +1,27 @@
+{
+  "id": "kale-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/kale/",
+  "licence": null,
+  "crop": "kale",
+  "rank": "species",
+  "about": "Brassica oleracea",
+  "on": [
+    "brassica-oleracea"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "a sunny spot; ornamental kale, best with 6 hours of direct sun",
+    "water": "regularly",
+    "temperature": "ornamental kale: tolerant of light frosts; requires 40 degrees F nights to color up",
+    "mix": "thrives in a wide range of soils",
+    "sowing": "seed, anytime from September through January or February",
+    "wrong": "ornamental kale: cabbage looper caterpillars, which can be hand-picked",
+    "tips": "varieties suited to Florida, which are generally slower to bolt"
+  }
+}

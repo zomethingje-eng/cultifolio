@@ -1,0 +1,25 @@
+{
+  "id": "dimocarpus-longan-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/longan/",
+  "licence": null,
+  "rank": "species",
+  "about": "Dimocarpus longan",
+  "on": [
+    "dimocarpus-longan"
+  ],
+  "for": "South Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "generally full sun, for best growth and fruit",
+    "water": "regularly to establish; once bearing, only in spring and summer, when flowering and fruiting",
+    "mix": "sandy, well-drained; not tolerant of excessively wet or flooded soil",
+    "flowering": "February or March through early May",
+    "wrong": "lychee webworm and several scale insects are common pests",
+    "tips": "away from other trees, buildings and powerlines; thin a few moderate and small limbs yearly, easier at 10 to 15 feet high"
+  }
+}

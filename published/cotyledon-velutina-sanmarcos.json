@@ -1,0 +1,23 @@
+{
+  "id": "cotyledon-velutina-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3883",
+  "licence": null,
+  "rank": "species",
+  "about": "Cotyledon velutina",
+  "on": [
+    "cotyledon-velutina"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full to part sun",
+    "water": "occasional to infrequent",
+    "temperature": "hardy to the low to mid 20s degrees F"
+  }
+}

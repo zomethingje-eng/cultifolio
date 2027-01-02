@@ -1,0 +1,23 @@
+{
+  "id": "cornus-kousa-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/4391/cornus-kousa/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Cornus kousa",
+  "on": [
+    "cornus-kousa"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sun or light shade",
+    "temperature": "H6: hardy in all of UK and northern Europe",
+    "mix": "fertile, humus-rich, well-drained, neutral to acid soil",
+    "sowing": "semi-hardwood or hardwood cuttings, or grafting"
+  }
+}

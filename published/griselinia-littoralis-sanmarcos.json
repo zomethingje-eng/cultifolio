@@ -1,0 +1,23 @@
+{
+  "id": "griselinia-littoralis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=761",
+  "licence": null,
+  "rank": "species",
+  "about": "Griselinia littoralis",
+  "on": [
+    "griselinia-littoralis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade on the cool coast; shade inland, as it dislikes hot, dry conditions",
+    "water": "average; well-draining, slightly fertile soil",
+    "temperature": "hardy to 20 to 25 degrees F",
+    "tips": "can withstand seaside conditions and windy sites"
+  }
+}

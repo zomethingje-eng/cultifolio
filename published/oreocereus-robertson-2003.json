@@ -1,0 +1,22 @@
+{
+  "id": "oreocereus-robertson-2003",
+  "author": "Joe Robertson",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2003,
+  "url": "https://hscactus.org/resources/plants-of-the-month/oreocereus-2003/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Oreocereus",
+  "on": [
+    "oreocereus-celsianus"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "bright, but not in combination with high temperatures; the writer's O. celsianus seems more tolerant of our heat [St. Louis]",
+    "water": "O. celsianus: a good amount in summer",
+    "winter": "O. celsianus: very little water"
+  }
+}

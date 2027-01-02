@@ -1,0 +1,22 @@
+{
+  "id": "campanula-portenschlagiana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=305",
+  "licence": null,
+  "rank": "species",
+  "about": "Campanula portenschlagiana",
+  "on": [
+    "campanula-portenschlagiana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Cool full sun in coast gardens, to part sun",
+    "water": "regular",
+    "temperature": "cold hardy to 5 degrees F"
+  }
+}

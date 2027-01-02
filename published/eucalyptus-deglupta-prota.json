@@ -1,0 +1,25 @@
+{
+  "id": "eucalyptus-deglupta-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Eucalyptus+deglupta+Blume",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus deglupta",
+  "on": [
+    "eucalyptus-deglupta"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "requires full overhead light",
+    "water": "(1200-)2000-5000 mm of rain a year, evenly spread, 0-1 dry months; does not withstand prolonged flooding",
+    "temperature": "yearly averages of 20-32 degrees C; may grow in cooler places, but does not tolerate frost",
+    "mix": "best on deep, moderately fertile sandy loams; in Congo, better on heavy clay than on sand",
+    "sowing": "seed, no pre-treatment, best at 32-35 degrees C; or branch cuttings, their base in water alone",
+    "wrong": "highly sensitive to fire; damping-off in nursery seedlings, termites",
+    "tips": "does not coppice well, replant after cutting"
+  }
+}

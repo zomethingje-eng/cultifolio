@@ -1,0 +1,23 @@
+{
+  "id": "dendrocalamus-membranaceus-prosea",
+  "author": "S. Duriyaprapan & P.C.M. Jansen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2076",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Dendrocalamus membranaceus",
+  "on": [
+    "dendrocalamus-membranaceus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "young plants need watering in the dry season",
+    "flowering": "in Thailand, all together, between October and April",
+    "sowing": "seed, rhizome or culm cuttings, planted in the rainy season; seed stays viable quite long, 60% germinating after 6 months",
+    "wrong": "no serious diseases or pests known"
+  }
+}

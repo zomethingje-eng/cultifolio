@@ -1,0 +1,25 @@
+{
+  "id": "khaya-grandifoliola-prota",
+  "author": "E. Opuni-Frimpong",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Khaya+grandifoliola+C.DC.",
+  "licence": null,
+  "rank": "species",
+  "about": "Khaya grandifoliola",
+  "on": [
+    "khaya-grandifoliola"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in a pot",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "bark used as a fish poison in Uganda",
+    "light": "light shade recommended for seedlings until 1-2 months old, but in Nigeria full light suited them best",
+    "water": "in Nigeria, seedlings at least every second day",
+    "mix": "prefers moist but well-drained soils",
+    "sowing": "fresh seed free of insect damage, untreated, barely covered, in seed beds or pots; up in 10-35 days",
+    "wrong": "shoot borers can kill the main stem, less under overhead shade; young trees susceptible to weeds and fire",
+    "tips": "planted out after about a year, 0.5-1 m tall, roots cut to about 30 cm, most leaves stripped"
+  }
+}

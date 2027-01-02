@@ -1,0 +1,25 @@
+{
+  "id": "cnidoscolus-aconitifolius-prota",
+  "author": "P.C.M. Jansen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cnidoscolus+aconitifolius+(Mill.)+I.M.Johnstone",
+  "licence": null,
+  "rank": "species",
+  "about": "Cnidoscolus aconitifolius",
+  "on": [
+    "cnidoscolus-aconitifolius"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "uncooked leaves produce hydrogen cyanide; usually has stinging hairs, except cultivated forms, and long-term contact with the sap can irritate skin",
+    "light": "can survive deep shade",
+    "water": "can survive inundations or droughts",
+    "temperature": "can survive high temperatures",
+    "sowing": "stem cuttings about 40 cm long, dried 1-14 days before planting",
+    "wrong": "stems easily broken by wind, so a height of less than 2 m recommended",
+    "tips": "mostly planted as a hedge in home gardens; harvest with protected hands"
+  }
+}

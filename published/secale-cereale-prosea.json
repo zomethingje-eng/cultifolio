@@ -1,0 +1,25 @@
+{
+  "id": "secale-cereale-prosea",
+  "author": "A. Darwinkel",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3294",
+  "licence": null,
+  "note": "Volume 10, Cereals.",
+  "rank": "species",
+  "about": "Secale cereale",
+  "on": [
+    "secale-cereale"
+  ],
+  "for": "growing in temperate and continental climates, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "relatively low demand; more tolerant of water stress than other small-grain cereals",
+    "temperature": "seedlings can endure winter frost to -25 degrees C; mean not above 20 in reproductive development",
+    "mix": "most well-aerated soils, pH 5-7.5",
+    "sowing": "seed, advisably first treated against disease, see the source; 2-4 cm deep, winter rye usually mid-September to mid-October in Europe",
+    "wrong": "kernels with ergot, a disease, are toxic to people and animals; lodging, common in dense, leafy stands",
+    "tips": "winter rye should be tillering at the onset of the winter frosts, for good hardiness"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "pavonia-candida-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4283",
+  "licence": null,
+  "rank": "species",
+  "about": "Pavonia candida",
+  "on": [
+    "pavonia-candida"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional",
+    "temperature": "full cold tolerance not yet known; the nursery's plant took 30 degrees F, its coldest, undamaged",
+    "tips": "for a large garden"
+  }
+}

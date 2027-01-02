@@ -1,0 +1,26 @@
+{
+  "id": "pinus-kesiya-prota",
+  "author": "N. Nyunaï",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Pinus+kesiya+Royle+ex+Gordon",
+  "licence": null,
+  "rank": "species",
+  "about": "Pinus kesiya",
+  "on": [
+    "pinus-kesiya"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "light-demanding",
+    "water": "once established, fairly resistant to drought",
+    "temperature": "once established, fairly resistant to frost; in tropical Africa, best at 800-1200 m altitude",
+    "mix": "prefers neutral to acid soils, well drained",
+    "sowing": "seed, untreated, usually up in 8-20 days, with soil from near established trees for its root fungi; planted out at 20-30 cm tall",
+    "wrong": "may become invasive when introduced; needle blight, and damping off in nurseries",
+    "tips": "weeding very important for establishment; for high-grade timber, pruned from 6-7 m tall"
+  }
+}

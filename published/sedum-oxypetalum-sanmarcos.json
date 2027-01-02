@@ -1,0 +1,23 @@
+{
+  "id": "sedum-oxypetalum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3797",
+  "licence": null,
+  "rank": "species",
+  "about": "Sedum oxypetalum",
+  "on": [
+    "sedum-oxypetalum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "regular to occasional through summer; drier for best flowers and winter hardiness, in well-drained soil",
+    "temperature": "can be hardy to 15-20 degrees F when deciduous",
+    "tips": "good small bonsai; very tolerant of long periods in small pots"
+  }
+}

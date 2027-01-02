@@ -1,0 +1,30 @@
+{
+  "id": "pereskia-williams-2023",
+  "author": "Bob Williams",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2023,
+  "url": "https://hscactus.org/resources/plants-of-the-month/pereskia/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "covers": "Pereskia in its older, wider sense, with Leuenbergeria",
+  "rank": "genus",
+  "about": "Pereskia",
+  "on": [
+    "pereskia-aculeata",
+    "leuenbergeria-bleo"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "full sun or light shade, but withstand dense shade",
+    "water": "overwatering not a big issue; not left standing in water for long",
+    "winter": "almost completely dry; may survive very light, short frosts, not winter-hardy in our area [St. Louis]",
+    "mix": "well-drained, preferably rich, neutral and organic; may tolerate acidic",
+    "sowing": "easy from seeds or cuttings; cuttings planted immediately, with no dryout",
+    "wrong": "declared invasive in South Africa; considered nuisance plants in parts of Florida",
+    "tips": "in a pot, pruned to keep shape and promote branching"
+  }
+}

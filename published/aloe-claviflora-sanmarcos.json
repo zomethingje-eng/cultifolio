@@ -1,0 +1,23 @@
+{
+  "id": "aloe-claviflora-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4852",
+  "licence": null,
+  "rank": "species",
+  "about": "Aloe claviflora",
+  "on": [
+    "aloe-claviflora"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "sparing; well-drained soil",
+    "temperature": "hardy to around 20 degrees F, if soil is not overly wet",
+    "tips": "considered easy if sunny and not overwatered; transplants easily and grows well in containers"
+  }
+}

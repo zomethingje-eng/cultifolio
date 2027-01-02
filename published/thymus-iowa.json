@@ -1,0 +1,29 @@
+{
+  "id": "thymus-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-thyme",
+  "licence": null,
+  "rank": "genus",
+  "about": "Thymus",
+  "on": [
+    "thymus-vulgaris",
+    "thymus-citriodorus",
+    "thymus-serpyllum",
+    "thymus-praecox"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "Once established, in prolonged dry periods; overwatering can lead to root rot",
+    "winter": "Most species hardy in USDA zones 5 to 9; T. praecox less reliably than T. serpyllum",
+    "mix": "Well-drained; tolerates poor, dry and rocky sites",
+    "feeding": "Sparingly, if at all",
+    "sowing": "Seed, stem cuttings, layering, or division in spring",
+    "tips": "Prune lightly after flowering; trim older plants in spring, or replace every few years"
+  }
+}

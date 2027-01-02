@@ -1,0 +1,23 @@
+{
+  "id": "poa-cita-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4191",
+  "licence": null,
+  "rank": "species",
+  "about": "Poa cita",
+  "on": [
+    "poa-cita"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "occasional to infrequent, in most any soil",
+    "temperature": "hardy to at least 10 to 15 degrees F",
+    "tips": "rake out old leaves annually to keep clumps fresh looking, rather than cutting back"
+  }
+}

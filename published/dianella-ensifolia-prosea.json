@@ -1,0 +1,26 @@
+{
+  "id": "dianella-ensifolia-prosea",
+  "author": "Nguyen Nghia Thin & Nguyen Trung Thanh",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1061",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Dianella ensifolia",
+  "on": [
+    "dianella-ensifolia"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots, or in cooler climates where a row says so",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "in China considered poisonous, and cattle are said to die from it",
+    "light": "sun or partial shade",
+    "winter": "in cooler climates, Dianella species can be kept under glass, at a minimum of 5-7 degrees C",
+    "mix": "moderately fertile soil",
+    "flowering": "can flower all year, but more often for several months only, in the rainy season",
+    "sowing": "seed or division",
+    "tips": "planted as an ornamental, especially in rockeries"
+  }
+}

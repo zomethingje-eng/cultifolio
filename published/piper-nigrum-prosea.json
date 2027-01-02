@@ -1,0 +1,26 @@
+{
+  "id": "piper-nigrum-prosea",
+  "author": "P.W.F. de Waard & I.S. Anunciado",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=591",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Piper nigrum",
+  "on": [
+    "piper-nigrum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "cuttings usually given temporary shade when planted out",
+    "water": "well-distributed rain, 2000-4000 mm a year; a drier 2-3 months, at 60-80 mm each, not usually harmful",
+    "temperature": "mean 25-30 degrees C, relative humidity 65-95%",
+    "mix": "deep, well-drained, with ample water-holding capacity",
+    "sowing": "cuttings of terminal upright shoots, early in the wet season; runners root more easily but fruit late",
+    "wrong": "foot-rot, usually after rains, can kill vines within days or weeks",
+    "tips": "supports 2-4 m apart; in unshaded intensive cropping, usually three stems a post, pruned for more fruiting branches"
+  }
+}

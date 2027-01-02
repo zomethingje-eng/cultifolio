@@ -1,0 +1,23 @@
+{
+  "id": "ruscus-hypoglossum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1402",
+  "licence": null,
+  "rank": "species",
+  "about": "Ruscus hypoglossum",
+  "on": [
+    "ruscus-hypoglossum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Morning sun, or bright to deep shade",
+    "water": "only occasional to regular; drought tolerant in our mediterranean climate [Santa Barbara]",
+    "temperature": "hardy to 5-10 degrees F",
+    "tips": "a tall groundcover for under trees"
+  }
+}

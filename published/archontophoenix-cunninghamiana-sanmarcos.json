@@ -1,0 +1,23 @@
+{
+  "id": "archontophoenix-cunninghamiana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1163",
+  "licence": null,
+  "rank": "species",
+  "about": "Archontophoenix cunninghamiana",
+  "on": [
+    "archontophoenix-cunninghamiana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Will grow in full sun to part shade",
+    "water": "occasional in summer",
+    "temperature": "hardy to 28 degrees F",
+    "tips": "wind tolerant"
+  }
+}

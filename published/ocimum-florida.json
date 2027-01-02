@@ -1,0 +1,27 @@
+{
+  "id": "ocimum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/basil/",
+  "licence": null,
+  "covers": "basils grown as herbs",
+  "part": true,
+  "rank": "genus",
+  "about": "Ocimum",
+  "on": [
+    "ocimum-basilicum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sun, with a bit of afternoon shade against the heat",
+    "temperature": "sensitive to frost; below 40 degrees F, leaves of many varieties turn black and drop",
+    "mix": "moist but well-drained; raised beds or containers give adequate drainage",
+    "sowing": "seed in early spring or fall; in spring, after the last frost, with nights above 55 degrees F",
+    "wrong": "downy mildew can be a problem, sweet varieties very susceptible; drip irrigation can help",
+    "tips": "thin to about 10 inches apart; for leaves, pinch off flowers as they form"
+  }
+}

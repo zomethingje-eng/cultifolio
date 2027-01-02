@@ -1,0 +1,23 @@
+{
+  "id": "hemerocallis-fulva-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/8622/hemerocallis-fulva/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Hemerocallis fulva",
+  "on": [
+    "hemerocallis-fulva"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "toxic to pets (cats)",
+    "light": "preferably full sun; flowering likely to be poor in shadier situations",
+    "water": "in dry conditions, spring to early summer, may need watering to ensure flowering",
+    "mix": "fertile, moist but well-drained; tolerant of heavy clay and poorer soils"
+  }
+}

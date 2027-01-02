@@ -1,0 +1,27 @@
+{
+  "id": "cabbage-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/cabbage/",
+  "licence": null,
+  "covers": "traditional cabbage, not Chinese cabbage",
+  "crop": "cabbage",
+  "rank": "species",
+  "about": "Brassica oleracea",
+  "on": [
+    "brassica-oleracea"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "plenty of sun",
+    "water": "plenty, in early morning, so leaves can dry",
+    "temperature": "cold will not kill plants, but frost can damage leaves; frost cloth can help",
+    "sowing": "planting times: North Florida August to February, Central September to February, South September to January",
+    "wrong": "black rot: buy clean plants; scout often for caterpillars",
+    "tips": "9 to 16 inches between plants, rows 24 inches apart; transplants well"
+  }
+}

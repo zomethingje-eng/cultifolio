@@ -1,0 +1,25 @@
+{
+  "id": "vigna-subterranea-prota",
+  "author": "M. Brink, G.M. Ramolemana & K.P. Sibuga",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Vigna+subterranea+(L.)+Verdc.",
+  "licence": null,
+  "rank": "species",
+  "about": "Vigna subterranea",
+  "on": [
+    "vigna-subterranea"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun preferred",
+    "water": "tolerates drought; optimum 900-1200 mm of rain a year",
+    "temperature": "prefers average days of 20-28 degrees C; at least 3 frost-free months necessary",
+    "mix": "any well-drained soil, light sandy loams of pH 5-6.5 best; calcareous ones unsuitable",
+    "sowing": "seed shelled just before sowing, in a fine, deeply worked bed; rainfed in sandy soil, at least 6 cm deep",
+    "wrong": "leaf spot, powdery mildew and Fusarium wilt; root-knot nematodes, generally more on sandy soils",
+    "tips": "soil commonly drawn up over the young pods, often while weeding"
+  }
+}

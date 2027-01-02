@@ -1,0 +1,22 @@
+{
+  "id": "brahea-edulis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1168",
+  "licence": null,
+  "rank": "species",
+  "about": "Brahea edulis",
+  "on": [
+    "brahea-edulis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun",
+    "water": "little or none in coastal gardens, but faster growing with more regular water; well-drained soil",
+    "temperature": "hardy to just below 20 degrees F for short spells; severely damaged at 15 in Arizona"
+  }
+}

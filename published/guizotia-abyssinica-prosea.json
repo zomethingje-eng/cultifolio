@@ -1,0 +1,25 @@
+{
+  "id": "guizotia-abyssinica-prosea",
+  "author": "B.E. Umali & K. Yantasath",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=832",
+  "licence": null,
+  "note": "Volume 14, Vegetable oils and fats.",
+  "rank": "species",
+  "about": "Guizotia abyssinica",
+  "on": [
+    "guizotia-abyssinica"
+  ],
+  "for": "growing for seed, much of it as done in Ethiopia and India, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "1000-1300 mm of rain optimum; may withstand waterlogging during vegetative growth",
+    "temperature": "best yields at 18-23 degrees C, below 1000 m, in India; average maxima of 22-24, at 1600-2200 m, in Ethiopia",
+    "mix": "wide range; best in clay loams or sandy loams, pH 5.2-7.3",
+    "sowing": "seed, covered 1-3 cm deep; in India, June-August, or September to mid-November as a winter crop",
+    "wrong": "seed blight and leaf spot, the most serious diseases; dodder, a parasite, in Ethiopia and India",
+    "tips": "weed twice, at 10 cm tall and before flower buds develop"
+  }
+}

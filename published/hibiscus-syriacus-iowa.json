@@ -1,0 +1,22 @@
+{
+  "id": "hibiscus-syriacus-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/hibiscus-iowa-gardens",
+  "licence": null,
+  "rank": "species",
+  "about": "Hibiscus syriacus",
+  "on": [
+    "hibiscus-syriacus"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "winter": "Hardy to zone 5; blooms reliably in protected locations in central and southern Iowa",
+    "mix": "Well-drained"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "amorphophallus-titanum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2727",
+  "licence": null,
+  "rank": "species",
+  "about": "Amorphophallus titanum",
+  "on": [
+    "amorphophallus-titanum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Cool sun or light shade",
+    "water": "high water needs",
+    "temperature": "winter hardiness: above 32 degrees F",
+    "flowering": "may take 15 years or more from seed; after that, generally alternates between a flower and a leaf"
+  }
+}

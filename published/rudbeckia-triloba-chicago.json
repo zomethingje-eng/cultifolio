@@ -1,0 +1,27 @@
+{
+  "id": "rudbeckia-triloba-chicago",
+  "author": "Mary E. Nicholson and Richard Hawke",
+  "source": "Chicago Botanic Garden",
+  "at": "the Chicago Botanic Garden",
+  "year": 1995,
+  "url": "https://www.chicagobotanic.org/downloads/planteval_notes/no8_rudbeckia.pdf",
+  "licence": null,
+  "note": "From trials in Chicago, USDA zone 5b.",
+  "rank": "species",
+  "about": "Rudbeckia triloba",
+  "on": [
+    "rudbeckia-triloba"
+  ],
+  "for": "gardens in Chicago, USDA zone 5b",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "coneflowers prefer full sun, but are adaptable to light shade",
+    "water": "in the trial: watered regularly with the grass around it, more only when necessary; mulched all year",
+    "winter": "in the trial, four years from 1989: winter hardy",
+    "mix": "coneflowers prefer moist, well-drained soils, but are adaptable to drier sites",
+    "feeding": "in the trial: slow-release fertilizer each spring",
+    "wrong": "biennial or short-lived perennial; in the trial: the first plants lived three years, dying out in winter 1990-91",
+    "tips": "in the trial: seedlings from May 1991 eventually filled the plot"
+  }
+}

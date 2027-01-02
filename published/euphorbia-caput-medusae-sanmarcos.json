@@ -1,0 +1,24 @@
+{
+  "id": "euphorbia-caput-medusae-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=614",
+  "licence": null,
+  "rank": "species",
+  "about": "Euphorbia caput-medusae",
+  "on": [
+    "euphorbia-caput-medusae"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full coastal sun to light shade",
+    "water": "little to occasional, drought tolerant; well-drained soil",
+    "wrong": "long trailing branches can bleach in summer in hot locations",
+    "tips": "cutting back every few years can rejuvenate it; tolerates near-beach conditions"
+  }
+}

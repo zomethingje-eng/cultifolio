@@ -1,0 +1,25 @@
+{
+  "id": "rubus-iowa",
+  "author": "Carrie Wolfe",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-blackberries-home-garden",
+  "licence": null,
+  "covers": "garden blackberries",
+  "part": true,
+  "rank": "genus",
+  "about": "Rubus",
+  "on": [],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "In dry weather, with mulch to conserve soil moisture",
+    "winter": "In Iowa, canes often severely damaged or destroyed; the erect, thorny type is hardier than the others",
+    "mix": "Well-drained, pH 6.0 to 6.7; compost or well-rotted manure can often improve heavy clay",
+    "wrong": "Several diseases in poorly drained soils: avoid low-lying areas",
+    "tips": "Bare-root plants best in early spring, 3 feet apart; semi-erect and trailing types need support"
+  }
+}

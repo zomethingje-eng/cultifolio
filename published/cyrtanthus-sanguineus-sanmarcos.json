@@ -1,0 +1,23 @@
+{
+  "id": "cyrtanthus-sanguineus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2750",
+  "licence": null,
+  "rank": "species",
+  "about": "Cyrtanthus sanguineus",
+  "on": [
+    "cyrtanthus-sanguineus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "low needs; quick-draining soil",
+    "winter": "dormant; leaves emerge in spring",
+    "temperature": "cold hardy to 32 degrees F, possibly lower if protected"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "pinus-caribaea-prota",
+  "author": "A.A. Oteng-Amoako & M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Pinus+caribaea+Morelet",
+  "licence": null,
+  "rank": "species",
+  "about": "Pinus caribaea",
+  "on": [
+    "pinus-caribaea"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "strongly light-demanding",
+    "water": "mostly grown on (650-)1000-3000(-4000) mm of rain a year; moderately drought resistant",
+    "temperature": "does not tolerate frost",
+    "mix": "a wide variety of soils, but best on well-drained, deep, fertile ones, pH 5-5.5; tolerates seasonal waterlogging",
+    "sowing": "seed, soaked 12-48 hours for more uniform germination; add soil from near established trees, as seedlings need its mycorrhizae",
+    "wrong": "needle blight can seriously attack plantations; damping-off may occur in nurseries",
+    "tips": "plant out at 20-30 cm tall; weeding and pruning recommended, also against fire, to which young trees are highly susceptible"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "adromischus-cristatus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3136",
+  "licence": null,
+  "rank": "species",
+  "about": "Adromischus cristatus",
+  "on": [
+    "adromischus-cristatus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "regular to occasional, especially in growth, spring to fall; well-drained soil",
+    "temperature": "hardy to 25 degrees F",
+    "tips": "one of the easiest of its genus; can grow in the ground in coastal California"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "barleria-repens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2892",
+  "licence": null,
+  "rank": "species",
+  "about": "Barleria repens",
+  "on": [
+    "barleria-repens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Best in cool coastal sun or partial shade; lanky in dense shade",
+    "water": "seems best with regular irrigation, in well-drained soil",
+    "temperature": "hardy to 28 degrees F",
+    "tips": "hard pruning after flowering, in winter, keeps it tidy"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "cordia-alliodora-prosea",
+  "author": "P.E. Neil & A.C.J. van Leeuwen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2997",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Cordia alliodora",
+  "on": [
+    "cordia-alliodora"
+  ],
+  "for": "growing in the tropics, much of it as done in Central America, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "a strong light-demander",
+    "water": "optimal growth above 2000 mm of rain a year; slower in drier areas with only 750 mm",
+    "temperature": "optimal growth at an annual mean of about 24 degrees C",
+    "mix": "a range tolerated; fertile, freely drained preferred, growth reduced on poorly drained soils",
+    "sowing": "fresh seed, up in 5-20 days; stem cuttings, or stumps",
+    "wrong": "a rust fungus in its natural range; root disease and stem canker in Vanuatu",
+    "tips": "regular weeding crucial early on; in plantations 4-5 m apart, or closer and thinned after 3-4 years"
+  }
+}

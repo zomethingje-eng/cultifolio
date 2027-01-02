@@ -1,0 +1,23 @@
+{
+  "id": "acacia-spectabilis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4458",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia spectabilis",
+  "on": [
+    "acacia-spectabilis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to part shade, inland and coast",
+    "water": "occasional to very little, quite drought tolerant once established; soil that drains well, not overly alkaline",
+    "temperature": "hardy to around 18 degrees F",
+    "tips": "prune to shape when young; avoid cutting hard wood"
+  }
+}

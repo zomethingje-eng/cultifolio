@@ -1,0 +1,24 @@
+{
+  "id": "crotalaria-agatiflora-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=471",
+  "licence": null,
+  "rank": "species",
+  "about": "Crotalaria agatiflora",
+  "on": [
+    "crotalaria-agatiflora"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun or part shade",
+    "water": "regular to very little; often shorter without summer irrigation",
+    "temperature": "tips freeze around 27 degrees F; woody parts hardy to short spells of 20-25",
+    "tips": "prune once or more in warmer months, to neaten and encourage re-bloom"
+  }
+}

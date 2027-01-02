@@ -1,0 +1,24 @@
+{
+  "id": "dracaena-trifasciata-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/530138/dracaena-trifasciata/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Dracaena trifasciata",
+  "on": [
+    "dracaena-trifasciata"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "harmful if eaten; wear gloves and other protective equipment when handling",
+    "light": "under glass, bright filtered light, avoiding full summer sun; outdoors, full sun, sheltered and frost-free",
+    "water": "protect from winter wet",
+    "sowing": "leaf cuttings, suckers or division",
+    "tips": "pot on only when pot bound"
+  }
+}

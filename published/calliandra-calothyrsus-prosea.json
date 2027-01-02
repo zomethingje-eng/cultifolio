@@ -1,0 +1,27 @@
+{
+  "id": "calliandra-calothyrsus-prosea",
+  "author": "K.F. Wiersum & I.K. Rika",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1849",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Calliandra calothyrsus",
+  "on": [
+    "calliandra-calothyrsus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "on Java, best with 2000-4000 mm of rain and 3-6 dry months; 2 weeks' waterlogging kills it",
+    "temperature": "on Java, best at 250-800 m altitude",
+    "mix": "prefers light, slightly acid soils; grows less on compacted ones",
+    "flowering": "may start in the first year; on Java, all year",
+    "sowing": "seed, best after brief, almost boiling water and a 24-hour soak",
+    "wrong": "care must be taken that it does not become a weed; aggressive colonizer of disturbed sites",
+    "tips": "weed in the first year; for firewood, 1 m x 1-2 m apart"
+  }
+}

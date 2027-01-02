@@ -1,0 +1,23 @@
+{
+  "id": "ribes-speciosum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1362",
+  "licence": null,
+  "rank": "species",
+  "about": "Ribes speciosum",
+  "on": [
+    "ribes-speciosum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun on the coast; otherwise light or afternoon shade",
+    "water": "occasional to none, but tolerates more; well-drained soil",
+    "temperature": "hardy to 10 degrees F or less",
+    "tips": "late summer dormant if not irrigated; very good under California's native oaks"
+  }
+}

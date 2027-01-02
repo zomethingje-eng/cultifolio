@@ -1,0 +1,26 @@
+{
+  "id": "jasminum-grandiflorum-prosea",
+  "author": "P.C.M. Jansen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=664",
+  "licence": null,
+  "note": "Volume 19, Essential-oil plants.",
+  "rank": "species",
+  "about": "Jasminum grandiflorum",
+  "on": [
+    "jasminum-grandiflorum"
+  ],
+  "for": "growing for its flowers in warm temperate, subtropical and tropical climates, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "warm, sunny; shade depresses growth and flowering",
+    "water": "fairly drought tolerant, but moisture stress strongly reduces flowering",
+    "temperature": "withstands short very hot periods with adequate soil moisture; some cultivars frost resistant",
+    "mix": "almost any well-drained soil, sandy clay or loam preferred; not very stony or saline",
+    "sowing": "cuttings of 12-20 cm from shoot tips, usually treated first, see the source; layering or grafting, depending on cultivar",
+    "wrong": "root and stem rots; bud rot, in excessively damp or humid conditions",
+    "tips": "requires support; most growers cut back to about half after flowering"
+  }
+}

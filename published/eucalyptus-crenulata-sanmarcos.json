@@ -1,0 +1,23 @@
+{
+  "id": "eucalyptus-crenulata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4347",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus crenulata",
+  "on": [
+    "eucalyptus-crenulata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "low needs; grows well in a dry spot on California's central coast",
+    "temperature": "hardy to 15-20 degrees F",
+    "tips": "tolerates regular hard pruning, which can keep its shape and promote juvenile leaves"
+  }
+}

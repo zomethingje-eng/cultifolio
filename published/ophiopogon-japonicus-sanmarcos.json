@@ -1,0 +1,23 @@
+{
+  "id": "ophiopogon-japonicus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1140",
+  "licence": null,
+  "rank": "species",
+  "about": "Ophiopogon japonicus",
+  "on": [
+    "ophiopogon-japonicus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Best in shade in inland gardens; will take full sun along the coast",
+    "water": "occasional to regular",
+    "temperature": "cold hardy to 10 to 15 degrees F",
+    "tips": "for around tree bases, where many plants will not grow well"
+  }
+}

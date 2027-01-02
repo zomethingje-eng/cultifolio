@@ -1,0 +1,26 @@
+{
+  "id": "gmelina-arborea-prota",
+  "author": "K.A. Adam & E. Krampah",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Gmelina+arborea+Roxb.+ex+Sm.",
+  "licence": null,
+  "rank": "species",
+  "about": "Gmelina arborea",
+  "on": [
+    "gmelina-arborea"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "high requirement",
+    "water": "optimum around 1800-2300 mm rain a year, 3-5 dry months; no waterlogging",
+    "temperature": "thrives at yearly averages of 21-28 degrees C; up to 1400 m altitude, but then usually stunted",
+    "mix": "prefers deep, moist, fertile, well-drained soils; poor growth on leached acid ones",
+    "sowing": "stones of fresh fruits, cleaned of pulp, under thin sand; up in 2-3 weeks",
+    "wrong": "may be somewhat invasive in many African countries, where it is naturalized; leaf-eating insects very common",
+    "tips": "usually planted out as rains begin; weed, protect young trees from livestock"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "urena-lobata-prota",
+  "author": "S. N’danikou, E.G. Achigan-Dako & L.P.A. Oyen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Urena+lobata+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Urena lobata",
+  "on": [
+    "urena-lobata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "ample sunlight, for optimal growth and fibre production",
+    "water": "ample; prefers 150-200 mm of rain a month while growing, air humidity 75-85%",
+    "temperature": "prefers an average of 21-27 degrees C",
+    "mix": "deep, fertile, well-drained soil",
+    "feeding": "high nutrient demand; returning the leaves to the soil helps",
+    "sowing": "seed, scarified or soaked 2 days in tepid water; 1-2 cm deep, usually as the rains begin",
+    "wrong": "stem canker, cotton stainers, leaf rollers; can be a troublesome weed, especially in pastures"
+  }
+}

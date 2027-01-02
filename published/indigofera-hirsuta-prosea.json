@@ -1,0 +1,28 @@
+{
+  "id": "indigofera-hirsuta-prosea",
+  "author": "T. Djarwaningsih",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3018",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Indigofera hirsuta",
+  "on": [
+    "indigofera-hirsuta"
+  ],
+  "for": "growing in the tropics and, where a row says so, Florida, on land and not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "somewhat toxic to cattle, and not to be a large part of their diet; its hairs are believed to irritate their wet skin",
+    "light": "generally fairly tolerant of shade",
+    "water": "requires 900-2500 mm of rain a year; intolerant of waterlogging",
+    "temperature": "requires a yearly mean of 15-28 degrees C; does not tolerate frost",
+    "mix": "requires moderately to well-drained soil, pH 5-8; tolerates poor ones",
+    "sowing": "seed, preferably 1 cm deep; hot water (70-80 degrees C, 20-30 minutes) can improve germination, often low",
+    "wrong": "in Florida, often considered a weed in row-crop fields, though grown as a cover crop in citrus plantations",
+    "tips": "early growth very slow: weed only after 4-6 weeks; tolerates slashing well"
+  }
+}

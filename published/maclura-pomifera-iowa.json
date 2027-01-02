@@ -1,0 +1,26 @@
+{
+  "id": "maclura-pomifera-iowa",
+  "author": "Richard Jauron and Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-hedge-apples",
+  "licence": null,
+  "rank": "species",
+  "about": "Maclura pomifera",
+  "on": [
+    "maclura-pomifera"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "poison": "Milky juice in the stems and fruit may irritate the skin",
+    "winter": "Hardy in southern Iowa (USDA zone 5)",
+    "temperature": "Tolerates extreme heat and strong winds",
+    "mix": "Tolerates poor soils",
+    "wrong": "Not suitable for the home landscape, for large fruit and sharp thorns; fruit may lodge in the throats of ruminants and cause death",
+    "tips": "Probably best suited for wildlife plantings in rural areas; transplants easily"
+  }
+}

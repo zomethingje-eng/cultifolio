@@ -1,0 +1,24 @@
+{
+  "id": "davallia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/footed-ferns/",
+  "licence": null,
+  "covers": "rabbit's foot, deer's foot and squirrel's foot ferns, usually grown as houseplants",
+  "rank": "genus",
+  "about": "Davallia",
+  "on": [
+    "davallia-canariensis"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "moderate, indirect light",
+    "water": "lightly but often, taking care not to overwater; a fairly humid environment",
+    "sowing": "any \"feet\" (rhizomes) that break off can be rooted",
+    "wrong": "over time, the \"feet\" (rhizomes) grow down the pot's sides; transplanting can be a little difficult"
+  }
+}

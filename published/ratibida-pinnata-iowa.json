@@ -1,0 +1,23 @@
+{
+  "id": "ratibida-pinnata-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-coneflowers-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Ratibida pinnata",
+  "on": [
+    "ratibida-pinnata"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "Tolerates drought well",
+    "winter": "Hardy to USDA zones 3 to 8",
+    "mix": "Moist, well-drained; tolerates poor soils well"
+  }
+}

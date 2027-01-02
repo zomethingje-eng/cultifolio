@@ -1,0 +1,26 @@
+{
+  "id": "gigantochloa-nigrociliata-prosea",
+  "author": "E.A. Widjaja",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2087",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Gigantochloa nigrociliata",
+  "on": [
+    "gigantochloa-nigrociliata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "grows well where rain averages over 3000 mm a year",
+    "mix": "grows well on latosols",
+    "feeding": "organic and inorganic fertilizers recommended",
+    "flowering": "quite often, after which the clump dies; seed is abundant",
+    "sowing": "mostly culm cuttings, about 85% surviving; also seed and rhizome cuttings",
+    "wrong": "no serious diseases or pests known",
+    "tips": "4 m x 4 m apart for shoots, 5-6 m for culms; weed the first year, and earth up clumps regularly"
+  }
+}

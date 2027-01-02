@@ -1,0 +1,23 @@
+{
+  "id": "yucca-rostrata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1627",
+  "licence": null,
+  "rank": "species",
+  "about": "Yucca rostrata",
+  "on": [
+    "yucca-rostrata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "warm, sunny areas",
+    "water": "summer: occasional to infrequent, with good drainage",
+    "temperature": "hardy to around 0 degrees F",
+    "wrong": "gophers are fond of it, tunnelling right up the stem; leaf tips fairly sharp"
+  }
+}

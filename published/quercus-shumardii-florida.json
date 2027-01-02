@@ -1,0 +1,25 @@
+{
+  "id": "quercus-shumardii-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/shumard-oak/",
+  "licence": null,
+  "rank": "species",
+  "about": "Quercus shumardii",
+  "on": [
+    "quercus-shumardii"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "first year: 2 gallons per inch of trunk diameter, two to three times a week; established trees tend to be drought tolerant",
+    "temperature": "zones 5b-9b",
+    "mix": "acidic, neutral or alkaline; best in rich, moist soil, though it can be planted in drier sites",
+    "wrong": "may drop its leaves during extended droughts",
+    "tips": "prune when young, for a strong branch structure; set the root ball 1 to 2 inches above the surrounding soil"
+  }
+}

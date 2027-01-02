@@ -1,0 +1,26 @@
+{
+  "id": "desmodium-intortum-prosea",
+  "author": "J.B. Hacker",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1872",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Desmodium intortum",
+  "on": [
+    "desmodium-intortum"
+  ],
+  "for": "growing as a pasture plant in the tropics and subtropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "tolerant of shade",
+    "water": "usually over 1100 mm of rain a year; susceptible to long dry spells in the growing season",
+    "temperature": "in the tropics, favours 500-2000 m, not the lowlands; susceptible to heavy frosts",
+    "mix": "sandy soils to clay loams, not saline, pH at least 5.0, preferably 5.5",
+    "feeding": "moderate to high phosphorus, sulphur, potassium and molybdenum",
+    "sowing": "seed, no deeper than 10 mm, in a well-prepared bed, inoculated with 'desmodium' Bradyrhizobium",
+    "wrong": "frequent close cutting or heavy grazing usually eliminates it; intolerant of fire"
+  }
+}

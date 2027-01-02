@@ -1,0 +1,26 @@
+{
+  "id": "clerodendrum-quadriloculare-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/starburst-clerodendrum/",
+  "licence": null,
+  "rank": "species",
+  "about": "Clerodendrum quadriloculare",
+  "on": [
+    "clerodendrum-quadriloculare"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "full sun for the best flowering; in shade it will bloom some, for a shorter period",
+    "water": "quite drought tolerant once established",
+    "temperature": "zones 9b to 11",
+    "mix": "prefers moist, well-drained soil",
+    "wrong": "not considered invasive in Florida, but is in other parts of the world; pull or mow root suckers while small",
+    "tips": "minimal pruning; any heavy pruning after flowering has finished"
+  }
+}

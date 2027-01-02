@@ -1,0 +1,27 @@
+{
+  "id": "clausena-anisum-olens-prosea",
+  "author": "J.-F. Molino",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=657",
+  "licence": null,
+  "note": "Volume 19, Essential-oil plants.",
+  "covers": "'Clausanis', the one cultivar its growing advice is for",
+  "rank": "species",
+  "about": "Clausena anisum-olens",
+  "on": [
+    "clausena-anisum-olens"
+  ],
+  "for": "growing for essential oil in Indonesia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "most leaf in full sun, where water and nutrients are sufficient",
+    "water": "grows well in Solok, Sumatra, with 2000 mm of rain a year",
+    "temperature": "in Indonesia, did well only up to 500 m altitude",
+    "mix": "in Solok, grows well on poor, acid soils, pH 4.0-4.2",
+    "sowing": "easiest grafted on Clausena excavata; cuttings very difficult, needing constant heat above 23-25 degrees C",
+    "wrong": "weak plants suffer severely from low pollarding, especially below 50 cm",
+    "tips": "in Solok, grafted plants cut to about 1 m after harvest, once or twice yearly"
+  }
+}

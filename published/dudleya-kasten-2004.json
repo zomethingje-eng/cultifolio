@@ -1,0 +1,26 @@
+{
+  "id": "dudleya-kasten-2004",
+  "author": "Roy Kasten",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2004,
+  "url": "https://hscactus.org/resources/plants-of-the-month/dudleya-2004/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Dudleya",
+  "on": [
+    "dudleya-saxosa",
+    "dudleya-arizonica"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun in coastal areas; light shade welcome away from the coast",
+    "water": "regularly in winter, their growing season; some species are intolerant of summer water",
+    "temperature": "most will take some frost; many can not take Arizona heat, where only D. saxosa and D. arizonica are recommended",
+    "mix": "well-drained, for cuttings",
+    "feeding": "diluted, in winter",
+    "sowing": "seed, division, or older plants' heads cut in fall and dried three days; late spring and summer cuttings seldom succeed"
+  }
+}

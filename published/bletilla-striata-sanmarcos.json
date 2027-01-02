@@ -1,0 +1,23 @@
+{
+  "id": "bletilla-striata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2054",
+  "licence": null,
+  "rank": "species",
+  "about": "Bletilla striata",
+  "on": [
+    "bletilla-striata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Part shade; can be grown in part to full sun along the coast",
+    "water": "regularly",
+    "temperature": "hardy to 15 to 20 degrees F; outdoors where the ground does not freeze",
+    "mix": "tolerates heavy clay soils"
+  }
+}

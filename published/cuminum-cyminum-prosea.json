@@ -1,0 +1,26 @@
+{
+  "id": "cuminum-cyminum-prosea",
+  "author": "P.C.M. Jansen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=572",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Cuminum cyminum",
+  "on": [
+    "cuminum-cyminum"
+  ],
+  "for": "growing in semi-arid lands with a moderate winter, or at higher altitudes in the tropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sunlight",
+    "water": "requires 3-4 months of rather cool, dry weather; in seasonal climates, grown in the dry season with added irrigation",
+    "temperature": "9-24 degrees C; frost not tolerated",
+    "mix": "rich, well-drained medium to heavy loams, pH 6.8-8.3, are optimal",
+    "sowing": "seed, broadcast on beds if irrigated, in rows if rainfed; 2-4 weeks to germinate",
+    "wrong": "in India, Fusarium wilt can attack young plants, especially on light soils; powdery mildew and blight can cause losses",
+    "tips": "about 15 cm apart; weed regularly, and rotate crops to reduce disease"
+  }
+}

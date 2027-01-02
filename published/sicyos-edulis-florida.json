@@ -1,0 +1,24 @@
+{
+  "id": "sicyos-edulis-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/chayote/",
+  "licence": null,
+  "rank": "species",
+  "about": "Sechium edule",
+  "on": [
+    "sicyos-edulis"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "temperature": "heat-loving",
+    "mix": "compost and other organic amendments are helpful",
+    "feeding": "30 days after planting; may need more in mid-summer and when fruits are small",
+    "sowing": "an entire fruit, on its side, stem end exposed, in North Florida fully covered; early spring, in South Florida also fall",
+    "tips": "vines climb and require support; once established, comes back every year"
+  }
+}

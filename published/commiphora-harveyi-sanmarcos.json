@@ -1,0 +1,23 @@
+{
+  "id": "commiphora-harveyi-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4562",
+  "licence": null,
+  "rank": "species",
+  "about": "Commiphora harveyi",
+  "on": [
+    "commiphora-harveyi"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "occasional to infrequent in the garden, more regular in a container or as bonsai",
+    "temperature": "proven hardy to light frosts; likely needs protection much below 30 degrees F",
+    "sowing": "can be grown from large stem cuttings"
+  }
+}

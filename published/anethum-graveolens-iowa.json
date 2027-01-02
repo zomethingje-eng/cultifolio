@@ -1,0 +1,26 @@
+{
+  "id": "anethum-graveolens-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-dill-and-fennel",
+  "licence": null,
+  "rank": "species",
+  "about": "Anethum graveolens",
+  "on": [
+    "anethum-graveolens"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun, at least 6 hours direct a day",
+    "water": "About 1 inch a week, rain included; consistent during establishment",
+    "mix": "Well-drained, moderate fertility",
+    "feeding": "Avoid excess: lush growth often has less flavor",
+    "sowing": "Direct, after danger of frost or a week or two before average last frost; every few weeks for fresh foliage",
+    "wrong": "Does not transplant well; readily self-seeds if seed heads are left",
+    "tips": "To extend leaf production, remove flower stalks"
+  }
+}

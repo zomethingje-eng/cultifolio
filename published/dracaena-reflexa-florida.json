@@ -1,0 +1,24 @@
+{
+  "id": "dracaena-reflexa-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/dracaena-marginata/",
+  "licence": null,
+  "covers": "var. angustifolia, the red-edge dracaena",
+  "rank": "species",
+  "about": "Dracaena marginata",
+  "on": [
+    "dracaena-reflexa"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "among the best indoor trees for low light; with sufficient light, can grow up to 18 inches a year for the first few years",
+    "water": "thoroughly, then allow to dry out before watering again",
+    "temperature": "in South Florida, zones 10b-11, can be grown outdoors",
+    "wrong": "occasionally mealy bugs and scale"
+  }
+}

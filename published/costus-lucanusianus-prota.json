@@ -1,0 +1,24 @@
+{
+  "id": "costus-lucanusianus-prota",
+  "author": "G. Aweke",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Costus+lucanusianus+J.Braun+&+K.Schum.",
+  "licence": null,
+  "rank": "species",
+  "about": "Costus lucanusianus",
+  "on": [
+    "costus-lucanusianus"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the stem sap reddens the skin, and burns on open wounds",
+    "light": "in cultivation, prefers partial shade",
+    "mix": "in cultivation, prefers a humus-rich soil",
+    "flowering": "throughout the year, depending on soil humidity",
+    "sowing": "fresh seed in rich, moist soil under dense shade; or stem or rhizome pieces, 2.5 cm, in sand and peat moss",
+    "tips": "in a container, needs frequent repotting to control its size"
+  }
+}

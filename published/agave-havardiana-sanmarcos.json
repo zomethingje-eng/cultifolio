@@ -1,0 +1,22 @@
+{
+  "id": "agave-havardiana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3472",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave havardiana",
+  "on": [
+    "agave-havardiana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "little to no supplemental irrigation",
+    "temperature": "hardy to -20 degrees F"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "coffea-liberica-prosea",
+  "author": "M.S.M. Sosef & E. Boer",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2000,
+  "url": "https://prosea.prota4u.org/view.aspx?id=608",
+  "licence": null,
+  "note": "Volume 16, Stimulants.",
+  "covers": "liberica coffee and, as a variety of it, excelsa coffee",
+  "rank": "species",
+  "about": "Coffea liberica",
+  "on": [
+    "coffea-liberica"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best under light shade, which protects in heat or water stress; highest yields without",
+    "water": "more drought-tolerant than robusta, excelsa especially; does not tolerate waterlogging",
+    "temperature": "warm, humid; reported to thrive to 1200 m in Malaysia",
+    "mix": "well-drained clayey to sandy; tolerates acid and poor soils",
+    "sowing": "seed, 1.5 cm deep, germinates in about 50 days; ideally planted out as rains begin",
+    "wrong": "coffee leaf rust, though much less than other coffees; weeding can damage shallow roots",
+    "tips": "2.5 x 3 m apart in Malaysia, 4-5 m in the Philippines; mulch"
+  }
+}

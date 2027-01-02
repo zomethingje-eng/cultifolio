@@ -1,0 +1,23 @@
+{
+  "id": "cotinus-coggygria-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/4552/cotinus-coggygria/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Cotinus coggygria",
+  "on": [
+    "cotinus-coggygria"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "sun or partial shade",
+    "temperature": "H5: hardy even in severe winters in most places throughout the UK",
+    "mix": "most well-drained, fertile soils",
+    "tips": "responds well to renovative pruning"
+  }
+}

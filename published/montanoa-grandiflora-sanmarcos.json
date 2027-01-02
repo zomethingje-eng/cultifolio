@@ -1,0 +1,23 @@
+{
+  "id": "montanoa-grandiflora-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1064",
+  "licence": null,
+  "rank": "species",
+  "about": "Montanoa grandiflora",
+  "on": [
+    "montanoa-grandiflora"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to regular; can be somewhat drought tolerant, but much better looking irrigated",
+    "temperature": "felt hardy to about 20 degrees F; early frosts may nip flowers and tender growth",
+    "tips": "cut back hard in early spring, for fresh low foliage"
+  }
+}

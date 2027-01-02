@@ -1,0 +1,26 @@
+{
+  "id": "cauliflower-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/cauliflower/",
+  "licence": null,
+  "crop": "cauliflower",
+  "rank": "species",
+  "about": "Brassica oleracea",
+  "on": [
+    "brassica-oleracea"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "temperature": "10 or more days at 35 to 50 degrees F can cause premature heads; grow transplants at 55 or higher",
+    "mix": "pH between 6.0 and 7.0",
+    "feeding": "as needed through the season, especially after heavy rains; test soil first",
+    "sowing": "planting times: North Florida late August to January, Central and South September through January; transplants most foolproof",
+    "wrong": "lack of irrigation or nutrients may bring premature heads",
+    "tips": "once heads are about three inches across, tie leaves over them, unless self-blanching; 12 to 18 inches apart"
+  }
+}

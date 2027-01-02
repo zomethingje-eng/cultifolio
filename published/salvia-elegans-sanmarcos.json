@@ -1,0 +1,23 @@
+{
+  "id": "salvia-elegans-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1742",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia elegans",
+  "on": [
+    "salvia-elegans"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "best regularly irrigated; somewhat drought tolerant, but leaves drop if given too little",
+    "temperature": "dies down with first frost, back in spring in our mild climate [Santa Barbara]; cold hardy to 25 degrees F",
+    "mix": "rich soil"
+  }
+}

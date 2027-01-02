@@ -1,0 +1,23 @@
+{
+  "id": "asparagus-densiflorus-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/1692/asparagus-densiflorus/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Asparagus densiflorus",
+  "on": [
+    "asparagus-densiflorus"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "skin allergen, fruits harmful if eaten; wear gloves and other protective equipment when handling",
+    "light": "good but not direct sunlight",
+    "temperature": "frost-free room; can go outside in summer when nights stay above 5°C",
+    "mix": "any soil"
+  }
+}

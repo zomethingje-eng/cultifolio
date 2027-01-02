@@ -1,0 +1,27 @@
+{
+  "id": "camellia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/camellias/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Camellia",
+  "on": [
+    "camellia-japonica",
+    "camellia-reticulata",
+    "camellia-sasanqua"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "most: a sheltered place in partial shade; some C. sasanqua varieties will tolerate more sun with adequate irrigation",
+    "water": "regularly the first year, until established; then can typically survive on rainfall, but better irrigated during dry spells",
+    "mix": "well-drained, preferably acidic soil",
+    "flowering": "C. sasanqua as early as November, C. japonica later",
+    "wrong": "can be bothered by tea scale, aphids and spider mites",
+    "tips": "any pruning before late summer, when flower buds form; C. sasanqua generally needs only occasional grooming"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "heptapleurum-arboricola-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/187874/heptapleurum-arboricola/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Heptapleurum arboricola",
+  "on": [
+    "heptapleurum-arboricola"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "bright indirect light",
+    "water": "moderately in growth, sparingly in winter",
+    "mix": "standard houseplant compost",
+    "feeding": "in growth, balanced liquid fertiliser monthly"
+  }
+}

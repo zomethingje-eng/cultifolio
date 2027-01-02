@@ -1,0 +1,23 @@
+{
+  "id": "sagittaria-latifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1404",
+  "licence": null,
+  "rank": "species",
+  "about": "Sagittaria latifolia",
+  "on": [
+    "sagittaria-latifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to part shade",
+    "water": "moist soil, or up to 6 inches or more of water",
+    "temperature": "hardy to below 15 degrees F",
+    "wrong": "can readily reseed; in an earth-bottom pond, once established, large colonies can shade out other plants"
+  }
+}

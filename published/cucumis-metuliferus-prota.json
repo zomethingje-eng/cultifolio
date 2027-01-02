@@ -1,0 +1,25 @@
+{
+  "id": "cucumis-metuliferus-prota",
+  "author": "M.H. Wilkins-Ellert",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cucumis+metuliferus+E.Mey.+ex+Naudin",
+  "licence": null,
+  "rank": "species",
+  "about": "Cucumis metuliferus",
+  "on": [
+    "cucumis-metuliferus"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "bitter fruits, borne by many wild plants in southern Africa that look no different, have caused poisoning; cucurbitacins can cause severe illness and death",
+    "water": "a semi-arid climate with warm-season rain appears to help fruit ripen to full flavour",
+    "temperature": "warm-season; does not tolerate cold",
+    "mix": "tolerates a wide range of soils in its natural range; compost or manure can be added",
+    "sowing": "seed, at 20-35 degrees C up in 3-8 days; plant when soil and air are above 14",
+    "wrong": "can smother nearby plants; powdery mildew, in Israel and Spanish greenhouses",
+    "tips": "gloves recommended for picking, as stiff hairs and spines easily puncture skin; in a greenhouse, pollinators must be introduced at flowering"
+  }
+}

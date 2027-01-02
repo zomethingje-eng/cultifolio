@@ -1,0 +1,26 @@
+{
+  "id": "calamus-tetradactylus-prosea",
+  "author": "H.C. Xu & G.T. Yin",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1993,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1954",
+  "licence": null,
+  "note": "Volume 6, Rattans.",
+  "rank": "species",
+  "about": "Calamus tetradactylus",
+  "on": [
+    "calamus-tetradactylus"
+  ],
+  "for": "growing in southern China and, on trial, Malaysia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "50% sun; full sun may scorch young leaves",
+    "water": "over 1300 mm of rain a year and humidity over 78%; young seedlings may not withstand severe flooding",
+    "temperature": "20-30 degrees C; -2 and lower may kill seedlings",
+    "mix": "fertile, damp soil with medium to high humus, pH 4.5-6.5",
+    "sowing": "mostly seed, cleaned at once, never dried out, in shaded sand; planted out at 15-18 months, in the rains",
+    "wrong": "rats, reportedly, can seriously damage young and adult plants",
+    "tips": "first 3 years, loosen soil, mulch and feed once or twice yearly"
+  }
+}

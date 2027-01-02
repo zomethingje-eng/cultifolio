@@ -1,0 +1,25 @@
+{
+  "id": "luffa-acutangula-prota",
+  "author": "M.O. Soladoye & A.A. Adebisi",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Luffa+acutangula+(L.)+Roxb.",
+  "licence": null,
+  "rank": "species",
+  "about": "Luffa acutangula",
+  "on": [
+    "luffa-acutangula"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the seed oil is sometimes bitter and toxic",
+    "water": "grown commercially, irrigated regularly when dry, particularly before flowering; raised beds assure drainage in the rainy season",
+    "temperature": "grows well in tropical lowlands; frost not tolerated",
+    "mix": "prefers well drained, high in organic matter, pH 6.5-7.5",
+    "sowing": "seed, soaked overnight in cold water, up in 4-7 days; trellised, 2-3 a hill, 50-60 cm in the row",
+    "wrong": "too much heavy rain during flowering and fruiting rots fruit; fruits rot easily on wet soil",
+    "tips": "normally on supports up to 3 m high; prune side stems if they grow too abundantly"
+  }
+}

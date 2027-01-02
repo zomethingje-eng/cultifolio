@@ -1,0 +1,24 @@
+{
+  "id": "washingtonia-filifera-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/palms-and-cycads/washington-palm/",
+  "licence": null,
+  "covers": "var. robusta, the Mexican fan palm; the source calls W. filifera itself more cold hardy, for a drier climate",
+  "rank": "species",
+  "about": "Washingtonia robusta",
+  "on": [
+    "washingtonia-filifera"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best in full sun",
+    "temperature": "can be planted north of Central Florida, but fronds may suffer some damage at 20 degrees F or colder",
+    "mix": "moderately rich soil",
+    "tips": "quick growing, to 100 feet or more: best for public spaces and large residential landscapes"
+  }
+}

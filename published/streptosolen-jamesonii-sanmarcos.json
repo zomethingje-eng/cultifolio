@@ -1,0 +1,22 @@
+{
+  "id": "streptosolen-jamesonii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1524",
+  "licence": null,
+  "rank": "species",
+  "about": "Streptosolen jamesonii",
+  "on": [
+    "streptosolen-jamesonii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun or part shade",
+    "water": "regular",
+    "temperature": "evergreen only to around 30 degrees F, best frost-free or protected; often resprouts if frozen back, to full size within a season"
+  }
+}

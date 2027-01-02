@@ -1,0 +1,21 @@
+{
+  "id": "moringa-drouhardii-prota",
+  "author": "E. Munyanziza",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Moringa+drouhardii+Jum.",
+  "licence": null,
+  "rank": "species",
+  "about": "Moringa drouhardii",
+  "on": [
+    "moringa-drouhardii"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "in the dry season, seedlings can be planted out without irrigation, even in dry places with poor soil",
+    "sowing": "seed, in fertile soil in a nursery",
+    "tips": "in cultivation, grows more than 1 m a year; starts bearing 3 years after planting, at 3-4 m tall"
+  }
+}

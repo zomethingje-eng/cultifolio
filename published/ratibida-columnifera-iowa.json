@@ -1,0 +1,23 @@
+{
+  "id": "ratibida-columnifera-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-coneflowers-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Ratibida columnifera",
+  "on": [
+    "ratibida-columnifera"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "Tolerant of dry conditions",
+    "winter": "Hardy in USDA zones 4 to 9",
+    "mix": "Well-drained, poor soils tolerated; will not tolerate heavy, wet soils"
+  }
+}

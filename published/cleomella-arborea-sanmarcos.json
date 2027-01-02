@@ -1,0 +1,23 @@
+{
+  "id": "cleomella-arborea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4635",
+  "licence": null,
+  "rank": "species",
+  "about": "Cleomella arborea",
+  "on": [
+    "cleomella-arborea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "infrequent to none once established; good drainage, tolerating saline and alkaline soils",
+    "temperature": "hardy to 0 degrees F; USDA zones 7 and above",
+    "tips": "to rejuvenate if too large or unruly, cut to the ground"
+  }
+}

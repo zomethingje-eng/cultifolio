@@ -1,0 +1,22 @@
+{
+  "id": "dudleya-rubens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4363",
+  "licence": null,
+  "rank": "species",
+  "about": "Dudleya rubens",
+  "on": [
+    "dudleya-rubens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full coastal sun, part sun or light shade",
+    "water": "low needs; well-drained soil",
+    "temperature": "hardiness not well known; likely able to handle temperatures below freezing"
+  }
+}

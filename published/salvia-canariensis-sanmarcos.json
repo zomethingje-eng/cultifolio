@@ -1,0 +1,24 @@
+{
+  "id": "salvia-canariensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1415",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia canariensis",
+  "on": [
+    "salvia-canariensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Some people were allergic to, or bothered by, the hairs on stems and foliage when working on it",
+    "light": "Full sun",
+    "water": "very little to none on the coast, occasional in hotter inland areas; moderately well-drained soil",
+    "temperature": "at the nursery, hardy to at least short spells of 25 degrees F",
+    "tips": "prune hard to shape in winter; reseeded in the garden"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "calamagrostis-foliosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=696",
+  "licence": null,
+  "rank": "species",
+  "about": "Calamagrostis foliosa",
+  "on": [
+    "calamagrostis-foliosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun on the coast, light shade inland",
+    "water": "looks best with occasional to regular; requires it in southern California",
+    "wrong": "generally short lived; may need renovating every three to seven years",
+    "tips": "to renew, divide late winter or spring; don't chop back"
+  }
+}

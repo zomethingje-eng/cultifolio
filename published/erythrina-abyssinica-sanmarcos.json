@@ -1,0 +1,24 @@
+{
+  "id": "erythrina-abyssinica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3329",
+  "licence": null,
+  "rank": "species",
+  "about": "Erythrina abyssinica",
+  "on": [
+    "erythrina-abyssinica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "drought tolerant, but can definitely benefit from regular deep summer watering",
+    "temperature": "hardy to 30 degrees F, likely a bit lower for short spells",
+    "wrong": "younger stems typically have a few thorns, as do the leaflets"
+  }
+}

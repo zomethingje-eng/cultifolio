@@ -1,0 +1,23 @@
+{
+  "id": "piptochaetium-fimbriatum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3491",
+  "licence": null,
+  "rank": "species",
+  "about": "Piptochaetium fimbriatum",
+  "on": [
+    "piptochaetium-fimbriatum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Suggested for dry shade; will likely tolerate full sun in coastal California",
+    "water": "sparing, if at all",
+    "temperature": "unknown, though likely hardy to at least 10 degrees F",
+    "tips": "the nursery knew of no use in California landscapes"
+  }
+}

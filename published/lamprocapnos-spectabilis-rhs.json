@@ -1,0 +1,22 @@
+{
+  "id": "lamprocapnos-spectabilis-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/293049/lamprocapnos-spectabilis/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Lamprocapnos spectabilis",
+  "on": [
+    "lamprocapnos-spectabilis"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "all parts cause stomach ache if ingested, foliage may aggravate skin allergies; wear gloves and other protective equipment when handling",
+    "light": "partial shade; will tolerate sun if the soil is reliably moist",
+    "mix": "moist, fertile, humus-rich soil, preferably neutral or slightly alkaline"
+  }
+}

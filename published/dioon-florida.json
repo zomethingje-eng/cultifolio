@@ -1,0 +1,26 @@
+{
+  "id": "dioon-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/palms-and-cycads/dioon/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Dioon",
+  "on": [
+    "dioon-edule",
+    "dioon-spinulosum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "D. edule: prefers full sun to partial shade; D. spinulosum: partial or full shade",
+    "water": "best with irrigation, but quite drought-tolerant",
+    "temperature": "D. edule: USDA zones 8-11; D. spinulosum: zones 9B-11, best in southern Florida",
+    "mix": "best in well-drained soil, but can be grown in poor soils; D. edule has a high tolerance to salt",
+    "feeding": "periodically, to improve growth: a balanced fertilizer that also provides trace elements",
+    "wrong": "the tips of the leaves are quite spiny"
+  }
+}

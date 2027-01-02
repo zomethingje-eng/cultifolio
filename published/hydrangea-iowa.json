@@ -1,0 +1,31 @@
+{
+  "id": "hydrangea-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-hydrangeas-iowa",
+  "licence": null,
+  "rank": "genus",
+  "about": "Hydrangea",
+  "on": [
+    "hydrangea-arborescens",
+    "hydrangea-paniculata",
+    "hydrangea-macrophylla",
+    "hydrangea-serrata",
+    "hydrangea-quercifolia",
+    "hydrangea-petiolaris"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Generally 2 to 6 hours of sun, not hot afternoon sun; H. paniculata best in full to partial sun",
+    "water": "About 1 inch a week, rain included; regular irrigation may be needed in dry periods",
+    "mix": "Organic, moist, well-drained; not wet soils or standing water",
+    "feeding": "Slow-release, all-purpose, in spring as growth emerges",
+    "flowering": "H. macrophylla and H. serrata: blue below pH 5.5, pink at 6.0 and up",
+    "sowing": "Softwood or semi-hardwood cuttings root easily",
+    "wrong": "H. quercifolia and H. macrophylla: flowering stems killed over winter; plant winter-hardy or reblooming cultivars"
+  }
+}

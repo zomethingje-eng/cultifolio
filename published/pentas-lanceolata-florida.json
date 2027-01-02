@@ -1,0 +1,26 @@
+{
+  "id": "pentas-lanceolata-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/pentas/",
+  "licence": null,
+  "rank": "species",
+  "about": "Pentas lanceolata",
+  "on": [
+    "pentas-lanceolata"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "water": "regularly at first, then only as necessary when rainfall is limited",
+    "winter": "perennial in many areas of Florida; will die back after freezes if not protected",
+    "mix": "well-drained soil",
+    "feeding": "balanced, every six weeks or so, to improve performance",
+    "flowering": "throughout the summer",
+    "tips": "plant in late spring, with ample space in beds; may be pinched back early for bushier plants"
+  }
+}

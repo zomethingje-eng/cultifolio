@@ -1,0 +1,30 @@
+{
+  "id": "caralluma-williams-2017",
+  "author": "Bob Williams",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2017,
+  "url": "https://hscactus.org/resources/plants-of-the-month/caralluma-2017/",
+  "licence": null,
+  "covers": "Caralluma in its older, wider sense, with Desmidorchis and Caudanthera",
+  "rank": "genus",
+  "about": "Caralluma",
+  "on": [
+    "desmidorchis-speciosa",
+    "caudanthera-edulis",
+    "caralluma-adscendens",
+    "caralluma-fimbriata"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "like their summers hot and sunny",
+    "water": "can take a good soaking during hot summers",
+    "winter": "a room that stays above 50 degrees F; a small amount of water every three weeks works",
+    "temperature": "can handle high temperatures, but not cold",
+    "mix": "very well-draining; do better in clay pots than in glazed ones",
+    "sowing": "root cuttings seem very tricky, with rot an issue",
+    "wrong": "wooly aphids and mealy bugs: inspect frequently; flowers have a distinct odor"
+  }
+}

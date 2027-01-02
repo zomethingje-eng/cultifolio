@@ -15,6 +15,7 @@
   "hemisphere": "north",
   "read": "2027-01-01",
   "rows": {
+    "light": "Full coastal sun or part shade",
     "water": "tolerates moist to fairly dry soil; best with at least occasional irrigation",
     "temperature": "frost tender, but can resprout from underground"
   }

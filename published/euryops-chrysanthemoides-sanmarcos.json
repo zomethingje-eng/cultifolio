@@ -1,0 +1,23 @@
+{
+  "id": "euryops-chrysanthemoides-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4101",
+  "licence": null,
+  "rank": "species",
+  "about": "Euryops chrysanthemoides",
+  "on": [
+    "euryops-chrysanthemoides"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "only occasional to very little",
+    "temperature": "tolerates short durations down to at least 20 degrees F; if frozen to the ground, can re-emerge from the roots",
+    "tips": "tolerates heat, moderate drought, poor soils and near seaside conditions"
+  }
+}

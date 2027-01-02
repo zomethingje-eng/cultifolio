@@ -1,0 +1,28 @@
+{
+  "id": "tacca-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/bat-flower/",
+  "licence": null,
+  "covers": "bat flowers: the black, T. chantrieri, and the white, T. integrifolia",
+  "rank": "genus",
+  "about": "Tacca",
+  "on": [
+    "tacca-chantrieri",
+    "tacca-integrifolia"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "outdoors, shade; indoors, bright but not direct light",
+    "water": "keep soil consistently moist; requires a humid climate, so mist regularly indoors",
+    "mix": "wide, shallow pot; 50% pine bark, 40% peat moss, 10% sand, or similar",
+    "feeding": "soluble orchid fertilizer bi-weekly, or slow-release as needed",
+    "sowing": "tuber or rhizome division when repotting in spring; occasionally seed",
+    "wrong": "snails and slugs occasionally; good air circulation brings better success",
+    "tips": "repot root-bound plants in spring, after flowering but before new growth"
+  }
+}

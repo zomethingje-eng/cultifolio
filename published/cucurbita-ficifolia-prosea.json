@@ -1,0 +1,26 @@
+{
+  "id": "cucurbita-ficifolia-prosea",
+  "author": "V.P. Roxas",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1993,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2167",
+  "licence": null,
+  "note": "Volume 8, Vegetables.",
+  "rank": "species",
+  "about": "Cucurbita ficifolia",
+  "on": [
+    "cucurbita-ficifolia"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "trickle or furrow irrigation preferable to sprinklers, as wet leaves increase disease",
+    "temperature": "in the high-altitude tropics, will often keep its vigour through cool humid periods",
+    "mix": "fertile, well-drained, pH 6.5-7.5; moderately tolerant of acid conditions",
+    "feeding": "responds well to organic manure during site preparation",
+    "flowering": "most forms need short days, and are normally very late",
+    "sowing": "seed, 2-5 cm deep; soil above 15 degrees C, germination highest at 35",
+    "wrong": "leaf rots, powdery mildew and viruses; use virus-free seed and remove infected plants early"
+  }
+}

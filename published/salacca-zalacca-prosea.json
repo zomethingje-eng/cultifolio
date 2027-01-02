@@ -1,0 +1,26 @@
+{
+  "id": "salacca-zalacca-prosea",
+  "author": "D.L. Schuiling & J.P. Mogea",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1543",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Salacca zalacca",
+  "on": [
+    "salacca-zalacca"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "usually shade, heavy for young palms; may be reduced after about one year",
+    "water": "high water table, rain or irrigation most of the year; no flooding",
+    "temperature": "humid tropical lowlands; in Java, fruit is poorer above 500 m",
+    "flowering": "3-4 years after sowing; in many places hand-pollinated",
+    "sowing": "seed from fresh fruit, 5 cm deep; or rooted offshoots",
+    "wrong": "a stem grown too tall loses vitality: farmers usually push it into the ground and earth it up",
+    "tips": "basal suckers usually cut out, for fruit; close rows make impregnable hedges"
+  }
+}

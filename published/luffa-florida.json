@@ -1,0 +1,28 @@
+{
+  "id": "luffa-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/luffa/",
+  "licence": null,
+  "covers": "angled luffa and smooth luffa",
+  "part": true,
+  "rank": "genus",
+  "about": "Luffa",
+  "on": [
+    "luffa-acutangula",
+    "luffa-aegyptiaca"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "mix": "ideally neutral to slightly alkaline, well drained, with high moisture",
+    "feeding": "a balanced, slow-release fertilizer when necessary",
+    "sowing": "seed March through July; transplant once plants have two to three true leaves",
+    "wrong": "leafminer is the main pest; fruit touching the ground can rot: mulch to help prevent it",
+    "tips": "3 feet apart, on trellises ideally 6 feet or taller; or in containers of 2 to 5 gallons"
+  }
+}

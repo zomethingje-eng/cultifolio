@@ -1,0 +1,22 @@
+{
+  "id": "ceratopteris-thalictroides-prota",
+  "author": "W.J. van der Burg",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Ceratopteris+thalictroides+(L.)+Brongn.",
+  "licence": null,
+  "rank": "species",
+  "about": "Ceratopteris thalictroides",
+  "on": [
+    "ceratopteris-thalictroides"
+  ],
+  "for": "growing in tropical Africa, in water, and in aquariums where a row says so",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "aquatic or semi-aquatic, floating or rooted in soil; grown under water, as in aquariums, its sterile leaves are finely divided",
+    "sowing": "in aquariums, mother plants normally split in 3-leaf segments; any part of a leaf left floating gives new plantlets",
+    "wrong": "considered a weed in rice fields",
+    "tips": "very short life cycle; spore to spore can take less than 30 days"
+  }
+}

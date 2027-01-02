@@ -1,0 +1,22 @@
+{
+  "id": "picea-pungens-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/12974/picea-pungens/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Picea pungens",
+  "on": [
+    "picea-pungens"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "temperature": "H7: hardy in the severest European continental climates",
+    "mix": "moist but well-drained, neutral to acid soil",
+    "sowing": "seed"
+  }
+}

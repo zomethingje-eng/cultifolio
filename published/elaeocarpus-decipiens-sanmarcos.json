@@ -1,0 +1,23 @@
+{
+  "id": "elaeocarpus-decipiens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4267",
+  "licence": null,
+  "rank": "species",
+  "about": "Elaeocarpus decipiens",
+  "on": [
+    "elaeocarpus-decipiens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun or partial shade",
+    "water": "regular at least until well established; then fairly regular is best, though occasional does in cooler coastal gardens",
+    "temperature": "hardy at least into USDA Zone 8",
+    "mix": "decently well-drained"
+  }
+}

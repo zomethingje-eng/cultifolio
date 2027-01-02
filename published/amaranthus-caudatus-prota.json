@@ -1,0 +1,26 @@
+{
+  "id": "amaranthus-caudatus-prota",
+  "author": "S.G. Agong",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Amaranthus+caudatus+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Amaranthus caudatus",
+  "on": [
+    "amaranthus-caudatus"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "water": "performs well in cool, dry tropical highlands; in Peru, sometimes with supplemental irrigation",
+    "temperature": "more tolerant to chilling than the other 2 grain amaranths",
+    "mix": "can grow in sandy and clay soils; grain amaranths in general prefer well-drained, neutral or alkaline",
+    "feeding": "in Peru, usually manure",
+    "sowing": "seed, best 1-1.5 cm deep; deeper may be necessary in dry, hot areas, but not over 5 cm",
+    "wrong": "may be found as an escaped weed in Central, East and southern Africa, Mascarene Islands",
+    "tips": "hilled when about 30 cm tall, against weeds, lodging"
+  }
+}

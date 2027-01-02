@@ -1,0 +1,23 @@
+{
+  "id": "ficus-vaccinioides-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3898",
+  "licence": null,
+  "rank": "species",
+  "about": "Ficus vaccinioides",
+  "on": [
+    "ficus-vaccinioides"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun on the coast, to light shade",
+    "water": "regular to occasional; relatively well-drained soil",
+    "temperature": "hardy to at least 25 degrees F",
+    "tips": "can be a container plant, trimmed as topiary, or a low groundcover"
+  }
+}

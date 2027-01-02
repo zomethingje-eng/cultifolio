@@ -1,0 +1,33 @@
+{
+  "id": "amelanchier-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/serviceberries",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "genus",
+  "about": "Amelanchier",
+  "on": [
+    "amelanchier-alnifolia",
+    "amelanchier-arborea",
+    "amelanchier-canadensis",
+    "amelanchier-humilis",
+    "amelanchier-interior",
+    "amelanchier-laevis",
+    "amelanchier-sanguinea",
+    "amelanchier-stolonifera",
+    "amelanchier-lamarckii"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full or part sun; more sun, more flowers and fruit",
+    "water": "Avoid overhead watering, which can help prevent some leaf diseases",
+    "mix": "Moist, well-drained; A. arborea will tolerate moister soils, A. laevis and A. humilis drier, rocky ones",
+    "wrong": "Fireblight, worse in humid, wet springs; rusts, leaf spots and powdery mildew",
+    "tips": "Some sucker and spread: prune suckers just below the soil surface when dormant, and as needed in the growing season"
+  }
+}

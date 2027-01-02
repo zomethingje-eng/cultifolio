@@ -1,0 +1,23 @@
+{
+  "id": "luma-apiculata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1021",
+  "licence": null,
+  "rank": "species",
+  "about": "Luma apiculata",
+  "on": [
+    "luma-apiculata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "regular to occasional, well-draining soil; fairly drought tolerant once established",
+    "temperature": "once established, fairly frost tolerant; considered hardy to 10-15 degrees F",
+    "tips": "better suited to cooler Bay Area gardens than Southern California; never established in the nursery's own garden"
+  }
+}

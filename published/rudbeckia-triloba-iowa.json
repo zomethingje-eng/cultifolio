@@ -1,0 +1,24 @@
+{
+  "id": "rudbeckia-triloba-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-coneflowers-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Rudbeckia triloba",
+  "on": [
+    "rudbeckia-triloba"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in full sun",
+    "winter": "Hardy in USDA zones 4 to 8",
+    "mix": "Moist, organic",
+    "flowering": "Deadheading can encourage new blooms and reduce seed",
+    "wrong": "Short-lived; freely reseeds, sometimes to the point of being weedy"
+  }
+}

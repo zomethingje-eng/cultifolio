@@ -1,0 +1,24 @@
+{
+  "id": "dalechampia-aristolochiifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=494",
+  "licence": null,
+  "rank": "species",
+  "about": "Dalechampia aristolochiifolia",
+  "on": [
+    "dalechampia-aristolochiifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun to medium shade",
+    "water": "moderate; kept dry, it is less vigorous with fewer blooms",
+    "temperature": "hardy to about 20-25 degrees F",
+    "wrong": "dislikes wet feet in winter: needs good drainage, or roots that stay dry then"
+  }
+}

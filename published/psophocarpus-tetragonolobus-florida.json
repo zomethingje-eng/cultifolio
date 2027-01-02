@@ -1,0 +1,26 @@
+{
+  "id": "psophocarpus-tetragonolobus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/winged-bean/",
+  "licence": null,
+  "rank": "species",
+  "about": "Psophocarpus tetragonolobus",
+  "on": [
+    "psophocarpus-tetragonolobus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "a sunny site",
+    "water": "not drought tolerant: needs irrigation in dry weather",
+    "temperature": "zones 8-12; sensitive to frost",
+    "mix": "well-drained soil",
+    "feeding": "little to no fertilizer",
+    "sowing": "soak 12 hours in warm water and scarify, to encourage germination; sow directly in the garden, as roots are weak",
+    "tips": "trellis or other support in place before planting; plant in fall in North and Central Florida, grow during winter in South Florida"
+  }
+}

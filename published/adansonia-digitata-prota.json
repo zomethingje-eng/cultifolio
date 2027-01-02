@@ -1,0 +1,26 @@
+{
+  "id": "adansonia-digitata-prota",
+  "author": "C.H. Bosch, K. Sié & B.A. Asafa",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Adansonia+digitata+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Adansonia digitata",
+  "on": [
+    "adansonia-digitata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "some evidence indicates that adansonin, a compound in the bark, causes poisoning like that from Strophanthus plants",
+    "water": "at its best with 300-500 mm of rain a year; tolerates poorly drained, heavy soils",
+    "temperature": "at its best at 450-600 m; severe frost will kill even mature trees",
+    "mix": "prefers sandy topsoil over loamy subsoil",
+    "flowering": "grafted trees after only 3 years",
+    "sowing": "seed, cracked, or in boiling water for 5-7 minutes; stem cuttings can be easily rooted in nurseries",
+    "wrong": "needs protection from game, livestock and fire until well established; beetles can kill young trees",
+    "tips": "about 10 m apart; pollarding encourages leaves, severely reduces fruit for several years"
+  }
+}

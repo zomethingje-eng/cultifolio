@@ -1,0 +1,24 @@
+{
+  "id": "helichrysum-petiolare-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=794",
+  "licence": null,
+  "rank": "species",
+  "about": "Helichrysum petiolare",
+  "on": [
+    "helichrysum-petiolare"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Sun or light shade",
+    "water": "regular to infrequent; drought tolerant in coastal gardens, more frequent inland",
+    "temperature": "hardy to 25 to 30 degrees F",
+    "wrong": "listed as invasive in the San Francisco Bay area, displacing natives; gardeners there asked not to plant it"
+  }
+}

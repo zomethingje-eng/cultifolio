@@ -1,0 +1,27 @@
+{
+  "id": "psidium-guajava-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/fruits/guava/",
+  "licence": null,
+  "rank": "species",
+  "about": "Psidium guajava",
+  "on": [
+    "psidium-guajava"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "full sun",
+    "water": "moderately tolerant of drought, can tolerate short flooding",
+    "temperature": "ideally 73-82 degrees F; young trees can die below 28, mature ones may be damaged by 25 or a prolonged freeze",
+    "mix": "not where it consistently floods",
+    "sowing": "seed not recommended: not true to type, may not fruit for years",
+    "wrong": "a UF/IFAS \"caution\" plant for Central and South Florida: not called invasive, but should be managed so it does not escape",
+    "tips": "light annual pruning, for 8 feet or shorter; mulch, 8 to 12 inches from the trunk"
+  }
+}

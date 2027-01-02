@@ -1,0 +1,27 @@
+{
+  "id": "pea-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/english-peas/",
+  "licence": null,
+  "crop": "English peas",
+  "rank": "species",
+  "about": "Lathyrus oleraceus",
+  "on": [
+    "lathyrus-oleraceus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "plenty of sun",
+    "water": "as needed",
+    "temperature": "can be grown during the coolest parts of the year",
+    "mix": "preferably an enriched soil",
+    "feeding": "as needed",
+    "sowing": "Central and South Florida, September through February; North Florida, January through March",
+    "tips": "something to climb on"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "cinnamomum-verum-prosea",
+  "author": "M. Flach & J.S. Siemonsma",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=570",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Cinnamomum verum",
+  "on": [
+    "cinnamomum-verum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the bark oil has some skin-sensitizing properties",
+    "light": "usually grown without shade, but light shade does no harm",
+    "water": "well-distributed rain, 2000-2500 mm a year; waterlogging gives a bitter product",
+    "temperature": "average about 27 degrees C; grows best at low altitudes",
+    "mix": "for bark, fine sandy and lateritic gravelly soils best in Sri Lanka and India",
+    "sowing": "fresh seed, up in 20-25 days; cuttings of 2-3 nodes, layering, or division of old rootstocks",
+    "wrong": "stripe canker, on young trees in particular",
+    "tips": "seedlings planted five or more together; for harvest, first coppiced after 2 years"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "gladiolus-dalenii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=687",
+  "licence": null,
+  "rank": "species",
+  "about": "Gladiolus dalenii",
+  "on": [
+    "gladiolus-dalenii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "needs some summer irrigation; relatively well-drained soil",
+    "temperature": "hardy to 10 to 15 degrees F",
+    "flowering": "the nursery's form consistently seems to bloom in late October"
+  }
+}

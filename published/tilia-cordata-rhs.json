@@ -1,0 +1,22 @@
+{
+  "id": "tilia-cordata-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/18225/tilia-cordata/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Tilia cordata",
+  "on": [
+    "tilia-cordata"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or part shade, with shelter from cold winds",
+    "mix": "moist but well-drained soil",
+    "tips": "suitable for parks, very large gardens"
+  }
+}

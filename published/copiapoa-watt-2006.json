@@ -1,0 +1,25 @@
+{
+  "id": "copiapoa-watt-2006",
+  "author": "Jonathan Watt",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2006,
+  "url": "https://hscactus.org/resources/plants-of-the-month/copiapoa-2006/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Copiapoa",
+  "on": [
+    "copiapoa-coquimbana",
+    "copiapoa-echinoides",
+    "copiapoa-cinerea"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "a high light requirement",
+    "water": "can be watered freely in summer, drying out between; careful watering in the cooler months",
+    "winter": "absolute dryness and cooler temperatures, but still full light",
+    "mix": "drainage is the most important factor, especially in winter"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "corchorus-olitorius-prota",
+  "author": "L. Fondio & G.J.H. Grubben",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Corchorus+olitorius+L.",
+  "licence": null,
+  "covers": "the leaf vegetable, not the jute fibre crop",
+  "crop": "Jew's mallow",
+  "rank": "species",
+  "about": "Corchorus olitorius",
+  "on": [
+    "corchorus-olitorius"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the seeds are poisonous to mammals",
+    "water": "near cities, watered by hand in the dry season, 6 mm or more daily",
+    "temperature": "optimum 25-32 degrees C, hot and humid; growth stops below 15",
+    "mix": "prefers sandy loams rich in organic matter; poor on heavy clay",
+    "feeding": "nitrate better than ammonium",
+    "sowing": "seed, tied in cloth, 5 seconds in almost-boiling water, or sandpapered; transplant at 5-10 cm tall",
+    "wrong": "very susceptible to root-knot nematodes, so rotate crops; red spider mites in the dry season",
+    "tips": "for repeated cutting, 10-20 cm apart in rows 30-50 cm apart"
+  }
+}

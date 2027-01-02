@@ -1,0 +1,25 @@
+{
+  "id": "khaya-anthotheca-prota",
+  "author": "A. Maroyi",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Khaya+anthotheca+(Welw.)+C.DC.",
+  "licence": null,
+  "covers": "Khaya nyasica too, which the page counts as the same species",
+  "rank": "species",
+  "about": "Khaya anthotheca",
+  "on": [
+    "khaya-anthotheca"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the wood dust may irritate the skin; the leaves are said to be used for an arrow poison",
+    "water": "in plantations, requires plenty",
+    "mix": "in plantations, requires fertile, deep soils",
+    "sowing": "undamaged seed, thinly covered or partly uncovered, up in 8-35 days; in Indonesia, cuttings rooted with growth hormone",
+    "wrong": "shoot borers may kill the main stem of young trees; susceptible to fire",
+    "tips": "planted out at 30 cm, or 1-2 m with leaves stripped; shading saplings and removing side shoots can reduce borer damage"
+  }
+}

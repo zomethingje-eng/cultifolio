@@ -1,0 +1,28 @@
+{
+  "id": "lolium-arundinaceum-iowa",
+  "author": "Ryan Adams",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-tall-fescue-low-maintenance-alternative-kentucky-bluegrass",
+  "licence": null,
+  "covers": "turf-type tall fescue, for lawns",
+  "crop": "tall fescue",
+  "rank": "species",
+  "about": "Lolium arundinaceum",
+  "on": [
+    "lolium-arundinaceum"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Well adapted to partially shaded sites",
+    "water": "Drought tolerant; three to five waterings in summer may be enough for a high-quality lawn",
+    "winter": "Moderate cold tolerance: suits most Iowa winters in zone 5",
+    "mix": "Tolerates clay and alkaline soils; well adapted to wet ones",
+    "feeding": "Low-maintenance lawns: once, late October or early November, may be adequate",
+    "sowing": "Best mid-August to mid- or late September; late April to early May is another option",
+    "wrong": "Can turn clumpy with traffic and too little water; interseed every three to five years"
+  }
+}

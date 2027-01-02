@@ -1,0 +1,24 @@
+{
+  "id": "diospyros-blancoi-prosea",
+  "author": "R.E. Coronel",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1499",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Diospyros blancoi",
+  "on": [
+    "diospyros-blancoi"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "temperature": "grows well in monsoon climates, from sea level to 800 m",
+    "mix": "almost any soil",
+    "sowing": "usually seed, up to 24 days to germinate; grafted trees fruit in 3-4 years, seedlings in 6-7",
+    "wrong": "some insects feed on shoots and leaves, but are minor pests; no serious disease reported",
+    "tips": "male trees near females, for fruit; grafted trees may go 8-10 m apart, as the rains begin"
+  }
+}

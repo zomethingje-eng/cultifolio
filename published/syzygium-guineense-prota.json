@@ -1,0 +1,24 @@
+{
+  "id": "syzygium-guineense-prota",
+  "author": "A. Maroyi",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Syzygium+guineense+(Willd.)+DC.",
+  "licence": null,
+  "rank": "species",
+  "about": "Syzygium guineense",
+  "on": [
+    "syzygium-guineense"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the bark may be poisonous, and death after its use in traditional medicine has been recorded",
+    "water": "prefers a high water table",
+    "mix": "prefers moist, well-drained soils",
+    "sowing": "seed sown at once, as it may spoil within 24 hours, up in 20-30 days; stem cuttings root easily",
+    "wrong": "stem and branch cankers; heart rot often in larger trees",
+    "tips": "tolerates pollarding, and can coppice"
+  }
+}

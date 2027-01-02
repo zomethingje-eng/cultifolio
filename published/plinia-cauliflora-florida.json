@@ -1,0 +1,24 @@
+{
+  "id": "plinia-cauliflora-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/jaboticaba/",
+  "licence": null,
+  "rank": "species",
+  "about": "Plinia cauliflora",
+  "on": [
+    "plinia-cauliflora"
+  ],
+  "for": "South Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or partial shade",
+    "temperature": "hardiness zones 10a to 11b",
+    "mix": "moist, well-drained; cannot tolerate salt, so not in coastal areas",
+    "wrong": "fallen berries can stain surfaces; may take up to eight years to fruit",
+    "tips": "in southeastern Florida, might fare best in a container, due to the soil's high pH; may take up to two years to establish"
+  }
+}

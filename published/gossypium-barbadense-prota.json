@@ -1,0 +1,27 @@
+{
+  "id": "gossypium-barbadense-prota",
+  "author": "G. Todou & S. Konsala",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Gossypium+barbadense+L.",
+  "licence": null,
+  "covers": "all four cultivated cottons; the light, water, temperature, soil and nitrogen, for this species alone",
+  "rank": "species",
+  "about": "Gossypium barbadense",
+  "on": [
+    "gossypium-barbadense"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the oil and other plant parts contain gossypol, toxic to people and animals, particularly monogastric animals",
+    "light": "does not tolerate shading",
+    "water": "(500-)750-1250(-1500) mm of rain in the growing season; a dry period needed for fruit ripening",
+    "temperature": "requires (15-)22-32(-38) degrees C in the growing season; sensitive to frost",
+    "mix": "can be medium to deep, light to heavy, well-drained, moderately fertile; pH (5.0-)5.2-7.2(-8.5)",
+    "sowing": "seed, no deeper than 4-5 cm in sandy soils, 2-3 in clay",
+    "wrong": "bollworms, whitefly, aphids; more sensitive than upland cotton to excess nitrogen",
+    "tips": "can be cut back and kept as a perennial, but not advisable, as it can harbour pests and diseases"
+  }
+}

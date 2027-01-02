@@ -1,0 +1,22 @@
+{
+  "id": "acer-platanoides-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/246/acer-platanoides/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Acer platanoides",
+  "on": [
+    "acer-platanoides"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "temperature": "H7: hardy in the severest European continental climates",
+    "mix": "moist but well-drained soil",
+    "sowing": "seed or grafting"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "gigantochloa-atroviolacea-prosea",
+  "author": "E.A. Widjaja",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2081",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Gigantochloa atroviolacea",
+  "on": [
+    "gigantochloa-atroviolacea"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "grows well with 1500-3700 mm of rain a year; water young plants regularly until 2-3 years after transplanting",
+    "temperature": "grows well at an average of 20-32 degrees C",
+    "mix": "prefers drier limestone soils",
+    "sowing": "only rhizome or culm cuttings; in a trial, one-noded, from year-old culms, planted out after about a year",
+    "wrong": "a slow grower; termites may harm young plants",
+    "tips": "8 m x 7 m apart; thin crowded clumps, and clear old stumps and earth up regularly for more shoots"
+  }
+}

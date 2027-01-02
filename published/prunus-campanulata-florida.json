@@ -1,0 +1,25 @@
+{
+  "id": "prunus-campanulata-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/taiwan-cherry/",
+  "licence": null,
+  "rank": "species",
+  "about": "Prunus campanulata",
+  "on": [
+    "prunus-campanulata"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "prefers full sun; will tolerate some shade",
+    "water": "best with regular irrigation",
+    "temperature": "best suited to North and Central Florida, zones 7b-9a",
+    "mix": "well-drained, acidic soil",
+    "wrong": "relatively short lived, 10 or 15 years",
+    "tips": "occasional pruning can improve the crown, especially when young"
+  }
+}

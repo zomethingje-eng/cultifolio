@@ -1,0 +1,23 @@
+{
+  "id": "bulbine-abyssinica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3982",
+  "licence": null,
+  "rank": "species",
+  "about": "Bulbine abyssinica",
+  "on": [
+    "bulbine-abyssinica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "regular to occasional; fairly drought tolerant once established",
+    "mix": "well-drained soil",
+    "sowing": "older clumps can be divided"
+  }
+}

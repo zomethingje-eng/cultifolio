@@ -1,0 +1,29 @@
+{
+  "id": "hatiora-driskill-2011",
+  "author": "Eric Driskill",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2011,
+  "url": "https://hscactus.org/resources/plants-of-the-month/hatiora-2011/",
+  "licence": null,
+  "covers": "Hatiora in its older, wider sense, with Rhipsalidopsis",
+  "rank": "genus",
+  "about": "Hatiora",
+  "on": [
+    "hatiora-salicornoides",
+    "hatiora-herminiae",
+    "rhipsalidopsis-rosea",
+    "rhipsalidopsis-gaertneri"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "partial shade to bright, indirect light",
+    "water": "can be watered freely in the growing season; if allowed to dry out, they drop stem segments",
+    "winter": "from late fall, watering restricted somewhat, never completely dry, until flower buds have formed",
+    "mix": "light, free-draining",
+    "flowering": "late fall nights of 50 to 55 degrees [F] aid flower initiation",
+    "sowing": "easily, by cuttings, stem segments or seeds"
+  }
+}

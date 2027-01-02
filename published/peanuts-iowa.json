@@ -1,0 +1,24 @@
+{
+  "id": "peanuts-iowa",
+  "author": null,
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2022,
+  "url": "https://yardandgarden.extension.iastate.edu/faq/it-possible-grow-peanuts-iowa",
+  "licence": null,
+  "crop": "peanuts",
+  "rank": "species",
+  "about": "Arachis hypogaea",
+  "on": [
+    "arachis-hypogaea"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "temperature": "Soil at 65 degrees F to germinate; at least 120 frost-free days to mature",
+    "mix": "Loose, well-drained; avoid wet sites and clay soils",
+    "sowing": "After danger of frost, 1 to 1½ inches deep, 6 to 8 apart",
+    "tips": "Rows 24 to 36 inches apart"
+  }
+}

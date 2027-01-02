@@ -1,0 +1,23 @@
+{
+  "id": "typha-laxmannii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1874",
+  "licence": null,
+  "rank": "species",
+  "about": "Typha laxmannii",
+  "on": [
+    "typha-laxmannii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "aquatic: wet soil or a pond margin, in water up to 18 inches deep",
+    "temperature": "hardy to below 15 degrees F",
+    "wrong": "spreads by creeping rhizomes, forming dense colonies in shallow water"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "aechmea-distichantha-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=44",
+  "licence": null,
+  "rank": "species",
+  "about": "Aechmea distichantha",
+  "on": [
+    "aechmea-distichantha"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun to light shade; can be grown in denser shade, with less flowering",
+    "water": "high water needs; loose, well-draining soil",
+    "temperature": "hardy for short durations to at least 20 degrees F",
+    "wrong": "wickedly spiny: best not planted near walkways"
+  }
+}

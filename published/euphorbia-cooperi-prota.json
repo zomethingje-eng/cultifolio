@@ -1,0 +1,22 @@
+{
+  "id": "euphorbia-cooperi-prota",
+  "author": "G.H. Schmelzer",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Euphorbia+cooperi+N.E.Br.+ex+A.Berger",
+  "licence": null,
+  "rank": "species",
+  "about": "Euphorbia cooperi",
+  "on": [
+    "euphorbia-cooperi"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "latex intensely irritating to skin, and to throats near bleeding plants, in eyes may cause blindness; used as a fish poison",
+    "water": "does not require much water",
+    "sowing": "seed or cuttings, dried before planting to prevent rotting",
+    "tips": "great care when taking cuttings, to keep the poisonous latex off skin and eyes"
+  }
+}

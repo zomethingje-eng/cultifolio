@@ -1,0 +1,26 @@
+{
+  "id": "dalbergia-latifolia-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Dalbergia+latifolia+Roxb.",
+  "licence": null,
+  "rank": "species",
+  "about": "Dalbergia latifolia",
+  "on": [
+    "dalbergia-latifolia"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the wood can cause allergic contact dermatitis in those who work it",
+    "light": "moderate, and seedlings can withstand moderate shade; in too open a place, tends to grow crooked",
+    "water": "older trees very drought resistant; thrives with up to 6 dry months",
+    "temperature": "tolerates minimums of 0-6 degrees C",
+    "mix": "deep soils, permanently moist but well drained",
+    "sowing": "seed, up in 7-25 days, faster if soaked 12-24 hours; often root suckers, also root or stem cuttings",
+    "wrong": "damping-off often serious in seedlings; often ringed by many root suckers",
+    "tips": "weed regularly for several years; prune and thin at 5-10 years"
+  }
+}

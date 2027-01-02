@@ -1,0 +1,24 @@
+{
+  "id": "agave-potatorum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=79",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave potatorum",
+  "on": [
+    "agave-potatorum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "little in coastal gardens; some supplemental irrigation in hotter inland gardens",
+    "temperature": "hardy to around 25 degrees [F]",
+    "wrong": "rarely offsets; once mature, which can be as young as 10 years, flowers and then dies"
+  }
+}

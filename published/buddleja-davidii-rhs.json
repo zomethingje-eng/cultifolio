@@ -1,0 +1,23 @@
+{
+  "id": "buddleja-davidii-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/2448/buddleja-davidii/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Buddleja davidii",
+  "on": [
+    "buddleja-davidii"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun or partial shade",
+    "temperature": "H6: hardy in all of UK and northern Europe",
+    "mix": "well-drained soil",
+    "sowing": "semi-ripe cuttings in summer, or hardwood cuttings in autumn"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "nerium-oleander-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/shrubs/oleander/",
+  "licence": null,
+  "rank": "species",
+  "about": "Nerium oleander",
+  "on": [
+    "nerium-oleander"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "all parts toxic if ingested, in certain quantities can be fatal to humans and pets; sap can irritate skin, eyes; smoke may harm breathing",
+    "light": "best in full sun; tolerates partial shade, but too little light reduces flowering",
+    "water": "very drought tolerant; a little in the hottest or driest parts of the year helps",
+    "temperature": "USDA zones 9a-11; frost will damage plants in North Florida",
+    "mix": "grows in the poorest of soils; tolerates moderate sea spray",
+    "wrong": "consider carefully before planting; avoid where small children could eat parts, and keep out of reach of pets and livestock",
+    "tips": "for a green wall, 5 to 7 feet apart; for a tree form, remove base suckers"
+  }
+}

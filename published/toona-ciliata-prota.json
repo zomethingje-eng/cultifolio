@@ -1,0 +1,26 @@
+{
+  "id": "toona-ciliata-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Toona+ciliata+M.Roem.",
+  "licence": null,
+  "rank": "species",
+  "about": "Toona ciliata",
+  "on": [
+    "toona-ciliata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "its wood dust may irritate skin and respiratory organs",
+    "water": "tolerates some drought if well established",
+    "temperature": "frost hardy",
+    "mix": "prefers well-drained, deep, fertile soils; does not grow well in sandy places",
+    "sowing": "seed, best set with a wing pointing upward, up in 7-28 days; or small leafy cuttings with growth hormone",
+    "wrong": "can be aggressive, reported from East Africa, spreading easily by seed and suckers; roots wide and shallow, use in gardens or crop plantations dissuaded",
+    "tips": "weed regularly in the first 2 years; in many regions, tip moth severely damages plantations"
+  }
+}

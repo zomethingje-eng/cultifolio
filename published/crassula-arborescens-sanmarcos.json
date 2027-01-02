@@ -1,0 +1,24 @@
+{
+  "id": "crassula-arborescens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=460",
+  "licence": null,
+  "rank": "species",
+  "about": "Crassula arborescens",
+  "on": [
+    "crassula-arborescens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun to light shade, best in sun",
+    "water": "very little; overwatering or humidity is thought to mar the leaves",
+    "temperature": "hardy to 25 degrees F or a little less",
+    "wrong": "heavy stems can bend and break, so prune preventively"
+  }
+}

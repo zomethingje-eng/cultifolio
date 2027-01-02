@@ -1,0 +1,27 @@
+{
+  "id": "schleichera-oleosa-prosea",
+  "author": "S. Iwasa",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3040",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Schleichera oleosa",
+  "on": [
+    "schleichera-oleosa"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the seed oil contains cyanogenic compounds, which may cause giddiness",
+    "light": "seedlings light-demanding",
+    "water": "requires 750-2500 mm of rain a year, and a dry season",
+    "temperature": "tolerates maximums of 35-47.5 degrees C and a minimum of -2.5; seedlings frost sensitive",
+    "mix": "various well drained soils, preferably slightly acid",
+    "sowing": "seed sown in place in thoroughly prepared soil, or stumps from year-old nursery seedlings",
+    "wrong": "in India, stem blight and several rots are important diseases",
+    "tips": "planting holes about 30 cm deep and wide; weed regularly, and protect from grazing"
+  }
+}

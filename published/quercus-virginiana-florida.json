@@ -1,0 +1,24 @@
+{
+  "id": "quercus-virginiana-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/live-oaks/",
+  "licence": null,
+  "rank": "species",
+  "about": "Quercus virginiana",
+  "on": [
+    "quercus-virginiana"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun to partial shade",
+    "temperature": "zones 7B through 10B",
+    "mix": "moist, acidic sand, loam or clay; can tolerate alkaline soils, salt and drought",
+    "wrong": "planted too close to curbs, sidewalks or driveways, roots may eventually lift and crack them; not near or under utility lines",
+    "tips": "prune annually for the first five years, then every three until 30 years old; reduce or remove trunks that compete with the leader"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "vestia-foetida-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4372",
+  "licence": null,
+  "rank": "species",
+  "about": "Vestia foetida",
+  "on": [
+    "vestia-foetida"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous; foliage is toxic to grazing animals",
+    "light": "Full sun",
+    "water": "regular to occasional; moderately well drained soil",
+    "winter": "often needs some protection in the British Isles and Pacific Northwest",
+    "temperature": "hardy to at least 15 degrees F; the nursery has little experience of it in the ground"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "agave-guiengola-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1663",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave guiengola",
+  "on": [
+    "agave-guiengola"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun to light shade; some shade in hotter inland gardens",
+    "water": "only occasional on the coast, to regular in hotter inland gardens; seems to suffer edema from overwatering",
+    "temperature": "protect below 25 degrees F, against disfigured leaves"
+  }
+}

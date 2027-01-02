@@ -1,0 +1,24 @@
+{
+  "id": "millettia-grandis-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Millettia+grandis+(E.Mey.)+Skeels",
+  "licence": null,
+  "rank": "species",
+  "about": "Millettia grandis",
+  "on": [
+    "millettia-grandis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "roots have been used as a fish and arrow poison",
+    "water": "best where ample water is available",
+    "temperature": "tolerates light frost",
+    "mix": "best in deep soils",
+    "sowing": "fresh seed; one night in hot water improves germination",
+    "tips": "young trees transplant well; they grow 80-100 cm a year under favourable conditions"
+  }
+}

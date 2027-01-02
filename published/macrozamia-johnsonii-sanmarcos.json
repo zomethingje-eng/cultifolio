@@ -1,0 +1,23 @@
+{
+  "id": "macrozamia-johnsonii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3761",
+  "licence": null,
+  "rank": "species",
+  "about": "Macrozamia johnsonii",
+  "on": [
+    "macrozamia-johnsonii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun to light shade",
+    "water": "occasional to infrequent; well-drained soil",
+    "temperature": "hardy and evergreen to 20 degrees F"
+  }
+}

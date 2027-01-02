@@ -1,0 +1,23 @@
+{
+  "id": "castanea-mollissima-iowa",
+  "author": "Patrick O'Malley",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2026,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-chinese-chestnut-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Castanea mollissima",
+  "on": [
+    "castanea-mollissima"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "winter": "Generally thought hardy at least throughout zone 5 (-10 to -20 degrees F), with some question over Iowa",
+    "mix": "Good drainage; avoid heavy clay",
+    "wrong": "Not ideal for a play yard: nuts fall from very spiny burrs",
+    "tips": "At least two different trees for pollination, about 30 feet apart; can start bearing in 3-4 years"
+  }
+}

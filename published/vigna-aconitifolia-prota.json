@@ -1,0 +1,25 @@
+{
+  "id": "vigna-aconitifolia-prota",
+  "author": "M. Brink & P.C.M. Jansen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Vigna+aconitifolia+(Jacq.)+Mar%C3%A9chal",
+  "licence": null,
+  "rank": "species",
+  "about": "Vigna aconitifolia",
+  "on": [
+    "vigna-aconitifolia"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "the roots are said to be narcotic",
+    "water": "very drought resistant, rarely irrigated; does not tolerate waterlogging",
+    "temperature": "averages of 24-32 degrees C for best crops; withstands 45 by day",
+    "mix": "particularly suited to dry, light sandy soils; tolerates some salinity and pH 3.5-10",
+    "sowing": "seed on a well-prepared seedbed, usually broadcast, or in rows 30-90 cm apart, 2.5-4 cm deep; sprouts best at 25-27 degrees C",
+    "wrong": "yellow mosaic virus, carried by white fly; root rot, seedling blight and nematodes",
+    "tips": "weeding important until the leaves cover the ground; often sown late in the rainy season"
+  }
+}

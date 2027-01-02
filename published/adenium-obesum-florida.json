@@ -1,0 +1,24 @@
+{
+  "id": "adenium-obesum-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/desert-rose/",
+  "licence": null,
+  "rank": "species",
+  "about": "Adenium obesum",
+  "on": [
+    "adenium-obesum"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "six hours or more of bright light each day, to maintain profuse flowering",
+    "water": "needs dry conditions; take care not to overwater, as too much can lead to root rot",
+    "winter": "sensitive below 40 degrees [F]; may droop a bit, then re-leafs after the cold season",
+    "mix": "usually containers, brought inside for winter; in South Florida, can be grown as a small shrub",
+    "wrong": "can have issues with scale; susceptible to oleander caterpillars"
+  }
+}

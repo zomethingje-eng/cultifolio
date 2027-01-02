@@ -1,0 +1,23 @@
+{
+  "id": "aesculus-californica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=48",
+  "licence": null,
+  "rank": "species",
+  "about": "Aesculus californica",
+  "on": [
+    "aesculus-californica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous; leaves, flowers, twigs, bark and seed all considered toxic, the untreated seed to humans and animals",
+    "light": "Full sun to light shade",
+    "water": "occasional to none; drops its leaves in dry or hot conditions, but occasional summer irrigation keeps them into fall",
+    "temperature": "hardy to around 0 degrees F"
+  }
+}

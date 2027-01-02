@@ -1,0 +1,24 @@
+{
+  "id": "agave-ocahui-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4489",
+  "licence": null,
+  "rank": "species",
+  "about": "Agave ocahui",
+  "on": [
+    "agave-ocahui"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun to light shade",
+    "water": "very little in summer, but looks best with an infrequent soaking late spring and early summer; most any soil that drains well",
+    "temperature": "reliably hardy to 15 degrees F",
+    "tips": "for a succulent garden or patio container"
+  }
+}

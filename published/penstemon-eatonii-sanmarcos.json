@@ -1,0 +1,23 @@
+{
+  "id": "penstemon-eatonii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4302",
+  "licence": null,
+  "rank": "species",
+  "about": "Penstemon eatonii",
+  "on": [
+    "penstemon-eatonii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "avoid summer irrigation",
+    "mix": "very well-drained soil or a raised mound",
+    "tips": "remove spent flower spikes to tidy up, but leave some seed capsules so it can reseed"
+  }
+}

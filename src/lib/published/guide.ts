@@ -32,6 +32,14 @@ export const OPEN_LICENCES: Readonly<Record<string, string>> = {
   'Public domain': 'https://creativecommons.org/publicdomain/mark/1.0/'
 };
 
+/** The words a source asks for, or its licence, where the licence is not one that lets its text be shown in full (the reviewer's reply 165). */
+const NC = { name: 'CC BY-NC-SA 3.0', url: 'https://creativecommons.org/licenses/by-nc-sa/3.0/' };
+export const SOURCE_TERMS: Readonly<Record<string, { credit?: string; name: string; url: string }>> = {
+  'Pacific Bulb Society': { credit: 'Copyright Pacific Bulb Society, www.pacificbulbsociety.org', name: `${NC.name} US`, url: `${NC.url}us/` },
+  'PROSEA Handbook': { ...NC, name: `${NC.name} NL` },
+  'PROTA Handbook': { ...NC, name: `${NC.name} NL` }
+};
+
 export interface PublishedGuide {
   id: string;
   /** Null where the page names nobody and the garden itself speaks. */
@@ -49,6 +57,8 @@ export interface PublishedGuide {
   note?: string;
   /** What it covers, where its page says so. */
   covers?: string;
+  /** A guide to a genus that is about some of it alone (azaleas, garden salvias): "covers" says which, and no species without a guide is sent to it (reply 165). */
+  part?: true;
   /** One of the crops a species is grown as, where the page is about that one alone: "broccoli", beside its source and its year. */
   crop?: string;
   /** Written about one species, or about a genus. */
@@ -77,7 +87,11 @@ export interface PublishedGuide {
 
 /** The handbooks that cover lands on both sides of the equator: their cards name no hemisphere. */
 const BOTH_SIDES = new Set(['PROSEA Handbook', 'PROTA Handbook']);
-const FIELDS = new Set(['id', 'author', 'source', 'at', 'year', 'url', 'licence', 'note', 'covers', 'crop', 'rank', 'about', 'on', 'unnamed', 'for', 'from', 'hemisphere', 'read', 'first', 'rows', 'original', 'oldProducts']);
+/** Round 468: a wiki many growers write, north and south of the equator: only a page one placed grower wrote has a hemisphere. */
+const MANY_HANDS = new Set(['Pacific Bulb Society']);
+const FIELDS = new Set(['id', 'author', 'source', 'at', 'year', 'url', 'licence', 'note', 'covers', 'part', 'crop', 'rank', 'about', 'on', 'unnamed', 'for', 'from', 'hemisphere', 'read', 'first', 'rows', 'original', 'oldProducts']);
+/** Fewer rows than this are no guide, "Poisonous" counted (reply 165). */
+export const LEAST_ROWS = 3;
 /** A row is a few words, and a card never enough of them to stand in for its page. A page that is not openly licensed gives seven rows at most,
  * about eighty words and two phrases to a row, "Poisonous" left out of all three (reply 159). */
 export const ROW_WORDS = 24, CARD_WORDS = 110, CLOSED = { rows: 7, words: 85, phrases: 2 } as const;
@@ -96,6 +110,7 @@ export function faults(id: string, x: unknown): string[] {
   if (g.year !== null && !(Number.isInteger(g.year) && g.year > 1800 && g.year < 2200)) bad('year is a year, or null where the page gives none');
   if (!/^https:\/\//.test(g.url ?? '')) bad('url is not an https address');
   if (g.licence !== null && !Object.hasOwn(OPEN_LICENCES, g.licence)) bad('licence is an open one the site shows, or null');
+  if (g.licence && Object.hasOwn(SOURCE_TERMS, g.source)) bad('its source\'s licence is not an open one');
   if (g.original && !g.licence) bad('a page with no open licence is never shown in full');
   if (g.rank !== 'species' && g.rank !== 'genus') bad('rank is species or genus');
   if (g.crop !== undefined && !/^[A-Za-z][a-z' -]{2,30}$/.test(g.crop)) bad('crop is a crop\'s name');
@@ -103,10 +118,12 @@ export function faults(id: string, x: unknown): string[] {
   if (g.unnamed && (g.rank !== 'genus' || g.unnamed.some((s) => !g.on.includes(s)))) bad('unnamed is of pages a guide to a genus stands on');
   if (!g.for?.trim() === !g.from?.trim()) bad('it says where it was written for, or where its source is: one of the two');
   if (BOTH_SIDES.has(g.source)) { if (g.hemisphere !== undefined) bad('its handbook covers both sides of the equator, so it names no hemisphere'); }
+  else if (MANY_HANDS.has(g.source) && !g.from) { if (g.hemisphere !== undefined) bad('growers on both sides of the equator wrote its page, so it names no hemisphere'); }
   else if (g.hemisphere !== 'north' && g.hemisphere !== 'south') bad('hemisphere is north or south');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(g.read ?? '') || Number.isNaN(Date.parse(g.read))) bad('read is not a day');
   const rows = Object.entries(g.rows ?? {});
-  if (!rows.length) bad('no row');
+  if (rows.length < LEAST_ROWS) bad(`${rows.length} rows, ${LEAST_ROWS} at least`);
+  if (g.part !== undefined && !(g.part === true && g.rank === 'genus' && g.covers)) bad('part is of a guide to a genus that says what it covers');
   if (g.first && !g.rows?.[g.first]) bad('first is a row it has not');
   for (const [k, v] of rows) {
     if (!ROWS.some((r) => r.k === k)) bad(`${k} is not a row`);
@@ -125,16 +142,16 @@ export function faults(id: string, x: unknown): string[] {
   return out;
 }
 
-/** The order of a section: guides to the species, then to the genus; the newest first in each, one with no year last. */
+/** The order of a section: a guide that warns of poison first; then guides to the species, then to the genus; the newest first in each, one with no year last. */
 export const inOrder = (list: readonly PublishedGuide[]): PublishedGuide[] =>
-  [...list].sort((a, b) => (a.rank === b.rank ? 0 : a.rank === 'species' ? -1 : 1) || (b.year ?? 0) - (a.year ?? 0) || (a.id < b.id ? -1 : 1));
+  [...list].sort((a, b) => Number(!!b.rows.poison) - Number(!!a.rows.poison) || (a.rank === b.rank ? 0 : a.rank === 'species' ? -1 : 1) || (b.year ?? 0) - (a.year ?? 0) || (a.id < b.id ? -1 : 1));
 
 export const rowsOf = (g: PublishedGuide): Array<{ k: RowKey; label: string; text: string }> => {
   const at = (k: RowKey) => (k === 'poison' ? 0 : k === g.first ? 1 : 2);
   return ROWS.flatMap((r) => (g.rows[r.k] ? [{ ...r, text: g.rows[r.k]! }] : [])).sort((a, b) => at(a.k) - at(b.k));
 };
 export const yearOf = (g: PublishedGuide): string => (g.year == null ? 'No date given' : String(g.year));
-/** What a closed guide says under its head, each on a line of its own and never cut: its mix, then its water, where it gives one. */
+/** What a closed guide says under its head, each on a line of its own and never cut: its warning of poison (Design's reply 46), its mix, then its water, where it gives one. */
 export interface Brief { label: string; text: string }
 export const briefOf = (g: PublishedGuide): Brief[] => [{ label: 'Mix', text: g.rows.mix ?? '' }, { label: 'Water', text: g.rows.water ?? '' }].filter((x) => x.text);
 

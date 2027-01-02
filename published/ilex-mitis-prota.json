@@ -1,0 +1,25 @@
+{
+  "id": "ilex-mitis-prota",
+  "author": "A. Maroyi",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2012,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Ilex+mitis+(L.)+Radlk.",
+  "licence": null,
+  "rank": "species",
+  "about": "Ilex mitis",
+  "on": [
+    "ilex-mitis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the wood dust may irritate the skin",
+    "light": "full sun or semi-shade",
+    "water": "established trees can tolerate long periods of drought",
+    "temperature": "quite frost tolerant",
+    "mix": "prefers fertile, moist but well-drained, slightly acidic soils",
+    "sowing": "seed, thinly covered, in equal parts river sand and compost, up from 8-20 days, may be erratic; cuttings possible",
+    "tips": "protect young plants from livestock and fire; little care once established, and can be pruned"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "streptocarpus-ionanthus-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/houseplants/african-violets/",
+  "licence": null,
+  "rank": "species",
+  "about": "Streptocarpus ionanthus",
+  "on": [
+    "streptocarpus-ionanthus"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "bright indirect light",
+    "water": "when the soil surface is dry to the touch, from top or bottom; not left sitting in water",
+    "temperature": "moderate temperatures",
+    "mix": "prefers a lightweight potting media",
+    "sowing": "a leaf snapped off and nestled in potting soil",
+    "tips": "usually likes to be somewhat crowded; repot about once a year"
+  }
+}

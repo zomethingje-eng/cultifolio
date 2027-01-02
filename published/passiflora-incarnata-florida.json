@@ -1,0 +1,24 @@
+{
+  "id": "passiflora-incarnata-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/passion-flower/",
+  "licence": null,
+  "rank": "species",
+  "about": "Passiflora incarnata",
+  "on": [
+    "passiflora-incarnata"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best in full sun; can tolerate some shade",
+    "water": "can tolerate very dry conditions",
+    "temperature": "hardy in zones 7B-11",
+    "wrong": "fast-growing, can be a nuisance if it grows out of control; susceptible to nematodes",
+    "tips": "at the base of a fence, trellis or arbor, with room to spread; heavy pruning may be necessary"
+  }
+}

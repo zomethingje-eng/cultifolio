@@ -1,0 +1,26 @@
+{
+  "id": "chlorophytum-williams-2017",
+  "author": "Bob Williams",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2017,
+  "url": "https://hscactus.org/resources/plants-of-the-month/chlorophytum-2017/",
+  "licence": null,
+  "rank": "species",
+  "about": "Chlorophytum suffruticosum",
+  "on": [
+    "chlorophytum-suffruticosum"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "partial shade; only needs four or five hours of direct sunlight a day, bright indirect light the rest",
+    "water": "soil not dry for a long period, or the plant will lose its leaves",
+    "winter": "a light watering every 10 days to two weeks",
+    "temperature": "doesn't like below 40 degrees [F]; the tubers tend to rot if colder for a longer time",
+    "mix": "a well-draining soil mix",
+    "flowering": "can be any time of the year, and more than once",
+    "sowing": "seeds or cuttings"
+  }
+}

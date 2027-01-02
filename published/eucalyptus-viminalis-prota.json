@@ -1,0 +1,24 @@
+{
+  "id": "eucalyptus-viminalis-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Eucalyptus+viminalis+Labill.",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus viminalis",
+  "on": [
+    "eucalyptus-viminalis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "planted where 500-2500 mm of rain falls a year; not very drought resistant",
+    "temperature": "suits regions where frost is common; planted where the yearly mean is 10-18 degrees C, the coldest month's mean minimum 0-8",
+    "mix": "best on alluvium, or podzolic sands over clayey subsoil; tolerates slightly saline soils",
+    "sowing": "seed, no pre-treatment needed, up in 5-6 days; can be planted out after 5-6 months",
+    "wrong": "eucalyptus snout beetle, which ended commercial planting in South Africa; repeated defoliation stunts growth, trees may die",
+    "tips": "coppices well; resistant to fire"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "berrya-cordifolia-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Berrya+cordifolia+(Willd.)+Burret",
+  "licence": null,
+  "rank": "species",
+  "about": "Berrya cordifolia",
+  "on": [
+    "berrya-cordifolia"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "stiff hairs on the seeds may penetrate the skin, with painful itching",
+    "light": "requires partial shade, especially as a seedling; lone trees in full sun grow poorly",
+    "water": "tolerates poor drainage, but not resistant to drought",
+    "mix": "does not grow well on clay",
+    "sowing": "seed, only about 20-30% up, in 14-33 days",
+    "tips": "in India and Sri Lanka, planted out bare-rooted at 8-10 months; coppices well and makes root suckers"
+  }
+}

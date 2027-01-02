@@ -1,0 +1,25 @@
+{
+  "id": "ribes-iowa",
+  "author": "Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-currants-and-gooseberries-home-garden",
+  "licence": null,
+  "covers": "garden currants and gooseberries",
+  "part": true,
+  "rank": "genus",
+  "about": "Ribes",
+  "on": [],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Partial to full sun",
+    "mix": "Cool, moist, well-drained; avoid wet soils and hot, dry sites",
+    "flowering": "A single plant will fruit, mostly on two- and three-year-old shoots",
+    "wrong": "Several states still ban planting black currants (written January 2025), very susceptible to white pine blister rust; gooseberries, red and white currants somewhat resistant",
+    "tips": "Plant in early spring, 4 to 5 feet apart; prune in late winter or early spring, taking out four-year-old shoots"
+  }
+}

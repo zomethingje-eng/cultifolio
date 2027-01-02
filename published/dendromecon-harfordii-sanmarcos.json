@@ -1,0 +1,23 @@
+{
+  "id": "dendromecon-harfordii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=498",
+  "licence": null,
+  "rank": "species",
+  "about": "Dendromecon harfordii",
+  "on": [
+    "dendromecon-harfordii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to part shade",
+    "water": "infrequent, drought tolerant once established; well-draining soil",
+    "temperature": "hardy to about 15-20 degrees F",
+    "tips": "light annual pruning can keep it compact and rounded"
+  }
+}

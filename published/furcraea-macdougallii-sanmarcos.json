@@ -1,0 +1,23 @@
+{
+  "id": "furcraea-macdougallii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=661",
+  "licence": null,
+  "rank": "species",
+  "about": "Furcraea macdougallii",
+  "on": [
+    "furcraea-macdougallii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "little or none",
+    "temperature": "hardy to light frost; 28 degrees F for a short time did no damage",
+    "wrong": "the main plant dies after flowering, leaving plantlets; some the nursery sold flowered at around 30 years old"
+  }
+}

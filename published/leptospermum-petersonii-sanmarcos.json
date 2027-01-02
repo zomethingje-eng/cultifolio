@@ -1,0 +1,23 @@
+{
+  "id": "leptospermum-petersonii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=966",
+  "licence": null,
+  "rank": "species",
+  "about": "Leptospermum petersonii",
+  "on": [
+    "leptospermum-petersonii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun; best protected from hot, drying winds",
+    "water": "occasional to infrequent; drought tolerant once established",
+    "temperature": "slightly frost-tender, but tolerates down to about 25 degrees F",
+    "tips": "will grow by the sea"
+  }
+}

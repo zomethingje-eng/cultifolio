@@ -1,0 +1,23 @@
+{
+  "id": "acacia-pendula-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=16",
+  "licence": null,
+  "rank": "species",
+  "about": "Acacia pendula",
+  "on": [
+    "acacia-pendula"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to infrequent, relatively drought tolerant; well-drained soil",
+    "flowering": "flowers rarely seen; if any, in spring",
+    "tips": "slow growing; bushy and full when young"
+  }
+}

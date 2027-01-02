@@ -7,6 +7,7 @@
   "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-peppers-home-garden",
   "licence": null,
   "covers": "sweet, hot and ornamental peppers",
+  "part": true,
   "rank": "genus",
   "about": "Capsicum",
   "on": [

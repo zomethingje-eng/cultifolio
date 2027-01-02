@@ -1,0 +1,30 @@
+{
+  "id": "hoya-kister-2003",
+  "author": "Janet Kister",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2003,
+  "url": "https://hscactus.org/resources/plants-of-the-month/hoya-2003/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Hoya",
+  "on": [
+    "hoya-carnosa",
+    "hoya-australis",
+    "hoya-bella",
+    "hoya-macrophylla",
+    "hoya-multiflora"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "early-day sun encourages flowering, full afternoon sun can burn leaves; a few varieties prefer more shade",
+    "water": "freely in flower; almost dry between waterings when resting",
+    "winter": "some water; prefer at least 45 degrees F, tolerate cooler if kept dry, some leaf loss can occur",
+    "temperature": "summer: days of 70 degrees F or higher, nights of 60 to 65, are ideal",
+    "mix": "average soil mixtures",
+    "flowering": "never remove the flower stalks: more flowers come from them",
+    "tips": "many do very well on a trellis; others suit hanging baskets"
+  }
+}

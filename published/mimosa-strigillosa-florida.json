@@ -1,0 +1,25 @@
+{
+  "id": "mimosa-strigillosa-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/powderpuff-mimosa/",
+  "licence": null,
+  "rank": "species",
+  "about": "Mimosa strigillosa",
+  "on": [
+    "mimosa-strigillosa"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "full sun or partial shade",
+    "water": "new plants regularly; once established, should be quite drought tolerant",
+    "winter": "isn't evergreen: leaves disappear during the coolest months",
+    "sowing": "easily started from cuttings",
+    "wrong": "spreads very quickly, though not overly aggressive: up to 300 square feet in a season from four or five pots",
+    "tips": "periodic pruning keeps it in bounds; can be mown, and withstands some light traffic"
+  }
+}

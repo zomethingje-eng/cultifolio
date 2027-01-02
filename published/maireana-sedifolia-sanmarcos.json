@@ -1,0 +1,23 @@
+{
+  "id": "maireana-sedifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1032",
+  "licence": null,
+  "rank": "species",
+  "about": "Maireana sedifolia",
+  "on": [
+    "maireana-sedifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun, hot dry spots, or light shade in inland valleys",
+    "water": "low needs, poor in wet soils; thrives in alkaline soil, well drained or heavy",
+    "temperature": "hardy to around 20 degrees F",
+    "tips": "can be pruned to keep it denser"
+  }
+}

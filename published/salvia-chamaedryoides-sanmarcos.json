@@ -1,0 +1,23 @@
+{
+  "id": "salvia-chamaedryoides-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1417",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia chamaedryoides",
+  "on": [
+    "salvia-chamaedryoides"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to very light shade; some shade in hot inland places",
+    "water": "little once established; occasional in hot inland places",
+    "temperature": "hardy to 5 to 10 degrees F",
+    "wrong": "problems generally seem to come from overwatering or too heavy a soil"
+  }
+}

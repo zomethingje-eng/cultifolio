@@ -1,0 +1,24 @@
+{
+  "id": "drimia-media-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3839",
+  "licence": null,
+  "rank": "species",
+  "about": "Drimia media",
+  "on": [
+    "drimia-media"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "May be poisonous; sap of many Drimia species considered irritating or even toxic",
+    "light": "Full sun to light shade",
+    "water": "regular to very little; quite drought tolerant, in the garden or a container",
+    "temperature": "proven hardy to the low 20s degrees F",
+    "tips": "small garden specimen, or easy container plant"
+  }
+}

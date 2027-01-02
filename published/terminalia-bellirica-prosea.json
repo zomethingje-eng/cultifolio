@@ -1,0 +1,27 @@
+{
+  "id": "terminalia-bellirica-prosea",
+  "author": "J.M. Fundter, N.R. de Graaf, J.W. Hildebrand & J.L.C.H. van Valkenburg",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1421",
+  "licence": null,
+  "note": "Volume 3, Dye and tannin-producing plants.",
+  "rank": "species",
+  "about": "Terminalia bellirica",
+  "on": [
+    "terminalia-bellirica"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the kernels possess narcotic properties; unripe fruits are purgative",
+    "light": "light-demanding, but somewhat shade-tolerant in youth",
+    "water": "prefers periodically dry soils; moderately drought-tolerant",
+    "temperature": "fairly sensitive to frost, though seedlings can survive; does not grow above 600 m",
+    "mix": "fertile soils, for good results in plantations",
+    "sowing": "depulped, sun-dried stones, not too old; soaking 24 hours in cold water reported beneficial, and buried seeds do better",
+    "wrong": "few diseases and pests on living trees; seeds frequently attacked by borers",
+    "tips": "transplant before the taproot develops, fairly widely spaced; clipping roots and shoots checks growth considerably"
+  }
+}

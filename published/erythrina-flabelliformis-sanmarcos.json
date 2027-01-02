@@ -1,0 +1,24 @@
+{
+  "id": "erythrina-flabelliformis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3444",
+  "licence": null,
+  "rank": "species",
+  "about": "Erythrina flabelliformis",
+  "on": [
+    "erythrina-flabelliformis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous: the seeds are quite toxic if eaten, even in a small amount; should not be put in the mouth",
+    "light": "Full sun",
+    "water": "low needs; well-drained soil",
+    "temperature": "protect, as in a container, from below 20 degrees F or overly wet winters",
+    "tips": "can stay in relatively small containers indefinitely"
+  }
+}

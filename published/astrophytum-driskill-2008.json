@@ -1,0 +1,29 @@
+{
+  "id": "astrophytum-driskill-2008",
+  "author": "Eric Driskill",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2008,
+  "url": "https://hscactus.org/resources/plants-of-the-month/astrophytum-2/",
+  "licence": null,
+  "rank": "genus",
+  "about": "Astrophytum",
+  "on": [
+    "astrophytum-asterias",
+    "astrophytum-capricorne",
+    "astrophytum-myriostigma",
+    "astrophytum-ornatum"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "tips",
+  "rows": {
+    "light": "strong light, for most; grown hard, to keep them compact",
+    "water": "a light hand, for most",
+    "mix": "normal cactus potting mix should do well; some growers add limestone",
+    "flowering": "summer, over several weeks",
+    "sowing": "A. asterias: readily, by seed",
+    "tips": "to help the genus, buy only from a nursery you know grows them from seed, or start your own"
+  }
+}

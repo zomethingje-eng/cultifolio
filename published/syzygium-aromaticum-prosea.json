@@ -1,0 +1,26 @@
+{
+  "id": "syzygium-aromaticum-prosea",
+  "author": "E.W.M. Verheij & C.H.A. Snijders",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=597",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Syzygium aromaticum",
+  "on": [
+    "syzygium-aromaticum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "shade, necessary for young trees until firmly established",
+    "water": "over 1500 mm a year; young trees may need extra in the dry season",
+    "mix": "adequate depth is essential, poor acid soils possible; waterlogging is very harmful",
+    "flowering": "a marked dry season promotes it; 2 or 3 lighter crops usually follow a heavy one",
+    "sowing": "seed from fresh fruit, as it dies within a few weeks; shaded, excellently drained beds",
+    "wrong": "strong winds are not tolerated; in Indonesia, 'Sumatra disease' kills mature trees",
+    "tips": "mulch under the trees"
+  }
+}

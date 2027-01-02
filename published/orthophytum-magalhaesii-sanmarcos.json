@@ -1,0 +1,22 @@
+{
+  "id": "orthophytum-magalhaesii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4277",
+  "licence": null,
+  "rank": "species",
+  "about": "Orthophytum magalhaesii",
+  "on": [
+    "orthophytum-magalhaesii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun along the coast; likely better in part sun or light shade in hot inland places",
+    "water": "grows fairly dry, but also responds well to regular to occasional; well-drained mix",
+    "temperature": "has proven hardy to short spells around 28 degrees F"
+  }
+}

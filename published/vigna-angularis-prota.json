@@ -1,0 +1,24 @@
+{
+  "id": "vigna-angularis-prota",
+  "author": "P.C.M. Jansen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Vigna+angularis+(Willd.)+Ohwi+&+Ohashi",
+  "licence": null,
+  "rank": "species",
+  "about": "Vigna angularis",
+  "on": [
+    "vigna-angularis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "not normally irrigated",
+    "temperature": "averages of 15-30 degrees C for best growth, in the tropics higher altitudes; sensitive to frost",
+    "mix": "many kinds of soil, pH 5-7.5, if well drained",
+    "sowing": "seed, usually 2-3 cm deep, 10-45 cm apart in rows; soil above 6-10 degrees C, best 30-34",
+    "wrong": "powdery mildew, brown stem rot and bacterial blight; pod worms, borers and cutworms",
+    "tips": "weed control very important, particularly until flowering, as growth is relatively slow"
+  }
+}

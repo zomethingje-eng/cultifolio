@@ -1,0 +1,26 @@
+{
+  "id": "juniperus-virginiana-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/trees-and-shrubs/trees/red-cedar/",
+  "licence": null,
+  "rank": "species",
+  "about": "Juniperus virginiana",
+  "on": [
+    "juniperus-virginiana"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "male trees produce enormous amounts of allergenic pollen",
+    "light": "best in full sun; can tolerate partial shade",
+    "water": "keep watered until well established; highly tolerant of drought",
+    "mix": "most soils, including clays, but not over-irrigated or continuously moist areas; highly tolerant of salt spray",
+    "wrong": "not recommended if you already grow apples, hawthorns or pears; alternate host for cedar apple rust, a major disease of theirs",
+    "tips": "little pruning, unless for a specific form, such as a Christmas tree"
+  }
+}

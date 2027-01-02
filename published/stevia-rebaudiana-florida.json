@@ -1,0 +1,25 @@
+{
+  "id": "stevia-rebaudiana-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/edibles/vegetables/stevia/",
+  "licence": null,
+  "rank": "species",
+  "about": "Stevia rebaudiana",
+  "on": [
+    "stevia-rebaudiana"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers full sun; tolerates partial shade",
+    "water": "keep soil moist, but overwatering can cause root rot",
+    "winter": "in areas that freeze, bring indoors before the first frost",
+    "temperature": "USDA zones 10-11",
+    "mix": "sandy, well-drained soil; mulch can help trap moisture",
+    "tips": "does well in a container, indoors or on the patio; for the best leaves, pinch off flower buds as soon as they appear"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "vernicia-montana-prota",
+  "author": "L.P.A. Oyen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Vernicia+montana+Lour.",
+  "licence": null,
+  "rank": "species",
+  "about": "Vernicia montana",
+  "on": [
+    "vernicia-montana"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "fruits attractive in look and taste, but even a single seed makes people severely ill; leaves, seeds and press cake poisonous to animals",
+    "water": "planted where 850-2000 mm of rain falls a year; flat land is fine if well drained",
+    "temperature": "planted at yearly averages of 15-27 degrees C; sensitive to frost",
+    "mix": "prefers slightly acid soils; susceptible to accumulations of ash",
+    "feeding": "adequate soil fertility needed for good production",
+    "sowing": "fresh seed is quick, older seed may take 2-3 months unless scarified; commercially, clones budded onto seedlings",
+    "wrong": "anthracnose, sometimes severe, in China; die-back and root rot in Malawi",
+    "tips": "weed regularly; prolonged intercropping with annuals may damage its shallow roots"
+  }
+}

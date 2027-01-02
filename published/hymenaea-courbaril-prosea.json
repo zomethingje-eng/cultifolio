@@ -1,0 +1,24 @@
+{
+  "id": "hymenaea-courbaril-prosea",
+  "author": "N.O. Aguilar",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2000,
+  "url": "https://prosea.prota4u.org/view.aspx?id=780",
+  "licence": null,
+  "note": "Volume 18, Plants producing exudates.",
+  "rank": "species",
+  "about": "Hymenaea courbaril",
+  "on": [
+    "hymenaea-courbaril"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "light-demanding",
+    "mix": "grows well on fertile or moderately fertile soil; trials on degraded land in West Java were not very successful",
+    "sowing": "scarify seed, such as by filing the coat or with hot water; in an Indian experiment, untreated seed did not germinate",
+    "wrong": "hard, heavy, malodorous fruits make it less suitable as an ornamental",
+    "tips": "for timber, young trees need strong lateral competition; 3 x 1 m is recommended, because of heavy branching"
+  }
+}

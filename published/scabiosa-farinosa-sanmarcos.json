@@ -1,0 +1,22 @@
+{
+  "id": "scabiosa-farinosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1479",
+  "licence": null,
+  "rank": "species",
+  "about": "Scabiosa farinosa",
+  "on": [
+    "scabiosa-farinosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Sun or part shade",
+    "water": "moderate to very little",
+    "temperature": "hardy to 20 degrees F"
+  }
+}

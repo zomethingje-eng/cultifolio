@@ -1,0 +1,23 @@
+{
+  "id": "sedum-kimnachii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4641",
+  "licence": null,
+  "rank": "species",
+  "about": "Sedum kimnachii",
+  "on": [
+    "sedum-kimnachii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Shade or full sun",
+    "water": "very little to occasional in shade; a bit more in full sun",
+    "mix": "decently well-drained soil",
+    "tips": "for a small area, or as a crevice plant; grows faster with more regular irrigation"
+  }
+}

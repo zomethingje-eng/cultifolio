@@ -1,0 +1,22 @@
+{
+  "id": "salvia-semiatrata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1974",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia semiatrata",
+  "on": [
+    "salvia-semiatrata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun along the coast; some protection from heat in hotter inland places",
+    "water": "regular; soil that drains well",
+    "temperature": "hardy to 15 to 20 degrees F"
+  }
+}

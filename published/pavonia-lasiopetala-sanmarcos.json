@@ -1,0 +1,23 @@
+{
+  "id": "pavonia-lasiopetala-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1206",
+  "licence": null,
+  "rank": "species",
+  "about": "Pavonia lasiopetala",
+  "on": [
+    "pavonia-lasiopetala"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "occasional to infrequent, in relatively well-drained soil; drought tolerant once established",
+    "temperature": "hardy to at least 10 degrees F",
+    "wrong": "sometimes suffers from powdery mildew, particularly if not in full sun"
+  }
+}

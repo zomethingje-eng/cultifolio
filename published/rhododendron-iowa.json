@@ -1,0 +1,23 @@
+{
+  "id": "rhododendron-iowa",
+  "author": "Richard Jauron",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2024,
+  "url": "https://yardandgarden.extension.iastate.edu/faq/what-are-suitable-planting-sites-azaleas-and-rhododendrons",
+  "licence": null,
+  "covers": "azaleas and rhododendrons",
+  "rank": "genus",
+  "about": "Rhododendron",
+  "on": [],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Azaleas: partial to full sun; rhododendrons: protected partial shade, usually morning sun and afternoon shade",
+    "winter": "Strong winds and bright sun can dry rhododendron foliage and cause extensive leaf burn; avoid windy, exposed sites",
+    "mix": "Well-drained, acidic, pH 4.0 to 5.5; most Iowa garden soils, at 6.5 to 7.5, need it lowered",
+    "wrong": "Planting in wet, poorly drained soil usually kills them",
+    "tips": "On poorly drained sites, build berms or raised beds"
+  }
+}

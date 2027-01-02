@@ -1,0 +1,25 @@
+{
+  "id": "dipteris-conjugata-prosea",
+  "author": "Dedy Darnaedi & Titien Ngatinem Praptosuwiryo",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3178",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Dipteris conjugata",
+  "on": [
+    "dipteris-conjugata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "fairly bright light to light shade",
+    "water": "likes plenty",
+    "temperature": "lower temperatures favour growth and spore germination",
+    "mix": "acid and well drained",
+    "sowing": "spores or rhizome division",
+    "tips": "somewhat difficult to establish; once growing, best left undisturbed"
+  }
+}

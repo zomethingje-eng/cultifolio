@@ -1,0 +1,23 @@
+{
+  "id": "moraea-huttonii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4756",
+  "licence": null,
+  "rank": "species",
+  "about": "Moraea huttonii",
+  "on": [
+    "moraea-huttonii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun",
+    "water": "regular; well-drained soil",
+    "temperature": "evergreen to around 23 degrees F, returns from its corms if frozen down; USDA Zone 7a, or 6 with mulch",
+    "tips": "for an irrigated perennial bed or meadow"
+  }
+}

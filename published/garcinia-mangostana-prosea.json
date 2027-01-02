@@ -1,0 +1,26 @@
+{
+  "id": "garcinia-mangostana-prosea",
+  "author": "E.W.M. Verheij",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1509",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Garcinia mangostana",
+  "on": [
+    "garcinia-mangostana"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "shade for the first 2-4 years, gradually reduced; shelter throughout life",
+    "water": "an assured year-round supply is essential; under dry conditions, irrigate even at small moisture deficits",
+    "temperature": "growth slow below 20 degrees C, upper limit 38-40",
+    "mix": "tolerates heavy soils if sheltered and humid; seedlings, a freely draining, moisture-holding medium",
+    "sowing": "large seeds, short-lived but keeping a few weeks in the fruit",
+    "wrong": "very vulnerable to weeds; yellow latex spoils fruit, as after heavy watering following drought",
+    "tips": "heavy mulch; plant out quickly, sparing the roots"
+  }
+}

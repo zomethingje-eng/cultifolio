@@ -1,0 +1,23 @@
+{
+  "id": "chlorogalum-pomeridianum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3681",
+  "licence": null,
+  "rank": "species",
+  "about": "Chlorogalum pomeridianum",
+  "on": [
+    "chlorogalum-pomeridianum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "little or none",
+    "temperature": "hardy below 0 degrees F",
+    "tips": "briefly dormant in fall, when the leaves dry up; often flowers after that"
+  }
+}

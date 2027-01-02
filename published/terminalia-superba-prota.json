@@ -1,0 +1,25 @@
+{
+  "id": "terminalia-superba-prota",
+  "author": "V. Kimpouni",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2009,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Terminalia+superba+Engl.+&+Diels",
+  "licence": null,
+  "rank": "species",
+  "about": "Terminalia superba",
+  "on": [
+    "terminalia-superba"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "wood splinters may severely inflame the skin; the sawdust may cause allergic reactions of skin and breathing in wood workers",
+    "light": "seedlings usually slightly shaded until 2 months old; planted out in full light",
+    "water": "seedlings daily, as drought harms them; withstands occasional flooding, not prolonged waterlogging",
+    "mix": "prefers well-drained, fertile, alluvial soils of about pH 6; tolerates many others",
+    "sowing": "seed soaked 24 hours in water, thinly covered with sand, sprouting from 1.5-3 weeks; transplant with care for the taproot",
+    "wrong": "young plantations stripped by moth larvae and locusts, in Nigeria and Côte d’Ivoire",
+    "tips": "planted as the rains begin, 3-12 m apart; mulch in the first year improved growth"
+  }
+}

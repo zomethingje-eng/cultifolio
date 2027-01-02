@@ -1,0 +1,26 @@
+{
+  "id": "petrea-volubilis-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/queens-wreath/",
+  "licence": null,
+  "rank": "species",
+  "about": "Petrea volubilis",
+  "on": [
+    "petrea-volubilis"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "best in full sun; can tolerate partial shade",
+    "water": "frequent, to get established; then infrequent, with high drought tolerance",
+    "temperature": "in Florida, zones 9B and south; young, small plants should be protected from frost",
+    "mix": "medium salt tolerance",
+    "sowing": "cuttings or air layering; may produce seeds",
+    "wrong": "competing lawn grass should be kept off the root zone; after the first intense bloom, may be almost leafless until leaves return",
+    "tips": "sturdy support if grown as a vine; occasional pruning can keep it much smaller"
+  }
+}

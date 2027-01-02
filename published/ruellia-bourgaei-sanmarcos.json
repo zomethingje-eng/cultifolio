@@ -1,0 +1,22 @@
+{
+  "id": "ruellia-bourgaei-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4889",
+  "licence": null,
+  "rank": "species",
+  "about": "Ruellia bourgaei",
+  "on": [
+    "ruellia-bourgaei"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to partial shade",
+    "water": "occasional to infrequent; well-drained soil",
+    "temperature": "should prove hardy to around 30 degrees F"
+  }
+}

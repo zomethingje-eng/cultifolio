@@ -1,0 +1,31 @@
+{
+  "id": "ariocarpus-rengers-2009",
+  "author": "Barbara Rengers",
+  "source": "Henry Shaw Cactus and Succulent Society",
+  "at": "the Henry Shaw society",
+  "year": 2009,
+  "url": "https://hscactus.org/resources/plants-of-the-month/ariocarpus/",
+  "licence": null,
+  "note": "Drawn from other guides, which the page lists.",
+  "rank": "genus",
+  "about": "Ariocarpus",
+  "on": [
+    "ariocarpus-agavioides",
+    "ariocarpus-bravoanus",
+    "ariocarpus-fissuratus",
+    "ariocarpus-kotschoubeyanus",
+    "ariocarpus-retusus",
+    "ariocarpus-scaphirostrus"
+  ],
+  "from": "St. Louis, Missouri",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "contain bitter and toxic alkaloids",
+    "water": "only during summer growth; very careful not to overwater",
+    "winter": "dry, when they can take 15 degrees F",
+    "temperature": "need summer heat",
+    "mix": "very good drainage",
+    "sowing": "not difficult from seed, but very slow growers"
+  }
+}

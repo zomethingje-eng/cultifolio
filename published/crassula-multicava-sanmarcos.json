@@ -1,0 +1,23 @@
+{
+  "id": "crassula-multicava-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3770",
+  "licence": null,
+  "rank": "species",
+  "about": "Crassula multicava",
+  "on": [
+    "crassula-multicava"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full coastal sun or shade",
+    "water": "in shade in Santa Barbara needs none to survive, but looks better with an occasional watering",
+    "temperature": "survived around 20 degrees F in the nursery's garden with little damage",
+    "sowing": "cuttings strike easily"
+  }
+}

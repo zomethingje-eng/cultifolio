@@ -1,0 +1,24 @@
+{
+  "id": "firmiana-simplex-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=651",
+  "licence": null,
+  "rank": "species",
+  "about": "Firmiana simplex",
+  "on": [
+    "firmiana-simplex"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Full sun",
+    "water": "low needs once established",
+    "temperature": "hardy to about 10 to 15 degrees F",
+    "wrong": "considered invasive in Texas, where it naturalizes; host for giant white fly where that pest is a problem"
+  }
+}

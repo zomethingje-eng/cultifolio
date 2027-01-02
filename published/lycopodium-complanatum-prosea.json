@@ -1,0 +1,27 @@
+{
+  "id": "lycopodium-complanatum-prosea",
+  "author": "T. Boonkerd",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3190",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Lycopodium complanatum",
+  "on": [
+    "lycopodium-complanatum"
+  ],
+  "for": "growing in temperate lands and the high mountains of South-East Asia, on land unless a row says in a pot",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "contains lycopodine, a poison, and clavatine, toxic to many mammals; the spores are not toxic, but their powder is inflammable and can cause burns",
+    "light": "thrives in shade",
+    "water": "requires humid air, as it takes up most water through its foliage",
+    "temperature": "in South-East Asia, would succeed only in high mountains",
+    "mix": "thrives in rough, spongy peat; prefers airy, humus-rich, acid soil",
+    "sowing": "layering the growing tips is easier and faster than spores, which are best sown ripe on sterilized soil",
+    "wrong": "difficult to establish; the delicate roots are liable to rot",
+    "tips": "from spores, kept humid in pots, then planted out at 2 years or more, only in very sheltered places"
+  }
+}

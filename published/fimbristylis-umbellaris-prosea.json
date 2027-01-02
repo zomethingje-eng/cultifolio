@@ -1,0 +1,27 @@
+{
+  "id": "fimbristylis-umbellaris-prosea",
+  "author": "U.A. Dasuki",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=6538",
+  "licence": null,
+  "note": "Volume 17, Fibre plants.",
+  "rank": "species",
+  "about": "Fimbristylis umbellaris",
+  "on": [
+    "fimbristylis-umbellaris"
+  ],
+  "for": "growing in wet ground in tropical South-East Asia, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "light": "ample sunshine",
+    "water": "generally regular irrigation; more often planted in naturally wet places",
+    "temperature": "grows well at an average 25-27 degrees C",
+    "mix": "generally fertile soil; grows well on soil rich in organic matter, clay loam or sandy loam, mostly pH 6-7",
+    "sowing": "normally clump division, 15-30 cm apart, at any season; in the Philippines, ideally as the rains begin",
+    "wrong": "in Indonesia, a minor weed of rice fields; in the Philippines, stem-borers and golden snails are the major pests",
+    "tips": "weed regularly while young; thin when clumps grow too big"
+  }
+}

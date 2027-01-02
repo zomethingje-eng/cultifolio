@@ -1,0 +1,22 @@
+{
+  "id": "iris-ensata-iowa",
+  "author": null,
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2022,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/irises-home-landscape",
+  "licence": null,
+  "rank": "species",
+  "about": "Iris ensata",
+  "on": [
+    "iris-ensata"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to partial shade",
+    "mix": "Moist, organic-rich, acid; in alkaline soils, large amounts of sphagnum peat moss worked in before planting",
+    "tips": "Can be left undisturbed for many years"
+  }
+}

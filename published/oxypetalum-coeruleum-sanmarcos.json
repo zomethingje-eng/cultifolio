@@ -1,0 +1,24 @@
+{
+  "id": "oxypetalum-coeruleum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1573",
+  "licence": null,
+  "rank": "species",
+  "about": "Oxypetalum coeruleum",
+  "on": [
+    "oxypetalum-coeruleum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "White sap is caustic: avoid eye and skin contact, and do not ingest the plant",
+    "light": "Full sun",
+    "water": "regular",
+    "temperature": "hardy to 20-25 degrees F; evergreen where near frost free",
+    "tips": "tidy by cutting back in early spring; often plagued by orange aphids late season: hose off"
+  }
+}

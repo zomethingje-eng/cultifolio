@@ -1,0 +1,23 @@
+{
+  "id": "heteromeles-arbutifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=832",
+  "licence": null,
+  "rank": "species",
+  "about": "Heteromeles arbutifolia",
+  "on": [
+    "heteromeles-arbutifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous; berries contain cyanide compounds, harmful if too many are eaten raw",
+    "light": "Full sun to partial shade",
+    "water": "drought tolerant after the first few years; if irrigated, let soil dry completely 3 to 4 inches deep between",
+    "wrong": "root pathogens promoted by overwatering; fire blight occasionally, to be pruned out well below infected parts"
+  }
+}

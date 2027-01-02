@@ -1,0 +1,23 @@
+{
+  "id": "elaeagnus-multiflora-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4512",
+  "licence": null,
+  "rank": "species",
+  "about": "Elaeagnus multiflora",
+  "on": [
+    "elaeagnus-multiflora"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun",
+    "water": "regular to infrequent: tolerates wet and dry soils, and moderate drought",
+    "mix": "most any soil, sand to clay, but best decently well drained",
+    "tips": "for a screen or informal hedge; tolerates direct seaside exposure"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "origanum-dictamnus-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1147",
+  "licence": null,
+  "rank": "species",
+  "about": "Origanum dictamnus",
+  "on": [
+    "origanum-dictamnus"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to infrequent; well-drained soil",
+    "temperature": "hardy to around 5 degrees F",
+    "tips": "useful in a rock garden"
+  }
+}

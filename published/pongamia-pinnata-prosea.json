@@ -1,0 +1,27 @@
+{
+  "id": "pongamia-pinnata-prosea",
+  "author": "L.P.A. Oyen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3034",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Pongamia pinnata",
+  "on": [
+    "pongamia-pinnata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "poison": "pounded and roasted seeds once used as a fish poison",
+    "light": "fairly shade tolerant, at least when young",
+    "water": "requires 500-2500 mm of rain a year, with a dry season of 2-6 months",
+    "temperature": "mature trees withstand light frost, and tolerate over 50 degrees C",
+    "mix": "best on deep sandy loams, but also on sand or heavy clay; very tolerant of salt",
+    "sowing": "seed, needing no treatment, often sown direct; cuttings root readily",
+    "wrong": "self-sown seedlings and root suckers may become serious weeds; heavy litter makes it not very suitable as an ornamental",
+    "tips": "can be coppiced or pollarded"
+  }
+}

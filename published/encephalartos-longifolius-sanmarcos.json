@@ -1,0 +1,23 @@
+{
+  "id": "encephalartos-longifolius-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2516",
+  "licence": null,
+  "rank": "species",
+  "about": "Encephalartos longifolius",
+  "on": [
+    "encephalartos-longifolius"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun",
+    "water": "occasional to infrequent; well-drained soil",
+    "temperature": "hardy to 25-30 degrees F; undamaged in short spells around 25"
+  }
+}

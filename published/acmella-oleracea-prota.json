@@ -1,0 +1,21 @@
+{
+  "id": "acmella-oleracea-prota",
+  "author": "C.H. Bosch",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Acmella+oleracea+(L.)+R.K.Jansen",
+  "licence": null,
+  "rank": "species",
+  "about": "Acmella oleracea",
+  "on": [
+    "acmella-oleracea"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "needs frequent watering",
+    "sowing": "as an ornamental, seed, at 21 degrees C or more; or cuttings from plants in the vegetative phase",
+    "wrong": "can escape from cultivation; naturalized in East Africa, usually in wet places"
+  }
+}

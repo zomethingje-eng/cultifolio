@@ -1,0 +1,23 @@
+{
+  "id": "podachaenium-eminens-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4102",
+  "licence": null,
+  "rank": "species",
+  "about": "Podachaenium eminens",
+  "on": [
+    "podachaenium-eminens"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full to part sun",
+    "water": "regular to occasional; older coastal plants tolerate dry conditions, but look best with at least occasional water",
+    "temperature": "for near frost-free places; known to tolerate around 25 degrees F",
+    "tips": "can be kept denser and smaller by pruning"
+  }
+}

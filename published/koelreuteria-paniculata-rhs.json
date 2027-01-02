@@ -1,0 +1,23 @@
+{
+  "id": "koelreuteria-paniculata-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/9772/koelreuteria-paniculata/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Koelreuteria paniculata",
+  "on": [
+    "koelreuteria-paniculata"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun",
+    "temperature": "H5: hardy even in severe winters in most places throughout the UK",
+    "mix": "well-drained, or moist but well-drained, soil",
+    "sowing": "seed or root cuttings"
+  }
+}

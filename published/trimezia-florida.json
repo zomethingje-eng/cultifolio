@@ -1,0 +1,31 @@
+{
+  "id": "trimezia-florida",
+  "author": null,
+  "source": "University of Florida, Gardening Solutions",
+  "at": "Gardening Solutions",
+  "year": null,
+  "url": "https://gardeningsolutions.ifas.ufl.edu/plants/ornamentals/walking-iris/",
+  "licence": null,
+  "covers": "walking irises, most of them named there as Neomarica",
+  "part": true,
+  "rank": "genus",
+  "about": "Trimezia",
+  "on": [
+    "trimezia-coerulea",
+    "trimezia-gracilis",
+    "trimezia-longifolia",
+    "trimezia-martinicensis",
+    "trimezia-northiana"
+  ],
+  "for": "Florida",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full or partial shade; indoors, a bright window out of direct sunlight",
+    "water": "best in moist locations; indoors, frequently, or leaf tips will brown and droop",
+    "winter": "evergreen in zones 10-11; in northern Florida often freezes to the ground, but returns in spring",
+    "mix": "can tolerate a range of soil types; suited to containers and hanging baskets",
+    "sowing": "plantlets form on flower stalks; in some species they bend to the ground and root",
+    "wrong": "may not thrive outdoors too far north or too dry"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "nigella-sativa-prosea",
+  "author": "I.B. Ipor & L.P.A. Oyen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=581",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Nigella sativa",
+  "on": [
+    "nigella-sativa"
+  ],
+  "for": "growing in the subtropics and, on a minor scale, South-East Asia, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "in the highlands of Ethiopia, grown on rain alone",
+    "temperature": "can grow at 5-25 degrees C, best at about 14",
+    "mix": "most kinds of soil, pH 5-8",
+    "flowering": "in temperate climates, about 100 days after sowing; in warmer ones, may start 8-10 weeks after germination",
+    "sowing": "seed, broadcast, as seedlings are too fragile to transplant, or in peat blocks; darkness and high temperatures promote germination",
+    "wrong": "no serious diseases; caterpillars of Spodoptera litura may do some damage",
+    "tips": "rows commonly 25-40 cm apart, sometimes 15; responds favourably to fertilizer"
+  }
+}

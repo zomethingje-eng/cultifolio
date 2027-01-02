@@ -1,0 +1,23 @@
+{
+  "id": "angophora-costata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3156",
+  "licence": null,
+  "rank": "species",
+  "about": "Angophora costata",
+  "on": [
+    "angophora-costata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "best with occasional deep watering; tolerates moderate drought, and wetter conditions",
+    "temperature": "hardy to 20 degrees F; younger trees more frost sensitive",
+    "wrong": "occasional limb drop reported: consider careful placement"
+  }
+}

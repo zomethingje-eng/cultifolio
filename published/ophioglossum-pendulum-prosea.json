@@ -1,0 +1,26 @@
+{
+  "id": "ophioglossum-pendulum-prosea",
+  "author": "H.C. Ong & Norma O. Aguilar",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3199",
+  "licence": null,
+  "note": "Volume 15(2), Cryptogams: Ferns and fern allies.",
+  "rank": "species",
+  "about": "Ophioglossum pendulum",
+  "on": [
+    "ophioglossum-pendulum"
+  ],
+  "for": "growing in tropical South-East Asia, on a tree trunk or in a hanging pot",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "partial shade generally required",
+    "water": "damp at all times",
+    "temperature": "warm at all times",
+    "mix": "fern roots, sphagnum moss or coconut fibres",
+    "sowing": "spores or pieces of rhizome",
+    "wrong": "bacteria may deform and rot the leaves; when abundant, may in time kill the fern it grows on",
+    "tips": "on a dead or living tree trunk, or in a pot, as for orchids"
+  }
+}

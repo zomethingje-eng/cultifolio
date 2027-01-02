@@ -1,0 +1,23 @@
+{
+  "id": "ceanothus-hearstiorum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3107",
+  "licence": null,
+  "rank": "species",
+  "about": "Ceanothus hearstiorum",
+  "on": [
+    "ceanothus-hearstiorum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full sun to light shade on the immediate coast; part shade inland",
+    "water": "fully drought tolerant on the coast, occasional in summer inland; well-drained soil",
+    "temperature": "hardy to at least 15 degrees F",
+    "tips": "tip prune young plants for dense cover"
+  }
+}

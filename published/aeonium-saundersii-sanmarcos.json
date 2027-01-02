@@ -1,0 +1,23 @@
+{
+  "id": "aeonium-saundersii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3852",
+  "licence": null,
+  "rank": "species",
+  "about": "Aeonium saundersii",
+  "on": [
+    "aeonium-saundersii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Coastal sun, morning sun or shade",
+    "water": "occasional, more infrequent in summer; well-drained soil",
+    "wrong": "overwatering in summer can rot the roots",
+    "tips": "best potted, in a hanging basket, or in a rock wall pocket"
+  }
+}

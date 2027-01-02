@@ -1,0 +1,25 @@
+{
+  "id": "phalaenopsis-iowa",
+  "author": null,
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2025,
+  "url": "https://yardandgarden.extension.iastate.edu/faq/what-proper-care-moth-orchid",
+  "licence": null,
+  "covers": "moth orchids indoors",
+  "rank": "genus",
+  "about": "Phalaenopsis",
+  "on": [],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Bright, indirect; east or north window, or a curtained south one",
+    "water": "Slightly dry between waterings; more often in active growth and bloom",
+    "temperature": "Days of 70 to 80 degrees F, nights of 60 to 70; avoid below 55",
+    "mix": "Bark medium; coarse sphagnum moss stays wet longer",
+    "flowering": "Cool fall nights of 55 to 60 degrees F help start flowers",
+    "wrong": "Direct sun may harm foliage; watered too frequently, susceptible to root rot and death",
+    "tips": "40 to 60 percent humidity"
+  }
+}

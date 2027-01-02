@@ -1,0 +1,22 @@
+{
+  "id": "pachyphytum-oviferum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2099",
+  "licence": null,
+  "rank": "species",
+  "about": "Pachyphytum oviferum",
+  "on": [
+    "pachyphytum-oviferum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun along the coast, or some shade in the hottest part of the day",
+    "water": "medium water needs",
+    "temperature": "can tolerate short spells in the mid to high 20s degrees F; prolonged cold freezes leaves and stems"
+  }
+}

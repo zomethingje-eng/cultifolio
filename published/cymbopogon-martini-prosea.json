@@ -1,0 +1,26 @@
+{
+  "id": "cymbopogon-martini-prosea",
+  "author": "C.C. de Guzman & R.A. Reglos",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=661",
+  "licence": null,
+  "note": "Volume 19, Essential-oil plants.",
+  "rank": "species",
+  "about": "Cymbopogon martini",
+  "on": [
+    "cymbopogon-martini"
+  ],
+  "for": "growing for its oil, much of it as done in India, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "about 750 mm of rain a year for one harvest; for several, at least 1500 mm, and watering in drought",
+    "temperature": "prefers warmth and sun, daily average 20-25 degrees C; frost damages it",
+    "mix": "fertile, well-drained, pH 6-7; gingergrass tolerates wet soil better than palmarosa grass",
+    "feeding": "yields tend to decline rapidly unfertilized",
+    "sowing": "generally seed, often mixed with fine sand; planted out 15-20 cm tall",
+    "wrong": "in India, leaf blight may do severe damage in the rains",
+    "tips": "on small farms, commonly 80-90 cm apart; for oil, cut in flower"
+  }
+}

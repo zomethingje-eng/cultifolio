@@ -1,0 +1,27 @@
+{
+  "id": "phaseolus-lunatus-prosea",
+  "author": "J.P. Baudoin",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1989,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3313",
+  "licence": null,
+  "note": "Volume 1, Pulses.",
+  "rank": "species",
+  "about": "Phaseolus lunatus",
+  "on": [
+    "phaseolus-lunatus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "seeds contain cyanogenic glucosides; high amounts of HCN in medium-sized, purplish-red to black Java beans, usually traces in small red or white Burma beans",
+    "water": "normally 900-1500 mm of rain a year; tolerates as little as 500-600 once established",
+    "temperature": "optimum 16-27 degrees C; frost is not tolerated",
+    "mix": "well aerated, well drained, pH 6.0-6.8; some cultivars tolerate acid soils, to pH 4.4",
+    "flowering": "35-70 days after sowing, in short days",
+    "sowing": "seed; bush types usually 20-30 cm apart in rows, climbers may be 90-200 cm apart",
+    "wrong": "in the tropics web blight, anthracnose and golden mosaic are most serious",
+    "tips": "climbing types are staked in humid areas; weed during initial growth"
+  }
+}

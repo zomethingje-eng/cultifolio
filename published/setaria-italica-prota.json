@@ -1,0 +1,26 @@
+{
+  "id": "setaria-italica-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Setaria+italica+(L.)+P.Beauv.",
+  "licence": null,
+  "covers": "foxtail millet, the cultivated grain",
+  "rank": "species",
+  "about": "Setaria italica",
+  "on": [
+    "setaria-italica"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "can be grown on under 125 mm of rain in 3-4 months; susceptible to long drought, does not tolerate waterlogging",
+    "temperature": "does not tolerate frost",
+    "mix": "prefers fertile soils, pH about 6.5; can be grown on light sands to heavy clays",
+    "feeding": "responds well to manuring",
+    "sowing": "seed, usually 3-6 cm deep, in a fine, firm seed-bed; fresh seed is commonly dormant",
+    "wrong": "blast, downy mildew, leaf rust and smut; highly susceptible to bird attack",
+    "tips": "in Kenya, rows 30 cm apart, 10 cm within; weed 2-3 weeks after emergence"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "dasylirion-longissimum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=495",
+  "licence": null,
+  "covers": "plants sold under this name, some of which might be Dasylirion quadrangulatum",
+  "rank": "species",
+  "about": "Dasylirion longissimum",
+  "on": [
+    "dasylirion-longissimum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "low needs; drought tolerant",
+    "temperature": "hardy to at least 15 degrees F",
+    "wrong": "rigid leaves can poke an eye, and their margins can slice like a paper cut: best back from a pathway"
+  }
+}

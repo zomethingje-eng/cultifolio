@@ -1,0 +1,22 @@
+{
+  "id": "salvia-nemorosa-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/60176/salvia-nemorosa/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia nemorosa",
+  "on": [
+    "salvia-nemorosa"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "best in full sun; can tolerate light partial shade",
+    "water": "drought-tolerant once established",
+    "mix": "light, moderately fertile, humus-rich, moist but well-drained soil"
+  }
+}

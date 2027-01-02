@@ -1,0 +1,26 @@
+{
+  "id": "lagenaria-siceraria-prosea",
+  "author": "E.A. Widjaja & M.E.C. Reyes",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1993,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2178",
+  "licence": null,
+  "note": "Volume 8, Vegetables.",
+  "rank": "species",
+  "about": "Lagenaria siceraria",
+  "on": [
+    "lagenaria-siceraria"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "sensitive to excessive soil moisture; generally watered weekly in the driest part of the year",
+    "temperature": "tolerates cool but frost-free temperatures",
+    "mix": "light, well-drained, pH 6-7; well-decomposed manure or compost dug in first is beneficial",
+    "flowering": "starts 55-65 days after sowing; short days promote it",
+    "sowing": "usually direct-seeded; may be soaked overnight for fast, uniform emergence",
+    "wrong": "stem rot in wet soil; anthracnose in wet months, powdery mildew in the dry season",
+    "tips": "best on trellises, for better fruit; if trailing, about 1 m x 2 m apart"
+  }
+}

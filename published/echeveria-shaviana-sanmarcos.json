@@ -1,0 +1,22 @@
+{
+  "id": "echeveria-shaviana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3082",
+  "licence": null,
+  "rank": "species",
+  "about": "Echeveria shaviana",
+  "on": [
+    "echeveria-shaviana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade; requires some shade in hot interior climates",
+    "water": "medium needs; well-drained soil",
+    "temperature": "hardy to 23 degrees F"
+  }
+}

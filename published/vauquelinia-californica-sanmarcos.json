@@ -1,0 +1,23 @@
+{
+  "id": "vauquelinia-californica-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4468",
+  "licence": null,
+  "rank": "species",
+  "about": "Vauquelinia californica",
+  "on": [
+    "vauquelinia-californica"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "infrequent to none, in well-drained soil; infrequent deep watering can speed growth and add size",
+    "temperature": "hardy to 10 to 15 degrees F",
+    "tips": "can be pruned lightly to shape; does not take to shearing"
+  }
+}

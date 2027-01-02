@@ -1,0 +1,23 @@
+{
+  "id": "sequoia-sempervirens-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/17252/sequoia-sempervirens/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Sequoia sempervirens",
+  "on": [
+    "sequoia-sempervirens"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun to light dappled shade",
+    "temperature": "H6: hardy in all of UK and northern Europe; saplings especially sensitive to frost",
+    "mix": "moderately fertile, moist but well-drained soil",
+    "tips": "ideally a specimen in a large park or garden"
+  }
+}

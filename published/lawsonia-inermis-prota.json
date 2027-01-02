@@ -1,0 +1,25 @@
+{
+  "id": "lawsonia-inermis-prota",
+  "author": "G. Aweke & Suzanne Tapapul Lekoyiet",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Lawsonia+inermis+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Lawsonia inermis",
+  "on": [
+    "lawsonia-inermis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "henna may cause side-effects such as haemolytic anaemia, in people with glucose-6-phosphate dehydrogenase deficiency",
+    "water": "drought and dry air tolerated; in northern Africa, grown commercially, irrigated in the dry season",
+    "temperature": "requires high temperatures, optimum daily average about 25 degrees C",
+    "mix": "tolerates poor, stony and sandy soils; also well adapted to heavy, fertile clay",
+    "sowing": "seed, steeped 3-7 days in water changed daily, kept moist and warm until swollen; or cuttings with 6-8 buds",
+    "wrong": "very few pests and diseases",
+    "tips": "grown commercially, lifted when about 40 cm tall, cut back to about 15 and transplanted; widely grown in gardens as ornament or hedge"
+  }
+}

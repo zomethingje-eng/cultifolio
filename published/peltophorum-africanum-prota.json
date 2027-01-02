@@ -1,0 +1,23 @@
+{
+  "id": "peltophorum-africanum-prota",
+  "author": "C.H. Bosch",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Peltophorum+africanum+Sond.",
+  "licence": null,
+  "rank": "species",
+  "about": "Peltophorum africanum",
+  "on": [
+    "peltophorum-africanum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "temperature": "young, protect from frost for 2-3 years, though slight frost is withstood; -9 degrees C at night freezes back older plants' branches, which regrow",
+    "mix": "definitely prefers deep sandy or sandy-loam soils",
+    "sowing": "fresh seed, soaked overnight in hot water, in river sand and compost, 5:1, kept moist; up in 3-10 days",
+    "wrong": "moth and butterfly larvae feed on the leaves",
+    "tips": "easy to grow, and young plants transplant readily, roots not aggressive; coppices readily after cutting"
+  }
+}

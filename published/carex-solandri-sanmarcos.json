@@ -1,0 +1,23 @@
+{
+  "id": "carex-solandri-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=349",
+  "licence": null,
+  "rank": "species",
+  "about": "Carex solandri",
+  "on": [
+    "carex-solandri"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Coastal sun or shade",
+    "water": "high water needs",
+    "temperature": "hardy to around 15 degrees F",
+    "wrong": "reseeds in an irrigated garden, but not particularly a nuisance; shear as flowers emerge if reseeding is not desired"
+  }
+}

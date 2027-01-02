@@ -1,0 +1,26 @@
+{
+  "id": "dendrocalamus-latiflorus-prosea",
+  "author": "C.A. Roxas",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1995,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2075",
+  "licence": null,
+  "note": "Volume 7, Bamboos.",
+  "rank": "species",
+  "about": "Dendrocalamus latiflorus",
+  "on": [
+    "dendrocalamus-latiflorus"
+  ],
+  "for": "growing in tropical South-East Asia and subtropical Taiwan, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "prefers high rainfall; must never run short of water until well established",
+    "temperature": "tolerates as low as -4 degrees C in subtropical northern Taiwan",
+    "mix": "best moist and fertile; for edible shoots, not heavy clay, gravel, alkaline or acidic",
+    "feeding": "for shoots in Taiwan, compost or manure before each growing season",
+    "sowing": "normally cuttings of 2-year-old culms, 50 cm, laid flat 6-10 cm deep; or fresh seed",
+    "wrong": "bamboo mosaic virus, leaf rust, wilt of the shoots",
+    "tips": "4-5 m apart; for shoots in Taiwan, 3-4 culms kept per mature clump"
+  }
+}

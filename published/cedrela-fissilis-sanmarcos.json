@@ -1,0 +1,22 @@
+{
+  "id": "cedrela-fissilis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2169",
+  "licence": null,
+  "rank": "species",
+  "about": "Cedrela fissilis",
+  "on": [
+    "cedrela-fissilis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sunny, warm spot for faster growth",
+    "water": "moist for faster growth, but drought tolerant once established; tolerates most any soil that drains relatively well",
+    "wrong": "avoid planting right along the ocean: direct sea breezes may tatter foliage"
+  }
+}

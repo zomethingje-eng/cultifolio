@@ -1,0 +1,23 @@
+{
+  "id": "meryta-sinclairii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1712",
+  "licence": null,
+  "rank": "species",
+  "about": "Meryta sinclairii",
+  "on": [
+    "meryta-sinclairii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "occasional",
+    "temperature": "hardy to at least 25 degrees F for short durations in the nursery's garden",
+    "tips": "for near frost-free gardens; takes coastal winds, and good in containers"
+  }
+}

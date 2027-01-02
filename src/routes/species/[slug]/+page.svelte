@@ -1560,7 +1560,7 @@
     {/if}
     {#if writeSites.length}
       <!-- Round 201: links only, outside From growers; each a search of that site, so what it holds is not checked here. -->
-      <p class="small writesites" id="where-growers-write"><b>Where growers write about this species:</b> {#each writeSites as w, i (w.id)}{#if i}{' · '}{/if}<a href={w.url} rel="noopener" data-site={w.id}>search {w.who}</a>{/each}. These are searches of other sites for this name. What they show is theirs, and this page takes nothing from them (<a class="help" href="/about/how#where-growers-write">which sites, and why</a>).</p>
+      <p class="small writesites" id="where-growers-write"><b>Where growers write about this species:</b> {#each writeSites as w, i (w.id)}{#if i}{' · '}{/if}<a href={w.url} rel="noopener" data-site={w.id}>search {w.who}</a>{/each}. These are searches of other sites for this name. What they show is theirs, and this page takes nothing from the searches (<a class="help" href="/about/how#where-growers-write">which sites, and why</a>).</p>
     {/if}
   </div>
   </Fold>

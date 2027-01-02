@@ -1,0 +1,23 @@
+{
+  "id": "cedrus-deodara-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/3295/cedrus-deodara/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Cedrus deodara",
+  "on": [
+    "cedrus-deodara"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "temperature": "H6: hardy in all of UK and northern Europe",
+    "mix": "any well-drained soil",
+    "sowing": "seed or semi-hardwood cuttings",
+    "tips": "needs space to reach full potential"
+  }
+}

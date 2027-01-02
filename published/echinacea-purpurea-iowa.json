@@ -1,0 +1,26 @@
+{
+  "id": "echinacea-purpurea-iowa",
+  "author": "Aaron Steil",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-coneflowers-iowa",
+  "licence": null,
+  "rank": "species",
+  "about": "Echinacea purpurea",
+  "on": [
+    "echinacea-purpurea"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Best in full sun",
+    "water": "Tolerates hot, dry conditions well",
+    "winter": "Hardy in USDA zones 3 to 8",
+    "mix": "Well-drained",
+    "flowering": "Deadheading promotes more repeat blooms",
+    "sowing": "Can get overcrowded, and benefits from division every 4 to 6 years",
+    "wrong": "Reseeds freely and easily throughout the garden; less if faded flowers are removed before they set seed"
+  }
+}

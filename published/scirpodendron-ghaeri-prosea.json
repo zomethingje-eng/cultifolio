@@ -1,0 +1,24 @@
+{
+  "id": "scirpodendron-ghaeri-prosea",
+  "author": "D. Darmakusuma & A.T. Karyawati",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=6557",
+  "licence": null,
+  "note": "Volume 17, Fibre plants.",
+  "rank": "species",
+  "about": "Scirpodendron ghaeri",
+  "on": [
+    "scirpodendron-ghaeri"
+  ],
+  "for": "growing in marshes in Sumatra, not in pots",
+  "read": "2027-01-02",
+  "first": "wrong",
+  "rows": {
+    "water": "cultivated in marshes",
+    "sowing": "offsets",
+    "wrong": "in the Nicobar Islands, considered rare and endangered (written in 2003)",
+    "tips": "usually grown without much maintenance; in Jambi, leaves suit weaving at 5 years after planting"
+  }
+}

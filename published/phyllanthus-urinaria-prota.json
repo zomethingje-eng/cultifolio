@@ -1,0 +1,25 @@
+{
+  "id": "phyllanthus-urinaria-prota",
+  "author": "D.M. Mosango",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Phyllanthus+urinaria+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Phyllanthus urinaria",
+  "on": [
+    "phyllanthus-urinaria"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "holds phyllanthin, which has been reported as toxic to the liver and the nervous system; crushed plant used as a fish poison",
+    "light": "prefers full sun, but may grow under partial shade",
+    "mix": "in humid tropical areas, markedly prefers calcareous sites; in China, warm, well-drained sandy soils recommended",
+    "feeding": "in China, nitrogen and potassium recommended",
+    "sowing": "seed, which needs light; up to 80% germinated at 25-35 degrees C, few at 20 or 40, or when short of moisture",
+    "wrong": "has spread as a weed throughout the tropics; prolific seed, which can stay dormant for an extended period"
+  }
+}

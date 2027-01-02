@@ -1,0 +1,23 @@
+{
+  "id": "phlomis-lanata-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1230",
+  "licence": null,
+  "rank": "species",
+  "about": "Phlomis lanata",
+  "on": [
+    "phlomis-lanata"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to light shade",
+    "water": "occasional to very little in summer; quite drought tolerant",
+    "temperature": "tolerates at least 18 degrees F",
+    "tips": "resists deer; a planting over 20 years old covers about 12 by 12 feet"
+  }
+}

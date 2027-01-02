@@ -1,0 +1,23 @@
+{
+  "id": "cupressus-cashmeriana-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=480",
+  "licence": null,
+  "rank": "species",
+  "about": "Cupressus cashmeriana",
+  "on": [
+    "cupressus-cashmeriana"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional; may be damaged in prolonged dry, hot weather",
+    "temperature": "hardy to about 15-20 degrees F",
+    "wrong": "can be damaged in high winds: best in less windy or sheltered places"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "eucalyptus-tereticornis-prota",
+  "author": "M. Brink",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Eucalyptus+tereticornis+J.E.Sm.",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus tereticornis",
+  "on": [
+    "eucalyptus-tereticornis"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in trays",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "planted where 400-2300(-3500) mm of rain falls a year, the drier places irrigated or temporarily flooded; up to 8 dry months",
+    "temperature": "commonly planted tropical provenances are frost-sensitive",
+    "mix": "prefers deep, well-drained, fairly light soil; can stand occasional flooding and slightly saline conditions",
+    "sowing": "seed, in trays of sterilized medium under light shade, up in 4-14 days; or branch cuttings of 2-3-year-old saplings",
+    "wrong": "damping-off may be serious in the nursery; reducing shade and humidity can prevent major damage",
+    "tips": "clean weeding extremely important for good establishment; coppices vigorously"
+  }
+}

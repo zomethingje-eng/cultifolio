@@ -1,0 +1,23 @@
+{
+  "id": "pseudobombax-ellipticum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1641",
+  "licence": null,
+  "rank": "species",
+  "about": "Pseudobombax ellipticum",
+  "on": [
+    "pseudobombax-ellipticum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to partial sun",
+    "water": "regular when in leaf, especially in a container",
+    "temperature": "tolerates short drops into the high 20s [F], but best protected; in the ground only where near frost-free",
+    "tips": "trim for shape after flowering, as leaves emerge"
+  }
+}

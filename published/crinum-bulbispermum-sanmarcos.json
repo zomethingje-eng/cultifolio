@@ -1,0 +1,24 @@
+{
+  "id": "crinum-bulbispermum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=465",
+  "licence": null,
+  "rank": "species",
+  "about": "Crinum bulbispermum",
+  "on": [
+    "crinum-bulbispermum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Part sun",
+    "water": "through spring and summer, until flowering ends; thrives in wet soil in active growth",
+    "winter": "dormant, but does surprisingly well with winter rains",
+    "temperature": "fairly hardy, to around 15 degrees F"
+  }
+}

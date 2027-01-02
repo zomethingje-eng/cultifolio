@@ -1,0 +1,23 @@
+{
+  "id": "cupressus-sempervirens-rhs",
+  "author": null,
+  "source": "Royal Horticultural Society",
+  "at": "the RHS",
+  "year": null,
+  "url": "https://www.rhs.org.uk/plants/5079/cupressus-sempervirens/details",
+  "licence": null,
+  "rank": "species",
+  "about": "Cupressus sempervirens",
+  "on": [
+    "cupressus-sempervirens"
+  ],
+  "for": "the UK",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "full sun; protect from cool, drying winds",
+    "water": "tolerates dry conditions",
+    "mix": "moist but well-drained soil",
+    "sowing": "seed or semi-hardwood cuttings"
+  }
+}

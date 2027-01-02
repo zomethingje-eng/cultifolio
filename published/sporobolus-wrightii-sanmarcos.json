@@ -1,0 +1,23 @@
+{
+  "id": "sporobolus-wrightii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=2849",
+  "licence": null,
+  "rank": "species",
+  "about": "Sporobolus wrightii",
+  "on": [
+    "sporobolus-wrightii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full to part sun",
+    "water": "infrequent to none, but looks best with an occasional watering; most any soil, alkaline included",
+    "temperature": "cold tolerant well below 0 degrees F",
+    "tips": "cut back to a 1-foot clump in early spring, to keep neat"
+  }
+}

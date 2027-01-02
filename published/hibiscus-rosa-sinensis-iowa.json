@@ -1,0 +1,25 @@
+{
+  "id": "hibiscus-rosa-sinensis-iowa",
+  "author": "Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2023,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/hibiscus-iowa-gardens",
+  "licence": null,
+  "rank": "species",
+  "about": "Hibiscus rosa-sinensis",
+  "on": [
+    "hibiscus-rosa-sinensis"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Outdoors in summer, full sun to part shade; indoors, bright and direct",
+    "water": "Frequent, outdoors in summer",
+    "winter": "Will not survive an Iowa winter outdoors; usually brought in during September, as temperatures drop into the 40s and 50s degrees F",
+    "feeding": "Frequent, outdoors in summer",
+    "flowering": "Long days and short nights required to keep it in flower through winter",
+    "wrong": "Check for insects, especially whitefly, before bringing indoors"
+  }
+}

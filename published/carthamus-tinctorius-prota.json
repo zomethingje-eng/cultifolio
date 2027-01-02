@@ -1,0 +1,25 @@
+{
+  "id": "carthamus-tinctorius-prota",
+  "author": "L.P.A. Oyen & B.E. Umali",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Carthamus+tinctorius+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Carthamus tinctorius",
+  "on": [
+    "carthamus-tinctorius"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "about 600 mm of rain, mostly before flowering; 800-1000 under dry, windy conditions",
+    "temperature": "17-20 degrees C best for growth, 24-32 for flowering; seedlings can tolerate -7",
+    "mix": "a wide range, pH 5-8; for large-scale growing, fairly deep, well-drained sandy loams",
+    "feeding": "mainly nitrogen; keep fertilizer off seedlings",
+    "sowing": "seed, 3-5 cm deep in moist soil, may be 10-15 cm where topsoil is dry and loose",
+    "wrong": "rust on young plants; leaf blight, where rain falls between late bud and near maturity",
+    "tips": "not two years running on the same land"
+  }
+}

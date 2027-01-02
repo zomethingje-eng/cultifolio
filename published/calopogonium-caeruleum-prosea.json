@@ -1,0 +1,26 @@
+{
+  "id": "calopogonium-caeruleum-prosea",
+  "author": "C.P. Chen & Y.K. Chee",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1850",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Calopogonium caeruleum",
+  "on": [
+    "calopogonium-caeruleum"
+  ],
+  "for": "growing as a cover crop or forage in the humid tropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "very tolerant of shade",
+    "water": "more drought-tolerant than tropical kudzu",
+    "temperature": "can grow to about 800 m in the elevated tropics",
+    "mix": "many textures, pH as low as 4.0; best on well-drained soils",
+    "sowing": "usually seed, as the wet season starts; only about 5% of stem cuttings may establish, older wood doing best",
+    "wrong": "smothers young oil palms and rubber unless weeded from their bases; can become dominant in grazed pastures",
+    "tips": "may take 20 months to cover the ground; as green manure, better left than ploughed in"
+  }
+}

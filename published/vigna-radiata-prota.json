@@ -1,0 +1,25 @@
+{
+  "id": "vigna-radiata-prota",
+  "author": "K.K. Mogotsi",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Vigna+radiata+(L.)+R.Wilczek",
+  "licence": null,
+  "rank": "species",
+  "about": "Vigna radiata",
+  "on": [
+    "vigna-radiata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "withstands drought well, by shortening flowering and ripening; susceptible to waterlogging",
+    "temperature": "optimum 28-30 degrees C, sensitive to frost; in the tropics, grown below 2000 m",
+    "mix": "prefers well-drained loams or sandy loams, pH (5-)5.5-7(-8)",
+    "feeding": "responds well to phosphorus",
+    "flowering": "in most types, delayed by days longer than 12-13 hours",
+    "sowing": "seed, up in 3-7 days, best around 25 degrees C; in Kenya, 4-5 cm deep, 15 cm apart, 45 between rows",
+    "wrong": "Cercospora leaf spot, powdery mildew; high humidity at ripening discolours or sprouts the seed"
+  }
+}

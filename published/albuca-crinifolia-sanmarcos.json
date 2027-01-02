@@ -1,0 +1,23 @@
+{
+  "id": "albuca-crinifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=4731",
+  "licence": null,
+  "rank": "species",
+  "about": "Albuca crinifolia",
+  "on": [
+    "albuca-crinifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-02",
+  "rows": {
+    "light": "Full to part sun",
+    "temperature": "hardy to 25 degrees F",
+    "mix": "well-draining",
+    "tips": "bulb at least two thirds above ground; rock garden, slope or container"
+  }
+}

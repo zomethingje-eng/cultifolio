@@ -1,0 +1,26 @@
+{
+  "id": "aeschynomene-americana-prosea",
+  "author": "H.G. Bishop",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1831",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Aeschynomene americana",
+  "on": [
+    "aeschynomene-americana"
+  ],
+  "for": "growing as a pasture plant in the tropics and subtropics, on land and not in pots",
+  "read": "2027-01-02",
+  "rows": {
+    "water": "prefers wet, poorly drained or waterlogged ground, normally with over 1000 mm of rain a year",
+    "temperature": "best in hot, moist tropics",
+    "mix": "sandy to clay soils",
+    "flowering": "in short days, starting 60-200 days after germination",
+    "sowing": "seed, up to 90% of it hard when fresh: removing the hull raises germination to about 30%",
+    "wrong": "in cool, showery weather at flowering, commercial seed crops may get a stem rot (botrytis)",
+    "tips": "grazed, keep 50-60 cm tall for leaf; as cut forage, cut above 50 cm before flowering, to encourage regrowth"
+  }
+}

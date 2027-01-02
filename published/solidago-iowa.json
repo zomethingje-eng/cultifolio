@@ -1,0 +1,30 @@
+{
+  "id": "solidago-iowa",
+  "author": "Eldon Everhart and Cynthia Haynes",
+  "source": "Iowa State University Extension",
+  "at": "Iowa State",
+  "year": 2022,
+  "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-goldenrods-late-season-bloom",
+  "licence": null,
+  "rank": "genus",
+  "about": "Solidago",
+  "on": [
+    "solidago-rigida",
+    "solidago-nemoralis",
+    "solidago-rugosa",
+    "solidago-sphacelata",
+    "solidago-flexicaulis",
+    "solidago-uliginosa"
+  ],
+  "for": "Iowa",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun for prairie species; S. flexicaulis prefers part shade",
+    "water": "Mostly adaptable to varying soil moisture once established; often drought tolerant",
+    "mix": "Well-drained for prairie species; S. uliginosa prefers moist marshes and wet meadows",
+    "sowing": "Divide in early spring as growth commences; most also from tip cuttings in spring, or basal cuttings in fall",
+    "wrong": "Some species reseed freely or spread strongly by rhizomes: best divided every two to three years",
+    "tips": "Most native species best in naturalistic areas"
+  }
+}
