@@ -1,0 +1,28 @@
+{
+  "id": "perilla-frutescens-prosea",
+  "author": "C.C. de Guzman & J.S. Siemonsma",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=586",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Perilla frutescens",
+  "on": [
+    "perilla-frutescens"
+  ],
+  "for": "growing in Asia, at higher elevations in the tropics, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "some chemotypes unfit for human use: perillaketone is toxic to animals, possibly humans, and myristicin hallucinogenic; hay containing perillaketone may poison cattle",
+    "light": "sunny or partially sunny",
+    "water": "adequate moisture, with warmth and long days, for abundant leafy growth",
+    "temperature": "optimum about 20 degrees C, higher easily tolerated; should not fall below 10",
+    "mix": "tolerates pH 5-7.5; thrives in sandy soil rich in organic matter",
+    "flowering": "needs short days, under about 14 hours",
+    "sowing": "seed, up in 5-15 days; viable for less than a year at room temperature",
+    "wrong": "naturalized in the United States and the Ukraine as a weed of waste places, pastures and roadsides"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "senna-siamea-prosea",
+  "author": "R.C. Gutteridge",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1997,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3043",
+  "licence": null,
+  "note": "Volume 11, Auxiliary plants.",
+  "rank": "species",
+  "about": "Senna siamea",
+  "on": [
+    "senna-siamea"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "leaves, flowers and pods contain toxins, highly toxic to non-ruminants like pigs and poultry; powder the wood sometimes produces may irritate the skin",
+    "light": "light needs high; sow in full light, as the slightest shade reduces germination",
+    "water": "optimum about 1000 mm a year; dry period no longer than 4-8 months",
+    "temperature": "susceptible to cold and frost; does not do well above 1300 m",
+    "mix": "best on deep, well-drained, fertile soil, pH 5.5-7.5; not tolerant of salinity",
+    "sowing": "seed must be scarified, boiling water normally being enough; transplant usually at 25-40 cm tall",
+    "wrong": "young seedlings susceptible to weeds; crown becomes straggling unless carefully pruned",
+    "tips": "needs weeding for the first 1 or 2 years"
+  }
+}

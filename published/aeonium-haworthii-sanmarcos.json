@@ -1,0 +1,23 @@
+{
+  "id": "aeonium-haworthii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3175",
+  "licence": null,
+  "rank": "species",
+  "about": "Aeonium haworthii",
+  "on": [
+    "aeonium-haworthii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "On the coast, full sun to light shade; in hot inland places, light to full shade",
+    "water": "tolerates little to no summer irrigation",
+    "temperature": "cold hardy to below 25 degrees F",
+    "mix": "well-drained"
+  }
+}

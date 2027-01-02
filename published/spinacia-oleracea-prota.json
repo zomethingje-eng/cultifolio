@@ -1,0 +1,25 @@
+{
+  "id": "spinacia-oleracea-prota",
+  "author": "H.A.M. van der Vossen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Spinacia+oleracea+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Spinacia oleracea",
+  "on": [
+    "spinacia-oleracea"
+  ],
+  "for": "growing in the highlands of tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "regular supply throughout the season",
+    "temperature": "15-20 degrees C optimal, slower above 27, but tolerant of 3; in East Africa, cannot be grown successfully below 1200 m",
+    "mix": "light, fertile, well-drained, rich in organic matter, pH 6-7.5",
+    "feeding": "for optimum yield and quality, high nitrogen and potassium",
+    "flowering": "Asian cultivars bolt readily at day lengths of 12-14 hours",
+    "sowing": "seed, preferably in rows 5-15 cm apart, 1-3 cm deep; up in 6-20 days",
+    "wrong": "downy mildew, the most important disease; blight, especially in warm and humid conditions"
+  }
+}

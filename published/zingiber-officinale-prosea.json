@@ -1,0 +1,26 @@
+{
+  "id": "zingiber-officinale-prosea",
+  "author": "H. Sutarno, E.A. Hadad & M. Brink",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=604",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Zingiber officinale",
+  "on": [
+    "zingiber-officinale"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "prefers warmth and sun; may benefit from shade in hot periods, especially when young",
+    "water": "optimum 2500-3000 mm a year, well distributed; very sensitive to waterlogging",
+    "temperature": "soil preferably 25 degrees C at planting, not above 30",
+    "mix": "preferably medium loam with adequate organic matter, pH 6.0-7.0",
+    "sowing": "rhizome pieces 3-6 cm long with at least one bud, normally 5-12 cm deep",
+    "wrong": "rhizome rots and bacterial wilt; recommended only once in 3-4 years on the same land",
+    "tips": "weed shallowly; mulch may be used to keep soil moist and cooler"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "nassella-tenuissima-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=730",
+  "licence": null,
+  "rank": "species",
+  "about": "Nassella tenuissima",
+  "on": [
+    "nassella-tenuissima"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "Best in full sun to partial shade",
+    "water": "soil to dry out between waterings",
+    "mix": "well-drained",
+    "wrong": "on the CDFA [California] noxious weed list (2007); Bay area and Southern California coastal gardeners: be wary near the urban-rural interface and riparian areas"
+  }
+}

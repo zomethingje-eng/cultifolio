@@ -1,0 +1,25 @@
+{
+  "id": "curcuma-longa-prota",
+  "author": "P.C.M. Jansen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Curcuma+longa+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Curcuma longa",
+  "on": [
+    "curcuma-longa"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "does well in partial shade",
+    "water": "1000-2000 mm of rain, or irrigation; weekly until sprouting is complete, then less often",
+    "temperature": "optimal 30-35 degrees C during sprouting, falling to 18-20 at bulking",
+    "mix": "well-drained, loose, fertile loam or clay loam, pH 5-7.5; stony and heavy soils unsuitable for rhizomes",
+    "sowing": "rhizomes from disease-free areas, stored 2-3 months; on ridges, 7.5 cm deep",
+    "wrong": "rhizome rot, and leaf spot, favoured by excess shade; cannot stand waterlogging or alkaline soils",
+    "tips": "mulch after planting; earthing up may be necessary about 8 weeks later"
+  }
+}

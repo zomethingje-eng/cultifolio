@@ -1,0 +1,23 @@
+{
+  "id": "brachychiton-acerifolius-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=271",
+  "licence": null,
+  "rank": "species",
+  "about": "Brachychiton acerifolius",
+  "on": [
+    "brachychiton-acerifolius"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "occasional to infrequent when in leaf; drought tolerant once established",
+    "temperature": "eventually hardy to around 25 degrees F for short spells; young trees a bit more tender",
+    "mix": "well-drained"
+  }
+}

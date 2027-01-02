@@ -24,7 +24,7 @@ export function guideHtml(g: PublishedGuide, on: On, open: boolean): string {
   const licence = g.licence ? `<a class="hit" href="${OPEN_LICENCES[g.licence]}" rel="license noopener">${esc(g.licence)}</a> · ` : '';
   return `<details class="gmore" data-guide="${esc(g.id)}"${open ? ' open' : ''}><summary><h3 class="glw"><b>${esc(g.source)}</b>${g.crop ? ` · ${esc(g.crop)}` : ''} · ${yearOf(g)}</h3><span class="glc">${about ? '<span class="glb">Written about the genus</span> ' : ''}${brief}${south ? ' <span class="glb">Southern hemisphere</span>' : ''}</span></summary>`
     + `<div class="pcard">${g.author ? `<p class="pwho">${esc(g.author)}</p>` : ''}${g.note ? `<p class="pwho">${esc(g.note)}</p>` : ''}${about ? `<p class="pmark">${about[0]}<i>${esc(g.about)}</i>${esc(about[1])}</p>` : ''}${listedAs(g) ? `<p class="pmark">Listed there as <i>${esc(g.about)}</i>.</p>` : ''}${g.covers ? `<p class="pcov">Covers: ${esc(g.covers)}</p>` : ''}<dl class="prows">${rows}</dl>${original}`
-    + `<p class="pfoot"><a class="hit" href="${esc(g.url)}" rel="noopener">Read it at ${esc(g.at)} ›</a></p><p class="pday">${licence}${esc(whereOf(g))} ${south ? 'Southern' : 'Northern'} hemisphere. Cut short from its own words. Read on ${day(g.read)}.</p></div></details>`;
+    + `<p class="pfoot"><a class="hit" href="${esc(g.url)}" rel="noopener">Read it at ${esc(g.at)} ›</a></p><p class="pday">${licence}${esc(whereOf(g))}${g.hemisphere ? ` ${south ? 'Southern' : 'Northern'} hemisphere.` : ''} Cut short from its own words. Read on ${day(g.read)}.</p></div></details>`;
 }
 
 /** The section under its heading; `guides` in order (`inOrder`). Empty where there is none. */

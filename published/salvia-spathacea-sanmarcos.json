@@ -1,0 +1,23 @@
+{
+  "id": "salvia-spathacea-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1459",
+  "licence": null,
+  "rank": "species",
+  "about": "Salvia spathacea",
+  "on": [
+    "salvia-spathacea"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun to partial shade",
+    "water": "little to occasional; tolerates more regular watering",
+    "temperature": "root hardy to at least 0 degrees F; evergreen to mid 20s",
+    "tips": "deadhead after flowering to keep low and tidy; replant unwanted rhizomes late fall or early winter"
+  }
+}

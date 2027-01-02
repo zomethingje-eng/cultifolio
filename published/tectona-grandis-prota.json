@@ -1,0 +1,27 @@
+{
+  "id": "tectona-grandis-prota",
+  "author": "D. Louppe",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Tectona+grandis+L.f.",
+  "licence": null,
+  "rank": "species",
+  "about": "Tectona grandis",
+  "on": [
+    "tectona-grandis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "the seeds are urticant and allergenic; fine dust from machining the wood may irritate the skin, or cause asthma and rhinitis if inhaled",
+    "light": "strong light demander; young plants do not tolerate long shading",
+    "water": "1000-2500 mm of rain a year, with at least two dry months; no prolonged waterlogging",
+    "temperature": "average minimum not below 18 degrees C; frost-sensitive, but tolerates very light freezing",
+    "mix": "deep, well-drained, high in minerals, for optimum growth",
+    "sowing": "seed, soaked two days and sun-dried one, repeated for 2-3 weeks; or stumps",
+    "wrong": "may be invasive; very sensitive to root rot, so avoid damaging roots when weeding",
+    "tips": "weed 3 times in the first year, 2 in the next"
+  }
+}

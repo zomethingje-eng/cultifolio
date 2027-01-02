@@ -1,0 +1,26 @@
+{
+  "id": "apium-graveolens-prota",
+  "author": "R.R. Schippers",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Apium+graveolens+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Apium graveolens",
+  "on": [
+    "apium-graveolens"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "contains potent photosensitizers, which may cause dermatitis in field workers; celeriac is a frequent cause of food allergy",
+    "water": "high needs; regular irrigation essential",
+    "temperature": "European types, 15-21 degrees C, in the tropics usually at higher elevations; Asiatic leaf celery bolts easily below 20",
+    "mix": "moist, pervious, fertile, if possible slightly saline; pH 6.0-6.8, well supplied with organic matter",
+    "feeding": "organic manure, worked in before planting",
+    "sowing": "seed, slow, kept well watered until clearly up; seedlings 30 cm apart, rows 40 cm",
+    "wrong": "late blight, serious under humid conditions; deep cultivation damages the roots",
+    "tips": "earthing up recommended once seedlings are well established; mulch helps retain moisture"
+  }
+}

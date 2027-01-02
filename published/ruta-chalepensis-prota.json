@@ -1,0 +1,26 @@
+{
+  "id": "ruta-chalepensis-prota",
+  "author": "E.N. Matu",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Ruta+chalepensis+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Ruta chalepensis",
+  "on": [
+    "ruta-chalepensis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "can produce dermatitis when touched, gloves for harvesting; potentially toxic and carcinogenic when consumed, in excess dangerous, can cause miscarriage, may even cause death",
+    "light": "open, sunny position preferred",
+    "temperature": "in Ethiopia, cultivated at 1500-2000 m",
+    "mix": "grows well in well-drained sandy or rocky limestone soils",
+    "flowering": "reported to flower rarely at lower elevations in the tropics",
+    "sowing": "mainly seed, up in (14-)45-60 days; also cuttings, layering or root division",
+    "wrong": "susceptible to stem and root fungi under humid conditions",
+    "tips": "responds well to pruning; in spring, can go back to the old wood for bushiness"
+  }
+}

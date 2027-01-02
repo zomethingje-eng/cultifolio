@@ -1,0 +1,26 @@
+{
+  "id": "elaeis-guineensis-prosea",
+  "author": "J.J. Hardon, N. Rajanaidu & H.A.M. van der Vossen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=830",
+  "licence": null,
+  "note": "Volume 14, Vegetable oils and fats.",
+  "rank": "species",
+  "about": "Elaeis guineensis",
+  "on": [
+    "elaeis-guineensis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "at least 1900 hours of sun a year for high production; shade seedlings the first 2-3 months",
+    "water": "1800-2000 mm a year, well distributed, for high production; fairly tolerant of short water stagnation",
+    "temperature": "optimum mean lows 22-24, highs 29-33 degrees C; growth severely reduced by mean lows below 18",
+    "mix": "well drained, over 1.5 m deep; tolerates pH 4.2-5.5",
+    "feeding": "regular complete fertilizer, first three years after planting",
+    "sowing": "seed, dormant until kept 60-80 days at 39-40 degrees C, then cooled and rehydrated",
+    "wrong": "in South-East Asia, basal stem rot"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "corymbia-citriodora-prosea",
+  "author": "J.C. Doran",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=658",
+  "licence": null,
+  "note": "Volume 19, Essential-oil plants.",
+  "rank": "species",
+  "about": "Corymbia citriodora",
+  "on": [
+    "corymbia-citriodora"
+  ],
+  "for": "growing in tropical South-East Asia, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "light demand is high",
+    "water": "not very tolerant of waterlogging",
+    "temperature": "estimated needs: annual mean 17-28 degrees C, absolute minimum above -3",
+    "mix": "for seed in containers, a sterilized, freely draining mix of loam and sand",
+    "sowing": "seed, no pretreatment, moist and warm, in light; cuttings very difficult",
+    "wrong": "young trees compete so poorly with weeds that a planting may fail; very susceptible to termites",
+    "tips": "plant out at about 25 cm tall, 10-12 weeks from sowing, in the tropics as the rains begin"
+  }
+}

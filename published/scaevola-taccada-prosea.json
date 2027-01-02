@@ -1,0 +1,23 @@
+{
+  "id": "scaevola-taccada-prosea",
+  "author": "Trimurti Hesti Wardini",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1296",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Scaevola taccada",
+  "on": [
+    "scaevola-taccada"
+  ],
+  "for": "growing in tropical South-East Asia, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "cuttings once a day",
+    "mix": "for cuttings, a light, well-drained potting mix or sandy soil; for seed, a well-drained potting mix",
+    "sowing": "cleaned stones, preferably soaked 24 hours, may take up to 3, even 9, months; cuttings up to 50 cm long, rooting in 2-3 months",
+    "wrong": "in Florida, ringspot disease, from a strain of cucumber mosaic virus"
+  }
+}

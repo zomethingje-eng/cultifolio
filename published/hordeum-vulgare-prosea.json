@@ -1,0 +1,25 @@
+{
+  "id": "hordeum-vulgare-prosea",
+  "author": "S. Ceccarelli & S. Grando",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3291",
+  "licence": null,
+  "note": "Volume 10, Cereals.",
+  "rank": "species",
+  "about": "Hordeum vulgare",
+  "on": [
+    "hordeum-vulgare"
+  ],
+  "for": "growing in temperate lands and, to a limited extent, South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "very drought tolerant, but very sensitive to waterlogging",
+    "temperature": "best in cool, moderately dry seasons; withstands heat in dry climates, not in humid ones",
+    "mix": "does not tolerate acid soil; more salt tolerant than other cereals",
+    "sowing": "seed, preferably first treated against disease, see the source; normally 2-6 cm deep, in rows 15-35 cm apart",
+    "wrong": "mildew, rusts, smuts and viruses; in favourable conditions, high nitrogen increases lodging",
+    "tips": "in temperate countries, can be a winter or a spring crop; weeding essential"
+  }
+}

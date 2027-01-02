@@ -1,0 +1,27 @@
+{
+  "id": "fagopyrum-esculentum-prosea",
+  "author": "G.J.H. Grubben & J.S. Siemonsma",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1996,
+  "url": "https://prosea.prota4u.org/view.aspx?id=3290",
+  "licence": null,
+  "note": "Volume 10, Cereals.",
+  "rank": "species",
+  "about": "Fagopyrum esculentum",
+  "on": [
+    "fagopyrum-esculentum"
+  ],
+  "for": "growing in temperate and subtropical lands, and at higher elevations in the tropics, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "as silage not mixed with other fodder, may cause a cattle disease called fagopyrism",
+    "water": "rather sensitive to drought; much rain stimulates leafy growth but inhibits seed setting",
+    "temperature": "optimum 15-25 degrees C; very sensitive to frost",
+    "mix": "for grain, best on nitrogen-poor, light sandy soil, pH 4.5-7.0",
+    "flowering": "flowers form 20 days after emergence and open a week later, until the plant dies",
+    "sowing": "seed, drilled 2-4 cm deep, fine soil above 10 degrees C; up in about 7 days",
+    "wrong": "strong winds cause lodging; birds at maturity are the worst problem",
+    "tips": "competes well with most weeds, though some fast-growing ones are a problem"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "syzygium-australe-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1527",
+  "licence": null,
+  "rank": "species",
+  "about": "Syzygium australe",
+  "on": [
+    "syzygium-australe"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Sun or part shade",
+    "water": "occasional to moderate",
+    "temperature": "undamaged to around 25 degrees F; stem hardy to about 20 for short spells",
+    "wrong": "a psyllid can pit and distort leaves; shearing hedges, trimmings left as mulch, can manage it"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "cananga-odorata-prosea",
+  "author": "Umi Kalsom Yusuf & V.O. Sinohin",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=654",
+  "licence": null,
+  "note": "Volume 19, Essential-oil plants.",
+  "rank": "species",
+  "about": "Cananga odorata",
+  "on": [
+    "cananga-odorata"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "thrives on 1500-2000 mm of rain a year; tolerates prolonged waterlogging, not permanent marsh",
+    "temperature": "humid lowland tropics, annual average 21-27 degrees C",
+    "mix": "light, well-drained, deep soil, pH 4.5-8; avoid saline and alkaline soils",
+    "flowering": "cultivated saplings at 1.5-2 years at sea level; may start only after 7 at 500 m",
+    "sowing": "seed, 5 cm deep, germinating erratically when fresh; transplant with great care for the long taproot",
+    "tips": "at least 6 m apart; for ylang-ylang production, topping at about 3 m, after 2-3 years, promotes low, drooping branches"
+  }
+}

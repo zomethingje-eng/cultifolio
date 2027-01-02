@@ -1,0 +1,26 @@
+{
+  "id": "curcuma-longa-prosea",
+  "author": "K.R. Dahal & S. Idris",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=72",
+  "licence": null,
+  "note": "Volume 13, Spices.",
+  "rank": "species",
+  "about": "Curcuma longa",
+  "on": [
+    "curcuma-longa"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "does well in partial shade; can be grown under fruit trees",
+    "water": "soak at planting, water weekly until sprouted, then less often; cannot stand waterlogging",
+    "temperature": "optimum 30-35 degrees C while sprouting, falling to 18-20 as the rhizomes bulk up",
+    "mix": "preferably well-drained, loose, fertile loam or clay loam, pH 5-7.5; not alkaline, stony or heavy",
+    "sowing": "whole or cut rhizomes, 7.5 cm deep on ridges, after 2-3 months' storage",
+    "wrong": "rhizome rot; leaf spot, which excess shade favours",
+    "tips": "mulch after planting; earthing-up may be necessary at about 8 weeks"
+  }
+}

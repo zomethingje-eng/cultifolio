@@ -1,0 +1,25 @@
+{
+  "id": "eucalyptus-robusta-prota",
+  "author": "R.B. Jiofack Tafokou",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Eucalyptus+robusta+Sm.",
+  "licence": null,
+  "rank": "species",
+  "about": "Eucalyptus robusta",
+  "on": [
+    "eucalyptus-robusta"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "water": "yearly rainfall of 700-1800 mm, with 1-4 dry months; tolerates prolonged flooding, but not stagnant water",
+    "temperature": "grown up to 1600 m, at yearly averages of 16-28 degrees C",
+    "mix": "tolerates slightly saline soils; in Ethiopia, planted in deep soil",
+    "sowing": "seed, no treatment required, up in 7-10 days; can be planted out at (2-)4-6 months",
+    "wrong": "banned from Kenya, for its susceptibility to the eucalyptus snout beetle (written in 2008); repeated defoliation stunts growth, and trees may die",
+    "tips": "weeding important during initial growth; coppices well"
+  }
+}

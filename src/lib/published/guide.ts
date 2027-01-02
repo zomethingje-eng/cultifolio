@@ -62,8 +62,8 @@ export interface PublishedGuide {
   /** Where its advice was written for, as its page or its site says; or, where neither says, where the source itself is. One of the two. */
   for?: string;
   from?: string;
-  /** Whose seasons its rows are in. */
-  hemisphere: 'north' | 'south';
+  /** Whose seasons its rows are in; none on a handbook of lands on both sides of the equator (reply 164), whose rows name the place of a month they give. */
+  hemisphere?: 'north' | 'south';
   /** The day the page was read, YYYY-MM-DD. */
   read: string;
   /** The row that stands straight after "Poisonous": the source's own warning against growing or buying the plant (reply 161), or that it is invasive in a region it names (reply 162). */
@@ -75,6 +75,8 @@ export interface PublishedGuide {
   oldProducts?: boolean;
 }
 
+/** The handbooks that cover lands on both sides of the equator: their cards name no hemisphere. */
+const BOTH_SIDES = new Set(['PROSEA Handbook', 'PROTA Handbook']);
 const FIELDS = new Set(['id', 'author', 'source', 'at', 'year', 'url', 'licence', 'note', 'covers', 'crop', 'rank', 'about', 'on', 'unnamed', 'for', 'from', 'hemisphere', 'read', 'first', 'rows', 'original', 'oldProducts']);
 /** A row is a few words, and a card never enough of them to stand in for its page. A page that is not openly licensed gives seven rows at most,
  * about eighty words and two phrases to a row, "Poisonous" left out of all three (reply 159). */
@@ -100,7 +102,8 @@ export function faults(id: string, x: unknown): string[] {
   if (!Array.isArray(g.on) || (!g.on.length && g.rank !== 'genus') || g.on.some((s) => !/^[a-z0-9-]+$/.test(s))) bad('on names no page');
   if (g.unnamed && (g.rank !== 'genus' || g.unnamed.some((s) => !g.on.includes(s)))) bad('unnamed is of pages a guide to a genus stands on');
   if (!g.for?.trim() === !g.from?.trim()) bad('it says where it was written for, or where its source is: one of the two');
-  if (g.hemisphere !== 'north' && g.hemisphere !== 'south') bad('hemisphere is north or south');
+  if (BOTH_SIDES.has(g.source)) { if (g.hemisphere !== undefined) bad('its handbook covers both sides of the equator, so it names no hemisphere'); }
+  else if (g.hemisphere !== 'north' && g.hemisphere !== 'south') bad('hemisphere is north or south');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(g.read ?? '') || Number.isNaN(Date.parse(g.read))) bad('read is not a day');
   const rows = Object.entries(g.rows ?? {});
   if (!rows.length) bad('no row');

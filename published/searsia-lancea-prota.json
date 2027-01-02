@@ -1,0 +1,24 @@
+{
+  "id": "searsia-lancea-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2009,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Searsia+lancea+(L.f.)+F.A.Barkley",
+  "licence": null,
+  "rank": "species",
+  "about": "Searsia lancea",
+  "on": [
+    "searsia-lancea"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in containers",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "drought tolerant once established",
+    "temperature": "frost tolerant once established",
+    "mix": "seems to prefer soils rich in lime",
+    "sowing": "easy from seed, cuttings, truncheons or air layering; seed in trays, seedlings can go into containers at 2 leaves",
+    "wrong": "in the central highlands of Namibia, a disease deforming leaves on young branches; in South Africa, leaf spots",
+    "tips": "roots not aggressive; gives shade throughout the year"
+  }
+}

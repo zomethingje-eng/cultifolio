@@ -1,0 +1,24 @@
+{
+  "id": "phytolacca-americana-prota",
+  "author": "G. Aweke",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Phytolacca+americana+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Phytolacca americana",
+  "on": [
+    "phytolacca-americana"
+  ],
+  "for": "growing in tropical Africa, on land unless a row says in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "all parts, the roots especially, are poisonous fresh and in quantity, and death may result; lethal poisoning of horses by the roots reported",
+    "water": "regular watering important until established; tolerates short periods of drought",
+    "mix": "humus-rich, acidic soil preferred, well-drained to moist",
+    "sowing": "seed, in pots of humus-rich soil, regularly watered; or non-woody stem cuttings, rooted in 6-8 weeks",
+    "wrong": "an alternative host to a number of viral diseases; in Italy, wilt and die-back on ornamental plants",
+    "tips": "weeding important until established; cuttings usually set 1-3 m x 2-3 m apart"
+  }
+}

@@ -117,6 +117,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 467,
+    date: '2027-01-02',
+    reader: 'Another 76 published guides, many on garden plants of dry climates and on crops and trees of the tropics.',
+    lines: [
+      'The new guides are 30 from San Marcos Growers, 23 from PROSEA, the handbook of South-East Asia, and 23 from PROTA, the handbook of tropical Africa.',
+      'Guides from the two handbooks no longer say "Northern hemisphere". Both cover lands on both sides of the equator.',
+      'The guide to thyme has its source\'s warning about thyme oil, which it had lost.'
+    ],
+    figures: 'No figure changed.'
+  },
+  {
     n: 466,
     date: '2027-01-02',
     reader: 'Another 83 published guides, many on trees, crops and garden plants of warm climates, and another on Welwitschia.',

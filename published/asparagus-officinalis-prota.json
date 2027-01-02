@@ -1,0 +1,25 @@
+{
+  "id": "asparagus-officinalis-prota",
+  "author": "M.A. Nichols",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Asparagus+officinalis+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Asparagus officinalis",
+  "on": [
+    "asparagus-officinalis"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "not normally important, the crop being deep-rooted, except in arid areas",
+    "temperature": "25-30 degrees C optimal for growth; no frost in the growing season",
+    "mix": "deep, well-drained sandy loam or volcanic soil preferable; pH 5.8-6.5 optimal",
+    "feeding": "adequate, particularly nitrogen, phosphate, magnesium and potassium",
+    "sowing": "seed, slow; in the tropics, transplanted after about 8 months, into furrows 15-20 cm deep",
+    "wrong": "fusarium, in all climates; in the humid tropics, stem and foliage diseases",
+    "tips": "white or green asparagus, normally 0.3 m apart; not again on that field for tens of years"
+  }
+}

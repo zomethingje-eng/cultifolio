@@ -1,0 +1,25 @@
+{
+  "id": "allium-fistulosum-prota",
+  "author": "L.P.A. Oyen & C.-M. Messiaen",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Allium+fistulosum+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Allium fistulosum",
+  "on": [
+    "allium-fistulosum"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "plenty, daily in the dry season; established plants tolerate moisture stress",
+    "temperature": "very tolerant of cold weather, and tolerant of hot humid conditions",
+    "mix": "well-drained loam, rich in organic matter; growth generally poor in acid soils",
+    "flowering": "generally induced below 13 degrees C",
+    "sowing": "mainly basal tillers in the tropics, can be planted all year round; mainly seed in temperate areas",
+    "wrong": "waterlogging quickly kills active roots; purple blotch and downy mildew may be severe",
+    "tips": "for leaves, about 20 cm x 25 cm apart; for blanched stems, earth up gradually"
+  }
+}

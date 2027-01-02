@@ -1,0 +1,27 @@
+{
+  "id": "portulaca-oleracea-prota",
+  "author": "A.E. El Jack",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Portulaca+oleracea+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Portulaca oleracea",
+  "on": [
+    "portulaca-oleracea"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "if used in large quantities, oxalate and nitrate poisoning may occur; may contain oxalates in quantities toxic to livestock",
+    "water": "ample; regularly, every 3-4 days in dry warm weather",
+    "temperature": "15-40 degrees C, usually as a summer crop; frost not tolerated",
+    "mix": "a wide range, sand or sandy loam preferred, the topsoil of good fertility; salt tolerant",
+    "feeding": "organic manure recommended when preparing the land",
+    "sowing": "seed, sprinkled on light soil and covered lightly with compost; fresh seed needs light",
+    "wrong": "a weed of warm areas, throughout tropical Africa, often listed among the world's worst; important host of root-knot nematodes",
+    "tips": "as a weed, mulch will usually smother it"
+  }
+}

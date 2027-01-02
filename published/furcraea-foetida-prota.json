@@ -1,0 +1,27 @@
+{
+  "id": "furcraea-foetida-prota",
+  "author": "G. Vaughan",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2011,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Furcraea+foetida+(L.)+Haw.",
+  "licence": null,
+  "rank": "species",
+  "about": "Furcraea foetida",
+  "on": [
+    "furcraea-foetida"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "the leaf sap contains an irritant, so gloves should be worn when working with the plant; toxic to fish, guinea pigs and rabbits",
+    "light": "full sun or partial shade",
+    "water": "semi-humid conditions needed for optimum growth; resistant to short droughts",
+    "temperature": "high for optimum growth; resistant down to -4 degrees C, or even -7",
+    "mix": "grows well in any well-drained soil",
+    "sowing": "bulbils, may be raised in nurseries",
+    "wrong": "has become an invasive weed in some areas, for instance Réunion and Mauritius; dies after flowering, mostly at 7-10 years",
+    "tips": "weed in the first months, little care after; to prevent spreading, cut the inflorescence before bulbils form"
+  }
+}

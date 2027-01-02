@@ -1,0 +1,26 @@
+{
+  "id": "asparagus-officinalis-prosea",
+  "author": "M.A. Nichols",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1993,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2142",
+  "licence": null,
+  "note": "Volume 8, Vegetables.",
+  "rank": "species",
+  "about": "Asparagus officinalis",
+  "on": [
+    "asparagus-officinalis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "deep-rooted, so irrigation is not normally considered important except in arid areas",
+    "temperature": "optimum 25-30 degrees C for growth; no frost during the growing season",
+    "mix": "preferably deep, well-drained sandy loam or volcanic soil; pH 5.8-6.5 appears optimum",
+    "feeding": "adequate nutrients, particularly nitrogen and potassium",
+    "sowing": "primarily seed, normally slow, best at 25-30 degrees C",
+    "wrong": "foliage diseases in the humid tropics; Fusarium in all climates, apparently from stress by excessive harvesting",
+    "tips": "normally 1.5 x 0.3 m apart; good weed control essential"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "momordica-charantia-prota",
+  "author": "G.N. Njoroge & M.N. van Luijk",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Momordica+charantia+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Momordica charantia",
+  "on": [
+    "momordica-charantia"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "mature fruits of the wild plant are said to be poisonous, to people and animals; seeds and fruit wall reportedly may cause vomiting, diarrhoea",
+    "water": "irrigate when needed to keep the soil moist; generally on raised beds, against waterlogging",
+    "temperature": "prefers 25 degrees C and above; over 37, fruit set often a problem",
+    "mix": "deep, well-drained sandy or silt loam, high in organic matter",
+    "feeding": "compost, usually in each planting hole before sowing",
+    "sowing": "seed, up in 5-7 days; fresh seed often dormant, which can last some months",
+    "wrong": "if too wet, wilts and fruit cracking can become major problems; fruit flies",
+    "tips": "often on poles or trellises, fruit kept off the soil"
+  }
+}

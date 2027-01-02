@@ -1,0 +1,25 @@
+{
+  "id": "ensete-ventricosum-prota",
+  "author": "A. Tsegaye & E. Westphal",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2002,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Ensete+ventricosum+(Welw.)+Cheesman",
+  "licence": null,
+  "rank": "species",
+  "about": "Ensete ventricosum",
+  "on": [
+    "ensete-ventricosum"
+  ],
+  "for": "growing in the highlands of Ethiopia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "1100-1500 mm of rain a year optimal; established plants can tolerate periods of drought",
+    "temperature": "16-20 degrees C optimal, best at 1800-2450 m; established plants can tolerate periods of frost",
+    "mix": "most fertile, well-drained soils; ideally pH 5.6-7.3",
+    "feeding": "animal manure, household refuse, less as plants age",
+    "sowing": "usually suckers from a split corm, apical bud removed; or seed, scarified and pre-soaked or warmed",
+    "wrong": "bacterial wilt, very destructive at all stages; mole rats, porcupines, wild pigs",
+    "tips": "suckers can go straight to their final place, 1-1.5 m apart in rows"
+  }
+}

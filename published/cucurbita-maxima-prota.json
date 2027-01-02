@@ -1,0 +1,25 @@
+{
+  "id": "cucurbita-maxima-prota",
+  "author": "F. Chigumira Ngwerume & G.J.H. Grubben",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Cucurbita+maxima+Duchesne",
+  "licence": null,
+  "rank": "species",
+  "about": "Cucurbita maxima",
+  "on": [
+    "cucurbita-maxima"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "tolerates some shading",
+    "water": "irrigate in dry conditions, for instance 50 mm weekly; rather drought tolerant, sensitive to waterlogging",
+    "temperature": "daily averages of 18-27 degrees C optimal, up to 2000 m; sensitive to frost",
+    "mix": "almost any well-drained soil, neutral or slightly acid, pH 5.5-6.8; best rich in organic matter",
+    "feeding": "responds well to farm manure and liquid manure",
+    "sowing": "seed, 2-4 to a hill, up in 5-7 days; commonly 2 m x 2 m apart",
+    "wrong": "excessive humidity in the rainy season stimulates leaf decay, wilting, fruit rot; downy mildew"
+  }
+}

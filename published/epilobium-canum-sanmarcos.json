@@ -1,0 +1,22 @@
+{
+  "id": "epilobium-canum-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=550",
+  "licence": null,
+  "rank": "species",
+  "about": "Epilobium canum",
+  "on": [
+    "epilobium-canum"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Best in full sun",
+    "water": "drought tolerant; can tolerate some summer irrigation where soil drains well, otherwise keep dry",
+    "temperature": "cold hardy to below 5 to 10 degrees [F]"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "tagetes-lemmonii-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1530",
+  "licence": null,
+  "rank": "species",
+  "about": "Tagetes lemmonii",
+  "on": [
+    "tagetes-lemmonii"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "Use care when pruning: some have reported a slight dermatitis",
+    "light": "Sun or part shade",
+    "water": "drought tolerant on the coast, best with a little added; too much produces leggy plants that don't bloom well",
+    "temperature": "tender to a hard frost but rebounds quickly; hardy to at least 18 degrees F",
+    "mix": "well-drained"
+  }
+}

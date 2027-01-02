@@ -1,0 +1,27 @@
+{
+  "id": "areca-catechu-prosea",
+  "author": "S. Brotonegoro, M. Wessel & M. Brink",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2000,
+  "url": "https://prosea.prota4u.org/view.aspx?id=90",
+  "licence": null,
+  "note": "Volume 16, Stimulants.",
+  "rank": "species",
+  "about": "Areca catechu",
+  "on": [
+    "areca-catechu"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "chewing the nut in betel quid is associated with oral cancer; excessive chewing may bring general deterioration of health",
+    "light": "shade nursery seedlings, as direct sun damages their sprouts",
+    "water": "needs 1500-5000 mm of rain a year, well distributed; irrigation in dry spells",
+    "temperature": "humid tropical lowland; above 900 m, germination and fruit quality suffer",
+    "mix": "wide range; thrives on fertile, well-drained, deep clay loam",
+    "sowing": "whole fruits, sown directly or after a few days' drying in semi-shade",
+    "wrong": "in India, yellow leaf disease and foot rot; fruit rot where rainfall is high",
+    "tips": "plant out at 12-24 months, with five or more leaves, protected from wind and sun-scorch"
+  }
+}

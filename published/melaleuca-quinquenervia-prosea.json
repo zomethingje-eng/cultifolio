@@ -1,0 +1,26 @@
+{
+  "id": "melaleuca-quinquenervia-prosea",
+  "author": "J.C. Doran & J.W. Turnbull",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1999,
+  "url": "https://prosea.prota4u.org/view.aspx?id=667",
+  "licence": null,
+  "note": "Volume 19, Essential-oil plants.",
+  "rank": "species",
+  "about": "Melaleuca quinquenervia",
+  "on": [
+    "melaleuca-quinquenervia"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "exudates from its flowers reported, in Florida, to cause respiratory irritation in sensitive persons",
+    "water": "can establish and grow moderately fast where flooded for months, in the humid and subhumid tropics",
+    "flowering": "from as early as 3 years after sowing",
+    "sowing": "very small seed, no pretreatment; the mix must not dry out, and watering from below may be used",
+    "wrong": "regarded as a noxious weed in Florida, crowding out native vegetation; introduce with caution, for its potential to become a weed",
+    "tips": "early weed control improves growth; plantation spacing of 2-3 m x 2 m suits most purposes"
+  }
+}

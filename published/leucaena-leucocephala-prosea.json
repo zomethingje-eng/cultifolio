@@ -1,0 +1,27 @@
+{
+  "id": "leucaena-leucocephala-prosea",
+  "author": "R.J. Jones, J.L. Brewbaker & C.T. Sorensson",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1894",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Leucaena leucocephala",
+  "on": [
+    "leucaena-leucocephala"
+  ],
+  "for": "growing in tropical South-East Asia, on land unless a row says in a pot",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "contains toxic mimosine, most in growing tips, young leaves, young pods and seeds; not safe for non-ruminant animals above 5% of their dry ration",
+    "light": "able to tolerate shade; nursery seedlings preferably a month in full sun before transplanting",
+    "water": "generally needs 650-1500 mm of rain a year; seedling rots strike mainly when waterlogged",
+    "mix": "well-drained, deep, pH above 5.5; best on coralline and other calcareous soils",
+    "feeding": "inoculation important for early growth",
+    "sowing": "seed, usually 3 minutes in water at 80 degrees C, then cooled; no deeper than 2 cm",
+    "wrong": "psyllids, devastating in many areas where grown for fodder; establishes fairly slowly, particularly among weeds",
+    "tips": "transplant at 3-5 months, from long, narrow containers"
+  }
+}

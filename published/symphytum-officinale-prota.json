@@ -1,0 +1,24 @@
+{
+  "id": "symphytum-officinale-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Symphytum+officinale+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Symphytum officinale",
+  "on": [
+    "symphytum-officinale"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "all parts contain pyrrolizidine alkaloids, many of them toxic; eating the leaves, or feeding them to livestock, should be discouraged",
+    "light": "preferably open places or partial shade",
+    "mix": "deep, rich soil; tolerates most except the most sandy and dry, grows well on heavy clay",
+    "sowing": "seed or division",
+    "wrong": "comfrey rust, the biggest problem; can be reduced by removing infested leaves",
+    "tips": "optimal planting distance 70 cm x 70 cm"
+  }
+}

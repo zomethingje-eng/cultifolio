@@ -1,0 +1,25 @@
+{
+  "id": "hordeum-vulgare-prota",
+  "author": "S. Ceccarelli & S. Grando",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Hordeum+vulgare+L.",
+  "licence": null,
+  "rank": "species",
+  "about": "Hordeum vulgare",
+  "on": [
+    "hordeum-vulgare"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "200 to more than 1000 mm of rain a year; very sensitive to waterlogging",
+    "temperature": "best in temperate climates, ill adapted to hot, humid ones; in Ethiopia, mainly at 2000-3000 m",
+    "mix": "well-drained fertile loam or light clay, pH 6.0-8.5 generally acceptable; acid soils not tolerated",
+    "feeding": "under dry conditions, high nitrogen can reduce yields",
+    "flowering": "winter types need a period at 3-12 degrees C first",
+    "sowing": "seed, sown direct, 2-6 cm deep; with drills, rows 15-35 cm apart",
+    "wrong": "in Ethiopia, scald, blotches and rusts; lodging, a common problem there"
+  }
+}

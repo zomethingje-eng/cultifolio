@@ -1,0 +1,26 @@
+{
+  "id": "anacardium-occidentale-prosea",
+  "author": "C.L.M. van Eijnatten",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1468",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Anacardium occidentale",
+  "on": [
+    "anacardium-occidentale"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the nutshell's oil contains cardol, to which some persons are allergic; it should not contaminate the kernels during processing",
+    "water": "can adapt to very dry conditions while its roots reach soil moisture; fruits well if not too rainy at flowering, dry as nuts mature",
+    "temperature": "requires high temperatures; frost is deleterious",
+    "mix": "friable for germination and early growth; in drier areas, deep and well drained",
+    "sowing": "mature nuts, three together 5 cm deep, the best seedling kept; layering for clones",
+    "wrong": "in hot, humid conditions, anthracnose on young shoots and flowers; storms may tear off lower limbs",
+    "tips": "commonly 12-15 m apart; weed until the trees shade out most weeds"
+  }
+}

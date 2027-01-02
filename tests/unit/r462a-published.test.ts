@@ -68,6 +68,17 @@ describe('the cards', () => {
     expect(fl).toContain('Listed there as <i>Aloe horrida</i>.');
     expect(publishedHtml([g()], on)).not.toContain('Listed there as');
   });
+  it('2k. a card from a handbook of lands on both sides of the equator names no hemisphere, and a month in it names its place; every other card names one (round 467)', () => {
+    // On f5ca72ed every one of their cards ended "Northern hemisphere.", with months for southern Africa above it.
+    const { hemisphere: _h, ...none } = g({ source: 'PROTA Handbook' });
+    expect(faults('a', none)).toEqual([]);
+    expect(faults('a', { ...none, hemisphere: 'north' }).join()).toMatch(/both sides of the equator/);
+    expect(faults('a', { ...none, source: 'A Garden' }).join()).toMatch(/hemisphere is north or south/);
+    expect(publishedHtml([none], { genus: 'Aloe', slug: 'aloe-ferox' })).toContain('A source in Leeds, England. Cut short from its own words.');
+    const two = files.map((f) => JSON.parse(readFileSync(`published/${f}`, 'utf8')) as PublishedGuide).filter((c) => /^PRO(?:SEA|TA) Handbook$/.test(c.source));
+    expect(two.length).toBeGreaterThan(100);
+    for (const c of two) for (const v of Object.values(c.rows)) if (/\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/.test(v)) expect(v, c.id).toMatch(/\bin (?:the (?:northern|southern) hemisphere|(?:[a-z]+ )?[A-Z])/);
+  });
   it('2e. a page with no open licence gives seven rows at most, about eighty words, two phrases to a row; its warning stands first and outside all three (round 463)', () => {
     const rows = { light: 'a', water: 'b', winter: 'c', temperature: 'd', mix: 'e', feeding: 'f', wrong: 'g' }, eight = { ...rows, tips: 'h' };
     expect(faults('a', g({ rows }))).toEqual([]);

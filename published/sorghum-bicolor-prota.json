@@ -1,0 +1,25 @@
+{
+  "id": "sorghum-bicolor-prota",
+  "author": "T.V. Balole & G.M. Legwaila",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2006,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Sorghum+bicolor+(L.)+Moench",
+  "licence": null,
+  "rank": "species",
+  "about": "Sorghum bicolor",
+  "on": [
+    "sorghum-bicolor"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "most sorghum can yield hydrocyanic acid, highly toxic, which can kill grazing animals; particularly young leaves, tillers and plants suffering from drought",
+    "water": "500-800 mm of rain, evenly distributed, normally adequate for cultivars maturing in 3-4 months; tolerates waterlogging",
+    "temperature": "25-31 degrees C optimal, susceptible to frost; nights below 12-15 during flowering can cause sterility",
+    "mix": "best on loams and sandy loams; tolerates pH 5.0-8.5, adapted to poor soils",
+    "sowing": "seed, commonly 2.5-5 cm deep; in favourable conditions, 15-25 cm apart in rows 45-75 cm apart",
+    "wrong": "Striga, a parasitic weed, a major constraint, particularly in Africa; crosses with wild sorghum there, a very persistent weed",
+    "tips": "weed early, during the seedling stage"
+  }
+}

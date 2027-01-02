@@ -1,0 +1,23 @@
+{
+  "id": "hoya-carnosa-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3633",
+  "licence": null,
+  "rank": "species",
+  "about": "Hoya carnosa",
+  "on": [
+    "hoya-carnosa"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Cool coastal full sun to part sun, or bright light shade",
+    "water": "regular, but dislikes overly wet conditions",
+    "temperature": "hardy to 23 degrees F; recovers well if top growth is damaged",
+    "wrong": "watch for mealy bugs, especially indoors; golden aphids outdoors"
+  }
+}

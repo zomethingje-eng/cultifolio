@@ -1,0 +1,23 @@
+{
+  "id": "pachypodium-lamerei-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1160",
+  "licence": null,
+  "rank": "species",
+  "about": "Pachypodium lamerei",
+  "on": [
+    "pachypodium-lamerei"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "Full sun",
+    "water": "regularly when in leaf, spring through summer",
+    "mix": "well-drained",
+    "tips": "can be an indoor plant in cooler climates, though it rarely flowers indoors; loses its leaves in winter in subtropical to mild temperate climates"
+  }
+}

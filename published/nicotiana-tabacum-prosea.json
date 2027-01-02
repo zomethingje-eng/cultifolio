@@ -1,0 +1,26 @@
+{
+  "id": "nicotiana-tabacum-prosea",
+  "author": "I. Hartana & H. Vermeulen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2000,
+  "url": "https://prosea.prota4u.org/view.aspx?id=612",
+  "licence": null,
+  "note": "Volume 16, Stimulants.",
+  "rank": "species",
+  "about": "Nicotiana tabacum",
+  "on": [
+    "nicotiana-tabacum"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "seedlings raised in shade, removed gradually over the 7-10 days before transplanting",
+    "water": "300-400 mm, evenly distributed over the growing season; very sensitive to waterlogging",
+    "temperature": "optimum mean 21-27 degrees C; needs 90-110 frost-free days after transplanting",
+    "mix": "light to medium loam that holds water well but drains, pH 5.0-6.0",
+    "sowing": "seed, most cultivars needing light to germinate; transplant at 35-45 days, 15-20 cm tall",
+    "wrong": "bacterial wilt and nematodes, for which crop rotation is essential",
+    "tips": "in the field, 45-55 cm apart, in rows 75-110 cm apart"
+  }
+}

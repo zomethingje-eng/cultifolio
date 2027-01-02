@@ -1,0 +1,27 @@
+{
+  "id": "senna-alata-prota",
+  "author": "C.H. Bosch",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2007,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Senna+alata+(L.)+Roxb.",
+  "licence": null,
+  "rank": "species",
+  "about": "Senna alata",
+  "on": [
+    "senna-alata"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "poison": "reported to be poisonous, especially for goats; not eaten by livestock",
+    "water": "reported to tolerate a yearly rainfall of 600-4300 mm",
+    "temperature": "reported to tolerate yearly averages of 15-30 degrees C; very tender to frost",
+    "mix": "heavy or sandy, acid to slightly alkaline, well-drained",
+    "flowering": "throughout the year; nicest in the year after pruning",
+    "sowing": "seed, better soaked overnight, or cuttings",
+    "wrong": "naturalized in most countries of tropical Africa, and often considered a weed; can become a weed in pastures",
+    "tips": "as an ornamental, best cut back hard after flowering"
+  }
+}

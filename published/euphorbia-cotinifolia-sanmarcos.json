@@ -1,0 +1,24 @@
+{
+  "id": "euphorbia-cotinifolia-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=616",
+  "licence": null,
+  "rank": "species",
+  "about": "Euphorbia cotinifolia",
+  "on": [
+    "euphorbia-cotinifolia"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Bright shade to full coastal sun; inland sun can burn foliage",
+    "water": "moderate",
+    "temperature": "main stems hardy to about 28 degrees F, though hard frost can be very damaging; drops some foliage below 40",
+    "mix": "well-drained"
+  }
+}

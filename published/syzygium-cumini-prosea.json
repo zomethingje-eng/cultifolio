@@ -1,0 +1,26 @@
+{
+  "id": "syzygium-cumini-prosea",
+  "author": "R.E. Coronel",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1548",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "rank": "species",
+  "about": "Syzygium cumini",
+  "on": [
+    "syzygium-cumini"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "drought-tolerant after its initial development; can withstand prolonged flooding",
+    "temperature": "best in the tropics up to 600 m; mature trees in southern Florida may suffer from occasional frosts",
+    "mix": "can thrive on loam, marl, sandy or calcareous soil",
+    "flowering": "7-8 years from seed; budded or grafted trees may start in 3-4",
+    "sowing": "seed, which loses viability quickly, up in the second week; or marcotting, grafting or budding",
+    "wrong": "insect pests and fruit flies occasionally reach damaging levels",
+    "tips": "budded or grafted trees 8-10 m apart, as the rainy season begins"
+  }
+}

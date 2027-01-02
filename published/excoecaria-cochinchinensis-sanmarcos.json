@@ -1,0 +1,24 @@
+{
+  "id": "excoecaria-cochinchinensis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=3822",
+  "licence": null,
+  "rank": "species",
+  "about": "Excoecaria cochinchinensis",
+  "on": [
+    "excoecaria-cochinchinensis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous, and sap can be irritating, especially to the eyes; sap in the genus reported to cause temporary blindness",
+    "light": "Full coastal sun to light shade; best somewhere with reflected heat",
+    "water": "occasional, going slightly dry between",
+    "temperature": "hardy to around 30 degrees F, maybe lower with some tip damage",
+    "tips": "handle carefully; not for close to a walkway"
+  }
+}

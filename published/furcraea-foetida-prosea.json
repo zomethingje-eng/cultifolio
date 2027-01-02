@@ -1,0 +1,27 @@
+{
+  "id": "furcraea-foetida-prosea",
+  "author": "S. Brotonegoro",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2003,
+  "url": "https://prosea.prota4u.org/view.aspx?id=6539",
+  "licence": null,
+  "note": "Volume 17, Fibre plants.",
+  "rank": "species",
+  "about": "Furcraea foetida",
+  "on": [
+    "furcraea-foetida"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "irritant in the leaf sap, handling requires protective gloves; juice toxic to fish, guinea pigs and rabbits",
+    "light": "seems to prefer shade",
+    "water": "semi-humid conditions essential for optimal growth",
+    "temperature": "high temperatures essential for optimal growth",
+    "mix": "grows well on many; fertile sandy clay preferred",
+    "flowering": "dies after flowering, at 7-10 years, sometimes 16",
+    "sowing": "bulbils, which may be raised in a nursery and planted out after about a year",
+    "wrong": "has become a noxious weed in some areas; a host of the Mexican sisal weevil"
+  }
+}

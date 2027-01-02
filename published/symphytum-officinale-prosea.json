@@ -1,0 +1,25 @@
+{
+  "id": "symphytum-officinale-prosea",
+  "author": "G.H. Schmelzer & S.F.A.J. Horsten",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2001,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1318",
+  "licence": null,
+  "note": "Volume 12(2), Medicinal and poisonous plants 2.",
+  "rank": "species",
+  "about": "Symphytum officinale",
+  "on": [
+    "symphytum-officinale"
+  ],
+  "for": "growing in Europe and the United States and, on a small scale, South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "contains pyrrolizidine alkaloids, extremely toxic to the liver; internal use no longer recommended",
+    "light": "best in the open, or with partial shade",
+    "mix": "best in deep, rich soil; tolerates most, even heavy clay",
+    "sowing": "seed, germinating easily on peat in water or watered loam; or division",
+    "wrong": "comfrey rust the biggest problem; removing infested leaves can reduce it",
+    "tips": "optimally 70 x 70 cm apart"
+  }
+}

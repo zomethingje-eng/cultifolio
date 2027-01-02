@@ -1,0 +1,26 @@
+{
+  "id": "camellia-sinensis-prosea",
+  "author": "A.F. Schoorel & H.A.M. van der Vossen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 2000,
+  "url": "https://prosea.prota4u.org/view.aspx?id=606",
+  "licence": null,
+  "note": "Volume 16, Stimulants.",
+  "rank": "species",
+  "about": "Camellia sinensis",
+  "on": [
+    "camellia-sinensis"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "generally more productive unshaded; shade trees may be necessary in hot periods",
+    "water": "not below 50 mm of rain a month for any prolonged period",
+    "temperature": "shoots generally grow best at 18-30 degrees C; China types tolerate more cold",
+    "mix": "free-draining, 2 m deep, pH 4.5-5.6, sandy loam to clay that holds water well",
+    "sowing": "seed, or semi-hardwood leaf cuttings under shade in an acid medium",
+    "wrong": "in Asia, blister blight on young leaves and shoots",
+    "tips": "for plucking, prune every 2-5 years, usually best as cool or dry periods begin"
+  }
+}

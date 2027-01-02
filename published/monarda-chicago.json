@@ -18,6 +18,7 @@
   "for": "gardens in Chicago, USDA zone 5b",
   "hemisphere": "north",
   "read": "2027-01-01",
+  "first": "wrong",
   "rows": {
     "light": "M. didyma and M. fistulosa: full sun or partial to light shade",
     "water": "minimize overhead watering, and keep the soil from drying out, to reduce mildew",

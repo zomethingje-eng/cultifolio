@@ -1,0 +1,26 @@
+{
+  "id": "pinus-patula-prota",
+  "author": "S.A. Nigro",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Pinus+patula+Schltdl.+&+Cham.",
+  "licence": null,
+  "rank": "species",
+  "about": "Pinus patula",
+  "on": [
+    "pinus-patula"
+  ],
+  "for": "growing in the highlands of tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "first": "wrong",
+  "rows": {
+    "light": "strongly light-demanding",
+    "water": "yearly rainfall of (700-)1000-2200 mm; up to 4 dry months",
+    "temperature": "several provenances tolerate severe frost; best above 2000 m near the equator, above 1000 m at 18-30 degrees latitude",
+    "mix": "a wide range; prefers well-drained, neutral to acid soils",
+    "sowing": "mainly seed, with soil from beneath mature pines; planted out at 4-12 months",
+    "wrong": "in Zimbabwe, South Africa and Swaziland, a serious weed, invading forest margins, moist grassland; highly susceptible to fire",
+    "tips": "2-3 weedings in the first year; not near crops, because of its shallow roots"
+  }
+}

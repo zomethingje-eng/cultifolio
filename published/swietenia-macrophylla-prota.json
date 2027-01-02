@@ -1,0 +1,25 @@
+{
+  "id": "swietenia-macrophylla-prota",
+  "author": "R.H.M.J. Lemmens",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2005,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Swietenia+macrophylla+King",
+  "licence": null,
+  "rank": "species",
+  "about": "Swietenia macrophylla",
+  "on": [
+    "swietenia-macrophylla"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "seed bed shaded, then full sunlight best for seedlings after 3-4 weeks",
+    "water": "optimum yearly rainfall 1400-2500(-3500) mm, with 0-4 dry months; waterlogging not tolerated",
+    "temperature": "up to 1500 m, at yearly averages of 20-28 degrees C",
+    "mix": "in plantations, best on deep, fertile, well-drained soil, pH 6.5-7.5",
+    "sowing": "seed, 2-4 cm deep in a well-manured bed; cuttings, relatively easy from 3-year-old plants",
+    "wrong": "shoot-boring moths, the major limitation to plantations, in tropical Africa too; termites",
+    "tips": "planted out, usually 2.5-3 m apart; plantations often mixed with fast-growing species, against pests"
+  }
+}

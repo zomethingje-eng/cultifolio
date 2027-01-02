@@ -1,0 +1,27 @@
+{
+  "id": "lablab-purpureus-prosea",
+  "author": "G. Shivashankar & R.S. Kulkarni",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1989,
+  "url": "https://prosea.prota4u.org/view.aspx?id=2",
+  "licence": null,
+  "note": "Volume 1, Pulses.",
+  "rank": "species",
+  "about": "Lablab purpureus",
+  "on": [
+    "lablab-purpureus"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "a cyanogenic glycoside has been reported in certain cultivars",
+    "water": "drought-tolerant once established, 2-3 months after sowing; does not tolerate waterlogging",
+    "temperature": "needs 18-30 degrees C to grow well; light frosts damage the leaves but do not kill it",
+    "mix": "deep sand to heavy clay, pH 5-7.8, provided drainage is good",
+    "feeding": "inoculation with cowpea-type Rhizobium advised, if not recently grown there",
+    "sowing": "seed, up to 5 cm deep, normally up in 5 days",
+    "wrong": "pod-boring larvae; anthracnose can cause serious losses",
+    "tips": "in India, garden cultivars heavily manured, often watered, supported for climbing; early weeding may be necessary"
+  }
+}

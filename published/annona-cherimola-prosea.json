@@ -1,0 +1,27 @@
+{
+  "id": "annona-cherimola-prosea",
+  "author": "A.P. George & R.J. Nissen",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1991,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1471",
+  "licence": null,
+  "note": "Volume 2, Edible fruits and nuts.",
+  "covers": "cherimoya, not the sugarapple or atemoya on the same page",
+  "rank": "species",
+  "about": "Annona cherimola",
+  "on": [
+    "annona-cherimola"
+  ],
+  "for": "growing in tropical highlands and the subtropics, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "water": "uniform soil moisture from flowering to harvest",
+    "temperature": "mature trees tolerate -3 degrees C; excessive heat may ripen fruit too early",
+    "mix": "appears to crop better on sand or sandy loam; waterlogging on heavier soils causes flower drop",
+    "feeding": "fruits demand much potassium; sensitive to zinc and boron deficiencies",
+    "sowing": "usually grafted onto seedling rootstocks, usually succeeding as sap starts to flow after the rest period",
+    "wrong": "poor fruit set, which hand pollination greatly improves; bacterial wilt",
+    "tips": "train early to carry heavy crops, vigorous trees as open goblets; windbreaks needed"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "euphorbia-ingens-prota",
+  "author": "G.H. Schmelzer",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2008,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Euphorbia+ingens+E.Mey.+ex+Boiss.",
+  "licence": null,
+  "rank": "species",
+  "about": "Euphorbia ingens",
+  "on": [
+    "euphorbia-ingens"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "the latex is very toxic, with intense irritation and blistering of the skin; in the eyes, temporary or even permanent blindness",
+    "light": "best in the open sun",
+    "water": "can survive long periods of drought, or where it is generally very dry",
+    "tips": "as an ornamental, hardy, with little or no maintenance needed"
+  }
+}

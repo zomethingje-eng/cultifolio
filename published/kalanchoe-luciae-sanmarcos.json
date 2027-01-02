@@ -1,0 +1,24 @@
+{
+  "id": "kalanchoe-luciae-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1702",
+  "licence": null,
+  "rank": "species",
+  "about": "Kalanchoe luciae",
+  "on": [
+    "kalanchoe-luciae"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Full sun to light shade",
+    "water": "medium water needs",
+    "temperature": "hardy to around 27 degrees F; resprouted after several nights around 25",
+    "wrong": "protect from snails; their damage to the leaves is permanent"
+  }
+}

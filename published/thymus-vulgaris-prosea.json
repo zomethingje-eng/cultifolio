@@ -13,9 +13,9 @@
     "thymus-vulgaris"
   ],
   "for": "growing in non-tropical lands and the highlands of South-East Asia, on land and not in pots",
-  "hemisphere": "north",
   "read": "2027-01-01",
   "rows": {
+    "poison": "the oil itself is quite poisonous",
     "light": "warm, sunny conditions preferred",
     "water": "drought tolerant, but some water in dry periods is beneficial; let soil dry between irrigations",
     "temperature": "grows at 4-28 degrees C, optimally 16; hardy to at least -15",

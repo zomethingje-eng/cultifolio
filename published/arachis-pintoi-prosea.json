@@ -1,0 +1,26 @@
+{
+  "id": "arachis-pintoi-prosea",
+  "author": "B.G. Cook",
+  "source": "PROSEA Handbook",
+  "at": "PROSEA",
+  "year": 1992,
+  "url": "https://prosea.prota4u.org/view.aspx?id=1836",
+  "licence": null,
+  "note": "Volume 4, Forages.",
+  "rank": "species",
+  "about": "Arachis pintoi",
+  "on": [
+    "arachis-pintoi"
+  ],
+  "for": "growing in tropical South-East Asia, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "light": "capable of growing in shade, often appearing more vigorous there than in full sun",
+    "water": "failed to persist on seasonally waterlogged, poorly structured clay",
+    "mix": "adaptable, sand to clay, low to neutral pH, low to high fertility; low tolerance of salinity",
+    "feeding": "inoculate seed with its specific Bradyrhizobium strain",
+    "flowering": "starts 3-4 weeks after emergence; appears to intensify after rain or irrigation",
+    "sowing": "seed 2-6 cm deep, very dormant when fresh, which drying may reduce; readily from cuttings",
+    "wrong": "rats and mice, drawn by the nuts, can be a problem"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "lablab-purpureus-prota",
+  "author": "A.A. Adebisi & C.H. Bosch",
+  "source": "PROTA Handbook",
+  "at": "PROTA",
+  "year": 2004,
+  "url": "https://prota.prota4u.org/protav8.asp?g=pe&p=Lablab+purpureus+(L.)+Sweet",
+  "licence": null,
+  "rank": "species",
+  "about": "Lablab purpureus",
+  "on": [
+    "lablab-purpureus"
+  ],
+  "for": "growing in tropical Africa, on land and not in pots",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "dry seeds high in toxic cyanogenic glucosides, which heat breaks down",
+    "water": "quite drought tolerant once established, 2-3 months after sowing; as a garden crop, regular irrigation in the dry season",
+    "temperature": "22-35 degrees C for good growth; light frost damages leaves but does not kill",
+    "mix": "deep sands to heavy clays, pH 4.4-7.8, if drainage is good; no waterlogging",
+    "flowering": "normally in short days; day-neutral and long-day cultivars exist",
+    "sowing": "seed, 3-4 per hole, 2-5 cm deep, 30-45 cm apart",
+    "wrong": "anthracnose can cause serious losses; in Asia, pod-boring larvae",
+    "tips": "climbing cultivars, on fences or 2 m supports"
+  }
+}

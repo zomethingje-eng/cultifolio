@@ -1,0 +1,22 @@
+{
+  "id": "lobelia-cardinalis-sanmarcos",
+  "author": null,
+  "source": "San Marcos Growers",
+  "at": "San Marcos Growers",
+  "year": null,
+  "url": "https://www.smgrowers.com/products/plants/plantdisplay.asp?plant_id=1007",
+  "licence": null,
+  "rank": "species",
+  "about": "Lobelia cardinalis",
+  "on": [
+    "lobelia-cardinalis"
+  ],
+  "for": "coastal southern California",
+  "hemisphere": "north",
+  "read": "2027-01-01",
+  "rows": {
+    "poison": "May be poisonous",
+    "light": "Best in sun or partial shade",
+    "water": "can be submerged, planted at a water's edge, or grown in a regularly watered flower bed"
+  }
+}
