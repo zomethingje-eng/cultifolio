@@ -58,7 +58,7 @@ test('r87s2 2: the section row lists the new sections, and each tab takes the re
   const tabs = page.locator('nav.tabs a');
   // Round 106 (the first hand-off's round 4): the grower's order, and the section names a grower uses.
   // Round 157: the three acts; From growers carries the count of live reports where there are any (other tests post some).
-  await expect(tabs).toHaveText(['What it is', 'How cold', 'The year', 'Where it grows', 'Cultivation', /^Growers' guides( \d+)?$/, 'Photographs', 'Related', 'Names', 'The record']);
+  await expect(tabs).toHaveText(['What it is', 'How cold', 'The year', 'Where it grows', 'Cultivation', /^Growers' guides( \d+)?$/, /^Published guides \d+$/, 'Photographs', 'Related', 'Names', 'The record']);
   await tabs.filter({ hasText: 'Cultivation' }).click();
   await expect(page).toHaveURL(/#s-cultivation$/); // round 129: the cultivation cards, "At home, aim for" being in the lens
   await expect(page.locator('nav.tabs a.on')).toHaveText('Cultivation');

@@ -45,3 +45,7 @@ The owner asked for cards through the night of 2 January 2027 (UTC) and one revi
 - Looked at as drawn on the real corpus, at 390 and 1280 px: *Setaria italica* (two guides, the older one warns, and stands first and open) and *Jatropha curcas* (two closed guides, each with its warning in ink).
 - The species page's first download has 1,175 bytes to spare under its ceiling.
 - What the checks found in the cards: one row a word over its limit, and one card left with two rows; both mended before the last run.
+
+## GitHub's first check
+
+On 1910b8dd one browser test failed, in Chromium and on the phone: `r106b 1` names the sections of *Copiapoa cinerea*'s page one by one, and the plant gained its first published guide in this round (*Copiapoa*, Watt, 2006), so its row now has "Published guides 1". `r87s2` names the same row and would have failed the same way. The page is right; both tests now expect the guide. The PC's run before the push had left them out, since neither names a guide. Before the second push every browser test that opens this plant's page was run.
